@@ -51,7 +51,7 @@
           <!-- 入库时间/星上时间标志 -->
           <el-form-item>
             <el-switch v-model="timeFlag" active-color="darkseagreen" inactive-color="cornflowerblue"
-                       active-text="入库时间" inactive-text="星上时间">
+                       active-text="入库时间" inactive-text="星上时间" @change="insertTimeValue=satelliteTimeValue=null">
             </el-switch>
           </el-form-item>
           <!-- 实时/延时标志 -->
@@ -72,7 +72,11 @@
                     stripe empty-text="无符合条件数据..." size="small"
                     :use-virtual="true" :excess-rows="0"
                     :max-height="tableMaxHeight" :header-drag-style="true"
-                    :row-height="40" :row-class-name="paintRow">
+                    :row-height="40" :row-class-name="paintRow"
+                    v-loading="isQuerying"
+                    element-loading-text="拼命加载中"
+                    element-loading-spinner="el-icon-loading"
+                    element-loading-background="rgba(255, 255, 255, 0.8)">
       <plx-table-column label="序号" align="center" min-width="60" key="-2"
                         prop="index" fixed="left" show-overflow-tooltip>
       </plx-table-column>
@@ -111,11 +115,14 @@
         /* 入库时间/星时搜索共用参数 */
         CommonTimePickerOptions: {
           shortcuts: [
-            this.$fun.generateShortcut('近6时', 3),
-            this.$fun.generateShortcut('近12时', 12),
-            this.$fun.generateShortcut('近1天', 24),
-            this.$fun.generateShortcut('近2天', 48),
-            this.$fun.generateShortcut('近3天', 72)
+            this.$fun.generateShortcut('近3时', 'hour', 3),
+            this.$fun.generateShortcut('近6时', 'hour', 6),
+            this.$fun.generateShortcut('近12时', 'hour', 12),
+            this.$fun.generateShortcut('近1天', 'day', 1),
+            this.$fun.generateShortcut('近2天', 'day', 2),
+            this.$fun.generateShortcut('近3天', 'day', 3),
+            this.$fun.generateShortcut('近1周', 'day', 7),
+            this.$fun.generateShortcut('近1月', 'month', 1)
           ]
         },
         /* 入库时间搜索所用参数 */
@@ -180,13 +187,13 @@
           return
         }
         this.isQuerying = true
-        this.tableColumn = []
         let selectedParams = []
         this.paramTransferToData.forEach(item => {
           item.children.forEach(childItem => {
             selectedParams.push(childItem.label)
           })
         })
+        this.tableColumn = selectedParams
         this.$axios
           .post(`${this.$var.baseUrl.satManager}/param/getParamDataPaging`, {
             paraCodeArr: selectedParams.map(item => {
@@ -225,7 +232,6 @@
               tableDataList.push(tableData)
             }
             this.tableData = tableDataList
-            this.tableColumn = selectedParams
             this.$refs.plTable.reloadData(this.tableData)
             this.isQuerying = false
           })

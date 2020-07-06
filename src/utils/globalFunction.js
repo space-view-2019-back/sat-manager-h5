@@ -94,13 +94,27 @@ export default {
   /**
    * 生成el-date-picker的shortcut对象
    */
-  generateShortcut (label, intervalHours) {
+  generateShortcut (label, timeMark, interval) {
     return {
       text: label,
       onClick (picker) {
         const end = new Date()
-        const start = new Date()
-        start.setTime(start.getTime() - 3600 * 1000 * intervalHours)
+        let start = null
+        let temp = new Date()
+        switch (timeMark) {
+          case 'hour':
+            start = temp.setHours(temp.getHours() - interval)
+            break
+          case 'day':
+            start = temp.setDate(temp.getDate() - interval)
+            break
+          case 'month':
+            start = temp.setMonth(temp.getMonth() - interval)
+            break
+          default:
+            this.$fun.showNotification('函数调用错误', 'generateShortcut中传入的timeFlag错误!!!')
+        }
+        start = new Date(start)
         picker.$emit('pick', [start, end])
       }
     }
