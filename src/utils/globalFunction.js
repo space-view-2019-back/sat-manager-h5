@@ -1,6 +1,7 @@
 import axiosInstance from './http'
 import globalVariable from './globalVariable'
 import { Message, Notification } from 'element-ui'
+import echarts from 'echarts'
 
 export default {
   /**
@@ -8,10 +9,10 @@ export default {
    */
   isSupportLocalStorage () {
     if (window.localStorage) {
-      // this.showNotification('通知', '浏览器支持localstorage', 'success')
+      // this.$fun.showNotification('通知', '浏览器支持localstorage', 'success')
       return true
     } else {
-      this.showNotification('通知', '不支持localstorage，请尝试升级浏览器内核或更换浏览器', 'error')
+      this.$fun.showNotification('通知', '不支持localstorage，请尝试升级浏览器内核或更换浏览器', 'error')
       return false
     }
   },
@@ -118,5 +119,27 @@ export default {
         picker.$emit('pick', [start, end])
       }
     }
+  },
+  /**
+   * 初始化ECharts
+   */
+  initChart (id, option) {
+    let chartDivDom = document.getElementById(id)
+    let echartsObj = echarts.init(chartDivDom)
+    echartsObj.setOption(option)
+    return echartsObj
+  },
+  /**
+   * 格式化时间戳
+   */
+  formatTimeStamp (stamp) {
+    let date = new Date(parseInt(stamp))
+    let fullYear = date.getFullYear()
+    let month = (date.getMonth() + 1).toString().padStart(2, '0')
+    let day = date.getDate().toString().padStart(2, '0')
+    let hours = date.getHours().toString().padStart(2, '0')
+    let minutes = date.getMinutes().toString().padStart(2, '0')
+    let seconds = date.getSeconds().toString().padStart(2, '0')
+    return `${fullYear}-${month}-${day} ${hours}:${minutes}:${seconds}`
   }
 }

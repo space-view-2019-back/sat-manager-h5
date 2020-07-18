@@ -3,6 +3,7 @@ import VueRouter from 'vue-router'
 import TelemetryDisplay from '../views/TelemetryDisplay'
 import ParamQuery from '../views/ParamQuery'
 import PlayBack from '../views/PlayBack'
+import ParamChart from '../views/ParamChart'
 
 Vue.use(VueRouter)
 
@@ -21,6 +22,11 @@ const routes = [
     path: '/paramQuery',
     name: 'paramQuery',
     component: ParamQuery
+  },
+  {
+    path: '/paramChart',
+    name: 'paramChart',
+    component: ParamChart
   },
   {
     path: '/playBack',

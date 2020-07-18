@@ -7,37 +7,31 @@
           查询条件<i class="header-icon el-icon-search"></i>
         </template>
         <el-form :inline="true" class="param-query__search-form">
-          <!-- 卫星型号 -->
-          <el-form-item label="卫星型号">
-            <el-select v-model="satelliteValue" clearable placeholder="请选择" @change="onSatelliteValueChange">
-              <el-option v-for="item in satelliteOptions" :key="item.id"
-                         :label="item.cnName" :value="item.id">
-              </el-option>
+          <!-- 参数选择  参数元素量很大 不用时直接销毁dom 避免重绘渲染开销 -->
+          <el-form-item label="查询参数">
+            <el-popover trigger="click" @hide="toggleParamTransfer" v-model="isShowParamTransferPopover">
+              <wl-tree-transfer :title="['所有参数', '已选参数']" :defaultProps="{label:'label'}"
+                                :from_data='paramTransferFromData' :to_data='paramTransferToData'
+                                @addBtn='paramTransferAdd' @removeBtn='paramTransferRemove'
+                                :style="[{'max-width':'800px'},{'max-height':'600px'}]"
+                                width="100vw" height='100vh' filter transferOpenNode v-if="isShowParamTransfer">
+              </wl-tree-transfer>
+              <div :style="[{display: 'flex'},{'justify-content': 'center'}]">
+                <el-button @click="isShowParamTransferPopover=false">确定</el-button>
+              </div>
+              <el-button style="margin-right: 10px" slot="reference" @click="toggleParamTransfer">选择参数</el-button>
+            </el-popover>
+          </el-form-item>
+          <!-- 入库时间/星上时间标志 -->
+          <el-form-item :style="[{width: '110px'},{'margin-right': '0px'},{'margin-top': '1px'}]">
+            <el-select v-model="searchTimeType" placeholder="时间类型">
+              <el-option :key="1" label="星上时间" :value="1"/>
+              <el-option :key="2" label="实际时间" :value="2"/>
             </el-select>
           </el-form-item>
-          <!-- 参数选择  参数元素量很大 不用时直接销毁dom 避免重绘渲染开销 -->
-          <el-popover trigger="click" @hide="toggleParamTransfer" v-model="isShowParamTransferPopover">
-            <wl-tree-transfer :title="['所有参数', '已选参数']" :defaultProps="{label:'label'}"
-                              :from_data='paramTransferFromData' :to_data='paramTransferToData'
-                              @addBtn='paramTransferAdd' @removeBtn='paramTransferRemove'
-                              :style="[{'max-width':'800px'},{'max-height':'600px'}]"
-                              width="100vw" height='100vh' filter transferOpenNode v-if="isShowParamTransfer">
-            </wl-tree-transfer>
-            <div :style="[{display: 'flex'},{'justify-content': 'center'}]">
-              <el-button @click="isShowParamTransferPopover=false">确定</el-button>
-            </div>
-            <el-button style="margin-right: 10px" slot="reference" @click="toggleParamTransfer">选择参数</el-button>
-          </el-popover>
-          <!-- 入库时间 -->
-          <el-form-item label="入库时间" v-if="timeFlag">
-            <el-date-picker v-model="insertTimeValue" type="datetimerange" :picker-options="CommonTimePickerOptions"
-                            range-separator="至" start-placeholder="开始时间" end-placeholder="结束时间"
-                            class="param-query__time-condition" value-format="yyyy-MM-dd HH:mm:ss">
-            </el-date-picker>
-          </el-form-item>
-          <!-- 星时 -->
-          <el-form-item label="星上时间" v-else>
-            <el-date-picker v-model="satelliteTimeValue" type="datetimerange" :picker-options="CommonTimePickerOptions"
+          <!-- 时间选择器 -->
+          <el-form-item label="">
+            <el-date-picker v-model="searchTimeRange" type="datetimerange" :picker-options="timePickerOptions"
                             range-separator="至" start-placeholder="开始时间" end-placeholder="结束时间"
                             class="param-query__time-condition" value-format="yyyy-MM-dd HH:mm:ss">
             </el-date-picker>
@@ -46,12 +40,6 @@
           <el-form-item>
             <el-switch v-model="isShowRawValue" active-color="darkseagreen" inactive-color="cornflowerblue"
                        active-text="显示源值" inactive-text="隐藏源值">
-            </el-switch>
-          </el-form-item>
-          <!-- 入库时间/星上时间标志 -->
-          <el-form-item>
-            <el-switch v-model="timeFlag" active-color="darkseagreen" inactive-color="cornflowerblue"
-                       active-text="入库时间" inactive-text="星上时间" @change="insertTimeValue=satelliteTimeValue=null">
             </el-switch>
           </el-form-item>
           <!-- 实时/延时标志 -->
@@ -78,15 +66,15 @@
                     element-loading-spinner="el-icon-loading"
                     element-loading-background="rgba(255, 255, 255, 0.8)">
       <plx-table-column label="序号" align="center" min-width="60" key="-2"
-                        prop="index" fixed="left" show-overflow-tooltip>
+                        prop="index" fixed="left" show-overflow-tooltip resizable>
       </plx-table-column>
 
       <plx-table-column label="星上时间" align="center" min-width="160" key="-1"
-                        prop="satelliteTime" fixed="left" show-overflow-tooltip>
+                        prop="satelliteTime" fixed="left" show-overflow-tooltip resizable>
       </plx-table-column>
 
-      <plx-table-column v-for="(item,index) in tableColumn" :key="index" :label="item"
-                        show-overflow-tooltip align="center" min-width="100">
+      <plx-table-column v-for="item in tableColumn" :key="item" :label="item"
+                        show-overflow-tooltip resizable align="center" min-width="100">
         <template slot-scope="scope">
           <span v-text="getParaValue(scope.row,item)"></span>
         </template>
@@ -113,7 +101,7 @@
         satelliteOptions: [],
         satelliteValue: null,
         /* 入库时间/星时搜索共用参数 */
-        CommonTimePickerOptions: {
+        timePickerOptions: {
           shortcuts: [
             this.$fun.generateShortcut('近3时', 'hour', 3),
             this.$fun.generateShortcut('近6时', 'hour', 6),
@@ -125,14 +113,12 @@
             this.$fun.generateShortcut('近1月', 'month', 1)
           ]
         },
+        /* 星上时间(1)/入库时间(2)标志 */
+        searchTimeType: 1,
         /* 入库时间搜索所用参数 */
-        insertTimeValue: null,
-        /* 星时搜索所用参数 */
-        satelliteTimeValue: null,
+        searchTimeRange: null,
         /* 是否显示源码值 */
         isShowRawValue: false,
-        /* 星上时间(f)/入库时间(t)标志 */
-        timeFlag: false,
         /* 实时(f)/延时标志(t)搜索所用参数 */
         isDelay: false,
         /* 参数穿梭框所用参数 */
@@ -152,7 +138,6 @@
       }
     },
     created () {
-      this.initSatelliteOptions()
       this.initParamTransferData(1)
     },
     mounted () {
@@ -172,37 +157,45 @@
         }
       },
       /**
+       * 校验查询条件
+       */
+      validQueryCondition () {
+        if (this.paramTransferToData.length === 0) {
+          this.$fun.showMessage('未选择查询参数!', 'error')
+          return false
+        }
+
+        let isTimeRangeValid = this.searchTimeRange && this.searchTimeRange.length
+        if (!isTimeRangeValid) {
+          this.$fun.showMessage('未选择查询时间范围!', 'error')
+          return false
+        }
+        return true
+      },
+      /**
        * 搜索框条件查询
        */
       QueryByCondition () {
+        /* 校验是否正在查询中 */
         if (this.isQuerying) {
           this.$fun.showMessage('查询中，请稍后！', 'error')
           return
         }
-        if (!(this.satelliteValue && this.paramTransferToData.length !== 0 &&
-          ((!this.timeFlag && this.satelliteTimeValue && this.satelliteTimeValue.length) ||
-            (this.timeFlag && this.insertTimeValue && this.insertTimeValue.length)))) {
-          this.$fun.showMessage('查询条件未设置完全!', 'error')
+        /* 校验查询条件是否设置完全 */
+        if (!this.validQueryCondition()) {
           this.isQuerying = false
           return
         }
         this.isQuerying = true
-        let selectedParams = []
-        this.paramTransferToData.forEach(item => {
-          item.children.forEach(childItem => {
-            selectedParams.push(childItem.label)
-          })
-        })
-        this.tableColumn = selectedParams
+        this.getSelectedParams()
+        this.tableColumn = []
+        this.tableColumn = Object.keys(this.selectedParams)
         this.$axios
           .post(`${this.$var.baseUrl.satManager}/param/getParamDataPaging`, {
-            paraCodeArr: selectedParams.map(item => {
-              return item.split('_')[0]
-            }),
-            'param.satelliteId': this.satelliteValue,
-            'param.isDelay': this.isDelay,
-            satelliteTimeRange: this.satelliteTimeValue,
-            insertTimeRange: this.insertTimeValue,
+            paraIdArr: Object.values(this.selectedParams),
+            isDelay: this.isDelay,
+            searchTimeRange: this.searchTimeRange,
+            searchTimeType: this.searchTimeType,
             current: this.currentPage,
             size: this.pageSize
           })
@@ -227,7 +220,7 @@
               tableData.index = (this.currentPage - 1) * this.pageSize + loopCount++
               tableData.satelliteTime = key
               data[key].forEach(item => {
-                tableData[item.paraName] = item
+                tableData[item.paramId] = item
               })
               tableDataList.push(tableData)
             }
@@ -241,56 +234,38 @@
           })
       },
       /**
-       * 初始化satellite搜索框选项
-       */
-      initSatelliteOptions () {
-        this.$axios
-          .post(`${this.$var.baseUrl.satManager}/satellite/getSatellites`)
-          .then(response => {
-            this.satelliteOptions = response.data
-            /* 默认选中第一个option */
-            this.satelliteValue = this.satelliteOptions[0].id
-          })
-          .catch(error => {
-            console.log(error)
-          })
-      },
-      /**
-       * satellite搜索框选项值改变回调函数
-       */
-      onSatelliteValueChange () {
-        this.initParamTransferData(this.satelliteValue)
-      },
-      /**
        * 初始化参数穿梭框数据
        */
-      initParamTransferData (satelliteId) {
+      initParamTransferData () {
         this.$axios
-          .post(`${this.$var.baseUrl.satManager}/param/getParamSearchTreeOptions`, {
-            satelliteId: satelliteId
-          })
+          .post(`${this.$var.baseUrl.satManager}/param/getParamSearchTreeOptions`, {})
           .then(response => {
             this.paramTransferToData = []
             let respData = response.data
             let paramTransferData = []
-            let loopCount = 1
-            for (let pkgInfo in respData) {
+            for (let satelliteInfo in respData) {
               let level1 = {}
-              level1.id = loopCount.toString()
+              level1.id = satelliteInfo
               level1.pid = 0
-              level1.label = pkgInfo
-              let level1Child = []
-              respData[pkgInfo].forEach((item, index) => {
+              level1.label = satelliteInfo.split('_')[1]
+              level1.children = []
+              for (let pkgInfo in respData[satelliteInfo]) {
                 let level2 = {}
-                level2.id = loopCount + '-' + (index + 1)
-                level2.pid = loopCount.toString()
-                level2.label = item.paraCode + '_' + item.paraName
+                level2.id = satelliteInfo + '_' + pkgInfo
+                level2.pid = satelliteInfo
+                level2.label = pkgInfo
                 level2.children = []
-                level1Child.push(level2)
-              })
-              level1.children = level1Child
+                respData[satelliteInfo][pkgInfo].forEach((item, index) => {
+                  let level3 = {}
+                  level3.id = item.id
+                  level3.pid = satelliteInfo + '_' + pkgInfo
+                  level3.label = item.paraCode + '_' + item.paraName
+                  level3.children = []
+                  level2.children.push(level3)
+                })
+                level1.children.push(level2)
+              }
               paramTransferData.push(level1)
-              loopCount++
             }
             this.paramTransferFromData = paramTransferData
           })
@@ -349,6 +324,27 @@
         setTimeout(() => {
           this.calcTableHeight()
         }, 500)
+      },
+      /**
+       * 获取穿梭框中已选查询参数
+       */
+      getSelectedParams () {
+        let selectedParams = {} // key-'paramCode_paraName(satelliteCnName)' value-'param_id'
+        let satelliteLen = this.paramTransferToData.length // 选了多少颗卫星的参数
+        this.paramTransferToData.forEach(satellite => {
+          satellite.children.forEach(pkg => {
+            pkg.children.forEach(param => {
+              if (satelliteLen !== 1) {
+                // 选择了多星的参数则参数名后添加卫星名称
+                selectedParams[`${param.label}(${satellite.id.split('_')[1]})`] = param.id
+              } else {
+                // 选择了单星的参数则参数名后不用添加卫星名称
+                selectedParams[param.label] = param.id
+              }
+            })
+          })
+        })
+        this.selectedParams = selectedParams
       }
     },
     computed: {
@@ -357,15 +353,14 @@
        */
       getParaValue () {
         return function (rowData, item) {
-          let paraNameIndex = item.indexOf('_') + 1
-          const paraName = item.substr(paraNameIndex)
-          let paramData = rowData[paraName]
+          let paramId = this.selectedParams[item]
+          let paramData = rowData[paramId]
           if (!paramData) {
             return ''
           }
           let paraValue = paramData.paraValue
           if (this.isShowRawValue) {
-            paraValue = `${paraValue}(${paramData.rawValue})`
+            paraValue += `(${paramData.rawValue})`
           }
           return paraValue
         }
