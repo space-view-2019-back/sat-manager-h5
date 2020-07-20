@@ -116,7 +116,7 @@
         totalSize: 0,
         currentPage: 1,
         xDataZoomStartValue: 0,
-        xDataZoomEndValue: 1000000000,
+        xDataZoomEndValue: 500,
         isQuerying: false, // 是否正在查询标志
         /* Position & Range Slider */
         isDisplaySlider: false,
@@ -246,8 +246,6 @@
           },
           yAxis: {}
         }
-        /* 初始化echart obj */
-        this.echartObj = this.$fun.initChart('paramChart', this.echartOption, { renderer: 'svg' })
         /* 清空历史数据 */
         this.seriesStatus = {}
         this.positionSlider = {
@@ -268,6 +266,8 @@
           min: 0,
           series: {}
         }
+        /* 初始化echart obj */
+        this.echartObj = this.$fun.initChart('paramChart', this.echartOption, { renderer: 'svg' })
         /* 监视datazoom resize */
         this.echartObj.on('datazoom', params => {
           let dataZoomId = params.dataZoomId
@@ -354,7 +354,7 @@
         /* 校验是否正在查询中 */
         if (this.isQuerying) {
           this.$fun.showMessage('查询中，请稍后！', 'error')
-          // return
+          return
         }
         /* 校验查询条件是否设置完全 */
         if (!this.validQueryCondition()) {
@@ -363,6 +363,7 @@
         }
         this.isQuerying = true
         this.isDisplaySlider = false
+        this.currentPage = 1
         this.getSelectedParams()
         this.initECharts()
         /* 获取 */
@@ -458,18 +459,52 @@
         )
         // 1.1.4 设置option
         this.echartObj.setOption(this.echartOption)
+        this.echartObj.dispatchAction({
+          type: 'dataZoom',
+          batch: [{
+            // 第一个 dataZoom 组件
+            id: 'xAxisSliderDataZoom',
+            startValue: this.xDataZoomStartValue,
+            endValue: this.xDataZoomEndValue
+          }, {
+            // 第二个 dataZoom 组件
+            id: 'xAxisInsideDataZoom',
+            dataZoomIndex: 1,
+            startValue: this.xDataZoomStartValue,
+            endValue: this.xDataZoomEndValue
+          }]
+        })
+        let firstPagingTimeRange = Object.keys(records)
+        this.xDataZoomStartValue = new Date(firstPagingTimeRange[0]).getTime()
+        this.xDataZoomEndValue = new Date(firstPagingTimeRange[firstPagingTimeRange.length - 1]).getTime()
+        this.echartObj.dispatchAction({
+          type: 'dataZoom',
+          batch: [{
+            // 第一个 dataZoom 组件
+            id: 'xAxisSliderDataZoom',
+            startValue: this.xDataZoomStartValue,
+            endValue: this.xDataZoomEndValue
+          }, {
+            // 第二个 dataZoom 组件
+            id: 'xAxisInsideDataZoom',
+            dataZoomIndex: 1,
+            startValue: this.xDataZoomStartValue,
+            endValue: this.xDataZoomEndValue
+          }]
+        })
         // 2. 判断有无必要进行后续分片
         if (this.totalSize < this.pageSize) {
           this.isQuerying = false // 结束loading
           return
         }
+        this.$fun.showMessage('数据量大，预显示部分数据，请拖动时间轴预览全部数据', 'success', '5000')
         // 3. 后续分片(setTimeOut->不阻塞方法完成)
         setTimeout(async () => {
           while (this.currentPage * this.pageSize < this.totalSize) {
             this.currentPage += 1
             paramDataPagingPromise = await this.getParamDataPaging()
             records = paramDataPagingPromise.data.records[0]
-            console.log('后续分片:' + records)
+            // console.log('后续分片:' + records)
             source = this.handleParamDataPagingData(records)
             // 3.1 动态插入数据
             this.echartOption.dataset.source.push(...source)
@@ -479,19 +514,21 @@
               }
             }, false, true)
             // 3.2 分片后保持当前dataZoom不变
-            // this.echartObj.dispatchAction({
-            //   type: 'dataZoom',
-            //   batch: [{
-            //     // 第一个 dataZoom 组件
-            //     startValue: this.xDataZoomStartValue,
-            //     endValue: this.xDataZoomEndValue
-            //   }, {
-            //     // 第二个 dataZoom 组件
-            //     dataZoomIndex: 1,
-            //     startValue: this.xDataZoomStartValue,
-            //     endValue: this.xDataZoomEndValue
-            //   }]
-            // })
+            this.echartObj.dispatchAction({
+              type: 'dataZoom',
+              batch: [{
+                // 第一个 dataZoom 组件
+                id: 'xAxisSliderDataZoom',
+                startValue: this.xDataZoomStartValue,
+                endValue: this.xDataZoomEndValue
+              }, {
+                // 第二个 dataZoom 组件
+                id: 'xAxisInsideDataZoom',
+                dataZoomIndex: 1,
+                startValue: this.xDataZoomStartValue,
+                endValue: this.xDataZoomEndValue
+              }]
+            })
           }
 
           // 3.3 结束loading
@@ -531,16 +568,15 @@
           sourceItem.time = key
           records[key].forEach((item) => {
             let paramId = item.paramId
-            let paramInfo = item.paraCode + '_' + item.paraName
             let index = Object.values(this.selectedParams).indexOf(paramId)
-            let rangeInfo = this.selectedParamsRange[paramInfo]
+            let rangeInfo = this.selectedParamsRange[paramId]
             let value
             if (rangeInfo.max === rangeInfo.min) { // 若最大值等于最小值
               value = 0
             } else {
               value = (parseFloat(item.paraValue) - rangeInfo.min) / (rangeInfo.max - rangeInfo.min)
             }
-            paramInfo = Object.keys(this.selectedParams)[index]
+            let paramInfo = Object.keys(this.selectedParams)[index]
             sourceItem[paramInfo] = value + (index * this.yOffset)
             sourceItem[paramInfo + '_raw'] = item.paraValue
           })
@@ -591,7 +627,7 @@
                 level2.pid = satelliteInfo
                 level2.label = pkgInfo
                 level2.children = []
-                respData[satelliteInfo][pkgInfo].forEach((item, index) => {
+                respData[satelliteInfo][pkgInfo].forEach(item => {
                   let level3 = {}
                   level3.id = item.id
                   level3.pid = satelliteInfo + '_' + pkgInfo
@@ -698,7 +734,7 @@
       generateTestData () {
         this.initParamTransferData()
         setTimeout(() => {
-          this.searchTimeRange = ['2020-07-16 09:48:20', '2020-07-18 09:48:20']
+          this.searchTimeRange = ['2020-07-16 09:48:20', '2020-07-20 11:48:20']
           this.searchTimeType = 2
           this.isDelay = true
           this.paramTransferToData = [{
