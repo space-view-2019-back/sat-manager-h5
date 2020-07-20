@@ -188,6 +188,7 @@
           return
         }
         this.isQuerying = true
+        this.currentPage = 1
         this.getSelectedParams()
         this.tableColumn = []
         this.tableColumn = Object.keys(this.selectedParams)
