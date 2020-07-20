@@ -76,7 +76,8 @@
       <plx-table-column v-for="item in tableColumn" :key="item" :label="item"
                         show-overflow-tooltip resizable align="center" min-width="100">
         <template slot-scope="scope">
-          <span v-text="getParaValue(scope.row,item)"></span>
+          <span v-text="getParaValue(scope.row,item)"
+                :style="getParaValueStyle(scope.row,item)"></span>
         </template>
       </plx-table-column>
     </plx-table-grid>
@@ -358,11 +359,43 @@
           if (!paramData) {
             return ''
           }
-          let paraValue = paramData.paraValue
+          let paraValue = paramData.paraValueDetail
           if (this.isShowRawValue) {
             paraValue += `(${paramData.rawValue})`
           }
+          let errorFlag = paramData.errorFlag
+          let bParam = paramData.param
+          switch (errorFlag) {
+            case 1:
+              paraValue += `(${bParam.minValue},${bParam.maxValue})`
+              break
+            case 2:
+              paraValue += '(状态错误)'
+              break
+            case 3:
+              paraValue += '(随时间变化错误)'
+              break
+            default:
+          }
           return paraValue
+        }
+      },
+      /**
+       * 为异常的参数工程值添加标识
+       */
+      getParaValueStyle () {
+        return function (rowData, item) {
+          let paramId = this.selectedParams[item]
+          let paramData = rowData[paramId]
+          if (!paramData) {
+            return ''
+          }
+          let errorFlag = paramData.errorFlag
+          let style = {}
+          if (errorFlag) {
+            style.color = 'rgba(255, 0, 0, 0.63)'
+          }
+          return style
         }
       }
     }
