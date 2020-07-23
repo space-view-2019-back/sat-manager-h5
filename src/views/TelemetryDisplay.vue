@@ -226,16 +226,16 @@
           return
         }
         this.$fun.parseJsonToObj(message).forEach((value) => {
-          let { paraCode, rawValueHex, paraValue, minValue, maxValue, isExceedThreshold, satelliteTime, dataUpdateTime } = value
+          let { paraCode, rawValueHex, paraValueWithUnit, minValue, maxValue, isExceedThreshold, satelliteTime, dataUpdateTime } = value
           let param = this.paraCodeParamMap[paraCode]
           if (param) {
             /* 设置源码值、设置工程值、星时 */
             param.rawValueHex = rawValueHex
-            param.satelliteTime = satelliteTime
-            param.dataUpdateTime = dataUpdateTime
+            param.satelliteTime = satelliteTime.replace('T', ' ')
+            param.dataUpdateTime = dataUpdateTime.replace('T', ' ')
             /* 门限异常标志、工程值 */
             param.exceedThreshold = isExceedThreshold
-            param.paraValue = isExceedThreshold ? `${paraValue}(${minValue},${maxValue})` : paraValue
+            param.paraValue = isExceedThreshold ? `${paraValueWithUnit}(${minValue},${maxValue})` : paraValueWithUnit
           }
         })
       },
