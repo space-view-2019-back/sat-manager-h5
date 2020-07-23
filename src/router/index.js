@@ -4,18 +4,24 @@ import TelemetryDisplay from '../views/TelemetryDisplay'
 import ParamQuery from '../views/ParamQuery'
 import PlayBack from '../views/PlayBack'
 import ParamChart from '../views/ParamChart'
+import LoginPage from '../views/LoginPage'
 
 Vue.use(VueRouter)
 
 const routes = [
   {
     path: '/',
-    name: 'TelemetryDisplay',
-    component: TelemetryDisplay
+    name: 'loginPage',
+    component: LoginPage
+  },
+  {
+    path: '/login',
+    name: 'loginPage',
+    component: LoginPage
   },
   {
     path: '/telemetryDisplay/:satelliteId(\\d+)/:packageCode(\\w*)',
-    name: 'TelemetryDisplay',
+    name: 'telemetryDisplay',
     component: TelemetryDisplay
   },
   {

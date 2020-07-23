@@ -30,7 +30,7 @@
             interval: this.playBackSpeed
           })
           .then(response => {
-            this.$fun.showNotification('遥测帧回放提示', '遥测帧将于5秒后开始回放', 'success')
+            this.$fun.showNotification('遥测帧回放提示', '遥测帧开始回放', 'success')
           })
           .catch(error => {
             console.log(error)

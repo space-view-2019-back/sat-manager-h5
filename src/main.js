@@ -21,11 +21,14 @@ import 'pl-table/themes/plTableStyle.css' // 默认表格样式很丑 引入这�
 /* Tree-Transfer */
 import WlTreeTransfer from 'wl-tree-transfer'
 import 'wl-tree-transfer/lib/wl-tree-transfer.css'
+/* SlideVerify */
+import SlideVerify from 'vue-monoplasty-slide-verify'
 
 Vue.use(directives)
 Vue.use(ElementUI)
 Vue.use(plTable)
 Vue.use(WlTreeTransfer)
+Vue.use(SlideVerify)
 
 Vue.prototype.$axios = axiosInstance
 Vue.prototype.$var = globalVariable

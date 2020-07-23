@@ -1,14 +1,14 @@
 <template>
   <el-container class="app__main-container">
     <!-- 侧边栏菜单 -->
-    <el-aside width="64">
+    <el-aside width="64" v-show="path!=='/'">
       <NavMenu/>
     </el-aside>
 
     <!-- Container -->
     <el-container>
       <!-- Header -->
-      <el-header class="app__header">
+      <el-header class="app__header" v-show="path!=='/'">
         <PageHeader/>
       </el-header>
 
@@ -29,7 +29,14 @@
       NavMenu,
       PageHeader
     },
+    data () {
+      return {
+        path: '/'
+      }
+    },
     mounted () {
+      /* 获取当前页面路由 */
+      this.path = this.$route.path
       /* 判断是否支持localStorage */
       this.$fun.isSupportLocalStorage()
       /* 判断设备是否为移动端设备 */
@@ -37,6 +44,14 @@
       if (isMobile) {
         this.$fun.showNotification('提示', '系统尚未做移动端适配，页面布局可能错乱，浏览页面时隐藏菜单可获得更佳体验！'
           , 'error', '10000')
+      }
+    },
+    watch: {
+      /**
+       * 检测路由变化 获取新页面path
+       */
+      $route (to, from) {
+        this.path = to.path
       }
     }
   }
