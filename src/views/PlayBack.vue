@@ -15,6 +15,8 @@
 </template>
 
 <script>
+  import FrameModel from '../api/FrameModel'
+
   export default {
     data () {
       return {
@@ -23,18 +25,9 @@
       }
     },
     methods: {
-      playBack () {
-        this.$axios
-          .post(`${this.$var.baseUrl.satManager}/frame/playbackFrame`, {
-            frameData: this.textareaContent,
-            interval: this.playBackSpeed
-          })
-          .then(response => {
-            this.$fun.showNotification('遥测帧回放提示', '遥测帧开始回放', 'success')
-          })
-          .catch(error => {
-            console.log(error)
-          })
+      async playBack () {
+        await FrameModel.playbackFrame(this.textareaContent, this.playBackSpeed)
+        this.$prompt.showNotification('遥测帧回放提示', '遥测帧开始回放', 'success')
       }
     }
   }

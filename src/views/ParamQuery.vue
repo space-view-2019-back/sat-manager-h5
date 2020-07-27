@@ -92,6 +92,9 @@
 </template>
 
 <script>
+  import ParamDataModel from '../api/ParamDataModel'
+  import ParamModel from '../api/ParamModel'
+
   export default {
     data () {
       return {
@@ -162,13 +165,13 @@
        */
       validQueryCondition () {
         if (this.paramTransferToData.length === 0) {
-          this.$fun.showMessage('未选择查询参数!', 'error')
+          this.$prompt.showMessage('未选择查询参数!', 'error')
           return false
         }
 
         let isTimeRangeValid = this.searchTimeRange && this.searchTimeRange.length
         if (!isTimeRangeValid) {
-          this.$fun.showMessage('未选择查询时间范围!', 'error')
+          this.$prompt.showMessage('未选择查询时间范围!', 'error')
           return false
         }
         return true
@@ -176,10 +179,10 @@
       /**
        * 搜索框条件查询
        */
-      QueryByCondition () {
+      async QueryByCondition () {
         /* 校验是否正在查询中 */
         if (this.isQuerying) {
-          this.$fun.showMessage('查询中，请稍后！', 'error')
+          this.$prompt.showMessage('查询中，请稍后！', 'error')
           return
         }
         /* 校验查询条件是否设置完全 */
@@ -192,88 +195,68 @@
         this.getSelectedParams()
         this.tableColumn = []
         this.tableColumn = Object.keys(this.selectedParams)
-        this.$axios
-          .post(`${this.$var.baseUrl.satManager}/param/getParamDataPaging`, {
-            paraIdArr: Object.values(this.selectedParams),
-            isDelay: this.isDelay,
-            searchTimeRange: this.searchTimeRange,
-            searchTimeType: this.searchTimeType,
-            current: this.currentPage,
-            size: this.pageSize
+        let promise = await ParamDataModel.getParamDataPaging(Object.values(this.selectedParams), this.isDelay, this.searchTimeRange, this.searchTimeType, this.currentPage, this.pageSize)
+        let page = promise.data
+        let records = page.records
+        if (!records || !records.length) {
+          this.$prompt.showMessage('无符合条件数据...', 'error')
+          this.tableData = []
+          this.$refs.plTable.reloadData(this.tableData)
+          this.isQuerying = false
+          return
+        }
+        this.totalSize = page.total
+        let data = records[0]
+        /* 处理后端返回对象为el-table所需格式 */
+        let tableDataList = []
+        let tableData = null
+        let loopCount = 1
+        for (let key in data) {
+          tableData = {}
+          tableData.index = (this.currentPage - 1) * this.pageSize + loopCount++
+          tableData.satelliteTime = key
+          data[key].forEach(item => {
+            tableData[item.paramId] = item
           })
-          .then(response => {
-            let page = response.data
-            let records = page.records
-            if (!records || !records.length) {
-              this.$fun.showMessage('无符合条件数据...', 'error')
-              this.tableData = []
-              this.$refs.plTable.reloadData(this.tableData)
-              this.isQuerying = false
-              return
-            }
-            this.totalSize = page.total
-            let data = records[0]
-            /* 处理后端返回对象为el-table所需格式 */
-            let tableDataList = []
-            let tableData = null
-            let loopCount = 1
-            for (let key in data) {
-              tableData = {}
-              tableData.index = (this.currentPage - 1) * this.pageSize + loopCount++
-              tableData.satelliteTime = key
-              data[key].forEach(item => {
-                tableData[item.paramId] = item
-              })
-              tableDataList.push(tableData)
-            }
-            this.tableData = tableDataList
-            this.$refs.plTable.reloadData(this.tableData)
-            this.isQuerying = false
-          })
-          .catch(error => {
-            this.isQuerying = false
-            console.log(error)
-          })
+          tableDataList.push(tableData)
+        }
+        this.tableData = tableDataList
+        this.$refs.plTable.reloadData(this.tableData)
+        this.isQuerying = false
       },
       /**
        * 初始化参数穿梭框数据
        */
-      initParamTransferData () {
-        this.$axios
-          .post(`${this.$var.baseUrl.satManager}/param/getParamSearchTreeOptions`, {})
-          .then(response => {
-            this.paramTransferToData = []
-            let respData = response.data
-            let paramTransferData = []
-            for (let satelliteInfo in respData) {
-              let level1 = {}
-              level1.id = satelliteInfo
-              level1.pid = 0
-              level1.label = satelliteInfo.split('_')[1]
-              level1.children = []
-              for (let pkgInfo in respData[satelliteInfo]) {
-                let level2 = {}
-                level2.id = satelliteInfo + '_' + pkgInfo
-                level2.pid = satelliteInfo
-                level2.label = pkgInfo
-                level2.children = []
-                respData[satelliteInfo][pkgInfo].forEach((item, index) => {
-                  let level3 = {}
-                  level3.id = item.id
-                  level3.pid = satelliteInfo + '_' + pkgInfo
-                  level3.label = item.paraCode + '_' + item.paraName
-                  level3.children = []
-                  level2.children.push(level3)
-                })
-                level1.children.push(level2)
-              }
-              paramTransferData.push(level1)
-            }
-            this.paramTransferFromData = paramTransferData
-          })
-          .catch(error => {
-            console.log(error)
-          })
+      async initParamTransferData () {
+        let promise = await ParamModel.getParamSearchTreeOptions()
+        this.paramTransferToData = []
+        let respData = promise.data
+        let paramTransferData = []
+        for (let satelliteInfo in respData) {
+          let level1 = {}
+          level1.id = satelliteInfo
+          level1.pid = 0
+          level1.label = satelliteInfo.split('_')[1]
+          level1.children = []
+          for (let pkgInfo in respData[satelliteInfo]) {
+            let level2 = {}
+            level2.id = satelliteInfo + '_' + pkgInfo
+            level2.pid = satelliteInfo
+            level2.label = pkgInfo
+            level2.children = []
+            respData[satelliteInfo][pkgInfo].forEach((item, index) => {
+              let level3 = {}
+              level3.id = item.id
+              level3.pid = satelliteInfo + '_' + pkgInfo
+              level3.label = item.paraCode + '_' + item.paraName
+              level3.children = []
+              level2.children.push(level3)
+            })
+            level1.children.push(level2)
+          }
+          paramTransferData.push(level1)
+        }
+        this.paramTransferFromData = paramTransferData
       },
       /**
        * 监听参数穿梭框组件添加

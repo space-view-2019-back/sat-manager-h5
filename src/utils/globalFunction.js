@@ -1,6 +1,3 @@
-import axiosInstance from './http'
-import globalVariable from './globalVariable'
-import { Message, Notification } from 'element-ui'
 import echarts from 'echarts'
 
 export default {
@@ -9,10 +6,10 @@ export default {
    */
   isSupportLocalStorage () {
     if (window.localStorage) {
-      // this.$fun.showNotification('通知', '浏览器支持localstorage', 'success')
+      // this.$prompt.showNotification('通知', '浏览器支持localstorage', 'success')
       return true
     } else {
-      this.$fun.showNotification('通知', '不支持localstorage，请尝试升级浏览器内核或更换浏览器', 'error')
+      this.$prompt.showNotification('通知', '不支持localstorage，请尝试升级浏览器内核或更换浏览器', 'error')
       return false
     }
   },
@@ -21,48 +18,6 @@ export default {
    */
   isMobile () {
     return navigator.userAgent.match(/(phone|pad|pod|iPhone|iPod|ios|iPad|Android|Mobile|BlackBerry|IEMobile|MQQBrowser|JUC|Fennec|wOSBrowser|BrowserNG|WebOS|Symbian|Windows Phone)/i)
-  },
-  /**
-   * 显示消息，一般用于显示系统info
-   * type：success、warning、info、error
-   */
-  showMessage (msg, type = 'info', duration = 2000, closable = true) {
-    Message({
-      showClose: closable,
-      message: msg,
-      type: type,
-      duration: duration
-    })
-  },
-  /**
-   * 显示通知,一般用于显示系统error
-   * type：success、warning、info、error
-   * position：top-left、top-right、bottom-left、bottom-right
-   */
-  showNotification (title, msg, type = 'error', duration = 2000, position = 'bottom-right') {
-    Notification({
-      paramTransferTitle: title,
-      message: msg,
-      type: type,
-      duration: duration,
-      position: position
-    })
-  },
-
-  /**
-   * 获得短链接
-   */
-  getShortUrl (originUrl, expireDate) {
-    return new Promise((resolve, reject) => {
-      axiosInstance.post(`${globalVariable.baseUrl.shortUrl}/generateShortUrl`, {
-        url: originUrl,
-        expireDate: expireDate
-      }).then((response) => {
-        resolve(response)
-      }).catch((error) => {
-        reject(error)
-      })
-    })
   },
   /**
    * 转换Json为jsObj
@@ -113,7 +68,7 @@ export default {
             start = temp.setMonth(temp.getMonth() - interval)
             break
           default:
-            this.$fun.showNotification('函数调用错误', 'generateShortcut中传入的timeFlag错误!!!')
+            this.$prompt.showNotification('函数调用错误', 'generateShortcut中传入的timeFlag错误!!!')
         }
         start = new Date(start)
         picker.$emit('pick', [start, end])

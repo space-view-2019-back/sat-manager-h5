@@ -69,7 +69,7 @@
       submitForm () {
         /* 校验用户名密码 */
         if (!this.form.username || !this.form.password) {
-          this.$fun.showMessage('用户名或密码不能为空!', 'error')
+          this.$prompt.showMessage('用户名或密码不能为空!', 'error')
           this.verify.visible = false
           return
         }

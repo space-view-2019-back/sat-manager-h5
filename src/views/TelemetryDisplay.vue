@@ -69,6 +69,8 @@
 </template>
 
 <script>
+  import ParamModel from '../api/ParamModel'
+
   export default {
     data () {
       return {
@@ -104,27 +106,16 @@
       /**
        * 根据路由参数初始化页面数据
        */
-      initPageDataByUrl () {
+      async initPageDataByUrl () {
         const { satelliteId, packageCode } = this.$route.params
-        this.$axios
-          .post(`${this.$var.baseUrl.satManager}/param/getTelemetryPaging`, {
-            satelliteId: satelliteId,
-            paraCode: packageCode,
-            current: this.currentPage,
-            size: this.pageSize
-          })
-          .then(response => {
-            const page = response.data
-            this.totalSize = page.total
-            this.tableDataDisplay = this.tableDataBackup = page.records
-            this.transferParamListToMap()
-            this.getHistoryData()
-            this.initSearchOptions()
-            this.clearSearchCondition()
-          })
-          .catch(error => {
-            console.log(error)
-          })
+        let promise = await ParamModel.getParamByConditionPaging(satelliteId, packageCode, this.currentPage, this.pageSize)
+        const page = promise.data
+        this.totalSize = page.total
+        this.tableDataDisplay = this.tableDataBackup = page.records
+        this.transferParamListToMap()
+        this.getHistoryData()
+        this.initSearchOptions()
+        this.clearSearchCondition()
       },
       /**
        * 将paramList转换成key为paraCode的paraCodeParamMap
@@ -140,39 +131,22 @@
        */
       getHistoryData () {
         const { satelliteId } = this.$route.params
-        this.$axios
-          .post(`${this.$var.baseUrl.satManager}/param/getHistoryByCondition`, {
-            satelliteId: satelliteId
-          })
-          .then(response => {
-          })
-          .catch(error => {
-            console.log(error)
-          })
+        ParamModel.getHistoryByCondition(satelliteId)
       },
       /**
        * 初始化paraCode搜索框选项
        */
-      initSearchOptions () {
+      async initSearchOptions () {
         const { satelliteId, packageCode } = this.$route.params
-        this.$axios
-          .post(`${this.$var.baseUrl.satManager}/param/getParamSearchOptions`, {
-            satelliteId: satelliteId,
-            paraCode: packageCode
-          })
-          .then(response => {
-            this.paraSearchOptionsAllBackup = response.data
-            this.paraSearchOptionsBackup = this.paraSearchOptionsAllBackup
-            this.paraSearchOptionsDisplay = this.paraSearchOptionsBackup.slice(0, this.paraSelectPageSize)
-          })
-          .catch(error => {
-            console.log(error)
-          })
+        let promise = await ParamModel.getParamSelectOptions(satelliteId, packageCode)
+        this.paraSearchOptionsAllBackup = promise.data
+        this.paraSearchOptionsBackup = this.paraSearchOptionsAllBackup
+        this.paraSearchOptionsDisplay = this.paraSearchOptionsBackup.slice(0, this.paraSelectPageSize)
       },
       /**
        * 搜索框输入paraCode触发
        */
-      remoteGetSearchOptions (condition) {
+      async remoteGetSearchOptions (condition) {
         condition = condition.trim()
         if (!condition) {
           this.paraSearchOptionsBackup = this.paraSearchOptionsAllBackup
@@ -181,20 +155,10 @@
         }
         this.paraSearchLoading = true
         const { satelliteId, packageCode } = this.$route.params
-        this.$axios
-          .post(`${this.$var.baseUrl.satManager}/param/getParamSearchOptions`, {
-            satelliteId: satelliteId,
-            paraCodeType: packageCode,
-            paraCode: condition.toUpperCase().split('_')[0]
-          })
-          .then(response => {
-            this.paraSearchOptionsBackup = response.data
-            this.paraSearchOptionsDisplay = this.paraSearchOptionsBackup.slice(0, this.paraSelectPageSize)
-            this.paraSearchLoading = false
-          })
-          .catch(error => {
-            console.log(error)
-          })
+        let promise = await ParamModel.getParamSelectOptions(satelliteId, packageCode, condition.toUpperCase().split('_')[0])
+        this.paraSearchOptionsBackup = promise.data
+        this.paraSearchOptionsDisplay = this.paraSearchOptionsBackup.slice(0, this.paraSelectPageSize)
+        this.paraSearchLoading = false
       },
       /**
        * 清除搜索框内容
@@ -264,14 +228,14 @@
        * 连接建立之后执行回调函数
        */
       websocket_onopen () {
-        this.$fun.showNotification('提示', '与服务器连接成功，遥测数据显示正常！', 'success', 800)
+        this.$prompt.showNotification('提示', '与服务器连接成功，遥测数据显示正常！', 'success', 800)
         this.startWebSocketHeartBeat()
       },
       /**
        * 连接建立失败重连
        */
       websocket_onerror () {
-        this.$fun.showNotification('错误', 'WebSocket断开连接，遥测数据显示异常！')
+        this.$prompt.showNotification('错误', 'WebSocket断开连接，遥测数据显示异常！')
         this.initWebSocket()
       },
       /**
@@ -345,38 +309,28 @@
       /**
        * 监听 参数代号/名称 搜索框
        */
-      paraSearchValue (oldValue, newValue) {
-        let condition = this.paraSearchValue.trim()
-        if (!condition) {
+      async paraSearchValue (oldValue, newValue) {
+        let paraCode = this.paraSearchValue.trim()
+        if (!paraCode) {
           this.tableDataDisplay = this.tableDataBackup
           return this.tableDataBackup
         }
-        condition = condition.split('_')[0].toUpperCase()
+        paraCode = paraCode.split('_')[0].toUpperCase()
         let result = []
-        let resultParam = this.paraCodeParamMap[condition]
+        let resultParam = this.paraCodeParamMap[paraCode]
         if (resultParam) {
           result.push(resultParam)
           this.tableDataDisplay = result
           return
         }
         const { satelliteId, packageCode } = this.$route.params
-        this.$axios
-          .post(`${this.$var.baseUrl.satManager}/param/getTelemetry`, {
-            satelliteId: satelliteId,
-            paraCode: condition,
-            paraCodeType: packageCode
-          })
-          .then(response => {
-            resultParam = response.data[0]
-            this.tableDataDisplay = []
-            this.tableDataDisplay.push(resultParam)
-            this.paraCodeParamMap[resultParam.paraCode] = resultParam
-            result.push(resultParam)
-            this.tableDataDisplay = result
-          })
-          .catch(error => {
-            console.log(error)
-          })
+        let promise = await ParamModel.getParamByCondition(satelliteId, paraCode, packageCode)
+        resultParam = promise.data[0]
+        this.tableDataDisplay = []
+        this.tableDataDisplay.push(resultParam)
+        this.paraCodeParamMap[resultParam.paraCode] = resultParam
+        result.push(resultParam)
+        this.tableDataDisplay = result
       }
     }
   }

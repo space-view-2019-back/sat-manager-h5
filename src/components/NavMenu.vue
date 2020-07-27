@@ -8,8 +8,8 @@
         <span v-text="menu.name"/>
       </template>
       <div v-if="menu.children.length">
-        <el-menu-item v-for="(child) in menu.children" :key="child.menuId"
-                      :index="child.url" v-text="child.name">
+        <el-menu-item v-for="(child) in menu.children" :key="child.menuId" :index="child.url"
+                      v-text="child.name">
         </el-menu-item>
       </div>
     </el-submenu>
@@ -18,6 +18,7 @@
 
 <script>
   import { mapState } from 'vuex'
+  import MenuModel from '../api/MenuModel'
 
   export default {
     name: 'NavMenu',
@@ -39,17 +40,10 @@
       /**
        * 获取用户菜单
        */
-      getRoleMenus () {
-        this.$axios
-          .post(`${this.$var.baseUrl.satManager}/menu/getRolesMenus`, {
-            roleId: 1
-          })
-          .then(response => {
-            this.menuList = response.data
-          })
-          .catch(error => {
-            console.log(error)
-          })
+      async getRoleMenus () {
+        let roleId = 1
+        let promise = await MenuModel.getRoleMenus(roleId)
+        this.menuList = promise.data
       }
     },
     computed: {
