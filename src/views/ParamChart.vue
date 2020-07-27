@@ -112,7 +112,7 @@
         yOffset: 1.5,
         selectedParams: [],
         selectedParamsRange: [],
-        pageSize: 5000,
+        pageSize: 500, // 后端接口配置的最大限制为500
         totalSize: 0,
         currentPage: 1,
         xDataZoomStartValue: 0,
@@ -504,7 +504,7 @@
             this.currentPage += 1
             paramDataPagingPromise = await this.getParamDataPaging()
             records = paramDataPagingPromise.data.records[0]
-            // console.log('后续分片:' + records)
+            console.log('后续分片:' + records)
             source = this.handleParamDataPagingData(records)
             // 3.1 动态插入数据
             this.echartOption.dataset.source.push(...source)
