@@ -119,7 +119,6 @@
         },
         isQuerying: false, // 是否正在查询标志
         selectedParams: [],
-        selectedParamsParaValueRange: [],
         /* ECharts所用参数 */
         echartOption: {},
         echartObj: null,
@@ -287,15 +286,9 @@
         this.isQuerying = true
         this.page.current = 1
         this.getSelectedParams()
-        this.initECharts()
-        /* 获取制定时间段paraValue和星时范围 */
-        let selectedParamIdArr = Object.values(this.selectedParams)
-        let paraValueRangePromise = await ParamDataModel.getParamDataValueRange(selectedParamIdArr, this.isDelay, this.searchTime.range, this.searchTime.type)
-        let satelliteTimeRangePromise = await ParamDataModel.getParamDataSatelliteTimeRange(selectedParamIdArr, this.isDelay, this.searchTime.range, this.searchTime.type)
-        this.selectedParamsParaValueRange = paraValueRangePromise.data
-        let satelliteTimeRange = satelliteTimeRangePromise.data
         /* 开始分片绘制曲线 */
         // 1. 首次分片
+        let selectedParamIdArr = Object.values(this.selectedParams)
         let paramDataPagingPromise = await ParamDataModel.getParamDataGroupByParamIdPaging(selectedParamIdArr
           , this.isDelay, this.searchTime.range, this.searchTime.type, this.page.current, this.page.size)
         let page = paramDataPagingPromise.data
@@ -306,11 +299,20 @@
           this.isQuerying = false
           return
         }
+
+        /* 获取制定时间段paraValue和星时范围 */
+        let paraValueRangePromise = await ParamDataModel.getParamDataValueRange(selectedParamIdArr, this.isDelay, this.searchTime.range, this.searchTime.type)
+        let satelliteTimeRangePromise = await ParamDataModel.getParamDataSatelliteTimeRange(selectedParamIdArr, this.isDelay, this.searchTime.range, this.searchTime.type)
+        let paraValueRange = paraValueRangePromise.data
+        let satelliteTimeRange = satelliteTimeRangePromise.data
+
         /* 设置分片参数 */
         this.page.total = page.total
         records = records[0]
+
         // console.log('首次分片:' + records)
         /* 1.1 处理返回数据 */
+        this.initECharts()
         /* 1.1.1 生成dataset.source */
         let dataAll = this.handleParamDataPagingData(records)
         /* 1.1.2 生成生成series、xAxis、yAxis、dataZoom.yAxisIndex */
@@ -360,14 +362,14 @@
                 return 0
               }
               let paramId = this.selectedParams[paramName]
-              return this.selectedParamsParaValueRange[paramId].min
+              return paraValueRange[paramId].min
             },
             max: () => {
               if (i === selectedParamsLength) {
                 return 0
               }
               let paramId = this.selectedParams[paramName]
-              return this.selectedParamsParaValueRange[paramId].max
+              return paraValueRange[paramId].max
             },
             show: false,
             name: paramName
@@ -569,7 +571,6 @@
         const elMainPadding = 10
         let searchFormHeight = document.getElementsByClassName('el-collapse')[0].offsetHeight
         let searchFormWidth = document.getElementsByClassName('el-collapse')[0].offsetWidth
-        this.$prompt.showMessage(searchFormWidth)
         const searchFormPadding = 25
         let top = pageHeaderHeight + elMainPadding + searchFormHeight + searchFormPadding
         let chartHeight = (clientHeight - top) + 'px'
