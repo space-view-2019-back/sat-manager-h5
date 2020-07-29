@@ -9,7 +9,7 @@
         <el-form :inline="true" class="param-query__search-form">
           <!-- 查询参数选择 -->
           <el-form-item label="查询参数">
-            <el-popover trigger="click" v-model="paramTransfer.isShow">
+            <el-popover trigger="click" v-model="paramTransfer.isShowPopover">
               <wl-tree-transfer :title="['所有参数', '已选参数']" :defaultProps="{label:'label'}"
                                 :from_data='paramTransfer.fromData' :to_data='paramTransfer.toData'
                                 @addBtn='paramTransferAdd' @removeBtn='paramTransferRemove'
@@ -17,9 +17,9 @@
                                 width="100vw" height='100vh' filter transferOpenNode>
               </wl-tree-transfer>
               <div :style="[{display: 'flex'},{'justify-content': 'center'}]">
-                <el-button @click="paramTransfer.isShow=false">确定</el-button>
+                <el-button @click="paramTransfer.isShowPopover=false">确定</el-button>
               </div>
-              <el-button style="margin-right: 10px" slot="reference" @click="paramTransfer.isShow=false">
+              <el-button style="margin-right: 10px" slot="reference" @click="paramTransfer.isShowPopover=false">
                 选择参数
               </el-button>
             </el-popover>
@@ -98,7 +98,7 @@
             this.$fun.generateShortcut('近1月', 'month', 1)
           ]
         },
-        /* 搜索框 */
+        /* 时间搜索框 */
         searchTime: {
           type: 1, // 星上时间(1)/入库时间(2)标志
           range: null // 入库时间搜索所用参数
@@ -107,7 +107,7 @@
         isDelay: false,
         /* 参数穿梭框所用参数 */
         paramTransfer: {
-          isShow: false,
+          isShowPopover: false,
           fromData: [],
           toData: []
         },
@@ -154,7 +154,7 @@
     },
     mounted () {
       /* 造测试数据 */
-      this.generateTestData()
+      // this.generateTestData()
 
       /* echarts宽度自适应 */
       window.onresize = () => {

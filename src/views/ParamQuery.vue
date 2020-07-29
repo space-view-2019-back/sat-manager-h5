@@ -9,29 +9,29 @@
         <el-form :inline="true" class="param-query__search-form">
           <!-- 参数选择  参数元素量很大 不用时直接销毁dom 避免重绘渲染开销 -->
           <el-form-item label="查询参数">
-            <el-popover trigger="click" @hide="toggleParamTransfer" v-model="isShowParamTransferPopover">
+            <el-popover trigger="click" @hide="toggleParamTransfer" v-model="paramTransfer.isShowPopover">
               <wl-tree-transfer :title="['所有参数', '已选参数']" :defaultProps="{label:'label'}"
-                                :from_data='paramTransferFromData' :to_data='paramTransferToData'
+                                :from_data='paramTransfer.fromData' :to_data='paramTransfer.toData'
                                 @addBtn='paramTransferAdd' @removeBtn='paramTransferRemove'
                                 :style="[{'max-width':'800px'},{'max-height':'600px'}]"
-                                width="100vw" height='100vh' filter transferOpenNode v-if="isShowParamTransfer">
+                                width="100vw" height='100vh' filter transferOpenNode v-if="paramTransfer.isShow">
               </wl-tree-transfer>
               <div :style="[{display: 'flex'},{'justify-content': 'center'}]">
-                <el-button @click="isShowParamTransferPopover=false">确定</el-button>
+                <el-button @click="paramTransfer.isShowPopover=false">确定</el-button>
               </div>
               <el-button style="margin-right: 10px" slot="reference" @click="toggleParamTransfer">选择参数</el-button>
             </el-popover>
           </el-form-item>
           <!-- 入库时间/星上时间标志 -->
           <el-form-item :style="[{width: '110px'},{'margin-right': '0px'},{'margin-top': '1px'}]">
-            <el-select v-model="searchTimeType" placeholder="时间类型">
+            <el-select v-model="searchTime.type" placeholder="时间类型">
               <el-option :key="1" label="星上时间" :value="1"/>
               <el-option :key="2" label="实际时间" :value="2"/>
             </el-select>
           </el-form-item>
           <!-- 时间选择器 -->
           <el-form-item label="">
-            <el-date-picker v-model="searchTimeRange" type="datetimerange" :picker-options="timePickerOptions"
+            <el-date-picker v-model="searchTime.range" type="datetimerange" :picker-options="timePickerOptions"
                             range-separator="至" start-placeholder="开始时间" end-placeholder="结束时间"
                             class="param-query__time-condition" value-format="yyyy-MM-dd HH:mm:ss">
             </el-date-picker>
@@ -85,8 +85,8 @@
     <!-- Pagination -->
     <div class="param-query__pagination-container">
       <el-pagination background layout="total,prev, pager, next,jumper"
-                     :page-size="pageSize" :total="totalSize"
-                     :current-page.sync="currentPage" @current-change="QueryByCondition"/>
+                     :page-size="page.size" :total="page.total"
+                     :current-page.sync="page.current" @current-change="QueryByCondition"/>
     </div>
   </div>
 </template>
@@ -98,12 +98,9 @@
   export default {
     data () {
       return {
-        websocket: undefined,
         tableMaxHeight: '800px',
-        webSocketHeartBeatIntervalId: undefined,
         /* 卫星搜索所用参数 */
         satelliteOptions: [],
-        satelliteValue: null,
         /* 入库时间/星时搜索共用参数 */
         timePickerOptions: {
           shortcuts: [
@@ -117,28 +114,33 @@
             this.$fun.generateShortcut('近1月', 'month', 1)
           ]
         },
-        /* 星上时间(1)/入库时间(2)标志 */
-        searchTimeType: 1,
-        /* 入库时间搜索所用参数 */
-        searchTimeRange: null,
+        /* 时间搜索框 */
+        searchTime: {
+          type: 1, // 星上时间(1)/入库时间(2)标志
+          range: null // 入库时间搜索所用参数
+        },
         /* 是否显示源码值 */
         isShowRawValue: false,
         /* 实时(f)/延时标志(t)搜索所用参数 */
         isDelay: false,
         /* 参数穿梭框所用参数 */
-        isShowParamTransferPopover: false,
-        isShowParamTransfer: false,
-        paramTransferFromData: [], // 包含所有level数据
-        paramTransferToData: [],
+        paramTransfer: {
+          isShowPopover: false,
+          isShow: false,
+          fromData: [],
+          toData: []
+        },
         /* 是否正在查询标志 */
         isQuerying: false,
         /* DataTable所用参数 */
         tableColumn: null,
         tableData: [],
-        /* Pagination所用参数 */
-        pageSize: 500,
-        totalSize: 0,
-        currentPage: 1
+        /* 数据分页 */
+        page: {
+          size: 500,
+          total: 0,
+          current: 1
+        }
       }
     },
     created () {
@@ -152,24 +154,24 @@
        * toggle参数穿梭框显示
        */
       toggleParamTransfer () {
-        if (this.isShowParamTransfer) {
+        if (this.paramTransfer.isShow) {
           setTimeout(() => {
-            this.isShowParamTransfer = !this.isShowParamTransfer
+            this.paramTransfer.isShow = !this.paramTransfer.isShow
           }, 200)
         } else {
-          this.isShowParamTransfer = !this.isShowParamTransfer
+          this.paramTransfer.isShow = !this.paramTransfer.isShow
         }
       },
       /**
        * 校验查询条件
        */
       validQueryCondition () {
-        if (this.paramTransferToData.length === 0) {
+        if (this.paramTransfer.toData.length === 0) {
           this.$prompt.showMessage('未选择查询参数!', 'error')
           return false
         }
 
-        let isTimeRangeValid = this.searchTimeRange && this.searchTimeRange.length
+        let isTimeRangeValid = this.searchTime.range && this.searchTime.range.length
         if (!isTimeRangeValid) {
           this.$prompt.showMessage('未选择查询时间范围!', 'error')
           return false
@@ -191,11 +193,11 @@
           return
         }
         this.isQuerying = true
-        this.currentPage = 1
+        this.page.current = 1
         this.getSelectedParams()
         this.tableColumn = []
         this.tableColumn = Object.keys(this.selectedParams)
-        let promise = await ParamDataModel.getParamDataPaging(Object.values(this.selectedParams), this.isDelay, this.searchTimeRange, this.searchTimeType, this.currentPage, this.pageSize)
+        let promise = await ParamDataModel.getParamDataPaging(Object.values(this.selectedParams), this.isDelay, this.searchTime.range, this.searchTime.type, this.page.current, this.page.size)
         let page = promise.data
         let records = page.records
         if (!records || !records.length) {
@@ -205,7 +207,7 @@
           this.isQuerying = false
           return
         }
-        this.totalSize = page.total
+        this.page.total = page.total
         let data = records[0]
         /* 处理后端返回对象为el-table所需格式 */
         let tableDataList = []
@@ -213,7 +215,7 @@
         let loopCount = 1
         for (let key in data) {
           tableData = {}
-          tableData.index = (this.currentPage - 1) * this.pageSize + loopCount++
+          tableData.index = (this.page.current - 1) * this.page.size + loopCount++
           tableData.satelliteTime = key
           data[key].forEach(item => {
             tableData[item.paramId] = item
@@ -229,7 +231,7 @@
        */
       async initParamTransferData () {
         let promise = await ParamModel.getParamSearchTreeOptions()
-        this.paramTransferToData = []
+        this.paramTransfer.toData = []
         let respData = promise.data
         let paramTransferData = []
         for (let satelliteInfo in respData) {
@@ -256,19 +258,19 @@
           }
           paramTransferData.push(level1)
         }
-        this.paramTransferFromData = paramTransferData
+        this.paramTransfer.fromData = paramTransferData
       },
       /**
        * 监听参数穿梭框组件添加
        */
       paramTransferAdd (fromData, toData, obj) {
-        this.paramTransferToData = toData
+        this.paramTransfer.toData = toData
       },
       /**
        * 监听参数穿梭框组件移除
        */
       paramTransferRemove (fromData, toData, obj) {
-        this.paramTransferToData = toData
+        this.paramTransfer.toData = toData
       },
       /**
        * 根据条件给table中某row上色
@@ -315,8 +317,8 @@
        */
       getSelectedParams () {
         let selectedParams = {} // key-'paramCode_paraName(satelliteCnName)' value-'param_id'
-        let satelliteLen = this.paramTransferToData.length // 选了多少颗卫星的参数
-        this.paramTransferToData.forEach(satellite => {
+        let satelliteLen = this.paramTransfer.toData.length // 选了多少颗卫星的参数
+        this.paramTransfer.toData.forEach(satellite => {
           satellite.children.forEach(pkg => {
             pkg.children.forEach(param => {
               if (satelliteLen !== 1) {
