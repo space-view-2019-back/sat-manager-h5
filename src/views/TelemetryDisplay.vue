@@ -309,7 +309,7 @@
       /**
        * 监听 参数代号/名称 搜索框
        */
-      async paraSearchValue (oldValue, newValue) {
+      async paraSearchValue (newValue, oldValue) {
         let paraCode = this.paraSearchValue.trim()
         if (!paraCode) {
           this.tableDataDisplay = this.tableDataBackup

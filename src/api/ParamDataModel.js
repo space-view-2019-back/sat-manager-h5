@@ -63,7 +63,7 @@ export default {
    * @param searchTimeType 时间类型，星上时间(1)/入库时间(2)
    */
   getParamDataSatelliteTimeRange (paraIdArr, isDelay, searchTimeRange, searchTimeType) {
-    return axios.post(`${globalVariable.baseUrl.satManager}/paramData/getParamDataValueRange`, {
+    return axios.post(`${globalVariable.baseUrl.satManager}/paramData/getParamDataSatelliteTimeRange`, {
       paraIdArr: paraIdArr,
       isDelay: isDelay,
       searchTimeRange: searchTimeRange,
