@@ -1,20 +1,20 @@
 /* Vue */
 import Vue from 'vue'
-import App from './App.vue'
-import router from './router'
-import store from './store/store'
-import directives from './directives'
+import App from '@/App.vue'
+import router from '@/router'
+import store from 'store/store'
+import directives from '@/directives'
 /* Element-UI */
 import ElementUI from 'element-ui'
 import 'element-ui/lib/theme-chalk/index.css'
 /* Service Worker */
-import './registerServiceWorker'
+import '@/registerServiceWorker'
 /* 引入工具类 */
-import axiosInstance from './utils/http'
-import globalVariable from './utils/globalVariable'
-import globalFunction from './utils/globalFunction'
-import prompt from './utils/prompt'
-import desUtil from './utils/des'
+import axiosInstance from 'utils/http'
+import globalVariable from 'utils/globalVariable'
+import globalFunction from 'utils/globalFunction'
+import prompt from 'utils/prompt'
+import desUtil from 'utils/des'
 /* PL-Table */
 import plTable from 'pl-table'
 import 'pl-table/themes/index.css' // 引入样式（必须引入)，vuecli3.0不需要配置，cli2.0请查看webpack是否配置了url-loader对woff，ttf文件的引用,不配置会报错哦

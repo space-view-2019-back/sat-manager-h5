@@ -92,8 +92,8 @@
 </template>
 
 <script>
-  import ParamDataModel from '../api/ParamDataModel'
-  import ParamModel from '../api/ParamModel'
+  import ParamDataModel from 'api/ParamDataModel'
+  import ParamModel from 'api/ParamModel'
 
   export default {
     data () {

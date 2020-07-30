@@ -21,8 +21,8 @@
 </template>
 
 <script>
-  import NavMenu from './components/NavMenu'
-  import PageHeader from './components/PageHeader'
+  import NavMenu from 'components/NavMenu'
+  import PageHeader from 'components/PageHeader'
 
   export default {
     components: {

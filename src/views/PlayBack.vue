@@ -15,7 +15,7 @@
 </template>
 
 <script>
-  import FrameModel from '../api/FrameModel'
+  import FrameModel from 'api/FrameModel'
 
   export default {
     data () {

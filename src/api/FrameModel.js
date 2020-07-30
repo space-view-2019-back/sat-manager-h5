@@ -1,5 +1,5 @@
-import axios from '../utils/http'
-import globalVariable from '../utils/globalVariable'
+import axios from 'utils/http'
+import globalVariable from 'utils/globalVariable'
 
 export default {
   /**

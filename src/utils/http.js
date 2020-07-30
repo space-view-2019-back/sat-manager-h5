@@ -3,10 +3,10 @@
  * 请求拦截、响应拦截、错误统一处理
  */
 import axios from 'axios'
-// import router from '../router'
-// import store from '../store/index'
-import globalVariable from './globalVariable'
-import globalFunction from './globalFunction'
+// import router from 'router'
+// import store from 'store/index'
+import globalVariable from 'utils/globalVariable'
+import globalFunction from 'utils/globalFunction'
 import qs from 'qs'
 
 /**

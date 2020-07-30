@@ -1,10 +1,10 @@
 import Vue from 'vue'
 import VueRouter from 'vue-router'
-import TelemetryDisplay from '../views/TelemetryDisplay'
-import ParamQuery from '../views/ParamQuery'
-import PlayBack from '../views/PlayBack'
-import ParamChart from '../views/ParamChart'
-import LoginPage from '../views/LoginPage'
+import TelemetryDisplay from 'views/TelemetryDisplay'
+import ParamQuery from 'views/ParamQuery'
+import PlayBack from 'views/PlayBack'
+import ParamChart from 'views/ParamChart'
+import LoginPage from 'views/LoginPage'
 
 Vue.use(VueRouter)
 

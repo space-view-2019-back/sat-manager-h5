@@ -1,3 +1,10 @@
+const path = require('path')
+
+function resolve (dir) {
+  // path.join(String[]) 用于将字符串拼接成路径，字符串中间加上'\'用于分割父子目录
+  return path.join(__dirname, dir)
+}
+
 module.exports = {
   /* 输出文件目录：在npm run build时，生成文件的目录名称 */
   outputDir: 'dist',
@@ -11,6 +18,19 @@ module.exports = {
   filenameHashing: true,
   /* 代码保存时进行eslint检测 */
   lintOnSave: true,
+  /* webpack 配置进行更细粒度的修改  https://cli.vuejs.org/zh/config/#chainwebpack */
+  chainWebpack: (config) => {
+    // 修改文件引入自定义路径
+    config.resolve.alias
+      // .set('@', resolve('src')) // vue-cli3默认设置就是@对应src
+      .set('api', resolve('src/api'))
+      .set('assets', resolve('src/assets'))
+      .set('components', resolve('src/components'))
+      .set('router', resolve('src/router'))
+      .set('store', resolve('src/store'))
+      .set('utils', resolve('src/utils'))
+      .set('views', resolve('src/views'))
+  },
   /* webpack-dev-server 相关配置 */
   devServer: {
     /* 自动打开浏览器 */

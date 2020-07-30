@@ -18,7 +18,7 @@
 
 <script>
   import { mapState } from 'vuex'
-  import MenuModel from '../api/MenuModel'
+  import MenuModel from 'api/MenuModel'
 
   export default {
     name: 'NavMenu',

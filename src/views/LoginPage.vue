@@ -88,7 +88,7 @@
       initVerifyImgs () {
         const picNum = 42
         for (let i = 1; i <= picNum; i++) {
-          this.verify.imgs.push(require(`../assets/images/verify/${i}.jpg`))
+          this.verify.imgs.push(require(`assets/images/verify/${i}.jpg`))
         }
       }
     }
