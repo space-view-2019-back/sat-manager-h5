@@ -58,9 +58,8 @@
 
     <plx-table-grid ref="plTable" class="param-query__table"
                     stripe empty-text="无符合条件数据..." size="small"
-                    :use-virtual="true" :excess-rows="0"
-                    :max-height="tableMaxHeight" :header-drag-style="true"
-                    :row-height="40" :row-class-name="paintRow"
+                    :use-virtual="true" :excess-rows="0" :header-drag-style="true"
+                    :max-height="tableMaxHeight" :row-height="40"
                     v-loading="isQuerying"
                     element-loading-text="拼命加载中"
                     element-loading-spinner="el-icon-loading"
@@ -271,14 +270,6 @@
        */
       paramTransferRemove (fromData, toData, obj) {
         this.paramTransfer.toData = toData
-      },
-      /**
-       * 根据条件给table中某row上色
-       */
-      paintRow ({ row, rowIndex }) {
-        if (this.tableData[rowIndex].exceedThreshold) {
-          return 'row--warning'
-        }
       },
       /**
        * 初始化table最大高度

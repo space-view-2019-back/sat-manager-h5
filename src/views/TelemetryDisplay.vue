@@ -178,7 +178,7 @@
        * 根据条件给table中某row上色
        */
       paintRow ({ row, rowIndex }) {
-        if (this.tableDataDisplay[rowIndex].exceedThreshold) {
+        if (this.tableDataDisplay[rowIndex].errorFlag) {
           return 'row--warning'
         }
       },
@@ -190,7 +190,7 @@
           return
         }
         this.$fun.parseJsonToObj(message).forEach((value) => {
-          let { paraCode, rawValueHex, paraValueWithUnit, minValue, maxValue, isExceedThreshold, satelliteTime, dataUpdateTime } = value
+          let { paraCode, rawValueHex, paraValueWithUnit, minValue, maxValue, errorFlag, satelliteTime, dataUpdateTime } = value
           let param = this.paraCodeParamMap[paraCode]
           if (param) {
             /* 设置源码值、设置工程值、星时 */
@@ -198,8 +198,21 @@
             param.satelliteTime = satelliteTime.replace('T', ' ')
             param.dataUpdateTime = dataUpdateTime.replace('T', ' ')
             /* 门限异常标志、工程值 */
-            param.exceedThreshold = isExceedThreshold
-            param.paraValue = isExceedThreshold ? `${paraValueWithUnit}(${minValue},${maxValue})` : paraValueWithUnit
+            param.errorFlag = errorFlag
+            param.paraValue = paraValueWithUnit
+
+            switch (errorFlag) {
+              case 1:
+                param.paraValue += `(${minValue},${maxValue})`
+                break
+              case 2:
+                param.paraValue += '(状态错误)'
+                break
+              case 3:
+                param.paraValue += '(随时间变化错误)'
+                break
+              default:
+            }
           }
         })
       },
