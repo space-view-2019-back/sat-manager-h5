@@ -35,7 +35,7 @@ export default {
    * @param satelliteId 卫星id
    */
   getHistoryByCondition (satelliteId) {
-    return axios.post(`${globalVariable.baseUrl.satManager}/param/getParamByConditionPaging`, {
+    return axios.post(`${globalVariable.baseUrl.satManager}/param/getHistoryByCondition`, {
       satelliteId: satelliteId
     })
   },
