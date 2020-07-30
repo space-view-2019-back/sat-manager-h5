@@ -11,7 +11,7 @@ Vue.use(VueRouter)
 const routes = [
   {
     path: '/',
-    name: 'loginPage',
+    name: 'home',
     component: LoginPage
   },
   {

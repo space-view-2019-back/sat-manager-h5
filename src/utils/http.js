@@ -53,25 +53,23 @@ const errorHandle = (status, other) => {
 }
 
 // 创建axios实例
-var instance = axios.create({ timeout: 1000 * 60 * 60 })
+var instance = axios.create({ timeout: 1000 * 60 * 2 })
 // 设置post请求头
 instance.defaults.headers.post['Content-Type'] = 'application/x-www-form-urlencoded;charset=UTF-8'
 /**
  * 请求拦截器
  */
-instance.interceptors.request.use(
-  config => {
-    /* 判断是否是想服务后端发送请求，若是则header携带token */
-    if (config.url.indexOf(globalVariable.baseUrl.satManager) !== -1) {
-      let userInfoStr = window.localStorage.getItem('userInfo')
-      if (userInfoStr) {
-        let userInfo = JSON.parse(userInfoStr)
-        config.headers.token = userInfo.token
-      }
+instance.interceptors.request.use(config => {
+  /* 判断是否是想服务后端发送请求，若是则header携带token */
+  if (config.url.indexOf(globalVariable.baseUrl.satManager) !== -1) {
+    let userInfoStr = window.localStorage.getItem('userInfo')
+    if (userInfoStr) {
+      let userInfo = JSON.parse(userInfoStr)
+      config.headers.token = userInfo.token
     }
-    return config
-  },
-  error => Promise.error(error))
+  }
+  return config
+}, error => Promise.error(error))
 
 /**
  * 响应拦截器

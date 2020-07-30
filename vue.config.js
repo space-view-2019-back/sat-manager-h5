@@ -23,12 +23,16 @@ module.exports = {
     // 修改文件引入自定义路径
     config.resolve.alias
       // .set('@', resolve('src')) // vue-cli3默认设置就是@对应src
-      .set('api', resolve('src/api'))
-      .set('assets', resolve('src/assets'))
-      .set('components', resolve('src/components'))
-      .set('router', resolve('src/router'))
+      .set('api', resolve('src/api')) // API接口统一管理
+      .set('assets', resolve('src/assets')) // 主题、字体等静态资源
+      .set('components', resolve('src/components'))// 全局公用组件
+      .set('directive', resolve('src/directive')) // 全局指令
+      .set('filtres', resolve('src/filtres')) // 全局filter
+      .set('icons', resolve('src/icons')) // 项目所有svg icons
+      .set('router', resolve('src/router')) // 路由
       .set('store', resolve('src/store'))
-      .set('utils', resolve('src/utils'))
+      .set('styles', resolve('src/styles')) // 全局样式
+      .set('utils', resolve('src/utils')) // 全局公用方法、常量
       .set('views', resolve('src/views'))
   },
   /* webpack-dev-server 相关配置 */
