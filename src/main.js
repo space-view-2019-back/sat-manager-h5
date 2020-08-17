@@ -4,6 +4,7 @@ import App from '@/App.vue'
 import router from '@/router'
 import store from 'store/store'
 import directives from 'directive/directives'
+import '@/permission' // 权限
 /* Element-UI */
 import ElementUI from 'element-ui'
 import 'element-ui/lib/theme-chalk/index.css'
@@ -36,11 +37,10 @@ Vue.prototype.$var = globalVariable
 Vue.prototype.$fun = globalFunction
 Vue.prototype.$prompt = prompt
 Vue.prototype.$des = desUtil
-
 Vue.config.productionTip = false
 
 new Vue({
-  router,
+    router,
   store,
   render: h => h(App)
 }).$mount('#app')

@@ -25,6 +25,7 @@ module.exports = {
       // .set('@', resolve('src')) // vue-cli3默认设置就是@对应src
       .set('api', resolve('src/api')) // API接口统一管理
       .set('assets', resolve('src/assets')) // 主题、字体等静态资源
+      .set('images', resolve('src/assets/images')) // 主题、字体等静态资源
       .set('components', resolve('src/components'))// 全局公用组件
       .set('directive', resolve('src/directive')) // 全局指令
       .set('filtres', resolve('src/filtres')) // 全局filter
@@ -44,5 +45,15 @@ module.exports = {
     port: 8097,
     https: false,
     hotOnly: false
+  },
+  /* pwa配置 */
+  pwa: {
+    iconPaths: {
+      favicon32: 'favicon.ico',
+      favicon16: 'favicon.ico',
+      appleTouchIcon: 'favicon.ico',
+      maskIcon: 'favicon.ico',
+      msTileImage: 'favicon.ico'
+    }
   }
 }

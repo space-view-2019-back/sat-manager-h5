@@ -1,15 +1,17 @@
 import Vue from 'vue'
 import Vuex from 'vuex'
-import state from 'store/state'
-import actions from 'store/actions'
-import mutations from 'store/mutations'
+import user from 'store/modules/user'
+import sidebar from 'store/modules/sidebar'
+import permission from 'store/modules/permission'
 import getters from 'store/getters'
 
 Vue.use(Vuex)
 
 export default new Vuex.Store({
-  state,
-  actions,
-  getters,
-  mutations
+  modules: {
+    user,
+    sidebar,
+    permission
+  },
+  getters
 })

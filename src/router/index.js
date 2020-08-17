@@ -1,48 +1,67 @@
 import Vue from 'vue'
 import VueRouter from 'vue-router'
-import TelemetryDisplay from 'views/TelemetryDisplay'
-import ParamQuery from 'views/ParamQuery'
-import PlayBack from 'views/PlayBack'
-import ParamChart from 'views/ParamChart'
-import LoginPage from 'views/LoginPage'
+
+const _import = require(`router/_import_${process.env.NODE_ENV}`)
 
 Vue.use(VueRouter)
 
-const routes = [
-  {
-    path: '/',
-    name: 'home',
-    component: LoginPage
-  },
+export const constantRouterMap = [
   {
     path: '/login',
-    name: 'loginPage',
-    component: LoginPage
+    component: _import('login/Login'),
+    hidden: true
   },
   {
-    path: '/telemetryDisplay/:satelliteId(\\d+)/:packageCode(\\w*)',
-    name: 'telemetryDisplay',
-    component: TelemetryDisplay
+    path: '/404',
+    component: _import('404'),
+    hidden: true
   },
   {
-    path: '/paramQuery',
-    name: 'paramQuery',
-    component: ParamQuery
-  },
-  {
-    path: '/paramChart',
-    name: 'paramChart',
-    component: ParamChart
-  },
-  {
-    path: '/playBack',
-    name: 'playBack',
-    component: PlayBack
+    path: '/',
+    component: _import('layout/Layout'),
+    redirect: '/dashboard',
+    name: '首页',
+    hidden: true,
+    children: [
+      {
+        path: 'dashboard',
+        component: _import('dashboard/Dashboard')
+      },
+      {
+        path: '/telemetryDisplay/:satelliteId(\\d+)/:packageCode(\\w*)',
+        name: 'telemetryDisplay',
+        component: _import('telemetryDisplay/TelemetryDisplay')
+      },
+      {
+        path: '/paramQuery',
+        name: 'paramQuery',
+        component: _import('ParamQuery')
+      },
+      {
+        path: '/paramChart',
+        name: 'paramChart',
+        component: _import('ParamChart')
+      },
+      {
+        path: '/playBack',
+        name: 'playBack',
+        component: _import('playBack/PlayBack')
+      },
+      {
+        path: '/roleManage',
+        name: 'roleManage',
+        component: _import('system/management/Role')
+      },
+      {
+        path: '/userManage',
+        name: 'userManage',
+        component: _import('system/management/User')
+      }
+    ]
   }
 ]
 
-const router = new VueRouter({
-  routes
+export default new VueRouter({
+  // routes: constantRouterMap
+  routes: constantRouterMap
 })
-
-export default router

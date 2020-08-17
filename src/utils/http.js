@@ -2,12 +2,12 @@
  * axios封装
  * 请求拦截、响应拦截、错误统一处理
  */
-import axios from 'axios'
-// import router from 'router'
-// import store from 'store/index'
-import globalVariable from 'utils/globalVariable'
-import globalFunction from 'utils/globalFunction'
 import qs from 'qs'
+import axios from 'axios'
+import store from 'store/store'
+import prompt from 'utils/prompt'
+import { removeToken } from 'utils/auth'
+import router from 'router/index'
 
 /**
  * 跳转登录页
@@ -45,29 +45,33 @@ const errorHandle = (status, other) => {
           break */
     // 404请求不存在
     case 404:
-      globalFunction.showNotification('错误', '请求的资源不存在')
+      prompt.showNotification('错误', '请求的资源不存在')
       break
     default:
-      globalFunction.showNotification('错误', other)
+      prompt.showNotification('错误', other)
   }
 }
 
 // 创建axios实例
-var instance = axios.create({ timeout: 1000 * 60 * 2 })
+var instance = axios.create({
+  timeout: 1000 * 60 * 2,
+  withCredentials: true
+})
 // 设置post请求头
 instance.defaults.headers.post['Content-Type'] = 'application/x-www-form-urlencoded;charset=UTF-8'
+
 /**
  * 请求拦截器
  */
 instance.interceptors.request.use(config => {
   /* 判断是否是想服务后端发送请求，若是则header携带token */
-  if (config.url.indexOf(globalVariable.baseUrl.satManager) !== -1) {
-    let userInfoStr = window.localStorage.getItem('userInfo')
-    if (userInfoStr) {
-      let userInfo = JSON.parse(userInfoStr)
-      config.headers.token = userInfo.token
-    }
-  }
+  // if (config.url.indexOf(globalVariable.baseUrl.satManager) !== -1) {
+  //   let userInfoStr = window.localStorage.getItem('userInfo')
+  //   if (userInfoStr) {
+  //     let userInfo = JSON.parse(userInfoStr)
+  //     config.headers.token = userInfo.token
+  //   }
+  // }
   return config
 }, error => Promise.error(error))
 
@@ -76,7 +80,31 @@ instance.interceptors.request.use(config => {
  */
 instance.interceptors.response.use(
   // 请求成功
-  res => res.status === 200 ? Promise.resolve(res) : Promise.reject(res),
+  res => {
+    if (res.status === 200) {
+      let data = res.data
+      let { status, code, msg } = data
+      if (status === undefined || status) {
+
+      } else {
+        prompt.showMessage(msg, 'error', 5000)
+        switch (code) {
+          case '20011': // 登陆已过期,请重新登陆
+            store.commit('user/RESET_USER')
+            removeToken()
+            location.reload()// 为了重新实例化vue-router对象 避免bug
+            break
+          case '501': // 登陆已过期,请重新登陆
+            router.push({ path: '/404' })
+            break
+          default:
+        }
+      }
+      return res
+    } else {
+      Promise.reject(res)
+    }
+  },
   // 请求失败
   error => {
     const { response } = error
@@ -85,7 +113,7 @@ instance.interceptors.response.use(
       errorHandle(response.status, response.data.message)
       return Promise.reject(response)
     } else {
-      globalFunction.showNotification('错误', '网络连接超时，请检查网络环境')
+      prompt.showNotification('错误', '网络连接超时，请检查网络环境')
       return Promise.reject(error)
       // 处理断网的情况
       // eg:请求超时或断网时，更新state的network状态
@@ -108,7 +136,7 @@ export default {
    */
   get (url, params) {
     return new Promise((resolve, reject) => {
-      axios.get(url, {
+      instance.get(url, {
         params: params
       }).then(res => {
         resolve(res)
@@ -124,7 +152,7 @@ export default {
    */
   post (url, params) {
     return new Promise((resolve, reject) => {
-      axios.post(url, qs.stringify(params, { arrayFormat: 'repeat' }))
+      instance.post(url, qs.stringify(params, { arrayFormat: 'repeat' }))
         .then(res => {
           resolve(res)
         })

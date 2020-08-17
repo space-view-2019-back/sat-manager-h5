@@ -8,5 +8,32 @@ export default {
    */
   getRoleMenus (roleId) {
     return axios.post(`${globalVariable.baseUrl.satManager}/menu/getRolesMenus`, { roleId: roleId })
+  },
+  /**
+   * 获取角色菜单
+   */
+  getMenuTreeByPermissions () {
+    return axios.post(`${globalVariable.baseUrl.satManager}/menu/getMenuTreeByPermissions`, {})
+  },
+  /**
+   * 获取系统菜单树
+   */
+  getMenuTree () {
+    return axios.post(`${globalVariable.baseUrl.satManager}/menu/getMenuTree`, {})
+  },
+  /**
+   * 获取 key-MenuId value-Permission 的Map
+   */
+  getMenuIdPermissionsMap () {
+    return axios.post(`${globalVariable.baseUrl.satManager}/menu/getMenuIdPermissionsMap`, {})
+  },
+  /**
+   * 通过Url获取整个菜单树
+   * @param url 子菜单路由地址
+   */
+  getMenuListByUrl (url) {
+    return axios.post(`${globalVariable.baseUrl.satManager}/menu/getMenuListByUrl`, {
+      url: url
+    })
   }
 }

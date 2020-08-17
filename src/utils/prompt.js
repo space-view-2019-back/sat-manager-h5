@@ -5,7 +5,7 @@ export default {
    * 显示消息，一般用于显示系统info
    * type：success、warning、info、error
    */
-  showMessage (msg, type = 'info', duration = 2000, closable = true) {
+  showMessage (msg, type = 'info', duration = 5000, closable = true) {
     Message({
       showClose: closable,
       message: msg,
@@ -18,7 +18,7 @@ export default {
    * type：success、warning、info、error
    * position：top-left、top-right、bottom-left、bottom-right
    */
-  showNotification (title, msg, type = 'error', duration = 2000, position = 'bottom-right') {
+  showNotification (title, msg, type = 'error', duration = 5000, position = 'bottom-right') {
     Notification({
       paramTransferTitle: title,
       message: msg,
