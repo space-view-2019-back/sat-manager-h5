@@ -175,7 +175,7 @@
         if (promise.data.status) {
           this.$prompt.showMessage(`${this.textMap[this.dialogStatus]}成功`, 'success', 5000)
           this.dialogFormVisible = false
-          this.getRoleInfo()
+          this.getAllRoleInfos()
         }
       },
       async removeRole ($index) {
@@ -183,7 +183,7 @@
         let promise = await RoleModel.removeRole(role.id)
         if (promise.data.status) {
           this.$prompt.showMessage('已成功删除该角色', 'success', 5000)
-          this.getRoleInfo()
+          this.getAllRoleInfos()
         }
       },
       onNodeCheck (currentNodeData, status) {

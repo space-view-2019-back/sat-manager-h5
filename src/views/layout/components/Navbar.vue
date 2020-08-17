@@ -48,7 +48,7 @@
         removeToken()
         setTimeout(() => {
           location.reload() // 为了重新实例化vue-router对象 避免bug
-        }, 200)
+        }, 500)
       }
     },
     computed: {
