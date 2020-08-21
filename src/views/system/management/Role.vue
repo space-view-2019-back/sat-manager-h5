@@ -68,195 +68,195 @@
   </div>
 </template>
 <script>
-  import RoleModel from 'api/RoleModel'
-  import MenuModel from 'api/MenuModel'
+import RoleModel from 'api/RoleModel'
+import MenuModel from 'api/MenuModel'
 
-  export default {
-    data () {
-      return {
-        tableData: [], // 表格的数据
-        isTableLoading: true, // 数据加载等待动画
-        dialogStatus: 'create',
-        dialogFormVisible: false,
-        textMap: {
-          update: '编辑角色',
-          create: '新建角色'
-        },
-        tempRole: {
-          roleId: '',
-          roleName: '',
-          roleDesc: '',
-          permissionList: []
-        },
-        roleInfo: [],
-        menuTree: null,
-        isInitialized: false
+export default {
+  data () {
+    return {
+      tableData: [], // 表格的数据
+      isTableLoading: true, // 数据加载等待动画
+      dialogStatus: 'create',
+      dialogFormVisible: false,
+      textMap: {
+        update: '编辑角色',
+        create: '新建角色'
+      },
+      tempRole: {
+        roleId: '',
+        roleName: '',
+        roleDesc: '',
+        permissionList: []
+      },
+      roleInfo: [],
+      menuTree: null,
+      isInitialized: false
+    }
+  },
+  mounted () {
+    this.getAllRoleInfos()
+    this.getMenuTree()
+  },
+  methods: {
+    async getAllRoleInfos () {
+      this.isTableLoading = true
+      this.roleInfo = []
+      let promise = await RoleModel.getAllRoleInfos()
+      this.roleInfo = promise.data.info
+      this.isTableLoading = false
+    },
+    async getMenuTree () {
+      let promise = await MenuModel.getMenuTree()
+      this.menuTree = promise.data.info
+    },
+    async initMenuPermissionTree () {
+      /* 先根据menuTree清空所有所选项 */
+      this.$refs.elTree.setCheckedKeys([])
+      if (!this.isInitialized) {
+        /* 初始化菜单权限 */
+        let promise = await MenuModel.getMenuIdPermissionsMap()
+        let menuIdPermissionsMap = promise.data.info
+        for (let menuId in menuIdPermissionsMap) {
+          let permissionList = menuIdPermissionsMap[menuId]
+          /* 获取menuId获取对应el-tree的node */
+          let node = this.$refs.elTree.getNode({ id: menuId })
+          permissionList.forEach(permission => {
+            this.$refs.elTree.append({
+              id: `p${permission.id}`,
+              name: permission.requiredPermission ? `${permission.permissionName}(必选)` : permission.permissionName
+            }, node)
+          })
+        }
+        this.isInitialized = true
+      }
+      this.$nextTick(() => {
+        /* 选中该role拥有的权限 */
+        this.checkedPermissions()
+      })
+    },
+    checkedPermissions () {
+      /* 根据角色拥有的权限，勾选el-tree中项目 */
+      this.tempRole.permissionList.forEach(permission => {
+        let elTreeNodeId = `p${permission.id}`
+        this.$refs.elTree.setChecked(elTreeNodeId, true, false)
+      })
+    },
+    showCreate () {
+      /* 显示添加role框 */
+      this.dialogStatus = 'create'
+      this.dialogFormVisible = true
+      /* 清空tempRole信息 */
+      this.tempRole.roleId = null
+      this.tempRole.roleName = ''
+      this.tempRole.roleDesc = ''
+      this.tempRole.permissionList = []
+    },
+    showUpdate ($index) {
+      /* 显示编辑role框 */
+      this.dialogStatus = 'update'
+      this.dialogFormVisible = true
+      /* 获取被编辑role信息 */
+      let role = this.roleInfo[$index]
+      this.tempRole.roleId = role.id
+      this.tempRole.roleName = role.roleName
+      this.tempRole.roleDesc = role.roleDesc
+      this.tempRole.permissionList = role.permissionList
+    },
+    async createOrUpdateRole () {
+      /* 获取授权的菜单及其对应权限 */
+      let checkedChildNodes = this.$refs.elTree.getCheckedNodes(true, false)
+      let checkedPermissionIds = []
+      checkedChildNodes.forEach(node => {
+        const id = parseInt(node.id.substr(1))
+        checkedPermissionIds.push(id)
+      })
+      let { roleId, roleName, roleDesc } = this.tempRole
+      let promise = await RoleModel.createOrUpdateRole(roleId, roleName, roleDesc, checkedPermissionIds)
+      if (promise.data.status) {
+        this.$prompt.showMessage(`${this.textMap[this.dialogStatus]}成功`, 'success', 5000)
+        this.dialogFormVisible = false
+        this.getAllRoleInfos()
       }
     },
-    mounted () {
-      this.getAllRoleInfos()
-      this.getMenuTree()
-    },
-    methods: {
-      async getAllRoleInfos () {
-        this.isTableLoading = true
-        this.roleInfo = []
-        let promise = await RoleModel.getAllRoleInfos()
-        this.roleInfo = promise.data.info
-        this.isTableLoading = false
-      },
-      async getMenuTree () {
-        let promise = await MenuModel.getMenuTree()
-        this.menuTree = promise.data.info
-      },
-      async initMenuPermissionTree () {
-        /* 先根据menuTree清空所有所选项 */
-        this.$refs.elTree.setCheckedKeys([])
-        if (!this.isInitialized) {
-          /* 初始化菜单权限 */
-          let promise = await MenuModel.getMenuIdPermissionsMap()
-          let menuIdPermissionsMap = promise.data.info
-          for (let menuId in menuIdPermissionsMap) {
-            let permissionList = menuIdPermissionsMap[menuId]
-            /* 获取menuId获取对应el-tree的node */
-            let node = this.$refs.elTree.getNode({ id: menuId })
-            permissionList.forEach(permission => {
-              this.$refs.elTree.append({
-                id: `p${permission.id}`,
-                name: permission.requiredPermission ? `${permission.permissionName}(必选)` : permission.permissionName
-              }, node)
-            })
-          }
-          this.isInitialized = true
-        }
-        this.$nextTick(() => {
-          /* 选中该role拥有的权限 */
-          this.checkedPermissions()
-        })
-      },
-      checkedPermissions () {
-        /* 根据角色拥有的权限，勾选el-tree中项目 */
-        this.tempRole.permissionList.forEach(permission => {
-          let elTreeNodeId = `p${permission.id}`
-          this.$refs.elTree.setChecked(elTreeNodeId, true, false)
-        })
-      },
-      showCreate () {
-        /* 显示添加role框 */
-        this.dialogStatus = 'create'
-        this.dialogFormVisible = true
-        /* 清空tempRole信息 */
-        this.tempRole.roleId = null
-        this.tempRole.roleName = ''
-        this.tempRole.roleDesc = ''
-        this.tempRole.permissionList = []
-      },
-      showUpdate ($index) {
-        /* 显示编辑role框 */
-        this.dialogStatus = 'update'
-        this.dialogFormVisible = true
-        /* 获取被编辑role信息 */
-        let role = this.roleInfo[$index]
-        this.tempRole.roleId = role.id
-        this.tempRole.roleName = role.roleName
-        this.tempRole.roleDesc = role.roleDesc
-        this.tempRole.permissionList = role.permissionList
-      },
-      async createOrUpdateRole () {
-        /* 获取授权的菜单及其对应权限 */
-        let checkedChildNodes = this.$refs.elTree.getCheckedNodes(true, false)
-        let checkedPermissionIds = []
-        checkedChildNodes.forEach(node => {
-          const id = parseInt(node.id.substr(1))
-          checkedPermissionIds.push(id)
-        })
-        let { roleId, roleName, roleDesc } = this.tempRole
-        let promise = await RoleModel.createOrUpdateRole(roleId, roleName, roleDesc, checkedPermissionIds)
-        if (promise.data.status) {
-          this.$prompt.showMessage(`${this.textMap[this.dialogStatus]}成功`, 'success', 5000)
-          this.dialogFormVisible = false
-          this.getAllRoleInfos()
-        }
-      },
-      async removeRole ($index) {
-        let role = this.roleInfo[$index]
-        let promise = await RoleModel.removeRole(role.id)
-        if (promise.data.status) {
-          this.$prompt.showMessage('已成功删除该角色', 'success', 5000)
-          this.getAllRoleInfos()
-        }
-      },
-      onNodeCheck (currentNodeData, status) {
-        let currentNodeName = currentNodeData.name
-        let currentNodeId = currentNodeData.id
-        let currentNode = this.$refs.elTree.getNode(currentNodeId)
-        let currentNodeChecked = currentNode.checked
-        if (currentNodeChecked) {
-          /* 若所选项为必选项 则不判断 */
-          if (currentNodeName.indexOf('必选') !== -1) {
-            return
-          }
-          /* 判断先要选中了必选项才能选非必选项 */
-          let isRequestedAllSelected = true
-          let siblingNodes = currentNode.parent.childNodes
-          for (let i = 0, size = siblingNodes.length; i < size; i++) {
-            let sibling = siblingNodes[i]
-            let nodeKey = sibling.key
-            /* 跳过非权限项 */
-            if (nodeKey.toString().indexOf('p') === -1) {
-              continue
-            }
-            /* 跳过非必选项 */
-            let siblingName = sibling.label
-            if (siblingName.indexOf('必选') === -1) {
-              continue
-            }
-            /* 判断兄弟节点中必选项是否选择完毕 */
-            if (!sibling.checked) {
-              isRequestedAllSelected = false
-              break
-            }
-          }
-          if (!isRequestedAllSelected) {
-            this.$refs.elTree.setChecked(currentNodeId, false, false)
-            this.$prompt.showMessage('菜单必选项未选中!!!', 'error', 3000)
-          }
-        } else {
-          /* 若所选项为非选项 则不判断 */
-          if (currentNodeName.indexOf('必选') === -1) {
-            return
-          }
-          this.$refs.elTree.setChecked(currentNode.parent.key, false, true)
-        }
-      },
-      onShowEditDialog () {
-        /* 初始化菜单&权限el-tree */
-        this.initMenuPermissionTree()
+    async removeRole ($index) {
+      let role = this.roleInfo[$index]
+      let promise = await RoleModel.removeRole(role.id)
+      if (promise.data.status) {
+        this.$prompt.showMessage('已成功删除该角色', 'success', 5000)
+        this.getAllRoleInfos()
       }
+    },
+    onNodeCheck (currentNodeData, status) {
+      let currentNodeName = currentNodeData.name
+      let currentNodeId = currentNodeData.id
+      let currentNode = this.$refs.elTree.getNode(currentNodeId)
+      let currentNodeChecked = currentNode.checked
+      if (currentNodeChecked) {
+        /* 若所选项为必选项 则不判断 */
+        if (currentNodeName.indexOf('必选') !== -1) {
+          return
+        }
+        /* 判断先要选中了必选项才能选非必选项 */
+        let isRequestedAllSelected = true
+        let siblingNodes = currentNode.parent.childNodes
+        for (let i = 0, size = siblingNodes.length; i < size; i++) {
+          let sibling = siblingNodes[i]
+          let nodeKey = sibling.key
+          /* 跳过非权限项 */
+          if (nodeKey.toString().indexOf('p') === -1) {
+            continue
+          }
+          /* 跳过非必选项 */
+          let siblingName = sibling.label
+          if (siblingName.indexOf('必选') === -1) {
+            continue
+          }
+          /* 判断兄弟节点中必选项是否选择完毕 */
+          if (!sibling.checked) {
+            isRequestedAllSelected = false
+            break
+          }
+        }
+        if (!isRequestedAllSelected) {
+          this.$refs.elTree.setChecked(currentNodeId, false, false)
+          this.$prompt.showMessage('菜单必选项未选中!!!', 'error', 3000)
+        }
+      } else {
+        /* 若所选项为非选项 则不判断 */
+        if (currentNodeName.indexOf('必选') === -1) {
+          return
+        }
+        this.$refs.elTree.setChecked(currentNode.parent.key, false, true)
+      }
+    },
+    onShowEditDialog () {
+      /* 初始化菜单&权限el-tree */
+      this.initMenuPermissionTree()
     }
   }
+}
 </script>
 
 <style rel="stylesheet/scss" lang="scss">
-  .role {
-    /* 角色编辑弹框 */
-    &__edit-dialog {
-      /* checkbox样式 */
-      .el-checkbox__input.is-checked .el-checkbox__inner {
-        background-color: rgb(24, 144, 255) !important;
-        border-color: rgb(24, 144, 255) !important;
-      }
+.role {
+  /* 角色编辑弹框 */
+  &__edit-dialog {
+    /* checkbox样式 */
+    .el-checkbox__input.is-checked .el-checkbox__inner {
+      background-color: rgb(24, 144, 255) !important;
+      border-color: rgb(24, 144, 255) !important;
+    }
 
-      /* node label样式 */
-      .el-tree-node__label {
-        font-size: 13px !important;
-        letter-spacing: 1px;
-      }
+    /* node label样式 */
+    .el-tree-node__label {
+      font-size: 13px !important;
+      letter-spacing: 1px;
+    }
 
-      /* item label样式 */
-      .el-form-item__label {
-        font-weight: bold;
-      }
+    /* item label样式 */
+    .el-form-item__label {
+      font-weight: bold;
     }
   }
+}
 </style>

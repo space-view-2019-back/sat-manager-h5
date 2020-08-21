@@ -15,26 +15,26 @@
 </template>
 
 <script>
-  import FrameModel from 'api/FrameModel'
+import FrameModel from 'api/FrameModel'
 
-  export default {
-    data () {
-      return {
-        textareaContent: '',
-        playBackSpeed: 0
-      }
-    },
-    methods: {
-      async playBack () {
-        await FrameModel.playbackFrame(this.textareaContent, this.playBackSpeed)
-        this.$prompt.showNotification('遥测帧回放提示', '遥测帧开始回放', 'success')
-      }
+export default {
+  data () {
+    return {
+      textareaContent: '',
+      playBackSpeed: 0
+    }
+  },
+  methods: {
+    async playBack () {
+      await FrameModel.playbackFrame(this.textareaContent, this.playBackSpeed)
+      this.$prompt.showNotification('遥测帧回放提示', '遥测帧开始回放', 'success')
     }
   }
+}
 </script>
 
 <style>
-  .play-back__submit-button {
-    float: right;
-  }
+.play-back__submit-button {
+  float: right;
+}
 </style>

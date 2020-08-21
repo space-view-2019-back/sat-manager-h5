@@ -21,54 +21,54 @@
 </template>
 
 <script>
-  import Navbar from './components/Navbar'
-  import Sidebar from './components/Sidebar'
+import Navbar from './components/Navbar'
+import Sidebar from './components/Sidebar'
 
-  export default {
-    name: 'layout',
-    components: {
-      Navbar,
-      Sidebar
-    },
-    data () {
-      return {
-        path: '/'
-      }
+export default {
+  name: 'layout',
+  components: {
+    Navbar,
+    Sidebar
+  },
+  data () {
+    return {
+      path: '/'
     }
   }
+}
 </script>
 
 <style rel="stylesheet/scss" lang="scss">
-  html, body, .app__main-container {
-    margin: 0;
-    padding: 0;
-    height: 100%;
-    width: 100%;
-  }
+html, body, .app__main-container {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  width: 100%;
+}
 
-  .app {
-    /* 侧边菜单 */
-    &__aside {
-      overflow: scroll !important;
-      /* 隐藏侧边菜单滚动条 */
-      &::-webkit-scrollbar {
-        display: none;
-      }
-
-      /* 侧边菜单折叠后直接隐藏 */
-      .el-menu-vertical-demo.el-menu--collapse {
-        width: 0;
-      }
+.app {
+  /* 侧边菜单 */
+  &__aside {
+    overflow: scroll !important;
+    /* 隐藏侧边菜单滚动条 */
+    &::-webkit-scrollbar {
+      display: none;
     }
 
-    /* 头部 */
-    &__header {
-      padding: 0 !important;
-    }
-
-    /* 主体 */
-    &__main {
-      padding: 10px 20px !important;
+    /* 侧边菜单折叠后直接隐藏 */
+    .el-menu-vertical-demo.el-menu--collapse {
+      width: 0;
     }
   }
+
+  /* 头部 */
+  &__header {
+    padding: 0 !important;
+  }
+
+  /* 主体 */
+  &__main {
+    padding: 10px 20px !important;
+  }
+}
 </style>

@@ -16,7 +16,7 @@
           <el-popover width="400" trigger="manual" placement="bottom" v-model="verify.visible">
             <slide-verify :l="42" :r="10" :w="400" :h="155" :imgs="verify.imgs" slider-text="向右滑动"
                           @success="onSuccess" @fail="onFail" @refresh="onRefresh" ref="verify"/>
-            <p>{{verify.msg}}</p>
+            <p>{{ verify.msg }}</p>
             <el-button slot="reference" type="primary" @click.stop="submitForm()">登录</el-button>
           </el-popover>
           <el-button @click="resetForm()">重置</el-button>
@@ -27,145 +27,145 @@
 </template>
 
 <script>
-  import UserModel from 'api/UserModel'
-  import { setToken } from '@/utils/auth'
+import UserModel from 'api/UserModel'
+import { setToken } from '@/utils/auth'
 
-  export default {
-    data () {
-      return {
-        form: {
-          username: '',
-          password: ''
-        },
-        verify: {
-          visible: false,
-          msg: '',
-          imgs: []
-        }
+export default {
+  data () {
+    return {
+      form: {
+        username: '',
+        password: ''
+      },
+      verify: {
+        visible: false,
+        msg: '',
+        imgs: []
+      }
+    }
+  },
+  created () {
+    this.initVerifyImgs()
+  },
+  mounted () {
+    this.$refs.verify.reset()
+  },
+  methods: {
+    /**
+     * 验证码验证成功
+     */
+    async onSuccess () {
+      let { username, password } = this.form
+      let promise = await UserModel.doLogin(username, password)
+      let result = promise.data
+      if (result.status) {
+        setToken()
+        this.verify.msg = '人机验证成功,正在跳转到登录页...'
+        await this.$router.push({ path: '/' })
+      } else {
+        this.$refs.verify.reset()
       }
     },
-    created () {
-      this.initVerifyImgs()
+    /**
+     * 验证码验证失败
+     */
+    onFail () {
+      this.verify.msg = '人机验证失败，请重新验证！'
+      // this.$refs.verify.reset() // 不需要，失败了会自动重置slider-verify
     },
-    mounted () {
-      this.$refs.verify.reset()
+    /**
+     * 刷新验证码
+     */
+    onRefresh () {
+      this.verify.msg = ''
     },
-    methods: {
-      /**
-       * 验证码验证成功
-       */
-      async onSuccess () {
-        let { username, password } = this.form
-        let promise = await UserModel.doLogin(username, password)
-        let result = promise.data
-        if (result.status) {
-          setToken()
-          this.verify.msg = '人机验证成功,正在跳转到登录页...'
-          await this.$router.push({ path: '/' })
-        } else {
-          this.$refs.verify.reset()
-        }
-      },
-      /**
-       * 验证码验证失败
-       */
-      onFail () {
-        this.verify.msg = '人机验证失败，请重新验证！'
-        // this.$refs.verify.reset() // 不需要，失败了会自动重置slider-verify
-      },
-      /**
-       * 刷新验证码
-       */
-      onRefresh () {
-        this.verify.msg = ''
-      },
-      /**
-       * 提交表单
-       */
-      submitForm () {
-        /* 校验用户名密码 */
-        if (!this.form.username || !this.form.password) {
-          this.$prompt.showMessage('用户名或密码不能为空!', 'error')
-          this.verify.visible = false
-          return
-        }
-        /* 弹出slide-verify人机校验 */
-        this.verify.visible = true
-      },
-      /**
-       * 重置表单
-       */
-      resetForm () {
-        this.form.username = this.form.password = ''
-        this.$nextTick(() => {
-          this.$refs.verify.reset()
-        })
-      },
-      /**
-       * 初始化slide-verify所用的背景图片
-       */
-      initVerifyImgs () {
-        const picNum = 42
-        for (let i = 1; i <= picNum; i++) {
-          this.verify.imgs.push(require(`assets/images/verify/${i}.jpg`))
-        }
+    /**
+     * 提交表单
+     */
+    submitForm () {
+      /* 校验用户名密码 */
+      if (!this.form.username || !this.form.password) {
+        this.$prompt.showMessage('用户名或密码不能为空!', 'error')
+        this.verify.visible = false
+        return
+      }
+      /* 弹出slide-verify人机校验 */
+      this.verify.visible = true
+    },
+    /**
+     * 重置表单
+     */
+    resetForm () {
+      this.form.username = this.form.password = ''
+      this.$nextTick(() => {
+        this.$refs.verify.reset()
+      })
+    },
+    /**
+     * 初始化slide-verify所用的背景图片
+     */
+    initVerifyImgs () {
+      const picNum = 42
+      for (let i = 1; i <= picNum; i++) {
+        this.verify.imgs.push(require(`assets/images/verify/${i}.jpg`))
       }
     }
   }
+}
 </script>
 
 <style rel="stylesheet/scss" lang="scss">
-  .login-page {
-    /* 页面容器 */
-    &__container {
-      width: 100%;
-      height: 100%;
-      display: flex;
-      flex-direction: column;
-      /*justify-content: center;*/
-      align-items: center;
-    }
+.login-page {
+  /* 页面容器 */
+  &__container {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    /*justify-content: center;*/
+    align-items: center;
+  }
 
-    /* 登录框Card */
-    &__login-card {
-      margin-top: 26vh;
-      padding-top: 40px;
-      width: 460px;
-      height: 260px;
-      padding-right: 30px;
+  /* 登录框Card */
+  &__login-card {
+    margin-top: 26vh;
+    padding-top: 40px;
+    width: 460px;
+    height: 260px;
+    padding-right: 30px;
 
-      & .login-page {
-        /* 标题 */
-        &__title {
-          text-align: center;
-          margin: {
-            left: 22px;
-            top: -20px;
-            bottom: 20px;
-          }
-          font: {
-            size: 22px;
-            weight: bold;
-          }
+    & .login-page {
+      /* 标题 */
+      &__title {
+        text-align: center;
+        margin: {
+          left: 22px;
+          top: -20px;
+          bottom: 20px;
+        }
+        font: {
+          size: 22px;
+          weight: bold;
+        }
+      }
+
+      /* 按钮放置容器 */
+      &__button-container {
+        /* 按钮放置实际容器 */
+        & > div {
+          margin-left: 0 !important;
+          display: flex;
+          justify-content: center;
         }
 
-        /* 按钮放置容器 */
-        &__button-container {
-          /* 按钮放置实际容器 */
-          & > div {
-            margin-left: 0 !important;
-            display: flex;
-            justify-content: center;
-          }
-
-          /* 重置按钮 */
-          & .el-button {
-            &:nth-child(2) {
-              margin-left: 20px;
-            }
+        /* 重置按钮 */
+        & .el-button {
+          &:nth-child(2) {
+            margin-left: 20px;
           }
         }
       }
     }
   }
+}
 </style>

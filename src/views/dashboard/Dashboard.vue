@@ -17,25 +17,25 @@
 </template>
 
 <script>
-  import ObservePlanModel from 'api/ObservePlanModel'
+import ObservePlanModel from 'api/ObservePlanModel'
 
-  export default {
-    data () {
-      return {
-        tableData: [], // 表格的数据
-        isTableLoading: false // 数据加载等待动画
-      }
-    },
-    mounted () {
-      this.getLatestScheduleJob()
-    },
-    methods: {
-      async getLatestScheduleJob () {
-        let promise = await ObservePlanModel.getLatestScheduleJob(500)
-        this.tableData = promise.data
-      }
+export default {
+  data () {
+    return {
+      tableData: [], // 表格的数据
+      isTableLoading: false // 数据加载等待动画
+    }
+  },
+  mounted () {
+    this.getLatestScheduleJob()
+  },
+  methods: {
+    async getLatestScheduleJob () {
+      let promise = await ObservePlanModel.getLatestScheduleJob(500)
+      this.tableData = promise.data
     }
   }
+}
 </script>
 
 <style rel="stylesheet/scss" lang="scss">

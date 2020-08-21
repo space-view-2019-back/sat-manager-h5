@@ -29,12 +29,12 @@
 </template>
 
 <script>
-  export default {
-    name: 'SidebarItem',
-    props: {
-      menus: {
-        type: Array
-      }
+export default {
+  name: 'SidebarItem',
+  props: {
+    menus: {
+      type: Array
     }
   }
+}
 </script>

@@ -5,27 +5,27 @@
 </template>
 
 <script>
-  export default {
-    name: 'app',
-    mounted () {
-      /* 判断是否支持localStorage */
-      this.$fun.isSupportLocalStorage()
-      /* 判断设备是否为移动端设备 */
-      let isMobile = this.$fun.isMobile()
-      if (isMobile) {
-        this.$prompt.showNotification('提示', '系统尚未做移动端适配，页面布局可能错乱，浏览页面时隐藏菜单可获得更佳体验！'
+export default {
+  name: 'app',
+  mounted () {
+    /* 判断是否支持localStorage */
+    this.$fun.isSupportLocalStorage()
+    /* 判断设备是否为移动端设备 */
+    let isMobile = this.$fun.isMobile()
+    if (isMobile) {
+      this.$prompt.showNotification('提示', '系统尚未做移动端适配，页面布局可能错乱，浏览页面时隐藏菜单可获得更佳体验！'
           , 'error', '10000')
-      }
     }
   }
+}
 </script>
 
 <style>
-  html, body, #app {
-    margin: 0;
-    padding: 0;
-    width: 100vw;
-    height: 100vh;
-    font-family: Helvetica Neue, Helvetica, PingFang SC, Hiragino Sans GB, Microsoft YaHei, Arial, sans-serif !important;
-  }
+html, body, #app {
+  margin: 0;
+  padding: 0;
+  width: 100vw;
+  height: 100vh;
+  font-family: Helvetica Neue, Helvetica, PingFang SC, Hiragino Sans GB, Microsoft YaHei, Arial, sans-serif !important;
+}
 </style>

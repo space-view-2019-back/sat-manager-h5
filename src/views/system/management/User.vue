@@ -83,136 +83,136 @@
 </template>
 
 <script>
-  import UserModel from 'api/UserModel'
-  import RoleModel from 'api/RoleModel'
+import UserModel from 'api/UserModel'
+import RoleModel from 'api/RoleModel'
 
-  export default {
-    data () {
-      return {
-        tableData: [], // 表格的数据
-        roles: [], // 角色列表
-        isTableLoading: false, // 数据加载等待动画
-        dialogStatus: 'create',
-        dialogFormVisible: false,
-        textMap: {
-          update: '编辑用户',
-          create: '新建用户'
-        },
-        tempUser: {
-          id: null,
-          userCode: null,
-          nickname: null,
-          password: null,
-          mobile: null,
-          avatar: null,
-          roleIds: [],
-          status: null
-        }
-      }
-    },
-    mounted () {
-      this.getAllUserInfos()
-      this.getAllRoles()
-    },
-    methods: {
-      async getAllUserInfos () {
-        this.tableData = []
-        let promise = await UserModel.getAllUserInfos()
-        this.tableData = promise.data.info
+export default {
+  data () {
+    return {
+      tableData: [], // 表格的数据
+      roles: [], // 角色列表
+      isTableLoading: false, // 数据加载等待动画
+      dialogStatus: 'create',
+      dialogFormVisible: false,
+      textMap: {
+        update: '编辑用户',
+        create: '新建用户'
       },
-      async getAllRoles () {
-        this.roles = []
-        let promise = await RoleModel.getAllRoles()
-        this.roles = promise.data.info
-      },
-      showCreate () {
-        /* 清空temp信息 */
-        this.resetTempUser()
-        /* 显示新增对话框 */
-        this.dialogStatus = 'create'
-        this.dialogFormVisible = true
-      },
-      showUpdate ($index) {
-        let user = this.tableData[$index]
-        let { id, userCode, nickname, mobile, avatar, roleIdList } = user
-        this.setTempUser(id, userCode, nickname, null, mobile, avatar, roleIdList, null)
-        this.dialogStatus = 'update'
-        this.dialogFormVisible = true
-      },
-      async createOrUpdateUser () {
-        let { id, userCode, nickname, mobile, password, avatar, roleIds } = this.tempUser
-        let promise = await UserModel.createOrUpdateUser(id, userCode, nickname, password, mobile, avatar, roleIds)
-        let data = promise.data
-        let status = data.status
-        this.dialogFormVisible = false
-        this.$prompt.showMessage(`${this.textMap[this.dialogStatus]}${status ? '成功' : `失败,原因:${data.msg}`}`, status ? 'success' : 'error')
-        this.getAllUserInfos()
-      },
-      async removeUser ($index) {
-        let user = this.tableData[$index]
-        let promise = await UserModel.removeUser(user.id)
-        if (promise.data.status) {
-          this.$prompt.showMessage('删除用户成功', 'success')
-          this.getAllUserInfos()
-        }
-      },
-      async toggleUserStatus ($index) {
-        let user = this.tableData[$index]
-        let { id, status } = user
-        let promise = await UserModel.createOrUpdateUser(id, null, null, null, null, null, null, !status)
-        if (promise.data.status) {
-          this.$prompt.showMessage(`用户${status ? '禁用' : '启用'}成功`, 'success')
-          this.getAllUserInfos()
-        }
-      },
-      setTempUser (id, userCode, nickname, password, mobile, avatar, roleIds, status) {
-        if (!Array.isArray(roleIds)) {
-          this.$prompt.showMessage('传入的roleIds必须要为数组!', 'error')
-          return
-        }
-        this.tempUser.id = id
-        this.tempUser.userCode = userCode
-        this.tempUser.nickname = nickname
-        this.tempUser.password = password
-        this.tempUser.mobile = mobile
-        this.tempUser.avatar = avatar
-        this.tempUser.roleIds = roleIds
-        this.tempUser.status = status
-      },
-      resetTempUser () {
-        this.tempUser.id = null
-        this.tempUser.userCode = null
-        this.tempUser.nickname = null
-        this.tempUser.password = null
-        this.tempUser.mobile = null
-        this.tempUser.avatar = null
-        this.tempUser.roleIds = []
-        this.tempUser.status = null
+      tempUser: {
+        id: null,
+        userCode: null,
+        nickname: null,
+        password: null,
+        mobile: null,
+        avatar: null,
+        roleIds: [],
+        status: null
       }
     }
+  },
+  mounted () {
+    this.getAllUserInfos()
+    this.getAllRoles()
+  },
+  methods: {
+    async getAllUserInfos () {
+      this.tableData = []
+      let promise = await UserModel.getAllUserInfos()
+      this.tableData = promise.data.info
+    },
+    async getAllRoles () {
+      this.roles = []
+      let promise = await RoleModel.getAllRoles()
+      this.roles = promise.data.info
+    },
+    showCreate () {
+      /* 清空temp信息 */
+      this.resetTempUser()
+      /* 显示新增对话框 */
+      this.dialogStatus = 'create'
+      this.dialogFormVisible = true
+    },
+    showUpdate ($index) {
+      let user = this.tableData[$index]
+      let { id, userCode, nickname, mobile, avatar, roleIdList } = user
+      this.setTempUser(id, userCode, nickname, null, mobile, avatar, roleIdList, null)
+      this.dialogStatus = 'update'
+      this.dialogFormVisible = true
+    },
+    async createOrUpdateUser () {
+      let { id, userCode, nickname, mobile, password, avatar, roleIds } = this.tempUser
+      let promise = await UserModel.createOrUpdateUser(id, userCode, nickname, password, mobile, avatar, roleIds)
+      let data = promise.data
+      let status = data.status
+      this.dialogFormVisible = false
+      this.$prompt.showMessage(`${this.textMap[this.dialogStatus]}${status ? '成功' : `失败,原因:${data.msg}`}`, status ? 'success' : 'error')
+      this.getAllUserInfos()
+    },
+    async removeUser ($index) {
+      let user = this.tableData[$index]
+      let promise = await UserModel.removeUser(user.id)
+      if (promise.data.status) {
+        this.$prompt.showMessage('删除用户成功', 'success')
+        this.getAllUserInfos()
+      }
+    },
+    async toggleUserStatus ($index) {
+      let user = this.tableData[$index]
+      let { id, status } = user
+      let promise = await UserModel.createOrUpdateUser(id, null, null, null, null, null, null, !status)
+      if (promise.data.status) {
+        this.$prompt.showMessage(`用户${status ? '禁用' : '启用'}成功`, 'success')
+        this.getAllUserInfos()
+      }
+    },
+    setTempUser (id, userCode, nickname, password, mobile, avatar, roleIds, status) {
+      if (!Array.isArray(roleIds)) {
+        this.$prompt.showMessage('传入的roleIds必须要为数组!', 'error')
+        return
+      }
+      this.tempUser.id = id
+      this.tempUser.userCode = userCode
+      this.tempUser.nickname = nickname
+      this.tempUser.password = password
+      this.tempUser.mobile = mobile
+      this.tempUser.avatar = avatar
+      this.tempUser.roleIds = roleIds
+      this.tempUser.status = status
+    },
+    resetTempUser () {
+      this.tempUser.id = null
+      this.tempUser.userCode = null
+      this.tempUser.nickname = null
+      this.tempUser.password = null
+      this.tempUser.mobile = null
+      this.tempUser.avatar = null
+      this.tempUser.roleIds = []
+      this.tempUser.status = null
+    }
   }
+}
 </script>
 
 <style rel="stylesheet/scss" lang="scss">
-  .user {
-    &__edit-dialog {
-      /* item label样式 */
-      .el-form-item__label {
-        font-weight: bold;
-      }
-
-      /* 编辑页面的用户头像 */
-      .user__edit-avatar-item {
-        display: flex;
-        justify-content: center;
-        margin-left: -30px;
-      }
+.user {
+  &__edit-dialog {
+    /* item label样式 */
+    .el-form-item__label {
+      font-weight: bold;
     }
 
-    &__avatar {
-      background-color: #3e7eff !important;
-      font-size: 15px;
-      border-radius: 20%;
+    /* 编辑页面的用户头像 */
+    .user__edit-avatar-item {
+      display: flex;
+      justify-content: center;
+      margin-left: -30px;
     }
   }
+
+  &__avatar {
+    background-color: #3e7eff !important;
+    font-size: 15px;
+    border-radius: 20%;
+  }
+}
 </style>

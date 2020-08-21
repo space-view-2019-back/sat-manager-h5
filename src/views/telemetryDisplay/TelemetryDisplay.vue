@@ -18,7 +18,7 @@
               :row-height="40" :row-class-name="paintRow">
       <pl-table-column label="序号" align="center" min-width="50">
         <template slot-scope="scope">
-          <span>{{ (currentPage-1)*pageSize+scope.$index+1 }}</span>
+          <span>{{ (currentPage - 1) * pageSize + scope.$index + 1 }}</span>
         </template>
       </pl-table-column>
 
@@ -69,311 +69,311 @@
 </template>
 
 <script>
-  import ParamModel from 'api/ParamModel'
+import ParamModel from 'api/ParamModel'
 
-  export default {
-    data () {
-      return {
-        websocket: undefined,
-        tableMaxHeight: '800px',
-        webSocketHeartBeatIntervalId: undefined,
-        /* 参数搜索所用参数 */
-        paraSearchLoading: false,
-        paraSearchValue: '',
-        paraSearchOptionsAllBackup: [],
-        paraSearchOptionsBackup: [],
-        paraSearchOptionsDisplay: [],
-        paraSelectPageSize: 8,
-        paraSelectDisplaySize: 8,
-        /* DataTable所用参数 */
-        tableDataBackup: [],
-        tableDataDisplay: [],
-        paraCodeParamMap: {}, // key为paraCode,value为paramObj的Map
-        /* Pagination所用参数 */
-        pageSize: 400,
-        totalSize: 0,
-        currentPage: 1
-      }
+export default {
+  data () {
+    return {
+      websocket: undefined,
+      tableMaxHeight: '800px',
+      webSocketHeartBeatIntervalId: undefined,
+      /* 参数搜索所用参数 */
+      paraSearchLoading: false,
+      paraSearchValue: '',
+      paraSearchOptionsAllBackup: [],
+      paraSearchOptionsBackup: [],
+      paraSearchOptionsDisplay: [],
+      paraSelectPageSize: 8,
+      paraSelectDisplaySize: 8,
+      /* DataTable所用参数 */
+      tableDataBackup: [],
+      tableDataDisplay: [],
+      paraCodeParamMap: {}, // key为paraCode,value为paramObj的Map
+      /* Pagination所用参数 */
+      pageSize: 400,
+      totalSize: 0,
+      currentPage: 1
+    }
+  },
+  created () {
+    this.initWebSocket()
+    this.initPageDataByUrl()
+  },
+  mounted () {
+    this.initTableHeight()
+  },
+  methods: {
+    /**
+     * 根据路由参数初始化页面数据
+     */
+    async initPageDataByUrl () {
+      const { satelliteId, packageCode } = this.$route.params
+      let promise = await ParamModel.getParamByConditionPaging(satelliteId, packageCode, this.currentPage, this.pageSize)
+      const page = promise.data
+      this.totalSize = page.total
+      this.tableDataDisplay = this.tableDataBackup = page.records
+      this.transferParamListToMap()
+      this.getHistoryData()
+      this.initSearchOptions()
+      this.clearSearchCondition()
     },
-    created () {
-      this.initWebSocket()
-      this.initPageDataByUrl()
+    /**
+     * 将paramList转换成key为paraCode的paraCodeParamMap
+     */
+    transferParamListToMap () {
+      this.paraCodeParamMap = {}
+      this.tableDataBackup.forEach(value => {
+        this.paraCodeParamMap[value.paraCode] = value
+      })
     },
-    mounted () {
-      this.initTableHeight()
+    /**
+     * 获取历史数据
+     */
+    getHistoryData () {
+      const { satelliteId } = this.$route.params
+      ParamModel.getHistoryByCondition(satelliteId)
     },
-    methods: {
-      /**
-       * 根据路由参数初始化页面数据
-       */
-      async initPageDataByUrl () {
-        const { satelliteId, packageCode } = this.$route.params
-        let promise = await ParamModel.getParamByConditionPaging(satelliteId, packageCode, this.currentPage, this.pageSize)
-        const page = promise.data
-        this.totalSize = page.total
-        this.tableDataDisplay = this.tableDataBackup = page.records
-        this.transferParamListToMap()
-        this.getHistoryData()
-        this.initSearchOptions()
-        this.clearSearchCondition()
-      },
-      /**
-       * 将paramList转换成key为paraCode的paraCodeParamMap
-       */
-      transferParamListToMap () {
-        this.paraCodeParamMap = {}
-        this.tableDataBackup.forEach(value => {
-          this.paraCodeParamMap[value.paraCode] = value
-        })
-      },
-      /**
-       * 获取历史数据
-       */
-      getHistoryData () {
-        const { satelliteId } = this.$route.params
-        ParamModel.getHistoryByCondition(satelliteId)
-      },
-      /**
-       * 初始化paraCode搜索框选项
-       */
-      async initSearchOptions () {
-        const { satelliteId, packageCode } = this.$route.params
-        let promise = await ParamModel.getParamSelectOptions(satelliteId, packageCode)
-        this.paraSearchOptionsAllBackup = promise.data
+    /**
+     * 初始化paraCode搜索框选项
+     */
+    async initSearchOptions () {
+      const { satelliteId, packageCode } = this.$route.params
+      let promise = await ParamModel.getParamSelectOptions(satelliteId, packageCode)
+      this.paraSearchOptionsAllBackup = promise.data
+      this.paraSearchOptionsBackup = this.paraSearchOptionsAllBackup
+      this.paraSearchOptionsDisplay = this.paraSearchOptionsBackup.slice(0, this.paraSelectPageSize)
+    },
+    /**
+     * 搜索框输入paraCode触发
+     */
+    async remoteGetSearchOptions (condition) {
+      condition = condition.trim()
+      if (!condition) {
         this.paraSearchOptionsBackup = this.paraSearchOptionsAllBackup
         this.paraSearchOptionsDisplay = this.paraSearchOptionsBackup.slice(0, this.paraSelectPageSize)
-      },
-      /**
-       * 搜索框输入paraCode触发
-       */
-      async remoteGetSearchOptions (condition) {
-        condition = condition.trim()
-        if (!condition) {
-          this.paraSearchOptionsBackup = this.paraSearchOptionsAllBackup
-          this.paraSearchOptionsDisplay = this.paraSearchOptionsBackup.slice(0, this.paraSelectPageSize)
-          return
-        }
-        this.paraSearchLoading = true
-        const { satelliteId, packageCode } = this.$route.params
-        let promise = await ParamModel.getParamSelectOptions(satelliteId, packageCode, condition.toUpperCase().split('_')[0])
-        this.paraSearchOptionsBackup = promise.data
-        this.paraSearchOptionsDisplay = this.paraSearchOptionsBackup.slice(0, this.paraSelectPageSize)
-        this.paraSearchLoading = false
-      },
-      /**
-       * 清除搜索框内容
-       */
-      clearSearchCondition () {
-        this.paraSearchValue = ''
-        this.remoteGetSearchOptions(this.paraSearchValue)
-      },
-      /**
-       * 参数代号/名称搜索框懒加载
-       */
-      loadMoreParaSearchOption () {
-        this.paraSelectDisplaySize += this.paraSelectPageSize
-        this.paraSearchOptionsDisplay = this.paraSearchOptionsBackup.slice(0, this.paraSelectDisplaySize)
-      },
-      /**
-       * 根据条件给table中某row上色
-       */
-      paintRow ({ row, rowIndex }) {
-        if (this.tableDataDisplay[rowIndex].errorFlag) {
-          return 'row--warning'
-        }
-      },
-      /**
-       * websocket接收到的后端消息处理
-       */
-      handleWebSocketMessage (message) {
-        if (!this.$fun.isJsonString(message)) {
-          return
-        }
-        this.$fun.parseJsonToObj(message).forEach((value) => {
-          let { paraCode, rawValueHex, paraValueWithUnit, minValue, maxValue, errorFlag, satelliteTime, dataUpdateTime } = value
-          let param = this.paraCodeParamMap[paraCode]
-          if (param) {
-            /* 设置源码值、设置工程值、星时 */
-            param.rawValueHex = rawValueHex
-            param.satelliteTime = satelliteTime.replace('T', ' ')
-            param.dataUpdateTime = dataUpdateTime.replace('T', ' ')
-            /* 门限异常标志、工程值 */
-            param.errorFlag = errorFlag
-            param.paraValue = paraValueWithUnit
-
-            switch (errorFlag) {
-              case 1:
-                param.paraValue += `(${minValue},${maxValue})`
-                break
-              case 2:
-                param.paraValue += '(状态错误)'
-                break
-              case 3:
-                param.paraValue += '(随时间变化错误)'
-                break
-              default:
-            }
-          }
-        })
-      },
-      /**
-       * 初始化WebSocket
-       */
-      initWebSocket () {
-        if (this.websocket) {
-          this.websocket.close()
-          this.websocket = undefined
-        }
-        const { satelliteId, packageCode } = this.$route.params
-        const uuid = this.$fun.getUUID()
-        let serverPath = this.$var.baseUrl.satManager
-        if (serverPath.includes('http') && serverPath.includes('://')) {
-          serverPath = serverPath.substring(serverPath.indexOf('://') + 1)
-        }
-        const url = 'ws://' + serverPath + '/infoWebSocket/satManager_' + satelliteId + '_' + packageCode + '_' + uuid
-        this.websocket = new WebSocket(url)
-        this.websocket.onmessage = this.websocket_onmessage
-        this.websocket.onopen = this.websocket_onopen
-        this.websocket.onerror = this.websocket_onerror
-        this.websocket.onclose = this.websocket_close
-      },
-      /**
-       * 连接建立之后执行回调函数
-       */
-      websocket_onopen () {
-        this.$prompt.showNotification('提示', '与服务器连接成功，遥测数据显示正常！', 'success', 800)
-        this.startWebSocketHeartBeat()
-      },
-      /**
-       * 连接建立失败重连
-       */
-      websocket_onerror () {
-        this.$prompt.showNotification('错误', 'WebSocket断开连接，遥测数据显示异常！')
-        this.initWebSocket()
-      },
-      /**
-       * 数据接收
-       */
-      websocket_onmessage (e) {
-        this.handleWebSocketMessage(e.data)
-      },
-      /**
-       * 数据发送
-       */
-      websocket_send (Data) {
-        this.websocket.send(Data)
-      },
-      /**
-       * 断开连接
-       */
-      websocket_close (e) {
-        this.stopWebSocketHeartBeat()
-      },
-      /**
-       * 开始WebSocket与后端的长连接心跳
-       */
-      startWebSocketHeartBeat () {
-        this.webSocketHeartBeatIntervalId = setInterval(() => {
-          this.websocket_send('satManager heart beat...')
-        }, 30000)
-      },
-      /**
-       * 停止WebSocket与后端的长连接心跳
-       */
-      stopWebSocketHeartBeat () {
-        if (this.webSocketHeartBeatIntervalId) {
-          clearInterval(this.webSocketHeartBeatIntervalId)
-          this.webSocketHeartBeatIntervalId = undefined
-        }
-      },
-      /**
-       * 初始化table最大高度
-       */
-      initTableHeight () {
-        this.calcTableHeight()
-        window.onresize = () => {
-          this.calcTableHeight()
-        }
-      },
-      /**
-       * 计算table高度
-       */
-      calcTableHeight () {
-        let clientHeight = document.body.clientHeight
-        let searchFormHeight = document.getElementsByClassName('telemetry-display__search-form')[0].offsetHeight
-        const pageHeaderHeight = 50 // Header高度
-        const paginationHeight = 32 // 分页栏高度
-        const others = 50 // 余量
-        this.tableMaxHeight = (clientHeight - pageHeaderHeight - paginationHeight - searchFormHeight - others) + 'px'
+        return
+      }
+      this.paraSearchLoading = true
+      const { satelliteId, packageCode } = this.$route.params
+      let promise = await ParamModel.getParamSelectOptions(satelliteId, packageCode, condition.toUpperCase().split('_')[0])
+      this.paraSearchOptionsBackup = promise.data
+      this.paraSearchOptionsDisplay = this.paraSearchOptionsBackup.slice(0, this.paraSelectPageSize)
+      this.paraSearchLoading = false
+    },
+    /**
+     * 清除搜索框内容
+     */
+    clearSearchCondition () {
+      this.paraSearchValue = ''
+      this.remoteGetSearchOptions(this.paraSearchValue)
+    },
+    /**
+     * 参数代号/名称搜索框懒加载
+     */
+    loadMoreParaSearchOption () {
+      this.paraSelectDisplaySize += this.paraSelectPageSize
+      this.paraSearchOptionsDisplay = this.paraSearchOptionsBackup.slice(0, this.paraSelectDisplaySize)
+    },
+    /**
+     * 根据条件给table中某row上色
+     */
+    paintRow ({ row, rowIndex }) {
+      if (this.tableDataDisplay[rowIndex].errorFlag) {
+        return 'row--warning'
       }
     },
-    watch: {
-      /**
-       * 监视路由跳转，从而根据路由参数重新初始化页面数据
-       */
-      '$route' (to, from) {
-        this.$nextTick(() => {
-          this.paraSelectDisplaySize = this.paraSelectPageSize
-          this.stopWebSocketHeartBeat()
-          this.initWebSocket()
-          this.initPageDataByUrl()
-        })
-      },
-      /**
-       * 监听 参数代号/名称 搜索框
-       */
-      async paraSearchValue (newValue, oldValue) {
-        let paraCode = this.paraSearchValue.trim()
-        if (!paraCode) {
-          this.tableDataDisplay = this.tableDataBackup
-          return this.tableDataBackup
+    /**
+     * websocket接收到的后端消息处理
+     */
+    handleWebSocketMessage (message) {
+      if (!this.$fun.isJsonString(message)) {
+        return
+      }
+      this.$fun.parseJsonToObj(message).forEach((value) => {
+        let { paraCode, rawValueHex, paraValueWithUnit, minValue, maxValue, errorFlag, satelliteTime, dataUpdateTime } = value
+        let param = this.paraCodeParamMap[paraCode]
+        if (param) {
+          /* 设置源码值、设置工程值、星时 */
+          param.rawValueHex = rawValueHex
+          param.satelliteTime = satelliteTime.replace('T', ' ')
+          param.dataUpdateTime = dataUpdateTime.replace('T', ' ')
+          /* 门限异常标志、工程值 */
+          param.errorFlag = errorFlag
+          param.paraValue = paraValueWithUnit
+
+          switch (errorFlag) {
+            case 1:
+              param.paraValue += `(${minValue},${maxValue})`
+              break
+            case 2:
+              param.paraValue += '(状态错误)'
+              break
+            case 3:
+              param.paraValue += '(随时间变化错误)'
+              break
+            default:
+          }
         }
-        paraCode = paraCode.split('_')[0].toUpperCase()
-        let result = []
-        let resultParam = this.paraCodeParamMap[paraCode]
-        if (resultParam) {
-          result.push(resultParam)
-          this.tableDataDisplay = result
-          return
-        }
-        const { satelliteId, packageCode } = this.$route.params
-        let promise = await ParamModel.getParamByCondition(satelliteId, paraCode, packageCode)
-        resultParam = promise.data[0]
-        this.tableDataDisplay = []
-        this.tableDataDisplay.push(resultParam)
-        this.paraCodeParamMap[resultParam.paraCode] = resultParam
+      })
+    },
+    /**
+     * 初始化WebSocket
+     */
+    initWebSocket () {
+      if (this.websocket) {
+        this.websocket.close()
+        this.websocket = undefined
+      }
+      const { satelliteId, packageCode } = this.$route.params
+      const uuid = this.$fun.getUUID()
+      let serverPath = this.$var.baseUrl.satManager
+      if (serverPath.includes('http') && serverPath.includes('://')) {
+        serverPath = serverPath.substring(serverPath.indexOf('://') + 1)
+      }
+      const url = 'ws://' + serverPath + '/infoWebSocket/satManager_' + satelliteId + '_' + packageCode + '_' + uuid
+      this.websocket = new WebSocket(url)
+      this.websocket.onmessage = this.websocket_onmessage
+      this.websocket.onopen = this.websocket_onopen
+      this.websocket.onerror = this.websocket_onerror
+      this.websocket.onclose = this.websocket_close
+    },
+    /**
+     * 连接建立之后执行回调函数
+     */
+    websocket_onopen () {
+      this.$prompt.showNotification('提示', '与服务器连接成功，遥测数据显示正常！', 'success', 800)
+      this.startWebSocketHeartBeat()
+    },
+    /**
+     * 连接建立失败重连
+     */
+    websocket_onerror () {
+      this.$prompt.showNotification('错误', 'WebSocket断开连接，遥测数据显示异常！')
+      this.initWebSocket()
+    },
+    /**
+     * 数据接收
+     */
+    websocket_onmessage (e) {
+      this.handleWebSocketMessage(e.data)
+    },
+    /**
+     * 数据发送
+     */
+    websocket_send (Data) {
+      this.websocket.send(Data)
+    },
+    /**
+     * 断开连接
+     */
+    websocket_close (e) {
+      this.stopWebSocketHeartBeat()
+    },
+    /**
+     * 开始WebSocket与后端的长连接心跳
+     */
+    startWebSocketHeartBeat () {
+      this.webSocketHeartBeatIntervalId = setInterval(() => {
+        this.websocket_send('satManager heart beat...')
+      }, 30000)
+    },
+    /**
+     * 停止WebSocket与后端的长连接心跳
+     */
+    stopWebSocketHeartBeat () {
+      if (this.webSocketHeartBeatIntervalId) {
+        clearInterval(this.webSocketHeartBeatIntervalId)
+        this.webSocketHeartBeatIntervalId = undefined
+      }
+    },
+    /**
+     * 初始化table最大高度
+     */
+    initTableHeight () {
+      this.calcTableHeight()
+      window.onresize = () => {
+        this.calcTableHeight()
+      }
+    },
+    /**
+     * 计算table高度
+     */
+    calcTableHeight () {
+      let clientHeight = document.body.clientHeight
+      let searchFormHeight = document.getElementsByClassName('telemetry-display__search-form')[0].offsetHeight
+      const pageHeaderHeight = 50 // Header高度
+      const paginationHeight = 32 // 分页栏高度
+      const others = 50 // 余量
+      this.tableMaxHeight = (clientHeight - pageHeaderHeight - paginationHeight - searchFormHeight - others) + 'px'
+    }
+  },
+  watch: {
+    /**
+     * 监视路由跳转，从而根据路由参数重新初始化页面数据
+     */
+    '$route' (to, from) {
+      this.$nextTick(() => {
+        this.paraSelectDisplaySize = this.paraSelectPageSize
+        this.stopWebSocketHeartBeat()
+        this.initWebSocket()
+        this.initPageDataByUrl()
+      })
+    },
+    /**
+     * 监听 参数代号/名称 搜索框
+     */
+    async paraSearchValue (newValue, oldValue) {
+      let paraCode = this.paraSearchValue.trim()
+      if (!paraCode) {
+        this.tableDataDisplay = this.tableDataBackup
+        return this.tableDataBackup
+      }
+      paraCode = paraCode.split('_')[0].toUpperCase()
+      let result = []
+      let resultParam = this.paraCodeParamMap[paraCode]
+      if (resultParam) {
         result.push(resultParam)
         this.tableDataDisplay = result
+        return
       }
+      const { satelliteId, packageCode } = this.$route.params
+      let promise = await ParamModel.getParamByCondition(satelliteId, paraCode, packageCode)
+      resultParam = promise.data[0]
+      this.tableDataDisplay = []
+      this.tableDataDisplay.push(resultParam)
+      this.paraCodeParamMap[resultParam.paraCode] = resultParam
+      result.push(resultParam)
+      this.tableDataDisplay = result
     }
   }
+}
 </script>
 
 <style>
-  .telemetry-display__table {
-    width: 100%;
-  }
+.telemetry-display__table {
+  width: 100%;
+}
 
-  /* 搜索表单 */
-  .telemetry-display__search-form {
-    display: flex;
-    justify-content: center;
-  }
+/* 搜索表单 */
+.telemetry-display__search-form {
+  display: flex;
+  justify-content: center;
+}
 
-  /* 分页栏容器 */
-  .telemetry-display__pagination-container {
-    display: flex;
-    margin-top: 20px;
-    justify-content: center;
-  }
+/* 分页栏容器 */
+.telemetry-display__pagination-container {
+  display: flex;
+  margin-top: 20px;
+  justify-content: center;
+}
 
-  /* 选中栏样式 */
-  .el-table__body tr.current-row > td {
-    background: #ebeef5 !important;
-  }
+/* 选中栏样式 */
+.el-table__body tr.current-row > td {
+  background: #ebeef5 !important;
+}
 
-  /* row warning样式 */
-  .el-table .row--warning td {
-    background: rgba(255, 0, 0, 0.63) !important;
-  }
+/* row warning样式 */
+.el-table .row--warning td {
+  background: rgba(255, 0, 0, 0.63) !important;
+}
 </style>

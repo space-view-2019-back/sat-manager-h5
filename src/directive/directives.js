@@ -16,5 +16,4 @@ Vue.directive('elSelectLoadMore', {
   }
 })
 
-export default {
-}
+export default {}

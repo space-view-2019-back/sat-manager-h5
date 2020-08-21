@@ -40,7 +40,7 @@ Vue.prototype.$des = desUtil
 Vue.config.productionTip = false
 
 new Vue({
-    router,
+  router,
   store,
   render: h => h(App)
 }).$mount('#app')
