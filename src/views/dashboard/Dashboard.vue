@@ -17,7 +17,7 @@
 </template>
 
 <script>
-import ObservePlanModel from 'api/ObservePlanModel'
+import TelemetryPlanModel from 'api/TelemetryPlanModel'
 
 export default {
   data () {
@@ -31,8 +31,8 @@ export default {
   },
   methods: {
     async getLatestScheduleJob () {
-      let promise = await ObservePlanModel.getLatestScheduleJob(500)
-      this.tableData = promise.data
+      let promise = await TelemetryPlanModel.getTelemetryPlans(false)
+      this.tableData = promise.data.info
     }
   }
 }

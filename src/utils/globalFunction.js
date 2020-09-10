@@ -96,5 +96,13 @@ export default {
     let minutes = date.getMinutes().toString().padStart(2, '0')
     let seconds = date.getSeconds().toString().padStart(2, '0')
     return `${fullYear}-${month}-${day} ${hours}:${minutes}:${seconds}`
+  },
+  /**
+   * 清空对象数据
+   */
+  emptyObj (obj) {
+    for (let key in obj) {
+      obj[key] = null
+    }
   }
 }
