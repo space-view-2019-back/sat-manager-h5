@@ -6,10 +6,10 @@ export default {
    */
   isSupportLocalStorage () {
     if (window.localStorage) {
-      // this.$prompt.showNotification('通知', '浏览器支持localstorage', 'success')
+      // this.$toast.showNotification('通知', '浏览器支持localstorage', 'success')
       return true
     } else {
-      this.$prompt.showNotification('通知', '不支持localstorage，请尝试升级浏览器内核或更换浏览器', 'error')
+      this.$toast.showNotification('通知', '不支持localstorage，请尝试升级浏览器内核或更换浏览器', 'error')
       return false
     }
   },
@@ -68,7 +68,7 @@ export default {
             start = temp.setMonth(temp.getMonth() - interval)
             break
           default:
-            this.$prompt.showNotification('函数调用错误', 'generateShortcut中传入的timeFlag错误!!!')
+            this.$toast.showNotification('函数调用错误', 'generateShortcut中传入的timeFlag错误!!!')
         }
         start = new Date(start)
         picker.$emit('pick', [start, end])

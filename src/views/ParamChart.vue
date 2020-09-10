@@ -258,13 +258,13 @@ export default {
      */
     validQueryCondition () {
       if (this.paramTransfer.toData.length === 0) {
-        this.$prompt.showMessage('未选择查询参数!', 'error')
+        this.$toast.showMessage('未选择查询参数!', 'error')
         return false
       }
 
       let isTimeRangeValid = this.searchTime.range && this.searchTime.range.length
       if (!isTimeRangeValid) {
-        this.$prompt.showMessage('未选择查询时间范围!', 'error')
+        this.$toast.showMessage('未选择查询时间范围!', 'error')
         return false
       }
       return true
@@ -275,7 +275,7 @@ export default {
     async QueryByCondition () {
       /* 校验是否正在查询中 */
       if (this.isQuerying) {
-        this.$prompt.showMessage('查询中，请稍后！', 'error')
+        this.$toast.showMessage('查询中，请稍后！', 'error')
         return
       }
       /* 校验查询条件是否设置完全 */
@@ -295,7 +295,7 @@ export default {
       let records = page.records
       /* 校验返回数据 */
       if (!records || !records.length) {
-        this.$prompt.showMessage('无符合条件数据...', 'error')
+        this.$toast.showMessage('无符合条件数据...', 'error')
         this.isQuerying = false
         return
       }
@@ -629,7 +629,7 @@ export default {
             }]
           }]
         }]
-        this.$prompt.showMessage('测试数据生成成功！')
+        this.$toast.showMessage('测试数据生成成功！')
       }, 2000)
     },
     /**

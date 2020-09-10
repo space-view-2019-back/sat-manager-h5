@@ -44,7 +44,7 @@
       </pl-table-column>
     </pl-table>
 
-    <el-dialog class="user__edit-dialog" :title="textMap[dialogStatus]" :visible.sync="dialogFormVisible">
+    <el-dialog class="user__edit-dialog" :title="textMap[dialogStatus]" :visible.sync="dialogFormVisible" :close-on-click-modal=false>
       <el-form :model="tempUser" label-position="right" label-width="80px"
                style='width: 300px; margin-left:50px;'>
         <el-form-item class="user__edit-avatar-item">
@@ -145,14 +145,14 @@ export default {
       let data = promise.data
       let status = data.status
       this.dialogFormVisible = false
-      this.$prompt.showMessage(`${this.textMap[this.dialogStatus]}${status ? '成功' : `失败,原因:${data.msg}`}`, status ? 'success' : 'error')
+      this.$toast.showMessage(`${this.textMap[this.dialogStatus]}${status ? '成功' : `失败,原因:${data.msg}`}`, status ? 'success' : 'error')
       this.getAllUserInfos()
     },
     async removeUser ($index) {
       let user = this.tableData[$index]
       let promise = await UserModel.removeUser(user.id)
       if (promise.data.status) {
-        this.$prompt.showMessage('删除用户成功', 'success')
+        this.$toast.showMessage('删除用户成功', 'success')
         this.getAllUserInfos()
       }
     },
@@ -161,13 +161,13 @@ export default {
       let { id, status } = user
       let promise = await UserModel.createOrUpdateUser(id, null, null, null, null, null, null, !status)
       if (promise.data.status) {
-        this.$prompt.showMessage(`用户${status ? '禁用' : '启用'}成功`, 'success')
+        this.$toast.showMessage(`用户${status ? '禁用' : '启用'}成功`, 'success')
         this.getAllUserInfos()
       }
     },
     setTempUser (id, userCode, nickname, password, mobile, avatar, roleIds, status) {
       if (!Array.isArray(roleIds)) {
-        this.$prompt.showMessage('传入的roleIds必须要为数组!', 'error')
+        this.$toast.showMessage('传入的roleIds必须要为数组!', 'error')
         return
       }
       this.tempUser.id = id

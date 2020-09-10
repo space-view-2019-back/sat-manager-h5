@@ -40,7 +40,7 @@
 
     <!-- 修改/添加悬浮框 -->
     <el-dialog class="role__edit-dialog" :title="textMap[dialogStatus]" :visible.sync="dialogFormVisible"
-               @opened="onShowEditDialog">
+               @opened="onShowEditDialog" :close-on-click-modal=false>
       <el-form :model="tempRole" label-position="left" label-width="100px"
                style='margin:0 50px;'>
         <el-form-item label="角色名称" required>
@@ -173,7 +173,7 @@ export default {
       let { roleId, roleName, roleDesc } = this.tempRole
       let promise = await RoleModel.createOrUpdateRole(roleId, roleName, roleDesc, checkedPermissionIds)
       if (promise.data.status) {
-        this.$prompt.showMessage(`${this.textMap[this.dialogStatus]}成功`, 'success', 5000)
+        this.$toast.showMessage(`${this.textMap[this.dialogStatus]}成功`, 'success', 5000)
         this.dialogFormVisible = false
         this.getAllRoleInfos()
       }
@@ -182,7 +182,7 @@ export default {
       let role = this.roleInfo[$index]
       let promise = await RoleModel.removeRole(role.id)
       if (promise.data.status) {
-        this.$prompt.showMessage('已成功删除该角色', 'success', 5000)
+        this.$toast.showMessage('已成功删除该角色', 'success', 5000)
         this.getAllRoleInfos()
       }
     },
@@ -219,7 +219,7 @@ export default {
         }
         if (!isRequestedAllSelected) {
           this.$refs.elTree.setChecked(currentNodeId, false, false)
-          this.$prompt.showMessage('菜单必选项未选中!!!', 'error', 3000)
+          this.$toast.showMessage('菜单必选项未选中!!!', 'error', 3000)
         }
       } else {
         /* 若所选项为非选项 则不判断 */

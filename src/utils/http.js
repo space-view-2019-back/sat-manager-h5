@@ -5,7 +5,7 @@
 import qs from 'qs'
 import axios from 'axios'
 import store from 'store/store'
-import prompt from 'utils/prompt'
+import prompt from 'utils/toast'
 import { removeToken } from 'utils/auth'
 import router from 'router/index'
 
@@ -152,7 +152,9 @@ export default {
    */
   post (url, params) {
     return new Promise((resolve, reject) => {
-      instance.post(url, qs.stringify(params, { arrayFormat: 'repeat' }))
+      instance.post(url, qs.stringify(params, {
+        arrayFormat: 'repeat'
+      }))
         .then(res => {
           resolve(res)
         })

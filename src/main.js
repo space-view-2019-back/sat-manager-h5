@@ -14,7 +14,7 @@ import '@/registerServiceWorker'
 import axiosInstance from 'utils/http'
 import globalVariable from 'utils/globalVariable'
 import globalFunction from 'utils/globalFunction'
-import prompt from 'utils/prompt'
+import toast from 'utils/toast'
 import desUtil from 'utils/des'
 /* PL-Table */
 import plTable from 'pl-table'
@@ -35,7 +35,7 @@ Vue.use(SlideVerify)
 Vue.prototype.$axios = axiosInstance
 Vue.prototype.$var = globalVariable
 Vue.prototype.$fun = globalFunction
-Vue.prototype.$prompt = prompt
+Vue.prototype.$toast = toast
 Vue.prototype.$des = desUtil
 Vue.config.productionTip = false
 

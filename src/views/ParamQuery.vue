@@ -50,7 +50,7 @@
           </el-form-item>
           <!-- SubmitButton -->
           <el-form-item>
-            <el-button type="primary" @click="QueryByCondition">查询</el-button>
+            <el-button type="primary" @click="QueryByCondition(true)">查询</el-button>
           </el-form-item>
         </el-form>
       </el-collapse-item>
@@ -166,13 +166,13 @@ export default {
      */
     validQueryCondition () {
       if (this.paramTransfer.toData.length === 0) {
-        this.$prompt.showMessage('未选择查询参数!', 'error')
+        this.$toast.showMessage('未选择查询参数!', 'error')
         return false
       }
 
       let isTimeRangeValid = this.searchTime.range && this.searchTime.range.length
       if (!isTimeRangeValid) {
-        this.$prompt.showMessage('未选择查询时间范围!', 'error')
+        this.$toast.showMessage('未选择查询时间范围!', 'error')
         return false
       }
       return true
@@ -180,10 +180,10 @@ export default {
     /**
      * 搜索框条件查询
      */
-    async QueryByCondition () {
+    async QueryByCondition (jumpToFirstPage = false) {
       /* 校验是否正在查询中 */
       if (this.isQuerying) {
-        this.$prompt.showMessage('查询中，请稍后！', 'error')
+        this.$toast.showMessage('查询中，请稍后！', 'error')
         return
       }
       /* 校验查询条件是否设置完全 */
@@ -191,8 +191,11 @@ export default {
         this.isQuerying = false
         return
       }
+      /* 点击查询按钮跳转回第一页 */
+      if (jumpToFirstPage) {
+        this.page.current = 1
+      }
       this.isQuerying = true
-      this.page.current = 1
       this.getSelectedParams()
       this.tableColumn = []
       this.tableColumn = Object.keys(this.selectedParams)
@@ -200,7 +203,7 @@ export default {
       let page = promise.data
       let records = page.records
       if (!records || !records.length) {
-        this.$prompt.showMessage('无符合条件数据...', 'error')
+        this.$toast.showMessage('无符合条件数据...', 'error')
         this.tableData = []
         this.$refs.plTable.reloadData(this.tableData)
         this.isQuerying = false

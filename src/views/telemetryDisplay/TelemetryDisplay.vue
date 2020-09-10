@@ -241,14 +241,14 @@ export default {
      * 连接建立之后执行回调函数
      */
     websocket_onopen () {
-      this.$prompt.showNotification('提示', '与服务器连接成功，遥测数据显示正常！', 'success', 800)
+      this.$toast.showNotification('提示', '与服务器连接成功，遥测数据显示正常！', 'success', 800)
       this.startWebSocketHeartBeat()
     },
     /**
      * 连接建立失败重连
      */
     websocket_onerror () {
-      this.$prompt.showNotification('错误', 'WebSocket断开连接，遥测数据显示异常！')
+      this.$toast.showNotification('错误', 'WebSocket断开连接，遥测数据显示异常！')
       this.initWebSocket()
     },
     /**
