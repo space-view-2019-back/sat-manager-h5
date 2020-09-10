@@ -50,7 +50,7 @@
           </el-form-item>
           <!-- SubmitButton -->
           <el-form-item>
-            <el-button type="primary" @click="QueryByCondition(true)">查询</el-button>
+            <el-button type="primary" @click="QueryByCondition(1)">查询</el-button>
           </el-form-item>
         </el-form>
       </el-collapse-item>
@@ -180,7 +180,7 @@ export default {
     /**
      * 搜索框条件查询
      */
-    async QueryByCondition (jumpToFirstPage = false) {
+    async QueryByCondition (current) {
       /* 校验是否正在查询中 */
       if (this.isQuerying) {
         this.$toast.showMessage('查询中，请稍后！', 'error')
@@ -192,9 +192,7 @@ export default {
         return
       }
       /* 点击查询按钮跳转回第一页 */
-      if (jumpToFirstPage) {
-        this.page.current = 1
-      }
+      this.page.current = current
       this.isQuerying = true
       this.getSelectedParams()
       this.tableColumn = []
