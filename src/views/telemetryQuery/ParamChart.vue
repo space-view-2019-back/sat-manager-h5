@@ -154,7 +154,7 @@ export default {
   },
   mounted () {
     /* 造测试数据 */
-    this.generateTestData()
+    // this.generateTestData()
 
     /* echarts宽度自适应 */
     window.onresize = () => {
