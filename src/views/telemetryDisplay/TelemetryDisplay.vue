@@ -249,7 +249,9 @@ export default {
      */
     websocket_onerror () {
       this.$toast.showNotification('错误', 'WebSocket断开连接，遥测数据显示异常！')
-      this.initWebSocket()
+      setTimeout(() => {
+        this.initWebSocket()
+      }, 3000)
     },
     /**
      * 数据接收
