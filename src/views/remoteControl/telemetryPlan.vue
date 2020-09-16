@@ -180,9 +180,7 @@ export default {
     },
     showCreateBatch () {
       /* 清空batch对象 */
-      let { example } = this.batch
-      this.$fun.emptyObj(this.batch)
-      this.batch.example = example
+      this.emptyBatch()
       /* 显示dialog */
       this.dialog.status = 'createBatch'
       this.dialog.createBatchVisible = true
@@ -221,7 +219,7 @@ export default {
 
       if (promiseStatus) {
         this.dialog.createBatchVisible = false
-        this.$fun.emptyObj(this.batch)
+        this.emptyBatch()
       }
       await this.getTelemetryPlans()
     },
@@ -317,6 +315,11 @@ export default {
         plans.push(plan)
       }
       this.batch.plans = plans
+    },
+    emptyBatch () {
+      let { example } = this.batch
+      this.$fun.emptyObj(this.batch)
+      this.batch.example = example
     }
   }
 }
