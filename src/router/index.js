@@ -35,12 +35,12 @@ export const constantRouterMap = [
       {
         path: '/paramQuery',
         name: 'paramQuery',
-        component: _import('ParamQuery')
+        component: _import('telemetryQuery/ParamQuery')
       },
       {
         path: '/paramChart',
         name: 'paramChart',
-        component: _import('ParamChart')
+        component: _import('telemetryQuery/ParamChart')
       },
       {
         path: '/playBack',

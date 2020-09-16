@@ -113,7 +113,8 @@ export default {
       },
       /* 数据分页 */
       page: {
-        size: 500,
+        // size: 500,
+        size: 100,
         total: 0,
         current: 1
       },
@@ -153,7 +154,7 @@ export default {
   },
   mounted () {
     /* 造测试数据 */
-    // this.generateTestData()
+    this.generateTestData()
 
     /* echarts宽度自适应 */
     window.onresize = () => {
@@ -310,7 +311,7 @@ export default {
       this.page.total = page.total
       records = records[0]
 
-      // console.log('首次分片:' + records)
+      console.log('首次分片:' + records)
       /* 1.1 处理返回数据 */
       this.initECharts()
       /* 1.1.1 生成dataset.source */
@@ -450,7 +451,7 @@ export default {
           paramDataPagingPromise = await ParamDataModel.getParamDataGroupByParamIdPaging(Object.values(this.selectedParams)
               , this.isDelay, this.searchTime.range, this.searchTime.type, this.page.current, this.page.size)
           records = paramDataPagingPromise.data.records[0]
-          // console.log('后续分片:' + records)
+          console.log('后续分片:' + records)
           dataAll = this.handleParamDataPagingData(records)
           // 3.1 动态插入数据
           dataAll.forEach((data, index) => {
@@ -605,9 +606,9 @@ export default {
     generateTestData () {
       this.initParamTransferData()
       setTimeout(() => {
-        this.searchTime.range = ['2020-07-23 00:00:00', '2020-07-23 14:48:20']
+        this.searchTime.range = ['2020-08-01 00:00:00', '2020-08-05 14:48:20']
         this.searchTime.type = 2
-        this.isDelay = true
+        this.isDelay = false
         this.paramTransfer.toData = [{
           id: '3_鸿雁一号',
           pid: 0,
