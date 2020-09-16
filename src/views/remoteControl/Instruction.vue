@@ -180,6 +180,7 @@ export default {
     setInstructionStepInfo (instructionIndex, active, processStatus, desc = '') {
       active = parseInt(active)
       let steps = JSON.parse(JSON.stringify(this.steps))
+      /* 将已经历的step状态设为success */
       for (let i = 0; i <= active; i++) {
         let currentStep = steps[i]
         if (i !== active) {
@@ -195,6 +196,9 @@ export default {
       if (desc) {
         this.tempInstruction.instructions[instructionIndex].stepInfo.steps[active].description = desc
       }
+
+      /* 这里将激活的active加1，从而跳转到下一步 */
+      this.tempInstruction.instructions[instructionIndex].stepInfo.active = active + 1
     },
     showCreate ($index) {
       /* 清空temp信息 */
