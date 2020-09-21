@@ -38,14 +38,21 @@
           </el-form-item>
           <!-- 入库时间/星上时间标志 -->
           <el-form-item>
-            <el-switch v-model="isShowRawValue" active-color="darkseagreen" inactive-color="cornflowerblue"
+            <el-switch v-model="switches.isShowRawValue" active-color="darkseagreen" inactive-color="cornflowerblue"
                        active-text="显示源值" inactive-text="隐藏源值">
             </el-switch>
           </el-form-item>
           <!-- 实时/延时标志 -->
           <el-form-item>
-            <el-switch v-model="isDelay" active-color="darkseagreen" inactive-color="cornflowerblue"
+            <el-switch v-model="switches.isDelay" active-color="darkseagreen" inactive-color="cornflowerblue"
                        active-text="延时" inactive-text="实时">
+            </el-switch>
+          </el-form-item>
+          <!-- 入库时间/星上时间标志 -->
+          <el-form-item>
+            <el-switch v-model="switches.isShowInstructionInfo"
+                       active-color="darkseagreen" inactive-color="cornflowerblue"
+                       active-text="显示指令信息" inactive-text="隐藏指令信息">
             </el-switch>
           </el-form-item>
           <!-- SubmitButton -->
@@ -73,10 +80,13 @@
       </plx-table-column>
 
       <plx-table-column v-for="item in tableColumn" :key="item" :label="item"
-                        show-overflow-tooltip resizable align="center" min-width="100">
+                        show-overflow-tooltip resizable align="center"
+                        :min-width="item==='指令发送信息'?'230':'100'">
         <template slot-scope="scope">
-          <span v-text="getParaValue(scope.row,item)"
-                :style="getParaValueStyle(scope.row,item)"></span>
+          <div v-html="getParaValue(scope.row,item)"
+               :style="{'text-align':item==='指令发送信息'?'left':'center',...getParaValueStyle(scope.row,item)}"
+               style="white-space: pre-wrap">
+          </div>
         </template>
       </plx-table-column>
     </plx-table-grid>
@@ -118,10 +128,11 @@ export default {
         type: 1, // 星上时间(1)/入库时间(2)标志
         range: null // 入库时间搜索所用参数
       },
-      /* 是否显示源码值 */
-      isShowRawValue: false,
-      /* 实时(f)/延时标志(t)搜索所用参数 */
-      isDelay: false,
+      switches: {
+        isShowRawValue: false, // 是否显示源码值
+        isDelay: false, // 实时(f)/延时标志(t)搜索所用参数
+        isShowInstructionInfo: false // 是否显示指令发送情况
+      },
       /* 参数穿梭框所用参数 */
       paramTransfer: {
         isShowPopover: false,
@@ -197,7 +208,12 @@ export default {
       this.getSelectedParams()
       this.tableColumn = []
       this.tableColumn = Object.keys(this.selectedParams)
-      let promise = await ParamDataModel.getParamDataPaging(Object.values(this.selectedParams), this.isDelay, this.searchTime.range, this.searchTime.type, this.page.current, this.page.size)
+      if (this.switches.isShowInstructionInfo) {
+        this.tableColumn.push('指令发送信息')
+      }
+
+      let promise = await ParamDataModel.getParamDataPaging(Object.values(this.selectedParams), this.switches.isDelay,
+          this.switches.isShowInstructionInfo, this.searchTime.range, this.searchTime.type, this.page.current, this.page.size)
       let page = promise.data
       let records = page.records
       if (!records || !records.length) {
@@ -332,13 +348,13 @@ export default {
      */
     getParaValue () {
       return function (rowData, item) {
-        let paramId = this.selectedParams[item]
+        let paramId = item === '指令发送信息' ? 'instruction' : this.selectedParams[item]
         let paramData = rowData[paramId]
         if (!paramData) {
           return ''
         }
         let paraValue = paramData.paraValueDetail
-        if (this.isShowRawValue) {
+        if (this.switches.isShowRawValue) {
           paraValue += `(${paramData.rawValue})`
         }
         let errorFlag = paramData.errorFlag

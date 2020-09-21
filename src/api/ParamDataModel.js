@@ -6,15 +6,17 @@ export default {
    * 获取根据paramData（分页）
    * @param paraIdArr 参数id Arr
    * @param isDelay 是否延遥
+   * @param isShowInstructionInfo 是否显示指令发送情况
    * @param searchTimeRange 时间范围
    * @param searchTimeType 时间类型，星上时间(1)/入库时间(2)
    * @param current 当前页
    * @param size 每页数据量
    */
-  getParamDataPaging (paraIdArr, isDelay, searchTimeRange, searchTimeType, current, size) {
+  getParamDataPaging (paraIdArr, isDelay, isShowInstructionInfo, searchTimeRange, searchTimeType, current, size) {
     return axios.post(`${globalVariable.baseUrl.satManager}/paramData/getParamDataPaging`, {
       paraIdArr: paraIdArr,
       isDelay: isDelay,
+      isShowInstructionInfo: isShowInstructionInfo,
       searchTimeRange: searchTimeRange,
       searchTimeType: searchTimeType,
       current: current,
