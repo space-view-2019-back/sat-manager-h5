@@ -401,6 +401,11 @@ export default {
   width: 100%;
 }
 
+/* 取消设置table中td最高高度 */
+.param-query__table .size--small .plx-body--column.col--ellipsis .plx-cell {
+  max-height: unset !important;
+}
+
 .param-query__search-form-collapse {
   padding-bottom: 0 !important;
 }
