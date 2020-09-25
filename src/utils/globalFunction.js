@@ -54,23 +54,28 @@ export default {
     return {
       text: label,
       onClick (picker) {
-        const end = new Date()
-        let start = null
+        let start = new Date()
+        let end = new Date()
         let temp = new Date()
+        let tempCalc = null
         switch (timeMark) {
           case 'hour':
-            start = temp.setHours(temp.getHours() - interval)
+            tempCalc = temp.setHours(temp.getHours() - interval)
             break
           case 'day':
-            start = temp.setDate(temp.getDate() - interval)
+            tempCalc = temp.setDate(temp.getDate() - interval)
             break
           case 'month':
-            start = temp.setMonth(temp.getMonth() - interval)
+            tempCalc = temp.setMonth(temp.getMonth() - interval)
             break
           default:
             this.$toast.showNotification('函数调用错误', 'generateShortcut中传入的timeFlag错误!!!')
         }
-        start = new Date(start)
+        if (interval >= 0) {
+          start = new Date(tempCalc)
+        } else {
+          end = new Date(tempCalc)
+        }
         picker.$emit('pick', [start, end])
       }
     }
@@ -103,6 +108,34 @@ export default {
   emptyObj (obj) {
     for (let key in obj) {
       obj[key] = null
+    }
+  },
+  /**
+   * 防抖函数
+   */
+  debounce (func, ms = 500) {
+    let timer
+    return function (...args) {
+      if (timer) {
+        clearTimeout(timer)
+      }
+      timer = setTimeout(() => {
+        func.apply(this, args)
+      }, ms)
+    }
+  },
+  /**
+   * 节流函数
+   */
+  throttle (func, ms = 500) {
+    let canRun = true
+    return function (...args) {
+      if (!canRun) return
+      canRun = false
+      setTimeout(() => {
+        func.apply(this, args)
+        canRun = true
+      }, ms)
     }
   }
 }

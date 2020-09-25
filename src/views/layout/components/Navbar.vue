@@ -70,7 +70,6 @@ export default {
     box-shadow: 0 1px 4px rgba(0, 21, 41, .08);
     display: flex;
     flex-wrap: nowrap;
-    /*justify-content: space-between;*/
     align-items: center;
     padding: 0 10px 0 16px;
   }

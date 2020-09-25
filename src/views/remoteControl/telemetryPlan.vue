@@ -1,37 +1,118 @@
 <template>
   <div>
-    <!-- 添加圈次 -->
-    <div class="telemetry-plan__operation-container">
-      <el-form>
-        <el-form-item>
-          <el-button type="primary" @click="showCreate">添加圈次</el-button>
-          <el-button type="success" @click="showCreateBatch">批量添加圈次</el-button>
-        </el-form-item>
-      </el-form>
-
-      <el-switch v-model="includeExpired" active-text="仅显示未过境圈次" @change="onIncludeExpiredChange"></el-switch>
-    </div>
-    <!-- 全部圈次信息显示 -->
-    <pl-table :data="tableData" element-loading-text="拼命加载中" v-loading.body="isTableLoading"
-              border fit highlight-current-row stripe>
-      <pl-table-column align="center" label="序号" type="index" width="70"/>
-      <pl-table-column align="center" label="站点" prop="station" min-width="130"/>
-      <pl-table-column align="center" label="开始时间" prop="startTime" min-width="160" sortable/>
-      <pl-table-column align="center" label="结束时间" prop="endTime" min-width="160" sortable/>
-      <pl-table-column align="center" label="时长(min)" prop="duration" min-width="160" sortable/>
-      <pl-table-column align="center" label="最高仰角(°)" prop="angle" min-width="160" sortable/>
-      <pl-table-column align="center" label="所属卫星" prop="satellite.cnName" min-width="160"/>
-      <pl-table-column align="center" label="更新时间" prop="updateTime" min-width="160" sortable/>
-      <pl-table-column align="center" label="管理" width="180">
-        <template slot-scope="scope">
-          <el-button type="primary" @click="showUpdate(scope.$index)">修改</el-button>
-          <el-popconfirm confirmButtonText='确认' cancelButtonText='取消' icon="el-icon-info" iconColor="red"
-                         title="是否确定删除该圈次？" @onConfirm="removePlan(scope.$index)">
-            <el-button type="danger" slot="reference" style="margin-left: 8px">删除</el-button>
-          </el-popconfirm>
+    <el-collapse v-model="collapseActive" class="telemetry-plan__collapse-main" @change="calcTableHeight">
+      <el-collapse-item name="1">
+        <template slot="title">
+          <p class="telemetry-plan__collapse-title">未过境圈次</p>
+          <div class="telemetry-plan__search-bar" v-show="search.unexpired.isShow">
+            <div @click.stop="">
+              <span>卫星型号</span>
+              <el-select v-model="search.unexpired.satelliteId" placeholder="请选择卫星型号"
+                         clearable @change="listPlanByCondition(false)">
+                <el-option v-for="item in satelliteOptions" :key="item.value" :label="item.label" :value="item.value"/>
+              </el-select>
+            </div>
+            <!-- 选择时间类型 并搜索 @click.stop=""此空方法用于阻止事件冒泡而触发el-collapse折叠事件 -->
+            <div @click.stop="" @keyup.stop="">
+              <span>时间类型</span>
+              <el-select v-model="search.unexpired.timeType" placeholder="时间类型" style="width: 110px">
+                <el-option :key="1" label="开始时间" :value="1"/>
+                <el-option :key="2" label="结束时间" :value="2"/>
+                <el-option :key="3" label="更新时间" :value="3"/>
+              </el-select>
+              <el-date-picker v-model="search.unexpired.timeRange" type="datetimerange"
+                              :picker-options="search.unexpired.timePickerOptions"
+                              range-separator="至" start-placeholder="开始时间" end-placeholder="结束时间"
+                              class="param-query__time-condition" value-format="yyyy-MM-dd HH:mm:ss"
+                              @change="listPlanByCondition(false)">
+              </el-date-picker>
+            </div>
+            <div style="white-space: nowrap" @click.stop="" @keyup.stop="">
+              <span>站点名称</span>
+              <el-input v-model="search.unexpired.station" placeholder="请输入站点名称"
+                        @input="debounceListPlanByCondition(false)"></el-input>
+            </div>
+          </div>
         </template>
-      </pl-table-column>
-    </pl-table>
+        <!-- 全部圈次信息显示 -->
+        <pl-table :data="table.unexpiredData" element-loading-text="拼命加载中" v-loading.body="isTableLoading"
+                  border fit highlight-current-row stripe class="telemetry-plan__table" :height="table.unexpiredHeight">
+          <pl-table-column align="center" label="序号" type="index" width="70"/>
+          <pl-table-column align="center" label="站点" prop="station" min-width="130"/>
+          <pl-table-column align="center" label="开始时间" prop="startTime" min-width="160" sortable/>
+          <pl-table-column align="center" label="结束时间" prop="endTime" min-width="160" sortable/>
+          <pl-table-column align="center" label="时长(min)" prop="duration" min-width="160" sortable/>
+          <pl-table-column align="center" label="最高仰角(°)" prop="angle" min-width="160" sortable/>
+          <pl-table-column align="center" label="所属卫星" prop="satellite.cnName" min-width="160"/>
+          <pl-table-column align="center" label="更新时间" prop="updateTime" min-width="160" sortable/>
+          <pl-table-column align="center" label="管理" width="180">
+            <template slot-scope="scope">
+              <el-button type="primary" @click="showUpdate(scope.row.id)">修改</el-button>
+              <el-popconfirm confirmButtonText='确认' cancelButtonText='取消' icon="el-icon-info" iconColor="red"
+                             title="是否确定删除该圈次？" @onConfirm="removePlan(scope.row.id)">
+                <el-button type="danger" slot="reference" style="margin-left: 8px">删除</el-button>
+              </el-popconfirm>
+            </template>
+          </pl-table-column>
+        </pl-table>
+      </el-collapse-item>
+      <el-collapse-item name="2">
+        <template slot="title">
+          <p class="telemetry-plan__collapse-title">已过境圈次</p>
+          <div class="telemetry-plan__search-bar" v-show="search.expired.isShow">
+            <div @click.stop="">
+              <span>卫星型号</span>
+              <el-select v-model="search.expired.satelliteId" placeholder="请选择卫星型号"
+                         clearable @change="listPlanByCondition(true)">
+                <el-option v-for="item in satelliteOptions" :key="item.value" :label="item.label" :value="item.value"/>
+              </el-select>
+            </div>
+            <!-- 选择时间类型 并搜索 @click.stop=""此空方法用于阻止事件冒泡而触发el-collapse折叠事件 -->
+            <div @click.stop="" @keyup.stop="">
+              <span>时间类型</span>
+              <el-select v-model="search.expired.timeType" placeholder="时间类型" style="width: 110px">
+                <el-option :key="1" label="开始时间" :value="1"/>
+                <el-option :key="2" label="结束时间" :value="2"/>
+                <el-option :key="3" label="更新时间" :value="3"/>
+              </el-select>
+              <el-date-picker v-model="search.expired.timeRange" type="datetimerange"
+                              :picker-options="search.expired.timePickerOptions"
+                              range-separator="至" start-placeholder="开始时间" end-placeholder="结束时间"
+                              class="param-query__time-condition" value-format="yyyy-MM-dd HH:mm:ss"
+                              @change="listPlanByCondition(true)">
+              </el-date-picker>
+            </div>
+            <div style="white-space: nowrap" @click.stop="" @keyup.stop="">
+              <span>站点名称</span>
+              <el-input v-model="search.expired.station" placeholder="请输入站点名称"
+                        @input="debounceListPlanByCondition(true)"></el-input>
+            </div>
+          </div>
+        </template>
+
+        <!-- 全部圈次信息显示 -->
+        <pl-table :data="table.expiredData" element-loading-text="拼命加载中" v-loading.body="isTableLoading"
+                  border fit highlight-current-row stripe class="telemetry-plan__table" :height="table.expiredHeight">
+          <pl-table-column align="center" label="序号" type="index" width="70"/>
+          <pl-table-column align="center" label="站点" prop="station" min-width="130"/>
+          <pl-table-column align="center" label="开始时间" prop="startTime" min-width="160" sortable/>
+          <pl-table-column align="center" label="结束时间" prop="endTime" min-width="160" sortable/>
+          <pl-table-column align="center" label="时长(min)" prop="duration" min-width="160" sortable/>
+          <pl-table-column align="center" label="最高仰角(°)" prop="angle" min-width="160" sortable/>
+          <pl-table-column align="center" label="所属卫星" prop="satellite.cnName" min-width="160"/>
+          <pl-table-column align="center" label="更新时间" prop="updateTime" min-width="160" sortable/>
+          <pl-table-column align="center" label="管理" width="180">
+            <template slot-scope="scope">
+              <el-button type="primary" @click="showUpdate(scope.row.id)">修改</el-button>
+              <el-popconfirm confirmButtonText='确认' cancelButtonText='取消' icon="el-icon-info" iconColor="red"
+                             title="是否确定删除该圈次？" @onConfirm="removePlan(scope.row.id)">
+                <el-button type="danger" slot="reference" style="margin-left: 8px">删除</el-button>
+              </el-popconfirm>
+            </template>
+          </pl-table-column>
+        </pl-table>
+      </el-collapse-item>
+    </el-collapse>
 
     <!-- 新建/编辑圈次dialog -->
     <el-dialog class="telemetry-plan__edit-dialog" :title="textMap[dialog.status]"
@@ -65,7 +146,6 @@
             <el-option v-for="item in satelliteOptions" :key="item.value" :label="item.label" :value="item.value"/>
           </el-select>
         </el-form-item>
-
       </el-form>
       <div slot="footer">
         <el-button @click="dialog.createOrUpdateVisible=false">取 消</el-button>
@@ -107,17 +187,68 @@
         <el-button type="success" @click="createBatchPlan">创 建</el-button>
       </div>
     </el-dialog>
+
+    <!-- 右下角操作区 -->
+    <div class="telemetry-plan__operation-container">
+      <el-button type="primary" icon="el-icon-save" circle @click="showCreate"></el-button>
+      <el-button type="primary" icon="el-icon-save-batch" circle @click="showCreateBatch"></el-button>
+    </div>
   </div>
 </template>
 
 <script>
 import SatelliteModel from 'api/SatelliteModel'
 import TelemetryPlanModel from 'api/TelemetryPlanModel'
+import globalFunction from 'utils/globalFunction'
 
 export default {
   data () {
     return {
-      tableData: [], // 表格的数据
+      collapseActive: ['1', '2'],
+      table: {
+        expiredData: [], // 已过境计划
+        unexpiredData: [], // 未过境计划
+        expiredHeight: 410,
+        unexpiredHeight: 410
+      },
+      search: {
+        unexpired: {
+          isShow: true,
+          satelliteId: null,
+          timeType: 1,
+          timeRange: null,
+          station: '',
+          timePickerOptions: {
+            shortcuts: [
+              this.$fun.generateShortcut('近3时', 'hour', -3),
+              this.$fun.generateShortcut('近6时', 'hour', -6),
+              this.$fun.generateShortcut('近12时', 'hour', -12),
+              this.$fun.generateShortcut('近1天', 'day', -1),
+              this.$fun.generateShortcut('近2天', 'day', -2),
+              this.$fun.generateShortcut('近3天', 'day', -3),
+              this.$fun.generateShortcut('近1周', 'day', -7)
+            ]
+          }
+        },
+        expired: {
+          isShow: true,
+          satelliteId: null,
+          timeType: 1,
+          timeRange: null,
+          station: '',
+          timePickerOptions: {
+            shortcuts: [
+              this.$fun.generateShortcut('近3时', 'hour', 3),
+              this.$fun.generateShortcut('近6时', 'hour', 6),
+              this.$fun.generateShortcut('近12时', 'hour', 12),
+              this.$fun.generateShortcut('近1天', 'day', 1),
+              this.$fun.generateShortcut('近2天', 'day', 2),
+              this.$fun.generateShortcut('近3天', 'day', 3),
+              this.$fun.generateShortcut('近1周', 'day', 7)
+            ]
+          }
+        }
+      },
       satelliteOptions: [], // 卫星型号
       isTableLoading: false, // 数据加载等待动画
       includeExpired: true, // 是否显示已过的圈次
@@ -160,8 +291,21 @@ export default {
   mounted () {
     this.getTelemetryPlans()
     this.getSatelliteOptions()
+    this.calcTableHeight()
   },
   methods: {
+    async listPlanByCondition (isExpired) {
+      let isExpiredStr = isExpired ? 'expired' : 'unexpired'
+      let condition = this.search[isExpiredStr]
+      let { satelliteId, timeType, timeRange, station } = condition
+      let promise = await TelemetryPlanModel.getTelemetryPlans(isExpired, satelliteId, timeType, timeRange, station)
+      this.table[`${isExpiredStr}Data`] = promise.data.info
+    },
+    debounceListPlanByCondition: globalFunction.debounce(
+        function (isExpired) {
+          /* 注意，不能写成箭头函数形式 否则访问不到vm this */
+          this.listPlanByCondition(isExpired)
+        }, 500),
     async getSatelliteOptions () {
       this.satelliteOptions = []
       let promise = await SatelliteModel.getSatellites()
@@ -175,8 +319,12 @@ export default {
       })
     },
     async getTelemetryPlans () {
-      let promise = await TelemetryPlanModel.getTelemetryPlans(!this.includeExpired)
-      this.tableData = promise.data.info
+      /* 已过境计划 */
+      let promise1 = await TelemetryPlanModel.getTelemetryPlans(true)
+      this.table.expiredData = promise1.data.info
+      /* 未过境计划 */
+      let promise2 = await TelemetryPlanModel.getTelemetryPlans(false)
+      this.table.unexpiredData = promise2.data.info
     },
     showCreateBatch () {
       /* 清空batch对象 */
@@ -192,11 +340,12 @@ export default {
       this.dialog.status = 'create'
       this.dialog.createOrUpdateVisible = true
     },
-    showUpdate ($index) {
+    async showUpdate (planId) {
       /* 清空temp信息 */
       this.$fun.emptyObj(this.tempPlan)
       /* 置为正确信息 */
-      let plan = this.tableData[$index]
+      let promise = await TelemetryPlanModel.getTelemetryPlanById(planId)
+      let plan = promise.data.info
       this.setTempPlanByObj(plan)
       /* 显示dialog */
       this.dialog.status = 'update'
@@ -239,9 +388,8 @@ export default {
       }
       await this.getTelemetryPlans()
     },
-    async removePlan ($index) {
-      let plan = this.tableData[$index]
-      let promise = await TelemetryPlanModel.remove(plan.id)
+    async removePlan (planId) {
+      let promise = await TelemetryPlanModel.remove(planId)
       if (promise.data.status) {
         this.$toast.showMessage('删除圈次成功', 'success')
         await this.getTelemetryPlans()
@@ -320,19 +468,128 @@ export default {
       let { example } = this.batch
       this.$fun.emptyObj(this.batch)
       this.batch.example = example
+    },
+    /**
+     * 设置table高度
+     */
+    calcTableHeight () {
+      if (!this.collapseActive.length) {
+        this.search.expired.isShow = this.search.unexpired.isShow = false
+        return
+      }
+      /* 计算collapse内剩余高度 */
+      let clientHeight = document.body.clientHeight
+      let tableStart = document.getElementsByClassName('el-collapse')[0].offsetTop
+      let remainingHeight = clientHeight - tableStart
+
+      /* 根据collapse-item展开情况不同赋予高度 */
+      if (this.collapseActive.length === 2) { // 两个collapse都展开
+        this.table.expiredHeight = this.table.unexpiredHeight = remainingHeight / 2 - 62
+        this.search.expired.isShow = this.search.unexpired.isShow = true
+      } else { // 只有其中一个collapse展开
+        let isExpiredActive = this.collapseActive.some(item => {
+          return item === '2' // 已过境的激活标志为'2'
+        })
+        if (isExpiredActive) { // 已过境圈次 item展开
+          this.table.expiredHeight = remainingHeight - 116
+          this.search.expired.isShow = true
+          this.search.unexpired.isShow = false
+        } else {
+          this.table.unexpiredHeight = remainingHeight - 116
+          this.search.expired.isShow = false
+          this.search.unexpired.isShow = true
+        }
+      }
     }
   }
 }
 </script>
 
 <style rel="stylesheet/scss" lang="scss">
+$iconContainerSize: 6px;
+$iconSize: 26px;
+
 .telemetry-plan {
+  /* 右下角操作按钮区 */
   &__operation-container {
     display: flex;
-    justify-content: space-between;
-    align-items: center;
+    flex-direction: column;
+    position: absolute;
+    right: 15px;
+    bottom: 10px;
+    align-items: flex-end;
+
+    button {
+      margin-bottom: 8px;
+      padding: $iconContainerSize !important;
+
+      /* 添加按钮 */
+      .el-icon-save {
+        background: url("../../icons/png/save.png") center no-repeat;
+        background-size: cover;
+
+        &:before {
+          content: "替";
+          font-size: $iconSize;
+          visibility: hidden;
+        }
+      }
+
+      /* 批量添加按钮 */
+      .el-icon-save-batch {
+        background: url("../../icons/png/saveBatch.png") center no-repeat;
+        background-size: cover;
+
+        &:before {
+          content: "替";
+          font-size: $iconSize;
+          visibility: hidden;
+        }
+      }
+    }
   }
 
+  /* 整个collapse */
+  &__collapse-main {
+    .el-collapse-item__content {
+      &::-webkit-scrollbar {
+        display: none;
+      }
+
+      padding-bottom: 10px !important;
+    }
+
+    .telemetry-plan {
+      /* collapse 标题 */
+      &__collapse-title {
+        font-weight: bold;
+        white-space: nowrap
+      }
+
+      /* collapse上的搜索bar */
+      &__search-bar {
+        width: 80vw;
+        display: flex;
+        justify-content: flex-end;
+        margin-right: 80px;
+
+        /* 搜索条件间的间距 */
+        & > div {
+          margin-left: 30px;
+          /* 搜索span和输入框间的间距 */
+          & > span {
+            margin-right: 8px;
+          }
+        }
+      }
+    }
+
+    .el-table__body-wrapper {
+      transition: height 0.5s !important;
+    }
+  }
+
+  /* 新建/编辑/批量新建圈次dialog */
   &__edit-dialog {
     .el-form-item__label {
       white-space: nowrap;

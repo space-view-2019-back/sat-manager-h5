@@ -68,7 +68,12 @@ html, body, .app__main-container {
 
   /* 主体 */
   &__main {
-    padding: 10px 20px !important;
+    /* 隐藏主体区的滚动条 防止影响页面样式 */
+    &::-webkit-scrollbar {
+      display: none;
+    }
+
+    padding: 10px 20px 0 20px !important;
   }
 }
 </style>
