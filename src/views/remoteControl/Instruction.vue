@@ -1,6 +1,6 @@
 <template>
   <div>
-    <div class="telemetry-plan__operation-container">
+    <div class="instruction__operation-container">
       <!-- 仅做占位用途 -->
       <div></div>
       <!-- 圈次筛选 -->
@@ -32,7 +32,7 @@
     </pl-table>
 
     <!-- 新建/编辑指令dialog -->
-    <el-dialog class="telemetry-plan__edit-dialog" :title="textMap[dialog.status]"
+    <el-dialog class="instruction__edit-dialog" :title="textMap[dialog.status]"
                :visible.sync="dialog.createOrUpdateVisible" :close-on-click-modal=false>
       <el-form :model="tempInstruction" label-position="right" label-width="80px" style='width: 90%; margin-left:50px;'>
         <el-form-item label="上注指令" required>
@@ -55,7 +55,7 @@
     </el-dialog>
 
     <!-- 查看指令详情dialog -->
-    <el-dialog class="telemetry-plan__edit-dialog" :title="textMap[dialog.status]"
+    <el-dialog class="instruction__edit-dialog" :title="textMap[dialog.status]"
                :visible.sync="dialog.queryVisible" @close="onQueryDialogClose"
                :close-on-click-modal=false fullscreen>
       <pl-table :data="tempInstruction.instructions" element-loading-text="拼命加载中" border fit highlight-current-row
@@ -287,7 +287,7 @@ export default {
 </script>
 
 <style rel="stylesheet/scss" lang="scss">
-.telemetry-plan {
+.instruction {
   &__operation-container {
     display: flex;
     justify-content: space-between;
