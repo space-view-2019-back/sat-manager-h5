@@ -6,26 +6,27 @@ import { getToken } from 'utils/auth'
 import UserModel from 'api/UserModel'
 
 const whiteList = ['/login', '/404'] // 白名单,不需要登录的路由
-router.beforeEach((to, from, next) => {
+router.beforeEach(async (to, from, next) => {
   NProgress.start()
+  let toPath = to.path
   if (getToken()) { // 如果已经登录
     /* 判断vuex中是否存在用户信息 */
-    if (to.path === '/login') {
+    if (toPath === '/login') {
       next({ path: '/' })
       NProgress.done()
     } else if (!store.state.user.permissions.length) {
       store.dispatch('user/GetInfo').then(() => {
         /* 获取用户信息 */
-        next({ path: to.path })
+        next({ path: toPath })
       })
     } else {
-      if (to.path !== '/404') { // 防止404页面重新跳转到404
+      if (toPath !== '/404') { // 防止404页面重新跳转到404
         /* 判断用户是否有该菜单,防止用户通过直接输入网站跳转路由 */
-        UserModel.isPass(to.path)
+        await UserModel.isPass(toPath)
       }
       next()
     }
-  } else if (whiteList.indexOf(to.path) !== -1) { // 白名单内路径
+  } else if (whiteList.indexOf(toPath) !== -1) { // 白名单内路径
     // 直接放行
     next()
   } else { // 既不为白名单路径，又没有登录
