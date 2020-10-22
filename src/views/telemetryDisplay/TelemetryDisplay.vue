@@ -195,8 +195,8 @@ export default {
         if (param) {
           /* 设置源码值、设置工程值、星时 */
           param.rawValueHex = rawValueHex
-          param.satelliteTime = satelliteTime.replace('T', ' ')
-          param.dataUpdateTime = dataUpdateTime.replace('T', ' ')
+          param.satelliteTime = satelliteTime
+          param.dataUpdateTime = dataUpdateTime
           /* 门限异常标志、工程值 */
           param.errorFlag = errorFlag
           param.paraValue = paraValueWithUnit
