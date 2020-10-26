@@ -12,5 +12,14 @@ export default {
       frameData: frame,
       interval: interval
     })
+  },
+  /**
+   * 获取遥测质量柱状图绘制数据
+   * @param condition plan查询条件
+   */
+  getFrameQualityData (condition) {
+    return axios.post(`${globalVariable.baseUrl.satManager}/frame/getFrameQualityData`, {
+      condition: JSON.stringify(condition)
+    })
   }
 }

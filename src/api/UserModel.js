@@ -62,5 +62,14 @@ export default {
     return axios.post(`${globalVariable.baseUrl.satManager}/user/isPass`, {
       url: url
     })
+  },
+  /**
+   * 通过角色名称获取用户列表
+   * @param roleName 角色名称
+   */
+  getByRoleName (roleName) {
+    return axios.post(`${globalVariable.baseUrl.satManager}/user/getByRoleName`, {
+      roleName: roleName
+    })
   }
 }

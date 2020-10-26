@@ -111,7 +111,14 @@ export default {
     }
   },
   /**
-   * 防抖函数
+   * 防抖函数(用法如下方示例)
+   */
+  /*
+  debounceListPlanByConditionPaging: globalFunction.debounce(
+    function (isExpired) {
+      /!* 注意，不能写成箭头函数形式 否则访问不到vm this *!/
+      this.listPlanByConditionPaging(isExpired)
+    }, 500),
    */
   debounce (func, ms = 500) {
     let timer
@@ -137,5 +144,21 @@ export default {
         canRun = true
       }, ms)
     }
+  },
+  /**
+   * 对象深拷贝
+   */
+  deepClone (obj) {
+    return JSON.parse(JSON.stringify(obj))
+  },
+  /**
+   * 生成UUID
+   */
+  generateUUID () {
+    function randomNum () {
+      return (((1 + Math.random()) * 0x10000) | 0).toString(16).substring(1)
+    }
+
+    return (randomNum() + randomNum() + '-' + randomNum() + '-' + randomNum() + '-' + randomNum() + '-' + randomNum() + randomNum() + randomNum())
   }
 }

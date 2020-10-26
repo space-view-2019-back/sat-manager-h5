@@ -213,7 +213,7 @@ export default {
       }
 
       let promise = await ParamDataModel.getParamDataPaging(Object.values(this.selectedParams), this.switches.isDelay,
-          this.switches.isShowInstructionInfo, this.searchTime.range, this.searchTime.type, this.page.current, this.page.size)
+          this.switches.isShowInstructionInfo, this.searchTime.range, this.searchTime.type, this.page)
       let page = promise.data
       let records = page.records
       if (!records || !records.length) {

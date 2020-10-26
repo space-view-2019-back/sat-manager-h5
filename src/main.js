@@ -25,12 +25,15 @@ import WlTreeTransfer from 'wl-tree-transfer'
 import 'wl-tree-transfer/lib/wl-tree-transfer.css'
 /* SlideVerify */
 import SlideVerify from 'vue-monoplasty-slide-verify'
+/* animate.css */
+import animated from 'animate.css'
 
 Vue.use(directives)
 Vue.use(ElementUI)
 Vue.use(plTable)
 Vue.use(WlTreeTransfer)
 Vue.use(SlideVerify)
+Vue.use(animated)
 
 Vue.prototype.$axios = axiosInstance
 Vue.prototype.$var = globalVariable

@@ -4,19 +4,13 @@ import globalVariable from 'utils/globalVariable'
 export default {
   /**
    * 获取全部的遥测计划
-   * @param isExpired 是否包含已失效圈次
-   * @param satelliteId 卫星id
-   * @param timeType 时间类型 1-开始时间 1-结束时间 1-更新时间
-   * @param timeRange 时间范围
-   * @param station 站点名称
+   * @param condition 查询条件
+   * @param page 分页参数
    */
-  getTelemetryPlans (isExpired, satelliteId, timeType, timeRange, station) {
-    return axios.post(`${globalVariable.baseUrl.satManager}/telemetryPlan/getTelemetryPlans`, {
-      isExpired: isExpired,
-      satelliteId: satelliteId,
-      timeType: timeType,
-      timeRange: timeRange,
-      station: station
+  getTelemetryPlansPaging (condition, page) {
+    return axios.post(`${globalVariable.baseUrl.satManager}/telemetryPlan/getTelemetryPlansPaging`, {
+      condition: JSON.stringify(condition),
+      page: JSON.stringify(page)
     })
   },
   /**
@@ -26,15 +20,6 @@ export default {
   getTelemetryPlanById (planId) {
     return axios.post(`${globalVariable.baseUrl.satManager}/telemetryPlan/getTelemetryPlanById`, {
       planId: planId
-    })
-  },
-  /**
-   * 获取全部的遥测计划(含圈次指令)
-   * @param includeExpired 是否包含已失效圈次
-   */
-  getTelemetryPlansWithInstructions (includeExpired = true) {
-    return axios.post(`${globalVariable.baseUrl.satManager}/telemetryPlan/getTelemetryPlansWithInstructions`, {
-      includeExpired: includeExpired
     })
   },
   /**
@@ -48,25 +33,18 @@ export default {
    * @param status 启用/禁用状态
    * @param satelliteId 卫星id
    */
-  createOrUpdate (id, station, startTime, endTime, duration, angle, status, satelliteId) {
-    return axios.post(`${globalVariable.baseUrl.satManager}/telemetryPlan/createOrUpdate`, {
-      id: id,
-      station: station,
-      startTime: startTime,
-      endTime: endTime,
-      duration: duration,
-      angle: angle,
-      status: status,
-      satelliteId: satelliteId
+  saveOrUpdatePlan (telemetryPlan) {
+    return axios.post(`${globalVariable.baseUrl.satManager}/telemetryPlan/saveOrUpdatePlan`, {
+      telemetryPlan: JSON.stringify(telemetryPlan)
     })
   },
   /**
    * 批量创建测控圈次
    * @param telemetryPlans 圈次对象数组
    */
-  createBatch (telemetryPlans) {
-    return axios.post(`${globalVariable.baseUrl.satManager}/telemetryPlan/createBatch`, {
-      telemetryPlans: telemetryPlans
+  saveBatch (telemetryPlans) {
+    return axios.post(`${globalVariable.baseUrl.satManager}/telemetryPlan/saveBatch`, {
+      telemetryPlans: JSON.stringify(telemetryPlans)
     })
   },
   /**
@@ -85,6 +63,23 @@ export default {
   remove (id) {
     return axios.post(`${globalVariable.baseUrl.satManager}/telemetryPlan/remove`, {
       id: id
+    })
+  },
+  /**
+   * 根据遥测圈次Id获取值班日志
+   * @param planId 测控圈次id
+   */
+  getCaretakerLogsByPlanId (planId) {
+    return axios.post(`${globalVariable.baseUrl.satManager}/telemetryPlan/getCaretakerLogsByPlanId`, {
+      planId: planId
+    })
+  },
+  /**
+   * 添加或修改值班日志
+   */
+  saveOrUpdateCaretakerLogs (caretakerLogs) {
+    return axios.post(`${globalVariable.baseUrl.satManager}/telemetryPlan/saveOrUpdateCaretakerLogs`, {
+      caretakerLogs: JSON.stringify(caretakerLogs)
     })
   }
 }
