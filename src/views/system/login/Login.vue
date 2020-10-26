@@ -30,7 +30,7 @@
 
 <script>
 import UserModel from 'api/UserModel'
-import { setToken } from '@/utils/auth'
+import { setToken } from 'utils/auth'
 
 export default {
   data () {

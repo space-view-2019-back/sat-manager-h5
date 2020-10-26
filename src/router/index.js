@@ -8,7 +8,7 @@ Vue.use(VueRouter)
 export const constantRouterMap = [
   {
     path: '/login',
-    component: _import('login/Login'),
+    component: _import('system/login/Login'),
     hidden: true
   },
   {
@@ -35,17 +35,17 @@ export const constantRouterMap = [
       {
         path: '/paramQuery',
         name: 'paramQuery',
-        component: _import('telemetryQuery/ParamQuery')
+        component: _import('dataQuery/paramQuery/ParamQuery')
       },
       {
         path: '/paramChart',
         name: 'paramChart',
-        component: _import('telemetryQuery/ParamChart')
+        component: _import('dataQuery/paramChart/ParamChart')
       },
       {
         path: '/playBack',
         name: 'playBack',
-        component: _import('playBack/PlayBack')
+        component: _import('system/playBack/PlayBack')
       },
       {
         path: '/roleManage',
@@ -60,7 +60,7 @@ export const constantRouterMap = [
       {
         path: '/telemetryPlan',
         name: 'telemetryPlan',
-        component: _import('remoteControl/telemetryPlan')
+        component: _import('remoteControl/telemetryPlan/TelemetryPlan')
       }
     ]
   }

@@ -1206,7 +1206,7 @@ $iconSize: 26px;
 
       /* 添加按钮 */
       .el-icon-save {
-        background: url("../../icons/png/save.png") center no-repeat;
+        background: url("../../../icons/png/save.png") center no-repeat;
         background-size: cover;
 
         &:before {
@@ -1218,7 +1218,7 @@ $iconSize: 26px;
 
       /* 批量添加按钮 */
       .el-icon-save-batch {
-        background: url("../../icons/png/saveBatch.png") center no-repeat;
+        background: url("../../../icons/png/saveBatch.png") center no-repeat;
         background-size: cover;
 
         &:before {
