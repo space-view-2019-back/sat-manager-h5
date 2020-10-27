@@ -100,7 +100,7 @@
       <pl-table-column align="center" label="是否上注指令" width="140">
         <template slot-scope="scope">
           <el-button v-if="scope.row.instructionListCount" type="text"
-                     @click="showInstructionDetailDialog(scope.row.id)">
+                     @click="showInstructionDetailDialog(scope.row)">
             查看详情
           </el-button>
           <div v-else style="color: gray">无上注指令</div>
@@ -144,7 +144,7 @@
         <template slot-scope="scope">
           <el-form label-position="left" inline class="telemetry-plan__table-expand">
             <el-form-item label="测控质量图">
-              <div id="frameQualityChart"></div>
+              <FrameQualityChart ref="qualityChart"></FrameQualityChart>
             </el-form-item>
             <el-form-item label="异常报警">
               <pl-table :data="planDetail.dingTalkLogs" :height="300"
@@ -354,10 +354,12 @@
 
     <!-- 查看指令详情dialog -->
     <el-dialog title="指令发送详情页" :visible.sync="instructionDetailDialog.visible"
-               @close="closeInstructionDetailDialog"
-               :close-on-click-modal=false fullscreen>
+               @close="closeInstructionDetailDialog" :close-on-click-modal=false fullscreen>
+      <FrameQualityChart ref="instructionQualityChart"
+                         style="position: fixed;top: -33px;z-index: 2000;background-color: white;">
+      </FrameQualityChart>
       <pl-table :data="instructionDetailDialog.instructions" element-loading-text="拼命加载中"
-                border fit highlight-current-row stripe>
+                border fit highlight-current-row stripe :height="700">
         <pl-table-column align="center" label="序号" type="index" width="55" sortable/>
         <pl-table-column align="center" label="描述" prop="description" width="450"/>
         <pl-table-column align="center" label="指令内容" prop="rawContent" min-width="150"/>
@@ -388,10 +390,12 @@ import TelemetryPlanModel from 'api/TelemetryPlanModel'
 import UserModel from 'api/UserModel'
 import EnumerateModel from 'api/EnumerateModel'
 import DingTalkModel from 'api/DingTalkModel'
-import FrameModel from 'api/FrameModel'
 import PlanInstructionModel from 'api/PlanInstructionModel'
+import FrameQualityChart from 'views/remoteControl/telemetryPlan/components/FrameQualityChart'
 
 export default {
+  components: { FrameQualityChart },
+  comments: { FrameQualityChart },
   data () {
     return {
       collapseActive: ['1', '2'],
@@ -471,16 +475,7 @@ export default {
       },
       planDetail: {
         caretakerLogs: [], // 圈次值班日志
-        dingTalkLogs: [], // 钉钉值班日志
-        qualityChart: {
-          object: null,
-          option: {},
-          xDataZoom: {
-            startValue: null,
-            endValue: null
-          }
-        },
-        updateQualityChartIntervalId: null
+        dingTalkLogs: [] // 钉钉值班日志
       },
       manageDialog: {
         originBackup: null, // manageDialog初始状态备份
@@ -773,8 +768,13 @@ export default {
       this.createDialog.batchPlan.plans = plans
     },
     /* ==============查看指令上注详情部分代码============== */
-    async showInstructionDetailDialog (planId) {
+    async showInstructionDetailDialog (rowData) {
+      /* 初始化遥测帧质量Chart */
+      setTimeout(async () => {
+        await this.$refs.instructionQualityChart.initFrameQualityChart(rowData)
+      }, 1000)
       /* 赋值 */
+      let planId = rowData.id
       let promise = await PlanInstructionModel.getInstructionsByPlanId(planId)
       this.instructionDetailDialog.instructions = promise.data.info
       /* 显示dialog */
@@ -827,7 +827,10 @@ export default {
       this.instructionDetailDialog.instructions[instructionIndex].stepInfo.active = active + 1
     },
     closeInstructionDetailDialog () {
+      /* 清除指令上注情况更新interval */
       clearInterval(this.instructionDetailDialog.updateIntervalId)
+      /* 更新 */
+      this.$refs.instructionQualityChart.stopUpdateChartData()
     },
     /* ==============其他代码============== */
     async getTelemetryPlansByCondition (triggerByButton = false) {
@@ -872,9 +875,7 @@ export default {
     emptyPlanDetail () {
       this.planDetail.dingTalkLogs = []
       this.planDetail.caretakerLogs = []
-      if (this.planDetail.qualityChart.object) {
-        this.planDetail.qualityChart.object.clear()
-      }
+      this.$refs.qualityChart.clearFrameQualityChart()
     },
     /**
      * 设置table高度
@@ -933,7 +934,7 @@ export default {
         $table.toggleRowExpansion(item, false)
         item.expansion = false
       })
-      clearInterval(this.planDetail.updateQualityChartIntervalId)
+      this.$refs.qualityChart.stopUpdateChartData()
     },
     /**
      * 当圈次详情expand展开时
@@ -942,118 +943,11 @@ export default {
       /* 清除temp数据 */
       this.emptyPlanDetail()
       /* 获取测控质量信息 */
-      this.initFrameQualityChart(rowData)
+      this.$refs.qualityChart.initFrameQualityChart(rowData)
       /* 获取异常报警信息 */
       this.getParamErrorLogsByCondition(rowData)
       /* 获取值班日志信息 */
       this.getCaretakerLogsByPlanId(rowData.id)
-    },
-    async initFrameQualityChart (rowData) {
-      let { actualStartTime, actualEndTime, scheduledEndTime, satelliteId } = rowData
-      let condition = {
-        satelliteId
-      }
-
-      /* 如果实际出境时间为空则用预计过境时间+5分钟做终止时间 */
-      let endTime = null
-      if (actualEndTime) {
-        endTime = actualEndTime
-      } else {
-        let temp = new Date(scheduledEndTime)
-        temp.setTime(temp.setMinutes(temp.getMinutes() + 5))
-        endTime = this.$fun.formatTimeStamp(temp.getTime())
-      }
-
-      condition.timeRange = [
-        actualStartTime,
-        endTime
-      ]
-      let promise = await FrameModel.getFrameQualityData(condition)
-      let data = promise.data.info
-      if (this.planDetail.qualityChart.object) {
-        this.planDetail.qualityChart.object.clear()
-      }
-      this.planDetail.qualityChart.option = {
-        title: {
-          text: '遥测帧质量图',
-          left: 'center'
-        },
-        tooltip: {
-          trigger: 'axis'
-        },
-        xAxis: {
-          data: data.time
-        },
-        yAxis: {
-          splitLine: {
-            show: false
-          },
-          max: 1,
-          splitNumber: 1
-        },
-        toolbox: {
-          left: 'right',
-          feature: {
-            dataZoom: {
-              yAxisIndex: 'none'
-            },
-            restore: {},
-            saveAsImage: {}
-          }
-        },
-        dataZoom: [{
-          // startValue: '2014-06-01'
-        }, {
-          type: 'inside'
-        }],
-        series: {
-          name: '遥测帧数量',
-          type: 'bar',
-          data: data.value,
-          // large: true,
-          itemStyle: {
-            normal: {
-              // 这里是重点
-              color: function (params) {
-                let colorList = [
-                  '#C23531',
-                  '#749F83',
-                  '#E6A23C',
-                  '#2CABE2'
-                ]
-                if (params.value === 1.0001) {
-                  return colorList[1]
-                } else if (params.value === 1.0) {
-                  return colorList[0]
-                } else {
-                  return colorList[2]
-                }
-              }
-            }
-          }
-        }
-      }
-      /* 初始化echart obj */
-      this.planDetail.qualityChart.object = this.$fun.initChart('frameQualityChart', this.planDetail.qualityChart.option, { renderer: 'svg' })
-      this.planDetail.qualityChart.object.resize({
-        height: '200px'
-      })
-      // /* 实时更新测控质量图 */
-      clearInterval(this.planDetail.updateQualityChartIntervalId)
-      if (rowData.actualStartTime && !rowData.actualEndTime) { // 只有卫星正在过境但又没有出境时候才实时更新
-        this.planDetail.updateQualityChartIntervalId = setInterval(async () => {
-          let promise = await FrameModel.getFrameQualityData(condition)
-          let data = promise.data.info
-          this.planDetail.qualityChart.object.setOption({
-            xAxis: {
-              data: data.time
-            },
-            series: {
-              data: data.value
-            }
-          })
-        }, 1000)
-      }
     },
     async getParamErrorLogsByCondition (rowData) {
       let { actualStartTime, actualEndTime, scheduledEndTime, satelliteId } = rowData
