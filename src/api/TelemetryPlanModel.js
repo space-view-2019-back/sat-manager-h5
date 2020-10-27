@@ -23,6 +23,15 @@ export default {
     })
   },
   /**
+   * 获取全部的遥测计划
+   * @param num 获取最新未过境遥测条数
+   */
+  getLatestScheduleJob (num) {
+    return axios.post(`${globalVariable.baseUrl.satManager}/public/getLatestScheduleJob`, {
+      num: num
+    })
+  },
+  /**
    * 创建或更新测控圈次
    * @param id 遥测圈次id
    * @param station 站点

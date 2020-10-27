@@ -43,7 +43,7 @@
           </el-form-item>
           <!-- SubmitButton -->
           <el-form-item>
-            <el-button type="primary" @click="getTelemetryPlansByCondition(true)">查询</el-button>
+            <el-button type="primary" @click="getTelemetryPlansByCondition(1,true)">查询</el-button>
           </el-form-item>
         </el-form>
       </el-collapse-item>
@@ -86,13 +86,15 @@
       </pl-table-column>
       <pl-table-column align="center" label="计划时长(min)" min-width="110">
         <template slot-scope="scope">
-          <div v-if="scope.row.scheduledDuration" v-html="scope.row.scheduledDuration"/>
+          <div v-if="scope.row.scheduledDuration"
+               v-text="parseFloat(scope.row.scheduledDuration).toFixed(2)"/>
           <div v-else v-text="'暂无'" style="color: gray;"/>
         </template>
       </pl-table-column>
       <pl-table-column align="center" label="最高仰角(°)" prop="maxElevation" width="100">
         <template slot-scope="scope">
-          <div v-if="scope.row.maxElevation" v-html="scope.row.maxElevation"/>
+          <div v-if="scope.row.maxElevation"
+               v-text="parseFloat(scope.row.maxElevation).toFixed(2)"/>
           <div v-else v-text="'暂无'" style="color: gray;"/>
         </template>
       </pl-table-column>
@@ -112,7 +114,7 @@
                       placement="bottom">
             <el-tag v-text="scope.row.caretakerUser.nickname"/>
           </el-tooltip>
-          <span v-else v-text="'暂未设定'"/>
+          <span v-else style="color: gray" v-text="'暂未设定'"/>
         </template>
       </pl-table-column>
       <pl-table-column align="center" label="圈次详情" width="200">
@@ -359,7 +361,7 @@
                          style="position: fixed;top: -33px;z-index: 2000;background-color: white;">
       </FrameQualityChart>
       <pl-table :data="instructionDetailDialog.instructions" element-loading-text="拼命加载中"
-                border fit highlight-current-row stripe :height="700">
+                border fit highlight-current-row stripe :height="getInstructionDetailHeight">
         <pl-table-column align="center" label="序号" type="index" width="55" sortable/>
         <pl-table-column align="center" label="描述" prop="description" width="450"/>
         <pl-table-column align="center" label="指令内容" prop="rawContent" min-width="150"/>
@@ -402,7 +404,7 @@ export default {
       table: {
         data: [],
         page: {
-          size: 5,
+          size: 50,
           total: 0,
           current: 1
         },
@@ -772,7 +774,7 @@ export default {
       /* 初始化遥测帧质量Chart */
       setTimeout(async () => {
         await this.$refs.instructionQualityChart.initFrameQualityChart(rowData)
-      }, 1000)
+      }, 300)
       /* 赋值 */
       let planId = rowData.id
       let promise = await PlanInstructionModel.getInstructionsByPlanId(planId)
@@ -833,7 +835,7 @@ export default {
       this.$refs.instructionQualityChart.stopUpdateChartData()
     },
     /* ==============其他代码============== */
-    async getTelemetryPlansByCondition (triggerByButton = false) {
+    async getTelemetryPlansByCondition (current, triggerByButton = false) {
       this.table.isLoading = true
       if (triggerByButton) { // 若是点击“条件查询”按钮触发的事件
         this.table.page.current = 1
@@ -934,7 +936,10 @@ export default {
         $table.toggleRowExpansion(item, false)
         item.expansion = false
       })
-      this.$refs.qualityChart.stopUpdateChartData()
+
+      if (this.$refs.qualityChart) {
+        this.$refs.qualityChart.stopUpdateChartData()
+      }
     },
     /**
      * 当圈次详情expand展开时
@@ -1070,6 +1075,9 @@ export default {
         let total = Math.floor((new Date(rowData.actualEndTime) - new Date(rowData.actualStartTime)) / 1e3)
         return Math.floor(rowData.rightFrameDataListCount * 100 / total)
       }
+    },
+    getInstructionDetailHeight () {
+      return document.body.clientHeight - 315
     }
   }
 }
@@ -1202,7 +1210,7 @@ $iconSize: 26px;
       border-radius: 50%;
       color: #FFF;
       display: inline-block;
-      font-size: 3px;
+      font-size: 12px;
       height: 14px;
       line-height: 14px;
       padding: 0 0.4px;
