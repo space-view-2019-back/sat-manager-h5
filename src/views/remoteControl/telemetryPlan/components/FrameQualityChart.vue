@@ -53,7 +53,8 @@ export default {
           left: 'center'
         },
         tooltip: {
-          trigger: 'axis'
+          trigger: 'axis',
+          formatter: this.toolTipsFormatter
         },
         xAxis: {
           data: data.time
@@ -136,6 +137,15 @@ export default {
       if (this.chart.object) {
         this.chart.object.clear()
       }
+    },
+    toolTipsFormatter (params, ticket, callback) {
+      let current = params[0]
+      let time = current.name
+      let value = Math.floor(current.value)
+      let tipString = `${time}<br/>`
+      tipString += `<span style='display:inline-block;margin-right:5px;border-radius:10px;width:9px;height:9px;background:${current.color}'></span>`
+      tipString += (`${current.seriesName} : ${value}`)
+      return tipString
     }
   }
 }

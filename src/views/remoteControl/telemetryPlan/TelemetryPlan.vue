@@ -764,8 +764,10 @@ export default {
       if (this.planDetailDialog.dingTalkLogsIntervalId) {
         clearInterval(this.planDetailDialog.dingTalkLogsIntervalId)
       }
-      this.$refs.qualityChart.stopUpdateChartData()
-      this.$refs.qualityChart.clearFrameQualityChart()
+      if (this.$refs.qualityChart) {
+        this.$refs.qualityChart.stopUpdateChartData()
+        this.$refs.qualityChart.clearFrameQualityChart()
+      }
       this.emptyPlanDetail()
     },
     emptyPlanDetail () {
@@ -926,8 +928,10 @@ export default {
       /* 清除指令上注情况更新interval */
       clearInterval(this.instructionDetailDialog.updateIntervalId)
       /* 停止更新指令上注情况中的遥测帧质量图 */
-      this.$refs.instructionQualityChart.stopUpdateChartData()
-      this.$refs.instructionQualityChart.clearFrameQualityChart()
+      if (this.$refs.instructionQualityChart) {
+        this.$refs.instructionQualityChart.stopUpdateChartData()
+        this.$refs.instructionQualityChart.clearFrameQualityChart()
+      }
     },
     /* ==============其他代码============== */
     async getTelemetryPlansByCondition (current, triggerByButton = false, needLoading = true) {
