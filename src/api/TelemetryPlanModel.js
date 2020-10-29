@@ -57,15 +57,6 @@ export default {
     })
   },
   /**
-   * toggleStatus
-   * @param id 遥测圈次id
-   */
-  toggleStatus (id) {
-    return axios.post(`${globalVariable.baseUrl.satManager}/telemetryPlan/toggleStatus`, {
-      id: id
-    })
-  },
-  /**
    * 删除测控圈次
    * @param id 遥测圈次id
    */
@@ -89,6 +80,15 @@ export default {
   saveOrUpdateCaretakerLogs (caretakerLogs) {
     return axios.post(`${globalVariable.baseUrl.satManager}/telemetryPlan/saveOrUpdateCaretakerLogs`, {
       caretakerLogs: JSON.stringify(caretakerLogs)
+    })
+  },
+  /**
+   * 添加或修改圈次描述
+   */
+  async saveOrUpdatePlanDescription (id, description) {
+    return axios.post(`${globalVariable.baseUrl.satManager}/telemetryPlan/saveOrUpdatePlanDescription`, {
+      id: id,
+      description: description
     })
   }
 }

@@ -9,7 +9,7 @@
         <el-form :inline="true" class="param-query__search-form">
           <!-- 是否过境 -->
           <el-form-item label="是否过境">
-            <el-select v-model="tempSearch.isPassed" placeholder="过境类型" style="width: 125px;">
+            <el-select v-model="tempSearch.passType" placeholder="过境类型" style="width: 125px;">
               <el-option v-for="item in option.passType" :key="item.value" :label="item.label" :value="item.value"/>
             </el-select>
           </el-form-item>
@@ -56,9 +56,11 @@
               element-loading-spinner="el-icon-loading"
               element-loading-background="rgba(255, 255, 255, 0.8)"
               border fit highlight-current-row stripe
-              class="telemetry-plan__table">
+              class="telemetry-plan__table"
+              :row-class-name="paintRow">
       <pl-table-column align="center" type="index" label="序号" width="70"/>
       <pl-table-column align="center" label="名称" prop="code" min-width="100"/>
+      <pl-table-column align="center" label="所属卫星" prop="satellite.cnName" width="80"/>
       <pl-table-column align="center" label="站点" prop="station" min-width="70"/>
       <pl-table-column align="center" label="计划开始时间" min-width="105">
         <template slot-scope="scope">
@@ -98,7 +100,6 @@
           <div v-else v-text="'暂无'" style="color: gray;"/>
         </template>
       </pl-table-column>
-      <pl-table-column align="center" label="所属卫星" prop="satellite.cnName" width="80"/>
       <pl-table-column align="center" label="是否上注指令" width="140">
         <template slot-scope="scope">
           <el-button v-if="scope.row.instructionListCount" type="text"
@@ -119,20 +120,22 @@
       </pl-table-column>
       <pl-table-column align="center" label="圈次详情" width="200">
         <template slot-scope="scope">
-          <div v-if="scope.row.actualStartTime">
-            <p class="telemetry-plan__detail">
+          <div v-if="scope.row.actualStartTime" class="telemetry-plan__detail">
             <span style="color: seagreen;">质量
-              <el-badge type="warning" v-if="scope.row.actualEndTime"
-                        :value="getFrameQualityScore(scope.row)"/>
-              <el-badge type="warning" v-else :value="0"/>
+              <el-badge class="badge-quality" v-if="scope.row.actualEndTime" :value="scope.row.qualityScore"/>
+              <el-badge class="badge-quality" v-else :value="0"/>
             </span>
-              <span style="color: seagreen;margin-left: 6px">报警
-              <el-badge type="primary" :value="scope.row.dingTalkLogListCount"/>
+            <span style="color: seagreen;margin-left: 6px">报警
+              <el-badge class="badge-warning" :value="scope.row.dingTalkLogListCount"/>
             </span>
-              <span style="color: seagreen;margin-left: 6px;">日志
-              <el-badge class="mark" :value="scope.row.caretakerLogListCount"/>
+            <br/>
+            <span style="color: seagreen;">错误
+              <el-badge class="badge-log" :value="scope.row.caretakerLogListCount"/>
             </span>
-            </p>
+            <span style="color: seagreen;margin-left: 6px;">日志
+              <el-badge class="badge-description" :value="scope.row.description?1:0"/>
+            </span>
+            <br/>
             <el-button type="text" @click="togglePlanDetailVisible(scope.row)">
               {{ scope.row.expansion ? '收起' : '查看详情' }}
             </el-button>
@@ -157,12 +160,12 @@
     <!-- 管理dialog -->
     <el-dialog class="telemetry-plan__manage-dialog"
                :title="manageDialog.activeTab" :visible.sync="manageDialog.visible">
-      <el-tabs v-model="manageDialog.activeTab">
+      <el-tabs v-model="manageDialog.activeTab" style="height:55vh;overflow-y: scroll">
         <!-- 圈次管理Tab -->
         <el-tab-pane label="圈次管理" name="圈次管理">
           <el-form :model="manageDialog.plan" label-position="right" label-width="100px">
             <el-form-item label="圈次名称" required>
-              <el-input type="text" v-model="manageDialog.plan.code"/>
+              <el-input type="text" v-model="manageDialog.plan.code" disabled/>
             </el-form-item>
             <el-form-item label="站点" required>
               <el-input type="text" v-model="manageDialog.plan.station"/>
@@ -173,6 +176,15 @@
             </el-form-item>
             <el-form-item label="计划结束时间" required>
               <el-date-picker v-model="manageDialog.plan.scheduledEndTime" type="datetime" placeholder="选择日期时间"
+                              value-format="yyyy-MM-dd HH:mm:ss">
+              </el-date-picker>
+            </el-form-item>
+            <el-form-item label="实际开始时间" required>
+              <el-date-picker v-model="manageDialog.plan.actualStartTime" type="datetime"
+                              placeholder="选择日期时间" value-format="yyyy-MM-dd HH:mm:ss"/>
+            </el-form-item>
+            <el-form-item label="实际结束时间" required>
+              <el-date-picker v-model="manageDialog.plan.actualEndTime" type="datetime" placeholder="选择日期时间"
                               value-format="yyyy-MM-dd HH:mm:ss">
               </el-date-picker>
             </el-form-item>
@@ -204,7 +216,7 @@
                 <p v-for="(item,index) in manageDialog.duty.caretakerLogs" :key="item.key"
                    class="telemetry-plan__system-log-item">
                   <el-select v-model="manageDialog.duty.caretakerLogs[index].type"
-                             placeholder="分系统类别" style="width: 125px;">
+                             placeholder="分系统类别" style="width: 125px;" clearable>
                     <el-option v-for="item in option.systemType" :key="item.value"
                                :label="item.label" :value="item.value"/>
                   </el-select>
@@ -215,6 +227,10 @@
                      @click="minusSystemLog(index)"/>
                 </p>
               </transition-group>
+            </el-form-item>
+            <el-form-item label="值班日志" required>
+              <el-input type="textarea" :rows="10" show-word-limit placeholder="请输入值班日志"
+                        style="width: 560px;" v-model="manageDialog.duty.description"/>
             </el-form-item>
           </el-form>
         </el-tab-pane>
@@ -254,9 +270,6 @@
       <el-tabs v-model="createDialog.activeTab">
         <el-tab-pane label="新建圈次" name="新建圈次">
           <el-form label-position="right" label-width="100px" style='width: 300px; margin-left:50px;'>
-            <el-form-item label="圈次名称" required>
-              <el-input type="text" v-model="createDialog.plan.code"/>
-            </el-form-item>
             <el-form-item label="站点" required>
               <el-input type="text" v-model="createDialog.plan.station"/>
             </el-form-item>
@@ -333,52 +346,60 @@
     <!-- 查看指令详情dialog -->
     <el-dialog title="指令发送详情页" :visible.sync="instructionDetailDialog.visible"
                @close="closeInstructionDetailDialog" @opened="onInstructionDetailDialogOpened"
-               :width="'80%'" :top="'5vh'" style="height: 95vh;overflow-y: hidden">
-      <FrameQualityChart ref="instructionQualityChart"
-                         style="position: fixed;top: -33px;z-index: 2000;background-color: white;">
-      </FrameQualityChart>
-      <pl-table :data="instructionDetailDialog.instructions" element-loading-text="拼命加载中"
-                border fit highlight-current-row stripe :height="getInstructionDetailHeight">
-        <pl-table-column align="center" label="序号" type="index" width="55" sortable/>
-        <pl-table-column align="center" label="描述" prop="description" min-width="200"/>
-        <pl-table-column align="center" label="指令内容" prop="rawContent" min-width="450"/>
-        <pl-table-column label="状态" min-width="400">
-          <template slot-scope="scope">
-            <el-steps v-if="scope.row.stepInfo" align-center
-                      :active="scope.row.stepInfo.active">
-              <el-step v-for="(item,index) in scope.row.stepInfo.steps"
-                       :title=item.title :description=item.description
-                       :key="index" :status="item.status">
-              </el-step>
-            </el-steps>
-          </template>
-        </pl-table-column>
-      </pl-table>
+               :width="'80%'" :top="'5vh'">
+      <div style="height:78vh;overflow-y: scroll ">
+        <FrameQualityChart ref="instructionQualityChart"
+                           v-if="instructionDetailDialog.visible&&this.instructionDetailDialog.planData.actualStartTime"
+                           style="position: fixed;top: -33px;z-index: 2000;background-color: white;"/>
+        <pl-table :data="instructionDetailDialog.instructions" element-loading-text="拼命加载中"
+                  border fit highlight-current-row stripe :height="getInstructionDetailHeight">
+          <pl-table-column align="center" label="序号" type="index" width="55" sortable/>
+          <pl-table-column align="center" label="描述" prop="description" min-width="200"/>
+          <pl-table-column align="center" label="指令内容" prop="rawContent" min-width="450"/>
+          <pl-table-column label="状态" min-width="400">
+            <template slot-scope="scope">
+              <el-steps v-if="scope.row.stepInfo" align-center
+                        :active="scope.row.stepInfo.active">
+                <el-step v-for="(item,index) in scope.row.stepInfo.steps"
+                         :title=item.title :description=item.description
+                         :key="index" :status="item.status">
+                </el-step>
+              </el-steps>
+            </template>
+          </pl-table-column>
+        </pl-table>
+      </div>
     </el-dialog>
 
-    <!-- 指令发送详情页 -->
-    <el-dialog title="指令发送详情页" :visible.sync="planDetailDialog.visible"
-               @close="emptyPlanDetail" @opened="onPlanDetailOpened"
-               :width="'80%'" :top="'5vh'" style="height: 100vh;overflow-y: hidden">
-      <el-form label-position="left" inline class="telemetry-plan__table-expand"
-               style="height: 80vh;overflow-y: scroll">
+    <!-- 圈次详情 -->
+    <el-dialog title="圈次详情" :visible.sync="planDetailDialog.visible"
+               @close="onPlanDetailClose" @opened="onPlanDetailOpened"
+               :width="'80%'" :top="'5vh'">
+      <el-form label-position="left" inline class="telemetry-plan__plan-detail">
         <el-form-item label="测控质量图">
-          <FrameQualityChart ref="qualityChart"></FrameQualityChart>
+          <FrameQualityChart v-if="planDetailDialog.visible" ref="qualityChart"/>
         </el-form-item>
         <el-form-item label="异常报警">
-          <pl-table :data="planDetailDialog.dingTalkLogs" :height="300"
-                    border fit highlight-current-row stripe>
+          <pl-table v-if="planDetailDialog.dingTalkLogs" :data="planDetailDialog.dingTalkLogs"
+                    :height="300" border fit highlight-current-row stripe>
             <pl-table-column align="center" type="index" label="序号" width="100"/>
             <pl-table-column align="center" label="时间" prop="insertTime" width="240"/>
             <pl-table-column align="center" label="报错信息" prop="content" min-width="200"/>
           </pl-table>
+          <el-alert v-else title="暂无异常报警..." type="info" center show-icon :closable="false"/>
         </el-form-item>
-        <el-form-item label="值班日志">
+        <el-form-item label="分系统异常">
           <div v-if="planDetailDialog.caretakerLogs.length">
             <el-alert v-for="item in planDetailDialog.caretakerLogs" :key="item.id"
-                      type="warning" show-icon :title="item.type+'分系统'" :description="item.content"/>
+                      type="warning" show-icon :closable="false"
+                      :title="item.type+'分系统'" :description="item.content"/>
           </div>
-          <div v-else style="text-align: center;color: grey;">暂无值班日志...</div>
+          <el-alert v-else title="暂无分系统异常..." type="info" center show-icon :closable="false"/>
+        </el-form-item>
+        <el-form-item label="值班日志">
+          <el-alert v-if="planDetailDialog.description" :title="planDetailDialog.description"
+                    :closable="false" type="success"/>
+          <el-alert v-else title="暂无值班日志..." type="info" center show-icon :closable="false"/>
         </el-form-item>
       </el-form>
     </el-dialog>
@@ -416,7 +437,7 @@ export default {
         isLoading: false
       },
       tempSearch: {
-        isPassed: null, // true-已过境 false-未过境 null-全部
+        passType: 0, // 0-全部圈次 1-已过境圈次 2-未过境圈次 3-正过境圈次
         satelliteId: null,
         timeType: null,
         timeRange: null,
@@ -435,7 +456,7 @@ export default {
         }
       },
       search: {
-        isPassed: null, // true-已过境 false-未过境 null-全部
+        passType: 0, // 0-全部圈次 1-已过境圈次 2-未过境圈次 3-正过境圈次
         satelliteId: null,
         timeType: null,
         timeRange: null,
@@ -449,15 +470,16 @@ export default {
         passType: [ // 过境类型
           {
             label: '全部圈次',
-            value: null
-          },
-          {
+            value: 0
+          }, {
             label: '已过境圈次',
-            value: true
-          },
-          {
+            value: 1
+          }, {
             label: '未过境圈次',
-            value: false
+            value: 2
+          }, {
+            label: '正过境圈次',
+            value: 3
           }
         ],
         timeType: [ // 条件查询用时间类型
@@ -482,8 +504,10 @@ export default {
       planDetailDialog: {
         visible: false,
         planData: null,
-        caretakerLogs: [], // 圈次值班日志
-        dingTalkLogs: [] // 钉钉报警日志
+        caretakerLogs: [], // 分系统错误日志
+        dingTalkLogs: [], // 钉钉报警日志
+        dingTalkLogsIntervalId: null,
+        description: '' // 值班日志
       },
       manageDialog: {
         originBackup: null, // manageDialog初始状态备份
@@ -497,7 +521,8 @@ export default {
             type: null,
             content: '',
             telemetryPlanId: null
-          }]
+          }],
+          description: '' // 圈次描述(圈次值班日志)
         },
         instruction: { // 指令上注信息
           content: '',
@@ -613,6 +638,8 @@ export default {
           })
         })
       }
+      /* 获取值班日志 */
+      this.manageDialog.duty.description = this.manageDialog.plan.description
       /* 获取指令上注信息 */
       let promise2 = await PlanInstructionModel.getInstructionsByPlanId(planId)
       let instructionList = promise2.data.info
@@ -674,9 +701,17 @@ export default {
       let promise = await TelemetryPlanModel.saveOrUpdateCaretakerLogs(this.manageDialog.duty.caretakerLogs)
       let data = promise.data
       let promiseStatus = data.status
-      this.$toast.showMessage(`圈次操作${promiseStatus ? '成功' : `失败,原因:${data.msg}`}`, promiseStatus ? 'success' : 'error')
+      if (!promiseStatus) {
+        this.$toast.showMessage(`圈次操作失败,原因:${data.msg}`, 'error')
+        return
+      }
 
-      if (promiseStatus) {
+      let promise1 = await TelemetryPlanModel.saveOrUpdatePlanDescription(id, this.manageDialog.duty.description)
+      let data1 = promise1.data
+      let promiseStatus1 = data1.status
+      this.$toast.showMessage(`圈次操作${promiseStatus1 ? '成功' : `失败,原因:${data.msg}`}`, promiseStatus1 ? 'success' : 'error')
+
+      if (promiseStatus1) {
         this.manageDialog.visible = false
       }
     },
@@ -709,11 +744,29 @@ export default {
     onPlanDetailOpened () {
       let rowData = this.planDetailDialog.planData
       /* 获取测控质量信息 */
-      this.$refs.qualityChart.initFrameQualityChart(rowData)
+      this.$nextTick(() => {
+        this.$refs.qualityChart.initFrameQualityChart(rowData)
+      })
       /* 获取异常报警信息 */
-      this.getParamErrorLogsByCondition(rowData)
-      /* 获取值班日志信息 */
+      if (rowData.actualStartTime && !rowData.actualEndTime) {
+        this.planDetailDialog.dingTalkLogsIntervalId = setInterval(() => {
+          this.getParamErrorLogsByCondition(rowData)
+        }, 1000)
+      } else {
+        this.getParamErrorLogsByCondition(rowData)
+      }
+      /* 获取分系统异常信息 */
       this.getCaretakerLogsByPlanId(rowData.id)
+      /* 获取值班日志 */
+      this.planDetailDialog.description = rowData.description
+    },
+    onPlanDetailClose () {
+      if (this.planDetailDialog.dingTalkLogsIntervalId) {
+        clearInterval(this.planDetailDialog.dingTalkLogsIntervalId)
+      }
+      this.$refs.qualityChart.stopUpdateChartData()
+      this.$refs.qualityChart.clearFrameQualityChart()
+      this.emptyPlanDetail()
     },
     emptyPlanDetail () {
       this.planDetailDialog.dingTalkLogs = []
@@ -815,7 +868,9 @@ export default {
     async onInstructionDetailDialogOpened () {
       const rowData = this.instructionDetailDialog.planData
       /* 初始化遥测帧质量Chart */
-      await this.$refs.instructionQualityChart.initFrameQualityChart(rowData)
+      this.$nextTick(async () => {
+        await this.$refs.instructionQualityChart.initFrameQualityChart(rowData)
+      })
       /* 赋值 */
       let planId = rowData.id
       let promise = await PlanInstructionModel.getInstructionsByPlanId(planId)
@@ -870,8 +925,9 @@ export default {
     closeInstructionDetailDialog () {
       /* 清除指令上注情况更新interval */
       clearInterval(this.instructionDetailDialog.updateIntervalId)
-      /* 更新 */
+      /* 停止更新指令上注情况中的遥测帧质量图 */
       this.$refs.instructionQualityChart.stopUpdateChartData()
+      this.$refs.instructionQualityChart.clearFrameQualityChart()
     },
     /* ==============其他代码============== */
     async getTelemetryPlansByCondition (current, triggerByButton = false, needLoading = true) {
@@ -1052,21 +1108,18 @@ export default {
         instructions.push(instruction)
       }
       this.manageDialog.instruction.instructions = instructions
+    },
+    /**
+     * 根据条件给table中某row上色
+     */
+    paintRow ({ row, rowIndex }) {
+      let rowData = this.table.data[rowIndex]
+      if (rowData.actualStartTime && !rowData.actualEndTime) {
+        return 'row--warning'
+      }
     }
   },
   computed: {
-    /**
-     * 计算遥测帧质量分数
-     */
-    getFrameQualityScore () {
-      return function (rowData) {
-        if (!rowData.actualEndTime) {
-          return 0
-        }
-        let total = Math.floor((new Date(rowData.actualEndTime) - new Date(rowData.actualStartTime)) / 1e3)
-        return Math.floor(rowData.rightFrameDataListCount * 100 / total)
-      }
-    },
     getInstructionDetailHeight () {
       return document.body.clientHeight - 315
     }
@@ -1196,6 +1249,22 @@ $iconSize: 26px;
     white-space: nowrap;
     color: forestgreen;
 
+    .badge-quality sup {
+      background-color: cadetblue;
+    }
+
+    .badge-warning sup {
+      background-color: orange;
+    }
+
+    .badge-log sup {
+      background-color: indianred;
+    }
+
+    .badge-description sup {
+      background-color: yellowgreen;
+    }
+
     .el-badge__content {
       //background-color: #F56C6C;
       border-radius: 50%;
@@ -1212,8 +1281,10 @@ $iconSize: 26px;
   }
 
   /* 查看详情expand */
-  &__table-expand {
+  &__plan-detail {
     font-size: 0;
+    height: 78.5vh;
+    overflow-y: scroll;
 
     label {
       width: 90px;
@@ -1235,5 +1306,11 @@ $iconSize: 26px;
       margin-bottom: 10px;
     }
   }
+}
+
+/* row warning样式 */
+.el-table .row--warning td {
+  background: lightcoral !important;
+  border: 0;
 }
 </style>
