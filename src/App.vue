@@ -28,4 +28,9 @@ html, body, #app {
   height: 100vh;
   font-family: Helvetica Neue, Helvetica, PingFang SC, Hiragino Sans GB, Microsoft YaHei, Arial, sans-serif !important;
 }
+
+* {
+  /* 隐藏FireFox滚动条 */
+  scrollbar-width: none !important;
+}
 </style>
