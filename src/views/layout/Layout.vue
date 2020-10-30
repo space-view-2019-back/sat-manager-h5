@@ -14,7 +14,7 @@
 
       <!-- 页面内容container -->
       <el-main class="app__main">
-        <router-view/>
+        <router-view :menu="menu" :permissions="permissions"/>
       </el-main>
     </el-container>
   </el-container>
@@ -23,6 +23,8 @@
 <script>
 import Navbar from './components/Navbar'
 import Sidebar from './components/Sidebar'
+import MenuModel from 'api/MenuModel'
+import { mapState } from 'vuex'
 
 export default {
   name: 'layout',
@@ -32,8 +34,32 @@ export default {
   },
   data () {
     return {
-      path: '/'
+      path: '/',
+      menu: {}
     }
+  },
+  created () {
+    this.getMenuByUrl()
+  },
+  methods: {
+    async getMenuByUrl () {
+      let path = this.$route.path
+      let promise = await MenuModel.getMenuByUrl(path)
+      this.menu = promise.data.info
+    }
+  },
+  watch: {
+    /**
+     * 监听路由变化
+     */
+    $route (to, from) {
+      this.getMenuByUrl()
+    }
+  },
+  computed: {
+    ...mapState({
+      permissions: state => state.user.permissions
+    })
   }
 }
 </script>

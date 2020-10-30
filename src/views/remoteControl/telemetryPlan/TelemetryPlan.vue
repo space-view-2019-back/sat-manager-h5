@@ -143,7 +143,8 @@
           <div style="color: grey" v-else>未过境暂无详情</div>
         </template>
       </pl-table-column>
-      <pl-table-column align="center" label="管理" min-width="100">
+      <pl-table-column align="center" label="管理" min-width="100"
+                       v-if="permissions.includes(`${menu.id}:manage`)">
         <template slot-scope="scope">
           <el-button type="primary" @click="showManageDialog(scope.row.id)">管理</el-button>
         </template>
@@ -423,6 +424,14 @@ import FrameQualityChart from 'views/remoteControl/telemetryPlan/components/Fram
 export default {
   components: { FrameQualityChart },
   comments: { FrameQualityChart },
+  props: {
+    menu: {
+      type: Object
+    },
+    permissions: {
+      type: Array
+    }
+  },
   data () {
     return {
       collapseActive: ['1', '2'],
@@ -1321,8 +1330,28 @@ $iconSize: 26px;
 }
 
 /* row warning样式 */
-.el-table .row--warning td {
-  background: lightcoral !important;
-  border: 0;
+.el-table .row--warning {
+  $borderWidth: 1px;
+
+  td {
+    border: none;
+
+    &:nth-of-type(1) {
+      border-left: $borderWidth solid indianred;
+    }
+
+    &:last-of-type {
+      border-right: $borderWidth solid indianred;
+    }
+
+    background: wheat !important;
+    border-top: $borderWidth solid indianred;
+    border-bottom: $borderWidth solid indianred;
+    animation: pulse;
+    -webkit-animation-duration: 2s;
+    animation-duration: 2s;
+    -webkit-animation-iteration-count: infinite;
+    animation-iteration-count: infinite;
+  }
 }
 </style>

@@ -35,5 +35,14 @@ export default {
     return axios.post(`${globalVariable.baseUrl.satManager}/menu/getMenuListByUrl`, {
       url: url
     })
+  },
+  /**
+   * 通过url找到Menu对象
+   * @param url 菜单url
+   */
+  getMenuByUrl (url) {
+    return axios.post(`${globalVariable.baseUrl.satManager}/menu/getMenuByUrl`, {
+      url: url
+    })
   }
 }

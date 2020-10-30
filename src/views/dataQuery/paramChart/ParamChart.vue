@@ -1,12 +1,12 @@
 <template>
-  <div class="param-query__main-container">
-    <el-collapse accordion value="searchForm" class="param-query__search-form-collapse"
+  <div class="param-chart__main-container">
+    <el-collapse accordion value="searchForm" class="param-chart__search-form-collapse"
                  @change="onSearchCollapseChange">
       <el-collapse-item name="searchForm">
         <template slot="title">
           查询条件<i class="header-icon el-icon-search"></i>
         </template>
-        <el-form :inline="true" class="param-query__search-form">
+        <el-form :inline="true" class="param-chart__search-form">
           <!-- 查询参数选择 -->
           <el-form-item label="查询参数">
             <el-popover trigger="click" v-model="paramTransfer.isShowPopover">
@@ -35,7 +35,7 @@
           <el-form-item label="">
             <el-date-picker v-model="searchTime.range" type="datetimerange" :picker-options="timePickerOptions"
                             range-separator="至" start-placeholder="开始时间" end-placeholder="结束时间"
-                            class="param-query__time-condition" value-format="yyyy-MM-dd HH:mm:ss">
+                            class="param-chart__time-condition" value-format="yyyy-MM-dd HH:mm:ss">
             </el-date-picker>
           </el-form-item>
           <!-- 实时/延时标志 -->
@@ -60,15 +60,15 @@
     <div id="paramChart"></div>
 
     <!-- 位置滑块 -->
-    <div class="param-query__position-slider-div" :style="{top:positionSlider.top+'px'}" v-if="isDisplaySlider">
+    <div class="param-chart__position-slider-div" :style="{top:positionSlider.top+'px'}" v-if="isDisplaySlider">
       <el-slider v-model="positionSlider.value" vertical :height="positionSlider.height+'px'" :show-tooltip="false"
                  :max="positionSlider.max" :min="positionSlider.min" :step="0.01" @input="onPositionSliderInput"
-                 class="param-query__position-slider">
+                 class="param-chart__position-slider">
       </el-slider>
     </div>
 
     <!-- 范围滑块 -->
-    <div class="param-query__range-slider-div" :style="[{top:rangeSlider.top+'px'}]" v-if="isDisplaySlider">
+    <div class="param-chart__range-slider-div" :style="[{top:rangeSlider.top+'px'}]" v-if="isDisplaySlider">
       <el-slider v-model="rangeSlider.value" range vertical :height="rangeSlider.height+'px'" :show-tooltip="false"
                  :max="rangeSlider.max" :min="rangeSlider.min" :step="0.01" @input="onRangeSliderInput">
       </el-slider>
@@ -113,8 +113,7 @@ export default {
       },
       /* 数据分页 */
       page: {
-        // size: 500,
-        size: 100,
+        size: 500,
         total: 0,
         current: 1
       },
@@ -606,7 +605,7 @@ export default {
     generateTestData () {
       this.initParamTransferData()
       setTimeout(() => {
-        this.searchTime.range = ['2020-08-01 00:00:00', '2020-08-05 14:48:20']
+        this.searchTime.range = ['2020-08-01 00:00:00', '2020-08-04 14:48:20']
         this.searchTime.type = 2
         this.isDelay = false
         this.paramTransfer.toData = [{
@@ -697,16 +696,53 @@ export default {
 }
 </script>
 
-<style>
-.param-query__search-form-collapse {
-  padding-bottom: 0 !important;
-}
+<style rel="stylesheet/scss" lang="scss">
+.param-chart {
+  &__search-form-collapse {
+    padding-bottom: 0 !important;
+  }
 
-/* 搜索表单 */
-.param-query__search-form {
-  display: flex;
-  justify-content: center;
-  flex-wrap: wrap;
+  /* 搜索表单 */
+  &__search-form {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+
+  /* position-slider-div */
+  &__position-slider-div {
+    position: absolute;
+    right: 4%;
+  }
+
+  /* range-slider-div */
+  &__range-slider-div {
+    position: absolute;
+    right: 4%;
+  }
+
+  &__position-slider-div {
+    el-slider__button-wrapper {
+      padding-left: 23px;
+      margin-left: -23px;
+    }
+  }
+
+  &__position-slider-div {
+    .el-slider__button {
+      background: transparent !important;
+      border-radius: unset;
+      border: unset;
+      width: 0;
+      height: 0;
+      margin-right: 9px;
+      border-right: 24px solid #66b1ff;
+      border-top: 7px solid transparent;
+      border-bottom: 7px solid transparent;
+      transition: .2s;
+      user-select: none;
+    }
+  }
 }
 
 /* 限制时间选择框的宽度 */
@@ -718,32 +754,5 @@ export default {
 /* 时间选择框长度 */
 .el-date-editor--datetimerange.el-input__inner {
   width: 420px !important;
-}
-
-/* position-slider-div和range-slider-div */
-.param-query__position-slider-div, .param-query__range-slider-div {
-  position: absolute;
-  right: 4%;
-}
-
-/* positionSliderWrapper */
-.param-query__position-slider-div .el-slider__button-wrapper {
-  padding-left: 23px;
-  margin-left: -23px;
-}
-
-/* positionSlider箭头样式 */
-.param-query__position-slider-div .el-slider__button {
-  background: transparent !important;
-  border-radius: unset;
-  border: unset;
-  width: 0;
-  height: 0;
-  margin-right: 9px;
-  border-right: 24px solid #66b1ff;
-  border-top: 7px solid transparent;
-  border-bottom: 7px solid transparent;
-  transition: .2s;
-  user-select: none;
 }
 </style>

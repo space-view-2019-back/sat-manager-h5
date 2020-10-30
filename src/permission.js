@@ -9,14 +9,13 @@ const whiteList = ['/login', '/404'] // 白名单,不需要登录的路由
 router.beforeEach(async (to, from, next) => {
   NProgress.start()
   let toPath = to.path
-  if (getToken()) { // 如果已经登录
-    /* 判断vuex中是否存在用户信息 */
-    if (toPath === '/login') {
+  if (getToken()) { /* 如果已经登录 */
+    if (toPath === '/login') { /* 如果用户登录了跳转到了登录页面，直接重定向到首页 */
       next({ path: '/' })
       NProgress.done()
-    } else if (!store.state.user.permissions.length) {
+    } else if (!store.state.user.permissions.length) { /* 判断vuex中是否存在用户信息 */
+      // 获取用户信息
       store.dispatch('user/GetInfo').then(() => {
-        /* 获取用户信息 */
         next({ path: toPath })
       })
     } else {
@@ -26,12 +25,12 @@ router.beforeEach(async (to, from, next) => {
       }
       next()
     }
-  } else if (whiteList.indexOf(toPath) !== -1) { // 白名单内路径
-    // 直接放行
+  } else if (whiteList.indexOf(toPath) !== -1) { /* 未登录用户访问白名单路径 */
     next()
-  } else { // 既不为白名单路径，又没有登录
-    //  跳转登录页
+  } else { /* 既不为白名单路径，又没有登录 */
+    // 重置用户缓存信息
     store.commit('user/RESET_USER')
+    //  跳转登录页
     next('/login')
     NProgress.done()
   }
