@@ -598,19 +598,25 @@ export default {
       }
     }
   },
-  mounted () {
+  async mounted () {
     /* 备份manageDialog原始值 */
     this.manageDialog.originBackup = JSON.stringify(this.manageDialog)
     this.createDialog.originBackup = JSON.stringify(this.createDialog)
     this.instructionDetailDialog.originBackup = JSON.stringify(this.instructionDetailDialog)
     /* 初始化页面上遥测计划 */
-    setInterval(() => {
-      this.getTelemetryPlansByCondition(null, null, false)
-    }, 1000)
+    if (await this.getTelemetryPlansByCondition(null, null, true)) {
+      let intervalId = setInterval(async () => {
+        await this.getTelemetryPlansByCondition(null, null, false)
+      }, 2000)
+      /* 离开页面时清除定时器 */
+      this.$once('hook:beforeDestroy', () => {
+        intervalId && clearInterval(intervalId)
+      })
+    }
     /* 获得el-select中options */
-    this.getSatelliteOptions()
-    this.getCareTakerOptions()
-    this.getSystemTypeOptions()
+    await this.getSatelliteOptions()
+    await this.getCareTakerOptions()
+    await this.getSystemTypeOptions()
     /* 计算表高度 */
     this.calcTableHeight()
   },
@@ -941,9 +947,11 @@ export default {
         this.search = this.$fun.deepClone(this.tempSearch)
       }
       let promise = await TelemetryPlanModel.getTelemetryPlansPaging(this.search, this.table.page)
-      this.table.data = promise.data.info.records
-      this.table.page.total = promise.data.info.total
+      let response = promise.data
+      this.table.data = response.info.records
+      this.table.page.total = response.info.total
       !needLoading || (this.table.isLoading = false)
+      return response.status
     },
     async removePlan () {
       let planId = this.manageDialog.plan.id
