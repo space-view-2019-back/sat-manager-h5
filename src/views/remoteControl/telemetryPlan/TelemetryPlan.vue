@@ -976,7 +976,7 @@ export default {
       }
     },
     checkTempPlan (plan) {
-      let checkProps = ['code', 'station', 'scheduledStartTime', 'scheduledEndTime', 'scheduledDuration',
+      let checkProps = ['station', 'scheduledStartTime', 'scheduledEndTime', 'scheduledDuration',
         'maxElevation', 'satelliteId', 'caretakerUserId']
       for (let i = 0, len = checkProps.length; i < len; i++) {
         let key = checkProps[i]
@@ -1287,7 +1287,6 @@ $iconSize: 26px;
     }
 
     .el-badge__content {
-      //background-color: #F56C6C;
       border-radius: 50%;
       color: #FFF;
       display: inline-block;
@@ -1332,24 +1331,26 @@ $iconSize: 26px;
 /* row warning样式 */
 .el-table .row--warning {
   $borderWidth: 1px;
+  $borderColor: orange;
+  $animationDuration: 2s;
 
   td {
     border: none;
 
     &:nth-of-type(1) {
-      border-left: $borderWidth solid indianred;
+      border-left: $borderWidth solid $borderColor;
     }
 
     &:last-of-type {
-      border-right: $borderWidth solid indianred;
+      border-right: $borderWidth solid $borderColor;
     }
 
     background: wheat !important;
-    border-top: $borderWidth solid indianred;
-    border-bottom: $borderWidth solid indianred;
+    border-top: $borderWidth solid $borderColor;
+    border-bottom: $borderWidth solid $borderColor;
     animation: pulse;
-    -webkit-animation-duration: 2s;
-    animation-duration: 2s;
+    -webkit-animation-duration: $animationDuration;
+    animation-duration: $animationDuration;
     -webkit-animation-iteration-count: infinite;
     animation-iteration-count: infinite;
   }
