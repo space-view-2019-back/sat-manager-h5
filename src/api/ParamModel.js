@@ -3,31 +3,14 @@ import globalVariable from 'utils/globalVariable'
 
 export default {
   /**
-   * 获取b_param表数据
-   * @param satelliteId 卫星id
-   * @param paraCode 参数代号
-   * @param paraCodeType 遥测包类型
-   */
-  getParamByCondition (satelliteId, paraCode, paraCodeType) {
-    return axios.post(`${globalVariable.baseUrl.satManager}/param/getParamByCondition`, {
-      satelliteId: satelliteId,
-      paraCode: paraCode,
-      paraCodeType: paraCodeType
-    })
-  },
-  /**
    * 获取b_param表数据（分页）
-   * @param satelliteId 卫星id
-   * @param packageCode 参数包代号
-   * @param currentPage 当前页
-   * @param size 每页数据量
+   * @param condition 查询条件
+   * @param page 分页参数
    */
-  getParamByConditionPaging (satelliteId, packageCode, currentPage, size) {
+  getParamByConditionPaging (condition, page) {
     return axios.post(`${globalVariable.baseUrl.satManager}/param/getParamByConditionPaging`, {
-      satelliteId: satelliteId,
-      paraCode: packageCode,
-      current: currentPage,
-      size: size
+      condition: JSON.stringify(condition),
+      page: JSON.stringify(page)
     })
   },
   /**
@@ -54,9 +37,6 @@ export default {
   },
   /**
    * 获取param select的options
-   * @param satelliteId 卫星id
-   * @param paraCode 参数代号
-   * @param paraCodeType 参数包代号
    */
   getParamSearchTreeOptions () {
     return axios.post(`${globalVariable.baseUrl.satManager}/param/getParamSearchTreeOptions`, {})

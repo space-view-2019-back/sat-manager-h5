@@ -28,7 +28,7 @@ export const constantRouterMap = [
         component: _import('dashboard/Dashboard')
       },
       {
-        path: '/telemetryDisplay/:satelliteId(\\d+)/:packageCode(\\w*)',
+        path: '/telemetryDisplay/:satelliteId(\\d+)/:paraCodeType(\\w*)',
         name: 'telemetryDisplay',
         component: _import('telemetryDisplay/TelemetryDisplay')
       },

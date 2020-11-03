@@ -1326,33 +1326,33 @@ $iconSize: 26px;
       margin-bottom: 10px;
     }
   }
-}
 
-/* row warning样式 */
-.el-table .row--warning {
-  $borderWidth: 1px;
-  $borderColor: orange;
-  $animationDuration: 2s;
+  /* row warning样式 */
+  .el-table .row--warning {
+    $borderWidth: 1px;
+    $borderColor: orange;
+    $animationDuration: 2s;
 
-  td {
-    border: none;
+    td {
+      border: none;
 
-    &:nth-of-type(1) {
-      border-left: $borderWidth solid $borderColor;
+      &:nth-of-type(1) {
+        border-left: $borderWidth solid $borderColor;
+      }
+
+      &:last-of-type {
+        border-right: $borderWidth solid $borderColor;
+      }
+
+      background: wheat !important;
+      border-top: $borderWidth solid $borderColor;
+      border-bottom: $borderWidth solid $borderColor;
+      animation: pulse;
+      -webkit-animation-duration: $animationDuration;
+      animation-duration: $animationDuration;
+      -webkit-animation-iteration-count: infinite;
+      animation-iteration-count: infinite;
     }
-
-    &:last-of-type {
-      border-right: $borderWidth solid $borderColor;
-    }
-
-    background: wheat !important;
-    border-top: $borderWidth solid $borderColor;
-    border-bottom: $borderWidth solid $borderColor;
-    animation: pulse;
-    -webkit-animation-duration: $animationDuration;
-    animation-duration: $animationDuration;
-    -webkit-animation-iteration-count: infinite;
-    animation-iteration-count: infinite;
   }
 }
 </style>
