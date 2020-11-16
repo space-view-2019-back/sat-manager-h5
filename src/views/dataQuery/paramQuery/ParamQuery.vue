@@ -396,52 +396,56 @@ export default {
 }
 </script>
 
-<style>
-.param-query__table {
-  width: 100%;
-}
+<style rel="stylesheet/scss" lang="scss">
+.param-query {
+  &__table {
+    width: 100%;
 
-/* 取消设置table中td最高高度 */
-.param-query__table .size--small .plx-body--column.col--ellipsis .plx-cell {
-  max-height: unset !important;
-}
+    /* 取消设置table中td最高高度 */
+    & .size--small .plx-body--column.col--ellipsis .plx-cell {
+      max-height: unset !important;
+    }
+  }
 
-.param-query__search-form-collapse {
-  padding-bottom: 0 !important;
-}
+  &__search-form-collapse {
+    padding-bottom: 0 !important;
+  }
 
-/* 搜索表单 */
-.param-query__search-form {
-  display: flex;
-  justify-content: center;
-  flex-wrap: wrap;
-}
+  /* 搜索表单 */
+  &__search-form {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
 
-/* 限制时间选择框的宽度 */
-.el-picker-panel {
-  max-width: 100vw;
-  overflow: scroll;
-}
+  &__main-container {
+    /* 限制时间选择框的宽度 */
+    .el-picker-panel {
+      max-width: 100vw;
+      overflow: scroll;
+    }
 
-/* 时间选择框长度 */
-.el-date-editor--datetimerange.el-input__inner {
-  width: 420px !important;
-}
+    /* 时间选择框长度 */
+    .el-date-editor--datetimerange.el-input__inner {
+      width: 420px !important;
+    }
 
-/* 分页栏容器 */
-.param-query__pagination-container {
-  display: flex;
-  margin-top: 20px;
-  justify-content: center;
-}
+    /* 选中栏样式 */
+    .el-table__body tr.current-row > td {
+      background: #ebeef5 !important;
+    }
 
-/* 选中栏样式 */
-.el-table__body tr.current-row > td {
-  background: #ebeef5 !important;
-}
+    /* row warning样式 */
+    .el-table .row--warning td {
+      background: rgba(255, 0, 0, 0.63) !important;
+    }
+  }
 
-/* row warning样式 */
-.el-table .row--warning td {
-  background: rgba(255, 0, 0, 0.63) !important;
+  /* 分页栏容器 */
+  &__pagination-container {
+    display: flex;
+    margin-top: 20px;
+    justify-content: center;
+  }
 }
 </style>
