@@ -60,7 +60,12 @@ export const constantRouterMap = [
       {
         path: '/telemetryPlan',
         name: 'telemetryPlan',
-        component: _import('remoteControl/telemetryPlan/TelemetryPlan')
+        component: _import('businessManagement/telemetryPlan/TelemetryPlan')
+      },
+      {
+        path: '/station',
+        name: 'station',
+        component: _import('businessManagement/station/Station')
       }
     ]
   }

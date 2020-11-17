@@ -152,13 +152,12 @@ export default {
     return JSON.parse(JSON.stringify(obj))
   },
   /**
-   * 生成UUID
+   * 根据字符串排序（包括汉字也能排序）
    */
-  generateUUID () {
-    function randomNum () {
-      return (((1 + Math.random()) * 0x10000) | 0).toString(16).substring(1)
-    }
-
-    return (randomNum() + randomNum() + '-' + randomNum() + '-' + randomNum() + '-' + randomNum() + '-' + randomNum() + randomNum() + randomNum())
+  sortString (arr) {
+    arr.sort(function (item1, item2) {
+      return item1.localeCompare(item2, 'zh-CN')
+    })
+    return arr
   }
 }
