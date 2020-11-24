@@ -136,11 +136,31 @@
               <el-badge class="badge-description" :value="scope.row.description?1:0"/>
             </span>
             <br/>
-            <el-button type="text" @click="togglePlanDetailVisible(scope.row)">
-              {{ scope.row.expansion ? '收起' : '查看详情' }}
+            <el-button style="margin-top: -20px" type="text" @click="togglePlanDetailVisible(scope.row)">
+              {{ '查看详情' }}
             </el-button>
           </div>
-          <div style="color: grey" v-else>未过境暂无详情</div>
+          <div v-else-if="!scope.row.actualStartTime && (new Date()-new Date(scope.row.scheduledEndTime))"
+               class="telemetry-plan__detail">
+            <span style="color: seagreen;">质量
+              <el-badge class="badge-disabled" :value="0"/>
+            </span>
+            <span style="color: seagreen;margin-left: 6px">报警
+              <el-badge class="badge-disabled" :value="0"/>
+            </span>
+            <br/>
+            <span style="color: seagreen;">错误
+              <el-badge class="badge-disabled" :value="0"/>
+            </span>
+            <span style="color: seagreen;margin-left: 6px;">日志
+              <el-badge class="badge-description" :value="scope.row.description?1:0"/>
+            </span>
+            <br/>
+            <el-button style="margin-top: -20px" type="text" @click="togglePlanDetailVisible(scope.row)">
+              {{ '查看详情' }}
+            </el-button>
+          </div>
+          <div v-else style="color: grey">未过境暂无详情</div>
         </template>
       </pl-table-column>
       <pl-table-column align="center" label="管理" min-width="100"
@@ -350,7 +370,7 @@
                :width="'80%'" :top="'5vh'">
       <div style="height:78vh;overflow-y: scroll ">
         <FrameQualityChart ref="instructionQualityChart"
-                           v-if="instructionDetailDialog.visible&&this.instructionDetailDialog.planData.actualStartTime"
+                           v-if="instructionDetailDialog.visible&&instructionDetailDialog.planData.actualStartTime"
                            style="position: fixed;top: -33px;z-index: 2000;background-color: white;"/>
         <pl-table :data="instructionDetailDialog.instructions" element-loading-text="拼命加载中"
                   border fit highlight-current-row stripe :height="getInstructionDetailHeight">
@@ -377,10 +397,10 @@
                @close="onPlanDetailClose" @opened="onPlanDetailOpened"
                :width="'80%'" :top="'5vh'">
       <el-form label-position="left" inline class="telemetry-plan__plan-detail">
-        <el-form-item label="测控质量图">
+        <el-form-item label="测控质量图" v-if="planDetailDialog.planData.actualStartTime">
           <FrameQualityChart v-if="planDetailDialog.visible" ref="qualityChart"/>
         </el-form-item>
-        <el-form-item label="异常报警">
+        <el-form-item label="异常报警" v-if="planDetailDialog.planData.actualStartTime">
           <pl-table v-if="planDetailDialog.dingTalkLogs" :data="planDetailDialog.dingTalkLogs"
                     :height="300" border fit highlight-current-row stripe>
             <pl-table-column align="center" type="index" label="序号" width="100"/>
@@ -389,7 +409,7 @@
           </pl-table>
           <el-alert v-else title="暂无异常报警..." type="info" center show-icon :closable="false"/>
         </el-form-item>
-        <el-form-item label="分系统异常">
+        <el-form-item label="分系统异常" v-if="planDetailDialog.planData.actualStartTime">
           <div v-if="planDetailDialog.caretakerLogs.length">
             <el-alert v-for="item in planDetailDialog.caretakerLogs" :key="item.id"
                       type="warning" show-icon :closable="false"
@@ -442,7 +462,7 @@ export default {
           total: 0,
           current: 1
         },
-        height: 410,
+        height: 760,
         isLoading: false
       },
       tempSearch: {
@@ -512,7 +532,7 @@ export default {
       },
       planDetailDialog: {
         visible: false,
-        planData: null,
+        planData: {},
         caretakerLogs: [], // 分系统错误日志
         dingTalkLogs: [], // 钉钉报警日志
         dingTalkLogsIntervalId: null,
@@ -747,21 +767,24 @@ export default {
      * table expand查看详情
      */
     togglePlanDetailVisible (rowData) {
+      this.planDetailDialog.planData = rowData
       /* 切换是否显示 */
       this.planDetailDialog.visible = !this.planDetailDialog.visible
       /* 清除数据与设置数据 */
       if (!this.planDetailDialog.visible) {
         this.emptyPlanDetail()
-      } else {
-        this.planDetailDialog.planData = rowData
       }
     },
     onPlanDetailOpened () {
       let rowData = this.planDetailDialog.planData
-      /* 获取测控质量信息 */
-      this.$nextTick(() => {
-        this.$refs.qualityChart.initFrameQualityChart(rowData)
-      })
+      if (rowData.actualStartTime) {
+        /* 获取测控质量信息 */
+        this.$nextTick(() => {
+          this.$refs.qualityChart.initFrameQualityChart(rowData)
+        })
+        /* 获取分系统异常信息 */
+        this.getCaretakerLogsByPlanId(rowData.id)
+      }
       /* 获取异常报警信息 */
       if (rowData.actualStartTime && !rowData.actualEndTime) {
         this.planDetailDialog.dingTalkLogsIntervalId = setInterval(() => {
@@ -770,8 +793,6 @@ export default {
       } else {
         this.getParamErrorLogsByCondition(rowData)
       }
-      /* 获取分系统异常信息 */
-      this.getCaretakerLogsByPlanId(rowData.id)
       /* 获取值班日志 */
       this.planDetailDialog.description = rowData.description
     },
@@ -788,7 +809,7 @@ export default {
     emptyPlanDetail () {
       this.planDetailDialog.dingTalkLogs = []
       this.planDetailDialog.caretakerLogs = []
-      this.planDetailDialog.planData = null
+      this.planDetailDialog.planData = {}
     },
     /* ==============新建圈次/批量新建圈次部分代码============== */
     showCreateDialog () {
@@ -1278,6 +1299,10 @@ $iconSize: 26px;
     display: inline;
     white-space: nowrap;
     color: forestgreen;
+
+    .badge-disabled sup {
+      background-color: gray;
+    }
 
     .badge-quality sup {
       background-color: cadetblue;
