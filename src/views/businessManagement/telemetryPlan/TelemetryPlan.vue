@@ -1282,7 +1282,7 @@ $iconSize: 26px;
           //border-right: $borderWidth solid $borderColor;
         }
 
-        background: wheat !important;
+        background: #FFB9A9 !important;
         //border-top: $borderWidth solid $borderColor;
         //border-bottom: $borderWidth solid $borderColor;
         animation: pulse;

@@ -7,7 +7,7 @@
         <template slot="title">
           查询条件<i class="header-icon el-icon-search"></i>
         </template>
-        <el-form :inline="true" class="param-query__search-form">
+        <el-form :inline="true" class="station__search-form">
           <!-- 站点运营商 -->
           <el-form-item label="站点运营商">
             <el-select v-model="search.providers" multiple
@@ -525,6 +525,13 @@ $iconSize: 26px;
         }
       }
     }
+  }
+
+  /* 搜索表单 */
+  &__search-form {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
   }
 
   /* collapse上的搜索bar */
