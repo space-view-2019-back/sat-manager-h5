@@ -9,7 +9,8 @@
       <el-dropdown trigger="click">
         <!-- avatar -->
         <div>
-          <el-avatar class="navbar__avatar" shape="square" v-text="nickname"/>
+          <el-avatar class="navbar__avatar" shape="circle"
+                     size="medium" v-text="nickname.substr(0,1)"/>
           <i class="el-icon-caret-bottom navbar__dragdown-icon"/>
         </div>
 
@@ -77,13 +78,13 @@ export default {
   &__avatar-container {
     position: absolute;
     right: 15px;
-    top: 5px;
+    top: 6px;
   }
 
   &__avatar {
-    background-color: #3e7eff !important;
-    font-size: 12px !important;
-    border-radius: 20% !important;
+    //background-color: #3e7eff !important;
+    font-size: 16px !important;
+    font-weight: 600;;
   }
 
   &__dragdown-icon {

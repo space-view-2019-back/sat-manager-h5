@@ -1,6 +1,6 @@
 <template>
   <el-menu class="sidebar__main-menu" router unique-opened :default-active="$route.path"
-           :collapse="isCollapse" background-color="#304156" text-color="#BFCBD9" active-text-color="#409EFF">
+           :collapse="isCollapse" background-color="#F0F3F6" text-color="#696969" active-text-color="#409EFF">
     <SidebarItem :menus="menus"/>
   </el-menu>
 </template>
