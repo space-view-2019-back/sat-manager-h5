@@ -140,7 +140,7 @@
               {{ '查看详情' }}
             </el-button>
           </div>
-          <div v-else-if="!scope.row.actualStartTime && (new Date()-new Date(scope.row.scheduledEndTime))"
+          <div v-else-if="!scope.row.actualStartTime && (new Date()-new Date(scope.row.scheduledEndTime))>0"
                class="telemetry-plan__detail">
             <span style="color: seagreen;">质量
               <el-badge class="badge-disabled" :value="0"/>
