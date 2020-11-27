@@ -50,7 +50,7 @@ export default {
   /**
    * 生成el-date-picker的shortcut对象
    */
-  generateShortcut (label, timeMark, interval) {
+  generateShortcut (label, timeMark, interval, isFormatEndTimeToDayUnit = false) {
     return {
       text: label,
       onClick (picker) {
@@ -75,6 +75,14 @@ export default {
           start = new Date(tempCalc)
         } else {
           end = new Date(tempCalc)
+        }
+        if (isFormatEndTimeToDayUnit) {
+          end.setMinutes(0)
+          end.setSeconds(0)
+          end.setHours(0)
+          if (timeMark === 'month') {
+            end.setDate(end.getDate() + 1)
+          }
         }
         picker.$emit('pick', [start, end])
       }

@@ -3,10 +3,10 @@ import globalVariable from 'utils/globalVariable'
 
 export default {
   /**
-   * 根据条件搜索钉钉机器人报警日志
+   * 获取所有卫星的CZML数据
    */
-  getCzmlDataBySatelliteIds (satelliteIds) {
-    return axios.post(`${globalVariable.baseUrl.satManager}/public/getCzmlDataBySatelliteIds`, {
+  getAllCzmlData (satelliteIds) {
+    return axios.post(`${globalVariable.baseUrl.satManager}/public/getAllCzmlData`, {
       satelliteIdsJson: JSON.stringify(satelliteIds)
     })
   }

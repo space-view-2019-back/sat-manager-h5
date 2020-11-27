@@ -34,16 +34,15 @@ export default {
         shouldAnimate: true, /* 自动流动时间 */
         logo: false /* 显示默认logo */
       },
-      satelliteIds: ['44704', '44529', '43914', '40904', '40912', '37931'], /* 卫星ID Arr */
       czmlArr: []
     }
   },
   mounted () {
-    this.getCzmlDataBySatelliteIds()
+    this.getAllCzmlData()
   },
   methods: {
-    async getCzmlDataBySatelliteIds () {
-      let result = await CesiumModel.getCzmlDataBySatelliteIds(this.satelliteIds)
+    async getAllCzmlData () {
+      let result = await CesiumModel.getAllCzmlData()
       this.czmlArr.push(result.data)
     },
     onViewerReady (cesiumInstance) {
@@ -123,5 +122,6 @@ export default {
 .viewer {
   width: 100%;
   height: 100%;
+  background-color: black;
 }
 </style>
