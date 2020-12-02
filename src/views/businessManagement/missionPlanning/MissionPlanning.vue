@@ -266,7 +266,9 @@ export default {
       })
     },
     async getStationOptions () {
-      let promise = await StationModel.listStation()
+      /* 查询可用的地面站 */
+      let condition = { status: true }
+      let promise = await StationModel.listStation(condition)
       let stations = promise.data.info
       this.cesium.stations = stations
       this.option.stations = []
