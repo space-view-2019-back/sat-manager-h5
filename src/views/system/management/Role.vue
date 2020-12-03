@@ -173,7 +173,7 @@ export default {
       let { roleId, roleName, roleDesc } = this.tempRole
       let promise = await RoleModel.createOrUpdateRole(roleId, roleName, roleDesc, checkedPermissionIds)
       if (promise.data.status) {
-        this.$toast.showMessage(`${this.textMap[this.dialogStatus]}成功`, 'success', 5000)
+        this.$toastUtil.showMessage(`${this.textMap[this.dialogStatus]}成功`, 'success', 5000)
         this.dialogFormVisible = false
         this.getAllRoleInfos()
       }
@@ -182,7 +182,7 @@ export default {
       let role = this.roleInfo[$index]
       let promise = await RoleModel.removeRole(role.id)
       if (promise.data.status) {
-        this.$toast.showMessage('已成功删除该角色', 'success', 5000)
+        this.$toastUtil.showMessage('已成功删除该角色', 'success', 5000)
         this.getAllRoleInfos()
       }
     },
@@ -219,7 +219,7 @@ export default {
         }
         if (!isRequestedAllSelected) {
           this.$refs.elTree.setChecked(currentNodeId, false, false)
-          this.$toast.showMessage('菜单必选项未选中!!!', 'error', 3000)
+          this.$toastUtil.showMessage('菜单必选项未选中!!!', 'error', 3000)
         }
       } else {
         /* 若所选项为非选项 则不判断 */

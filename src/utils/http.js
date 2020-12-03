@@ -5,7 +5,7 @@
 import qs from 'qs'
 import axios from 'axios'
 import store from 'store/store'
-import prompt from 'utils/toast'
+import prompt from 'utils/toastUtil'
 import { removeToken } from 'utils/auth'
 import router from 'router/index'
 

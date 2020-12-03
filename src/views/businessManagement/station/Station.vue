@@ -314,7 +314,7 @@ export default {
       let tableData = this.table.data = promise.data.info
       /* 复制表数据 */
       let handledData = []
-      let data = this.$fun.deepClone(tableData)
+      let data = this.$objectUtil.deepClone(tableData)
       /* 将地面站信息中的站点信息拆分成一条一条的地面站信息 */
       for (let i = 0, len = data.length; i < len; i++) {
         let functions = []
@@ -352,7 +352,7 @@ export default {
           current.eirp = detail.eirp
           current.receiverSensitivity = detail.receiverSensitivity
           current.antennaGain = detail.antennaGain
-          handledDataItem.push(this.$fun.deepClone(current))
+          handledDataItem.push(this.$objectUtil.deepClone(current))
         }
         /* 再遍历一遍将站点所有的频段和功能置入，用于搜索功能 */
         handledDataItem.forEach(item => {
@@ -363,7 +363,7 @@ export default {
       }
       /* 将处理完的数据赋值给表数据和表备份数据 */
       this.table.data = handledData
-      this.table.dataBackup = this.$fun.deepClone(this.table.data)
+      this.table.dataBackup = this.$objectUtil.deepClone(this.table.data)
       this.table.isLoading = false
     },
     showCesiumDialog () {
@@ -399,7 +399,7 @@ export default {
     showManageDialog (id) {
       this.manageDialog.status = 'update'
       /* 根据ID获取编辑Dialog详情 */
-      this.manageDialog.station = this.$fun.deepClone(this.table.data.filter(item => item.id === id)[0])
+      this.manageDialog.station = this.$objectUtil.deepClone(this.table.data.filter(item => item.id === id)[0])
       /* 若站点信息中不存在站点详情，则赋值一个空Object,确保编辑页中始终有一个站点详情 */
       if (!this.manageDialog.station.stationDetails || !this.manageDialog.station.stationDetails.length) {
         this.$set(this.manageDialog.station, 'stationDetails', [{
@@ -439,23 +439,23 @@ export default {
           return
         }
         /* 对频段和功能进行排序 */
-        detail.frequencyChannel = this.$fun.sortString(detail.frequencyChannel.split('|')).join('|')
-        detail.function = this.$fun.sortString(detail.function.split('|')).join('|')
+        detail.frequencyChannel = this.$arrayUtil.sort(detail.frequencyChannel.split('|')).join('|')
+        detail.function = this.$arrayUtil.sort(detail.function.split('|')).join('|')
       }
       let promise = await StationModel.saveOrUpdateStation(station)
-      this.$toast.showMessage(`站点操作${promise ? '成功' : `失败,原因:${promise.data.msg}`}`, promise.data.status ? 'success' : 'error')
+      this.$toastUtil.showMessage(`站点操作${promise ? '成功' : `失败,原因:${promise.data.msg}`}`, promise.data.status ? 'success' : 'error')
       this.manageDialog.visible = false
       await this.listStation()
     },
     async toggleStationStatus () {
       let promise = await StationModel.toggleStationStatus(this.manageDialog.station.id)
-      this.$toast.showMessage(`站点状态修改${promise ? '成功' : `失败,原因:${promise.data.msg}`}`, promise.data.status ? 'success' : 'error')
+      this.$toastUtil.showMessage(`站点状态修改${promise ? '成功' : `失败,原因:${promise.data.msg}`}`, promise.data.status ? 'success' : 'error')
       this.manageDialog.visible = false
       await this.listStation()
     },
     async removeStation () {
       let promise = await StationModel.removeStation(this.manageDialog.station.id)
-      this.$toast.showMessage(`站点删除${promise ? '成功' : `失败,原因:${promise.data.msg}`}`, promise.data.status ? 'success' : 'error')
+      this.$toastUtil.showMessage(`站点删除${promise ? '成功' : `失败,原因:${promise.data.msg}`}`, promise.data.status ? 'success' : 'error')
       this.manageDialog.visible = false
       await this.listStation()
     },
@@ -483,7 +483,7 @@ export default {
       for (let i = 0, len = checkProps.length; i < len; i++) {
         let key = checkProps[i]
         if (!station[key]) {
-          this.$toast.showMessage(`${key}不能为空!`, 'error')
+          this.$toastUtil.showMessage(`${key}不能为空!`, 'error')
           return false
         }
       }
@@ -495,7 +495,7 @@ export default {
       for (let i = 0, len = checkProps.length; i < len; i++) {
         let key = checkProps[i]
         if (!stationDetail[key]) {
-          this.$toast.showMessage(`${key}不能为空!`, 'error')
+          this.$toastUtil.showMessage(`${key}不能为空!`, 'error')
           return false
         }
       }

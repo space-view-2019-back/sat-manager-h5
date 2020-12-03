@@ -6,10 +6,10 @@ export default {
    */
   isSupportLocalStorage () {
     if (window.localStorage) {
-      // this.$toast.showNotification('通知', '浏览器支持localstorage', 'success')
+      // this.$toastUtil.showNotification('通知', '浏览器支持localstorage', 'success')
       return true
     } else {
-      this.$toast.showNotification('通知', '不支持localstorage，请尝试升级浏览器内核或更换浏览器', 'error')
+      this.$toastUtil.showNotification('通知', '不支持localstorage，请尝试升级浏览器内核或更换浏览器', 'error')
       return false
     }
   },
@@ -18,24 +18,6 @@ export default {
    */
   isMobile () {
     return navigator.userAgent.match(/(phone|pad|pod|iPhone|iPod|ios|iPad|Android|Mobile|BlackBerry|IEMobile|MQQBrowser|JUC|Fennec|wOSBrowser|BrowserNG|WebOS|Symbian|Windows Phone)/i)
-  },
-  /**
-   * 转换Json为jsObj
-   */
-  parseJsonToObj (val) {
-    return typeof val === 'string' ? JSON.parse(val) : val
-  },
-  /**
-   * 判断字符串是否为JsonString
-   */
-  isJsonString (str) {
-    try {
-      if (typeof JSON.parse(str) === 'object') {
-        return true
-      }
-    } catch (e) {
-    }
-    return false
   },
   /**
    * 位运算快速生成UUID
@@ -69,7 +51,7 @@ export default {
             tempCalc = temp.setMonth(temp.getMonth() - interval)
             break
           default:
-            this.$toast.showNotification('函数调用错误', 'generateShortcut中传入的timeFlag错误!!!')
+            this.$toastUtil.showNotification('函数调用错误', 'generateShortcut中传入的timeFlag错误!!!')
         }
         if (interval >= 0) {
           start = new Date(tempCalc)
@@ -111,14 +93,6 @@ export default {
     return `${fullYear}-${month}-${day} ${hours}:${minutes}:${seconds}`
   },
   /**
-   * 清空对象数据
-   */
-  emptyObj (obj) {
-    for (let key in obj) {
-      obj[key] = null
-    }
-  },
-  /**
    * 防抖函数(用法如下方示例)
    */
   /*
@@ -152,20 +126,5 @@ export default {
         canRun = true
       }, ms)
     }
-  },
-  /**
-   * 对象深拷贝
-   */
-  deepClone (obj) {
-    return JSON.parse(JSON.stringify(obj))
-  },
-  /**
-   * 根据字符串排序（包括汉字也能排序）
-   */
-  sortString (arr) {
-    arr.sort(function (item1, item2) {
-      return item1.localeCompare(item2, 'zh-CN')
-    })
-    return arr
   }
 }

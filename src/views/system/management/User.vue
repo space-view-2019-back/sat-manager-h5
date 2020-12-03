@@ -145,14 +145,14 @@ export default {
       let data = promise.data
       let status = data.status
       this.dialogFormVisible = false
-      this.$toast.showMessage(`${this.textMap[this.dialogStatus]}${status ? '成功' : `失败,原因:${data.msg}`}`, status ? 'success' : 'error')
+      this.$toastUtil.showMessage(`${this.textMap[this.dialogStatus]}${status ? '成功' : `失败,原因:${data.msg}`}`, status ? 'success' : 'error')
       this.getAllUserInfos()
     },
     async removeUser ($index) {
       let user = this.tableData[$index]
       let promise = await UserModel.removeUser(user.id)
       if (promise.data.status) {
-        this.$toast.showMessage('删除用户成功', 'success')
+        this.$toastUtil.showMessage('删除用户成功', 'success')
         this.getAllUserInfos()
       }
     },
@@ -161,13 +161,13 @@ export default {
       let { id, status } = user
       let promise = await UserModel.createOrUpdateUser(id, null, null, null, null, null, null, !status)
       if (promise.data.status) {
-        this.$toast.showMessage(`用户${status ? '禁用' : '启用'}成功`, 'success')
+        this.$toastUtil.showMessage(`用户${status ? '禁用' : '启用'}成功`, 'success')
         this.getAllUserInfos()
       }
     },
     setTempUser (id, userCode, nickname, password, mobile, avatar, roleIds, status) {
       if (!Array.isArray(roleIds)) {
-        this.$toast.showMessage('传入的roleIds必须要为数组!', 'error')
+        this.$toastUtil.showMessage('传入的roleIds必须要为数组!', 'error')
         return
       }
       this.tempUser.id = id

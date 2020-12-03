@@ -282,7 +282,7 @@ export default {
       })
     },
     saveTaskPlans () {
-      this.$toast.showMessage('任务规划保存成功！', 'success')
+      this.$toastUtil.showMessage('任务规划保存成功！', 'success')
     },
     checkCondition () {
       let { satelliteId, timeRange, taskTypes } = this.condition
@@ -293,7 +293,7 @@ export default {
         return false
       }
       if (new Date(timeRange[1]).getTime() - new Date(timeRange[0]).getTime() < 0) {
-        this.$toast.showMessage('规划时间开始时间不能小于结束时间！', 'error')
+        this.$toastUtil.showMessage('规划时间开始时间不能小于结束时间！', 'error')
         return false
       }
       if (!taskTypes || !taskTypes.length) {
@@ -329,7 +329,7 @@ export default {
             })
           })
         } else if (newValue.taskTypes.includes('成像任务')) {
-          this.$toast.showMessage(' 成像任务规划功能正在研发中...')
+          this.$toastUtil.showMessage(' 成像任务规划功能正在研发中...')
         }
       },
       deep: true

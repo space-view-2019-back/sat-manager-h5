@@ -192,10 +192,10 @@ export default {
      * websocket接收到的后端消息处理
      */
     handleWebSocketMessage (message) {
-      if (!this.$fun.isJsonString(message)) {
+      if (!this.$objectUtil.isJsonString(message)) {
         return
       }
-      this.$fun.parseJsonToObj(message).forEach((value) => {
+      this.$objectUtil.parseJsonToObj(message).forEach((value) => {
         let { paraCode, rawValueHex, paraValueWithUnit, minValue, maxValue, errorFlag, satelliteTime, dataUpdateTime } = value
         let param = this.table.paraCodeParamMap[paraCode]
         if (param) {
@@ -247,14 +247,14 @@ export default {
      * 连接建立之后执行回调函数
      */
     websocket_onopen () {
-      this.$toast.showNotification('提示', '与服务器连接成功，遥测数据显示正常！', 'success', 800)
+      this.$toastUtil.showNotification('提示', '与服务器连接成功，遥测数据显示正常！', 'success', 800)
       this.startWebSocketHeartBeat()
     },
     /**
      * 连接建立失败重连
      */
     websocket_onerror () {
-      this.$toast.showNotification('错误', 'WebSocket断开连接，遥测数据显示异常！')
+      this.$toastUtil.showNotification('错误', 'WebSocket断开连接，遥测数据显示异常！')
       setTimeout(() => {
         this.initWebSocket()
       }, 3000)

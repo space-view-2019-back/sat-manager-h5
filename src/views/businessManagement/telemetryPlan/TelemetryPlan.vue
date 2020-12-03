@@ -655,7 +655,7 @@ export default {
       /* 重置manageDialog信息 */
       this.resetManageDialog()
       /* 获取圈次信息 */
-      this.manageDialog.plan = this.$fun.deepClone(this.table.data.find(item => {
+      this.manageDialog.plan = this.$objectUtil.deepClone(this.table.data.find(item => {
         return item.id === planId
       }))
       /* 获取值班日志信息 */
@@ -709,7 +709,7 @@ export default {
       let promise = await TelemetryPlanModel.saveOrUpdatePlan(plan)
       let data = promise.data
       let promiseStatus = data.status
-      this.$toast.showMessage(`圈次操作${promiseStatus ? '成功' : `失败,原因:${data.msg}`}`, promiseStatus ? 'success' : 'error')
+      this.$toastUtil.showMessage(`圈次操作${promiseStatus ? '成功' : `失败,原因:${data.msg}`}`, promiseStatus ? 'success' : 'error')
 
       if (promiseStatus) {
         this.manageDialog.visible = false
@@ -720,11 +720,11 @@ export default {
     async saveOrUpdateCaretakerLogs () {
       let { id, caretakerUserId } = this.manageDialog.plan
       if (!id) {
-        this.$toast.showMessage('遥测计划id获取失败，新增值班日志失败', 'error')
+        this.$toastUtil.showMessage('遥测计划id获取失败，新增值班日志失败', 'error')
         return
       }
       if (!caretakerUserId) {
-        this.$toast.showMessage('未设置圈次值班人员，新增值班日志失败', 'error')
+        this.$toastUtil.showMessage('未设置圈次值班人员，新增值班日志失败', 'error')
         return
       }
 
@@ -737,14 +737,14 @@ export default {
       let data = promise.data
       let promiseStatus = data.status
       if (!promiseStatus) {
-        this.$toast.showMessage(`圈次操作失败,原因:${data.msg}`, 'error')
+        this.$toastUtil.showMessage(`圈次操作失败,原因:${data.msg}`, 'error')
         return
       }
 
       let promise1 = await TelemetryPlanModel.saveOrUpdatePlanDescription(id, this.manageDialog.duty.description)
       let data1 = promise1.data
       let promiseStatus1 = data1.status
-      this.$toast.showMessage(`圈次操作${promiseStatus1 ? '成功' : `失败,原因:${data.msg}`}`, promiseStatus1 ? 'success' : 'error')
+      this.$toastUtil.showMessage(`圈次操作${promiseStatus1 ? '成功' : `失败,原因:${data.msg}`}`, promiseStatus1 ? 'success' : 'error')
 
       if (promiseStatus1) {
         this.manageDialog.visible = false
@@ -756,7 +756,7 @@ export default {
       let promise = await PlanInstructionModel.saveInstructionBatch(planId, instructionList)
       let data = promise.data
       let promiseStatus = data.status
-      this.$toast.showMessage(`指令创建${promiseStatus ? '成功' : `失败,原因:${data.msg}`}`, promiseStatus ? 'success' : 'error')
+      this.$toastUtil.showMessage(`指令创建${promiseStatus ? '成功' : `失败,原因:${data.msg}`}`, promiseStatus ? 'success' : 'error')
 
       if (promiseStatus) {
         this.manageDialog.visible = false
@@ -835,12 +835,12 @@ export default {
 
       /* 校验是否选择了卫星型号 */
       if (!batchPlan.satelliteId) {
-        this.$toast.showMessage('未选择卫星型号!', 'error')
+        this.$toastUtil.showMessage('未选择卫星型号!', 'error')
         return
       }
       /* 校验是否填入了测控计划信息 */
       if (!batchPlan.plans) {
-        this.$toast.showMessage('测控计划信息为空!', 'error')
+        this.$toastUtil.showMessage('测控计划信息为空!', 'error')
         return
       }
       /* 校验是否所有的测控计划都设置了值班人 */
@@ -848,14 +848,14 @@ export default {
         return !item.caretakerUserId
       })
       if (isCaretakerUnselected) {
-        this.$toast.showMessage('存在未选择值班人员的计划!', 'error')
+        this.$toastUtil.showMessage('存在未选择值班人员的计划!', 'error')
         return
       }
 
       let promise = await TelemetryPlanModel.saveBatch(batchPlan.plans)
       let data = promise.data
       let promiseStatus = data.status
-      this.$toast.showMessage(`批量新建圈次${promiseStatus ? '成功' : `失败,原因:${data.msg}`}`, promiseStatus ? 'success' : 'error')
+      this.$toastUtil.showMessage(`批量新建圈次${promiseStatus ? '成功' : `失败,原因:${data.msg}`}`, promiseStatus ? 'success' : 'error')
 
       if (promiseStatus) {
         this.createDialog.visible = false
@@ -864,7 +864,7 @@ export default {
     onBatchContentInput () {
       if (!this.createDialog.batchPlan.satelliteId) {
         this.createDialog.batchPlan.content = ''
-        this.$toast.showMessage('尚未选择卫星型号!', 'error')
+        this.$toastUtil.showMessage('尚未选择卫星型号!', 'error')
         return
       }
       this.createDialog.batchPlan.plans = []
@@ -890,7 +890,7 @@ export default {
           satelliteId: this.createDialog.batchPlan.satelliteId
         }
         if (new Date($3).getTime() > new Date($4).getTime()) {
-          this.$toast.showMessage(`序号为${$1}的圈次结束时间早于开始时间!`, 'error')
+          this.$toastUtil.showMessage(`序号为${$1}的圈次结束时间早于开始时间!`, 'error')
           continue
         }
         plans.push(plan)
@@ -974,7 +974,7 @@ export default {
       !needLoading || (this.table.isLoading = true)
       if (triggerByButton) { // 若是点击“条件查询”按钮触发的事件
         this.table.page.current = 1
-        this.search = this.$fun.deepClone(this.tempSearch)
+        this.search = this.$objectUtil.deepClone(this.tempSearch)
       }
       let promise = await TelemetryPlanModel.getTelemetryPlansPaging(this.search, this.table.page)
       let response = promise.data
@@ -988,7 +988,7 @@ export default {
       let promise = await TelemetryPlanModel.remove(planId)
       if (promise.data.status) {
         this.manageDialog.visible = false
-        this.$toast.showMessage('删除圈次成功', 'success')
+        this.$toastUtil.showMessage('删除圈次成功', 'success')
         /* 重复获取两次遥测计划 */
         // 第一次，若当前页数据已全部被删除，则会将currentPage置为上一页
         await this.getTelemetryPlansByCondition()
@@ -1002,13 +1002,13 @@ export default {
       for (let i = 0, len = checkProps.length; i < len; i++) {
         let key = checkProps[i]
         if (!plan[key]) {
-          this.$toast.showMessage(`${key}不能为空!`, 'error')
+          this.$toastUtil.showMessage(`${key}不能为空!`, 'error')
           return false
         }
       }
       let { scheduledStartTime, scheduledEndTime } = plan
       if (new Date(scheduledStartTime).getTime() - new Date(scheduledEndTime).getTime() > 0) {
-        this.$toast.showMessage('结束时间不能早于开始时间!', 'error')
+        this.$toastUtil.showMessage('结束时间不能早于开始时间!', 'error')
         return false
       }
       return true

@@ -27,7 +27,7 @@ export default {
   methods: {
     async playBack () {
       await FrameModel.playbackFrame(this.textareaContent, this.playBackSpeed)
-      this.$toast.showNotification('遥测帧回放提示', '遥测帧开始回放', 'success')
+      this.$toastUtil.showNotification('遥测帧回放提示', '遥测帧开始回放', 'success')
     }
   }
 }
