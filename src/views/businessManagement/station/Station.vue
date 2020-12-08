@@ -42,75 +42,75 @@
     </el-collapse>
 
     <!-- 站点数据表 -->
-    <pl-table ref="plTable" :data="table.data" :height="table.height"
-              v-loading.body="table.isLoading" element-loading-text="拼命加载中"
-              element-loading-spinner="el-icon-loading" element-loading-background="rgba(255, 255, 255, 0.8)"
-              :border="false" :highlight-current-row="false"
-              fit class="station__table" :row-class-name="paintRow" :span-method="spanMethod">
-      <pl-table-column align="center" label="序号" prop="index" width="50"/>
-      <pl-table-column align="center" label="名称" prop="name" min-width="90"/>
-      <pl-table-column align="center" label="运营商" prop="provider" min-width="70"/>
-      <pl-table-column align="center" label="标签颜色" width="80">
+    <u-table ref="plTable" :data="table.data" :height="table.height" beautifyTable
+             v-loading.body="table.isLoading" element-loading-text="拼命加载中"
+             element-loading-spinner="el-icon-loading" element-loading-background="rgba(255, 255, 255, 0.8)"
+             :border="false" :highlight-current-row="false"
+             fit class="station__table" :row-class-name="paintRow" :span-method="spanMethod">
+      <u-table-column align="center" label="序号" prop="index" width="50"/>
+      <u-table-column align="center" label="名称" prop="name" min-width="90"/>
+      <u-table-column align="center" label="运营商" prop="provider" min-width="70"/>
+      <u-table-column align="center" label="标签颜色" width="80">
         <template slot-scope="scope">
           <el-color-picker :value="scope.row.labelColorHex" disabled/>
         </template>
-      </pl-table-column>
-      <pl-table-column align="center" label="标注颜色" width="80">
+      </u-table-column>
+      <u-table-column align="center" label="标注颜色" width="80">
         <template slot-scope="scope">
           <el-color-picker :value.sync="scope.row.pointColor" disabled/>
         </template>
-      </pl-table-column>
-      <pl-table-column align="center" label="经度" prop="longitude" min-width="70"/>
-      <pl-table-column align="center" label="纬度" prop="latitude" min-width="70"/>
-      <pl-table-column align="center" label="高程" prop="altitude" min-width="70"/>
-      <pl-table-column align="center" label="天线口径" prop="antennaAperture" min-width="80"/>
-      <pl-table-column align="center" label="最低仰角" min-width="80">
+      </u-table-column>
+      <u-table-column align="center" label="经度" prop="longitude" min-width="70"/>
+      <u-table-column align="center" label="纬度" prop="latitude" min-width="70"/>
+      <u-table-column align="center" label="高程" prop="altitude" min-width="70"/>
+      <u-table-column align="center" label="天线口径" prop="antennaAperture" min-width="80"/>
+      <u-table-column align="center" label="最低仰角" min-width="80">
         <template slot-scope="scope">
           <span v-if="scope.row.minElevation">{{ scope.row.minElevation }}</span>
           <span v-else style="color: gray">无</span>
         </template>
-      </pl-table-column>
-      <pl-table-column align="center" label="最高仰角" prop="maxElevation" min-width="80">
+      </u-table-column>
+      <u-table-column align="center" label="最高仰角" prop="maxElevation" min-width="80">
         <template slot-scope="scope">
           <span v-if="scope.row.maxElevation" v-text="scope.row.maxElevation"/>
           <span v-else style="color: gray">无</span>
         </template>
-      </pl-table-column>
-      <pl-table-column align="center" label="频段" prop="frequencyChannel" min-width="90">
+      </u-table-column>
+      <u-table-column align="center" label="频段" prop="frequencyChannel" min-width="90">
         <template slot-scope="scope">
           <el-tag v-for="item in scope.row.frequencyChannel.split('|')" :key="item" v-text="item"
                   effect="dark" type="danger" :size="'medium'" style="margin-right: 1px;"/>
         </template>
-      </pl-table-column>
-      <pl-table-column align="center" label="功能" min-width="120">
+      </u-table-column>
+      <u-table-column align="center" label="功能" min-width="120">
         <template slot-scope="scope">
           <el-tag v-for="item in scope.row.function.split('|')" :key="item" v-text="item"
                   effect="dark" type="success" :size="'medium'" style="margin-right: 1px;"/>
         </template>
-      </pl-table-column>
-      <pl-table-column align="center" label="G/T" prop="gPerT" min-width="60"/>
-      <pl-table-column align="center" label="EIRP" prop="eirp" min-width="60"/>
-      <pl-table-column align="center" label="接收灵敏度" prop="receiverSensitivity" min-width="90"/>
-      <pl-table-column align="center" label="天线增益" prop="antennaGain" min-width="80"/>
-      <pl-table-column align="center" label="负责人" min-width="80">
+      </u-table-column>
+      <u-table-column align="center" label="G/T" prop="gPerT" min-width="60"/>
+      <u-table-column align="center" label="EIRP" prop="eirp" min-width="60"/>
+      <u-table-column align="center" label="接收灵敏度" prop="receiverSensitivity" min-width="90"/>
+      <u-table-column align="center" label="天线增益" prop="antennaGain" min-width="80"/>
+      <u-table-column align="center" label="负责人" min-width="80">
         <template slot-scope="scope">
           <el-tooltip v-if="scope.row.manager" :content="'手机号:'+scope.row.managerMobile" placement="bottom">
             <el-tag v-text="scope.row.manager"/>
           </el-tooltip>
           <span v-else style="color: gray" v-text="'暂未设定'"/>
         </template>
-      </pl-table-column>
-      <pl-table-column align="center" label="备注" prop="description" min-width="160">
+      </u-table-column>
+      <u-table-column align="center" label="备注" prop="description" min-width="160">
         <template slot-scope="scope">
           <div style="color: brown">{{ scope.row.description }}</div>
         </template>
-      </pl-table-column>
-      <pl-table-column align="center" label="管理" min-width="80">
+      </u-table-column>
+      <u-table-column align="center" label="管理" min-width="80">
         <template slot-scope="scope">
           <el-button type="primary" @click="showManageDialog(scope.row.id)">管理</el-button>
         </template>
-      </pl-table-column>
-    </pl-table>
+      </u-table-column>
+    </u-table>
 
     <el-dialog class="station__cesium-dialog" :visible.sync="cesiumDialog.visible"
                :width="'75%'" :top="'10vh'">

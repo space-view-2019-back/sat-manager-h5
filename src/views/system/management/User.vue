@@ -9,25 +9,25 @@
       </el-form>
     </div>
     <!-- 全部用户信息显示 -->
-    <pl-table :data="tableData" element-loading-text="拼命加载中" v-loading.body="isTableLoading"
-              border fit highlight-current-row stripe>
-      <pl-table-column align="center" label="序号" type="index" width="70"/>
-      <pl-table-column align="center" label="头像" prop="avatar" width="130">
+    <u-table :data="tableData" element-loading-text="拼命加载中" v-loading.body="isTableLoading"
+             :border="false" fit highlight-current-row stripe beautifyTable>
+      <u-table-column align="center" label="序号" type="index" width="70"/>
+      <u-table-column align="center" label="头像" prop="avatar" width="130">
         <template slot-scope="scope">
           <el-avatar class="user__avatar" shape="square" :size="60" v-text="scope.row.nickname"/>
         </template>
-      </pl-table-column>
-      <pl-table-column align="center" label="用户名" prop="userCode" width="160"/>
-      <pl-table-column align="center" label="昵称" prop="nickname" width="140"/>
-      <pl-table-column align="center" label="手机号" prop="mobile" width="160"/>
-      <pl-table-column align="center" label="角色">
+      </u-table-column>
+      <u-table-column align="center" label="用户名" prop="userCode" width="160"/>
+      <u-table-column align="center" label="昵称" prop="nickname" width="140"/>
+      <u-table-column align="center" label="手机号" prop="mobile" width="160"/>
+      <u-table-column align="center" label="角色">
         <template slot-scope="scope">
           <el-tag v-for="role in scope.row.roleList" v-text="role.roleName" :key="role.id"
                   type="primary" style="margin-left: 3px">
           </el-tag>
         </template>
-      </pl-table-column>
-      <pl-table-column align="center" label="管理" width="280">
+      </u-table-column>
+      <u-table-column align="center" label="管理" width="280">
         <template slot-scope="scope">
           <el-button type="primary" @click="showUpdate(scope.$index)">修改</el-button>
           <el-popconfirm confirmButtonText='确认' cancelButtonText='取消' icon="el-icon-info" iconColor="red"
@@ -41,10 +41,11 @@
                      @click="toggleUserStatus(scope.$index)">启用
           </el-button>
         </template>
-      </pl-table-column>
-    </pl-table>
+      </u-table-column>
+    </u-table>
 
-    <el-dialog class="user__edit-dialog" :title="textMap[dialogStatus]" :visible.sync="dialogFormVisible" :close-on-click-modal=false>
+    <el-dialog class="user__edit-dialog" :title="textMap[dialogStatus]" :visible.sync="dialogFormVisible"
+               :close-on-click-modal=false>
       <el-form :model="tempUser" label-position="right" label-width="80px"
                style='width: 300px; margin-left:50px;'>
         <el-form-item class="user__edit-avatar-item">

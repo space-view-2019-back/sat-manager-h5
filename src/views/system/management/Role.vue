@@ -8,24 +8,24 @@
       </el-form>
     </div>
 
-    <pl-table :data="roleInfo" v-loading.body="isTableLoading" element-loading-text="拼命加载中"
-              border fit highlight-current-row stripe>
+    <u-table :data="roleInfo" v-loading.body="isTableLoading" element-loading-text="拼命加载中"
+             :border="false" fit highlight-current-row stripe beautifyTable>
       <!-- 序号 -->
-      <pl-table-column align="center" label="序号" type="index" width="70"></pl-table-column>
+      <u-table-column align="center" label="序号" type="index" width="70"></u-table-column>
       <!-- 角色 -->
-      <pl-table-column align="center" label="角色" prop="roleName" width="150"></pl-table-column>
+      <u-table-column align="center" label="角色" prop="roleName" width="150"></u-table-column>
       <!-- 角色描述 -->
-      <pl-table-column label="角色描述" prop="roleDesc"></pl-table-column>
+      <u-table-column label="角色描述" prop="roleDesc"></u-table-column>
       <!-- 角色对应的用户 -->
-      <pl-table-column align="center" label="用户" width="160">
+      <u-table-column align="center" label="用户" width="160">
         <template slot-scope="scope">
           <div v-for="user in scope.row.userList" :key="user.id">
             <div v-text="user.nickname" style="display: inline-block;vertical-align: middle;"></div>
           </div>
         </template>
-      </pl-table-column>
+      </u-table-column>
       <!-- 权限&菜单管理 -->
-      <pl-table-column align="center" label="管理" width="260">
+      <u-table-column align="center" label="管理" width="260">
         <template slot-scope="scope">
           <div>
             <el-button type="primary" @click="showUpdate(scope.$index)">修改</el-button>
@@ -35,8 +35,8 @@
             </el-popconfirm>
           </div>
         </template>
-      </pl-table-column>
-    </pl-table>
+      </u-table-column>
+    </u-table>
 
     <!-- 修改/添加悬浮框 -->
     <el-dialog class="role__edit-dialog" :title="textMap[dialogStatus]" :visible.sync="dialogFormVisible"

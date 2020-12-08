@@ -11,53 +11,55 @@
       </el-form-item>
     </el-form>
 
-    <pl-table ref="plTable" class="telemetry-display__table"
-              stripe empty-text="暂无数据..." size="small"
-              :data="table.data" use-virtual :excess-rows="0"
-              :max-height="table.height" header-drag-style
-              :row-height="40" :row-class-name="paintRow">
-      <pl-table-column label="序号" align="center" min-width="50">
+    <u-table ref="plTable" class="telemetry-display__table"
+             stripe empty-text="暂无数据..." size="small"
+             :data="table.data" use-virtual :excess-rows="0"
+             :max-height="table.height" header-drag-style
+             :row-height="40" :border="false"
+             :data-changes-scroll-top="false"
+             beautifyTable :row-class-name="paintRow">
+      <u-table-column label="序号" align="center" min-width="50">
         <template slot-scope="scope">
           <span v-text="getTableIndex(scope)"></span>
         </template>
-      </pl-table-column>
+      </u-table-column>
 
-      <pl-table-column label="参数代号" align="center" min-width="70">
+      <u-table-column label="参数代号" align="center" min-width="70">
         <template slot-scope="scope">
           <span>{{ scope.row.paraCode }}</span>
         </template>
-      </pl-table-column>
+      </u-table-column>
 
-      <pl-table-column label="参数名" align="center" min-width="200">
+      <u-table-column label="参数名" align="center" min-width="200">
         <template slot-scope="scope">
           <span>{{ scope.row.paraName }}</span>
         </template>
-      </pl-table-column>
+      </u-table-column>
 
-      <pl-table-column label="源码值" align="center" min-width="60">
+      <u-table-column label="源码值" align="center" min-width="60">
         <template slot-scope="scope">
           <span>{{ scope.row.rawValueHex }}</span>
         </template>
-      </pl-table-column>
+      </u-table-column>
 
-      <pl-table-column label="工程值" align="center" min-width="60">
+      <u-table-column label="工程值" align="center" min-width="60">
         <template slot-scope="scope">
           <span>{{ scope.row.paraValue }}</span>
         </template>
-      </pl-table-column>
+      </u-table-column>
 
-      <pl-table-column label="星上时间" align="center" min-width="80">
+      <u-table-column label="星上时间" align="center" min-width="80">
         <template slot-scope="scope">
           <span>{{ scope.row.satelliteTime }}</span>
         </template>
-      </pl-table-column>
+      </u-table-column>
 
-      <pl-table-column label="更新时间" align="center" min-width="80">
+      <u-table-column label="更新时间" align="center" min-width="80">
         <template slot-scope="scope">
           <span>{{ scope.row.dataUpdateTime }}</span>
         </template>
-      </pl-table-column>
-    </pl-table>
+      </u-table-column>
+    </u-table>
 
     <!-- Pagination -->
     <div class="telemetry-display__pagination-container">

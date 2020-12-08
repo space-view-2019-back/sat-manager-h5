@@ -40,26 +40,27 @@
           <span>规划目标</span>
           <el-button style="float: right; padding: 3px 0" type="text" disabled>新增目标</el-button>
         </div>
-        <pl-table :data="targetTable.data" ref="targetTable" :height="targetTable.height"
-                  select-on-indeterminate fit :empty-text="'请选择任务规划条件...'" :border="false">
-          <pl-table-column type="selection" width="50"></pl-table-column>
-          <pl-table-column align="center" label="序号" type="index" min-width="50"/>
-          <pl-table-column align="center" label="任务类型" min-width="90">
+        <u-table :data="targetTable.data" ref="targetTable" :height="targetTable.height"
+                 select-on-indeterminate fit :empty-text="'请选择任务规划条件...'"
+                 beautifyTable :border="false">
+          <u-table-column type="selection" width="50"></u-table-column>
+          <u-table-column align="center" label="序号" type="index" min-width="50"/>
+          <u-table-column align="center" label="任务类型" min-width="90">
             <template slot-scope="scope">
               <el-tag :color="taskColor[scope.row.taskType]" effect="dark">{{ scope.row.taskType }}</el-tag>
             </template>
-          </pl-table-column>
-          <pl-table-column align="center" label="任务目标" min-width="100">
+          </u-table-column>
+          <u-table-column align="center" label="任务目标" min-width="100">
             <template slot-scope="scope">
               <span>{{ scope.row.target }}</span>
             </template>
-          </pl-table-column>
-          <pl-table-column align="center" label="属性" min-width="80">
+          </u-table-column>
+          <u-table-column align="center" label="属性" min-width="80">
             <template>
               <span style="color: gray">无</span>
             </template>
-          </pl-table-column>
-        </pl-table>
+          </u-table-column>
+        </u-table>
       </el-card>
 
       <el-card class="mission-planning__analyse-result-table" :shadow="'never'">
@@ -72,28 +73,29 @@
           </el-link>
           <el-button style="float: right; padding: 3px 0" type="text" @click="beginAnalysing">开始分析</el-button>
         </div>
-        <pl-table :data="resultTable.data" :height="resultTable.height" :border="false" ref="resultTable"
-                  :empty-text="'请选择可见性分析目标...'" @selection-change="onResultTableSelectionChange" fit
-                  v-loading.body="resultTable.loading" element-loading-text="可见性分析中..."
-                  element-loading-spinner="el-icon-loading" element-loading-background="rgba(255, 255, 255, 0.8)">
-          <pl-table-column type="selection" width="50"></pl-table-column>
-          <pl-table-column align="center" label="序号" type="index" width-width="70"/>
-          <pl-table-column align="center" label="任务类型" min-width="90">
+        <u-table :data="resultTable.data" :height="resultTable.height"
+                 :border="false" fit beautifyTable ref="resultTable"
+                 :empty-text="'请选择可见性分析目标...'" @selection-change="onResultTableSelectionChange"
+                 v-loading.body="resultTable.loading" element-loading-text="可见性分析中..."
+                 element-loading-spinner="el-icon-loading" element-loading-background="rgba(255, 255, 255, 0.8)">
+          <u-table-column type="selection" width="50"></u-table-column>
+          <u-table-column align="center" label="序号" type="index" width-width="70"/>
+          <u-table-column align="center" label="任务类型" min-width="90">
             <template slot-scope="scope">
               <el-tag :color="taskColor[scope.row.taskType]" effect="dark">{{ scope.row.taskType }}</el-tag>
             </template>
-          </pl-table-column>
-          <pl-table-column align="center" label="任务目标" min-width="100" prop="targetName" sortable/>
-          <pl-table-column align="center" label="开始时间" min-width="150" prop="startTime" sortable/>
-          <pl-table-column align="center" label="结束时间" min-width="150" prop="endTime" sortable/>
-          <pl-table-column align="center" label="持续时间" min-width="120" prop="duration" sortable/>
-          <pl-table-column align="center" label="最高仰角" min-width="100" prop="maxElevation" sortable/>
-          <pl-table-column align="center" label="优先级" min-width="80">
+          </u-table-column>
+          <u-table-column align="center" label="任务目标" min-width="100" prop="targetName" sortable/>
+          <u-table-column align="center" label="开始时间" min-width="150" prop="startTime" sortable/>
+          <u-table-column align="center" label="结束时间" min-width="150" prop="endTime" sortable/>
+          <u-table-column align="center" label="持续时间" min-width="120" prop="duration" sortable/>
+          <u-table-column align="center" label="最高仰角" min-width="100" prop="maxElevation" sortable/>
+          <u-table-column align="center" label="优先级" min-width="80">
             <template>
               <span style="color: gray">无</span>
             </template>
-          </pl-table-column>
-        </pl-table>
+          </u-table-column>
+        </u-table>
       </el-card>
     </div>
 
@@ -106,68 +108,68 @@
         <span>任务规划结果</span>
         <el-button style="float: right; padding: 3px 0" type="text" @click="saveTaskPlans">保存任务规划</el-button>
       </div>
-      <pl-table :data="planTable.data" :height="planTable.height" fit :border="false">
-        <pl-table-column align="center" label="序号" type="index" width="60"/>
-        <pl-table-column align="center" label="任务类型" min-width="90">
+      <u-table :data="planTable.data" :height="planTable.height" fit beautifyTable :border="false">
+        <u-table-column align="center" label="序号" type="index" width="60"/>
+        <u-table-column align="center" label="任务类型" min-width="90">
           <template slot-scope="scope">
             <el-tag :color="taskColor[scope.row.taskType]" effect="dark">{{ scope.row.taskType }}</el-tag>
           </template>
-        </pl-table-column>
-        <pl-table-column align="center" label="任务名称" min-width="160">
+        </u-table-column>
+        <u-table-column align="center" label="任务名称" min-width="160">
           <template slot-scope="scope">
             <span v-if="scope.row.taskName">{{ scope.row.taskName }}</span>
             <span v-else style="color: gray">无</span>
           </template>
-        </pl-table-column>
-        <pl-table-column align="center" label="任务目标" min-width="100" prop="targetName" sortable/>
-        <pl-table-column align="center" label="开始时间" min-width="180" prop="startTime">
+        </u-table-column>
+        <u-table-column align="center" label="任务目标" min-width="100" prop="targetName" sortable/>
+        <u-table-column align="center" label="开始时间" min-width="180" prop="startTime">
           <template slot-scope="scope">
             <el-date-picker v-model="scope.row.startTime" type="datetime" value-format="yyyy-MM-dd HH:mm:ss"
                             class="mission-planning__plan-date-picker" @change="onPlanDatePickerChange(scope.row)"
                             :clearable="false"/>
           </template>
-        </pl-table-column>
-        <pl-table-column align="center" label="结束时间" min-width="180" prop="endTime">
+        </u-table-column>
+        <u-table-column align="center" label="结束时间" min-width="180" prop="endTime">
           <template slot-scope="scope">
             <el-date-picker v-model="scope.row.endTime" type="datetime" value-format="yyyy-MM-dd HH:mm:ss"
                             class="mission-planning__plan-date-picker" @change="onPlanDatePickerChange(scope.row)"
                             :clearable="false"/>
           </template>
-        </pl-table-column>
-        <pl-table-column align="center" label="持续时间" min-width="100" prop="duration" sortable/>
-        <pl-table-column align="center" label="最高仰角" min-width="100" prop="maxElevation" sortable/>
-        <pl-table-column align="center" label="上注圈次" min-width="80">
+        </u-table-column>
+        <u-table-column align="center" label="持续时间" min-width="100" prop="duration" sortable/>
+        <u-table-column align="center" label="最高仰角" min-width="100" prop="maxElevation" sortable/>
+        <u-table-column align="center" label="上注圈次" min-width="80">
           <template>
             <span style="color: gray">无</span>
           </template>
-        </pl-table-column>
-        <pl-table-column align="center" label="任务状态" min-width="80">
+        </u-table-column>
+        <u-table-column align="center" label="任务状态" min-width="80">
           <template>
             <span style="color: gray">无</span>
           </template>
-        </pl-table-column>
-        <pl-table-column align="center" label="电源状态" min-width="80">
+        </u-table-column>
+        <u-table-column align="center" label="电源状态" min-width="80">
           <template>
             <span style="color: gray">无</span>
           </template>
-        </pl-table-column>
-        <pl-table-column align="center" label="数传状态" min-width="80">
+        </u-table-column>
+        <u-table-column align="center" label="数传状态" min-width="80">
           <template>
             <span style="color: gray">无</span>
           </template>
-        </pl-table-column>
-        <pl-table-column align="center" label="优先级" min-width="80">
+        </u-table-column>
+        <u-table-column align="center" label="优先级" min-width="80">
           <template>
             <span style="color: gray">无</span>
           </template>
-        </pl-table-column>
-        <pl-table-column align="center" label="操作" min-width="80">
+        </u-table-column>
+        <u-table-column align="center" label="操作" min-width="80">
           <template slot-scope="scope">
             <el-button type="danger" icon="el-icon-close" size="mini" circle
                        @click="cancelPlanSelected(scope.row)"></el-button>
           </template>
-        </pl-table-column>
-      </pl-table>
+        </u-table-column>
+      </u-table>
     </el-card>
 
     <!-- TLE数据Dialog -->

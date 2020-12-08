@@ -50,57 +50,57 @@
     </el-collapse>
 
     <!-- Plan Table  -->
-    <pl-table ref="plTable" :data="table.data" :height="table.height"
-              v-loading.body="table.isLoading"
-              element-loading-text="拼命加载中"
-              element-loading-spinner="el-icon-loading"
-              element-loading-background="rgba(255, 255, 255, 0.8)"
-              border fit highlight-current-row stripe
-              class="telemetry-plan__table"
-              :row-class-name="paintRow">
-      <pl-table-column align="center" type="index" label="序号" width="70"/>
-      <pl-table-column align="center" label="名称" prop="code" min-width="100"/>
-      <pl-table-column align="center" label="所属卫星" prop="satellite.cnName" width="80"/>
-      <pl-table-column align="center" label="站点" prop="station" min-width="70"/>
-      <pl-table-column align="center" label="计划开始时间" min-width="105">
+    <u-table ref="plTable" :data="table.data" :height="table.height"
+             v-loading.body="table.isLoading"
+             element-loading-text="拼命加载中"
+             element-loading-spinner="el-icon-loading"
+             element-loading-background="rgba(255, 255, 255, 0.8)"
+             :border="false" fit highlight-current-row
+             class="telemetry-plan__table" beautifyTable
+             :row-class-name="paintRow" :data-changes-scroll-top="false">
+      <u-table-column align="center" type="index" label="序号" width="70"/>
+      <u-table-column align="center" label="名称" prop="code" min-width="100"/>
+      <u-table-column align="center" label="所属卫星" prop="satellite.cnName" width="80"/>
+      <u-table-column align="center" label="站点" prop="station" min-width="70"/>
+      <u-table-column align="center" label="计划开始时间" min-width="105">
         <template slot-scope="scope">
           <div v-html="scope.row.scheduledStartTime.slice(0,10)+'<br/>'+scope.row.scheduledStartTime.slice(11)"/>
         </template>
-      </pl-table-column>
-      <pl-table-column align="center" label="计划结束时间" min-width="105">
+      </u-table-column>
+      <u-table-column align="center" label="计划结束时间" min-width="105">
         <template slot-scope="scope">
           <div v-html="scope.row.scheduledEndTime.slice(0,10)+'<br/>'+scope.row.scheduledEndTime.slice(11)"/>
         </template>
-      </pl-table-column>
-      <pl-table-column align="center" label="实际开始时间" min-width="105">
+      </u-table-column>
+      <u-table-column align="center" label="实际开始时间" min-width="105">
         <template slot-scope="scope">
           <div v-if="scope.row.actualStartTime"
                v-html="scope.row.actualStartTime.slice(0,10)+'<br/>'+scope.row.actualStartTime.slice(11)"/>
           <div v-else v-text="'暂无'" style="color: gray;"/>
         </template>
-      </pl-table-column>
-      <pl-table-column align="center" label="实际结束时间" min-width="105">
+      </u-table-column>
+      <u-table-column align="center" label="实际结束时间" min-width="105">
         <template slot-scope="scope">
           <div v-if="scope.row.actualEndTime"
                v-html="scope.row.actualEndTime.slice(0,10)+'<br/>'+scope.row.actualEndTime.slice(11)"/>
           <div v-else v-text="'暂无'" style="color: gray;"/>
         </template>
-      </pl-table-column>
-      <pl-table-column align="center" label="计划时长(min)" min-width="110">
+      </u-table-column>
+      <u-table-column align="center" label="计划时长(min)" min-width="110">
         <template slot-scope="scope">
           <div v-if="scope.row.scheduledDuration"
                v-text="parseFloat(scope.row.scheduledDuration).toFixed(2)"/>
           <div v-else v-text="'暂无'" style="color: gray;"/>
         </template>
-      </pl-table-column>
-      <pl-table-column align="center" label="最高仰角(°)" prop="maxElevation" width="100">
+      </u-table-column>
+      <u-table-column align="center" label="最高仰角(°)" prop="maxElevation" width="100">
         <template slot-scope="scope">
           <div v-if="scope.row.maxElevation"
                v-text="parseFloat(scope.row.maxElevation).toFixed(2)"/>
           <div v-else v-text="'暂无'" style="color: gray;"/>
         </template>
-      </pl-table-column>
-      <pl-table-column align="center" label="是否上注指令" width="140">
+      </u-table-column>
+      <u-table-column align="center" label="是否上注指令" width="140">
         <template slot-scope="scope">
           <el-button v-if="scope.row.instructionListCount" type="text"
                      @click="showInstructionDetailDialog(scope.row)">
@@ -108,8 +108,8 @@
           </el-button>
           <div v-else style="color: gray">无上注指令</div>
         </template>
-      </pl-table-column>
-      <pl-table-column align="center" label="值班人员" width="80">
+      </u-table-column>
+      <u-table-column align="center" label="值班人员" width="80">
         <template slot-scope="scope">
           <el-tooltip v-if="scope.row.caretakerUser" :content="'手机号:'+scope.row.caretakerUser.mobile"
                       placement="bottom">
@@ -117,8 +117,8 @@
           </el-tooltip>
           <span v-else style="color: gray" v-text="'暂未设定'"/>
         </template>
-      </pl-table-column>
-      <pl-table-column align="center" label="圈次详情" width="200">
+      </u-table-column>
+      <u-table-column align="center" label="圈次详情" width="200">
         <template slot-scope="scope">
           <div v-if="scope.row.actualStartTime" class="telemetry-plan__detail">
             <span style="color: seagreen;">质量
@@ -162,14 +162,14 @@
           </div>
           <div v-else style="color: grey">未过境暂无详情</div>
         </template>
-      </pl-table-column>
-      <pl-table-column align="center" label="管理" min-width="100"
-                       v-if="permissions.includes(`${menu.id}:manage`)">
+      </u-table-column>
+      <u-table-column align="center" label="管理" min-width="100"
+                      v-if="permissions.includes(`${menu.id}:manage`)">
         <template slot-scope="scope">
           <el-button type="primary" @click="showManageDialog(scope.row.id)">管理</el-button>
         </template>
-      </pl-table-column>
-    </pl-table>
+      </u-table-column>
+    </u-table>
     <!-- Expired Plan Pagination -->
     <div class="telemetry-plan__pagination-container">
       <el-pagination background layout="total,prev, pager, next,jumper"
@@ -263,12 +263,12 @@
                         @input="onInstructionContentInput"/>
             </el-form-item>
             <el-form-item label="解析指令" required v-if="manageDialog.instruction.instructions">
-              <pl-table :data="manageDialog.instruction.instructions"
-                        border fit highlight-current-row stripe>
-                <pl-table-column align="center" label="序号" type="index" width="55" sortable/>
-                <pl-table-column align="center" label="描述" prop="description" min-width="45"/>
-                <pl-table-column align="center" label="指令内容" prop="rawContent" min-width="150"/>
-              </pl-table>
+              <u-table :data="manageDialog.instruction.instructions"
+                       border fit highlight-current-row stripe beautifyTable>
+                <u-table-column align="center" label="序号" type="index" width="55" sortable/>
+                <u-table-column align="center" label="描述" prop="description" min-width="45"/>
+                <u-table-column align="center" label="指令内容" prop="rawContent" min-width="150"/>
+              </u-table>
             </el-form-item>
           </el-form>
         </el-tab-pane>
@@ -336,23 +336,23 @@
                         @input="onBatchContentInput"/>
             </el-form-item>
             <el-form-item label="解析数据" required v-if="createDialog.batchPlan.plans">
-              <pl-table :data="createDialog.batchPlan.plans" element-loading-text="拼命加载中" border fit
-                        highlight-current-row stripe>
-                <pl-table-column align="center" label="序号" prop="id" width="50"/>
-                <pl-table-column align="center" label="站点" prop="station" min-width="60"/>
-                <pl-table-column align="center" label="开始时间" prop="scheduledStartTime" min-width="150" sortable/>
-                <pl-table-column align="center" label="结束时间" prop="scheduledEndTime" min-width="150" sortable/>
-                <pl-table-column align="center" label="时长(min)" prop="scheduledDuration" min-width="105" sortable/>
-                <pl-table-column align="center" label="最高仰角(°)" prop="maxElevation" min-width="118" sortable/>
-                <pl-table-column align="center" label="值班人员" min-width="115">
+              <u-table :data="createDialog.batchPlan.plans" element-loading-text="拼命加载中" border fit
+                       beautifyTable highlight-current-row stripe>
+                <u-table-column align="center" label="序号" prop="id" width="50"/>
+                <u-table-column align="center" label="站点" prop="station" min-width="60"/>
+                <u-table-column align="center" label="开始时间" prop="scheduledStartTime" min-width="150" sortable/>
+                <u-table-column align="center" label="结束时间" prop="scheduledEndTime" min-width="150" sortable/>
+                <u-table-column align="center" label="时长(min)" prop="scheduledDuration" min-width="105" sortable/>
+                <u-table-column align="center" label="最高仰角(°)" prop="maxElevation" min-width="118" sortable/>
+                <u-table-column align="center" label="值班人员" min-width="115">
                   <template slot-scope="scope">
                     <el-select v-model="scope.row.caretakerUserId" placeholder="请选择">
                       <el-option v-for="item in option.caretakers" :key="item.value"
                                  :label="item.label" :value="item.value"/>
                     </el-select>
                   </template>
-                </pl-table-column>
-              </pl-table>
+                </u-table-column>
+              </u-table>
             </el-form-item>
           </el-form>
         </el-tab-pane>
@@ -372,12 +372,12 @@
         <FrameQualityChart ref="instructionQualityChart"
                            v-if="instructionDetailDialog.visible&&instructionDetailDialog.planData.actualStartTime"
                            style="position: fixed;top: -33px;z-index: 2000;background-color: white;"/>
-        <pl-table :data="instructionDetailDialog.instructions" element-loading-text="拼命加载中"
-                  border fit highlight-current-row stripe :height="getInstructionDetailHeight">
-          <pl-table-column align="center" label="序号" type="index" width="55" sortable/>
-          <pl-table-column align="center" label="描述" prop="description" min-width="200"/>
-          <pl-table-column align="center" label="指令内容" prop="rawContent" min-width="450"/>
-          <pl-table-column label="状态" min-width="400">
+        <u-table :data="instructionDetailDialog.instructions" element-loading-text="拼命加载中"
+                 border fit highlight-current-row stripe beautifyTable :height="getInstructionDetailHeight">
+          <u-table-column align="center" label="序号" type="index" width="55" sortable/>
+          <u-table-column align="center" label="描述" prop="description" min-width="200"/>
+          <u-table-column align="center" label="指令内容" prop="rawContent" min-width="450"/>
+          <u-table-column label="状态" min-width="400">
             <template slot-scope="scope">
               <el-steps v-if="scope.row.stepInfo" align-center
                         :active="scope.row.stepInfo.active">
@@ -387,8 +387,8 @@
                 </el-step>
               </el-steps>
             </template>
-          </pl-table-column>
-        </pl-table>
+          </u-table-column>
+        </u-table>
       </div>
     </el-dialog>
 
@@ -401,12 +401,12 @@
           <FrameQualityChart v-if="planDetailDialog.visible" ref="qualityChart"/>
         </el-form-item>
         <el-form-item label="异常报警" v-if="planDetailDialog.planData.actualStartTime">
-          <pl-table v-if="planDetailDialog.dingTalkLogs" :data="planDetailDialog.dingTalkLogs"
-                    :height="300" border fit highlight-current-row stripe>
-            <pl-table-column align="center" type="index" label="序号" width="100"/>
-            <pl-table-column align="center" label="时间" prop="insertTime" width="240"/>
-            <pl-table-column align="center" label="报错信息" prop="content" min-width="200"/>
-          </pl-table>
+          <u-table v-if="planDetailDialog.dingTalkLogs" :data="planDetailDialog.dingTalkLogs"
+                   :height="300" border fit highlight-current-row stripe beautifyTable>
+            <u-table-column align="center" type="index" label="序号" width="100"/>
+            <u-table-column align="center" label="时间" prop="insertTime" width="240"/>
+            <u-table-column align="center" label="报错信息" prop="content" min-width="200"/>
+          </u-table>
           <el-alert v-else title="暂无异常报警..." type="info" center show-icon :closable="false"/>
         </el-form-item>
         <el-form-item label="分系统异常" v-if="planDetailDialog.planData.actualStartTime">
@@ -981,6 +981,7 @@ export default {
       this.table.data = response.info.records
       this.table.page.total = response.info.total
       !needLoading || (this.table.isLoading = false)
+      needLoading && this.$refs.plTable.pagingScrollTopLeft()
       return response.status
     },
     async removePlan () {
