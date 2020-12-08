@@ -32,7 +32,7 @@
           </el-form-item>
           <!-- 时间类型 -->
           <el-form-item label="时间类型">
-            <el-select v-model="tempSearch.timeType" placeholder="时间类型" style="width: 110px">
+            <el-select v-model="tempSearch.timeType" placeholder="时间类型" style="width: 135px">
               <el-option v-for="item in option.timeType" :key="item.value" :label="item.label" :value="item.value"/>
             </el-select>
             <el-date-picker v-model="tempSearch.timeRange" type="datetimerange"
@@ -468,7 +468,7 @@ export default {
       tempSearch: {
         passType: 0, // 0-全部圈次 1-已过境圈次 2-未过境圈次 3-正过境圈次
         satelliteId: null,
-        timeType: null,
+        timeType: 1,
         timeRange: null,
         station: '',
         caretakerUserId: null,
@@ -1143,9 +1143,15 @@ export default {
           continue
         }
         let { $1, $2 } = RegExp
+        let description = $1.trim()
+        let rawContent = $2.replace(/\s*/g, '')
         let instruction = {
-          description: $1.trim(),
-          rawContent: $2.replace(/\s*/g, '')
+          description: description,
+          rawContent: rawContent
+        }
+        if (rawContent.length % 16 !== 0) {
+          this.$toastUtil.showMessage(`${description}指令长度错误！`, 'error', 10000)
+          return
         }
         instructions.push(instruction)
       }

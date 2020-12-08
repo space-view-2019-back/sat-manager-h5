@@ -278,8 +278,7 @@ export default {
         name: '',
         frequencyChannels: [],
         functions: [],
-        manager: '',
-        needStationDetails: true // 表示查询地面站时候同时查询地面站详情
+        manager: ''
       },
       option: {
         providers: [],
@@ -314,12 +313,9 @@ export default {
       let tableData = this.table.data = promise.data.info
       /* 复制表数据 */
       let handledData = []
-      let data = this.$objectUtil.deepClone(tableData)
       /* 将地面站信息中的站点信息拆分成一条一条的地面站信息 */
-      for (let i = 0, len = data.length; i < len; i++) {
-        let functions = []
-        let frequencyChannel = []
-        let current = data[i]
+      for (let i = 0, len = tableData.length; i < len; i++) {
+        let current = tableData[i]
         /* 赋值LabelColorHex */
         this.$set(current, 'labelColorHex', this.$colorUtil.getColorHexByColorName(current.labelColor))
         /* 获取地面站详情 */
@@ -329,37 +325,26 @@ export default {
           current.index = i + 1 // table中数据序号
           current.frequencyChannel = ''
           current.function = ''
-          current.allFunctions = []
-          current.allFrequencyChannels = []
           handledData.push(current)
           continue
         }
-        let handledDataItem = []
         for (let j = 0; j < stationDetailsLength; j++) {
           let detail = stationDetails[j]
           if (j === 0) {
             current.index = i + 1 // table中数据序号
-            current.rowNum = stationDetailsLength
+            current.rowNum = stationDetailsLength // 用于相同站点的行合并，表合并行的数量
           }
-          current.rowCount = j
+          current.rowCount = j // 用于相同站点的行合并，表当前是合并行的第几行
           current.frequencyChannel = detail.frequencyChannel
           current.function = detail.function
-          functions = functions.concat(current.function.split('|'))
-          frequencyChannel = frequencyChannel.concat(detail.frequencyChannel.split('|'))
           current.minElevation = detail.minElevation
           current.maxElevation = detail.maxElevation
           current.gPerT = detail.gPerT
           current.eirp = detail.eirp
           current.receiverSensitivity = detail.receiverSensitivity
           current.antennaGain = detail.antennaGain
-          handledDataItem.push(this.$objectUtil.deepClone(current))
+          handledData.push(this.$objectUtil.deepClone(current))
         }
-        /* 再遍历一遍将站点所有的频段和功能置入，用于搜索功能 */
-        handledDataItem.forEach(item => {
-          item.allFunctions = Array.from(new Set(functions))
-          item.allFrequencyChannels = Array.from(new Set(frequencyChannel))
-        })
-        handledData = handledData.concat(handledDataItem)
       }
       /* 将处理完的数据赋值给表数据和表备份数据 */
       this.table.data = handledData
@@ -376,25 +361,21 @@ export default {
         }, 100)
         return
       }
-      let providers = new Set()
-      let frequencyChannels = new Set()
-      let functions = new Set()
+      let providers = []
+      let frequencyChannels = []
+      let functions = []
       this.table.data.forEach(item => {
-        providers.add(item.provider)
-        if (item.frequencyChannel) {
-          item.frequencyChannel.split('|').forEach(channel => {
-            frequencyChannels.add(channel)
-          })
+        providers.push(item.provider)
+        if (item.frequencyChannels) {
+          frequencyChannels = frequencyChannels.concat(item.frequencyChannels)
         }
-        if (item.function) {
-          item.function.split('|').forEach(fun => {
-            functions.add(fun)
-          })
+        if (item.functions) {
+          functions = functions.concat(item.functions)
         }
       })
-      this.option.providers = providers
-      this.option.frequencyChannels = frequencyChannels
-      this.option.functions = functions
+      this.option.providers = this.$arrayUtil.deduplicateAndSort(providers)
+      this.option.frequencyChannels = this.$arrayUtil.deduplicateAndSort(frequencyChannels)
+      this.option.functions = this.$arrayUtil.deduplicateAndSort(functions)
     },
     showManageDialog (id) {
       this.manageDialog.status = 'update'
@@ -416,6 +397,11 @@ export default {
     showSaveDialog () {
       this.manageDialog.status = 'save'
       this.manageDialog.station = {}
+      /* 赋值一个空Object,确保编辑页中始终有一个站点详情 */
+      this.$set(this.manageDialog.station, 'stationDetails', [{
+        key: this.$fun.getUUID(),
+        stationId: this.manageDialog.station.id
+      }])
       this.manageDialog.visible = true
     },
     async saveOrUpdateStation () {
@@ -554,6 +540,9 @@ export default {
     }
   },
   watch: {
+    /**
+     * 搜索框数据变动触发
+     */
     search: {
       handler (newSearch, oldSearch) {
         let result = this.table.dataBackup
@@ -572,9 +561,7 @@ export default {
         /* 根据站点频段筛选 */
         if (newSearch.frequencyChannels && newSearch.frequencyChannels.length) {
           let temp = result.filter(item => {
-            return newSearch.frequencyChannels.every(value => {
-              return item.allFrequencyChannels.includes(value)
-            })
+            return this.$arrayUtil.isContain(item.frequencyChannels, newSearch.frequencyChannels)
           })
           let idArr = new Set(temp.map(item => {
             return item.id
@@ -586,9 +573,7 @@ export default {
         /* 根据站点功能筛选 */
         if (newSearch.functions && newSearch.functions.length) {
           let temp1 = result.filter(item => {
-            return newSearch.functions.every(value => {
-              return item.allFunctions.includes(value)
-            })
+            return this.$arrayUtil.isContain(item.functions, newSearch.functions)
           })
           let idArr1 = new Set(temp1.map(item => {
             return item.id
@@ -706,7 +691,7 @@ $iconSize: 26px;
   &__table {
     /* 鼠标移动到表格上时不高亮当前行 */
     .el-table--enable-row-hover .el-table__body tr:hover > td {
-      background-color: unset !important;
+      background-color: white;
     }
   }
 

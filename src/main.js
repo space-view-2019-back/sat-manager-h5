@@ -19,6 +19,7 @@ import toastUtil from 'utils/toastUtil'
 import arrayUtil from 'utils/arrayUtil'
 import objectUtil from 'utils/objectUtil'
 import desUtil from 'utils/desUtil'
+import dateUtil from 'utils/dateUtil'
 /* PL-Table */
 import plTable from 'pl-table'
 import 'pl-table/themes/index.css' // 引入样式（必须引入)，vuecli3.0不需要配置，cli2.0请查看webpack是否配置了url-loader对woff，ttf文件的引用,不配置会报错哦
@@ -52,6 +53,7 @@ Vue.prototype.$toastUtil = toastUtil
 Vue.prototype.$arrayUtil = arrayUtil
 Vue.prototype.$desUtil = desUtil
 Vue.prototype.$objectUtil = objectUtil
+Vue.prototype.$dateUtil = dateUtil
 
 Vue.config.productionTip = false
 

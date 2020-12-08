@@ -10,7 +10,8 @@
           <!-- 卫星型号 -->
           <el-form-item label="卫星型号">
             <el-select v-model="condition.satelliteId" placeholder="请选择卫星型号" style="width: 170px;">
-              <el-option v-for="item in option.satellites" :key="item.value" :label="item.label" :value="item.value"/>
+              <el-option v-for="item in option.satellites" :key="item.value"
+                         :label="item.label" :value="item.value" :disabled="item.disabled"/>
             </el-select>
           </el-form-item>
           <!-- 规划时间 -->
@@ -64,6 +65,11 @@
       <el-card class="mission-planning__analyse-result-table" :shadow="'never'">
         <div slot="header" class="clearfix">
           <span>可见性分析结果</span>
+          <el-link v-if="resultTable.tle.data" style="margin-left: 2%;color: blue;"
+                   @click="resultTable.tle.dialogVisible=true" :underline="false">
+            两行数时间:{{ resultTable.tle.data.tleTime }}
+            <i class="el-icon-view el-icon--right"></i>
+          </el-link>
           <el-button style="float: right; padding: 3px 0" type="text" @click="beginAnalysing">开始分析</el-button>
         </div>
         <pl-table :data="resultTable.data" :height="resultTable.height" :border="false" ref="resultTable"
@@ -71,7 +77,7 @@
                   v-loading.body="resultTable.loading" element-loading-text="可见性分析中..."
                   element-loading-spinner="el-icon-loading" element-loading-background="rgba(255, 255, 255, 0.8)">
           <pl-table-column type="selection" width="50"></pl-table-column>
-          <pl-table-column align="center" label="序号" type="index" min-width="70"/>
+          <pl-table-column align="center" label="序号" type="index" width-width="70"/>
           <pl-table-column align="center" label="任务类型" min-width="90">
             <template slot-scope="scope">
               <el-tag :color="taskColor[scope.row.taskType]" effect="dark">{{ scope.row.taskType }}</el-tag>
@@ -101,26 +107,34 @@
         <el-button style="float: right; padding: 3px 0" type="text" @click="saveTaskPlans">保存任务规划</el-button>
       </div>
       <pl-table :data="planTable.data" :height="planTable.height" fit :border="false">
-        <pl-table-column align="center" label="序号" type="index" min-width="60"/>
+        <pl-table-column align="center" label="序号" type="index" width="60"/>
         <pl-table-column align="center" label="任务类型" min-width="90">
           <template slot-scope="scope">
             <el-tag :color="taskColor[scope.row.taskType]" effect="dark">{{ scope.row.taskType }}</el-tag>
           </template>
         </pl-table-column>
-        <pl-table-column align="center" label="任务名称" min-width="80">
-          <template>
-            <span style="color: gray">无</span>
-          </template>
-        </pl-table-column>
-        <pl-table-column align="center" label="数传名称" min-width="80">
-          <template>
-            <span style="color: gray">无</span>
+        <pl-table-column align="center" label="任务名称" min-width="160">
+          <template slot-scope="scope">
+            <span v-if="scope.row.taskName">{{ scope.row.taskName }}</span>
+            <span v-else style="color: gray">无</span>
           </template>
         </pl-table-column>
         <pl-table-column align="center" label="任务目标" min-width="100" prop="targetName" sortable/>
-        <pl-table-column align="center" label="开始时间" min-width="150" prop="startTime" sortable/>
-        <pl-table-column align="center" label="结束时间" min-width="150" prop="endTime" sortable/>
-        <pl-table-column align="center" label="持续时间" min-width="120" prop="duration" sortable/>
+        <pl-table-column align="center" label="开始时间" min-width="180" prop="startTime">
+          <template slot-scope="scope">
+            <el-date-picker v-model="scope.row.startTime" type="datetime" value-format="yyyy-MM-dd HH:mm:ss"
+                            class="mission-planning__plan-date-picker" @change="onPlanDatePickerChange(scope.row)"
+                            :clearable="false"/>
+          </template>
+        </pl-table-column>
+        <pl-table-column align="center" label="结束时间" min-width="180" prop="endTime">
+          <template slot-scope="scope">
+            <el-date-picker v-model="scope.row.endTime" type="datetime" value-format="yyyy-MM-dd HH:mm:ss"
+                            class="mission-planning__plan-date-picker" @change="onPlanDatePickerChange(scope.row)"
+                            :clearable="false"/>
+          </template>
+        </pl-table-column>
+        <pl-table-column align="center" label="持续时间" min-width="100" prop="duration" sortable/>
         <pl-table-column align="center" label="最高仰角" min-width="100" prop="maxElevation" sortable/>
         <pl-table-column align="center" label="上注圈次" min-width="80">
           <template>
@@ -155,6 +169,17 @@
         </pl-table-column>
       </pl-table>
     </el-card>
+
+    <!-- TLE数据Dialog -->
+    <el-dialog v-if="resultTable.tle.data" title="TLE数据" :visible.sync="resultTable.tle.dialogVisible" width="30%">
+      <p>{{ resultTable.tle.data.name + '(' + resultTable.tle.data.tleTime + ')' }}</p>
+      <p>{{ resultTable.tle.data.tleLine1 }}</p>
+      <p>{{ resultTable.tle.data.tleLine2 }}</p>
+
+      <span slot="footer" class="dialog-footer">
+       <el-button type="primary" @click="resultTable.tle.dialogVisible = false">确 定</el-button>
+    </span>
+    </el-dialog>
   </div>
 </template>
 
@@ -162,6 +187,8 @@
 import SatelliteModel from 'api/SatelliteModel'
 import StationModel from 'api/StationModel'
 import OrekitModel from 'api/OrekitModel'
+import TelemetryPlanModel from 'api/TelemetryPlanModel'
+import TleModel from 'api/TleModel'
 
 export default {
   props: {
@@ -180,11 +207,16 @@ export default {
       },
       resultTable: {
         loading: false,
+        tle: {
+          data: null,
+          dialogVisible: false
+        },
         data: [],
         height: 300
       },
       planTable: {
         data: [],
+        satellite: null,
         height: 360
       },
       condition: {
@@ -228,6 +260,7 @@ export default {
   },
   methods: {
     async beginAnalysing () {
+      this.resultTable.loading = true
       let selection = this.$refs.targetTable.$refs.singleTable.selection
       if (!this.checkCondition()) {
         return
@@ -241,17 +274,32 @@ export default {
       if (!targetInfos.length) {
         return
       }
-      /* 可见性分析 */
-      this.resultTable.loading = true
       let { satelliteId, timeRange, taskTypes } = this.condition
+      /* 获取可见性分析所用两行数 */
+      let tlePromise = await TleModel.getLatestTleBySatelliteId(satelliteId)
+      this.resultTable.tle.data = tlePromise.data.info
+      /* 可见性分析 */
       if (taskTypes.includes('测控任务') || taskTypes.includes('数传任务')) {
         let promise = await OrekitModel.stationVisibilityCheckBatch(satelliteId, targetInfos, timeRange[0], timeRange[1])
         this.resultTable.data = promise.data.info
       }
+      /* 可见性分析后将当前可见性分析的卫星信息放到planTable中 */
+      this.planTable.satellite = this.option.satellites.filter(item => {
+        return item.value === satelliteId
+      })[0]
+      /* 关闭Loading */
       this.resultTable.loading = false
     },
+    /**
+     * 可见性分析结果选择项变更时触发
+     */
     async onResultTableSelectionChange (selection) {
-      this.planTable.data = selection
+      /* 生成taskName */
+      selection.forEach(item => {
+        item.taskName = `${this.planTable.satellite.enName}_${this.$dateUtil.format(new Date(item.startTime), 'yyMMddHHmm')}`
+      })
+      /* push data to planTable */
+      this.planTable.data = this.$objectUtil.deepClone(selection)
     },
     async getSatelliteOptions () {
       this.option.satellites = []
@@ -260,7 +308,9 @@ export default {
       satellites.forEach(item => {
         let option = {
           label: item.cnName,
-          value: item.id
+          value: item.id,
+          disabled: !item.status,
+          enName: item.enName
         }
         this.option.satellites.push(option)
       })
@@ -276,13 +326,35 @@ export default {
         let station = {
           label: item.name,
           value: item.id,
+          functions: item.functions,
           disabled: !item.status
         }
         this.option.stations.push(station)
       })
     },
-    saveTaskPlans () {
-      this.$toastUtil.showMessage('任务规划保存成功！', 'success')
+    async saveTaskPlans () {
+      /* 保存测控任务 */
+      let telemetryPlansToSave = []
+      let telemetryPlans = this.planTable.data.filter(item => item.taskType === '测控任务')
+      telemetryPlans.filter(item => {
+        let { taskName, targetName, startTime, endTime, maxElevation, duration } = item
+        telemetryPlansToSave.push({
+          code: taskName,
+          station: targetName,
+          scheduledStartTime: startTime,
+          scheduledEndTime: endTime,
+          scheduledDuration: duration,
+          maxElevation: maxElevation,
+          satelliteId: this.planTable.satellite.value
+        })
+      })
+      let promise = await TelemetryPlanModel.saveBatch(telemetryPlansToSave)
+      /* 保存数传任务 */
+      /* 保存成像任务 */
+      /* 保存结果提示 */
+      if (promise.data.status) {
+        this.$toastUtil.showMessage('任务规划保存成功！', 'success')
+      }
     },
     checkCondition () {
       let { satelliteId, timeRange, taskTypes } = this.condition
@@ -303,34 +375,45 @@ export default {
     },
     cancelPlanSelected (row) {
       this.$refs.resultTable.toggleRowSelection(row, false)
+    },
+    /**
+     * 任务规划结果处的开始结束时间发生了改变
+     */
+    onPlanDatePickerChange (row) {
+      let { startTime, endTime } = row
+      /* 重命名任务名称 */
+      row.taskName = `${this.planTable.satellite.enName}_${this.$dateUtil.format(new Date(startTime), 'yyMMddHHmm')}`
+      /* 重算持续时间(s) */
+      row.duration = (new Date(endTime) - new Date(startTime)) / 1000
     }
   },
   watch: {
     condition: {
       handler (newValue, oldValue) {
+        let targetTableData = this.targetTable.data = []
         /* 校验condition 若有参数为空 则不执行 */
         if (!this.checkCondition()) {
-          this.targetTable.data = []
           return
         }
-        this.targetTable.data = []
+        /* 默认选择全目标 */
         if (this.$refs.targetTable) {
-          this.$refs.targetTable.toggleAllSelection()
+          this.$nextTick(() => {
+            this.$refs.targetTable.toggleAllSelection()
+          })
         }
-        if (newValue.taskTypes.includes('测控任务') ||
-            newValue.taskTypes.includes('数传任务')) {
-          this.option.stations.forEach(item => {
-            this.condition.taskTypes.forEach(type => {
-              this.targetTable.data.push({
-                taskType: type,
+        /* 添加任务目标 */
+        let taskType = ['测控', '数传', '成像']
+        taskType.forEach(type => {
+          if (newValue.taskTypes.includes(`${type}任务`)) {
+            this.option.stations.filter(item => item.functions.includes(type)).forEach(item => {
+              targetTableData.push({
+                taskType: `${type}任务`,
                 target: item.label,
                 targetId: item.value
               })
             })
-          })
-        } else if (newValue.taskTypes.includes('成像任务')) {
-          this.$toastUtil.showMessage(' 成像任务规划功能正在研发中...')
-        }
+          }
+        })
       },
       deep: true
     }
@@ -467,8 +550,19 @@ $iconSize: 26px;
     }
   }
 
+  /* 任务规划结果表 */
   &__plan-table {
     margin-top: 10px;
+
+    .mission-planning {
+      &__plan-date-picker {
+        width: 175px !important;
+
+        input {
+          padding-right: 0 !important;
+        }
+      }
+    }
   }
 }
 </style>

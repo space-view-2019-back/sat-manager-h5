@@ -19,5 +19,13 @@ export default {
    */
   deduplicateAndSort (arr) {
     return this.sort(this.deduplicate(arr))
+  },
+  /**
+   * 判断数组是否包含另一个数组
+   */
+  isContain (bigArr, smallArr) {
+    return smallArr.every(item => {
+      return bigArr.includes(item)
+    })
   }
 }
