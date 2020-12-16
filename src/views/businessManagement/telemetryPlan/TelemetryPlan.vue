@@ -192,12 +192,12 @@
               <el-input type="text" v-model="manageDialog.plan.station"/>
             </el-form-item>
             <el-form-item label="计划开始时间" required>
-              <el-date-picker v-model="manageDialog.plan.scheduledStartTime" type="datetime"
-                              placeholder="选择日期时间" value-format="yyyy-MM-dd HH:mm:ss"/>
+              <el-date-picker v-model="manageDialog.plan.scheduledStartTime" type="datetime" placeholder="选择日期时间"
+                              value-format="yyyy-MM-dd HH:mm:ss" @change="onManageTimeChange()"/>
             </el-form-item>
             <el-form-item label="计划结束时间" required>
               <el-date-picker v-model="manageDialog.plan.scheduledEndTime" type="datetime" placeholder="选择日期时间"
-                              value-format="yyyy-MM-dd HH:mm:ss">
+                              value-format="yyyy-MM-dd HH:mm:ss" @change="onManageTimeChange()">
               </el-date-picker>
             </el-form-item>
             <el-form-item label="实际开始时间" required>
@@ -210,7 +210,7 @@
               </el-date-picker>
             </el-form-item>
             <el-form-item label="计划时长(min)" required>
-              <el-input type="text" v-model="manageDialog.plan.scheduledDuration"/>
+              <el-input type="text" v-model="manageDialog.plan.scheduledDuration" disabled/>
             </el-form-item>
             <el-form-item label="最高仰角(°)" required>
               <el-input type="text" v-model="manageDialog.plan.maxElevation"/>
@@ -295,16 +295,16 @@
               <el-input type="text" v-model="createDialog.plan.station"/>
             </el-form-item>
             <el-form-item label="开始时间" required>
-              <el-date-picker v-model="createDialog.plan.scheduledStartTime" type="datetime"
-                              placeholder="选择日期时间" value-format="yyyy-MM-dd HH:mm:ss"/>
+              <el-date-picker v-model="createDialog.plan.scheduledStartTime" type="datetime" placeholder="选择日期时间"
+                              value-format="yyyy-MM-dd HH:mm:ss" @change="onCreateTimeChange"/>
             </el-form-item>
             <el-form-item label="结束时间" required>
               <el-date-picker v-model="createDialog.plan.scheduledEndTime" type="datetime" placeholder="选择日期时间"
-                              value-format="yyyy-MM-dd HH:mm:ss">
+                              value-format="yyyy-MM-dd HH:mm:ss" @change="onCreateTimeChange">
               </el-date-picker>
             </el-form-item>
             <el-form-item label="时长(min)" required>
-              <el-input type="text" v-model="createDialog.plan.scheduledDuration"/>
+              <el-input type="text" v-model="createDialog.plan.scheduledDuration" disabled/>
             </el-form-item>
             <el-form-item label="最高仰角(°)" required>
               <el-input type="text" v-model="createDialog.plan.maxElevation"/>
@@ -1166,6 +1166,32 @@ export default {
       if (rowData.actualStartTime && !rowData.actualEndTime) {
         return 'row--warning'
       }
+    },
+    /**
+     * 管理页面计划开始时间/计划结束时间change时触发
+     */
+    onManageTimeChange () {
+      let plan = this.manageDialog.plan
+      let startTime = plan.scheduledStartTime
+      let endTime = plan.scheduledEndTime
+      if (!startTime || !endTime) {
+        plan.scheduledDuration = 0.00
+        return
+      }
+      plan.scheduledDuration = ((new Date(endTime) - new Date(startTime)) / 1000 / 60).toFixed(2)
+    },
+    /**
+     * 单计划添加页面计划开始时间/计划结束时间change时触发
+     */
+    onCreateTimeChange () {
+      let plan = this.createDialog.plan
+      let startTime = plan.scheduledStartTime
+      let endTime = plan.scheduledEndTime
+      if (!startTime || !endTime) {
+        plan.scheduledDuration = 0.00
+        return
+      }
+      plan.scheduledDuration = ((new Date(endTime) - new Date(startTime)) / 1000 / 60).toFixed(2)
     }
   },
   computed: {
