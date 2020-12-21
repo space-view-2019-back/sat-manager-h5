@@ -71,6 +71,11 @@ export const constantRouterMap = [
         path: '/missionPlanning',
         name: 'missionPlanning',
         component: _import('businessManagement/missionPlanning/MissionPlanning')
+      },
+      {
+        path: '/transmissionTask',
+        name: 'transmissionTask',
+        component: _import('businessManagement/transmissionTask/TransmissionTask')
       }
     ]
   }

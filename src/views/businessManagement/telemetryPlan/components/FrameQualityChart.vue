@@ -35,7 +35,7 @@ export default {
       } else {
         let temp = new Date(scheduledEndTime)
         temp.setTime(temp.setMinutes(temp.getMinutes() + 5))
-        endTime = this.$fun.formatTimeStamp(temp.getTime())
+        endTime = this.$dateUtil.formatTimeStamp(temp.getTime())
       }
 
       condition.timeRange = [

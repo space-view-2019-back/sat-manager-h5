@@ -6,7 +6,7 @@
         <template slot="title">
           查询条件<i class="header-icon el-icon-search"></i>
         </template>
-        <el-form :inline="true" class="param-query__search-form">
+        <el-form :inline="true" class="telemetry-plan__search-form">
           <!-- 是否过境 -->
           <el-form-item label="是否过境">
             <el-select v-model="tempSearch.passType" placeholder="过境类型" style="width: 125px;">
@@ -170,7 +170,7 @@
         </template>
       </u-table-column>
     </u-table>
-    <!-- Expired Plan Pagination -->
+    <!-- Plan Pagination -->
     <div class="telemetry-plan__pagination-container">
       <el-pagination background layout="total,prev, pager, next,jumper"
                      :page-size="table.page.size" :total="table.page.total"
@@ -906,9 +906,11 @@ export default {
     async onInstructionDetailDialogOpened () {
       const rowData = this.instructionDetailDialog.planData
       /* 初始化遥测帧质量Chart */
-      this.$nextTick(async () => {
-        await this.$refs.instructionQualityChart.initFrameQualityChart(rowData)
-      })
+      if (rowData.actualStartTime) {
+        this.$nextTick(async () => {
+          await this.$refs.instructionQualityChart.initFrameQualityChart(rowData)
+        })
+      }
       /* 赋值 */
       let planId = rowData.id
       let promise = await PlanInstructionModel.getInstructionsByPlanId(planId)
@@ -1053,7 +1055,7 @@ export default {
       } else {
         let temp = new Date(scheduledEndTime)
         temp.setTime(temp.setMinutes(temp.getMinutes() + 10))
-        endTime = this.$fun.formatTimeStamp(temp.getTime())
+        endTime = this.$dateUtil.formatTimeStamp(temp.getTime())
       }
 
       condition.timeRange = [
@@ -1207,6 +1209,12 @@ $iconContainerSize: 6px;
 $iconSize: 26px;
 
 .telemetry-plan {
+  &__search-form {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+
   /* 右下角操作按钮区 */
   &__operation-container {
     display: flex;

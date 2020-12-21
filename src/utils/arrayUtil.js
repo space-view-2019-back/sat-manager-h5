@@ -27,5 +27,17 @@ export default {
     return smallArr.every(item => {
       return bigArr.includes(item)
     })
+  },
+  /**
+   * 判断数组是否不为空
+   */
+  isNotEmpty (arr) {
+    return (arr instanceof Array) && arr && arr.length
+  },
+  /**
+   * 判断数组是否为空
+   */
+  isEmpty (arr) {
+    return !this.isNotEmpty(arr)
   }
 }

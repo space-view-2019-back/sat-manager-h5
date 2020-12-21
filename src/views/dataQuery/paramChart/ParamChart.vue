@@ -171,7 +171,7 @@ export default {
         },
         legend: {
           type: 'scroll',
-          animation: true,
+          animation: false,
           width: '80%',
           align: 'right',
           selector: [
@@ -334,6 +334,9 @@ export default {
         // 生成series
         series.push({
           type: 'line',
+          sampling: function (frame) {
+            return frame[0]
+          },
           name: paramName,
           xAxisIndex: loopCount,
           yAxisIndex: loopCount,
@@ -589,7 +592,7 @@ export default {
       if (!paramLength) {
         return
       }
-      let formattedTime = this.$fun.formatTimeStamp(params[0].axisValue)
+      let formattedTime = this.$dateUtil.formatTimeStamp(params[0].axisValue)
       let tipString = `${formattedTime}<br/>`
       for (let i = 0; i < paramLength; i++) {
         let param = params[i]
