@@ -82,9 +82,13 @@ export default {
   }
 
   &__avatar {
-    //background-color: #3e7eff !important;
-    font-size: 16px !important;
-    font-weight: 600;;
+    background-color: cornflowerblue !important;
+    font-size: 17px !important;
+    transform: rotate(0deg);
+    transition: transform ease 1s;
+    &:hover {
+      transform: rotate(720deg);
+    }
   }
 
   &__dragdown-icon {
