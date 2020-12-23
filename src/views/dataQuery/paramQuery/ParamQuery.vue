@@ -63,33 +63,25 @@
       </el-collapse-item>
     </el-collapse>
 
-    <plx-table-grid ref="plTable" class="param-query__table"
-                    stripe empty-text="无符合条件数据..." size="small"
-                    :use-virtual="true" :excess-rows="0" :header-drag-style="true"
-                    :max-height="tableMaxHeight" :row-height="40"
-                    v-loading="isQuerying"
-                    element-loading-text="拼命加载中"
-                    element-loading-spinner="el-icon-loading"
-                    element-loading-background="rgba(255, 255, 255, 0.8)">
-      <plx-table-column label="序号" align="center" min-width="60" key="-2"
-                        prop="index" fixed="left" show-overflow-tooltip resizable>
-      </plx-table-column>
-
-      <plx-table-column label="星上时间" align="center" min-width="160" key="-1"
-                        prop="satelliteTime" fixed="left" show-overflow-tooltip resizable>
-      </plx-table-column>
-
-      <plx-table-column v-for="item in tableColumn" :key="item" :label="item"
-                        show-overflow-tooltip resizable align="center"
-                        :min-width="item==='指令发送信息'?'230':'100'">
-        <template slot-scope="scope">
-          <div v-html="getParaValue(scope.row,item)"
-               :style="{'text-align':item==='指令发送信息'?'left':'center',...getParaValueStyle(scope.row,item)}"
+    <ux-grid ref="plTable" class="param-query__table"
+             stripe empty-text="无符合条件数据..." :show-overflow="false" widthResize
+             :max-height="tableMaxHeight" :beautify-table="true"
+             v-loading="isQuerying" element-loading-text="拼命加载中"
+             element-loading-spinner="el-icon-loading"
+             element-loading-background="rgba(255, 255, 255, 0.8)">
+      <ux-table-column title="序号" field="index" align="center" min-width="60" key="-2" fixed="left" resizable/>
+      <ux-table-column title="星上时间" field="satelliteTime" min-width="160"
+                       align="center" key="-1" fixed="left" resizable/>
+      <ux-table-column v-for="item in tableColumn" :key="item.name" :title="item.name" :width="item.width"
+                       resizable align="center">
+        <template slot-scope="{ row }">
+          <div v-html="getParaValue(row,item.name)"
+               :style="{'text-align':item.name==='指令发送信息'?'left':'center',...getParaValueStyle(row,item.name)}"
                style="white-space: pre-wrap">
           </div>
         </template>
-      </plx-table-column>
-    </plx-table-grid>
+      </ux-table-column>
+    </ux-grid>
 
     <!-- Pagination -->
     <div class="param-query__pagination-container">
@@ -147,7 +139,7 @@ export default {
       tableData: [],
       /* 数据分页 */
       page: {
-        size: 500,
+        size: 300,
         total: 0,
         current: 1
       }
@@ -207,9 +199,17 @@ export default {
       this.isQuerying = true
       this.getSelectedParams()
       this.tableColumn = []
-      this.tableColumn = Object.keys(this.selectedParams)
+      Object.keys(this.selectedParams).forEach(paramName => {
+        this.tableColumn.push({
+          name: paramName,
+          width: paramName.length * 14
+        })
+      })
       if (this.switches.isShowInstructionInfo) {
-        this.tableColumn.push('指令发送信息')
+        this.tableColumn.push({
+          name: '指令发送信息',
+          width: 300
+        })
       }
 
       let promise = await ParamDataModel.getParamDataPaging(Object.values(this.selectedParams), this.switches.isDelay,
@@ -402,7 +402,7 @@ export default {
     width: 100%;
 
     /* 取消设置table中td最高高度 */
-    & .size--small .plx-body--column.col--ellipsis .plx-cell {
+    .elx-cell {
       max-height: unset !important;
     }
   }
