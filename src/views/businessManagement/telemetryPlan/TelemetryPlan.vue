@@ -368,7 +368,7 @@
     <el-dialog title="指令发送详情页" :visible.sync="instructionDetailDialog.visible"
                @close="closeInstructionDetailDialog" @opened="onInstructionDetailDialogOpened"
                :width="'80%'" :top="'5vh'">
-      <div style="height:78vh;overflow-y: scroll ">
+      <div style="height:78vh;">
         <FrameQualityChart ref="instructionQualityChart"
                            v-if="instructionDetailDialog.visible&&instructionDetailDialog.planData.actualStartTime"
                            style="position: fixed;top: -33px;z-index: 2000;background-color: white;"/>
@@ -1198,7 +1198,7 @@ export default {
   },
   computed: {
     getInstructionDetailHeight () {
-      return document.body.clientHeight - 315
+      return document.body.clientHeight * 0.75 - 160
     }
   }
 }
