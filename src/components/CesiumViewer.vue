@@ -2,7 +2,7 @@
   <vc-viewer class="viewer" :animation="option.animation" :timeline="option.timeline"
              :shouldAnimate="option.shouldAnimate" :logo="option.logo"
              @ready="onViewerReady" @LEFT_DOUBLE_CLICK="onDoubleClickLeft">
-    <vc-datasource-czml v-for="czml in czmlArr" :key="czml" :czml="czml" :show="true" @ready="onViewerReady"/>
+    <vc-datasource-czml v-if="czml" :czml="czml" :show="true" @ready="onViewerReady"/>
 
     <vc-entity v-for="(station,index) in stations" :key="index"
                :position="station.position" :description="station.name">
@@ -34,16 +34,16 @@ export default {
         shouldAnimate: true, /* 自动流动时间 */
         logo: false /* 显示默认logo */
       },
-      czmlArr: []
+      czml: []
     }
   },
   mounted () {
-    this.getAllCzmlData()
+    this.getCzmlData()
   },
   methods: {
-    async getAllCzmlData () {
+    async getCzmlData () {
       let result = await CesiumModel.getAllCzmlData()
-      this.czmlArr.push(result.data)
+      this.czml = result.data
     },
     onViewerReady (cesiumInstance) {
       const { Cesium, viewer } = cesiumInstance
@@ -53,8 +53,8 @@ export default {
       // viewer.clock.multiplier = 20
       /* 地球影像图层类型 */
       // 加载影像底图
-      var layer = new Cesium.WebMapTileServiceImageryProvider({
-        url: 'http://t0.tianditu.gov.cn/img_w/wmts?tk=604d2fd3c496b71f70d7239feb52a428',
+      let layer = new Cesium.WebMapTileServiceImageryProvider({
+        url: 'http://t0.tianditu.gov.cn/img_w/wmts?tk=728c22a8c913c085ad0c45cf8a1c6701',
         layer: 'img',
         style: 'default',
         tileMatrixSetID: 'w',
@@ -64,7 +64,7 @@ export default {
       viewer.imageryLayers.addImageryProvider(layer)
       // 加载影像注记
       const layer1 = new Cesium.WebMapTileServiceImageryProvider({
-        url: 'http://t0.tianditu.gov.cn/cia_w/wmts?tk=604d2fd3c496b71f70d7239feb52a428',
+        url: 'http://t0.tianditu.gov.cn/cia_w/wmts?tk=728c22a8c913c085ad0c45cf8a1c6701',
         layer: 'cia',
         style: 'default',
         tileMatrixSetID: 'w',
@@ -81,12 +81,12 @@ export default {
      */
     localeDateTimeFormatter (datetime, viewModel, ignoredate) {
       // eslint-disable-next-line no-undef
-      var julianDT = new Cesium.JulianDate()
+      let julianDT = new Cesium.JulianDate()
       // eslint-disable-next-line no-undef
       Cesium.JulianDate.addHours(datetime, 8, julianDT)
       // eslint-disable-next-line no-undef
-      var gregorianDT = Cesium.JulianDate.toGregorianDate(julianDT)
-      var objDT
+      let gregorianDT = Cesium.JulianDate.toGregorianDate(julianDT)
+      let objDT
       if (ignoredate) {
         objDT = ''
       } else {
