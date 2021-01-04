@@ -33,4 +33,14 @@ html, body, #app {
   /* 隐藏FireFox滚动条 */
   scrollbar-width: none !important;
 }
+
+/* 所有元素默认隐藏滚动条 */
+*::-webkit-scrollbar {
+  display: none;
+}
+
+/* 默认显示所有el-table的滚动条 */
+.el-table__body-wrapper::-webkit-scrollbar {
+  display: block !important;
+}
 </style>
