@@ -9,26 +9,26 @@
         <el-form :inline="true" class="transmission-task__search-form">
           <!-- 卫星型号 -->
           <el-form-item label="卫星型号">
-            <el-select v-model="search.satelliteId" placeholder="请选择卫星型号" clearable style="width: 150px;">
+            <el-select v-model="tempSearch.satelliteId" placeholder="请选择卫星型号" clearable style="width: 150px;">
               <el-option v-for="item in option.satellites" :label="item.title" :value="item.value"
                          :key="item.value" :disabled="item.disabled"/>
             </el-select>
           </el-form-item>
           <!-- 站点名称 -->
-          <el-form-item label="站点名称">
-            <el-input v-model="search.station" placeholder="请输入站点名称" style="width: 135px;"/>
+          <el-form-item label="目标站点">
+            <el-input v-model="tempSearch.targetStationName" placeholder="请输入站点名称" style="width: 135px;"/>
           </el-form-item>
           <!-- 时间类型 -->
           <el-form-item label="开始时间">
-            <el-date-picker v-model="search.timeRange" type="datetimerange"
-                            :picker-options="search.timePickerOptions"
+            <el-date-picker v-model="tempSearch.timeRange" type="datetimerange"
+                            :picker-options="option.timePickerOptions"
                             range-separator="至" start-placeholder="开始时间" end-placeholder="结束时间"
                             class="transmission-task__time-condition" value-format="yyyy-MM-dd HH:mm:ss">
             </el-date-picker>
           </el-form-item>
           <!-- SubmitButton -->
           <el-form-item>
-            <el-button type="primary">查询</el-button>
+            <el-button @click="searchByCondition" type="primary">查询</el-button>
           </el-form-item>
         </el-form>
       </el-collapse-item>
@@ -42,6 +42,12 @@
              element-loading-background="rgba(255, 255, 255, 0.8)"
              :border="false" fit highlight-current-row
              class="transmission-task__table" beautifyTable>
+      <u-table-column align="center" label="" width="30">
+        <template slot-scope="{ row }">
+          <i :class="[row.isRowExpand?'transmission-task__row-expanded':'transmission-task__row-not-expand','el-icon-arrow-right']"
+             @click="toggleRowExpand(row)"></i>
+        </template>
+      </u-table-column>
       <u-table-column align="center" type="index" label="序号" width="60"/>
       <u-table-column align="center" label="任务名称" prop="code" min-width="130">
         <template slot-scope="{ row }">
@@ -64,18 +70,10 @@
         </template>
       </u-table-column>
       <u-table-column align="center" label="持续时间" prop="duration" min-width="80"/>
-      <u-table-column align="center" label="数传模式" prop="mode" min-width="80"/>
-      <u-table-column align="center" label="目标名称" min-width="110">
-        <template slot-scope="{ row }">
-          <span>{{ row.targetStation.name }}</span>
-        </template>
-      </u-table-column>
+      <u-table-column align="center" label="数传模式" prop="modeDescription" min-width="80"/>
+      <u-table-column align="center" label="目标名称" prop="targetStation.name" min-width="110"/>
       <u-table-column align="center" label="速传速率" prop="transmissionRate" min-width="80"/>
-      <u-table-column align="center" label="上注圈次" width="110">
-        <template slot-scope="{ row }">
-          <span>{{ row.scheduledPlan.code }}</span>
-        </template>
-      </u-table-column>
+      <u-table-column align="center" label="上注圈次" prop="scheduledPlan.code" width="110"/>
       <u-table-column align="center" label="上注时间" prop="uploadTime" min-width="100">
         <template slot-scope="{ row }">
           <div v-if="row.uploadTime" v-html="row.uploadTime.slice(0,10)+'<br/>'+row.uploadTime.slice(11)"/>
@@ -85,7 +83,7 @@
       <u-table-column align="center" label="接收情况" min-width="90">
         <template slot-scope="{ row }">
           <el-tag v-if="row.isReceiveSuccess==null">未接收</el-tag>
-          <el-tag v-else-if="row.isReceiveSuccess" type="success">成功</el-tag>
+          <el-tag v-else-if="row.isReceiveSuccess" type="success">已接收</el-tag>
           <el-tag v-else type="danger">失败</el-tag>
         </template>
       </u-table-column>
@@ -95,14 +93,13 @@
           <el-tag v-else type="danger">不包含</el-tag>
         </template>
       </u-table-column>
-      <u-table-column align="center" label="任务详情" min-width="80">
+      <u-table-column align="center" label="接收图像数" min-width="90">
         <template slot-scope="{ row }">
-          <el-button type="text" @click="toggleRowExpand(row)">
-            {{ row.isRowExpand ? '收起详情' : '查看详情' }}
-          </el-button>
+          <p v-if="row.receivePictureNumber">{{ row.receivePictureNumber }}张</p>
+          <p v-else style="color: grey">无</p>
         </template>
       </u-table-column>
-      <u-table-column align="center" label="备注" prop="description" width="180">
+      <u-table-column align="center" label="备注" prop="description" min-width="180">
         <template slot-scope="{ row }">
           <div style="color: brown">{{ row.description }}</div>
         </template>
@@ -113,18 +110,21 @@
         </template>
       </u-table-column>
       <u-table-column align="center" label="管理" min-width="100">
-        <template>
-          <el-button type="primary">管理</el-button>
+        <template slot-scope="{ row }">
+          <el-button type="primary" @click="showManageDialog(row)">管理</el-button>
         </template>
       </u-table-column>
     </u-table>
-    <!-- Expired Plan Pagination -->
+    <!-- Plan Pagination -->
     <div class="transmission-task__pagination-container">
       <el-pagination background layout="total,prev, pager, next,jumper"
                      :page-size="table.page.size" :total="table.page.total"
                      :current-page.sync="table.page.current"
                      @current-change="getDataTransmissionTask"/>
     </div>
+
+    <!-- Manage Dialog -->
+    <TaskManageDialog :visible.sync="manageDialog.visible" :data="manageDialog.data"/>
   </div>
 </template>
 
@@ -132,9 +132,13 @@
 import SatelliteModel from 'api/SatelliteModel'
 import DataTransmissionTaskModel from 'api/DataTransmissionTaskModel'
 import TaskDetailBlock from './components/TaskDetailBlock'
+import TaskManageDialog from './components/TaskManageDialog'
 
 export default {
-  components: { TaskDetailBlock },
+  components: {
+    TaskDetailBlock,
+    TaskManageDialog
+  },
   data () {
     return {
       table: {
@@ -147,10 +151,18 @@ export default {
         height: 760,
         isLoading: false
       },
+      tempSearch: {
+        satelliteId: null,
+        timeRange: null,
+        targetStationName: ''
+      },
       search: {
         satelliteId: null,
         timeRange: null,
-        station: '',
+        targetStationName: ''
+      },
+      option: {
+        satellites: [], // 卫星型号options
         timePickerOptions: {
           shortcuts: [
             this.$fun.generateShortcut('近3时', 'hour', -3),
@@ -163,8 +175,9 @@ export default {
           ]
         }
       },
-      option: {
-        satellites: [] // 卫星型号options
+      manageDialog: {
+        visible: false,
+        data: null
       }
     }
   },
@@ -179,6 +192,11 @@ export default {
     this.calcTableHeight()
   },
   methods: {
+    async searchByCondition () {
+      this.search = this.$objectUtil.deepClone(this.tempSearch)
+      this.table.page.current = 1
+      await this.getDataTransmissionTask()
+    },
     async getDataTransmissionTask () {
       this.table.isLoading = true
       let promise = await DataTransmissionTaskModel.getDataTransmissionTasksPaging(this.search, this.table.page)
@@ -242,6 +260,14 @@ export default {
         }
         this.option.satellites.push(option)
       })
+    },
+    showManageDialog (row) {
+      this.manageDialog.visible = true
+      this.manageDialog.data = row
+    },
+    closeManageDialog () {
+      this.manageDialog.visible = false
+      this.getDataTransmissionTask()
     }
   },
   computed: {
@@ -253,7 +279,25 @@ export default {
 </script>
 
 <style rel="stylesheet/scss" lang="scss">
+$rowExpandArrowPadding: 7px;
+$rowExpandAnimateDuration: 200ms;
+$rowExpandAnimateFunction: ease;
+
 .transmission-task {
+  &__row-expanded {
+    padding: $rowExpandArrowPadding;
+    transform: rotate(90deg);
+    transition: transform $rowExpandAnimateDuration;
+    transition-timing-function: $rowExpandAnimateFunction;
+  }
+
+  &__row-not-expand {
+    padding: $rowExpandArrowPadding;
+    transform: rotate(0deg);
+    transition: transform $rowExpandAnimateDuration;
+    transition-timing-function: $rowExpandAnimateFunction;
+  }
+
   /* 搜索表单 */
   &__search-form {
     display: flex;
