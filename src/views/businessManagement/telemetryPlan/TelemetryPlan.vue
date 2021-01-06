@@ -130,7 +130,7 @@
             </span>
             <br/>
             <span style="color: seagreen;">错误
-              <el-badge class="badge-log" :value="scope.row.caretakerLogListCount"/>
+              <el-badge class="badge-log" :value="scope.row.planLogListCount"/>
             </span>
             <span style="color: seagreen;margin-left: 6px;">日志
               <el-badge class="badge-description" :value="scope.row.description?1:0"/>
@@ -234,18 +234,19 @@
               <transition-group
                   enter-active-class="animate__animated animate__slideInLeft animate__faster"
                   leave-active-class="animate__animated animate__fadeOutRight animate__faster">
-                <p v-for="(item,index) in manageDialog.duty.caretakerLogs" :key="item.key"
+                <p v-for="(item,index) in manageDialog.duty.planLogs" :key="item.key"
                    class="telemetry-plan__system-log-item">
-                  <el-select v-model="manageDialog.duty.caretakerLogs[index].type"
+                  <el-select v-model="manageDialog.duty.planLogs[index].systemType"
                              placeholder="分系统类别" style="width: 125px;" clearable>
-                    <el-option v-for="item in option.systemType" :key="item.value"
-                               :label="item.label" :value="item.value"/>
+                    <el-option v-for="item in option.systemType"
+                               :key="item" :label="item" :value="item"/>
                   </el-select>
                   <el-input type="text" placeholder="请输入分系统描述" style="width: 420px"
-                            v-model="manageDialog.duty.caretakerLogs[index].content"/>
-                  <i class="el-icon-circle-plus telemetry-plan__system-log-plus" @click="addSystemLog(index)"/>
+                            v-model="manageDialog.duty.planLogs[index].content"/>
+                  <i class="el-icon-circle-plus telemetry-plan__system-log-plus"
+                     @click="addPlanLog(index)"/>
                   <i v-if="index" class="el-icon-remove telemetry-plan__system-log-plus"
-                     @click="minusSystemLog(index)"/>
+                     @click="minusPlanLog(index)"/>
                 </p>
               </transition-group>
             </el-form-item>
@@ -368,7 +369,7 @@
     <el-dialog title="指令发送详情页" :visible.sync="instructionDetailDialog.visible"
                @close="closeInstructionDetailDialog" @opened="onInstructionDetailDialogOpened"
                :width="'80%'" :top="'5vh'">
-      <div style="height:78vh;">
+      <div style="height: 75vh">
         <FrameQualityChart ref="instructionQualityChart"
                            v-if="instructionDetailDialog.visible&&instructionDetailDialog.planData.actualStartTime"
                            style="position: fixed;top: -33px;z-index: 2000;background-color: white;"/>
@@ -410,10 +411,10 @@
           <el-alert v-else title="暂无异常报警..." type="info" center show-icon :closable="false"/>
         </el-form-item>
         <el-form-item label="分系统异常" v-if="planDetailDialog.planData.actualStartTime">
-          <div v-if="planDetailDialog.caretakerLogs.length">
-            <el-alert v-for="item in planDetailDialog.caretakerLogs" :key="item.id"
+          <div v-if="planDetailDialog.planLogs.length">
+            <el-alert v-for="item in planDetailDialog.planLogs" :key="item.id"
                       type="warning" show-icon :closable="false"
-                      :title="item.type+'分系统'" :description="item.content"/>
+                      :title="item.systemType+'分系统'" :description="item.content"/>
           </div>
           <el-alert v-else title="暂无分系统异常..." type="info" center show-icon :closable="false"/>
         </el-form-item>
@@ -436,10 +437,10 @@
 import SatelliteModel from 'api/SatelliteModel'
 import TelemetryPlanModel from 'api/TelemetryPlanModel'
 import UserModel from 'api/UserModel'
-import EnumerateModel from 'api/EnumerateModel'
 import DingTalkModel from 'api/DingTalkModel'
 import PlanInstructionModel from 'api/PlanInstructionModel'
 import FrameQualityChart from 'views/businessManagement/telemetryPlan/components/FrameQualityChart'
+import PlanLogModel from 'api/PlanLogModel'
 
 export default {
   components: { FrameQualityChart },
@@ -495,7 +496,7 @@ export default {
       option: {
         satellites: [], // 卫星型号options
         caretakers: [], // 值班人员options
-        systemType: [], // 分系统类型options
+        systemType: ['星载机', '测控', '数传', 'gnss', '控制', '载荷', '电源', '地面站', '运管', '其他'], // 分系统类型options
         passType: [ // 过境类型
           {
             label: '全部圈次',
@@ -533,7 +534,7 @@ export default {
       planDetailDialog: {
         visible: false,
         planData: {},
-        caretakerLogs: [], // 分系统错误日志
+        planLogs: [], // 分系统错误日志
         dingTalkLogs: [], // 钉钉报警日志
         dingTalkLogsIntervalId: null,
         description: '' // 值班日志
@@ -545,11 +546,12 @@ export default {
         plan: {}, // 圈次信息
         duty: { // 值班人员信息
           caretakerId: null,
-          caretakerLogs: [{
+          planLogs: [{
             key: this.$fun.getUUID(), // 随便给个ID
-            type: null,
+            systemType: null,
             content: '',
-            telemetryPlanId: null
+            planId: null,
+            planType: 1
           }],
           description: '' // 圈次描述(圈次值班日志)
         },
@@ -645,7 +647,6 @@ export default {
     /* 获得el-select中options */
     await this.getSatelliteOptions()
     await this.getCareTakerOptions()
-    await this.getSystemTypeOptions()
     /* 计算表高度 */
     this.calcTableHeight()
   },
@@ -659,17 +660,17 @@ export default {
         return item.id === planId
       }))
       /* 获取值班日志信息 */
-      let promise1 = await TelemetryPlanModel.getCaretakerLogsByPlanId(planId)
-      let caretakerLogList = promise1.data.info
-      if (caretakerLogList.length) {
-        this.manageDialog.duty.caretakerLogs = []
-        caretakerLogList.forEach(item => {
-          this.manageDialog.duty.caretakerLogs.push({
+      let promise1 = await PlanLogModel.getPlanLogsByPlanId(planId)
+      let planLogList = promise1.data.info
+      if (planLogList.length) {
+        this.manageDialog.duty.planLogs = []
+        planLogList.forEach(item => {
+          this.manageDialog.duty.planLogs.push({
             key: item.id, // 随便给个ID
-            type: item.type,
+            systemType: item.systemType,
             content: item.content,
-            telemetryPlanId: item.telemetryPlanId,
-            caretakerUserId: item.caretakerUserId
+            planId: item.telemetryPlanId,
+            planType: 1
           })
         })
       }
@@ -693,7 +694,7 @@ export default {
           await this.saveOrUpdatePlan(this.manageDialog.plan)
           break
         case '值班日志管理':
-          await this.saveOrUpdateCaretakerLogs()
+          await this.saveOrUpdatePlanLogs()
           break
         case '指令上注管理':
           await this.saveInstructionBatch()
@@ -717,23 +718,19 @@ export default {
       }
       await this.getTelemetryPlansByCondition()
     },
-    async saveOrUpdateCaretakerLogs () {
-      let { id, caretakerUserId } = this.manageDialog.plan
+    async saveOrUpdatePlanLogs () {
+      let { id } = this.manageDialog.plan
       if (!id) {
         this.$toastUtil.showMessage('遥测计划id获取失败，新增值班日志失败', 'error')
         return
       }
-      if (!caretakerUserId) {
-        this.$toastUtil.showMessage('未设置圈次值班人员，新增值班日志失败', 'error')
-        return
-      }
 
-      this.manageDialog.duty.caretakerLogs.forEach(item => {
-        item.telemetryPlanId = id
-        item.caretakerUserId = caretakerUserId
+      this.manageDialog.duty.planLogs.forEach(item => {
+        item.planId = id
+        item.systemType = 1
       })
 
-      let promise = await TelemetryPlanModel.saveOrUpdateCaretakerLogs(this.manageDialog.duty.caretakerLogs)
+      let promise = await PlanLogModel.saveOrUpdatePlanLogs(this.manageDialog.duty.planLogs)
       let data = promise.data
       let promiseStatus = data.status
       if (!promiseStatus) {
@@ -783,7 +780,7 @@ export default {
           this.$refs.qualityChart.initFrameQualityChart(rowData)
         })
         /* 获取分系统异常信息 */
-        this.getCaretakerLogsByPlanId(rowData.id)
+        this.getPlanLogsByPlanId(rowData.id)
       }
       /* 获取异常报警信息 */
       if (rowData.actualStartTime && !rowData.actualEndTime) {
@@ -808,7 +805,7 @@ export default {
     },
     emptyPlanDetail () {
       this.planDetailDialog.dingTalkLogs = []
-      this.planDetailDialog.caretakerLogs = []
+      this.planDetailDialog.planLogs = []
       this.planDetailDialog.planData = {}
     },
     /* ==============新建圈次/批量新建圈次部分代码============== */
@@ -1065,9 +1062,9 @@ export default {
       let promise = await DingTalkModel.getDingTalkLogsByCondition(condition)
       this.planDetailDialog.dingTalkLogs = promise.data.info
     },
-    async getCaretakerLogsByPlanId (planId) {
-      let promise = await TelemetryPlanModel.getCaretakerLogsByPlanId(planId)
-      this.planDetailDialog.caretakerLogs = promise.data.info
+    async getPlanLogsByPlanId (planId) {
+      let promise = await PlanLogModel.getPlanLogsByPlanId(planId)
+      this.planDetailDialog.planLogs = promise.data.info
     },
     async getSatelliteOptions () {
       this.option.satellites = []
@@ -1093,30 +1090,19 @@ export default {
         this.option.caretakers.push(option)
       })
     },
-    async getSystemTypeOptions () {
-      this.option.systemType = []
-      let promise = await EnumerateModel.getEnumeratesByLabel('SystemType')
-      let SystemTypeOptions = promise.data.info
-      SystemTypeOptions.forEach(item => {
-        let option = {
-          label: item.name,
-          value: item.value
-        }
-        this.option.systemType.push(option)
-      })
-    },
-    addSystemLog (index) {
+    addPlanLog (index) {
       let duty = this.manageDialog.duty
-      duty.caretakerLogs.splice(index + 1, 0, {
+      duty.planLogs.splice(index + 1, 0, {
         key: this.$fun.getUUID(),
-        type: null,
+        systemType: null,
         content: '',
-        telemetryPlanId: null
+        planId: null,
+        planType: 1
       })
     },
-    minusSystemLog (index) {
+    minusPlanLog (index) {
       let duty = this.manageDialog.duty
-      duty.caretakerLogs.splice(index, 1)
+      duty.planLogs.splice(index, 1)
     },
     resetManageDialog () {
       let backup = this.manageDialog.originBackup
@@ -1198,7 +1184,11 @@ export default {
   },
   computed: {
     getInstructionDetailHeight () {
-      return document.body.clientHeight * 0.75 - 160
+      if (this.instructionDetailDialog.visible && this.instructionDetailDialog.planData.actualStartTime) {
+        return document.body.clientHeight * 0.75 - 180
+      } else {
+        return document.body.clientHeight * 0.76
+      }
     }
   }
 }

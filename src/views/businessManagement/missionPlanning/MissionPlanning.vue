@@ -496,6 +496,8 @@ export default {
       if (this.$arrayUtil.isNotEmpty(dataTransmissionTasksToSave)) {
         await DataTransmissionTaskModel.saveBatch(dataTransmissionTasksToSave)
       }
+      this.planTable.data = [] // 任务规划保存成功后清除已选择任务规划
+      this.$refs.resultTable.clearSelection() // 取消勾选已勾选可见性分析结果
       this.$toastUtil.showMessage('任务规划保存成功！', 'success')
       this.planTable.isOperating = false
     },

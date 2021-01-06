@@ -124,7 +124,7 @@
     </div>
 
     <!-- Manage Dialog -->
-    <TaskManageDialog :visible.sync="manageDialog.visible" :data="manageDialog.data"/>
+    <TaskManageDialog ref="taskManageDialog" :visible.sync="manageDialog.visible" :data="manageDialog.data"/>
   </div>
 </template>
 
@@ -264,6 +264,7 @@ export default {
     showManageDialog (row) {
       this.manageDialog.visible = true
       this.manageDialog.data = row
+      this.$refs.taskManageDialog.getPlanLogsByPlanId(row.id)
     },
     closeManageDialog () {
       this.manageDialog.visible = false

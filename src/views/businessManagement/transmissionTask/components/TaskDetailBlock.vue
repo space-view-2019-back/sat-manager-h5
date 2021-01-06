@@ -1,7 +1,7 @@
 <template>
   <div>
     <p class="task-detail-block__title">
-      数传数据块<i class="el-icon-s-order"></i>
+      数传数据块<i class="el-icon-s-order"/>
     </p>
     <p style="word-break: break-all;width: 50%;margin:8px 0 0 10px;letter-spacing: 0.6px">
       {{ row.dataBlock }}
@@ -9,7 +9,7 @@
 
     <el-divider/>
     <p class="task-detail-block__title">
-      目标站点信息<i class="el-icon-info"></i>
+      目标站点信息<i class="el-icon-info"/>
     </p>
     <el-form label-width="80px" inline label-position="left">
       <el-form-item label="站点名称" style="width: 180px">
@@ -33,7 +33,7 @@
 
     <el-divider/>
     <p class="task-detail-block__title">
-      上注圈次信息<i class="el-icon-info"></i>
+      上注圈次信息<i class="el-icon-info"/>
     </p>
     <el-form label-width="120px" inline label-position="left">
       <el-form-item label="圈次名称" style="width: 280px">

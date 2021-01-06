@@ -33,14 +33,7 @@ export default {
   },
   /**
    * 创建或更新测控圈次
-   * @param id 遥测圈次id
-   * @param station 站点
-   * @param startTime 开始时间
-   * @param endTime 结束时间
-   * @param duration 时长(min)
-   * @param angle 最高仰角(°)
-   * @param status 启用/禁用状态
-   * @param satelliteId 卫星id
+   * @param telemetryPlan 圈次对象数组
    */
   saveOrUpdatePlan (telemetryPlan) {
     return axios.post(`${globalVariable.baseUrl.satManager}/telemetryPlan/saveOrUpdatePlan`, {
@@ -63,23 +56,6 @@ export default {
   remove (id) {
     return axios.post(`${globalVariable.baseUrl.satManager}/telemetryPlan/remove`, {
       id: id
-    })
-  },
-  /**
-   * 根据遥测圈次Id获取值班日志
-   * @param planId 测控圈次id
-   */
-  getCaretakerLogsByPlanId (planId) {
-    return axios.post(`${globalVariable.baseUrl.satManager}/telemetryPlan/getCaretakerLogsByPlanId`, {
-      planId: planId
-    })
-  },
-  /**
-   * 添加或修改值班日志
-   */
-  saveOrUpdateCaretakerLogs (caretakerLogs) {
-    return axios.post(`${globalVariable.baseUrl.satManager}/telemetryPlan/saveOrUpdateCaretakerLogs`, {
-      caretakerLogs: JSON.stringify(caretakerLogs)
     })
   },
   /**
