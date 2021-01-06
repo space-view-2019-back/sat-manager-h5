@@ -17,9 +17,10 @@
               </el-select>
             </el-form-item>
             <el-form-item label="接收情况" required>
-              <el-select v-model="data.isReceiveSuccess" placeholder="请选择">
-                <el-option :key="1" label="已接收" :value="true"></el-option>
-                <el-option :key="2" label="未接收" :value="false"></el-option>
+              <el-select v-model="data.receiveStatus" placeholder="请选择">
+                <el-option :key="1" label="未接收" :value="1"></el-option>
+                <el-option :key="2" label="已接收" :value="2"></el-option>
+                <el-option :key="2" label="接收失败" :value="3"></el-option>
               </el-select>
             </el-form-item>
             <el-form-item label="上注圈次" required>
@@ -144,7 +145,7 @@ export default {
         }
           break
         case '数传日志管理':
-          promise = await  PlanLogModel.saveOrUpdatePlanLogs(this.planLogs)
+          promise = await PlanLogModel.saveOrUpdatePlanLogs(this.planLogs)
           break
         default:
       }

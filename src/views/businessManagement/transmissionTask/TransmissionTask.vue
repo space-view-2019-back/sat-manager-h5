@@ -82,9 +82,9 @@
       </u-table-column>
       <u-table-column align="center" label="接收情况" min-width="90">
         <template slot-scope="{ row }">
-          <el-tag v-if="row.isReceiveSuccess==null">未接收</el-tag>
-          <el-tag v-else-if="row.isReceiveSuccess" type="success">已接收</el-tag>
-          <el-tag v-else type="danger">失败</el-tag>
+          <el-tag v-if="row.receiveStatus===1">未接收</el-tag>
+          <el-tag v-else-if="row.receiveStatus===2" type="success">已接收</el-tag>
+          <el-tag v-else-if="row.receiveStatus===3" type="danger">接收失败</el-tag>
         </template>
       </u-table-column>
       <u-table-column align="center" label="成像任务" min-width="90">
