@@ -427,7 +427,8 @@
     </el-dialog>
 
     <!-- 右下角操作区 -->
-    <div class="telemetry-plan__operation-container animate__animated animate__wobble">
+    <div v-if="permissions.includes(`${menu.id}:manage`)"
+         class="telemetry-plan__operation-container animate__animated animate__wobble">
       <el-button type="primary" icon="el-icon-save-batch" circle @click="showCreateDialog"/>
     </div>
   </div>

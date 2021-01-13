@@ -116,7 +116,9 @@
     <el-card class="mission-planning__plan-table" :shadow="'never'">
       <div slot="header" class="clearfix">
         <span>任务规划结果</span>
-        <el-button style="float: right; padding: 3px 0" type="text" @click="saveTaskPlans">保存任务规划</el-button>
+        <el-button v-if="permissions.includes(`${menu.id}:manage`)"
+                   style="float: right; padding: 3px 0" type="text" @click="saveTaskPlans">保存任务规划
+        </el-button>
       </div>
       <u-table :data="planTable.data" :height="planTable.height" fit beautifyTable :border="false"
                :row-class-name="paintConflictPlan">
@@ -234,7 +236,8 @@ import PlanSelectDialog from './components/PlanSelectDialog'
 import MissionModel from 'api/MissionModel'
 import DataTransmissionTaskModel from 'api/DataTransmissionTaskModel'
 import TelemetryPlanDisplay from 'views/businessManagement/missionPlanning/components/TelemetryPlanDisplay'
-import DataTransmissionTaskDisplay from 'views/businessManagement/missionPlanning/components/DataTransmissionTaskDisplay'
+import DataTransmissionTaskDisplay
+  from 'views/businessManagement/missionPlanning/components/DataTransmissionTaskDisplay'
 
 export default {
   components: {
