@@ -728,7 +728,6 @@ export default {
 
       this.manageDialog.duty.planLogs.forEach(item => {
         item.planId = id
-        item.systemType = 1
       })
 
       let promise = await PlanLogModel.saveOrUpdatePlanLogs(this.manageDialog.duty.planLogs)
