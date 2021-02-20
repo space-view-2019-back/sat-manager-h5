@@ -491,7 +491,7 @@ export default {
      */
     async initParamTransferData () {
       this.paramTransfer.toData = []
-      let promise = await ParamModel.getParamSearchTreeOptions()
+      let promise = await ParamModel.getSatPkgParamTree()
       let respData = promise.data
       let paramTransferData = []
       for (let satelliteInfo in respData) {

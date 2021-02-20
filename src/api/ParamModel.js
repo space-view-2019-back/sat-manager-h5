@@ -36,9 +36,9 @@ export default {
     })
   },
   /**
-   * 获取param select的options
+   * 获取1级为卫星名称，2级为遥测包名，3级为遥测参数的Tree
    */
-  getParamSearchTreeOptions () {
-    return axios.post(`${globalVariable.baseUrl.satManager}/param/getParamSearchTreeOptions`, {})
+  getSatPkgParamTree () {
+    return axios.post(`${globalVariable.baseUrl.satManager}/param/getSatPkgParamTree`, {})
   }
 }
