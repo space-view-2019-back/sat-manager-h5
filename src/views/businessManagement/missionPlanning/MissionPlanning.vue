@@ -709,7 +709,7 @@ $iconSize: 26px;
 
       /* 批量添加按钮 */
       .el-icon-save {
-        background: url("../../../icons/png/add.png") center no-repeat;
+        background: url("../../../icons/png/save.png") center no-repeat;
         background-size: cover;
 
         &:before {
