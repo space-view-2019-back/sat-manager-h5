@@ -226,7 +226,7 @@
       <div slot="footer">
         <div style="float: left" v-if="manageDialog.status==='update'">
           <el-popconfirm confirmButtonText='确认' cancelButtonText='取消' icon="el-icon-info" iconColor="red"
-                         title="是否确定删除该站点？" @onConfirm="removeStation">
+                         title="是否确定删除该站点？" @confirm="removeStation">
             <el-button type="danger" slot="reference" size="medium">删除站点</el-button>
           </el-popconfirm>
           <el-button type="warning" slot="reference" size="medium" style="margin-left: 10px"

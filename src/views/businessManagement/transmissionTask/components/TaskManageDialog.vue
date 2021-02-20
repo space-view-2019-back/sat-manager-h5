@@ -67,7 +67,7 @@
       </el-tabs>
       <div slot="footer">
         <el-popconfirm confirmButtonText='确认' cancelButtonText='取消' icon="el-icon-info" iconColor="red"
-                       title="是否确定删除该圈次？" @onConfirm="removeTask">
+                       title="是否确定删除该圈次？" @confirm="removeTask">
           <el-button type="danger" slot="reference" style="float: left" size="medium">
             删除圈次
           </el-button>

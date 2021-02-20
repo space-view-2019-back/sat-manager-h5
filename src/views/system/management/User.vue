@@ -31,7 +31,7 @@
         <template slot-scope="scope">
           <el-button type="primary" @click="showUpdate(scope.$index)">修改</el-button>
           <el-popconfirm confirmButtonText='确认' cancelButtonText='取消' icon="el-icon-info" iconColor="red"
-                         title="是否确定删除该用户？" @onConfirm="removeUser(scope.$index)">
+                         title="是否确定删除该用户？" @confirm="removeUser(scope.$index)">
             <el-button type="danger" slot="reference" style="margin-left: 8px">删除</el-button>
           </el-popconfirm>
           <el-button v-if="scope.row.status" style="margin-left: 8px" type="warning"
