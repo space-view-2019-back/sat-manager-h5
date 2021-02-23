@@ -50,7 +50,7 @@ export const constantRouterMap = [
       {
         path: '/roleManage',
         name: 'roleManage',
-        component: _import('system/management/Role')
+        component: _import('system/management/role/Role')
       },
       {
         path: '/userManage',

@@ -15,12 +15,11 @@ export default {
    * @param roleDesc 角色描述
    * @param permissionIds 角色权限
    */
-  createOrUpdateRole (roleId, roleName, roleDesc, permissionIds) {
-    return axios.post(`${globalVariable.baseUrl.satManager}/user/createOrUpdateRole`, {
-      id: roleId,
-      roleName: roleName,
-      roleDesc: roleDesc,
-      permissionIds: permissionIds
+  saveOrUpdate (roleInfo, permissionIds, paramIds) {
+    return axios.post(`${globalVariable.baseUrl.satManager}/user/saveOrUpdate`, {
+      roleInfo: JSON.stringify(roleInfo),
+      permissionIds: permissionIds,
+      paramIds: paramIds
     })
   },
   /**

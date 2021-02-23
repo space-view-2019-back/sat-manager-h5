@@ -3,17 +3,6 @@ import globalVariable from 'utils/globalVariable'
 
 export default {
   /**
-   * 获取b_param表数据（分页）
-   * @param condition 查询条件
-   * @param page 分页参数
-   */
-  getParamByConditionPaging (condition, page) {
-    return axios.post(`${globalVariable.baseUrl.satManager}/param/getParamByConditionPaging`, {
-      condition: JSON.stringify(condition),
-      page: JSON.stringify(page)
-    })
-  },
-  /**
    * 获取某星历史数据
    * @param satelliteId 卫星id
    */
@@ -40,5 +29,19 @@ export default {
    */
   getSatPkgParamTree () {
     return axios.post(`${globalVariable.baseUrl.satManager}/param/getSatPkgParamTree`, {})
+  },
+  /**
+   * 获取1级为卫星名称，2级为遥测包名，3级为遥测参数的Tree
+   */
+  getRoleSatPkgParamTree () {
+    return axios.post(`${globalVariable.baseUrl.satManager}/param/getRoleSatPkgParamTree`, {})
+  },
+  /**
+   * 获取符合条件的用户拥有权限的参数
+   */
+  getRoleParamsByCondition (condition) {
+    return axios.post(`${globalVariable.baseUrl.satManager}/param/getRoleParamsByCondition`, {
+      condition: JSON.stringify(condition),
+    })
   }
 }

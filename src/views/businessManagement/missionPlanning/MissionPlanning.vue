@@ -235,9 +235,8 @@ import TleDialog from './components/TleDialog'
 import PlanSelectDialog from './components/PlanSelectDialog'
 import MissionModel from 'api/MissionModel'
 import DataTransmissionTaskModel from 'api/DataTransmissionTaskModel'
-import TelemetryPlanDisplay from 'views/businessManagement/missionPlanning/components/TelemetryPlanDisplay'
-import DataTransmissionTaskDisplay
-  from 'views/businessManagement/missionPlanning/components/DataTransmissionTaskDisplay'
+import TelemetryPlanDisplay from './components/TelemetryPlanDisplay'
+import DataTransmissionTaskDisplay from './components/DataTransmissionTaskDisplay'
 
 export default {
   components: {

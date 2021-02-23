@@ -18,11 +18,7 @@
              :row-height="40" :border="false"
              :data-changes-scroll-top="false"
              beautifyTable :row-class-name="paintRow">
-      <u-table-column label="序号" align="center" min-width="50">
-        <template slot-scope="scope">
-          <span v-text="getTableIndex(scope)"></span>
-        </template>
-      </u-table-column>
+      <u-table-column label="序号" type="index" align="center" min-width="50"/>
 
       <u-table-column label="参数代号" align="center" min-width="70">
         <template slot-scope="scope">
@@ -60,14 +56,6 @@
         </template>
       </u-table-column>
     </u-table>
-
-    <!-- Pagination -->
-    <div class="telemetry-display__pagination-container">
-      <el-pagination background layout="total,prev, pager, next,jumper"
-                     :page-size="table.page.size" :total="table.page.total"
-                     :current-page.sync="table.page.current"
-                     @current-change="initPageDataByUrl"/>
-    </div>
   </div>
 </template>
 
@@ -97,12 +85,7 @@ export default {
       table: {
         height: '800px',
         data: [],
-        paraCodeParamMap: {}, // key为paraCode,value为paramObj的Map
-        page: {
-          size: 400,
-          current: 1,
-          total: 1
-        }
+        paraCodeParamMap: {} // key为paraCode,value为paramObj的Map
       }
     }
   },
@@ -135,10 +118,8 @@ export default {
           paraCodeType
         }
       }
-      let promise = await ParamModel.getParamByConditionPaging(condition, this.table.page)
-      const page = promise.data
-      this.table.page.total = page.total
-      this.table.data = page.records
+      let promise = await ParamModel.getRoleParamsByCondition(condition)
+      this.table.data = promise.data.info
     },
     /**
      * 将paramList转换成key为paraCode的paraCodeParamMap
@@ -341,13 +322,6 @@ export default {
         paraCodeType
       }
       await this.getParamsByCondition(condition)
-    }
-  },
-  computed: {
-    getTableIndex () {
-      return function (scope) {
-        return (this.table.page.current - 1) * this.table.page.size + scope.$index + 1
-      }
     }
   }
 }

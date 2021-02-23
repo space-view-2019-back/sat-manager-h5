@@ -246,7 +246,7 @@ export default {
      * 初始化参数穿梭框数据
      */
     async initParamTransferData () {
-      let promise = await ParamModel.getSatPkgParamTree()
+      let promise = await ParamModel.getRoleSatPkgParamTree()
       this.paramTransfer.toData = []
       let respData = promise.data
       let paramTransferData = []

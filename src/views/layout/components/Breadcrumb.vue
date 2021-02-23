@@ -26,15 +26,15 @@ export default {
   },
   methods: {
     async getBreadcrumb () {
-      let path = this.$route.path
-      let promise = await MenuModel.getMenuListByUrl(path)
-      this.menuTree = promise.data.info
-      /* 路由发生变化修改页面title */
-      let length = this.menuTree.length
-      let currentMenu = this.menuTree[--length]
-      if (currentMenu.name) {
-        document.title = currentMenu.name
-      }
+      // let path = this.$route.path
+      // let promise = await MenuModel.getMenuListByUrl(path)
+      // this.menuTree = promise.data.info
+      // /* 路由发生变化修改页面title */
+      // let length = this.menuTree.length
+      // let currentMenu = this.menuTree[--length]
+      // if (currentMenu.name) {
+      //   document.title = currentMenu.name
+      // }
     }
   }
 }
