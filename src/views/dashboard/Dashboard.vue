@@ -1,5 +1,5 @@
 <template>
-  <div>
+  <div v-if="permissions.includes(`${menu.id}:showPlan`)">
     <h1 style="text-align: center">遥测计划总览</h1>
     <!-- 全部用户信息显示 -->
     <u-table :data="tableData" element-loading-text="拼命加载中" v-loading.body="isTableLoading"
@@ -28,6 +28,14 @@
 import TelemetryPlanModel from 'api/TelemetryPlanModel'
 
 export default {
+  props: {
+    menu: {
+      type: Object
+    },
+    permissions: {
+      type: Array
+    }
+  },
   data () {
     return {
       tableData: [], // 表格的数据

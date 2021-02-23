@@ -41,7 +41,7 @@ export default {
    */
   getRoleParamsByCondition (condition) {
     return axios.post(`${globalVariable.baseUrl.satManager}/param/getRoleParamsByCondition`, {
-      condition: JSON.stringify(condition),
+      condition: JSON.stringify(condition)
     })
   }
 }
