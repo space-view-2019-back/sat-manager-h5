@@ -1,13 +1,5 @@
 <template>
   <div>
-    <!-- 添加用户 -->
-    <div>
-      <el-form>
-        <el-form-item>
-          <el-button type="primary" @click="showCreate">添加用户</el-button>
-        </el-form-item>
-      </el-form>
-    </div>
     <!-- 全部用户信息显示 -->
     <u-table :data="tableData" element-loading-text="拼命加载中" v-loading.body="isTableLoading"
              :border="false" fit highlight-current-row stripe beautifyTable>
@@ -46,8 +38,7 @@
 
     <el-dialog class="user__edit-dialog" :title="textMap[dialogStatus]" :visible.sync="dialogFormVisible"
                :close-on-click-modal=false>
-      <el-form :model="tempUser" label-position="right" label-width="80px"
-               style='width: 300px; margin-left:50px;'>
+      <el-form label-position="right" label-width="80px" style='width: 300px; margin-left:50px;'>
         <el-form-item class="user__edit-avatar-item">
           <el-avatar v-show="tempUser.nickname" v-text="tempUser.nickname"
                      class="user__avatar" shape="square" :size="60"/>
@@ -80,14 +71,18 @@
         <el-button v-else type="primary" @click="createOrUpdateUser">修 改</el-button>
       </div>
     </el-dialog>
+
+    <CornerButton :icons="['/png/save.png']" :click-event-names="['showCreate']"/>
   </div>
 </template>
 
 <script>
 import UserModel from 'api/UserModel'
 import RoleModel from 'api/RoleModel'
+import CornerButton from 'components/CornerButton'
 
 export default {
+  components: { CornerButton },
   data () {
     return {
       tableData: [], // 表格的数据
@@ -147,14 +142,14 @@ export default {
       let status = data.status
       this.dialogFormVisible = false
       this.$toastUtil.showMessage(`${this.textMap[this.dialogStatus]}${status ? '成功' : `失败,原因:${data.msg}`}`, status ? 'success' : 'error')
-      this.getAllUserInfos()
+      await this.getAllUserInfos()
     },
     async removeUser ($index) {
       let user = this.tableData[$index]
       let promise = await UserModel.removeUser(user.id)
       if (promise.data.status) {
         this.$toastUtil.showMessage('删除用户成功', 'success')
-        this.getAllUserInfos()
+        await this.getAllUserInfos()
       }
     },
     async toggleUserStatus ($index) {
@@ -163,7 +158,7 @@ export default {
       let promise = await UserModel.createOrUpdateUser(id, null, null, null, null, null, null, !status)
       if (promise.data.status) {
         this.$toastUtil.showMessage(`用户${status ? '禁用' : '启用'}成功`, 'success')
-        this.getAllUserInfos()
+        await this.getAllUserInfos()
       }
     },
     setTempUser (id, userCode, nickname, password, mobile, avatar, roleIds, status) {

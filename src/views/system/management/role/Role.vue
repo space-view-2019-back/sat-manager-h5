@@ -35,17 +35,19 @@
     <EditDialog v-if="editDialog.isVisible" :visible="editDialog.isVisible" ref="editDialog"/>
 
     <!-- 添加角色 -->
-    <div class="role__operation-container animate__animated animate__wobble">
-      <el-button type="primary" icon="el-icon-save-batch" circle @click="showCreate"/>
-    </div>
+    <CornerButton :icons="['/png/save.png']" :click-event-names="['showCreate']"/>
   </div>
 </template>
 <script>
 import RoleModel from 'api/RoleModel'
 import EditDialog from './component/EditDialog'
+import CornerButton from 'components/CornerButton'
 
 export default {
-  components: { EditDialog },
+  components: {
+    EditDialog,
+    CornerButton
+  },
   data () {
     return {
       roleTable: {
@@ -102,37 +104,6 @@ export default {
   &__role-user {
     display: inline-block;
     vertical-align: middle;
-  }
-
-  /* 右下角操作按钮区 */
-  &__operation-container {
-    display: flex;
-    flex-direction: column;
-    position: absolute;
-    right: 15px;
-    bottom: 10px;
-    align-items: flex-end;
-
-    &:hover {
-      animation: heartBeat;
-      animation-duration: 2s;
-    }
-
-    button {
-      margin-bottom: 8px;
-      padding: 6px !important;
-      /* 批量添加按钮 */
-      .el-icon-save-batch {
-        background: url("../../../../icons/png/save.png") center no-repeat;
-        background-size: cover;
-
-        &:before {
-          content: "替";
-          font-size: 26px;
-          visibility: hidden;
-        }
-      }
-    }
   }
 }
 </style>

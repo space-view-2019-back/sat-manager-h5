@@ -426,11 +426,9 @@
       </el-form>
     </el-dialog>
 
-    <!-- 右下角操作区 -->
-    <div v-if="permissions.includes(`${menu.id}:manage`)"
-         class="telemetry-plan__operation-container animate__animated animate__wobble">
-      <el-button type="primary" icon="el-icon-save-batch" circle @click="showCreateDialog"/>
-    </div>
+    <!-- 批量新建圈次 -->
+    <CornerButton v-if="permissions.includes(`${menu.id}:manage`)"
+                  :icons="['/png/saveBatch.png']" :click-event-names="['showCreateDialog']"/>
   </div>
 </template>
 
@@ -442,10 +440,13 @@ import DingTalkModel from 'api/DingTalkModel'
 import PlanInstructionModel from 'api/PlanInstructionModel'
 import FrameQualityChart from 'views/businessManagement/telemetryPlan/components/FrameQualityChart'
 import PlanLogModel from 'api/PlanLogModel'
+import CornerButton from 'components/CornerButton'
 
 export default {
-  components: { FrameQualityChart },
-  comments: { FrameQualityChart },
+  components: {
+    FrameQualityChart,
+    CornerButton
+  },
   props: {
     menu: {
       type: Object
@@ -1203,37 +1204,6 @@ $iconSize: 26px;
     display: flex;
     justify-content: center;
     flex-wrap: wrap;
-  }
-
-  /* 右下角操作按钮区 */
-  &__operation-container {
-    display: flex;
-    flex-direction: column;
-    position: absolute;
-    right: 15px;
-    bottom: 10px;
-    align-items: flex-end;
-
-    &:hover {
-      animation: heartBeat;
-      animation-duration: 2s;
-    }
-
-    button {
-      margin-bottom: 8px;
-      padding: $iconContainerSize !important;
-      /* 批量添加按钮 */
-      .el-icon-save-batch {
-        background: url("../../../icons/png/saveBatch.png") center no-repeat;
-        background-size: cover;
-
-        &:before {
-          content: "替";
-          font-size: $iconSize;
-          visibility: hidden;
-        }
-      }
-    }
   }
 
   /* collapse上的搜索bar */

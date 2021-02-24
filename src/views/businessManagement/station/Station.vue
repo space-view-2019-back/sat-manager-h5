@@ -240,22 +240,20 @@
     </el-dialog>
 
     <!-- 右下角操作区 -->
-    <div class="station__global-icon animate__animated animate__wobble">
-      <el-button type="primary" icon="el-icon-global" circle @click="showCesiumDialog"/>
-    </div>
-    <div class="station__save-icon animate__animated animate__wobble">
-      <el-button type="primary" icon="el-icon-save" circle @click="showSaveDialog"/>
-    </div>
+    <CornerButton :icons="['/png/global.png','/png/save.png']"
+                  :click-event-names="['showCesiumDialog','showSaveDialog']"/>
   </div>
 </template>
 
 <script>
 import StationModel from 'api/StationModel'
 import CesiumViewer from 'components/CesiumViewer'
+import CornerButton from 'components/CornerButton'
 
 export default {
   components: {
-    CesiumViewer
+    CesiumViewer,
+    CornerButton
   },
   props: {
     menu: {
@@ -601,70 +599,6 @@ $iconContainerSize: 6px;
 $iconSize: 26px;
 
 .station {
-  /* 右下角操作按钮区 */
-  &__global-icon {
-    display: flex;
-    flex-direction: column;
-    position: absolute;
-    right: 15px;
-    bottom: 55px;
-    align-items: flex-end;
-
-    &:hover {
-      animation: heartBeat;
-      animation-duration: 2s;
-    }
-
-    button {
-      margin-bottom: 8px;
-      padding: $iconContainerSize !important;
-
-      /* 批量添加按钮 */
-      .el-icon-global {
-        background: url("../../../icons/png/global.png") center no-repeat;
-        background-size: cover;
-
-        &:before {
-          content: "替";
-          font-size: $iconSize;
-          visibility: hidden;
-        }
-      }
-    }
-  }
-
-  /* 右下角操作按钮区 */
-  &__save-icon {
-    display: flex;
-    flex-direction: column;
-    position: absolute;
-    right: 15px;
-    bottom: 10px;
-    align-items: flex-end;
-
-    &:hover {
-      animation: heartBeat;
-      animation-duration: 2s;
-    }
-
-    button {
-      margin-bottom: 8px;
-      padding: $iconContainerSize !important;
-
-      /* 批量添加按钮 */
-      .el-icon-save {
-        background: url("../../../icons/png/save.png") center no-repeat;
-        background-size: cover;
-
-        &:before {
-          content: "替";
-          font-size: $iconSize;
-          visibility: hidden;
-        }
-      }
-    }
-  }
-
   /* 搜索表单 */
   &__search-form {
     display: flex;
