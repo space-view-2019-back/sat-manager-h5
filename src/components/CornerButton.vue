@@ -2,6 +2,7 @@
   <div class="corner-button__container">
     <div class="animate__animated animate__wobble" ref="buttonContainer">
       <el-button type="primary" v-for="(item,index) in icons" :key="index"
+                 style="background-color: royalblue"
                  icon="el-icon-save-batch" @click="onButtonClick(index)" circle/>
     </div>
   </div>

@@ -149,12 +149,13 @@ export default {
    * post方法，对应post请求
    * @param {String} url [请求的url地址]
    * @param {Object} params [请求时携带的参数]
+   * @param {Object} config [请求时携带的config]
    */
-  post (url, params) {
+  post (url, params, config = null) {
     return new Promise((resolve, reject) => {
       instance.post(url, qs.stringify(params, {
         arrayFormat: 'repeat'
-      }))
+      }), config)
         .then(res => {
           resolve(res)
         })

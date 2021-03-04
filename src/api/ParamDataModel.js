@@ -69,5 +69,20 @@ export default {
       searchTimeRange: searchTimeRange,
       searchTimeType: searchTimeType
     })
+  },
+  /**
+   * 导出paramData到Excel
+   */
+  exportParamDataToExcel (paraIds, isDelay, isShowInstructionInfo, isShowRawValue, searchTimeType, searchTimeRange) {
+    return axios.post(`${globalVariable.baseUrl.satManager}/paramData/exportParamDataToExcel`, {
+      paraIds: paraIds,
+      isDelay: isDelay,
+      isShowInstructionInfo: isShowInstructionInfo,
+      isShowRawValue: isShowRawValue,
+      searchTimeRange: searchTimeRange,
+      searchTimeType: searchTimeType
+    }, {
+      responseType: 'arraybuffer'
+    })
   }
 }

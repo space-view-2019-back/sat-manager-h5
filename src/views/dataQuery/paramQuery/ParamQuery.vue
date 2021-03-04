@@ -1,5 +1,6 @@
 <template>
-  <div class="param-query__main-container">
+  <div class="param-query__main-container" v-loading.fullscreen.lock="isExporting"
+       element-loading-text="数据导出中...">
     <el-collapse accordion value="searchForm" class="param-query__search-form-collapse"
                  @change="onSearchCollapseChange">
       <el-collapse-item name="searchForm">
@@ -58,6 +59,9 @@
           <!-- SubmitButton -->
           <el-form-item>
             <el-button type="primary" @click="QueryByCondition(1)">查询</el-button>
+            <el-button type="warning" style="background: mediumseagreen;border-color: mediumseagreen"
+                       @click="openExportMessageBox">导出Excel
+            </el-button>
           </el-form-item>
         </el-form>
       </el-collapse-item>
@@ -95,6 +99,7 @@
 <script>
 import ParamDataModel from 'api/ParamDataModel'
 import ParamModel from 'api/ParamModel'
+import exportUtil from 'utils/exportUtil'
 
 export default {
   data () {
@@ -132,8 +137,9 @@ export default {
         fromData: [],
         toData: []
       },
-      /* 是否正在查询标志 */
-      isQuerying: false,
+      /* 标志 */
+      isQuerying: false, // 是否正在查询数据
+      isExporting: false, // 是否正在导出数据
       /* DataTable所用参数 */
       tableColumn: null,
       tableData: [],
@@ -152,6 +158,41 @@ export default {
     this.initTable()
   },
   methods: {
+    /**
+     * 打开导出MessageBox
+     */
+    openExportMessageBox () {
+      this.$confirm('是否导出当前查询条件数据？', '提示', {
+        confirmButtonText: '确定',
+        cancelButtonText: '取消',
+        type: 'warning'
+      }).then(() => {
+        this.exportToExcel()
+      }).catch(() => {
+        this.$message({
+          type: 'info',
+          message: '导出操作取消'
+        })
+      })
+    },
+    /**
+     * 导出数据到Excel
+     */
+    exportToExcel () {
+      /* 校验查询条件是否设置完全 */
+      if (!this.validQueryCondition()) {
+        this.$toastUtil.showMessage('查询条件未设置完全！', 'error')
+        return
+      }
+      this.isExporting = true
+      this.getSelectedParams()
+      let promise = ParamDataModel.exportParamDataToExcel(Object.values(this.selectedParams), this.switches.isDelay,
+          this.switches.isShowInstructionInfo, this.switches.isShowRawValue, this.searchTime.type, this.searchTime.range)
+      promise.then(response => {
+        exportUtil.exportExcel(response.data, response)
+        this.isExporting = false
+      })
+    },
     /**
      * toggle参数穿梭框显示
      */
