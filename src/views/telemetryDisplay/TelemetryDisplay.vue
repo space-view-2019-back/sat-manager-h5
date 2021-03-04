@@ -180,7 +180,6 @@ export default {
         return
       }
       this.$objectUtil.parseJsonToObj(message).forEach((value) => {
-        debugger
         let { paraCode, rawValueHex, paraValueWithUnit, minValue, maxValue, errorFlag, satelliteTime, dataUpdateTime } = value
         let param = this.table.paraCodeParamMap[paraCode]
         if (!param) {
@@ -206,9 +205,8 @@ export default {
             break
           default:
         }
+        this.$refs.plTable.reloadData(this.table.data)
       })
-
-      this.$refs.plTable.reloadData(this.table.data)
     },
     /**
      * 初始化WebSocket
