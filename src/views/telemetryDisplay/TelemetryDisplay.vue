@@ -13,7 +13,7 @@
 
     <u-table ref="plTable" class="telemetry-display__table"
              stripe empty-text="暂无数据..." size="small"
-             :data="table.data" use-virtual :excess-rows="0"
+             use-virtual :excess-rows="0"
              :max-height="table.height" header-drag-style
              :row-height="40" :border="false"
              :data-changes-scroll-top="false"
@@ -120,6 +120,7 @@ export default {
       }
       let promise = await ParamModel.getRoleParamsByCondition(condition)
       this.table.data = promise.data.info
+      this.$refs.plTable.reloadData(this.table.data)
     },
     /**
      * 将paramList转换成key为paraCode的paraCodeParamMap
@@ -179,31 +180,35 @@ export default {
         return
       }
       this.$objectUtil.parseJsonToObj(message).forEach((value) => {
+        debugger
         let { paraCode, rawValueHex, paraValueWithUnit, minValue, maxValue, errorFlag, satelliteTime, dataUpdateTime } = value
         let param = this.table.paraCodeParamMap[paraCode]
-        if (param) {
-          /* 设置源码值、设置工程值、星时 */
-          param.rawValueHex = rawValueHex
-          param.satelliteTime = satelliteTime
-          param.dataUpdateTime = dataUpdateTime
-          /* 门限异常标志、工程值 */
-          param.errorFlag = errorFlag
-          param.paraValue = paraValueWithUnit
+        if (!param) {
+          return
+        }
+        /* 设置源码值、设置工程值、星时 */
+        param.rawValueHex = rawValueHex
+        param.satelliteTime = satelliteTime
+        param.dataUpdateTime = dataUpdateTime
+        /* 门限异常标志、工程值 */
+        param.errorFlag = errorFlag
+        param.paraValue = paraValueWithUnit
 
-          switch (errorFlag) {
-            case 1:
-              param.paraValue += `(${minValue},${maxValue})`
-              break
-            case 2:
-              param.paraValue += '(状态错误)'
-              break
-            case 3:
-              param.paraValue += '(随时间变化错误)'
-              break
-            default:
-          }
+        switch (errorFlag) {
+          case 1:
+            param.paraValue += `(${minValue},${maxValue})`
+            break
+          case 2:
+            param.paraValue += '(状态错误)'
+            break
+          case 3:
+            param.paraValue += '(随时间变化错误)'
+            break
+          default:
         }
       })
+
+      this.$refs.plTable.reloadData(this.table.data)
     },
     /**
      * 初始化WebSocket
