@@ -218,13 +218,13 @@ export default {
           type: 'category',
           data: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
           axisLabel: {
-            color: "#ff0" //刻度线标签颜色
+            color: "#ffffffad" //刻度线标签颜色
           }
         },
         yAxis: {
           type: 'value',
           axisLabel: {
-            color: "#ff0" //刻度线标签颜色
+            color: "#ffffffad" //刻度线标签颜色
           },
           min: 0,
           max: 255
