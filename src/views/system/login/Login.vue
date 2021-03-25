@@ -1,30 +1,52 @@
 <template>
-  <div class="login-page__container" @click="verify.visible=false">
+  <div class="login-page__container"
+       @click="verify.visible=false">
     <el-card class="login-page__login-card">
       <h3 class="login-page__title">卫星运管系统</h3>
       <el-form label-width="80px">
         <el-form-item label="用户名">
-          <el-input placeholder="请输入用户名" prefix-icon="el-icon-s-custom" v-model.trim="form.username"
+          <el-input placeholder="请输入用户名"
+                    prefix-icon="el-icon-s-custom"
+                    v-model.trim="form.username"
                     @keyup.enter.native="submitForm">
           </el-input>
         </el-form-item>
         <el-form-item label="密码">
-          <el-input placeholder="请输入密码" prefix-icon="el-icon-s-goods" show-password v-model.trim="form.password"
+          <el-input placeholder="请输入密码"
+                    prefix-icon="el-icon-s-goods"
+                    show-password
+                    v-model.trim="form.password"
                     @keyup.enter.native="submitForm">
           </el-input>
         </el-form-item>
         <!-- 提交、重置和验证码弹窗 -->
         <el-form-item class="login-page__button-container">
-          <el-popover width="400" trigger="manual" placement="bottom" v-model="verify.visible">
-            <slide-verify :l="42" :r="10" :w="400" :h="155" :imgs="verify.imgs" slider-text="向右滑动"
-                          @success="onSuccess" @fail="onFail" @refresh="onRefresh" ref="verify"/>
+          <el-popover width="400"
+                      trigger="manual"
+                      placement="bottom"
+                      v-model="verify.visible">
+            <slide-verify :l="42"
+                          :r="10"
+                          :w="400"
+                          :h="155"
+                          :imgs="verify.imgs"
+                          slider-text="向右滑动"
+                          @success="onSuccess"
+                          @fail="onFail"
+                          @refresh="onRefresh"
+                          ref="verify" />
             <p>{{ verify.msg }}</p>
-            <el-button slot="reference" type="primary" @click.stop="submitForm">登录</el-button>
+            <el-button slot="reference"
+                       type="primary"
+                       @click.stop="submitForm">登录</el-button>
           </el-popover>
           <el-button @click="resetForm()">重置</el-button>
         </el-form-item>
       </el-form>
     </el-card>
+    <div>
+      <router-link to="trafficMonitoring">111</router-link>
+    </div>
   </div>
 </template>
 

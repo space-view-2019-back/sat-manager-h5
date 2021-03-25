@@ -14,19 +14,22 @@ export default {
     let isMobile = this.$fun.isMobile()
     if (isMobile) {
       this.$toastUtil.showNotification('提示', '系统尚未做移动端适配，页面布局可能错乱，浏览页面时隐藏菜单可获得更佳体验！'
-          , 'error', '10000')
+        , 'error', '10000')
     }
   }
 }
 </script>
 
 <style>
-html, body, #app {
+html,
+body,
+#app {
   margin: 0;
   padding: 0;
   width: 100vw;
   height: 100vh;
-  font-family: Helvetica Neue, Helvetica, PingFang SC, Hiragino Sans GB, Microsoft YaHei, Arial, sans-serif !important;
+  font-family: Helvetica Neue, Helvetica, PingFang SC, Hiragino Sans GB,
+    Microsoft YaHei, Arial, sans-serif !important;
 }
 
 * {

@@ -1,355 +1,621 @@
 <template>
   <div>
-    <el-collapse accordion value="searchForm" class="telemetry-plan__search-form-collapse"
+    <el-collapse accordion
+                 value="searchForm"
+                 class="telemetry-plan__search-form-collapse"
                  @change="onSearchCollapseChange">
       <el-collapse-item name="searchForm">
         <template slot="title">
           查询条件<i class="header-icon el-icon-search"></i>
         </template>
-        <el-form :inline="true" class="telemetry-plan__search-form">
+        <el-form :inline="true"
+                 class="telemetry-plan__search-form">
           <!-- 是否过境 -->
           <el-form-item label="是否过境">
-            <el-select v-model="tempSearch.passType" placeholder="过境类型" style="width: 125px;">
-              <el-option v-for="item in option.passType" :key="item.value" :label="item.label" :value="item.value"/>
+            <el-select v-model="tempSearch.passType"
+                       placeholder="过境类型"
+                       style="width: 125px;">
+              <el-option v-for="item in option.passType"
+                         :key="item.value"
+                         :label="item.label"
+                         :value="item.value" />
             </el-select>
           </el-form-item>
           <!-- 卫星型号 -->
           <el-form-item label="卫星型号">
-            <el-select v-model="tempSearch.satelliteId" placeholder="请选择卫星型号" clearable style="width: 150px;">
-              <el-option v-for="item in option.satellites" :key="item.value" :label="item.label" :value="item.value"/>
+            <el-select v-model="tempSearch.satelliteId"
+                       placeholder="请选择卫星型号"
+                       clearable
+                       style="width: 150px;">
+              <el-option v-for="item in option.satellites"
+                         :key="item.value"
+                         :label="item.label"
+                         :value="item.value" />
             </el-select>
           </el-form-item>
           <!-- 站点名称 -->
           <el-form-item label="值班人员">
-            <el-select v-model="tempSearch.caretakerUserId" placeholder="值班人员" clearable style="width: 110px;">
-              <el-option v-for="item in option.caretakers" :key="item.value"
-                         :label="item.label" :value="item.value"/>
+            <el-select v-model="tempSearch.caretakerUserId"
+                       placeholder="值班人员"
+                       clearable
+                       style="width: 110px;">
+              <el-option v-for="item in option.caretakers"
+                         :key="item.value"
+                         :label="item.label"
+                         :value="item.value" />
             </el-select>
           </el-form-item>
           <!-- 站点名称 -->
           <el-form-item label="站点名称">
-            <el-input v-model="tempSearch.station" placeholder="请输入站点名称" style="width: 135px;"/>
+            <el-input v-model="tempSearch.station"
+                      placeholder="请输入站点名称"
+                      style="width: 135px;" />
           </el-form-item>
           <!-- 时间类型 -->
           <el-form-item label="时间类型">
-            <el-select v-model="tempSearch.timeType" placeholder="时间类型" style="width: 135px">
-              <el-option v-for="item in option.timeType" :key="item.value" :label="item.label" :value="item.value"/>
+            <el-select v-model="tempSearch.timeType"
+                       placeholder="时间类型"
+                       style="width: 135px">
+              <el-option v-for="item in option.timeType"
+                         :key="item.value"
+                         :label="item.label"
+                         :value="item.value" />
             </el-select>
-            <el-date-picker v-model="tempSearch.timeRange" type="datetimerange"
+            <el-date-picker v-model="tempSearch.timeRange"
+                            type="datetimerange"
                             :picker-options="tempSearch.timePickerOptions"
-                            range-separator="至" start-placeholder="开始时间" end-placeholder="结束时间"
-                            class="telemetry-plan__time-condition" value-format="yyyy-MM-dd HH:mm:ss">
+                            range-separator="至"
+                            start-placeholder="开始时间"
+                            end-placeholder="结束时间"
+                            class="telemetry-plan__time-condition"
+                            value-format="yyyy-MM-dd HH:mm:ss">
             </el-date-picker>
           </el-form-item>
           <!-- SubmitButton -->
           <el-form-item>
-            <el-button type="primary" @click="getTelemetryPlansByCondition(1,true)">查询</el-button>
+            <el-button type="primary"
+                       @click="getTelemetryPlansByCondition(1,true)">查询</el-button>
           </el-form-item>
         </el-form>
       </el-collapse-item>
     </el-collapse>
 
     <!-- Plan Table  -->
-    <u-table ref="plTable" :data="table.data" :height="table.height"
+    <u-table ref="plTable"
+             :data="table.data"
+             :height="table.height"
              v-loading.body="table.isLoading"
              element-loading-text="拼命加载中"
              element-loading-spinner="el-icon-loading"
              element-loading-background="rgba(255, 255, 255, 0.8)"
-             :border="false" fit highlight-current-row
-             class="telemetry-plan__table" beautifyTable
-             :row-class-name="paintRow" :data-changes-scroll-top="false">
-      <u-table-column align="center" type="index" label="序号" width="70"/>
-      <u-table-column align="center" label="名称" prop="code" min-width="100"/>
-      <u-table-column align="center" label="所属卫星" prop="satellite.cnName" width="80"/>
-      <u-table-column align="center" label="站点" prop="station" min-width="70"/>
-      <u-table-column align="center" label="计划开始时间" min-width="105">
+             :border="false"
+             fit
+             highlight-current-row
+             class="telemetry-plan__table"
+             beautifyTable
+             :row-class-name="paintRow"
+             :data-changes-scroll-top="false">
+      <u-table-column align="center"
+                      type="index"
+                      label="序号"
+                      width="70" />
+      <u-table-column align="center"
+                      label="名称"
+                      prop="code"
+                      min-width="100" />
+      <u-table-column align="center"
+                      label="所属卫星"
+                      prop="satellite.cnName"
+                      width="80" />
+      <u-table-column align="center"
+                      label="站点"
+                      prop="station"
+                      min-width="70" />
+      <u-table-column align="center"
+                      label="计划开始时间"
+                      min-width="105">
         <template slot-scope="scope">
-          <div v-html="scope.row.scheduledStartTime.slice(0,10)+'<br/>'+scope.row.scheduledStartTime.slice(11)"/>
+          <div v-html="scope.row.scheduledStartTime.slice(0,10)+'<br/>'+scope.row.scheduledStartTime.slice(11)" />
         </template>
       </u-table-column>
-      <u-table-column align="center" label="计划结束时间" min-width="105">
+      <u-table-column align="center"
+                      label="计划结束时间"
+                      min-width="105">
         <template slot-scope="scope">
-          <div v-html="scope.row.scheduledEndTime.slice(0,10)+'<br/>'+scope.row.scheduledEndTime.slice(11)"/>
+          <div v-html="scope.row.scheduledEndTime.slice(0,10)+'<br/>'+scope.row.scheduledEndTime.slice(11)" />
         </template>
       </u-table-column>
-      <u-table-column align="center" label="实际开始时间" min-width="105">
+      <u-table-column align="center"
+                      label="实际开始时间"
+                      min-width="105">
         <template slot-scope="scope">
           <div v-if="scope.row.actualStartTime"
-               v-html="scope.row.actualStartTime.slice(0,10)+'<br/>'+scope.row.actualStartTime.slice(11)"/>
-          <div v-else v-text="'暂无'" style="color: gray;"/>
+               v-html="scope.row.actualStartTime.slice(0,10)+'<br/>'+scope.row.actualStartTime.slice(11)" />
+          <div v-else
+               v-text="'暂无'"
+               style="color: gray;" />
         </template>
       </u-table-column>
-      <u-table-column align="center" label="实际结束时间" min-width="105">
+      <u-table-column align="center"
+                      label="实际结束时间"
+                      min-width="105">
         <template slot-scope="scope">
           <div v-if="scope.row.actualEndTime"
-               v-html="scope.row.actualEndTime.slice(0,10)+'<br/>'+scope.row.actualEndTime.slice(11)"/>
-          <div v-else v-text="'暂无'" style="color: gray;"/>
+               v-html="scope.row.actualEndTime.slice(0,10)+'<br/>'+scope.row.actualEndTime.slice(11)" />
+          <div v-else
+               v-text="'暂无'"
+               style="color: gray;" />
         </template>
       </u-table-column>
-      <u-table-column align="center" label="计划时长(min)" min-width="110">
+      <u-table-column align="center"
+                      label="计划时长(min)"
+                      min-width="110">
         <template slot-scope="scope">
           <div v-if="scope.row.scheduledDuration"
-               v-text="parseFloat(scope.row.scheduledDuration).toFixed(2)"/>
-          <div v-else v-text="'暂无'" style="color: gray;"/>
+               v-text="parseFloat(scope.row.scheduledDuration).toFixed(2)" />
+          <div v-else
+               v-text="'暂无'"
+               style="color: gray;" />
         </template>
       </u-table-column>
-      <u-table-column align="center" label="最高仰角(°)" prop="maxElevation" width="100">
+      <u-table-column align="center"
+                      label="最高仰角(°)"
+                      prop="maxElevation"
+                      width="100">
         <template slot-scope="scope">
           <div v-if="scope.row.maxElevation"
-               v-text="parseFloat(scope.row.maxElevation).toFixed(2)"/>
-          <div v-else v-text="'暂无'" style="color: gray;"/>
+               v-text="parseFloat(scope.row.maxElevation).toFixed(2)" />
+          <div v-else
+               v-text="'暂无'"
+               style="color: gray;" />
         </template>
       </u-table-column>
-      <u-table-column align="center" label="是否上注指令" width="140">
+      <u-table-column align="center"
+                      label="是否上注指令"
+                      width="140">
         <template slot-scope="scope">
-          <el-button v-if="scope.row.instructionListCount" type="text"
+          <el-button v-if="scope.row.instructionListCount"
+                     type="text"
                      @click="showInstructionDetailDialog(scope.row)">
             上注指令信息
           </el-button>
-          <div v-else style="color: gray">无上注指令</div>
+          <div v-else
+               style="color: gray">无上注指令</div>
         </template>
       </u-table-column>
-      <u-table-column align="center" label="值班人员" width="80">
+      <u-table-column align="center"
+                      label="值班人员"
+                      width="80">
         <template slot-scope="scope">
-          <el-tooltip v-if="scope.row.caretakerUser" :content="'手机号:'+scope.row.caretakerUser.mobile"
+          <el-tooltip v-if="scope.row.caretakerUser"
+                      :content="'手机号:'+scope.row.caretakerUser.mobile"
                       placement="bottom">
-            <el-tag v-text="scope.row.caretakerUser.nickname"/>
+            <el-tag v-text="scope.row.caretakerUser.nickname" />
           </el-tooltip>
-          <span v-else style="color: gray" v-text="'暂未设定'"/>
+          <span v-else
+                style="color: gray"
+                v-text="'暂未设定'" />
         </template>
       </u-table-column>
-      <u-table-column align="center" label="圈次详情" width="200">
+      <u-table-column align="center"
+                      label="圈次详情"
+                      width="200">
         <template slot-scope="scope">
-          <div v-if="scope.row.actualStartTime" class="telemetry-plan__detail">
+          <div v-if="scope.row.actualStartTime"
+               class="telemetry-plan__detail">
             <span style="color: seagreen;">质量
-              <el-badge class="badge-quality" v-if="scope.row.actualEndTime" :value="scope.row.qualityScore"/>
-              <el-badge class="badge-quality" v-else :value="0"/>
+              <el-badge class="badge-quality"
+                        v-if="scope.row.actualEndTime"
+                        :value="scope.row.qualityScore" />
+              <el-badge class="badge-quality"
+                        v-else
+                        :value="0" />
             </span>
             <span style="color: seagreen;margin-left: 6px">报警
-              <el-badge class="badge-warning" :value="scope.row.dingTalkLogListCount"/>
+              <el-badge class="badge-warning"
+                        :value="scope.row.dingTalkLogListCount" />
             </span>
-            <br/>
+            <br />
             <span style="color: seagreen;">错误
-              <el-badge class="badge-log" :value="scope.row.planLogListCount"/>
+              <el-badge class="badge-log"
+                        :value="scope.row.planLogListCount" />
             </span>
             <span style="color: seagreen;margin-left: 6px;">日志
-              <el-badge class="badge-description" :value="scope.row.description?1:0"/>
+              <el-badge class="badge-description"
+                        :value="scope.row.description?1:0" />
             </span>
-            <br/>
-            <el-button style="margin-top: -20px" type="text" @click="togglePlanDetailVisible(scope.row)">
+            <br />
+            <el-button style="margin-top: -20px"
+                       type="text"
+                       @click="togglePlanDetailVisible(scope.row)">
               {{ '查看详情' }}
             </el-button>
           </div>
           <div v-else-if="!scope.row.actualStartTime && (new Date()-new Date(scope.row.scheduledEndTime))>0"
                class="telemetry-plan__detail">
             <span style="color: seagreen;">质量
-              <el-badge class="badge-disabled" :value="0"/>
+              <el-badge class="badge-disabled"
+                        :value="0" />
             </span>
             <span style="color: seagreen;margin-left: 6px">报警
-              <el-badge class="badge-disabled" :value="0"/>
+              <el-badge class="badge-disabled"
+                        :value="0" />
             </span>
-            <br/>
+            <br />
             <span style="color: seagreen;">错误
-              <el-badge class="badge-disabled" :value="0"/>
+              <el-badge class="badge-disabled"
+                        :value="0" />
             </span>
             <span style="color: seagreen;margin-left: 6px;">日志
-              <el-badge class="badge-description" :value="scope.row.description?1:0"/>
+              <el-badge class="badge-description"
+                        :value="scope.row.description?1:0" />
             </span>
-            <br/>
-            <el-button style="margin-top: -20px" type="text" @click="togglePlanDetailVisible(scope.row)">
+            <br />
+            <el-button style="margin-top: -20px"
+                       type="text"
+                       @click="togglePlanDetailVisible(scope.row)">
               {{ '查看详情' }}
             </el-button>
           </div>
-          <div v-else style="color: grey">未过境暂无详情</div>
+          <div v-else
+               style="color: grey">未过境暂无详情</div>
         </template>
       </u-table-column>
-      <u-table-column align="center" label="管理" min-width="100"
+      <u-table-column align="center"
+                      label="管理"
+                      min-width="100"
                       v-if="permissions.includes(`${menu.id}:manage`)">
         <template slot-scope="scope">
-          <el-button type="primary" @click="showManageDialog(scope.row.id)">管理</el-button>
+          <el-button type="primary"
+                     @click="showManageDialog(scope.row.id)">管理</el-button>
         </template>
       </u-table-column>
     </u-table>
     <!-- Plan Pagination -->
     <div class="telemetry-plan__pagination-container">
-      <el-pagination background layout="total,prev, pager, next,jumper"
-                     :page-size="table.page.size" :total="table.page.total"
+      <el-pagination background
+                     layout="total,prev, pager, next,jumper"
+                     :page-size="table.page.size"
+                     :total="table.page.total"
                      :current-page.sync="table.page.current"
-                     @current-change="getTelemetryPlansByCondition"/>
+                     @current-change="getTelemetryPlansByCondition" />
     </div>
 
     <!-- 管理dialog -->
     <el-dialog class="telemetry-plan__manage-dialog"
-               :title="manageDialog.activeTab" :visible.sync="manageDialog.visible">
-      <el-tabs v-model="manageDialog.activeTab" style="height:55vh;overflow-y: scroll">
+               :title="manageDialog.activeTab"
+               :visible.sync="manageDialog.visible">
+      <el-tabs v-model="manageDialog.activeTab"
+               style="height:55vh;overflow-y: scroll">
         <!-- 圈次管理Tab -->
-        <el-tab-pane label="圈次管理" name="圈次管理">
-          <el-form :model="manageDialog.plan" label-position="right" label-width="100px">
-            <el-form-item label="圈次名称" required>
-              <el-input type="text" v-model="manageDialog.plan.code" disabled/>
+        <el-tab-pane label="圈次管理"
+                     name="圈次管理">
+          <el-form :model="manageDialog.plan"
+                   label-position="right"
+                   label-width="100px">
+            <el-form-item label="圈次名称"
+                          required>
+              <el-input type="text"
+                        v-model="manageDialog.plan.code"
+                        disabled />
             </el-form-item>
-            <el-form-item label="站点" required>
-              <el-input type="text" v-model="manageDialog.plan.station"/>
+            <el-form-item label="站点"
+                          required>
+              <el-input type="text"
+                        v-model="manageDialog.plan.station" />
             </el-form-item>
-            <el-form-item label="计划开始时间" required>
-              <el-date-picker v-model="manageDialog.plan.scheduledStartTime" type="datetime" placeholder="选择日期时间"
-                              value-format="yyyy-MM-dd HH:mm:ss" @change="onManageTimeChange()"/>
+            <el-form-item label="计划开始时间"
+                          required>
+              <el-date-picker v-model="manageDialog.plan.scheduledStartTime"
+                              type="datetime"
+                              placeholder="选择日期时间"
+                              value-format="yyyy-MM-dd HH:mm:ss"
+                              @change="onManageTimeChange()" />
             </el-form-item>
-            <el-form-item label="计划结束时间" required>
-              <el-date-picker v-model="manageDialog.plan.scheduledEndTime" type="datetime" placeholder="选择日期时间"
-                              value-format="yyyy-MM-dd HH:mm:ss" @change="onManageTimeChange()">
+            <el-form-item label="计划结束时间"
+                          required>
+              <el-date-picker v-model="manageDialog.plan.scheduledEndTime"
+                              type="datetime"
+                              placeholder="选择日期时间"
+                              value-format="yyyy-MM-dd HH:mm:ss"
+                              @change="onManageTimeChange()">
               </el-date-picker>
             </el-form-item>
-            <el-form-item label="实际开始时间" required>
-              <el-date-picker v-model="manageDialog.plan.actualStartTime" type="datetime"
-                              placeholder="选择日期时间" value-format="yyyy-MM-dd HH:mm:ss"/>
+            <el-form-item label="实际开始时间"
+                          required>
+              <el-date-picker v-model="manageDialog.plan.actualStartTime"
+                              type="datetime"
+                              placeholder="选择日期时间"
+                              value-format="yyyy-MM-dd HH:mm:ss" />
             </el-form-item>
-            <el-form-item label="实际结束时间" required>
-              <el-date-picker v-model="manageDialog.plan.actualEndTime" type="datetime" placeholder="选择日期时间"
+            <el-form-item label="实际结束时间"
+                          required>
+              <el-date-picker v-model="manageDialog.plan.actualEndTime"
+                              type="datetime"
+                              placeholder="选择日期时间"
                               value-format="yyyy-MM-dd HH:mm:ss">
               </el-date-picker>
             </el-form-item>
-            <el-form-item label="计划时长(min)" required>
-              <el-input type="text" v-model="manageDialog.plan.scheduledDuration" disabled/>
+            <el-form-item label="计划时长(min)"
+                          required>
+              <el-input type="text"
+                        v-model="manageDialog.plan.scheduledDuration"
+                        disabled />
             </el-form-item>
-            <el-form-item label="最高仰角(°)" required>
-              <el-input type="text" v-model="manageDialog.plan.maxElevation"/>
+            <el-form-item label="最高仰角(°)"
+                          required>
+              <el-input type="text"
+                        v-model="manageDialog.plan.maxElevation" />
             </el-form-item>
-            <el-form-item label="卫星型号" required>
-              <el-select v-model="manageDialog.plan.satelliteId" placeholder="请选择卫星型号">
-                <el-option v-for="item in option.satellites" :key="item.value" :label="item.label" :value="item.value"/>
+            <el-form-item label="卫星型号"
+                          required>
+              <el-select v-model="manageDialog.plan.satelliteId"
+                         placeholder="请选择卫星型号">
+                <el-option v-for="item in option.satellites"
+                           :key="item.value"
+                           :label="item.label"
+                           :value="item.value" />
               </el-select>
             </el-form-item>
-            <el-form-item label="值班人员" required>
-              <el-select v-model="manageDialog.plan.caretakerUserId" placeholder="值班人员">
-                <el-option v-for="item in option.caretakers" :key="item.value" :label="item.label" :value="item.value"/>
+            <el-form-item label="值班人员"
+                          required>
+              <el-select v-model="manageDialog.plan.caretakerUserId"
+                         placeholder="值班人员">
+                <el-option v-for="item in option.caretakers"
+                           :key="item.value"
+                           :label="item.label"
+                           :value="item.value" />
               </el-select>
             </el-form-item>
           </el-form>
         </el-tab-pane>
         <!-- 值班管理Tab -->
-        <el-tab-pane label="值班日志管理" name="值班日志管理">
-          <el-form label-position="right" label-width="100px">
-            <el-form-item label="分系统日志" required>
-              <transition-group
-                  enter-active-class="animate__animated animate__slideInLeft animate__faster"
-                  leave-active-class="animate__animated animate__fadeOutRight animate__faster">
-                <p v-for="(item,index) in manageDialog.duty.planLogs" :key="item.key"
+        <el-tab-pane label="值班日志管理"
+                     name="值班日志管理">
+          <el-form label-position="right"
+                   label-width="100px">
+            <el-form-item label="分系统日志"
+                          required>
+              <transition-group enter-active-class="animate__animated animate__slideInLeft animate__faster"
+                                leave-active-class="animate__animated animate__fadeOutRight animate__faster">
+                <p v-for="(item,index) in manageDialog.duty.planLogs"
+                   :key="item.key"
                    class="telemetry-plan__system-log-item">
                   <el-select v-model="manageDialog.duty.planLogs[index].systemType"
-                             placeholder="分系统类别" style="width: 125px;" clearable>
+                             placeholder="分系统类别"
+                             style="width: 125px;"
+                             clearable>
                     <el-option v-for="item in option.systemType"
-                               :key="item" :label="item" :value="item"/>
+                               :key="item"
+                               :label="item"
+                               :value="item" />
                   </el-select>
-                  <el-input type="text" placeholder="请输入分系统描述" style="width: 420px"
-                            v-model="manageDialog.duty.planLogs[index].content"/>
+                  <el-input type="text"
+                            placeholder="请输入分系统描述"
+                            style="width: 420px"
+                            v-model="manageDialog.duty.planLogs[index].content" />
                   <i class="el-icon-circle-plus telemetry-plan__system-log-plus"
-                     @click="addPlanLog(index)"/>
-                  <i v-if="index" class="el-icon-remove telemetry-plan__system-log-plus"
-                     @click="minusPlanLog(index)"/>
+                     @click="addPlanLog(index)" />
+                  <i v-if="index"
+                     class="el-icon-remove telemetry-plan__system-log-plus"
+                     @click="minusPlanLog(index)" />
                 </p>
               </transition-group>
             </el-form-item>
-            <el-form-item label="值班日志" required>
-              <el-input type="textarea" :rows="10" show-word-limit placeholder="请输入值班日志"
-                        style="width: 560px;" v-model="manageDialog.duty.description"/>
+            <el-form-item label="值班日志"
+                          required>
+              <el-input type="textarea"
+                        :rows="10"
+                        show-word-limit
+                        placeholder="请输入值班日志"
+                        style="width: 560px;"
+                        v-model="manageDialog.duty.description" />
             </el-form-item>
           </el-form>
         </el-tab-pane>
         <!-- 指令上注管理Tab -->
-        <el-tab-pane label="指令上注管理" name="指令上注管理">
-          <el-form label-position="right" label-width="100px" style='width: 90%; margin-left:50px;'>
-            <el-form-item label="上注指令" required>
-              <el-input type="textarea" v-model="manageDialog.instruction.content" :autosize="{ minRows: 8, maxRows:14}"
-                        @input="onInstructionContentInput"/>
+        <el-tab-pane label="指令上注管理"
+                     name="指令上注管理">
+          <el-form label-position="right"
+                   label-width="100px"
+                   style='width: 90%; margin-left:50px;'>
+            <el-form-item label="上注指令"
+                          required>
+              <el-input type="textarea"
+                        v-model="manageDialog.instruction.content"
+                        :autosize="{ minRows: 8, maxRows:14}"
+                        @input="onInstructionContentInput" />
             </el-form-item>
-            <el-form-item label="解析指令" required v-if="manageDialog.instruction.instructions">
+            <el-form-item label="解析指令"
+                          required
+                          v-if="manageDialog.instruction.instructions">
               <u-table :data="manageDialog.instruction.instructions"
-                       border fit highlight-current-row stripe beautifyTable>
-                <u-table-column align="center" label="序号" type="index" width="55" sortable/>
-                <u-table-column align="center" label="描述" prop="description" min-width="45"/>
-                <u-table-column align="center" label="指令内容" prop="rawContent" min-width="150"/>
+                       border
+                       fit
+                       highlight-current-row
+                       stripe
+                       beautifyTable>
+                <u-table-column align="center"
+                                label="序号"
+                                type="index"
+                                width="55"
+                                sortable />
+                <u-table-column align="center"
+                                label="描述"
+                                prop="description"
+                                min-width="45" />
+                <u-table-column align="center"
+                                label="指令内容"
+                                prop="rawContent"
+                                min-width="150" />
               </u-table>
             </el-form-item>
           </el-form>
         </el-tab-pane>
       </el-tabs>
       <div slot="footer">
-        <el-popconfirm confirmButtonText='确认' cancelButtonText='取消' icon="el-icon-info" iconColor="red"
-                       title="是否确定删除该圈次？" @confirm="removePlan">
-          <el-button type="danger" slot="reference" style="float: left" size="medium">
+        <el-popconfirm confirmButtonText='确认'
+                       cancelButtonText='取消'
+                       icon="el-icon-info"
+                       iconColor="red"
+                       title="是否确定删除该圈次？"
+                       @confirm="removePlan">
+          <el-button type="danger"
+                     slot="reference"
+                     style="float: left"
+                     size="medium">
             删除圈次
           </el-button>
         </el-popconfirm>
         <el-button @click="manageDialog.visible=false">取 消</el-button>
-        <el-button type="success" @click="doSubmitManage">提 交</el-button>
+        <el-button type="success"
+                   @click="doSubmitManage">提 交</el-button>
       </div>
     </el-dialog>
 
     <!-- 添加圈次/批量添加圈次Dialog -->
-    <el-dialog class="telemetry-plan__manage-dialog" :title="createDialog.activeTab"
-               :visible.sync="createDialog.visible" :close-on-click-modal=false>
+    <el-dialog class="telemetry-plan__manage-dialog"
+               :title="createDialog.activeTab"
+               :visible.sync="createDialog.visible"
+               :close-on-click-modal=false>
       <el-tabs v-model="createDialog.activeTab">
-        <el-tab-pane label="新建圈次" name="新建圈次">
-          <el-form label-position="right" label-width="100px" style='width: 300px; margin-left:50px;'>
-            <el-form-item label="站点" required>
-              <el-input type="text" v-model="createDialog.plan.station"/>
+        <el-tab-pane label="新建圈次"
+                     name="新建圈次">
+          <el-form label-position="right"
+                   label-width="100px"
+                   style='width: 300px; margin-left:50px;'>
+            <el-form-item label="站点"
+                          required>
+              <el-input type="text"
+                        v-model="createDialog.plan.station" />
             </el-form-item>
-            <el-form-item label="开始时间" required>
-              <el-date-picker v-model="createDialog.plan.scheduledStartTime" type="datetime" placeholder="选择日期时间"
-                              value-format="yyyy-MM-dd HH:mm:ss" @change="onCreateTimeChange"/>
+            <el-form-item label="开始时间"
+                          required>
+              <el-date-picker v-model="createDialog.plan.scheduledStartTime"
+                              type="datetime"
+                              placeholder="选择日期时间"
+                              value-format="yyyy-MM-dd HH:mm:ss"
+                              @change="onCreateTimeChange" />
             </el-form-item>
-            <el-form-item label="结束时间" required>
-              <el-date-picker v-model="createDialog.plan.scheduledEndTime" type="datetime" placeholder="选择日期时间"
-                              value-format="yyyy-MM-dd HH:mm:ss" @change="onCreateTimeChange">
+            <el-form-item label="结束时间"
+                          required>
+              <el-date-picker v-model="createDialog.plan.scheduledEndTime"
+                              type="datetime"
+                              placeholder="选择日期时间"
+                              value-format="yyyy-MM-dd HH:mm:ss"
+                              @change="onCreateTimeChange">
               </el-date-picker>
             </el-form-item>
-            <el-form-item label="时长(min)" required>
-              <el-input type="text" v-model="createDialog.plan.scheduledDuration" disabled/>
+            <el-form-item label="时长(min)"
+                          required>
+              <el-input type="text"
+                        v-model="createDialog.plan.scheduledDuration"
+                        disabled />
             </el-form-item>
-            <el-form-item label="最高仰角(°)" required>
-              <el-input type="text" v-model="createDialog.plan.maxElevation"/>
+            <el-form-item label="最高仰角(°)"
+                          required>
+              <el-input type="text"
+                        v-model="createDialog.plan.maxElevation" />
             </el-form-item>
-            <el-form-item label="卫星型号" required>
-              <el-select v-model="createDialog.plan.satelliteId" placeholder="请选择卫星型号">
-                <el-option v-for="item in option.satellites" :key="item.value" :label="item.label" :value="item.value"/>
+            <el-form-item label="卫星型号"
+                          required>
+              <el-select v-model="createDialog.plan.satelliteId"
+                         placeholder="请选择卫星型号">
+                <el-option v-for="item in option.satellites"
+                           :key="item.value"
+                           :label="item.label"
+                           :value="item.value" />
               </el-select>
             </el-form-item>
-            <el-form-item label="值班人员" required>
-              <el-select v-model="createDialog.plan.caretakerUserId" placeholder="值班人员">
-                <el-option v-for="item in option.caretakers" :key="item.value" :label="item.label" :value="item.value"/>
+            <el-form-item label="值班人员"
+                          required>
+              <el-select v-model="createDialog.plan.caretakerUserId"
+                         placeholder="值班人员">
+                <el-option v-for="item in option.caretakers"
+                           :key="item.value"
+                           :label="item.label"
+                           :value="item.value" />
               </el-select>
             </el-form-item>
           </el-form>
         </el-tab-pane>
-        <el-tab-pane label="批量新建圈次" name="批量新建圈次">
-          <el-form label-position="right" label-width="100px" style='width: 92%; margin-left:50px;'>
-            <el-form-item label="卫星型号" required>
-              <el-select v-model="createDialog.batchPlan.satelliteId" placeholder="请选择卫星型号">
-                <el-option v-for="item in option.satellites" :key="item.value" :label="item.label" :value="item.value"/>
+        <el-tab-pane label="批量新建圈次"
+                     name="批量新建圈次">
+          <el-form label-position="right"
+                   label-width="100px"
+                   style='width: 92%; margin-left:50px;'>
+            <el-form-item label="卫星型号"
+                          required>
+              <el-select v-model="createDialog.batchPlan.satelliteId"
+                         placeholder="请选择卫星型号">
+                <el-option v-for="item in option.satellites"
+                           :key="item.value"
+                           :label="item.label"
+                           :value="item.value" />
               </el-select>
             </el-form-item>
-            <el-form-item label="示例文本" required>
-              <el-input type="textarea" :value="createDialog.batchPlan.example" autosize disabled/>
+            <el-form-item label="示例文本"
+                          required>
+              <el-input type="textarea"
+                        :value="createDialog.batchPlan.example"
+                        autosize
+                        disabled />
             </el-form-item>
-            <el-form-item label="圈次信息" required>
-              <el-input type="textarea" v-model="createDialog.batchPlan.content" :autosize="{ minRows: 8, maxRows:14}"
-                        @input="onBatchContentInput"/>
+            <el-form-item label="圈次信息"
+                          required>
+              <el-input type="textarea"
+                        v-model="createDialog.batchPlan.content"
+                        :autosize="{ minRows: 8, maxRows:14}"
+                        @input="onBatchContentInput" />
             </el-form-item>
-            <el-form-item label="解析数据" required v-if="createDialog.batchPlan.plans">
-              <u-table :data="createDialog.batchPlan.plans" element-loading-text="拼命加载中" border fit
-                       beautifyTable highlight-current-row stripe>
-                <u-table-column align="center" label="序号" prop="id" width="50"/>
-                <u-table-column align="center" label="站点" prop="station" min-width="60"/>
-                <u-table-column align="center" label="开始时间" prop="scheduledStartTime" min-width="150" sortable/>
-                <u-table-column align="center" label="结束时间" prop="scheduledEndTime" min-width="150" sortable/>
-                <u-table-column align="center" label="时长(min)" prop="scheduledDuration" min-width="105" sortable/>
-                <u-table-column align="center" label="最高仰角(°)" prop="maxElevation" min-width="118" sortable/>
-                <u-table-column align="center" label="值班人员" min-width="115">
+            <el-form-item label="解析数据"
+                          required
+                          v-if="createDialog.batchPlan.plans">
+              <u-table :data="createDialog.batchPlan.plans"
+                       element-loading-text="拼命加载中"
+                       border
+                       fit
+                       beautifyTable
+                       highlight-current-row
+                       stripe>
+                <u-table-column align="center"
+                                label="序号"
+                                prop="id"
+                                width="50" />
+                <u-table-column align="center"
+                                label="站点"
+                                prop="station"
+                                min-width="60" />
+                <u-table-column align="center"
+                                label="开始时间"
+                                prop="scheduledStartTime"
+                                min-width="150"
+                                sortable />
+                <u-table-column align="center"
+                                label="结束时间"
+                                prop="scheduledEndTime"
+                                min-width="150"
+                                sortable />
+                <u-table-column align="center"
+                                label="时长(min)"
+                                prop="scheduledDuration"
+                                min-width="105"
+                                sortable />
+                <u-table-column align="center"
+                                label="最高仰角(°)"
+                                prop="maxElevation"
+                                min-width="118"
+                                sortable />
+                <u-table-column align="center"
+                                label="值班人员"
+                                min-width="115">
                   <template slot-scope="scope">
-                    <el-select v-model="scope.row.caretakerUserId" placeholder="请选择">
-                      <el-option v-for="item in option.caretakers" :key="item.value"
-                                 :label="item.label" :value="item.value"/>
+                    <el-select v-model="scope.row.caretakerUserId"
+                               placeholder="请选择">
+                      <el-option v-for="item in option.caretakers"
+                                 :key="item.value"
+                                 :label="item.label"
+                                 :value="item.value" />
                     </el-select>
                   </template>
                 </u-table-column>
@@ -361,30 +627,54 @@
 
       <div slot="footer">
         <el-button @click="createDialog.visible=false">取 消</el-button>
-        <el-button type="success" @click="doSubmitCreate">确 定</el-button>
+        <el-button type="success"
+                   @click="doSubmitCreate">确 定</el-button>
       </div>
     </el-dialog>
 
     <!-- 查看指令详情dialog -->
-    <el-dialog title="指令发送详情页" :visible.sync="instructionDetailDialog.visible"
-               @close="closeInstructionDetailDialog" @opened="onInstructionDetailDialogOpened"
-               :width="'80%'" :top="'5vh'">
+    <el-dialog title="指令发送详情页"
+               :visible.sync="instructionDetailDialog.visible"
+               @close="closeInstructionDetailDialog"
+               @opened="onInstructionDetailDialogOpened"
+               :width="'80%'"
+               :top="'5vh'">
       <div style="height: 75vh">
         <FrameQualityChart ref="instructionQualityChart"
                            v-if="instructionDetailDialog.visible&&instructionDetailDialog.planData.actualStartTime"
-                           style="position: fixed;top: -33px;z-index: 2000;background-color: white;"/>
-        <u-table :data="instructionDetailDialog.instructions" element-loading-text="拼命加载中"
-                 border fit highlight-current-row stripe beautifyTable :height="getInstructionDetailHeight">
-          <u-table-column align="center" label="序号" type="index" width="55" sortable/>
-          <u-table-column align="center" label="描述" prop="description" min-width="200"/>
-          <u-table-column align="center" label="指令内容" prop="rawContent" min-width="450"/>
-          <u-table-column label="状态" min-width="400">
+                           style="position: fixed;top: -33px;z-index: 2000;background-color: white;" />
+        <u-table :data="instructionDetailDialog.instructions"
+                 element-loading-text="拼命加载中"
+                 border
+                 fit
+                 highlight-current-row
+                 stripe
+                 beautifyTable
+                 :height="getInstructionDetailHeight">
+          <u-table-column align="center"
+                          label="序号"
+                          type="index"
+                          width="55"
+                          sortable />
+          <u-table-column align="center"
+                          label="描述"
+                          prop="description"
+                          min-width="200" />
+          <u-table-column align="center"
+                          label="指令内容"
+                          prop="rawContent"
+                          min-width="450" />
+          <u-table-column label="状态"
+                          min-width="400">
             <template slot-scope="scope">
-              <el-steps v-if="scope.row.stepInfo" align-center
+              <el-steps v-if="scope.row.stepInfo"
+                        align-center
                         :active="scope.row.stepInfo.active">
                 <el-step v-for="(item,index) in scope.row.stepInfo.steps"
-                         :title=item.title :description=item.description
-                         :key="index" :status="item.status">
+                         :title=item.title
+                         :description=item.description
+                         :key="index"
+                         :status="item.status">
                 </el-step>
               </el-steps>
             </template>
@@ -394,41 +684,87 @@
     </el-dialog>
 
     <!-- 圈次详情 -->
-    <el-dialog title="圈次详情" :visible.sync="planDetailDialog.visible"
-               @close="onPlanDetailClose" @opened="onPlanDetailOpened"
-               :width="'80%'" :top="'5vh'">
-      <el-form label-position="left" inline class="telemetry-plan__plan-detail">
-        <el-form-item label="测控质量图" v-if="planDetailDialog.planData.actualStartTime">
-          <FrameQualityChart v-if="planDetailDialog.visible" ref="qualityChart"/>
+    <el-dialog title="圈次详情"
+               :visible.sync="planDetailDialog.visible"
+               @close="onPlanDetailClose"
+               @opened="onPlanDetailOpened"
+               :width="'80%'"
+               :top="'5vh'">
+      <el-form label-position="left"
+               inline
+               class="telemetry-plan__plan-detail">
+        <el-form-item label="测控质量图"
+                      v-if="planDetailDialog.planData.actualStartTime">
+          <FrameQualityChart v-if="planDetailDialog.visible"
+                             ref="qualityChart" />
         </el-form-item>
-        <el-form-item label="异常报警" v-if="planDetailDialog.planData.actualStartTime">
-          <u-table v-if="planDetailDialog.dingTalkLogs" :data="planDetailDialog.dingTalkLogs"
-                   :height="300" border fit highlight-current-row stripe beautifyTable>
-            <u-table-column align="center" type="index" label="序号" width="100"/>
-            <u-table-column align="center" label="时间" prop="insertTime" width="240"/>
-            <u-table-column align="center" label="报错信息" prop="content" min-width="200"/>
+        <el-form-item label="异常报警"
+                      v-if="planDetailDialog.planData.actualStartTime">
+          <u-table v-if="planDetailDialog.dingTalkLogs"
+                   :data="planDetailDialog.dingTalkLogs"
+                   :height="300"
+                   border
+                   fit
+                   highlight-current-row
+                   stripe
+                   beautifyTable>
+            <u-table-column align="center"
+                            type="index"
+                            label="序号"
+                            width="100" />
+            <u-table-column align="center"
+                            label="时间"
+                            prop="insertTime"
+                            width="240" />
+            <u-table-column align="center"
+                            label="报错信息"
+                            prop="content"
+                            min-width="200" />
           </u-table>
-          <el-alert v-else title="暂无异常报警..." type="info" center show-icon :closable="false"/>
+          <el-alert v-else
+                    title="暂无异常报警..."
+                    type="info"
+                    center
+                    show-icon
+                    :closable="false" />
         </el-form-item>
-        <el-form-item label="分系统异常" v-if="planDetailDialog.planData.actualStartTime">
+        <el-form-item label="分系统异常"
+                      v-if="planDetailDialog.planData.actualStartTime">
           <div v-if="planDetailDialog.planLogs.length">
-            <el-alert v-for="item in planDetailDialog.planLogs" :key="item.id"
-                      type="warning" show-icon :closable="false"
-                      :title="item.systemType+'分系统'" :description="item.content"/>
+            <el-alert v-for="item in planDetailDialog.planLogs"
+                      :key="item.id"
+                      type="warning"
+                      show-icon
+                      :closable="false"
+                      :title="item.systemType+'分系统'"
+                      :description="item.content" />
           </div>
-          <el-alert v-else title="暂无分系统异常..." type="info" center show-icon :closable="false"/>
+          <el-alert v-else
+                    title="暂无分系统异常..."
+                    type="info"
+                    center
+                    show-icon
+                    :closable="false" />
         </el-form-item>
         <el-form-item label="值班日志">
-          <el-alert v-if="planDetailDialog.description" :title="planDetailDialog.description"
-                    :closable="false" type="success"/>
-          <el-alert v-else title="暂无值班日志..." type="info" center show-icon :closable="false"/>
+          <el-alert v-if="planDetailDialog.description"
+                    :title="planDetailDialog.description"
+                    :closable="false"
+                    type="success" />
+          <el-alert v-else
+                    title="暂无值班日志..."
+                    type="info"
+                    center
+                    show-icon
+                    :closable="false" />
         </el-form-item>
       </el-form>
     </el-dialog>
 
     <!-- 批量新建圈次 -->
     <CornerButton v-if="permissions.includes(`${menu.id}:manage`)"
-                  :icons="['/png/saveBatch.png']" :click-event-names="['showCreateDialog']"/>
+                  :icons="['/png/saveBatch.png']"
+                  :click-event-names="['showCreateDialog']" />
   </div>
 </template>
 
@@ -578,13 +914,13 @@ export default {
         },
         batchPlan: {
           example: '序号\t站点\t\t开始时间(北京)\t\t结束时间(北京)\t\t时长(min)\t\t最高仰角(°)\n' +
-              '1\t中卫\t\t2020/08/21 19:26:18\t2020/08/21 19:45:25\t19.100\t\t40.100\n' +
-              '2\t中卫\t\t2020/08/22 18:36:55\t2020/08/22 18:55:45\t18.800\t\t34.300\n' +
-              '3\t中卫\t\t2020/08/23 17:47:26\t2020/08/23 18:06:03\t18.600\t\t31.000\n' +
-              '4\t中卫\t\t2020/08/24 15:48:20\t2020/08/24 15:48:23\t19.400\t\t62.600\n' +
-              '5\t中卫\t\t2020/08/25 18:02:00\t2020/08/25 18:21:01\t19.000\t\t37.800\n' +
-              '6\t中卫\t\t2020/08/26 17:12:35\t2020/08/26 17:31:19\t18.700\t\t32.900\n' +
-              '7\t中卫\t\t2020/08/27 16:23:04\t2020/08/27 16:41:37\t18.500\t\t30.400',
+            '1\t中卫\t\t2020/08/21 19:26:18\t2020/08/21 19:45:25\t19.100\t\t40.100\n' +
+            '2\t中卫\t\t2020/08/22 18:36:55\t2020/08/22 18:55:45\t18.800\t\t34.300\n' +
+            '3\t中卫\t\t2020/08/23 17:47:26\t2020/08/23 18:06:03\t18.600\t\t31.000\n' +
+            '4\t中卫\t\t2020/08/24 15:48:20\t2020/08/24 15:48:23\t19.400\t\t62.600\n' +
+            '5\t中卫\t\t2020/08/25 18:02:00\t2020/08/25 18:21:01\t19.000\t\t37.800\n' +
+            '6\t中卫\t\t2020/08/26 17:12:35\t2020/08/26 17:31:19\t18.700\t\t32.900\n' +
+            '7\t中卫\t\t2020/08/27 16:23:04\t2020/08/27 16:41:37\t18.500\t\t30.400',
           content: '',
           satelliteId: null,
           plans: []
@@ -924,16 +1260,16 @@ export default {
           4: 'error'
         }
         this.instructionDetailDialog.instructions.forEach((item, index) => {
-              let status = item.status
-              if (status === 0) {
-                this.setInstructionStepInfo(index, 0, 'process')
-              } else {
-                let active = item.status.toString().substr(0, 1)
-                let status = item.status.toString().substr(1, 2)
-                let processStatus = processStatusMap[status]
-                this.setInstructionStepInfo(index, active, processStatus, item.statusDesc)
-              }
-            }
+          let status = item.status
+          if (status === 0) {
+            this.setInstructionStepInfo(index, 0, 'process')
+          } else {
+            let active = item.status.toString().substr(0, 1)
+            let status = item.status.toString().substr(1, 2)
+            let processStatus = processStatusMap[status]
+            this.setInstructionStepInfo(index, active, processStatus, item.statusDesc)
+          }
+        }
         )
       }, 500)
     },
@@ -1252,7 +1588,7 @@ $iconSize: 26px;
       &system-log-plus {
         font-size: 30px;
         margin-left: 8px;
-        vertical-align: middle
+        vertical-align: middle;
       }
     }
   }
@@ -1283,7 +1619,7 @@ $iconSize: 26px;
           //border-right: $borderWidth solid $borderColor;
         }
 
-        background: #FFB9A9 !important;
+        background: #ffb9a9 !important;
         //border-top: $borderWidth solid $borderColor;
         //border-bottom: $borderWidth solid $borderColor;
         animation: pulse;
@@ -1323,14 +1659,14 @@ $iconSize: 26px;
 
     .el-badge__content {
       border-radius: 50%;
-      color: #FFF;
+      color: #fff;
       display: inline-block;
       font-size: 12px;
       height: 14px;
       line-height: 14px;
       padding: 0 0.4px;
       white-space: nowrap;
-      border: 1px solid #FFF;
+      border: 1px solid #fff;
       min-width: 16.36px;
     }
   }

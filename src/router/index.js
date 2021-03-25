@@ -17,6 +17,11 @@ export const constantRouterMap = [
     hidden: true
   },
   {
+    path: "/trafficMonitoring",
+    component: _import("trafficMonitoring/allList"),
+    hidden: true
+  },
+  {
     path: '/',
     component: _import('layout/Layout'),
     redirect: '/dashboard',

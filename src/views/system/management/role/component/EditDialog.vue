@@ -1,25 +1,45 @@
 <template>
   <el-dialog class="role-edit-dialog__main-container"
-             :title="dialog.textMap[dialog.status]" :visible="visible"
-             :close-on-click-modal=false @close="$parent.onCloseEditDialog()">
+             :title="dialog.textMap[dialog.status]"
+             :visible="visible"
+             :close-on-click-modal=false
+             @close="$parent.onCloseEditDialog()">
     <el-tabs v-model="activeTabName">
-      <el-tab-pane label="角色信息" name="角色信息">
-        <el-form label-position="left" label-width="100px" class="role-edit-dialog__edit-form">
-          <el-form-item label="角色名称" required>
-            <el-input type="text" v-model="modifyRole.roleName"/>
+      <el-tab-pane label="角色信息"
+                   name="角色信息">
+        <el-form label-position="left"
+                 label-width="100px"
+                 class="role-edit-dialog__edit-form">
+          <el-form-item label="角色名称"
+                        required>
+            <el-input type="text"
+                      v-model="modifyRole.roleName" />
           </el-form-item>
-          <el-form-item label="角色描述" required>
-            <el-input type="textarea" v-model="modifyRole.roleDesc" :rows="13"/>
+          <el-form-item label="角色描述"
+                        required>
+            <el-input type="textarea"
+                      v-model="modifyRole.roleDesc"
+                      :rows="13" />
           </el-form-item>
         </el-form>
       </el-tab-pane>
 
-      <el-tab-pane label="角色菜单" name="角色菜单">
-        <el-form label-position="left" label-width="100px" class="role-edit-dialog__edit-form">
-          <el-form-item label="菜单&权限" required>
+      <el-tab-pane label="角色菜单"
+                   name="角色菜单">
+        <el-form label-position="left"
+                 label-width="100px"
+                 class="role-edit-dialog__edit-form">
+          <el-form-item label="菜单&权限"
+                        required>
             <div style="display: inline-block;margin-left:20px;">
-              <el-tree :data="menuTree.data" :props="{id:'id',label:'name',children:'children'}" node-key="id"
-                       ref="menuTree" highlight-current show-checkbox check-on-click-node @check="onMenuTreeNodeCheck">
+              <el-tree :data="menuTree.data"
+                       :props="{id:'id',label:'name',children:'children'}"
+                       node-key="id"
+                       ref="menuTree"
+                       highlight-current
+                       show-checkbox
+                       check-on-click-node
+                       @check="onMenuTreeNodeCheck">
               </el-tree>
             </div>
             <p style="color:#848484;">说明:红色权限为对应菜单内的必选权限</p>
@@ -27,12 +47,21 @@
         </el-form>
       </el-tab-pane>
 
-      <el-tab-pane label="角色参数" name="角色参数">
-        <el-form label-position="left" label-width="100px" class="role-edit-dialog__edit-form">
-          <el-form-item label="参数权限" required>
+      <el-tab-pane label="角色参数"
+                   name="角色参数">
+        <el-form label-position="left"
+                 label-width="100px"
+                 class="role-edit-dialog__edit-form">
+          <el-form-item label="参数权限"
+                        required>
             <div style="display: inline-block;margin-left:20px;">
-              <el-tree :data="paramTree.data" :props="{id:'id',label:'label',children:'children'}" node-key="id"
-                       ref="paramTree" highlight-current show-checkbox check-on-click-node>
+              <el-tree :data="paramTree.data"
+                       :props="{id:'id',label:'label',children:'children'}"
+                       node-key="id"
+                       ref="paramTree"
+                       highlight-current
+                       show-checkbox
+                       check-on-click-node>
               </el-tree>
             </div>
           </el-form-item>
@@ -41,8 +70,12 @@
     </el-tabs>
     <div slot="footer">
       <el-button @click="$parent.onCloseEditDialog()">取 消</el-button>
-      <el-button v-if="dialog.status==='create'" type="success" @click="createOrUpdateRole">创 建</el-button>
-      <el-button v-else type="primary" @click="createOrUpdateRole">修 改</el-button>
+      <el-button v-if="dialog.status==='create'"
+                 type="success"
+                 @click="createOrUpdateRole">创 建</el-button>
+      <el-button v-else
+                 type="primary"
+                 @click="createOrUpdateRole">修 改</el-button>
     </div>
   </el-dialog>
 </template>
@@ -271,7 +304,7 @@ export default {
 
   /* 编辑框中form样式 */
   &__edit-form {
-    margin: 0 50px
+    margin: 0 50px;
   }
 }
 </style>

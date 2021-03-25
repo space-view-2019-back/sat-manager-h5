@@ -72,7 +72,7 @@
       </div>
     </el-dialog>
 
-    <CornerButton :icons="['/png/save.png']" :click-event-names="['showCreate']"/>
+    < :icons="['/png/save.png']" :click-event-names="['showCreate']"/>
   </div>
 </template>
 

@@ -32,7 +32,11 @@ import SlideVerify from 'vue-monoplasty-slide-verify'
 import animated from 'animate.css'
 /* VueCesium */
 import VueCesium from 'vue-cesium'
+import less from 'less'
+//echarts
+import * as echarts from 'echarts';
 
+Vue.use(less)
 Vue.use(directives)
 Vue.use(ElementUI)
 Vue.use(UmyUi)
@@ -53,6 +57,7 @@ Vue.prototype.$arrayUtil = arrayUtil
 Vue.prototype.$desUtil = desUtil
 Vue.prototype.$objectUtil = objectUtil
 Vue.prototype.$dateUtil = dateUtil
+
 
 Vue.config.productionTip = false
 

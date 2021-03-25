@@ -5,7 +5,7 @@ import 'nprogress/nprogress.css'
 import { getToken } from 'utils/auth'
 import UserModel from 'api/UserModel'
 
-const whiteList = ['/login', '/404'] // 白名单,不需要登录的路由
+const whiteList = ['/login', '/404', '/trafficMonitoring'] // 白名单,不需要登录的路由
 router.beforeEach(async (to, from, next) => {
   NProgress.start()
   let toPath = to.path
