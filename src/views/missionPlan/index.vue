@@ -65,34 +65,43 @@
             <div class="titleShow">
               <i class="el-icon-warning-outline"></i>
               <span>已选择</span>
-              <span class="total">2</span>
+              <span class="total">{{misreqSecetion.length}}</span>
               <span>项</span>
               <el-button type="text">开始分析</el-button>
             </div>
             <div class="tableList">
-              <el-table ref="multipleTable"
-                        :data="tableData"
-                        tooltip-effect="dark"
-                        style="width: 100%"
-                        height="300"
-                        @selection-change="handleSelectionChangeTop">
-                <el-table-column type="selection"
-                                 width="55">
-                </el-table-column>
-                <el-table-column label="日期"
-                                 width="120"
-                                 sortable>
-                  <template slot-scope="scope">{{ scope.row.date }}</template>
-                </el-table-column>
-                <el-table-column prop="name"
-                                 label="姓名"
-                                 width="120">
-                </el-table-column>
-                <el-table-column prop="address"
-                                 label="地址"
-                                 show-overflow-tooltip>
-                </el-table-column>
-              </el-table>
+              <u-table :data="misrequireList"
+                       beautifyTable
+                       highlight-current-row
+                       inverse-current-row
+                       header-drag-style
+                       :border="true"
+                       height=300
+                       @selection-change="handleSelectionChangeTop">
+                <u-table-column type="selection"
+                                :borderLine="false">
+                </u-table-column>
+                <u-table-column prop="serialNum"
+                                label="序号 "
+                                :borderLine="false"
+                                width="50">
+                </u-table-column>
+                <u-table-column prop="targetName"
+                                label="目标名称"
+                                :borderLine="false"
+                                width="">
+                </u-table-column>
+                <u-table-column prop="demandType"
+                                label="需求类型"
+                                :borderLine="false"
+                                width="80">
+                </u-table-column>
+                <u-table-column prop="setTime"
+                                label="创建时间"
+                                :borderLine="false"
+                                width="">
+                </u-table-column>
+              </u-table>
             </div>
           </div>
         </el-card>
@@ -105,33 +114,49 @@
             <div class="titleShow">
               <i class="el-icon-warning-outline"></i>
               <span>已选择</span>
-              <span class="total">2</span>
+              <span class="total">{{planTaskSecetion.length}}</span>
               <span>项</span>
-              <el-button type="text">开始分析</el-button>
+              <el-button type="text">取消任务</el-button>
             </div>
             <div class="tableList">
-              <el-table ref="multipleTable"
-                        :data="tableData"
-                        tooltip-effect="dark"
-                        style="width: 100%"
-                        height="300"
-                        @selection-change="handleSelectionChangeBottom">
-                <el-table-column type="selection"
-                                 width="55">
-                </el-table-column>
-                <el-table-column label="日期"
-                                 width="120">
-                  <template slot-scope="scope">{{ scope.row.date }}</template>
-                </el-table-column>
-                <el-table-column prop="name"
-                                 label="姓名"
-                                 width="120">
-                </el-table-column>
-                <el-table-column prop="address"
-                                 label="地址"
-                                 show-overflow-tooltip>
-                </el-table-column>
-              </el-table>
+              <u-table :data="planTaskList"
+                       beautifyTable
+                       highlight-current-row
+                       inverse-current-row
+                       header-drag-style
+                       :border="true"
+                       height=300
+                       @selection-change="handleSelectionChangeBottom">
+                <u-table-column type="selection"
+                                :borderLine="false">
+                </u-table-column>
+                <u-table-column prop="serialNum"
+                                label="序号 "
+                                :borderLine="false"
+                                width="50">
+                </u-table-column>
+                <u-table-column prop="targetName"
+                                label="目标名称"
+                                :borderLine="false"
+                                width="80">
+                </u-table-column>
+                <u-table-column prop="demandType"
+                                label="需求类型"
+                                :borderLine="false"
+                                width="80">
+                </u-table-column>
+                <u-table-column prop="setTime"
+                                label="创建时间"
+                                :borderLine="false"
+                                width="100">
+                </u-table-column>
+                <u-table-column label="操作"
+                                :borderLine="false"
+                                width="">
+                  <el-button type="text">取消</el-button>
+                  <el-button type="text">详情</el-button>
+                </u-table-column>
+              </u-table>
             </div>
           </div>
         </el-card>
@@ -146,33 +171,37 @@
             <div class="titleShow">
               <i class="el-icon-warning-outline"></i>
               <span>已选择</span>
-              <span class="total">2</span>
+              <span class="total">{{simAnaSecetion.length}}</span>
               <span>项</span>
-              <el-button type="text">开始分析</el-button>
+              <el-button type="text">全选</el-button>
+              <el-button type="text">清空</el-button>
             </div>
             <div class="tableList">
-              <el-table ref="multipleTable"
-                        :data="tableData"
-                        tooltip-effect="dark"
-                        style="width: 100%"
-                        height="660"
-                        @selection-change="handleSelectionChangeRight">
-                <el-table-column type="selection"
-                                 width="55">
-                </el-table-column>
-                <el-table-column label="日期"
-                                 width="120">
-                  <template slot-scope="scope">{{ scope.row.date }}</template>
-                </el-table-column>
-                <el-table-column prop="name"
-                                 label="姓名"
-                                 width="120">
-                </el-table-column>
-                <el-table-column prop="address"
-                                 label="地址"
-                                 show-overflow-tooltip>
-                </el-table-column>
-              </el-table>
+              <u-table :data="simAnalyist"
+                       beautifyTable
+                       highlight-current-row
+                       inverse-current-row
+                       header-drag-style
+                       :border="true">
+                <u-table-column type="selection"
+                                :borderLine="false">
+                </u-table-column>
+                <u-table-column prop="name"
+                                label="名字"
+                                :borderLine="false"
+                                width="120">
+                </u-table-column>
+                <u-table-column prop="sex"
+                                label="性别"
+                                :borderLine="false"
+                                width="180">
+                </u-table-column>
+                <u-table-column prop="age"
+                                :borderLine="false"
+                                :resizable="false"
+                                label="年龄">
+                </u-table-column>
+              </u-table>
             </div>
           </div>
           <div class="operation">
@@ -236,46 +265,54 @@ export default {
           this.$fun.generateShortcut('近1月', 'month', 1)
         ]
       },
-      tableData: [{
-        date: '2016-05-03',
-        name: '王小虎',
-        address: '上海市普陀区金沙江路 1518 弄'
-      }, {
-        date: '2016-05-02',
-        name: '王小虎',
-        address: '上海市普陀区金沙江路 1518 弄'
-      }, {
-        date: '2016-05-04',
-        name: '王小虎',
-        address: '上海市普陀区金沙江路 1518 弄'
-      }, {
-        date: '2016-05-01',
-        name: '王小虎',
-        address: '上海市普陀区金沙江路 1518 弄'
-      }, {
-        date: '2016-05-08',
-        name: '王小虎',
-        address: '上海市普陀区金沙江路 1518 弄'
-      }, {
-        date: '2016-05-06',
-        name: '王小虎',
-        address: '上海市普陀区金沙江路 1518 弄'
-      }, {
-        date: '2016-05-07',
-        name: '王小虎',
-        address: '上海市普陀区金沙江路 1518 弄'
-      }],
-      multipleSelection: [],
+      misrequireList: [
+        { serialNum: '1', targetName: '杭州市西湖区古里湾', demandType: '常规需求', setTime: '2016-09-21  08:50:08' },
+        { serialNum: '1', targetName: '杭州市西湖区古里湾', demandType: '常规需求', setTime: '2016-09-21  08:50:08' },
+        { serialNum: '1', targetName: '杭州市西湖区古里湾', demandType: '常规需求', setTime: '2016-09-21  08:50:08' },
+        { serialNum: '1', targetName: '杭州市西湖区古里湾', demandType: '常规需求', setTime: '2016-09-21  08:50:08' },
+        { serialNum: '1', targetName: '杭州市西湖区古里湾', demandType: '常规需求', setTime: '2016-09-21  08:50:08' },
+        { serialNum: '1', targetName: '杭州市西湖区古里湾', demandType: '常规需求', setTime: '2016-09-21  08:50:08' },
+        { serialNum: '1', targetName: '杭州市西湖区古里湾', demandType: '常规需求', setTime: '2016-09-21  08:50:08' },
+        { serialNum: '1', targetName: '杭州市西湖区古里湾', demandType: '常规需求', setTime: '2016-09-21  08:50:08' },
+        { serialNum: '1', targetName: '杭州市西湖区古里湾', demandType: '常规需求', setTime: '2016-09-21  08:50:08' },
+        { serialNum: '1', targetName: '杭州市西湖区古里湾', demandType: '常规需求', setTime: '2016-09-21  08:50:08' },
+      ], //任务需求列表
+      misreqSecetion: [], //任务需求列表已选择
+      planTaskList: [
+        { serialNum: '1', targetName: '哈尔滨', demandType: '测控', setTime: '2016-09-21  08:50:08' },
+        { serialNum: '1', targetName: '哈尔滨', demandType: '数传', setTime: '2016-09-21  08:50:08' },
+        { serialNum: '1', targetName: '哈尔滨', demandType: '测控', setTime: '2016-09-21  08:50:08' },
+        { serialNum: '1', targetName: '哈尔滨', demandType: '数传', setTime: '2016-09-21  08:50:08' },
+        { serialNum: '1', targetName: '哈尔滨', demandType: '测控', setTime: '2016-09-21  08:50:08' },
+        { serialNum: '1', targetName: '哈尔滨', demandType: '数传', setTime: '2016-09-21  08:50:08' },
+        { serialNum: '1', targetName: '哈尔滨', demandType: '测控', setTime: '2016-09-21  08:50:08' },
+        { serialNum: '1', targetName: '哈尔滨', demandType: '数传', setTime: '2016-09-21  08:50:08' },
+        { serialNum: '1', targetName: '哈尔滨', demandType: '测控', setTime: '2016-09-21  08:50:08' },
+        { serialNum: '1', targetName: '哈尔滨', demandType: '数传', setTime: '2016-09-21  08:50:08' },
+        { serialNum: '1', targetName: '哈尔滨', demandType: '测控', setTime: '2016-09-21  08:50:08' },
+        { serialNum: '1', targetName: '哈尔滨', demandType: '数传', setTime: '2016-09-21  08:50:08' },
+      ],  // 以规划需求列表
+      planTaskSecetion: [], //已规划需求列表已选择
+      simAnalyist: [],   //仿真分析
+      simAnaSecetion: [],  //仿真分析列表已选择
     }
   },
   methods: {
     //任务需求列表
     handleSelectionChangeTop (val) {
-      console.log(val);
+      let arr = []
+      arr.push(val.map(item => {
+        return item.demandType
+      }))
+      console.log(arr);
     },
     //已规划任务列表
     handleSelectionChangeBottom (val) {
-      console.log(val);
+      let arr = []
+      arr.push(val.map(item => {
+        return item.demandType
+      }))
+      console.log(arr);
     },
     //仿真分析结果
     handleSelectionChangeRight (val) {
@@ -360,6 +397,7 @@ export default {
           border-radius: 3px;
           display: flex;
           align-items: center;
+          margin: 5px 0;
           i {
             margin-left: 20px;
             color: #409eff;
@@ -394,6 +432,7 @@ export default {
         border-radius: 3px;
         display: flex;
         align-items: center;
+        margin: 5px 0;
         i {
           margin-left: 20px;
           color: #409eff;
