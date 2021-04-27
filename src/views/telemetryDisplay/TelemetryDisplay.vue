@@ -1,56 +1,88 @@
 <template>
   <div class="telemetry-display__main-container">
-    <el-form :inline="true" class="telemetry-display__search-form">
+    <el-form :inline="true"
+             class="telemetry-display__search-form">
       <el-form-item label="参数代号/名称">
-        <el-select filterable remote clearable default-first-option placeholder="请输入关键词"
-                   :loading="search.loading" v-model="search.content"
-                   @clear="clearSearchCondition" :remote-method="getSearchOptions"
+        <el-select filterable
+                   remote
+                   clearable
+                   default-first-option
+                   placeholder="请输入关键词"
+                   :loading="search.loading"
+                   v-model="search.content"
+                   @clear="clearSearchCondition"
+                   :remote-method="getSearchOptions"
                    v-elSelectLoadMore="loadMoreParaSearchOption">
-          <el-option v-for="item in search.optionsDisplay" :key="item" :label="item" :value="item"/>
+          <el-option v-for="item in search.optionsDisplay"
+                     :key="item"
+                     :label="item"
+                     :value="item" />
         </el-select>
       </el-form-item>
     </el-form>
 
-    <u-table ref="plTable" class="telemetry-display__table"
-             stripe empty-text="暂无数据..." size="small"
-             use-virtual :excess-rows="0"
-             :max-height="table.height" header-drag-style
-             :row-height="40" :border="false"
+    <u-table ref="plTable"
+             class="telemetry-display__table"
+             stripe
+             empty-text="暂无数据..."
+             size="small"
+             use-virtual
+             :excess-rows="0"
+             :max-height="table.height"
+             header-drag-style
+             :row-height="40"
+             :border="false"
              :data-changes-scroll-top="false"
-             beautifyTable :row-class-name="paintRow">
-      <u-table-column label="序号" type="index" align="center" min-width="50"/>
+             beautifyTable
+             :row-class-name="paintRow">
+      <u-table-column label="序号"
+                      type="index"
+                      align="center"
+                      min-width="50" />
 
-      <u-table-column label="参数代号" align="center" min-width="70">
+      <u-table-column label="参数代号"
+                      align="center"
+                      min-width="70">
         <template slot-scope="scope">
           <span>{{ scope.row.paraCode }}</span>
         </template>
       </u-table-column>
 
-      <u-table-column label="参数名" align="center" min-width="200">
+      <u-table-column label="参数名"
+                      align="center"
+                      min-width="200">
         <template slot-scope="scope">
           <span>{{ scope.row.paraName }}</span>
         </template>
       </u-table-column>
 
-      <u-table-column label="源码值" align="center" min-width="60">
+      <u-table-column label="源码值"
+                      align="center"
+                      min-width="60">
         <template slot-scope="scope">
           <span>{{ scope.row.rawValueHex }}</span>
         </template>
       </u-table-column>
 
-      <u-table-column label="工程值" align="center" min-width="60">
+      <u-table-column label="工程值"
+                      align="center"
+                      min-width="60">
         <template slot-scope="scope">
           <span>{{ scope.row.paraValue }}</span>
         </template>
       </u-table-column>
 
-      <u-table-column label="星上时间" align="center" min-width="80">
+      <u-table-column label="星上时间"
+                      align="center"
+                      min-width="80">
         <template slot-scope="scope">
           <span>{{ scope.row.satelliteTime }}</span>
         </template>
       </u-table-column>
 
-      <u-table-column label="更新时间" align="center" min-width="80">
+      <u-table-column label="更新时间"
+                      align="center"
+                      min-width="80">
         <template slot-scope="scope">
           <span>{{ scope.row.dataUpdateTime }}</span>
         </template>

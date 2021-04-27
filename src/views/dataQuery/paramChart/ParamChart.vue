@@ -1,56 +1,84 @@
 <template>
   <div class="param-chart__main-container">
-    <el-collapse accordion value="searchForm" class="param-chart__search-form-collapse"
+    <el-collapse accordion
+                 value="searchForm"
+                 class="param-chart__search-form-collapse"
                  @change="onSearchCollapseChange">
       <el-collapse-item name="searchForm">
         <template slot="title">
           查询条件<i class="header-icon el-icon-search"></i>
         </template>
-        <el-form :inline="true" class="param-chart__search-form">
+        <el-form :inline="true"
+                 class="param-chart__search-form">
           <!-- 查询参数选择 -->
           <el-form-item label="查询参数">
-            <el-popover trigger="click" v-model="paramTransfer.isShowPopover">
-              <wl-tree-transfer :title="['所有参数', '已选参数']" :defaultProps="{label:'label'}"
-                                :from_data='paramTransfer.fromData' :to_data='paramTransfer.toData'
-                                @addBtn='paramTransferAdd' @removeBtn='paramTransferRemove'
+            <el-popover trigger="click"
+                        v-model="paramTransfer.isShowPopover">
+              <wl-tree-transfer :title="['所有参数', '已选参数']"
+                                :defaultProps="{label:'label'}"
+                                :from_data='paramTransfer.fromData'
+                                :to_data='paramTransfer.toData'
+                                @addBtn='paramTransferAdd'
+                                @removeBtn='paramTransferRemove'
                                 :style="[{'max-width':'800px'},{'max-height':'600px'}]"
-                                width="100vw" height='100vh' filter transferOpenNode>
+                                width="100vw"
+                                height='100vh'
+                                filter
+                                transferOpenNode>
               </wl-tree-transfer>
               <div :style="[{display: 'flex'},{'justify-content': 'center'}]">
                 <el-button @click="paramTransfer.isShowPopover=false">确定</el-button>
               </div>
-              <el-button style="margin-right: 10px" slot="reference" @click="paramTransfer.isShowPopover=false">
+              <el-button style="margin-right: 10px"
+                         slot="reference"
+                         @click="paramTransfer.isShowPopover=false">
                 选择参数
               </el-button>
             </el-popover>
           </el-form-item>
           <!-- 入库时间/星上时间标志 -->
           <el-form-item :style="[{width: '110px'},{'margin-right': '0px'},{'margin-top': '1px'}]">
-            <el-select v-model="searchTime.type" placeholder="时间类型">
-              <el-option :key="1" label="星上时间" :value="1"/>
-              <el-option :key="2" label="实际时间" :value="2"/>
+            <el-select v-model="searchTime.type"
+                       placeholder="时间类型">
+              <el-option :key="1"
+                         label="星上时间"
+                         :value="1" />
+              <el-option :key="2"
+                         label="实际时间"
+                         :value="2" />
             </el-select>
           </el-form-item>
           <!-- 时间选择器 -->
           <el-form-item label="">
-            <el-date-picker v-model="searchTime.range" type="datetimerange" :picker-options="timePickerOptions"
-                            range-separator="至" start-placeholder="开始时间" end-placeholder="结束时间"
-                            class="param-chart__time-condition" value-format="yyyy-MM-dd HH:mm:ss">
+            <el-date-picker v-model="searchTime.range"
+                            type="datetimerange"
+                            :picker-options="timePickerOptions"
+                            range-separator="至"
+                            start-placeholder="开始时间"
+                            end-placeholder="结束时间"
+                            class="param-chart__time-condition"
+                            value-format="yyyy-MM-dd HH:mm:ss">
             </el-date-picker>
           </el-form-item>
           <!-- 实时/延时标志 -->
           <el-form-item>
-            <el-switch v-model="isDelay" active-color="darkseagreen" inactive-color="cornflowerblue"
-                       active-text="延时" inactive-text="实时">
+            <el-switch v-model="isDelay"
+                       active-color="darkseagreen"
+                       inactive-color="cornflowerblue"
+                       active-text="延时"
+                       inactive-text="实时">
             </el-switch>
           </el-form-item>
           <!-- SubmitButton -->
           <el-form-item>
-            <el-button type="primary" @click="QueryByCondition">查询</el-button>
+            <el-button type="primary"
+                       @click="QueryByCondition">查询</el-button>
           </el-form-item>
           <!-- 曲线Loading -->
-          <el-form-item style="width: 60px;" v-loading="isQuerying"
-                        element-loading-text="查询中.." element-loading-spinner="el-icon-loading">
+          <el-form-item style="width: 60px;"
+                        v-loading="isQuerying"
+                        element-loading-text="查询中.."
+                        element-loading-spinner="el-icon-loading">
           </el-form-item>
         </el-form>
       </el-collapse-item>
@@ -60,17 +88,34 @@
     <div id="paramChart"></div>
 
     <!-- 位置滑块 -->
-    <div class="param-chart__position-slider-div" :style="{top:positionSlider.top+'px'}" v-if="isDisplaySlider">
-      <el-slider v-model="positionSlider.value" vertical :height="positionSlider.height+'px'" :show-tooltip="false"
-                 :max="positionSlider.max" :min="positionSlider.min" :step="0.01" @input="onPositionSliderInput"
+    <div class="param-chart__position-slider-div"
+         :style="{top:positionSlider.top+'px'}"
+         v-if="isDisplaySlider">
+      <el-slider v-model="positionSlider.value"
+                 vertical
+                 :height="positionSlider.height+'px'"
+                 :show-tooltip="false"
+                 :max="positionSlider.max"
+                 :min="positionSlider.min"
+                 :step="0.01"
+                 @input="onPositionSliderInput"
                  class="param-chart__position-slider">
       </el-slider>
     </div>
 
     <!-- 范围滑块 -->
-    <div class="param-chart__range-slider-div" :style="[{top:rangeSlider.top+'px'}]" v-if="isDisplaySlider">
-      <el-slider v-model="rangeSlider.value" range vertical :height="rangeSlider.height+'px'" :show-tooltip="false"
-                 :max="rangeSlider.max" :min="rangeSlider.min" :step="0.01" @input="onRangeSliderInput">
+    <div class="param-chart__range-slider-div"
+         :style="[{top:rangeSlider.top+'px'}]"
+         v-if="isDisplaySlider">
+      <el-slider v-model="rangeSlider.value"
+                 range
+                 vertical
+                 :height="rangeSlider.height+'px'"
+                 :show-tooltip="false"
+                 :max="rangeSlider.max"
+                 :min="rangeSlider.min"
+                 :step="0.01"
+                 @input="onRangeSliderInput">
       </el-slider>
     </div>
   </div>
@@ -290,7 +335,7 @@ export default {
       // 1. 首次分片
       let selectedParamIdArr = Object.values(this.selectedParams)
       let paramDataPagingPromise = await ParamDataModel.getParamDataGroupByParamIdPaging(selectedParamIdArr
-          , this.isDelay, this.searchTime.range, this.searchTime.type, this.page.current, this.page.size)
+        , this.isDelay, this.searchTime.range, this.searchTime.type, this.page.current, this.page.size)
       let page = paramDataPagingPromise.data
       let records = page.records
       /* 校验返回数据 */
@@ -408,35 +453,35 @@ export default {
       this.echartOption.yAxis = yAxis
       this.echartOption.grid = grid
       this.echartOption.dataZoom.push({
-            id: 'xAxisSliderDataZoom',
-            type: 'slider',
-            xAxisIndex: dataZoomIndex,
-            show: true,
-            startValue: 0,
-            endValue: 500,
-            height: 14,
-            bottom: 5,
-            borderColor: 'transparent',
-            backgroundColor: '#e2e2e2',
-            // 拖拽手柄样式 svg 路径
-            handleIcon: 'M512 512m-208 0a6.5 6.5 0 1 0 416 0 6.5 6.5 0 1 0-416 0Z M512 192C335.264 192 192 335.264 192 512c0 176.736 143.264 320 320 320s320-143.264 320-320C832 335.264 688.736 192 512 192zM512 800c-159.072 0-288-128.928-288-288 0-159.072 128.928-288 288-288s288 128.928 288 288C800 671.072 671.072 800 512 800z',
-            handleColor: '#aab6c6',
-            handleSize: 20,
-            handleStyle: {
-              borderColor: '#aab6c6',
-              shadowBlur: 4,
-              shadowOffsetX: 1,
-              shadowOffsetY: 1,
-              shadowColor: '#e5e5e5'
-            }
-          },
-          {
-            id: 'xAxisInsideDataZoom',
-            type: 'inside',
-            xAxisIndex: dataZoomIndex,
-            startValue: 0,
-            endValue: 500
-          }
+        id: 'xAxisSliderDataZoom',
+        type: 'slider',
+        xAxisIndex: dataZoomIndex,
+        show: true,
+        startValue: 0,
+        endValue: 500,
+        height: 14,
+        bottom: 5,
+        borderColor: 'transparent',
+        backgroundColor: '#e2e2e2',
+        // 拖拽手柄样式 svg 路径
+        handleIcon: 'M512 512m-208 0a6.5 6.5 0 1 0 416 0 6.5 6.5 0 1 0-416 0Z M512 192C335.264 192 192 335.264 192 512c0 176.736 143.264 320 320 320s320-143.264 320-320C832 335.264 688.736 192 512 192zM512 800c-159.072 0-288-128.928-288-288 0-159.072 128.928-288 288-288s288 128.928 288 288C800 671.072 671.072 800 512 800z',
+        handleColor: '#aab6c6',
+        handleSize: 20,
+        handleStyle: {
+          borderColor: '#aab6c6',
+          shadowBlur: 4,
+          shadowOffsetX: 1,
+          shadowOffsetY: 1,
+          shadowColor: '#e5e5e5'
+        }
+      },
+        {
+          id: 'xAxisInsideDataZoom',
+          type: 'inside',
+          xAxisIndex: dataZoomIndex,
+          startValue: 0,
+          endValue: 500
+        }
       )
       // 1.1.4 设置option
       this.echartObj.setOption(this.echartOption)
@@ -451,7 +496,7 @@ export default {
         while (this.page.current * this.page.size < this.page.total) {
           ++this.page.current
           paramDataPagingPromise = await ParamDataModel.getParamDataGroupByParamIdPaging(Object.values(this.selectedParams)
-              , this.isDelay, this.searchTime.range, this.searchTime.type, this.page.current, this.page.size)
+            , this.isDelay, this.searchTime.range, this.searchTime.type, this.page.current, this.page.size)
           records = paramDataPagingPromise.data.records[0]
           console.log('后续分片:' + records)
           dataAll = this.handleParamDataPagingData(records)
@@ -484,6 +529,7 @@ export default {
         })
         dataAll[dataIndex] = dataChildren
       }
+      debugger
       return dataAll
     },
     /**
@@ -742,7 +788,7 @@ export default {
       border-right: 24px solid #66b1ff;
       border-top: 7px solid transparent;
       border-bottom: 7px solid transparent;
-      transition: .2s;
+      transition: 0.2s;
       user-select: none;
     }
   }

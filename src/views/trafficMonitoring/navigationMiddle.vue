@@ -26,6 +26,15 @@
 
     <middleList :childList.sync="childList"
                 ref="child"></middleList>
+    <div class="stepLine">
+      <el-steps :space="200"
+                :active="1"
+                finish-status="success">
+        <el-step title="已完成"></el-step>
+        <el-step title="进行中"></el-step>
+        <el-step title="步骤 3"></el-step>
+      </el-steps>
+    </div>
   </vc-viewer>
 </template>
 
@@ -165,5 +174,10 @@ export default {
   width: 35%;
   height: 100%;
   background-color: black;
+}
+.stepLine {
+  position: absolute;
+  left: 40%;
+  bottom: 0;
 }
 </style>

@@ -32,9 +32,14 @@ import SlideVerify from 'vue-monoplasty-slide-verify'
 import animated from 'animate.css'
 /* VueCesium */
 import VueCesium from 'vue-cesium'
-import less from 'less'
+
 //echarts
 import * as echarts from 'echarts';
+
+// less
+import less from 'less'
+//umi
+
 
 Vue.use(less)
 Vue.use(directives)

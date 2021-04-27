@@ -1,32 +1,45 @@
 <template>
   <div class="mission-planning__main-container">
-    <el-collapse accordion value="searchForm" class="mission-planning__condition-form-collapse">
+    <el-collapse accordion
+                 value="searchForm"
+                 class="mission-planning__condition-form-collapse">
       <!-- 折叠搜索栏 -->
       <el-collapse-item name="searchForm">
         <template slot="title">
           任务规划<i class="header-icon el-icon-search"></i>
         </template>
-        <el-form :inline="true" class="mission-planning__condition-form">
+        <el-form :inline="true"
+                 class="mission-planning__condition-form">
           <!-- 卫星型号 -->
           <el-form-item label="卫星型号">
-            <el-select v-model="condition.satelliteId" placeholder="请选择卫星型号" style="width: 170px;">
-              <el-option v-for="item in option.satellites" :key="item.value"
-                         :label="item.label" :value="item.value" :disabled="item.disabled"/>
+            <el-select v-model="condition.satelliteId"
+                       placeholder="请选择卫星型号"
+                       style="width: 170px;">
+              <el-option v-for="item in option.satellites"
+                         :key="item.value"
+                         :label="item.label"
+                         :value="item.value"
+                         :disabled="item.disabled" />
             </el-select>
           </el-form-item>
           <!-- 规划时间 -->
           <el-form-item label="规划时间">
-            <el-date-picker v-model="condition.timeRange" type="datetimerange"
+            <el-date-picker v-model="condition.timeRange"
+                            type="datetimerange"
                             :picker-options="condition.timePickerOptions"
-                            range-separator="至" start-placeholder="开始时间" end-placeholder="结束时间"
+                            range-separator="至"
+                            start-placeholder="开始时间"
+                            end-placeholder="结束时间"
                             value-format="yyyy-MM-dd HH:mm:ss">
             </el-date-picker>
           </el-form-item>
           <!-- 任务类型 -->
           <el-form-item label="任务类型">
             <el-checkbox-group v-model="condition.taskTypes">
-              <el-checkbox-button v-for="item in  option.taskTypes" :key="item.label"
-                                  :label="item.label" :disabled="item.disabled"/>
+              <el-checkbox-button v-for="item in  option.taskTypes"
+                                  :key="item.label"
+                                  :label="item.label"
+                                  :disabled="item.disabled" />
             </el-checkbox-group>
           </el-form-item>
         </el-form>
@@ -35,32 +48,54 @@
 
     <!-- 任务目标和可见性分析结果表 -->
     <div class="mission-planning__target-result-container">
-      <el-card class="mission-planning__target-table" :shadow="'never'">
-        <div slot="header" class="clearfix">
+      <el-card class="mission-planning__target-table"
+               :shadow="'never'">
+        <div slot="header"
+             class="clearfix">
           <span>规划目标</span>
-          <el-button style="float: right; padding: 3px 0" type="text" disabled>新增目标</el-button>
+          <el-button style="float: right; padding: 3px 0"
+                     type="text"
+                     disabled>新增目标</el-button>
         </div>
-        <u-table :data="targetTable.data" ref="targetTable" :height="targetTable.height"
-                 select-on-indeterminate fit :empty-text="'请选择任务规划条件...'"
-                 beautifyTable :border="false">
-          <u-table-column type="selection" width="50"></u-table-column>
-          <u-table-column align="center" label="序号" type="index" min-width="50"/>
-          <u-table-column align="center" label="任务类型" min-width="90">
+        <u-table :data="targetTable.data"
+                 ref="targetTable"
+                 :height="targetTable.height"
+                 select-on-indeterminate
+                 fit
+                 :empty-text="'请选择任务规划条件...'"
+                 beautifyTable
+                 :border="false">
+          <u-table-column type="selection"
+                          width="50"></u-table-column>
+          <u-table-column align="center"
+                          label="序号"
+                          type="index"
+                          min-width="50" />
+          <u-table-column align="center"
+                          label="任务类型"
+                          min-width="90">
             <template slot-scope="{row}">
-              <el-tag :color="taskColor[row.taskType]" effect="dark">{{ row.taskType }}</el-tag>
+              <el-tag :color="taskColor[row.taskType]"
+                      effect="dark">{{ row.taskType }}</el-tag>
             </template>
           </u-table-column>
-          <u-table-column align="center" label="任务目标" min-width="100">
+          <u-table-column align="center"
+                          label="任务目标"
+                          min-width="100">
             <template slot-scope="{row}">
               <span>{{ row.target }}</span>
             </template>
           </u-table-column>
-          <u-table-column align="center" label="最低仰角" min-width="60">
+          <u-table-column align="center"
+                          label="最低仰角"
+                          min-width="60">
             <template slot-scope="{row}">
               {{ parseFloat(row.minElevation).toFixed(2) }}
             </template>
           </u-table-column>
-          <u-table-column align="center" label="属性" min-width="80">
+          <u-table-column align="center"
+                          label="属性"
+                          min-width="80">
             <template>
               <span style="color: gray">无</span>
             </template>
@@ -68,39 +103,85 @@
         </u-table>
       </el-card>
 
-      <el-card class="mission-planning__analyse-result-table" :shadow="'never'">
-        <div slot="header" class="clearfix">
+      <el-card class="mission-planning__analyse-result-table"
+               :shadow="'never'">
+        <div slot="header"
+             class="clearfix">
           <span>可见性分析结果</span>
-          <el-link v-if="resultTable.tle.data" style="margin-left: 2%;color: blue;"
-                   @click="resultTable.tle.visible=true" :underline="false">
+          <el-link v-if="resultTable.tle.data"
+                   style="margin-left: 2%;color: blue;"
+                   @click="resultTable.tle.visible=true"
+                   :underline="false">
             两行数时间:{{ resultTable.tle.data.tleTime }}
             <i class="el-icon-view el-icon--right"></i>
           </el-link>
-          <el-button style="float: right; padding: 3px 0" type="text" @click="beginAnalysing">开始分析</el-button>
+          <el-button style="float: right; padding: 3px 0"
+                     type="text"
+                     @click="beginAnalysing">开始分析</el-button>
         </div>
-        <u-table :data="resultTable.data" :height="resultTable.height"
-                 :border="false" fit beautifyTable ref="resultTable"
-                 :empty-text="'请选择可见性分析目标...'" @select="onResultTableSelect"
-                 v-loading.body="resultTable.loading" element-loading-text="可见性分析中..."
-                 element-loading-spinner="el-icon-loading" element-loading-background="rgba(255, 255, 255, 0.8)">
-          <u-table-column type="selection" width="50"></u-table-column>
-          <u-table-column align="center" label="序号" type="index" width-width="70"/>
-          <u-table-column align="center" label="任务类型" min-width="90">
+        <u-table :data="resultTable.data"
+                 :height="resultTable.height"
+                 :border="false"
+                 fit
+                 beautifyTable
+                 ref="resultTable"
+                 :empty-text="'请选择可见性分析目标...'"
+                 @select="onResultTableSelect"
+                 v-loading.body="resultTable.loading"
+                 element-loading-text="可见性分析中..."
+                 element-loading-spinner="el-icon-loading"
+                 element-loading-background="rgba(255, 255, 255, 0.8)">
+          <u-table-column type="selection"
+                          width="50"></u-table-column>
+          <u-table-column align="center"
+                          label="序号"
+                          type="index"
+                          width-width="70" />
+          <u-table-column align="center"
+                          label="任务类型"
+                          min-width="90">
             <template slot-scope="{row}">
-              <el-tag :color="taskColor[row.taskType]" effect="dark">{{ row.taskType }}</el-tag>
+              <el-tag :color="taskColor[row.taskType]"
+                      effect="dark">{{ row.taskType }}</el-tag>
             </template>
           </u-table-column>
-          <u-table-column align="center" label="任务目标" min-width="100" prop="targetName" sortable/>
-          <u-table-column align="center" label="开始时间" min-width="150" prop="startTime" sortable/>
-          <u-table-column align="center" label="结束时间" min-width="150" prop="endTime" sortable/>
-          <u-table-column align="center" label="持续时间" min-width="120" prop="duration" sortable/>
-          <u-table-column align="center" label="最低仰角" min-width="100" prop="minElevation" sortable>
+          <u-table-column align="center"
+                          label="任务目标"
+                          min-width="100"
+                          prop="targetName"
+                          sortable />
+          <u-table-column align="center"
+                          label="开始时间"
+                          min-width="150"
+                          prop="startTime"
+                          sortable />
+          <u-table-column align="center"
+                          label="结束时间"
+                          min-width="150"
+                          prop="endTime"
+                          sortable />
+          <u-table-column align="center"
+                          label="持续时间"
+                          min-width="120"
+                          prop="duration"
+                          sortable />
+          <u-table-column align="center"
+                          label="最低仰角"
+                          min-width="100"
+                          prop="minElevation"
+                          sortable>
             <template slot-scope="{row}">
               {{ parseFloat(row.minElevation).toFixed(2) }}
             </template>
           </u-table-column>
-          <u-table-column align="center" label="最高仰角" min-width="100" prop="maxElevation" sortable/>
-          <u-table-column align="center" label="优先级" min-width="80">
+          <u-table-column align="center"
+                          label="最高仰角"
+                          min-width="100"
+                          prop="maxElevation"
+                          sortable />
+          <u-table-column align="center"
+                          label="优先级"
+                          min-width="80">
             <template>
               <span style="color: gray">无</span>
             </template>
@@ -113,116 +194,192 @@
     <!--    <CesiumViewer :stations="getStationPoints"></CesiumViewer>-->
 
     <!-- 任务规划结果 -->
-    <el-card class="mission-planning__plan-table" :shadow="'never'">
-      <div slot="header" class="clearfix">
+    <el-card class="mission-planning__plan-table"
+             :shadow="'never'">
+      <div slot="header"
+           class="clearfix">
         <span>任务规划结果</span>
         <el-button v-if="permissions.includes(`${menu.id}:manage`)"
-                   style="float: right; padding: 3px 0" type="text" @click="saveTaskPlans">保存任务规划
+                   style="float: right; padding: 3px 0"
+                   type="text"
+                   @click="saveTaskPlans">保存任务规划
         </el-button>
       </div>
-      <u-table :data="planTable.data" :height="planTable.height" fit beautifyTable :border="false"
+      <u-table :data="planTable.data"
+               :height="planTable.height"
+               fit
+               beautifyTable
+               :border="false"
                :row-class-name="paintConflictPlan">
         <el-table-column type="expand">
           <template slot-scope="{row}">
-            <el-form label-position="top" label-width="80px">
-              <el-form-item label="数传任务设置" v-if="row.taskType==='数传任务'" required>
-                <el-form label-position="left" inline>
+            <el-form label-position="top"
+                     label-width="80px">
+              <el-form-item label="数传任务设置"
+                            v-if="row.taskType==='数传任务'"
+                            required>
+                <el-form label-position="left"
+                         inline>
                   <el-form-item label="数传模式">
-                    <el-select v-model="row.taskMode" placeholder="请选择">
+                    <el-select v-model="row.taskMode"
+                               placeholder="请选择">
                       <el-option v-for="item in option.dataTransmissionType"
-                                 :key="item.value" :label="item" :value="item"></el-option>
+                                 :key="item.value"
+                                 :label="item"
+                                 :value="item"></el-option>
                     </el-select>
                   </el-form-item>
                   <el-form-item label="数传频率">
-                    <el-select v-model="row.transmissionRate" placeholder="请选择">
-                      <el-option :key="25" :label="'25Mbps'" :value="25"></el-option>
+                    <el-select v-model="row.transmissionRate"
+                               placeholder="请选择">
+                      <el-option :key="25"
+                                 :label="'25Mbps'"
+                                 :value="25"></el-option>
                     </el-select>
                   </el-form-item>
                 </el-form>
               </el-form-item>
-              <el-form-item label="测控任务设置" v-if="row.taskType==='测控任务'" required>
+              <el-form-item label="测控任务设置"
+                            v-if="row.taskType==='测控任务'"
+                            required>
                 <div style="text-align: center;color: gray;padding: 10px 50px">测控任务无设置项</div>
               </el-form-item>
-              <el-form-item label="冲突测控任务" v-if="row.intersectionPlans" required>
-                <TelemetryPlanDisplay :data="row.intersectionPlans"/>
+              <el-form-item label="冲突测控任务"
+                            v-if="row.intersectionPlans"
+                            required>
+                <TelemetryPlanDisplay :data="row.intersectionPlans" />
               </el-form-item>
-              <el-form-item label="冲突数传任务" v-if="row.intersectionTasks" required>
-                <DataTransmissionTaskDisplay :data="row.intersectionTasks"/>
+              <el-form-item label="冲突数传任务"
+                            v-if="row.intersectionTasks"
+                            required>
+                <DataTransmissionTaskDisplay :data="row.intersectionTasks" />
               </el-form-item>
             </el-form>
           </template>
         </el-table-column>
-        <u-table-column align="center" label="序号" type="index" width="60"/>
-        <u-table-column align="center" label="类型" min-width="90">
+        <u-table-column align="center"
+                        label="序号"
+                        type="index"
+                        width="60" />
+        <u-table-column align="center"
+                        label="类型"
+                        min-width="90">
           <template slot-scope="{row}">
-            <el-tag :color="taskColor[row.taskType]" effect="dark">{{ row.taskType }}</el-tag>
+            <el-tag :color="taskColor[row.taskType]"
+                    effect="dark">{{ row.taskType }}</el-tag>
           </template>
         </u-table-column>
-        <u-table-column align="center" label="名称" min-width="220">
+        <u-table-column align="center"
+                        label="名称"
+                        min-width="220">
           <template slot-scope="{row}">
             <span v-if="row.taskName">{{ row.taskName }}</span>
-            <span v-else style="color: gray">无</span>
+            <span v-else
+                  style="color: gray">无</span>
           </template>
         </u-table-column>
-        <u-table-column align="center" label="目标" min-width="80" prop="targetName" sortable/>
-        <u-table-column align="center" label="开始时间" min-width="185" prop="startTime">
+        <u-table-column align="center"
+                        label="目标"
+                        min-width="80"
+                        prop="targetName"
+                        sortable />
+        <u-table-column align="center"
+                        label="开始时间"
+                        min-width="185"
+                        prop="startTime">
           <template slot-scope="{row}">
-            <el-date-picker v-model="row.startTime" type="datetime" value-format="yyyy-MM-dd HH:mm:ss"
-                            class="mission-planning__plan-date-picker" @change="onPlanDatePickerChange(row)"
-                            :clearable="false"/>
+            <el-date-picker v-model="row.startTime"
+                            type="datetime"
+                            value-format="yyyy-MM-dd HH:mm:ss"
+                            class="mission-planning__plan-date-picker"
+                            @change="onPlanDatePickerChange(row)"
+                            :clearable="false" />
           </template>
         </u-table-column>
-        <u-table-column align="center" label="结束时间" min-width="185" prop="endTime">
+        <u-table-column align="center"
+                        label="结束时间"
+                        min-width="185"
+                        prop="endTime">
           <template slot-scope="{row}">
-            <el-date-picker v-model="row.endTime" type="datetime" value-format="yyyy-MM-dd HH:mm:ss"
-                            class="mission-planning__plan-date-picker" @change="onPlanDatePickerChange(row)"
-                            :clearable="false"/>
+            <el-date-picker v-model="row.endTime"
+                            type="datetime"
+                            value-format="yyyy-MM-dd HH:mm:ss"
+                            class="mission-planning__plan-date-picker"
+                            @change="onPlanDatePickerChange(row)"
+                            :clearable="false" />
           </template>
         </u-table-column>
-        <u-table-column align="center" label="持续时间" min-width="100" prop="duration" sortable/>
-        <u-table-column align="center" label="最高仰角" min-width="100" sortable>
+        <u-table-column align="center"
+                        label="持续时间"
+                        min-width="100"
+                        prop="duration"
+                        sortable />
+        <u-table-column align="center"
+                        label="最高仰角"
+                        min-width="100"
+                        sortable>
           <template slot-scope="{row}">
             {{ parseFloat(row.minElevation).toFixed(2) }}
           </template>
         </u-table-column>
-        <u-table-column align="center" label="最高仰角" min-width="100" prop="maxElevation" sortable/>
-        <u-table-column align="center" label="电源状态" min-width="80">
+        <u-table-column align="center"
+                        label="最高仰角"
+                        min-width="100"
+                        prop="maxElevation"
+                        sortable />
+        <u-table-column align="center"
+                        label="电源状态"
+                        min-width="80">
           <template>
             <span style="color: gray">无</span>
           </template>
         </u-table-column>
-        <u-table-column align="center" label="上注圈次" width="150">
+        <u-table-column align="center"
+                        label="上注圈次"
+                        width="150">
           <template slot-scope="{row}">
-            <span v-if="row.taskType==='测控任务'" style="color: gray">无需选择</span>
-            <el-button v-else type="text" @click="onSelectPlanBegin(row)">
+            <span v-if="row.taskType==='测控任务'"
+                  style="color: gray">无需选择</span>
+            <el-button v-else
+                       type="text"
+                       @click="onSelectPlanBegin(row)">
               {{ (row.plan && row.plan.code) || '圈次选择' }}
             </el-button>
           </template>
         </u-table-column>
-        <u-table-column align="center" label="优先级" width="70">
+        <u-table-column align="center"
+                        label="优先级"
+                        width="70">
           <template>
             <span style="color: gray">无</span>
           </template>
         </u-table-column>
-        <u-table-column align="center" label="任务状态" min-width="80">
+        <u-table-column align="center"
+                        label="任务状态"
+                        min-width="80">
           <template>
             <span style="color: gray">无</span>
           </template>
         </u-table-column>
-        <u-table-column align="center" label="操作" min-width="80">
+        <u-table-column align="center"
+                        label="操作"
+                        min-width="80">
           <template slot-scope="{row}">
-            <el-button type="danger" icon="el-icon-close" size="mini" circle
-                       @click="cancelPlanSelected(row)"/>
+            <el-button type="danger"
+                       icon="el-icon-close"
+                       size="mini"
+                       circle
+                       @click="cancelPlanSelected(row)" />
           </template>
         </u-table-column>
       </u-table>
     </el-card>
 
     <!-- TLE数据Dialog -->
-    <TleDialog :tle-data.sync="resultTable.tle"/>
+    <TleDialog :tle-data.sync="resultTable.tle" />
 
     <!-- 遥测圈次选择 -->
-    <PlanSelectDialog :data="planSelectDialog"/>
+    <PlanSelectDialog :data="planSelectDialog" />
   </div>
 </template>
 
@@ -488,7 +645,7 @@ export default {
           case '成像任务':
             break
           default:
-            // do nothing
+          // do nothing
         }
       }
       /* 保存任务 */
@@ -566,7 +723,7 @@ export default {
         satelliteId: this.resultTable.tle.satelliteId,
         timeType: 2, // 根据圈次计划结束时间筛选,
         timeRange: [this.$dateUtil.format(new Date(), 'yyyy-MM-dd HH:mm:ss'),
-          this.planSelectDialog.plan.startTime]
+        this.planSelectDialog.plan.startTime]
       }
       let promise = await TelemetryPlanModel.getTelemetryPlansPaging(search, this.planSelectDialog.page)
       let response = promise.data

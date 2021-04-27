@@ -1,20 +1,23 @@
 <template>
   <el-container class="app__main-container">
-    <!-- 侧边栏菜单 -->
-    <el-aside width="64" class="app__aside">
-      <Sidebar/>
-    </el-aside>
+    <!-- Header -->
+    <el-header class="app__header">
+      <Navbar />
+    </el-header>
 
     <!-- Container -->
     <el-container>
-      <!-- Header -->
-      <el-header class="app__header">
-        <Navbar/>
-      </el-header>
+
+      <!-- 侧边栏菜单 -->
+      <el-aside width="64"
+                class="app__aside">
+        <Sidebar />
+      </el-aside>
 
       <!-- 页面内容container -->
       <el-main class="app__main">
-        <router-view :menu="menu" :permissions="permissions"/>
+        <router-view :menu="menu"
+                     :permissions="permissions" />
       </el-main>
     </el-container>
   </el-container>
@@ -65,7 +68,9 @@ export default {
 </script>
 
 <style rel="stylesheet/scss" lang="scss">
-html, body, .app__main-container {
+html,
+body,
+.app__main-container {
   margin: 0;
   padding: 0;
   height: 100%;

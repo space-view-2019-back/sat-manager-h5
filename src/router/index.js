@@ -81,6 +81,26 @@ export const constantRouterMap = [
         path: '/transmissionTask',
         name: 'transmissionTask',
         component: _import('businessManagement/transmissionTask/TransmissionTask')
+      },
+      {
+        path: '/mainPage',
+        name: "mainPage",
+        component: _import("telemeterListPage/mainPage")
+      },
+      {
+        path: '/sendCommand',
+        name: "sendCommand",
+        component: _import("sendCommand/index")
+      },
+      {
+        path: '/historyQuery',
+        name: 'historyQuery',
+        component: _import('historyQuery/index')
+      },
+      {
+        path: '/missionPlan',
+        name: 'missionPlan',
+        component: _import('missionPlan/index')
       }
     ]
   }
