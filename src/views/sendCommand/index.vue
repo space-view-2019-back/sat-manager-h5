@@ -190,7 +190,7 @@
               </div>
             </div>
             <div>
-              <TimeLine></TimeLine>
+              <SendTimeLine></SendTimeLine>
             </div>
           </div>
         </el-card>
@@ -203,16 +203,16 @@
  * 指令发送页面
  */
 import * as echarts from 'echarts'
-import SelectCommand from './selectCommand'
+import SendSelectCommand from './sendSelectCommand'
 import PublicHeader from 'components/PublicHeader'
 import SendCommand from 'api/sendCommand'
-import TimeLine from './timeLine'
+import SendTimeLine from './sendTimeLine'
 
 export default {
   components: {
-    SelectCommand,
+    SendSelectCommand,
     PublicHeader,
-    TimeLine
+    SendTimeLine
   },
   data () {
     return {
@@ -420,6 +420,7 @@ export default {
   height: 100%;
   display: flex;
   margin-top: 10px;
+  //左侧指令选择列表
   .insChose {
     width: 36.8%;
     .box-card {
@@ -480,6 +481,7 @@ export default {
       }
     }
   }
+  //快速指令序列
   .fastCommand {
     width: 38%;
     .box-card {
@@ -515,6 +517,7 @@ export default {
       }
     }
   }
+  //指令队列进度
   .queueInstruction {
     width: 25%;
     margin-left: 10px;

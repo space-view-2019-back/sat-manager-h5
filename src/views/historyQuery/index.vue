@@ -55,8 +55,8 @@
         <el-button size="small"
                    @click="reset">重置</el-button>
         <!-- 选择参数弹窗 -->
-        <QueryDiglog class="location"
-                     :dialogVisible.sync="dialogVisible"></QueryDiglog>
+        <HistoryQueryDiglog class="location"
+                            :dialogVisible.sync="dialogVisible"></HistoryQueryDiglog>
       </div>
     </div>
     <div class="bottom">
@@ -129,13 +129,13 @@
   </div>
 </template>
 <script>
-import PublicHeader from '../../components/PublicHeader'
-import QueryDiglog from './queryDiglog' //选择参数弹窗
+import PublicHeader from 'components/PublicHeader'
+import HistoryQueryDiglog from './historyQueryDiglog' //选择参数弹窗
 import * as echarts from 'echarts';
 export default {
   components: {
     PublicHeader,
-    QueryDiglog
+    HistoryQueryDiglog
   },
   data () {
     return {

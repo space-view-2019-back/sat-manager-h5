@@ -85,7 +85,7 @@ export const constantRouterMap = [
       {
         path: '/mainPage',
         name: "mainPage",
-        component: _import("telemeterListPage/mainPage")
+        component: _import("telemeterListPage/telemeterMainPage")
       },
       {
         path: '/sendCommand',

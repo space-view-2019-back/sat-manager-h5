@@ -1,63 +1,5 @@
 <template>
   <div>
-    <!-- <el-table :data="contentList"
-              style="width: 100%"
-              :row-key="getRowKeys"
-              :expand-row-keys="expands"
-              @expand-change="expandSelect"
-              max-height="550">
-      <el-table-column type="expand">
-        <template slot-scope="props">
-          <el-form label-position="left"
-                   inline
-                   class="demo-table-expand">
-            <div class="middleLineCard">
-              <div>
-                <chartList :childList.sync="childList"></chartList>
-              </div>
-              <div>
-                <el-card class="box-card">
-                  <div v-for="o in 4"
-                       :key="o"
-                       class="text item">
-                    {{'列表内容 ' + o }}
-                  </div>
-                </el-card>
-              </div>
-            </div>
-
-          </el-form>
-        </template>
-      </el-table-column>
-      <el-table-column label="参数代号"
-                       prop="paraCode"
-                       width="80px">
-      </el-table-column>
-      <el-table-column label="参数名"
-                       prop="paraName">
-      </el-table-column>
-      <el-table-column label="源码值"
-                       prop="rawValue">
-      </el-table-column>
-      <el-table-column label="工程值"
-                       prop="paramValueDetail">
-      </el-table-column>
-      <el-table-column label="星上时间"
-                       prop="satelliteTime">
-      </el-table-column>
-      <el-table-column label="更新时间"
-                       prop="insertTime">
-      </el-table-column>
-      <el-table-column label="操作">
-        <template slot-scope="scope">
-          <el-button @click="handleClick(scope.row)"
-                     type="text"
-                     size="small">订阅</el-button>
-          <el-button type="text"
-                     size="small">编辑</el-button>
-        </template>
-      </el-table-column>
-    </el-table> -->
     <u-table :data="contentList"
              style="width: 100%"
              :row-key="getRowKeys"
@@ -74,9 +16,9 @@
                    class="demo-table-expand">
             <div class="middleLineCard">
               <div>
-                <surveyDataTableChart :devicePressure="childlist"
-                                      :dataTime="dataTime"
-                                      ref="childChart"></surveyDataTableChart>
+                <TelemeterDataTableChart :devicePressure="childlist"
+                                         :dataTime="dataTime"
+                                         ref="childChart"></TelemeterDataTableChart>
               </div>
               <div>
                 <el-card class="box-card">
@@ -129,7 +71,7 @@
 
 <script>
 // 中间table栏
-import surveyDataTableChart from './surveyDataTableChart'
+import TelemeterDataTableChart from './telemeterDataTableChart'
 export default {
   props: {
     satePage: {
@@ -142,7 +84,7 @@ export default {
     }
   },
   components: {
-    surveyDataTableChart,
+    TelemeterDataTableChart,
 
   },
   data () {

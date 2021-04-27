@@ -63,12 +63,12 @@
           </div>
         </div>
         <!-- 左侧查询列表 -->
-        <tableList :satePage.sync="pageList"
-                   :tableMapList.sync="tableMapList"></tableList>
+        <TelemeterDataTable :satePage.sync="pageList"
+                            :tableMapList.sync="tableMapList"></TelemeterDataTable>
       </div>
       <!-- 右侧图表列表 -->
       <div class="mainRightChart">
-        <rightChartList></rightChartList>
+        <TelemeterMainChartList></TelemeterMainChartList>
       </div>
     </div>
   </div>
@@ -76,14 +76,14 @@
 <script>
 // 页面整体
 //const cityOptions = 
-import tableList from './surveyDataTable'
-import rightChartList from "./mainChartList"
+import TelemeterDataTable from './telemeterDataTable'
+import TelemeterMainChartList from "./telemeterMainChartList"
 import Realtelemetry from 'api/RealtelemetryModel'
 import axios from "utils/http"
 export default {
   components: {
-    tableList,
-    rightChartList
+    TelemeterDataTable,
+    TelemeterMainChartList
   },
   data () {
     return {
