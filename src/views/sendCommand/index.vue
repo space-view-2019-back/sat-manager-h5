@@ -71,27 +71,48 @@
     </div>
     <!-- 底部三列表格 -->
     <div class="bottom">
-      <div class="selectCommand">
-        <!-- 左侧指令选择 -->
-        <div class="left">
-          <el-tabs :tab-position="tabPosition"
-                   style="height: 57vh;"
-                   type="border-card"
-                   @tab-click="handleClick">
-            <el-tab-pane label="常用指令">
-              <SelectCommand></SelectCommand>
-            </el-tab-pane>
-            <el-tab-pane label="电源指令">
-              <SelectCommand></SelectCommand>
-            </el-tab-pane>
-            <el-tab-pane label="时间指令">
-              <SelectCommand></SelectCommand>
-            </el-tab-pane>
-            <el-tab-pane label="星务指令">
-              <SelectCommand></SelectCommand>
-            </el-tab-pane>
-          </el-tabs>
-        </div>
+      <!-- 左侧指令选择 -->
+      <div class="insChose">
+        <el-card class="box-card">
+          <div class="container">
+            <div class="leftList">
+              <ul>
+                <li v-for="(item,index) in parameterList"
+                    :key="index"
+                    @click="activeTrue = index"
+                    :class="{active:activeTrue==index}">
+                  <p>{{item.name}}</p>
+                </li>
+              </ul>
+            </div>
+            <div class="line"></div>
+            <div class="rightList">
+              <div class="rightHeader">
+                <span>指令查询:</span>
+                <el-input placeholder="请输入"></el-input>
+                <el-button size="small"
+                           type="primary">搜索</el-button>
+              </div>
+              <el-divider></el-divider>
+              <div class="rightBottom">
+                <el-table :data="insList"
+                          @row-click="handleClick">
+                  <el-table-column prop="date"
+                                   label="指令代号"
+                                   width="80">
+                  </el-table-column>
+                  <el-table-column prop="name"
+                                   label="指令名称"
+                                   width="80">
+                  </el-table-column>
+                  <el-table-column prop="address"
+                                   label="指令数据">
+                  </el-table-column>
+                </el-table>
+              </div>
+            </div>
+          </div>
+        </el-card>
       </div>
       <!-- 快速指令序列 -->
       <div class="fastCommand">
@@ -100,11 +121,15 @@
             <span>快速指令序列</span>
             <el-select v-model="value"
                        placeholder="请选择">
-              <el-option v-for="item in options"
-                         :key="item.value"
-                         :label="item.label"
-                         :value="item.value">
-              </el-option>
+              <el-option-group v-for="group in options"
+                               :key="group.label"
+                               :label="group.label">
+                <el-option v-for="item in group.options"
+                           :key="item.value"
+                           :label="item.label"
+                           :value="item.value">
+                </el-option>
+              </el-option-group>
             </el-select>
           </div>
           <div class="card_bottom">
@@ -174,12 +199,15 @@
   </div>
 </template>
 <script>
+/**
+ * 指令发送页面
+ */
 import * as echarts from 'echarts'
 import SelectCommand from './selectCommand'
 import PublicHeader from 'components/PublicHeader'
 import SendCommand from 'api/sendCommand'
 import TimeLine from './timeLine'
-const cityOptions = ['AI_AIS遥测', 'BD_北斗遥测', 'GX_内存下卸', 'GX_内存下卸2', 'GX_内存下卸3',]
+
 export default {
   components: {
     SelectCommand,
@@ -188,12 +216,7 @@ export default {
   },
   data () {
     return {
-      isTurn: false,
-      checkAll: false,
-      checkedCities: [],
-      cities: cityOptions,
-      isIndeterminate: true,
-      tabPosition: 'left',
+      isTurn: false, //头部显示
       tableData: [{
         sex: '男',
         name: '王小虎',
@@ -222,57 +245,66 @@ export default {
         sex: '未知',
         name: '王小狗',
         age: '15'
-      }],
-      value: '',
+      }],  //快速指令列表
+      value: '',  //快速队列序列选择
       options: [{
-        value: '选项1',
-        label: '黄金糕'
+        label: '热门城市',
+        options: [{
+          value: 'Shanghai',
+          label: '上海'
+        }, {
+          value: 'Beijing',
+          label: '北京'
+        }]
       }, {
-        value: '选项2',
-        label: '双皮奶'
-      }, {
-        value: '选项3',
-        label: '蚵仔煎'
-      }, {
-        value: '选项4',
-        label: '龙须面'
-      }, {
-        value: '选项5',
-        label: '北京烤鸭'
-      }],
-      radio: '1',
-      activities: [{
-        content: '支持使用图标',
-        timestamp: '2018-04-12 20:46',
-        size: 'large',
-        type: 'primary',
-        icon: 'el-icon-more'
-      }, {
-        content: '支持自定义颜色',
-        timestamp: '2018-04-03 20:46',
-        color: '#0bbd87'
-      }, {
-        content: '支持自定义尺寸',
-        timestamp: '2018-04-03 20:46',
-        size: 'large'
-      }, {
-        content: '默认样式的节点',
-        timestamp: '2018-04-03 20:46'
-      }],
-      isShow: true,
-      fullscreenLoading: false
+        label: '城市名',
+        options: [{
+          value: 'Chengdu',
+          label: '成都'
+        }, {
+          value: 'Shenzhen',
+          label: '深圳'
+        }, {
+          value: 'Guangzhou',
+          label: '广州'
+        }, {
+          value: 'Dalian',
+          label: '大连'
+        }]
+      }], //快速队列列表
+      radio: '1', //队列选项
+      isShow: true,  //指令队列进度暂停或开始
+      fullscreenLoading: false, //点击发送快速指令遮罩层
+      parameterList: [
+        { name: "常用指令" },
+        { name: "电源指令" },
+        { name: "时间指令" },
+        { name: "星务指令" },
+      ],   //底部选择指令
+      activeTrue: 0, //指令选项
+      insList: [
+        { date: 'x126', name: '王小虎', address: '0x5x5xx56xaxaadafafaz1' },
+        { date: 'x126', name: '王小虎', address: '0x5x5xx56xaxaadafafaz1' },
+        { date: 'x126', name: '王小虎', address: '0x5x5xx56xaxaadafafaz1' },
+        { date: 'x126', name: '王小虎', address: '0x5x5xx56xaxaadafafaz1' },
+        { date: 'x126', name: '王小虎', address: '0x5x5xx56xaxaadafafaz1' },
+        { date: 'x126', name: '王小虎', address: '0x5x5xx56xaxaadafafaz1' },
+        { date: 'x126', name: '王小虎', address: '0x5x5xx56xaxaadafafaz1' },
+        { date: 'x126', name: '王小虎', address: '0x5x5xx56xaxaadafafaz1' },
+        { date: 'x126', name: '王小虎', address: '0x5x5xx56xaxaadafafaz1' },
+        { date: 'x126', name: '王小虎', address: '0x5x5xx56xaxaadafafaz1' },
+        { date: 'x126', name: '王小虎', address: '0x5x5xx56xaxaadafafaz1' },
+        { date: 'x126', name: '王小虎', address: '0x5x5xx56xaxaadafafaz1' },
+        { date: 'x126', name: '王小虎', address: '0x5x5xx56xaxaadafafaz1' },
+        { date: 'x126', name: '王小虎', address: '0x5x5xx56xaxaadafafaz1' },
+        { date: 'x126', name: '王小虎', address: '0x5x5xx56xaxaadafafaz1' },
+        { date: 'x126', name: '王小虎', address: '0x5x5xx56xaxaadafafaz1' },
+        { date: 'x126', name: '王小虎', address: '0x5x5xx56xaxaadafafaz1' },
+        { date: 'x126', name: '王小虎', address: '0x5x5xx56xaxaadafafaz1' },
+      ] //已选择指令列表
     }
   },
   methods: {
-    handleCheckAllChange (val) {
-      this.checkedCities = val ? cityOptions : [];
-      this.isIndeterminate = false;
-    },
-    handleCheckedCitiesChange (value) {
-      let checkedCount = value.length;
-      this.checkAll = checkedCount === this.cities.length;
-      this.isIndeterminate = checkedCount > 0 && checkedCount < this.cities.length;
-    },
     //实时遥测进度柱状图
     drawLine () {
       let myChart = echarts.init(document.getElementById("myChartSheet"));
@@ -388,11 +420,64 @@ export default {
   height: 100%;
   display: flex;
   margin-top: 10px;
-  .selectCommand {
-    display: flex;
+  .insChose {
     width: 36.8%;
-    .left {
-      width: 100%;
+    .box-card {
+      min-height: 57vh;
+      /deep/.el-card__body {
+        padding: 0;
+      }
+      .container {
+        display: flex;
+        .leftList {
+          li {
+            min-width: 120px;
+            height: 50px;
+            text-align: center;
+            line-height: 50px;
+            color: rgb(46, 45, 45);
+            border-bottom: 1px solid #2e2d2d17;
+          }
+          .active {
+            color: #409eff;
+            background: #ecf5ff;
+            border-left: 3px solid #3a8ee6;
+          }
+        }
+        .rightList {
+          flex: 1;
+          .rightHeader {
+            display: flex;
+            justify-content: space-around;
+            width: 100%;
+            height: 60px;
+            align-items: center;
+            /deep/.el-input {
+              width: 220px;
+              height: 32px;
+              line-height: 32px;
+            }
+            /deep/.el-input__inner {
+              height: 32px;
+              line-height: 32px;
+            }
+          }
+          /deep/.el-divider--horizontal {
+            margin: 0;
+          }
+          .rightBottom {
+            margin-top: 7px;
+            height: auto;
+            overflow-y: auto;
+            max-height: 50vh;
+          }
+        }
+        .line {
+          width: 2px;
+          background-color: #d6d6d6;
+          height: 57vh;
+        }
+      }
     }
   }
   .fastCommand {
