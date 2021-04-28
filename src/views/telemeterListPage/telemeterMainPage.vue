@@ -11,7 +11,7 @@
                  :key="index"
                  :class="{active:satellite ==index}"
                  @click="satellite=index">
-              {{item.cnName}}
+              {{ item.cnName }}
             </div>
           </div>
 
@@ -25,13 +25,15 @@
           <div class="group">
             <el-checkbox :indeterminate="isIndeterminate"
                          v-model="checkAll"
-                         @change="handleCheckAllChange">全选按钮</el-checkbox>
+                         @change="handleCheckAllChange">全选按钮
+            </el-checkbox>
             <div style="margin: 15px 0;"></div>
             <el-checkbox-group v-model="checkedCities"
                                @change="handleCheckedCitiesChange">
               <el-checkbox v-for="city in cities"
                            :label="city"
-                           :key="city">{{city}}</el-checkbox>
+                           :key="city">{{ city }}
+              </el-checkbox>
             </el-checkbox-group>
           </div>
         </div>
@@ -47,18 +49,22 @@
             </div>
             <div class="right">
               <el-button type="primary"
-                         size="small">搜索</el-button>
+                         size="small">搜索
+              </el-button>
               <el-button plain
                          size="small"
-                         @click="cancelSearch">取消</el-button>
+                         @click="cancelSearch">取消
+              </el-button>
 
             </div>
           </div>
           <div class="seachBtn">
             <el-button type="primary"
-                       size="small">多选</el-button>
+                       size="small">多选
+            </el-button>
             <el-button plain
-                       size="small">取消</el-button>
+                       size="small">取消
+            </el-button>
 
           </div>
         </div>
@@ -75,11 +81,12 @@
 </template>
 <script>
 // 页面整体
-//const cityOptions = 
+// const cityOptions =
 import TelemeterDataTable from './telemeterDataTable'
-import TelemeterMainChartList from "./telemeterMainChartList"
+import TelemeterMainChartList from './telemeterMainChartList'
 import Realtelemetry from 'api/RealtelemetryModel'
-import axios from "utils/http"
+import axios from 'utils/http'
+
 export default {
   components: {
     TelemeterDataTable,
@@ -90,9 +97,9 @@ export default {
       satellite: 0,
       checkAll: false,
       checkedCities: [],
-      cities: null, //数据包名
+      cities: null, // 数据包名
       isIndeterminate: true,
-      searchValue: "",//搜索框
+      searchValue: '', // 搜索框
       satelliteList: null,
       childSatePage: null,
       pageList: [],
@@ -101,17 +108,17 @@ export default {
   },
   methods: {
     handleCheckAllChange (val) {
-      this.checkedCities = val ? this.cities : [];
-      this.isIndeterminate = false;
+      this.checkedCities = val ? this.cities : []
+      this.isIndeterminate = false
     },
     handleCheckedCitiesChange (value) {
-      let checkedCount = value.length;
-      this.checkAll = checkedCount === this.cities.length;
-      this.isIndeterminate = checkedCount > 0 && checkedCount < this.cities.length;
+      let checkedCount = value.length
+      this.checkAll = checkedCount === this.cities.length
+      this.isIndeterminate = checkedCount > 0 && checkedCount < this.cities.length
     },
-    //搜索置空
+    // 搜索置空
     cancelSearch () {
-      this.searchValue = ""
+      this.searchValue = ''
     },
     async queryInfo () {
       let res = await Realtelemetry.getQueryInfo()
@@ -119,17 +126,14 @@ export default {
     },
     // 获取卫星包名
     async queryPackgeAndParam () {
-      let res = await Realtelemetry.queryPackgeAndParam(1)
+      let res = await Realtelemetry.queryPackageAndParam(1)
       this.cities = Object.keys(res.data.info[1])
       this.childSatePage = res.data.info[1]
-    },
-
-
+    }
   },
   created () {
     this.queryInfo()
     this.queryPackgeAndParam()
-
   },
   watch: {
 
@@ -146,12 +150,10 @@ export default {
           this.pageList = this.pageList.concat(this.childSatePage[item].map(item => {
             return item.id
           }))
-
-        });
+        })
       },
       immediate: true
-    },
-
+    }
   }
 }
 </script>
@@ -161,15 +163,18 @@ export default {
   color: black;
   font-size: 14px;
   background-color: white;
+
   .header {
     width: 100%;
     min-height: 190px;
     height: auto;
+
     .top {
       width: 100%;
       border: 1px solid #eaeaea;
       display: flex;
       height: 60px;
+
       .left {
         min-width: 160px;
         min-height: 40px;
@@ -177,13 +182,16 @@ export default {
         display: flex;
         align-items: center;
         justify-content: center;
+
         p {
           width: 80%;
           font-weight: 600;
         }
       }
+
       .right {
         flex: 1;
+
         .content {
           display: flex;
           width: 90%;
@@ -191,6 +199,7 @@ export default {
           align-items: center;
           height: 100%;
           font-size: 13px;
+
           div {
             min-width: 120px;
             height: 30px;
@@ -199,6 +208,7 @@ export default {
             cursor: pointer;
             border-radius: 5px;
           }
+
           .active {
             background-color: #409eff;
             color: #fff;
@@ -206,11 +216,13 @@ export default {
         }
       }
     }
+
     .bottam {
       width: 100%;
       border-bottom: 1px solid #eaeaea;
       display: flex;
       height: auto;
+
       .left {
         min-width: 160px;
         min-height: 78px;
@@ -218,24 +230,30 @@ export default {
         display: flex;
         align-items: center;
         justify-content: center;
+
         p {
           width: 80%;
           font-weight: 600;
         }
       }
+
       .right {
         flex: 1;
+
         .group {
           margin: 8px 0 0 40px;
         }
       }
     }
   }
+
   .main {
     margin-top: 10px;
     display: flex;
+
     .mainLeft {
       width: 60%;
+
       .searchItem {
         height: 100px;
         display: flex;
@@ -243,18 +261,22 @@ export default {
         width: 99%;
         justify-content: space-between;
         border: 1px solid #eaeaea;
+
         .seachInt {
           width: 70%;
           padding-left: 20px;
           display: flex;
           align-items: center;
-          /deep/.el-input {
+
+          /deep/ .el-input {
             width: 250px;
           }
+
           .right {
             margin-left: 50px;
           }
         }
+
         .seachBtn {
           flex: 1;
           display: flex;
@@ -264,6 +286,7 @@ export default {
         }
       }
     }
+
     .mainRightChart {
       flex: 1;
       max-height: 70vh;
@@ -271,7 +294,8 @@ export default {
     }
   }
 }
-/deep/.el-checkbox {
+
+/deep/ .el-checkbox {
   line-height: 35px;
 }
 </style>

@@ -2,18 +2,22 @@ import router from 'router/index'
 import store from 'store/store'
 import NProgress from 'nprogress'
 import 'nprogress/nprogress.css'
-import { getToken } from 'utils/auth'
+import auth from 'utils/auth'
 import UserModel from 'api/UserModel'
 
 const whiteList = ['/login', '/404', '/trafficMonitoring'] // 白名单,不需要登录的路由
+
 router.beforeEach(async (to, from, next) => {
-  NProgress.start()
-  let toPath = to.path
-  if (getToken()) { /* 如果已经登录 */
+  /* 进度条显示 */
+  NProgress.start() /*  */
+
+  /* 跳转拦截 */
+  let toPath = to.fullPath
+  if (auth.getToken()) { /* 如果已经登录 */
     if (toPath === '/login') { /* 如果用户登录了跳转到了登录页面，直接重定向到首页 */
       next({ path: '/' })
       NProgress.done()
-    } else if (!store.state.user.permissions.length) { /* 判断vuex中是否存在用户信息 */
+    } else if (!store.state.user.id) { /* 判断vuex中是否存在用户信息 */
       // 获取用户信息
       store.dispatch('user/GetInfo').then(() => {
         next({ path: toPath })

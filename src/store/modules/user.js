@@ -1,5 +1,5 @@
 import UserModel from 'api/UserModel'
-import { setToken } from 'utils/auth'
+import auth from 'utils/auth'
 import MenuModel from 'api/MenuModel'
 import store from '../store'
 
@@ -45,13 +45,10 @@ export default {
       /* 储存用户信息 */
       let userInfo = promise.data.info
       store.commit('user/SET_USER', userInfo)
-      /* 用cookie保存用户登录状态 */
-      setToken()
       /* 获取根据用户信息（存储在shiro中的用户信息）生成菜单树 */
       promise = await MenuModel.getMenuTreeByPermissions()
       let menuTree = promise.data.info
       store.commit('permission/SET_MENU_TREE', menuTree)
-      /* 根据用户信息（存储在shiro中的用户信息）动态生成router */
     }
   },
   getters: {}

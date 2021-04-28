@@ -34,11 +34,12 @@
                           @success="onSuccess"
                           @fail="onFail"
                           @refresh="onRefresh"
-                          ref="verify" />
+                          ref="verify"/>
             <p>{{ verify.msg }}</p>
             <el-button slot="reference"
                        type="primary"
-                       @click.stop="submitForm">登录</el-button>
+                       @click.stop="submitForm">登录
+            </el-button>
           </el-popover>
           <el-button @click="resetForm()">重置</el-button>
         </el-form-item>
@@ -52,7 +53,7 @@
 
 <script>
 import UserModel from 'api/UserModel'
-import { setToken } from 'utils/auth'
+import auth from 'utils/auth'
 
 export default {
   data () {
@@ -79,11 +80,16 @@ export default {
      * 验证码验证成功
      */
     async onSuccess () {
-      let { username, password } = this.form
+      debugger
+      let {
+        username,
+        password
+      } = this.form
       let promise = await UserModel.doLogin(username, password)
       let result = promise.data
       if (result.status) {
-        setToken()
+        auth.setToken(result.info.token)
+        auth.setRefreshTokenKey(result.info.refreshToken)
         this.verify.msg = '人机验证成功,正在跳转到登录页...'
         await this.$router.push({ path: '/' })
       } else {

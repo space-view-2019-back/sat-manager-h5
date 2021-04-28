@@ -1,4 +1,3 @@
-
 <template>
   <div class="projectCost">
     <div class="container">
@@ -16,10 +15,10 @@
     </div>
   </div>
 </template>
- 
+
 <script>
 // 页面右下角可拖动图表集合
-import vuedraggable from 'vuedraggable';
+import vuedraggable from 'vuedraggable'
 
 export default {
   components: { vuedraggable },
@@ -31,42 +30,75 @@ export default {
           price: {
             name: '项目一',
             resData: [
-              { name: '订购费用', value: 12 },
-              { name: '饲养费用', value: 18 },
-              { name: '实验费用', value: 8 },
-              { name: '其他费用', value: 1 },
-              { name: '其他费用', value: 13 },
-              { name: '其他费用', value: 14 },
-              { name: '其他费用', value: 15 },
+              {
+                name: '订购费用',
+                value: 12
+              },
+              {
+                name: '饲养费用',
+                value: 18
+              },
+              {
+                name: '实验费用',
+                value: 8
+              },
+              {
+                name: '其他费用',
+                value: 1
+              },
+              {
+                name: '其他费用',
+                value: 13
+              },
+              {
+                name: '其他费用',
+                value: 14
+              },
+              {
+                name: '其他费用',
+                value: 15
+              }
             ]
           },
-          type: "line",
-          title: "遥感电流折线图2"
+          type: 'line',
+          title: '遥感电流折线图2'
         },
         {
           id: 2,
           price: {
             name: '项目二',
             resData: [
-              { name: '订购费用', value: 18 },
-              { name: '饲养费用', value: 10 },
-              { name: '实验费用', value: 20 },
-              { name: '其他费用', value: 9 },
+              {
+                name: '订购费用',
+                value: 18
+              },
+              {
+                name: '饲养费用',
+                value: 10
+              },
+              {
+                name: '实验费用',
+                value: 20
+              },
+              {
+                name: '其他费用',
+                value: 9
+              }
             ]
           },
-          type: "bar",
-          step: "step",
-          title: "遥感电流柱状图"
+          type: 'bar',
+          step: 'step',
+          title: '遥感电流柱状图'
         }
       ]
     }
   },
   methods: {
     drawRose () {
-      var echarts = require("echarts");
-      var roseCharts = document.getElementsByClassName('roseChart'); // 对应地使用ByClassName
+      var echarts = require('echarts')
+      var roseCharts = document.getElementsByClassName('roseChart') // 对应地使用ByClassName
       for (var i = 0; i < roseCharts.length; i++) { // 通过for循环，在相同class的dom内绘制元素
-        var myChart = echarts.init(roseCharts[i]);
+        var myChart = echarts.init(roseCharts[i])
 
         myChart.setOption({
           title: {
@@ -85,21 +117,18 @@ export default {
             step: 'start'
           }]
         })
-
-
       }
     },
     updated () {
       this.drawRose()
-    },
+    }
   },
   mounted () {
     this.drawRose()
-  },
-
+  }
 }
 </script>
- 
+
 <style lang="scss" scoped>
 .roseChart {
   width: 99%;

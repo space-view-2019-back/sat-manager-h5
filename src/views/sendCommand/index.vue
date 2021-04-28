@@ -81,7 +81,7 @@
                     :key="index"
                     @click="activeTrue = index"
                     :class="{active:activeTrue==index}">
-                  <p>{{item.name}}</p>
+                  <p>{{ item.name }}</p>
                 </li>
               </ul>
             </div>
@@ -91,7 +91,8 @@
                 <span>指令查询:</span>
                 <el-input placeholder="请输入"></el-input>
                 <el-button size="small"
-                           type="primary">搜索</el-button>
+                           type="primary">搜索
+                </el-button>
               </div>
               <el-divider></el-divider>
               <div class="rightBottom">
@@ -159,16 +160,19 @@
           <div class="card_queue">
             <span class="option">队列选项:</span>
             <el-radio v-model="radio"
-                      label="1">插入队列当前位置</el-radio>
+                      label="1">插入队列当前位置
+            </el-radio>
             <el-radio v-model="radio"
-                      label="2">追加至当前队列</el-radio>
+                      label="2">追加至当前队列
+            </el-radio>
           </div>
           <div class="operation">
             <el-button size="mini">保存为快速序列</el-button>
             <el-button size="mini"
                        type="primary"
                        @click="openFullScreen1()"
-                       v-loading.fullscreen.lock="fullscreenLoading">发送</el-button>
+                       v-loading.fullscreen.lock="fullscreenLoading">发送
+            </el-button>
           </div>
         </el-card>
 
@@ -182,10 +186,12 @@
               <div>
                 <el-button size="mini"
                            v-if="isShow"
-                           @click="isShow = !isShow">暂停</el-button>
+                           @click="isShow = !isShow">暂停
+                </el-button>
                 <el-button size="mini"
                            v-else
-                           @click="isShow = !isShow">开始</el-button>
+                           @click="isShow = !isShow">开始
+                </el-button>
                 <el-button size="mini">终止</el-button>
               </div>
             </div>
@@ -203,20 +209,18 @@
  * 指令发送页面
  */
 import * as echarts from 'echarts'
-import SendSelectCommand from './sendSelectCommand'
 import PublicHeader from 'components/PublicHeader'
 import SendCommand from 'api/sendCommand'
 import SendTimeLine from './sendTimeLine'
 
 export default {
   components: {
-    SendSelectCommand,
     PublicHeader,
     SendTimeLine
   },
   data () {
     return {
-      isTurn: false, //头部显示
+      isTurn: false, // 头部显示
       tableData: [{
         sex: '男',
         name: '王小虎',
@@ -245,8 +249,8 @@ export default {
         sex: '未知',
         name: '王小狗',
         age: '15'
-      }],  //快速指令列表
-      value: '',  //快速队列序列选择
+      }], // 快速指令列表
+      value: '', // 快速队列序列选择
       options: [{
         label: '热门城市',
         options: [{
@@ -271,49 +275,121 @@ export default {
           value: 'Dalian',
           label: '大连'
         }]
-      }], //快速队列列表
-      radio: '1', //队列选项
-      isShow: true,  //指令队列进度暂停或开始
-      fullscreenLoading: false, //点击发送快速指令遮罩层
+      }], // 快速队列列表
+      radio: '1', // 队列选项
+      isShow: true, // 指令队列进度暂停或开始
+      fullscreenLoading: false, // 点击发送快速指令遮罩层
       parameterList: [
-        { name: "常用指令" },
-        { name: "电源指令" },
-        { name: "时间指令" },
-        { name: "星务指令" },
-      ],   //底部选择指令
-      activeTrue: 0, //指令选项
+        { name: '常用指令' },
+        { name: '电源指令' },
+        { name: '时间指令' },
+        { name: '星务指令' }
+      ], // 底部选择指令
+      activeTrue: 0, // 指令选项
       insList: [
-        { date: 'x126', name: '王小虎', address: '0x5x5xx56xaxaadafafaz1' },
-        { date: 'x126', name: '王小虎', address: '0x5x5xx56xaxaadafafaz1' },
-        { date: 'x126', name: '王小虎', address: '0x5x5xx56xaxaadafafaz1' },
-        { date: 'x126', name: '王小虎', address: '0x5x5xx56xaxaadafafaz1' },
-        { date: 'x126', name: '王小虎', address: '0x5x5xx56xaxaadafafaz1' },
-        { date: 'x126', name: '王小虎', address: '0x5x5xx56xaxaadafafaz1' },
-        { date: 'x126', name: '王小虎', address: '0x5x5xx56xaxaadafafaz1' },
-        { date: 'x126', name: '王小虎', address: '0x5x5xx56xaxaadafafaz1' },
-        { date: 'x126', name: '王小虎', address: '0x5x5xx56xaxaadafafaz1' },
-        { date: 'x126', name: '王小虎', address: '0x5x5xx56xaxaadafafaz1' },
-        { date: 'x126', name: '王小虎', address: '0x5x5xx56xaxaadafafaz1' },
-        { date: 'x126', name: '王小虎', address: '0x5x5xx56xaxaadafafaz1' },
-        { date: 'x126', name: '王小虎', address: '0x5x5xx56xaxaadafafaz1' },
-        { date: 'x126', name: '王小虎', address: '0x5x5xx56xaxaadafafaz1' },
-        { date: 'x126', name: '王小虎', address: '0x5x5xx56xaxaadafafaz1' },
-        { date: 'x126', name: '王小虎', address: '0x5x5xx56xaxaadafafaz1' },
-        { date: 'x126', name: '王小虎', address: '0x5x5xx56xaxaadafafaz1' },
-        { date: 'x126', name: '王小虎', address: '0x5x5xx56xaxaadafafaz1' },
-      ] //已选择指令列表
+        {
+          date: 'x126',
+          name: '王小虎',
+          address: '0x5x5xx56xaxaadafafaz1'
+        },
+        {
+          date: 'x126',
+          name: '王小虎',
+          address: '0x5x5xx56xaxaadafafaz1'
+        },
+        {
+          date: 'x126',
+          name: '王小虎',
+          address: '0x5x5xx56xaxaadafafaz1'
+        },
+        {
+          date: 'x126',
+          name: '王小虎',
+          address: '0x5x5xx56xaxaadafafaz1'
+        },
+        {
+          date: 'x126',
+          name: '王小虎',
+          address: '0x5x5xx56xaxaadafafaz1'
+        },
+        {
+          date: 'x126',
+          name: '王小虎',
+          address: '0x5x5xx56xaxaadafafaz1'
+        },
+        {
+          date: 'x126',
+          name: '王小虎',
+          address: '0x5x5xx56xaxaadafafaz1'
+        },
+        {
+          date: 'x126',
+          name: '王小虎',
+          address: '0x5x5xx56xaxaadafafaz1'
+        },
+        {
+          date: 'x126',
+          name: '王小虎',
+          address: '0x5x5xx56xaxaadafafaz1'
+        },
+        {
+          date: 'x126',
+          name: '王小虎',
+          address: '0x5x5xx56xaxaadafafaz1'
+        },
+        {
+          date: 'x126',
+          name: '王小虎',
+          address: '0x5x5xx56xaxaadafafaz1'
+        },
+        {
+          date: 'x126',
+          name: '王小虎',
+          address: '0x5x5xx56xaxaadafafaz1'
+        },
+        {
+          date: 'x126',
+          name: '王小虎',
+          address: '0x5x5xx56xaxaadafafaz1'
+        },
+        {
+          date: 'x126',
+          name: '王小虎',
+          address: '0x5x5xx56xaxaadafafaz1'
+        },
+        {
+          date: 'x126',
+          name: '王小虎',
+          address: '0x5x5xx56xaxaadafafaz1'
+        },
+        {
+          date: 'x126',
+          name: '王小虎',
+          address: '0x5x5xx56xaxaadafafaz1'
+        },
+        {
+          date: 'x126',
+          name: '王小虎',
+          address: '0x5x5xx56xaxaadafafaz1'
+        },
+        {
+          date: 'x126',
+          name: '王小虎',
+          address: '0x5x5xx56xaxaadafafaz1'
+        }
+      ] // 已选择指令列表
     }
   },
   methods: {
-    //实时遥测进度柱状图
+    // 实时遥测进度柱状图
     drawLine () {
-      let myChart = echarts.init(document.getElementById("myChartSheet"));
+      let myChart = echarts.init(document.getElementById('myChartSheet'))
       myChart.setOption({
         color: ['#1890FF'],
         tooltip: {
           trigger: 'axis',
-          axisPointer: {            // 坐标轴指示器，坐标轴触发有效
-            type: 'shadow'        // 默认为直线，可选为：'line' | 'shadow'
+          axisPointer: { // 坐标轴指示器，坐标轴触发有效
+            type: 'shadow' // 默认为直线，可选为：'line' | 'shadow'
           }
         },
         grid: {
@@ -346,20 +422,31 @@ export default {
         ]
       })
     },
-    //左侧列表点击
+    // 左侧列表点击
     handleClick (tab, event) {
-      console.log(tab);
+      console.log(tab)
     },
-    //获取卫星指令
+    // 获取卫星指令
     async queryInstruction () {
       let res = await SendCommand.queryInstruction()
+      console.log(res)
     },
-    //发送指令
+    // 发送指令
     openFullScreen1 () {
-      this.fullscreenLoading = true;
+      this.fullscreenLoading = true
       setTimeout(() => {
-        this.fullscreenLoading = false;
-      }, 2000);
+        this.fullscreenLoading = false
+      }, 2000)
+    },
+    // 获取指令
+    async queryInsGroupBySatId () {
+      let res = await SendCommand.queryInsGroupBySatId()
+      console.log(res)
+    },
+    // 遥感参数查询
+    async paramData () {
+      let res = await SendCommand.paramData()
+      console.log(res)
     }
   },
   mounted () {
@@ -367,7 +454,9 @@ export default {
   },
   created () {
     this.queryInstruction()
-  },
+    this.queryInsGroupBySatId()
+    this.paramData()
+  }
 
 }
 </script>
@@ -375,12 +464,14 @@ export default {
 .header {
   width: 100%;
   height: 313px;
+
   .realTimeTelemetry {
     width: 100%;
     border: 1px solid #eaeaea;
     display: flex;
     height: 190px;
     border-top: none;
+
     .left {
       min-width: 100px;
       min-height: 190px;
@@ -388,16 +479,19 @@ export default {
       display: flex;
       align-items: center;
       justify-content: center;
+
       p {
         width: 80%;
         font-weight: 600;
       }
     }
+
     .right {
       height: 190px;
       overflow-y: auto;
       width: 50%;
     }
+
     .progress {
       min-width: 160px;
       min-height: 190px;
@@ -405,16 +499,19 @@ export default {
       display: flex;
       align-items: center;
       justify-content: center;
+
       p {
         width: 90%;
         font-weight: 600;
       }
+
       .right {
         width: auto;
       }
     }
   }
 }
+
 .bottom {
   width: 100%;
   height: 100%;
@@ -423,13 +520,17 @@ export default {
   //左侧指令选择列表
   .insChose {
     width: 36.8%;
+
     .box-card {
       min-height: 57vh;
-      /deep/.el-card__body {
+
+      /deep/ .el-card__body {
         padding: 0;
       }
+
       .container {
         display: flex;
+
         .leftList {
           li {
             min-width: 120px;
@@ -439,33 +540,40 @@ export default {
             color: rgb(46, 45, 45);
             border-bottom: 1px solid #2e2d2d17;
           }
+
           .active {
             color: #409eff;
             background: #ecf5ff;
             border-left: 3px solid #3a8ee6;
           }
         }
+
         .rightList {
           flex: 1;
+
           .rightHeader {
             display: flex;
             justify-content: space-around;
             width: 100%;
             height: 60px;
             align-items: center;
-            /deep/.el-input {
+
+            /deep/ .el-input {
               width: 220px;
               height: 32px;
               line-height: 32px;
             }
-            /deep/.el-input__inner {
+
+            /deep/ .el-input__inner {
               height: 32px;
               line-height: 32px;
             }
           }
-          /deep/.el-divider--horizontal {
+
+          /deep/ .el-divider--horizontal {
             margin: 0;
           }
+
           .rightBottom {
             margin-top: 7px;
             height: auto;
@@ -473,6 +581,7 @@ export default {
             max-height: 50vh;
           }
         }
+
         .line {
           width: 2px;
           background-color: #d6d6d6;
@@ -481,49 +590,61 @@ export default {
       }
     }
   }
+
   //快速指令序列
   .fastCommand {
     width: 38%;
+
     .box-card {
       width: 100%;
       min-height: 57vh;
       margin-left: 7px;
+
       .card_header {
         span {
           margin-right: 10px;
         }
-        /deep/.el-input__inner {
+
+        /deep/ .el-input__inner {
           height: 32px;
           line-height: 32px;
         }
-        /deep/.el-select .el-input .el-select__caret {
+
+        /deep/ .el-select .el-input .el-select__caret {
           line-height: 32px;
         }
       }
+
       .card_bottom {
         margin-top: 10px;
         height: 40vh;
         overflow-y: auto;
       }
+
       .card_queue {
         margin-top: 15px;
         margin-bottom: 20px;
+
         .option {
           margin-right: 20px;
         }
       }
+
       .operation {
         float: right;
       }
     }
   }
+
   //指令队列进度
   .queueInstruction {
     width: 25%;
     margin-left: 10px;
+
     .box-card {
       width: 100%;
       min-height: 57vh;
+
       .head {
         width: 100%;
         height: 60px;

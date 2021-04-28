@@ -25,7 +25,7 @@
                   <div v-for="o in 5"
                        :key="o.id"
                        class="text item">
-                    {{'列表内容 ' + o }}
+                    {{ '列表内容 ' + o }}
                   </div>
                 </el-card>
               </div>
@@ -59,9 +59,11 @@
         <template slot-scope="scope">
           <el-button @click="handleClick(scope.row)"
                      type="text"
-                     size="small">订阅</el-button>
+                     size="small">订阅
+          </el-button>
           <el-button type="text"
-                     size="small">编辑</el-button>
+                     size="small">编辑
+          </el-button>
         </template>
       </u-table-column>
     </u-table>
@@ -71,20 +73,21 @@
 
 <script>
 // 中间table栏
-import TelemeterDataTableChart from './telemeterDataTableChart'
+import TelemeterDataTableChart from './telemeterDataChart'
+
 export default {
   props: {
     satePage: {
-      type: Array,
+      type: Array
 
     },
-    //列表每一行数据
+    // 列表每一行数据
     tableMapList: {
       type: [Array, Object]
     }
   },
   components: {
-    TelemeterDataTableChart,
+    TelemeterDataTableChart
 
   },
   data () {
@@ -120,14 +123,17 @@ export default {
       // console.log(row);
     },
     /**
-    * 初始化WebSocket
-    */
+     * 初始化WebSocket
+     */
     initWebSocket () {
       if (this.websocket.obj) {
         this.websocket.obj.close()
         this.websocket.obj = undefined
       }
-      const { satelliteId, paraCodeType } = this.$route.params
+      const {
+        satelliteId,
+        paraCodeType
+      } = this.$route.params
       const uuid = this.$fun.getUUID()
       let serverPath = this.$var.baseUrl.satManager
       if (serverPath.includes('http') && serverPath.includes('://')) {
@@ -147,9 +153,9 @@ export default {
       this.$toastUtil.showNotification('提示', '与服务器连接成功，遥测数据显示正常！', 'success', 800)
       this.startWebSocketHeartBeat()
       let arr = {
-        "params": "1234", "type": "changeParam"
+        params: '1234',
+        type: 'changeParam'
       }
-
     },
     /**
      * 连接建立失败重连
@@ -170,7 +176,6 @@ export default {
      * 数据发送
      */
     websocket_send (Data) {
-
       this.websocket.obj.send(Data)
     },
     /**
@@ -184,7 +189,7 @@ export default {
      */
     startWebSocketHeartBeat () {
       this.websocket.heartbeatIntervalId = setInterval(() => {
-        this.websocket_send(JSON.stringify({ "type": "heart" }))
+        this.websocket_send(JSON.stringify({ type: 'heart' }))
       }, 3000)
     },
     /**
@@ -205,28 +210,27 @@ export default {
         _this.$set(_this.paramIdBParamMap[_data.paramId], 'paramValueDetail', _data.paramValueDetail)
         _this.$set(_this.paramIdBParamMap[_data.paramId], 'satelliteTime', _data.satelliteTime)
         _this.$set(_this.paramIdBParamMap[_data.paramId], 'insertTime', _data.insertTime)
-        //console.log(typeof (this.paramIdBParamMap[_data.paramId].rawValue));
-        let chartData = [_data.satelliteTime, _data.rawValue];
+        // console.log(typeof (this.paramIdBParamMap[_data.paramId].rawValue));
+        let chartData = [_data.satelliteTime, _data.rawValue]
         _this.childlist.push(Number(_this.paramIdBParamMap[_data.paramId].rawValue))
         let time = _this.paramIdBParamMap[_data.paramId].satelliteTime.slice(12, 19)
         _this.dataTime.push(time)
         let childChartRef = this.$refs.childChart
         //  !childChartRef && this.$refs.childChart.appendData(0, chartData)
       } catch (error) {
-        console.log(error);
+        console.log(error)
       }
-
     },
-    //断掉心跳链接
+    // 断掉心跳链接
     stopWebSocketHeartBeat () {
       if (this.websocket.heartbeatIntervalId) {
         clearInterval(this.websocket.heartbeatIntervalId)
         this.websocket.heartbeatIntervalId = null
       }
-    },
+    }
   },
   created () {
-    this.initWebSocket();
+    this.initWebSocket()
   },
 
   watch: {
@@ -235,8 +239,11 @@ export default {
         if (!val || !this.websocket.obj) {
           return
         }
-        console.log(val);
-        this.websocket_send(JSON.stringify({ "params": JSON.stringify(val), "type": "changeParam" }))
+        console.log(val)
+        this.websocket_send(JSON.stringify({
+          params: JSON.stringify(val),
+          type: 'changeParam'
+        }))
       },
       immediate: true
     },
@@ -249,12 +256,12 @@ export default {
         this.contentList = val
         val.forEach((element, index) => {
           this.paramIdBParamMap[element.id] = this.contentList[index]
-        });
+        })
         // console.log(this.paramIdBParamMap);
       },
       immediate: true
     }
-  },
+  }
 
 }
 </script>
@@ -262,23 +269,28 @@ export default {
 .demo-table-expand {
   font-size: 0;
 }
+
 .demo-table-expand label {
   width: 90px;
   color: #99a9bf;
 }
+
 .demo-table-expand .el-form-item {
   margin-right: 0;
   margin-bottom: 0;
   width: 50%;
 }
+
 .echartsCotainer {
   display: flex;
   width: 100%;
   min-height: 300px;
+
   .mainChartDom {
     //border: 1px solid #000;
   }
 }
+
 .text {
   font-size: 14px;
 }
@@ -291,6 +303,7 @@ export default {
   width: 480px;
   display: inline-block;
 }
+
 .middleLineCard {
   display: flex;
   align-items: center;

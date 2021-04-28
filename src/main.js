@@ -33,13 +33,13 @@ import animated from 'animate.css'
 /* VueCesium */
 import VueCesium from 'vue-cesium'
 
-//echarts
-import * as echarts from 'echarts';
+// echarts
+import * as echarts from 'echarts'
 
 // less
 import less from 'less'
-//umi
-
+import storageUtil from 'utils/storageUtil'
+// umi
 
 Vue.use(less)
 Vue.use(directives)
@@ -62,7 +62,7 @@ Vue.prototype.$arrayUtil = arrayUtil
 Vue.prototype.$desUtil = desUtil
 Vue.prototype.$objectUtil = objectUtil
 Vue.prototype.$dateUtil = dateUtil
-
+Vue.prototype.$storageUtil = storageUtil
 
 Vue.config.productionTip = false
 

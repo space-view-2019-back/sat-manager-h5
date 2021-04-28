@@ -9,11 +9,14 @@
 </template>
 <script>
 // table栏展开图表
-import * as echarts from 'echarts';
+import * as echarts from 'echarts'
 
 export default {
   props: {
-    devicePressure: { type: Array, require: true },
+    devicePressure: {
+      type: Array,
+      require: true
+    },
     dataTime: {
       type: Array
     }
@@ -21,22 +24,22 @@ export default {
 
   data () {
     return {
-      upPressure: this.devicePressure,
-    };
+      upPressure: this.devicePressure
+    }
   },
   mounted () {
-    this.drawLine();
+    this.drawLine()
   },
   watch: {
     devicePressure (newData, oldData) {
-      this.upPressure = newData;
-      this.drawLine();
+      this.upPressure = newData
+      this.drawLine()
     },
   },
   methods: {
     drawLine () {
       // 基于准备好的dom，初始化echarts实例
-      let visualOneChart = echarts.init(document.getElementById("myChartSheet"));
+      let visualOneChart = echarts.init(document.getElementById('myChartSheet'))
       // 绘制图表
       visualOneChart.setOption({
         xAxis: {
@@ -47,16 +50,15 @@ export default {
           type: 'value'
         },
         dataZoom: [{
-          //type: 'inside',
-
+          // type: 'inside'
         }],
         series: [{
           data: this.upPressure,
           type: 'line'
         }]
-      });
-    },
-  },
+      })
+    }
+  }
 }
 </script>
 <style lang="less" scoped>

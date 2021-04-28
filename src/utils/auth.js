@@ -1,15 +1,25 @@
-import Cookies from 'js-cookie'
+import storageUtil from 'utils/storageUtil'
 
-const LoginKey = 'isLogin'
+const tokenKey = 'token'
+const refreshTokenKey = 'refreshToken'
 
-export function getToken () {
-  return Cookies.get(LoginKey)
-}
-
-export function setToken () {
-  return Cookies.set(LoginKey, '1')
-}
-
-export function removeToken () {
-  return Cookies.remove(LoginKey)
+export default {
+  getToken () {
+    return storageUtil.getLocalStorage(tokenKey)
+  },
+  setToken (value) {
+    storageUtil.setLocalStorage(tokenKey, value)
+  },
+  removeToken () {
+    storageUtil.removeLocalStorage(tokenKey)
+  },
+  getRefreshTokenKey () {
+    return storageUtil.getLocalStorage(refreshTokenKey)
+  },
+  setRefreshTokenKey (value) {
+    storageUtil.setLocalStorage(refreshTokenKey, value)
+  },
+  removeRefreshTokenKey () {
+    storageUtil.removeLocalStorage(refreshTokenKey)
+  }
 }

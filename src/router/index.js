@@ -17,8 +17,8 @@ export const constantRouterMap = [
     hidden: true
   },
   {
-    path: "/trafficMonitoring",
-    component: _import("trafficMonitoring/allList"),
+    path: '/trafficMonitoring',
+    component: _import('trafficMonitoring/allList'),
     hidden: true
   },
   {
@@ -84,13 +84,13 @@ export const constantRouterMap = [
       },
       {
         path: '/mainPage',
-        name: "mainPage",
-        component: _import("telemeterListPage/telemeterMainPage")
+        name: 'mainPage',
+        component: _import('telemeterListPage/telemeterMainPage')
       },
       {
         path: '/sendCommand',
-        name: "sendCommand",
-        component: _import("sendCommand/index")
+        name: 'sendCommand',
+        component: _import('sendCommand/index')
       },
       {
         path: '/historyQuery',

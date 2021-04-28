@@ -32,7 +32,7 @@ import Hamburger from './Hamburger'
 import Breadcrumb from './Breadcrumb'
 import { mapState } from 'vuex'
 import UserModel from 'api/UserModel'
-import { removeToken } from 'utils/auth'
+import auth from 'utils/auth'
 
 export default {
   name: 'Navbar',
@@ -46,7 +46,7 @@ export default {
   methods: {
     async logout () {
       await UserModel.logout()
-      removeToken()
+      auth.removeToken()
       setTimeout(() => {
         location.reload() // 为了重新实例化vue-router对象 避免bug
       }, 500)
