@@ -1,5 +1,4 @@
 import UserModel from 'api/UserModel'
-import auth from 'utils/auth'
 import MenuModel from 'api/MenuModel'
 import store from '../store'
 

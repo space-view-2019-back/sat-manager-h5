@@ -7,8 +7,7 @@ import axios from 'axios'
 import store from 'store/store'
 import prompt from 'utils/toastUtil'
 import router from 'router/index'
-import auth from 'utils/auth'
-import globalVariable from 'utils/globalVariable'
+import auth from 'utils/authUtil'
 /**
  * 跳转登录页
  * 携带当前页面路由，以期在登录页面完成登录后返回当前页面

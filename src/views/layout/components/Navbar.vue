@@ -32,7 +32,7 @@ import Hamburger from './Hamburger'
 import Breadcrumb from './Breadcrumb'
 import { mapState } from 'vuex'
 import UserModel from 'api/UserModel'
-import auth from 'utils/auth'
+import auth from 'utils/authUtil'
 
 export default {
   name: 'Navbar',

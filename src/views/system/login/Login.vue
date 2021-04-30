@@ -53,7 +53,7 @@
 
 <script>
 import UserModel from 'api/UserModel'
-import auth from 'utils/auth'
+import auth from 'utils/authUtil'
 
 export default {
   data () {

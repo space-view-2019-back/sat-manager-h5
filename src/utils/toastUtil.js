@@ -20,7 +20,7 @@ export default {
    */
   showNotification (title, msg, type = 'error', duration = 5000, position = 'bottom-right') {
     Notification({
-      paramTransferTitle: title,
+      title: title,
       message: msg,
       type: type,
       duration: duration,

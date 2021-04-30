@@ -2,7 +2,7 @@
   <el-container class="app__main-container">
     <!-- Header -->
     <el-header class="app__header">
-      <Navbar />
+      <Navbar/>
     </el-header>
 
     <!-- Container -->
@@ -11,15 +11,18 @@
       <!-- 侧边栏菜单 -->
       <el-aside width="64"
                 class="app__aside">
-        <Sidebar />
+        <Sidebar/>
       </el-aside>
 
       <!-- 页面内容container -->
       <el-main class="app__main">
         <router-view :menu="menu"
-                     :permissions="permissions" />
+                     :permissions="permissions"/>
       </el-main>
     </el-container>
+
+    <!-- 用户消息推送 -->
+    <MessagePusher/>
   </el-container>
 </template>
 
@@ -27,13 +30,15 @@
 import Navbar from './components/Navbar'
 import Sidebar from './components/Sidebar'
 import MenuModel from 'api/MenuModel'
+import MessagePusher from './components/MessagePusher'
 import { mapState } from 'vuex'
 
 export default {
   name: 'layout',
   components: {
     Navbar,
-    Sidebar
+    Sidebar,
+    MessagePusher
   },
   data () {
     return {

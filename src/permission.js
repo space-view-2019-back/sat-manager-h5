@@ -2,7 +2,7 @@ import router from 'router/index'
 import store from 'store/store'
 import NProgress from 'nprogress'
 import 'nprogress/nprogress.css'
-import auth from 'utils/auth'
+import auth from 'utils/authUtil'
 import UserModel from 'api/UserModel'
 
 const whiteList = ['/login', '/404', '/trafficMonitoring'] // 白名单,不需要登录的路由
