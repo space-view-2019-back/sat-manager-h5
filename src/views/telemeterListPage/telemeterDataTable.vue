@@ -130,10 +130,6 @@ export default {
         this.websocket.obj.close()
         this.websocket.obj = undefined
       }
-      const {
-        satelliteId,
-        paraCodeType
-      } = this.$route.params
       const uuid = this.$fun.getUUID()
       let serverPath = this.$var.baseUrl.satManager
       if (serverPath.includes('http') && serverPath.includes('://')) {
@@ -220,14 +216,8 @@ export default {
       } catch (error) {
         console.log(error)
       }
-    },
-    // 断掉心跳链接
-    stopWebSocketHeartBeat () {
-      if (this.websocket.heartbeatIntervalId) {
-        clearInterval(this.websocket.heartbeatIntervalId)
-        this.websocket.heartbeatIntervalId = null
-      }
     }
+
   },
   created () {
     this.initWebSocket()

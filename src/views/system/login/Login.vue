@@ -80,7 +80,6 @@ export default {
      * 验证码验证成功
      */
     async onSuccess () {
-      debugger
       let {
         username,
         password

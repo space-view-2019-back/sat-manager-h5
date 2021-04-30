@@ -85,7 +85,6 @@
 import TelemeterDataTable from './telemeterDataTable'
 import TelemeterMainChartList from './telemeterMainChartList'
 import Realtelemetry from 'api/RealtelemetryModel'
-import axios from 'utils/http'
 
 export default {
   components: {
@@ -139,7 +138,7 @@ export default {
 
     checkedCities: {
       handler (val, oldVal) {
-        if (val.length == 0) {
+        if (val.length === 0) {
           return
         }
         this.pageList = []

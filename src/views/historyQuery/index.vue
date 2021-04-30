@@ -10,10 +10,11 @@
       <div class="right">
         <p class="parameter">查询参数:</p>
         <el-button size="small"
-                   @click="dialogVisible =true">默认按钮</el-button>
+                   @click="dialogVisible =true">默认按钮
+        </el-button>
         <p class="parameter">查询时间：</p>
         <div class="select">
-          <el-select v-model="value"
+          <el-select v-model="timeType"
                      placeholder="请选择">
             <el-option v-for="item in options"
                        :key="item.value"
@@ -22,7 +23,7 @@
             </el-option>
           </el-select>
         </div>
-        <el-date-picker v-model="searchTime"
+        <el-date-picker v-model="searchTimeRange"
                         type="datetimerange"
                         :picker-options="timePickerOptions"
                         range-separator="至"
@@ -32,9 +33,9 @@
                         value-format="yyyy-MM-dd HH:mm:ss">
         </el-date-picker>
         <p class="parameter">遥测类型：</p>
-        <el-select v-model="value"
+        <el-select v-model="paramType"
                    placeholder="请选择">
-          <el-option v-for="item in options"
+          <el-option v-for="item in options2"
                      :key="item.value"
                      :label="item.label"
                      :value="item.value">
@@ -43,17 +44,22 @@
         <p class="parameter">查询选项</p>
 
         <el-radio v-model="radio"
-                  label="1">源码值</el-radio>
+                  label="1">源码值
+        </el-radio>
         <el-radio v-model="radio"
-                  label="2">关联指令信息</el-radio>
+                  label="2">关联指令信息
+        </el-radio>
         <el-button size="small"
                    type="primary"
-                   @click="parameterList">参数查询</el-button>
+                   @click="parameterList">参数查询
+        </el-button>
         <el-button size="small"
                    type="primary"
-                   @click="curveQuery">曲线查询</el-button>
+                   @click="curveQuery">曲线查询
+        </el-button>
         <el-button size="small"
-                   @click="reset">重置</el-button>
+                   @click="reset">重置
+        </el-button>
         <!-- 选择参数弹窗 -->
         <HistoryQueryDiglog class="location"
                             :dialogVisible.sync="dialogVisible"></HistoryQueryDiglog>
@@ -71,7 +77,8 @@
               <el-button size="medium">数据导出</el-button>
               <el-button type="primary"
                          icon="el-icon-plus"
-                         size="medium">生成图表</el-button>
+                         size="medium">生成图表
+              </el-button>
               <el-button size="medium">...</el-button>
             </div>
             <!-- 列表 -->
@@ -81,13 +88,15 @@
                 <div class="cotainer">
                   <i class="el-icon-warning-outline"></i>
                   <span class="left">已选择</span>
-                  <span class="number">{{choseNumber}}</span>
+                  <span class="number">{{ choseNumber }}</span>
                   <span>项</span>
                   <el-button type="text"
                              class="left"
-                             @click="choseAllList()">全选</el-button>
+                             @click="choseAllList()">全选
+                  </el-button>
                   <el-button type="text"
-                             @click="clearChoseList()">清空</el-button>
+                             @click="clearChoseList()">清空
+                  </el-button>
                 </div>
               </div>
               <div class="list">
@@ -130,8 +139,10 @@
 </template>
 <script>
 import PublicHeader from 'components/PublicHeader'
-import HistoryQueryDiglog from './historyQueryDiglog' //选择参数弹窗
-import * as echarts from 'echarts';
+import HistoryQueryDiglog from './historyQueryDiglog' // 选择参数弹窗
+import * as echarts from 'echarts'
+import sendCommand from 'api/sendCommand'
+
 export default {
   components: {
     PublicHeader,
@@ -140,23 +151,25 @@ export default {
   data () {
     return {
       options: [{
-        value: '选项1',
-        label: '黄金糕'
+        value: '1',
+        label: '星上时间'
       }, {
-        value: '选项2',
-        label: '双皮奶'
-      }, {
-        value: '选项3',
-        label: '蚵仔煎'
-      }, {
-        value: '选项4',
-        label: '龙须面'
-      }, {
-        value: '选项5',
-        label: '北京烤鸭'
+        value: '2',
+        label: '插入时间'
       }],
-      value: '',
-      searchTime: '',
+      options2: [{
+        value: '1',
+        label: '全部类型'
+      }, {
+        value: '2',
+        label: '实时遥测参数'
+      }, {
+        value: '3',
+        label: '延时遥测参数'
+      }],
+      paramType: '', // 参数类型
+      timeType: '', // 查询时间类型
+      searchTimeRange: '', // 查询时间范围
       timePickerOptions: {
         shortcuts: [
           this.$fun.generateShortcut('近3时', 'hour', 3),
@@ -169,41 +182,104 @@ export default {
           this.$fun.generateShortcut('近1月', 'month', 1)
         ]
       },
-      searchTime: '',
-      radio: '1',
+      radio: '0', // 查询选项选择
       dialogVisible: false,
       tableData: [
-        { date: '2016-05-02', name: '王小虎', address: '上海市普陀区金沙江路 1518 弄' },
-        { date: '2016-05-02', name: '王小虎', address: '上海市普陀区金沙江路 1518 弄' },
-        { date: '2016-05-02', name: '王小虎', address: '上海市普陀区金沙江路 1518 弄' },
-        { date: '2016-05-02', name: '王小虎', address: '上海市普陀区金沙江路 1518 弄' },
-        { date: '2016-05-02', name: '王小虎', address: '上海市普陀区金沙江路 1518 弄' },
-        { date: '2016-05-02', name: '王小虎', address: '上海市普陀区金沙江路 1518 弄' },
-        { date: '2016-05-02', name: '王小虎', address: '上海市普陀区金沙江路 1518 弄' },
-        { date: '2016-05-02', name: '王小虎', address: '上海市普陀区金沙江路 1518 弄' },
-        { date: '2016-05-02', name: '王小虎', address: '上海市普陀区金沙江路 1518 弄' },
-        { date: '2016-05-02', name: '王小虎', address: '上海市普陀区金沙江路 1518 弄' },
-        { date: '2016-05-02', name: '王小虎', address: '上海市普陀区金沙江路 1518 弄' },
-        { date: '2016-05-02', name: '王小虎', address: '上海市普陀区金沙江路 1518 弄' },
-        { date: '2016-05-02', name: '王小虎', address: '上海市普陀区金沙江路 1518 弄' },
-        { date: '2016-05-02', name: '王小虎', address: '上海市普陀区金沙江路 1518 弄' },
-        { date: '2016-05-02', name: '王小虎', address: '上海市普陀区金沙江路 1518 弄' },
+        {
+          date: '2016-05-02',
+          name: '王小虎',
+          address: '上海市普陀区金沙江路 1518 弄'
+        },
+        {
+          date: '2016-05-02',
+          name: '王小虎',
+          address: '上海市普陀区金沙江路 1518 弄'
+        },
+        {
+          date: '2016-05-02',
+          name: '王小虎',
+          address: '上海市普陀区金沙江路 1518 弄'
+        },
+        {
+          date: '2016-05-02',
+          name: '王小虎',
+          address: '上海市普陀区金沙江路 1518 弄'
+        },
+        {
+          date: '2016-05-02',
+          name: '王小虎',
+          address: '上海市普陀区金沙江路 1518 弄'
+        },
+        {
+          date: '2016-05-02',
+          name: '王小虎',
+          address: '上海市普陀区金沙江路 1518 弄'
+        },
+        {
+          date: '2016-05-02',
+          name: '王小虎',
+          address: '上海市普陀区金沙江路 1518 弄'
+        },
+        {
+          date: '2016-05-02',
+          name: '王小虎',
+          address: '上海市普陀区金沙江路 1518 弄'
+        },
+        {
+          date: '2016-05-02',
+          name: '王小虎',
+          address: '上海市普陀区金沙江路 1518 弄'
+        },
+        {
+          date: '2016-05-02',
+          name: '王小虎',
+          address: '上海市普陀区金沙江路 1518 弄'
+        },
+        {
+          date: '2016-05-02',
+          name: '王小虎',
+          address: '上海市普陀区金沙江路 1518 弄'
+        },
+        {
+          date: '2016-05-02',
+          name: '王小虎',
+          address: '上海市普陀区金沙江路 1518 弄'
+        },
+        {
+          date: '2016-05-02',
+          name: '王小虎',
+          address: '上海市普陀区金沙江路 1518 弄'
+        },
+        {
+          date: '2016-05-02',
+          name: '王小虎',
+          address: '上海市普陀区金沙江路 1518 弄'
+        },
+        {
+          date: '2016-05-02',
+          name: '王小虎',
+          address: '上海市普陀区金沙江路 1518 弄'
+        }
       ],
       bomListShow: 1,
       tableShow: true,
       choseNumber: 2,
+      paramIds: [1352055720840925184, 1352055707314294784], // 参数id数组
+      isShowInstructionInfo: false
     }
   },
   methods: {
     formatter (row, column) {
-      return row.address;
+      return row.address
     },
-    //曲线查询图表
+    // 曲线查询图表
     setChart () {
+      // eslint-disable-next-line camelcase
       let bar_dv = this.$refs.myChart
 
+      // eslint-disable-next-line camelcase
       if (bar_dv) {
-        let myChart = echarts.init(bar_dv);
+        let myChart = echarts.init(bar_dv)
         myChart.setOption({
           title: {
             text: 'Step Line'
@@ -255,36 +331,48 @@ export default {
         })
       }
     },
-    //顶部参数查询按钮
+    // 顶部参数查询按钮
     parameterList () {
       this.bomListShow = 1
+      this.historyQueryData()
     },
-    //echart图表
+    // echart图表
     curveQuery () {
       this.bomListShow = 2
       this.$nextTick(() => {
         this.setChart()
       })
     },
-    //重置
+    // 重置
     reset () {
       this.bomListShow = 1
       this.tableShow = false
     },
-    //清空已选择
+    // 清空已选择
     clearChoseList () {
       this.choseNumber = 0
     },
-    //全选
+    // 全选
     choseAllList () {
       this.choseNumber = this.tableData.length
+    },
+    /*
+    *   参数查询
+    * */
+    async historyQueryData () {
+      let res = await sendCommand.paramData(this.paramIds, this.paramType, this.value, this.searchTimeRange, this.isShowInstructionInfo)
+      console.log(res.data.info)
     }
   },
+  created () {
+
+  }
 }
 </script>
 <style lang="less" scoped>
 .header {
   font-size: 12px;
+
   .queryCondition {
     width: 100%;
     min-height: 110px;
@@ -300,11 +388,13 @@ export default {
       justify-content: center;
       height: 100%;
       min-height: 110px;
+
       .titele {
         width: 80%;
         font-weight: 600;
       }
     }
+
     .right {
       flex: 1;
       display: flex;
@@ -316,16 +406,20 @@ export default {
         margin-right: 8px;
         margin-left: 10px;
       }
-      /deep/.el-radio {
+
+      /deep/ .el-radio {
         margin-right: 20px;
       }
+
       .select {
         margin-right: 8px;
       }
-      /deep/.el-input__inner {
-        width: 120px;
+
+      /deep/ .el-input__inner {
+        width: 140px;
       }
-      /deep/.el-date-editor--datetimerange.el-input__inner {
+
+      /deep/ .el-date-editor--datetimerange.el-input__inner {
         width: 360px !important;
       }
     }
@@ -334,17 +428,20 @@ export default {
   .bottom {
     width: 100%;
     height: 100%;
+
     .box-card {
       width: 100%;
       min-height: 65vh;
       margin-top: 10px;
       position: relative;
+
       .operation {
         width: 100%;
         // display: flex;
 
         .tableList {
           width: 100%;
+
           .title {
             width: 100%;
             height: 40px;
@@ -355,12 +452,15 @@ export default {
             justify-content: flex-start;
             align-items: center;
             font-size: 14px;
+
             .cotainer {
               margin-left: 4%;
             }
+
             .left {
               margin-left: 15px;
             }
+
             .number {
               color: #409eff;
               margin: 0 5px;

@@ -21,19 +21,11 @@ export default {
   },
   /**
    * 卫星指令查询
-   *
+   * @param satelliteId:所选卫星id
    */
   queryInstruction (data) {
     return axios.post(`${globalVariable.baseUrl.mockUrl}/sat-satellite/instruction/queryInstruction`, {
       satelliteId: data
-    })
-  },
-  /**
-   * 获取指令
-   */
-  queryInsGroupBySatId (data) {
-    return axios.post('http://192.168.10.108:8081/instruction/queryInsGroupBySatId', {
-      satelliteId: 1
     })
   },
   /*
@@ -52,5 +44,86 @@ export default {
       searchTimeRange: searchTimeRange,
       isShowInstructionInfo: isShowInstructionInfo
     })
+  },
+  /*
+ * 获取指令发送队列
+ * @param satelliteId:所选卫星id
+ * */
+  getInsList (satelliteId) {
+    return axios.post(`${globalVariable.baseUrl.mockUrl}/sat-instruction/instruction/getInsList`, {
+      satelliteId: satelliteId
+    })
+  },
+  /*
+  * 移除指令队列中的指令
+  * @param satelliteId:所选卫星id
+  * @param insId:指令id
+  * */
+  removeIns (satelliteId, insId) {
+    return axios.post(`${globalVariable.baseUrl.mockUrl}/sat-instruction/instruction/removeIns`, {
+      satelliteId: satelliteId,
+      insId: insId
+    })
+  },
+  /*
+  * 指令发送中止
+  * @param satelliteId:所选卫星id
+  * */
+  stopInsSending (satelliteId) {
+    return axios.post(`${globalVariable.baseUrl.mockUrl}/sat-instruction/instruction/stopInsSending`, {
+      satelliteId: satelliteId
+    })
+  },
+  /*
+  * 指令发送暂停
+  * @param satelliteId:所选卫星id
+  * */
+  suspendInsSending (satelliteId) {
+    return axios.post(`${globalVariable.baseUrl.mockUrl}/sat-instruction/instruction/suspendInsSending`, {
+      satelliteId: satelliteId
+    })
+  },
+  /*
+  * 指令发送继续
+  * @param satelliteId:所选卫星id
+  * */
+  resumeInsSending (satelliteId) {
+    return axios.post(`${globalVariable.baseUrl.mockUrl}/sat-instruction/instruction/resumeInsSending`, {
+      satelliteId: satelliteId
+    })
+  },
+  /*
+  * 查询指令分组列表
+  * @param satelliteId:所选卫星id
+  * */
+  queryInsGroupBySatId (satelliteId) {
+    return axios.post(`${globalVariable.baseUrl.mockUrl}/sat-instruction/instruction/queryInsGroupBySatId`, {
+      satelliteId: satelliteId
+    })
+  },
+  /*
+  * 查询指令分组列表
+  * @param satelliteId:所选卫星id
+  * @name 李
+  * */
+  queryInstructionGroupBySatelliteId (satelliteId) {
+    return axios.post(`${globalVariable.baseUrl.mockUrl}/instruction/queryInstructionGroupBySatelliteId`, {
+      satelliteId: satelliteId
+    })
+  },
+  /*
+  * 插入指令到指令队列
+  * @param satelliteId:所选卫星id
+  * @param insId：当前节点的指令ID
+  * @param insList：指令id列表
+  * @name 王
+  * */
+  insertIns (satelliteId, insId, insList) {
+    return axios.post(`${globalVariable.baseUrl.mockUrl}/sat-instruction/instruction/insertIns`, {
+      satelliteId: satelliteId,
+      insId: insId,
+      insList: insList
+    })
   }
+
 }

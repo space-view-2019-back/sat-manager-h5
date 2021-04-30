@@ -77,11 +77,11 @@
           <div class="container">
             <div class="leftList">
               <ul>
-                <li v-for="(item,index) in parameterList"
+                <li v-for="(item,index) in Object.keys(parameterList)"
                     :key="index"
-                    @click="activeTrue = index"
-                    :class="{active:activeTrue==index}">
-                  <p>{{ item.name }}</p>
+                    @click="getCurrentIns(item,index)"
+                    :class="{active:activeTrue===index}">
+                  <p>{{ item }}</p>
                 </li>
               </ul>
             </div>
@@ -97,16 +97,19 @@
               <el-divider></el-divider>
               <div class="rightBottom">
                 <el-table :data="insList"
-                          @row-click="handleClick">
-                  <el-table-column prop="date"
+                          @row-dblclick="handleClick"
+                >
+                  <el-table-column prop="code"
                                    label="指令代号"
-                                   width="80">
+                                   width="100"
+                  >
                   </el-table-column>
                   <el-table-column prop="name"
                                    label="指令名称"
-                                   width="80">
+                                   width="180"
+                  >
                   </el-table-column>
-                  <el-table-column prop="address"
+                  <el-table-column prop="content"
                                    label="指令数据">
                   </el-table-column>
                 </el-table>
@@ -134,28 +137,34 @@
             </el-select>
           </div>
           <div class="card_bottom">
+
             <u-table :data="tableData"
                      beautifyTable
                      highlight-current-row
                      inverse-current-row
                      header-drag-style
                      :border="true">
-              <u-table-column prop="name"
-                              label="名字"
-                              :borderLine="false"
-                              width="180">
-              </u-table-column>
-              <u-table-column prop="sex"
-                              :borderLine="false"
-                              label="性别"
-                              width="180">
-              </u-table-column>
-              <u-table-column prop="age"
-                              :borderLine="false"
-                              :resizable="false"
-                              label="年龄">
-              </u-table-column>
+              <vuedraggable v-model="tableData" :animation="1000">
+                <u-table-column prop="index"
+                                label="序号"
+                                :borderLine="false">
+                </u-table-column>
+                <u-table-column prop="code"
+                                label="指令代号"
+                                :borderLine="false">
+                </u-table-column>
+                <u-table-column prop="name"
+                                :borderLine="false"
+                                label="指令名称">
+                </u-table-column>
+                <u-table-column prop="content"
+                                :borderLine="false"
+                                :resizable="false"
+                                label="指令数据">
+                </u-table-column>
+              </vuedraggable>
             </u-table>
+
           </div>
           <div class="card_queue">
             <span class="option">队列选项:</span>
@@ -186,17 +195,17 @@
               <div>
                 <el-button size="mini"
                            v-if="isShow"
-                           @click="isShow = !isShow">暂停
+                           @click="suspendInsSending">暂停
                 </el-button>
                 <el-button size="mini"
                            v-else
-                           @click="isShow = !isShow">开始
+                           @click="resumeInsSending">开始
                 </el-button>
-                <el-button size="mini">终止</el-button>
+                <el-button size="mini" @click="stopInsSending">终止</el-button>
               </div>
             </div>
             <div>
-              <SendTimeLine></SendTimeLine>
+              <SendTimeLine :isShow="isShow"></SendTimeLine>
             </div>
           </div>
         </el-card>
@@ -212,44 +221,18 @@ import * as echarts from 'echarts'
 import PublicHeader from 'components/PublicHeader'
 import SendCommand from 'api/sendCommand'
 import SendTimeLine from './sendTimeLine'
+import vuedraggable from 'vuedraggable'
 
 export default {
   components: {
     PublicHeader,
-    SendTimeLine
+    SendTimeLine,
+    vuedraggable
   },
   data () {
     return {
       isTurn: false, // 头部显示
-      tableData: [{
-        sex: '男',
-        name: '王小虎',
-        age: '15'
-      }, {
-        sex: '女',
-        name: '王小明',
-        age: '15'
-      }, {
-        sex: '女',
-        name: '王小丽',
-        age: '15'
-      }, {
-        sex: '未知',
-        name: '王小狗',
-        age: '15'
-      }, {
-        sex: '未知',
-        name: '王小狗',
-        age: '15'
-      }, {
-        sex: '未知',
-        name: '王小狗',
-        age: '15'
-      }, {
-        sex: '未知',
-        name: '王小狗',
-        age: '15'
-      }], // 快速指令列表
+      tableData: [], // 快速指令列表
       value: '', // 快速队列序列选择
       options: [{
         label: '热门城市',
@@ -279,105 +262,9 @@ export default {
       radio: '1', // 队列选项
       isShow: true, // 指令队列进度暂停或开始
       fullscreenLoading: false, // 点击发送快速指令遮罩层
-      parameterList: [
-        { name: '常用指令' },
-        { name: '电源指令' },
-        { name: '时间指令' },
-        { name: '星务指令' }
-      ], // 底部选择指令
+      parameterList: {}, // 底部选择指令
       activeTrue: 0, // 指令选项
-      insList: [
-        {
-          date: 'x126',
-          name: '王小虎',
-          address: '0x5x5xx56xaxaadafafaz1'
-        },
-        {
-          date: 'x126',
-          name: '王小虎',
-          address: '0x5x5xx56xaxaadafafaz1'
-        },
-        {
-          date: 'x126',
-          name: '王小虎',
-          address: '0x5x5xx56xaxaadafafaz1'
-        },
-        {
-          date: 'x126',
-          name: '王小虎',
-          address: '0x5x5xx56xaxaadafafaz1'
-        },
-        {
-          date: 'x126',
-          name: '王小虎',
-          address: '0x5x5xx56xaxaadafafaz1'
-        },
-        {
-          date: 'x126',
-          name: '王小虎',
-          address: '0x5x5xx56xaxaadafafaz1'
-        },
-        {
-          date: 'x126',
-          name: '王小虎',
-          address: '0x5x5xx56xaxaadafafaz1'
-        },
-        {
-          date: 'x126',
-          name: '王小虎',
-          address: '0x5x5xx56xaxaadafafaz1'
-        },
-        {
-          date: 'x126',
-          name: '王小虎',
-          address: '0x5x5xx56xaxaadafafaz1'
-        },
-        {
-          date: 'x126',
-          name: '王小虎',
-          address: '0x5x5xx56xaxaadafafaz1'
-        },
-        {
-          date: 'x126',
-          name: '王小虎',
-          address: '0x5x5xx56xaxaadafafaz1'
-        },
-        {
-          date: 'x126',
-          name: '王小虎',
-          address: '0x5x5xx56xaxaadafafaz1'
-        },
-        {
-          date: 'x126',
-          name: '王小虎',
-          address: '0x5x5xx56xaxaadafafaz1'
-        },
-        {
-          date: 'x126',
-          name: '王小虎',
-          address: '0x5x5xx56xaxaadafafaz1'
-        },
-        {
-          date: 'x126',
-          name: '王小虎',
-          address: '0x5x5xx56xaxaadafafaz1'
-        },
-        {
-          date: 'x126',
-          name: '王小虎',
-          address: '0x5x5xx56xaxaadafafaz1'
-        },
-        {
-          date: 'x126',
-          name: '王小虎',
-          address: '0x5x5xx56xaxaadafafaz1'
-        },
-        {
-          date: 'x126',
-          name: '王小虎',
-          address: '0x5x5xx56xaxaadafafaz1'
-        }
-      ] // 已选择指令列表
+      insList: [] // 已选择指令列表
     }
   },
   methods: {
@@ -422,9 +309,9 @@ export default {
         ]
       })
     },
-    // 左侧列表点击
-    handleClick (tab, event) {
-      console.log(tab)
+    // 左侧指令列表点击
+    handleClick (tab) {
+      this.tableData.push(tab)
     },
     // 获取卫星指令
     async queryInstruction () {
@@ -438,15 +325,69 @@ export default {
         this.fullscreenLoading = false
       }, 2000)
     },
-    // 获取指令
-    async queryInsGroupBySatId () {
-      let res = await SendCommand.queryInsGroupBySatId()
-      console.log(res)
-    },
     // 遥感参数查询
     async paramData () {
       let res = await SendCommand.paramData()
       console.log(res)
+    },
+    // 暂停发送指令
+    async suspendInsSending (satelliteId) {
+      let res = await SendCommand.suspendInsSending(1)
+      if (res.status) {
+        this.$message({
+          message: '暂停成功',
+          type: 'success'
+        })
+        this.isShow = !this.isShow
+      } else {
+        this.$message.error('暂停失败')
+      }
+    },
+    // 开始发送指令
+    async resumeInsSending (satelliteId) {
+      let res = await SendCommand.resumeInsSending(1)
+      if (res.status) {
+        this.$message({
+          message: '重新开始发送',
+          type: 'success'
+        })
+        this.isShow = !this.isShow
+      } else {
+        this.$message.error('重新开始失败')
+      }
+    },
+    // 终止发送指令
+    async stopInsSending (satelliteId) {
+      let res = await SendCommand.stopInsSending(1)
+      if (res.status) {
+        this.$message({
+          message: '成功终止发送',
+          type: 'success'
+        })
+      } else {
+        this.$message.error('终止失败')
+      }
+    },
+    // 根据卫星ID获取指令组
+    async queryInstructionGroupBySatelliteId (satelliteId) {
+      let res = await SendCommand.queryInstructionGroupBySatelliteId(1)
+      let result = res.data
+      if (result.status) {
+        this.parameterList = result.info
+        this.insList = Object.values(this.parameterList)[0]
+      } else {
+        this.$message.error('获取指令组失败')
+      }
+    },
+    // 点击获取当前指令组下指令
+    getCurrentIns (item, index) {
+      this.activeTrue = index
+      this.insList = this.parameterList[item]
+    },
+    // 插入指令到指令队列
+    insertIns () {
+// this.tableData
+      let res = SendCommand.insertIns(1, this.tableData)
     }
   },
   mounted () {
@@ -454,8 +395,9 @@ export default {
   },
   created () {
     this.queryInstruction()
-    this.queryInsGroupBySatId()
+    // this.queryInsGroupBySatId()
     this.paramData()
+    this.queryInstructionGroupBySatelliteId()
   }
 
 }
@@ -532,20 +474,26 @@ export default {
         display: flex;
 
         .leftList {
-          li {
-            min-width: 120px;
-            height: 50px;
-            text-align: center;
-            line-height: 50px;
-            color: rgb(46, 45, 45);
-            border-bottom: 1px solid #2e2d2d17;
+          ul {
+            height: 57vh;
+            overflow-y: auto;
+
+            li {
+              min-width: 120px;
+              height: 50px;
+              text-align: center;
+              line-height: 50px;
+              color: rgb(46, 45, 45);
+              border-bottom: 1px solid #2e2d2d17;
+            }
+
+            .active {
+              color: #409eff;
+              background: #ecf5ff;
+              border-left: 3px solid #3a8ee6;
+            }
           }
 
-          .active {
-            color: #409eff;
-            background: #ecf5ff;
-            border-left: 3px solid #3a8ee6;
-          }
         }
 
         .rightList {

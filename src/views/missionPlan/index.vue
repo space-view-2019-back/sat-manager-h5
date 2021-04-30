@@ -59,13 +59,14 @@
                   </el-option>
                 </el-select>
                 <el-button size="small"
-                           type="primary">搜索</el-button>
+                           type="primary">搜索
+                </el-button>
               </div>
             </div>
             <div class="titleShow">
               <i class="el-icon-warning-outline"></i>
               <span>已选择</span>
-              <span class="total">{{misreqSecetion.length}}</span>
+              <span class="total">{{ misreqSecetion.length }}</span>
               <span>项</span>
               <el-button type="text">开始分析</el-button>
             </div>
@@ -114,7 +115,7 @@
             <div class="titleShow">
               <i class="el-icon-warning-outline"></i>
               <span>已选择</span>
-              <span class="total">{{planTaskSecetion.length}}</span>
+              <span class="total">{{ planTaskSecetion.length }}</span>
               <span>项</span>
               <el-button type="text">取消任务</el-button>
             </div>
@@ -171,7 +172,7 @@
             <div class="titleShow">
               <i class="el-icon-warning-outline"></i>
               <span>已选择</span>
-              <span class="total">{{simAnaSecetion.length}}</span>
+              <span class="total">{{ simAnaSecetion.length }}</span>
               <span>项</span>
               <el-button type="text">全选</el-button>
               <el-button type="text">清空</el-button>
@@ -206,12 +207,15 @@
           </div>
           <div class="operation">
             <el-button plain
-                       size="small">批量操作</el-button>
+                       size="small">批量操作
+            </el-button>
             <el-button plain
-                       size="small">结果导出</el-button>
+                       size="small">结果导出
+            </el-button>
             <el-button type="primary"
                        size="small"
-                       icon="el-icon-plus">添加任务</el-button>
+                       icon="el-icon-plus">添加任务
+            </el-button>
           </div>
         </el-card>
       </div>
@@ -220,6 +224,7 @@
 </template>
 <script>
 import PublicHeader from 'components/PublicHeader'
+
 export default {
   components: {
     PublicHeader
@@ -266,69 +271,173 @@ export default {
         ]
       },
       misrequireList: [
-        { serialNum: '1', targetName: '杭州市西湖区古里湾', demandType: '常规需求', setTime: '2016-09-21  08:50:08' },
-        { serialNum: '1', targetName: '杭州市西湖区古里湾', demandType: '常规需求', setTime: '2016-09-21  08:50:08' },
-        { serialNum: '1', targetName: '杭州市西湖区古里湾', demandType: '常规需求', setTime: '2016-09-21  08:50:08' },
-        { serialNum: '1', targetName: '杭州市西湖区古里湾', demandType: '常规需求', setTime: '2016-09-21  08:50:08' },
-        { serialNum: '1', targetName: '杭州市西湖区古里湾', demandType: '常规需求', setTime: '2016-09-21  08:50:08' },
-        { serialNum: '1', targetName: '杭州市西湖区古里湾', demandType: '常规需求', setTime: '2016-09-21  08:50:08' },
-        { serialNum: '1', targetName: '杭州市西湖区古里湾', demandType: '常规需求', setTime: '2016-09-21  08:50:08' },
-        { serialNum: '1', targetName: '杭州市西湖区古里湾', demandType: '常规需求', setTime: '2016-09-21  08:50:08' },
-        { serialNum: '1', targetName: '杭州市西湖区古里湾', demandType: '常规需求', setTime: '2016-09-21  08:50:08' },
-        { serialNum: '1', targetName: '杭州市西湖区古里湾', demandType: '常规需求', setTime: '2016-09-21  08:50:08' },
-      ], //任务需求列表
-      misreqSecetion: [], //任务需求列表已选择
+        {
+          serialNum: '1',
+          targetName: '杭州市西湖区古里湾',
+          demandType: '常规需求',
+          setTime: '2016-09-21  08:50:08'
+        },
+        {
+          serialNum: '1',
+          targetName: '杭州市西湖区古里湾',
+          demandType: '常规需求',
+          setTime: '2016-09-21  08:50:08'
+        },
+        {
+          serialNum: '1',
+          targetName: '杭州市西湖区古里湾',
+          demandType: '常规需求',
+          setTime: '2016-09-21  08:50:08'
+        },
+        {
+          serialNum: '1',
+          targetName: '杭州市西湖区古里湾',
+          demandType: '常规需求',
+          setTime: '2016-09-21  08:50:08'
+        },
+        {
+          serialNum: '1',
+          targetName: '杭州市西湖区古里湾',
+          demandType: '常规需求',
+          setTime: '2016-09-21  08:50:08'
+        },
+        {
+          serialNum: '1',
+          targetName: '杭州市西湖区古里湾',
+          demandType: '常规需求',
+          setTime: '2016-09-21  08:50:08'
+        },
+        {
+          serialNum: '1',
+          targetName: '杭州市西湖区古里湾',
+          demandType: '常规需求',
+          setTime: '2016-09-21  08:50:08'
+        },
+        {
+          serialNum: '1',
+          targetName: '杭州市西湖区古里湾',
+          demandType: '常规需求',
+          setTime: '2016-09-21  08:50:08'
+        },
+        {
+          serialNum: '1',
+          targetName: '杭州市西湖区古里湾',
+          demandType: '常规需求',
+          setTime: '2016-09-21  08:50:08'
+        },
+        {
+          serialNum: '1',
+          targetName: '杭州市西湖区古里湾',
+          demandType: '常规需求',
+          setTime: '2016-09-21  08:50:08'
+        }
+      ], // 任务需求列表
+      misreqSecetion: [], // 任务需求列表已选择
       planTaskList: [
-        { serialNum: '1', targetName: '哈尔滨', demandType: '测控', setTime: '2016-09-21  08:50:08' },
-        { serialNum: '1', targetName: '哈尔滨', demandType: '数传', setTime: '2016-09-21  08:50:08' },
-        { serialNum: '1', targetName: '哈尔滨', demandType: '测控', setTime: '2016-09-21  08:50:08' },
-        { serialNum: '1', targetName: '哈尔滨', demandType: '数传', setTime: '2016-09-21  08:50:08' },
-        { serialNum: '1', targetName: '哈尔滨', demandType: '测控', setTime: '2016-09-21  08:50:08' },
-        { serialNum: '1', targetName: '哈尔滨', demandType: '数传', setTime: '2016-09-21  08:50:08' },
-        { serialNum: '1', targetName: '哈尔滨', demandType: '测控', setTime: '2016-09-21  08:50:08' },
-        { serialNum: '1', targetName: '哈尔滨', demandType: '数传', setTime: '2016-09-21  08:50:08' },
-        { serialNum: '1', targetName: '哈尔滨', demandType: '测控', setTime: '2016-09-21  08:50:08' },
-        { serialNum: '1', targetName: '哈尔滨', demandType: '数传', setTime: '2016-09-21  08:50:08' },
-        { serialNum: '1', targetName: '哈尔滨', demandType: '测控', setTime: '2016-09-21  08:50:08' },
-        { serialNum: '1', targetName: '哈尔滨', demandType: '数传', setTime: '2016-09-21  08:50:08' },
-      ],  // 以规划需求列表
-      planTaskSecetion: [], //已规划需求列表已选择
-      simAnalyist: [],   //仿真分析
-      simAnaSecetion: [],  //仿真分析列表已选择
+        {
+          serialNum: '1',
+          targetName: '哈尔滨',
+          demandType: '测控',
+          setTime: '2016-09-21  08:50:08'
+        },
+        {
+          serialNum: '1',
+          targetName: '哈尔滨',
+          demandType: '数传',
+          setTime: '2016-09-21  08:50:08'
+        },
+        {
+          serialNum: '1',
+          targetName: '哈尔滨',
+          demandType: '测控',
+          setTime: '2016-09-21  08:50:08'
+        },
+        {
+          serialNum: '1',
+          targetName: '哈尔滨',
+          demandType: '数传',
+          setTime: '2016-09-21  08:50:08'
+        },
+        {
+          serialNum: '1',
+          targetName: '哈尔滨',
+          demandType: '测控',
+          setTime: '2016-09-21  08:50:08'
+        },
+        {
+          serialNum: '1',
+          targetName: '哈尔滨',
+          demandType: '数传',
+          setTime: '2016-09-21  08:50:08'
+        },
+        {
+          serialNum: '1',
+          targetName: '哈尔滨',
+          demandType: '测控',
+          setTime: '2016-09-21  08:50:08'
+        },
+        {
+          serialNum: '1',
+          targetName: '哈尔滨',
+          demandType: '数传',
+          setTime: '2016-09-21  08:50:08'
+        },
+        {
+          serialNum: '1',
+          targetName: '哈尔滨',
+          demandType: '测控',
+          setTime: '2016-09-21  08:50:08'
+        },
+        {
+          serialNum: '1',
+          targetName: '哈尔滨',
+          demandType: '数传',
+          setTime: '2016-09-21  08:50:08'
+        },
+        {
+          serialNum: '1',
+          targetName: '哈尔滨',
+          demandType: '测控',
+          setTime: '2016-09-21  08:50:08'
+        },
+        {
+          serialNum: '1',
+          targetName: '哈尔滨',
+          demandType: '数传',
+          setTime: '2016-09-21  08:50:08'
+        }
+      ], // 以规划需求列表
+      planTaskSecetion: [], // 已规划需求列表已选择
+      simAnalyist: [], // 仿真分析
+      simAnaSecetion: [] // 仿真分析列表已选择
     }
   },
   methods: {
-    //任务需求列表
+    // 任务需求列表
     handleSelectionChangeTop (val) {
-      let arr = []
-      arr.push(val.map(item => {
-        return item.demandType
-      }))
-      console.log(arr);
+      this.misreqSecetion = val
     },
-    //已规划任务列表
+    // 已规划任务列表
     handleSelectionChangeBottom (val) {
-      let arr = []
-      arr.push(val.map(item => {
-        return item.demandType
-      }))
-      console.log(arr);
+      this.planTaskSecetion = val
     },
-    //仿真分析结果
+    // 仿真分析结果
     handleSelectionChangeRight (val) {
-      console.log(val);
-    },
+      this.simAnaSecetion = val
+    }
   }
 }
 </script>
 <style lang="less" scoped>
 .header {
   width: 100%;
+
   .bottom {
     display: flex;
     border: 1px solid #eaeaea;
     border-top: none;
     width: 100%;
+
     .left {
       width: 100px;
       height: 60px;
@@ -336,58 +445,71 @@ export default {
       display: flex;
       align-items: center;
       justify-content: center;
+
       .title {
         width: 80%;
         font-weight: 600;
       }
     }
+
     .right {
       flex: 1;
       display: flex;
       width: 70%;
       align-items: center;
       height: 60px;
+
       div {
         margin-left: 20px;
       }
     }
   }
 }
+
 .bottomTable {
   width: 100%;
   display: flex;
   margin-top: 10px;
+
   .left {
     width: 520px;
+
     .box-card {
       width: 100%;
       min-height: 360px;
       margin-bottom: 10px;
+
       .demand {
         .search {
           display: flex;
           align-items: center;
+
           p {
             width: 100px;
             font-size: 14px;
             color: #333333;
           }
+
           div {
             flex: 1;
             text-align: right;
-            /deep/.el-select .el-input__inner {
+
+            /deep/ .el-select .el-input__inner {
               height: 32px;
               line-height: 32px;
             }
-            /deep/.el-input__icon {
+
+            /deep/ .el-input__icon {
               height: 32px;
             }
-            /deep/.el-button--small,
+
+            /deep/ .el-button--small,
             .el-button--small.is-round {
               margin-left: 10px;
             }
           }
         }
+
         .titleShow {
           width: 100%;
           height: 32px;
@@ -398,15 +520,18 @@ export default {
           display: flex;
           align-items: center;
           margin: 5px 0;
+
           i {
             margin-left: 20px;
             color: #409eff;
           }
+
           span {
             font-size: 12px;
             color: #666666;
             margin: 0 3px;
           }
+
           .total {
             color: #1890ff;
           }
@@ -420,9 +545,11 @@ export default {
     margin-left: 10px;
     width: 100%;
     max-width: 59vw;
+
     .box-card {
       width: 100%;
       height: 98%;
+
       .titleShow {
         width: 100%;
         height: 32px;
@@ -433,19 +560,23 @@ export default {
         display: flex;
         align-items: center;
         margin: 5px 0;
+
         i {
           margin-left: 20px;
           color: #409eff;
         }
+
         span {
           font-size: 12px;
           color: #666666;
           margin: 0 3px;
         }
+
         .total {
           color: #1890ff;
         }
       }
+
       .operation {
         display: flex;
         height: 60px;

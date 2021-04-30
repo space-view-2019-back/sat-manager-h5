@@ -67,7 +67,6 @@ instance.interceptors.request.use(config => {
   /* 判断是否是想服务后端发送请求，若是则header携带token */
   let token = auth.getToken()
   if (token) {
-    console.log(token)
     config.headers.Authorization = token.replaceAll('"', '')
   }
   return config

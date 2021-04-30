@@ -19,7 +19,7 @@
                 :key="index"
                 @click="activeTrue = index"
                 :class="{active:activeTrue==index}">
-              <p>{{item.name}}</p>
+              <p>{{ item.name }}</p>
             </li>
           </ul>
         </div>
@@ -29,7 +29,8 @@
             <el-input v-model="input"
                       placeholder="请输入内容"></el-input>
             <el-button size="small"
-                       type="primary">搜索</el-button>
+                       type="primary">搜索
+            </el-button>
           </div>
           <el-divider></el-divider>
           <u-table :data="tableData"
@@ -56,7 +57,8 @@
             <el-input v-model="input2"
                       placeholder="请输入内容"></el-input>
             <el-button size="small"
-                       type="primary">搜索</el-button>
+                       type="primary">搜索
+            </el-button>
           </div>
           <el-divider></el-divider>
           <el-tree :data="treeDateList"
@@ -70,7 +72,8 @@
 
             <el-button type="primary"
                        @click="determineModal"
-                       size="mini">确 定</el-button>
+                       size="mini">确 定
+            </el-button>
           </div>
         </div>
       </div>
@@ -88,19 +91,19 @@ export default {
   data () {
     return {
       parameterList: [
-        { name: "BD_北斗遥测" },
-        { name: "BD_北斗遥测" },
-        { name: "BD_北斗遥测" },
-        { name: "BD_北斗遥测" },
-        { name: "BD_北斗遥测" },
-        { name: "BD_北斗遥测" },
-        { name: "BD_北斗遥测" },
-        { name: "BD_北斗遥测" },
-        { name: "BD_北斗遥测" },
+        { name: 'BD_北斗遥测' },
+        { name: 'BD_北斗遥测' },
+        { name: 'BD_北斗遥测' },
+        { name: 'BD_北斗遥测' },
+        { name: 'BD_北斗遥测' },
+        { name: 'BD_北斗遥测' },
+        { name: 'BD_北斗遥测' },
+        { name: 'BD_北斗遥测' },
+        { name: 'BD_北斗遥测' }
       ],
       activeTrue: null,
-      input: "",
-      input2: "",
+      input: '',
+      input2: '',
       tableData: [{
         date: '2016-05-03',
         name: '王小虎',
@@ -130,14 +133,13 @@ export default {
         name: '王小虎',
         address: '上海市普陀区金沙江路 1518 弄'
       }],
-      //右侧树形结构
+      // 右侧树形结构
       treeDateList: [{
         label: '一级 1',
         children: [{
-          label: '二级 1-1',
-
+          label: '二级 1-1'
         },
-        { label: '二级 1-2' }]
+          { label: '二级 1-2' }]
       }, {
         label: '一级 2',
         children: [{
@@ -175,23 +177,25 @@ export default {
     handleClose (done) {
       this.$confirm('确认关闭？')
         .then(_ => {
-          done();
+          done()
         })
-        .catch(_ => { });
+        .catch(_ => {
+        })
     },
     determineModal () {
-      this.$emit("update:dialogVisible", false)
+      this.$emit('update:dialogVisible', false)
     },
     handleSelectionChange (val) {
-      console.log(val);
+      console.log(val)
     }
-  },
+  }
 
 }
 </script>
 <style lang="less" scoped>
 .container {
   display: flex;
+
   li {
     min-width: 120px;
     height: 50px;
@@ -200,55 +204,68 @@ export default {
     color: rgb(46, 45, 45);
     border-bottom: 1px solid #2e2d2d17;
   }
+
   .active {
     color: #409eff;
     background: #ecf5ff;
     border-left: 3px solid #3a8ee6;
   }
+
   .line {
     width: 3px;
     height: 80vh;
     background-color: rgba(170, 170, 170, 0.69);
   }
+
   .middle {
     width: 40%;
+
     .header {
       width: 100%;
       height: 60px;
       display: flex;
       align-items: center;
       justify-content: space-around;
-      /deep/.el-input__inner {
+
+      /deep/ .el-input__inner {
         height: 32px;
         line-height: 32px;
       }
-      /deep/.el-input {
+
+      /deep/ .el-input {
         width: 120px;
       }
     }
-    /deep/.el-divider--horizontal {
+
+    /deep/ .el-divider--horizontal {
       margin: 0;
     }
   }
+
   .right {
     flex: 1;
+
     .header {
       width: 100%;
       height: 60px;
       display: flex;
       align-items: center;
       justify-content: space-around;
-      /deep/.el-input__inner {
+
+      /deep/ .el-input__inner {
         height: 32px;
         line-height: 32px;
       }
-      /deep/.el-input {
+
+      /deep/ .el-input {
         width: 120px;
       }
     }
-    /deep/.el-divider--horizontal {
+
+    /deep/ .el-divider--horizontal {
       margin: 0;
     }
+
     .footer {
       display: flex;
       width: 90%;
@@ -256,10 +273,12 @@ export default {
     }
   }
 }
-/deep/.el-dialog__body {
+
+/deep/ .el-dialog__body {
   padding: 0 0;
 }
-/deep/.el-dialog__header {
+
+/deep/ .el-dialog__header {
   padding: 0 0;
 }
 </style>
