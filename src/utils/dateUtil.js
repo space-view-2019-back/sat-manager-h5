@@ -61,5 +61,15 @@ export default {
       return true
     }
     return false
+  },
+  /*
+  * 获取当前时间
+  * */
+  geNowTime () {
+    let myData = new Date()
+    let nowTime = myData.toLocaleString('chinese', { hour12: false })
+    nowTime= nowTime.replace(/(\/)/g, '-')
+    return nowTime
   }
+
 }

@@ -1,7 +1,7 @@
 <template>
   <div>
     <div class="header">
-      <PublicHeader></PublicHeader>
+      <ConstellationHeader></ConstellationHeader>
       <div class="realTimeTelemetry">
         <div class="left">
           <p>实时遥测速览</p>
@@ -45,8 +45,10 @@
                             :borderLine="false"
                             :resizable="false"
                             label="操作">
-              <el-button type="text">订阅</el-button>
-              <el-button type="text">编辑</el-button>
+              <template slot-scope="scope">
+                <el-button @click="subParam(scope.row)" type="text" size="small">订阅</el-button>
+                <el-button type="text" size="small">编辑</el-button>
+              </template>
             </u-table-column>
           </u-table>
         </div>
@@ -56,9 +58,7 @@
 
         </div>
         <div class="right">
-          <div id="myChartSheet"
-               ref="myChartSheet"
-               style="width:600px;height:190px"></div>
+          <TelemChart></TelemChart>
         </div>
       </div>
       <div class="putItAway">
@@ -151,12 +151,12 @@
               <u-table-column prop="code"
                               label="指令代号"
                               :borderLine="false"
-              width="80">
+                              width="80">
               </u-table-column>
               <u-table-column prop="name"
                               :borderLine="false"
                               label="指令名称"
-              width="250">
+                              width="250">
               </u-table-column>
               <u-table-column prop="content"
                               :borderLine="false"
@@ -266,14 +266,16 @@
 /**
  * 指令发送页面
  */
-import * as echarts from 'echarts'
-import PublicHeader from 'components/PublicHeader'
+import ConstellationHeader from 'components/ConstellationHeader'
 import SendCommand from 'api/sendCommand'
+import dateUtil from 'utils/dateUtil'
+import TelemChart from './telemChart'
 // import vuedraggable from 'vuedraggable'
 
 export default {
   components: {
-    PublicHeader
+    ConstellationHeader,
+    TelemChart
     // vuedraggable
   },
   data () {
@@ -323,49 +325,10 @@ export default {
     }
   },
   methods: {
-    // 实时遥测进度柱状图
-    drawLine () {
-      let myChart = echarts.init(document.getElementById('myChartSheet'))
-      myChart.setOption({
-        color: ['#1890FF'],
-        tooltip: {
-          trigger: 'axis',
-          axisPointer: { // 坐标轴指示器，坐标轴触发有效
-            type: 'shadow' // 默认为直线，可选为：'line' | 'shadow'
-          }
-        },
-        grid: {
-          left: '3%',
-          right: '4%',
-          bottom: '3%',
-          containLabel: true
-        },
-        xAxis: [
-          {
-            type: 'category',
-            data: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
-            axisTick: {
-              alignWithLabel: true
-            }
-          }
-        ],
-        yAxis: [
-          {
-            type: 'value'
-          }
-        ],
-        series: [
-          {
-            name: '直接访问',
-            type: 'bar',
-            barWidth: '60%',
-            data: [10, 52, 200, 334, 390, 330, 220]
-          }
-        ]
-      })
-    },
     // 左侧指令列表点击
-    handleClick (tab) {
+    async handleClick (tab) {
+      let time = await dateUtil.geNowTime()
+      console.log(time)
       this.tableData.push(tab)
     },
     // 获取卫星指令
@@ -381,9 +344,10 @@ export default {
     // 暂停发送指令
     async suspendInsSending (satelliteId) {
       let res = await SendCommand.suspendInsSending(1)
+      console.log(res)
       if (res.status) {
         this.$message({
-          message: '暂停成功',
+          message: `${res.data.msg}`,
           type: 'success'
         })
         this.defInsert = false
@@ -398,7 +362,7 @@ export default {
       if (res.status) {
         this.initWebSocket()
         this.$message({
-          message: '重新开始发送',
+          message: `${res.data.msg}`,
           type: 'success'
         })
         this.defInsert = true
@@ -412,7 +376,7 @@ export default {
       let res = await SendCommand.stopInsSending(1)
       if (res.status) {
         this.$message({
-          message: '成功终止发送',
+          message: `${res.data.msg}`,
           type: 'success'
         })
         this.defInsert = true
@@ -446,7 +410,7 @@ export default {
         let res = await SendCommand.insertIns(1, this.insertIns, conTableData)
         if (res.data.status) {
           this.$message({
-            message: '发送指令成功',
+            message: `${res.data.msg}`,
             type: 'success'
           })
         }
@@ -465,7 +429,7 @@ export default {
       let res = await SendCommand.removeIns(1, id)
       if (res.status) {
         this.$message({
-          message: '删除成功',
+          message: `${res.data.msg}`,
           type: 'success'
         })
         await this.getInsList()
@@ -486,7 +450,7 @@ export default {
         this.websocket.obj = undefined
       }
       const uuid = this.$fun.getUUID()
-      const url = 'ws://192.168.10.108:7000/sat-information/infoWebSocket/' + uuid
+      const url = 'ws://192.168.10.122:7000/sat-information/infoWebSocket/' + uuid
       this.websocket.obj = new WebSocket(url)
       this.websocket.obj.onmessage = this.websocket_onmessage
       this.websocket.obj.onopen = this.websocket_onopen
@@ -548,10 +512,14 @@ export default {
         clearInterval(this.websocket.heartbeatIntervalId)
         this.websocket.heartbeatIntervalId = null
       }
+    },
+    // 订阅参数
+    subParam (row) {
+      console.log(row)
     }
   },
   mounted () {
-    this.drawLine()
+  this.initWebSocket()
   },
   created () {
     this.queryInstruction()
@@ -636,6 +604,7 @@ export default {
       .container {
         display: flex;
         justify-content: flex-start;
+
         .leftList {
           ul {
             height: 57vh;
@@ -658,13 +627,16 @@ export default {
           }
 
         }
+
         .lineType {
           width: 0.2vw;
           background-color: #d6d6d6;
           height: 57vh;
         }
+
         .rightList {
           width: 25vw;
+
           .rightHeader {
             display: flex;
             justify-content: space-around;

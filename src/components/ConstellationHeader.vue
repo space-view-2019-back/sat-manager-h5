@@ -6,16 +6,11 @@
       </div>
       <div class="right">
         <div class="content">
-          <div :class="{active:constellationList ==1}"
-               @click="constellationList=1">
-            微景星座
+          <div :class="{active:constellationItem === index}" v-for="(item,index) in Object.keys(constellationList)"
+               :key="index"
+               @click="constellation(index)">
+            {{ item }}
           </div>
-          <div :class="{active:constellationList ==2}"
-               @click="constellationList=2">
-            气象星座</div>
-          <div :class="{active:constellationList ==3}"
-               @click="constellationList=3">
-            微厘星座</div>
         </div>
       </div>
     </div>
@@ -25,42 +20,46 @@
       </div>
       <div class="right">
         <div class="content">
-          <div :class="{active:satellite ==1}"
-               @click="satellite=1">
-            京师一号 (BNU-1)
+          <div v-for="(item,index) in satelliteList" :key="index" :class="{active:satellite === index}"
+               @click="getCurrentIns(index)">
+            {{ item.cnName }}
           </div>
-          <div :class="{active:satellite ==2}"
-               @click="satellite=2">
-            苏丹一号 (Susat-1)</div>
-          <div :class="{active:satellite ==3}"
-               @click="satellite=3">
-            开拓一号 (KT-1)</div>
-          <div :class="{active:satellite ==4}"
-               @click="satellite=4">
-            鸿雁一号 (HY-1)</div>
         </div>
-
       </div>
     </div>
   </div>
 </template>
 <script>
 import RealtelemetryModel from 'api/RealtelemetryModel'
+
 export default {
   data () {
     return {
-      constellationList: 1,
-      satellite: 1,
+      constellationItem: 0,
+      constellationList: [],
+      satellite: 0,
+      satelliteList: [],
+      refuseList: []
     }
   },
   methods: {
     async RealtelemetryModel () {
       try {
         let res = await RealtelemetryModel.getQueryInfo()
-        console.log(res);
+        this.constellationList = res.data.info[0]
+        this.refuseList = Object.values(res.data.info[0])
+        this.satelliteList = this.refuseList[0]
       } catch (error) {
-        console.log(error, "错误信息");
+        console.log(error, '错误信息')
       }
+    },
+    getCurrentIns (index) {
+      this.satellite = index
+    },
+    constellation (index) {
+      this.satellite = 0
+      this.constellationItem = index
+      this.satelliteList = this.refuseList[index]
     }
   },
   created () {
@@ -75,6 +74,7 @@ export default {
   display: flex;
   height: 60px;
   border-top: none;
+
   .left {
     min-width: 100px;
     min-height: 40px;
@@ -82,13 +82,16 @@ export default {
     display: flex;
     align-items: center;
     justify-content: center;
+
     p {
       width: 80%;
       font-weight: 600;
     }
   }
+
   .right {
     flex: 1;
+
     .content {
       display: flex;
       width: 60%;
@@ -96,6 +99,7 @@ export default {
       align-items: center;
       height: 100%;
       font-size: 13px;
+
       div {
         min-width: 120px;
         height: 30px;
@@ -104,6 +108,7 @@ export default {
         cursor: pointer;
         border-radius: 5px;
       }
+
       .active {
         background-color: #409eff;
         color: #fff;
@@ -111,6 +116,7 @@ export default {
     }
   }
 }
+
 .constellation {
   width: 100%;
   border: 1px solid #eaeaea;
@@ -124,13 +130,16 @@ export default {
     display: flex;
     align-items: center;
     justify-content: center;
+
     p {
       width: 80%;
       font-weight: 600;
     }
   }
+
   .right {
     flex: 1;
+
     .content {
       display: flex;
       width: 60%;
@@ -138,6 +147,7 @@ export default {
       align-items: center;
       height: 100%;
       font-size: 13px;
+
       div {
         min-width: 120px;
         height: 30px;
@@ -146,6 +156,7 @@ export default {
         cursor: pointer;
         border-radius: 5px;
       }
+
       .active {
         background-color: #409eff;
         color: #fff;
