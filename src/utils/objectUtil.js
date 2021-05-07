@@ -23,12 +23,13 @@ export default {
     return typeof val === 'string' ? JSON.parse(val) : val
   },
   /**
-   * 判断字符串是否为JsonString
+   * 判断字符串是否为JsonString,如果是直接返回对象，如果不是则返回false
    */
   isJsonString (str) {
     try {
-      if (typeof JSON.parse(str) === 'object') {
-        return true
+      let obj = JSON.parse(str)
+      if (typeof obj === 'object') {
+        return obj
       }
     } catch (e) {
     }

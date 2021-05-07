@@ -1,7 +1,7 @@
 <template>
   <div>
     <div class="header">
-      <ConstellationHeader></ConstellationHeader>
+      <ConstellationHeader/>
       <div class="bottom">
         <div class="left">
           <p class="title">任务条件：</p>

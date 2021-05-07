@@ -1,6 +1,6 @@
 <template>
   <div>
-    <u-table :data="contentList"
+    <u-table :data="paramTable.paramList"
              style="width: 100%"
              :row-key="getRowKeys"
              :expand-row-keys="expands"
@@ -8,7 +8,8 @@
              max-height="550"
              beautifyTable
              :use-virtual="true"
-             :row-height="20">
+             :row-height="20"
+             :data-changes-scroll-top="false">
       <u-table-column type="expand">
         <template slot-scope="props">
           <el-form label-position="left"
@@ -16,7 +17,10 @@
                    class="demo-table-expand">
             <div class="middleLineCard">
               <div>
-                <TelemeterDataTableChart :devicePressure="childlist" :dataTime="dataTime" ref=""/>
+                <TelemetryDataTableChart
+                    :devicePressure="childlist"
+                    :dataTime="dataTime"
+                    ref="childChart"/>
               </div>
               <div>
                 <el-card class="box-card">
@@ -65,32 +69,19 @@
         </template>
       </u-table-column>
     </u-table>
-    <div ref="con"></div>
   </div>
 </template>
 
 <script>
-// 中间table栏
-import TelemeterDataTableChart from './telemeterDataChart'
+/* 单参详情echarts */
+import TelemetryDataTableChart from './telemetryDataChart'
 
 export default {
-  props: {
-    satePage: {
-      type: Array
-
-    },
-    // 列表每一行数据
-    tableMapList: {
-      type: [Array, Object]
-    }
-  },
   components: {
-    TelemeterDataTableChart
-
+    TelemetryDataTableChart
   },
   data () {
     return {
-      tableData: [],
       getRowKeys (row) { // 行数据的Key
         return row.id
       },
@@ -101,32 +92,30 @@ export default {
         obj: null,
         heartbeatIntervalId: null
       },
-      contentList: [],
-      category: null,
-      paramIdBParamMap: {},
       dataTime: [],
-      openChartList: {
-        id: '',
-        paramValue: [],
-        paramTime: []
-      } // 当前展开的图表id
 
+      /* 参数table数据 */
+      paramTable: {
+        paramList: [], // 参数列表，由父组件传入
+        paramIdParamMap: {} // id-paramId value-param对象
+      }
     }
   },
+  created () {
+    this.initWebSocket()
+  },
   methods: {
-    // 订阅数据
     handleClick (val) {
-      console.log(val.id)
     },
 
     // table每次只能展开一行
     expandSelect (row, expandedRows) {
-      this.openChartList.id = row.id
       this.expands = []
       if (expandedRows.length > 0) {
         row ? this.expands.push(row.id) : ''
       }
       // this.childlist = row.list
+      // console.log(row);
     },
     /**
      * 初始化WebSocket
@@ -137,12 +126,9 @@ export default {
         this.websocket.obj = undefined
       }
       const uuid = this.$fun.getUUID()
-      let serverPath = this.$var.baseUrl.satManager
-      if (serverPath.includes('http') && serverPath.includes('://')) {
-        serverPath = serverPath.substring(serverPath.indexOf('://') + 1)
-      }
-      const url = 'ws://192.168.10.108:7000/sat-information/infoWebSocket/' + uuid
-      this.websocket.obj = new WebSocket(url)
+      const url = 'ws://127.0.0.1:7000/sat-information/infoWebSocket/' + uuid
+      this.websocket.obj = new WebSocket(url, 'chat')
+      console.log(this.websocket.obj)
       this.websocket.obj.onmessage = this.websocket_onmessage
       this.websocket.obj.onopen = this.websocket_onopen
       this.websocket.obj.onerror = this.websocket_onerror
@@ -154,11 +140,6 @@ export default {
     websocket_onopen () {
       this.$toastUtil.showNotification('提示', '与服务器连接成功，遥测数据显示正常！', 'success', 800)
       this.startWebSocketHeartBeat()
-      // let arr = {
-      //   params: '1234',
-      //   type: 'param'
-      // }
-      // this.websocket_send(arr)
     },
     /**
      * 连接建立失败重连
@@ -206,51 +187,38 @@ export default {
     },
     // 接受到的后端数据处理
     handleWebSocketMessage (data) {
-      let _this = this
-      let _data = JSON.parse(data)
-      // debugger
-      _this.$set(_this.paramIdBParamMap[_data.paramId], 'rawValue', _data.rawValue)
-      _this.$set(_this.paramIdBParamMap[_data.paramId], 'paramValueDetail', _data.paramValueDetail)
-      _this.$set(_this.paramIdBParamMap[_data.paramId], 'satelliteTime', _data.satelliteTime)
-      _this.$set(_this.paramIdBParamMap[_data.paramId], 'insertTime', _data.insertTime)
-      _this.childlist.push(Number(_this.paramIdBParamMap[this.openChartList.id].rawValue))
-      // let time = _this.paramIdBParamMap[_data.paramId].satelliteTime.slice(12, 19)
-      // _this.dataTime.push(time)
-      // let childChartRef = this.$refs.childChart
-      // !childChartRef && this.$refs.childChart.appendData(0, chartData)
-    }
-  },
-  created () {
-    this.initWebSocket()
-  },
-
-  watch: {
-    satePage: {
-      handler (val) {
-        if (!val || !this.websocket.obj) {
-          return
-        }
-        this.websocket_send(JSON.stringify({
-          params: JSON.stringify(val),
-          type: 'param'
-        }))
-      },
-      immediate: true
+      data = this.$objectUtil.isJsonString(data)
+      if (!data) {
+        return
+      }
+      this.$set(this.paramTable.paramIdParamMap[data.paramId], 'rawValue', data.rawValue)
+      this.$set(this.paramTable.paramIdParamMap[data.paramId], 'paramValueDetail', data.paramValueDetail)
+      this.$set(this.paramTable.paramIdParamMap[data.paramId], 'satelliteTime', data.satelliteTime)
+      this.$set(this.paramTable.paramIdParamMap[data.paramId], 'insertTime', data.insertTime)
     },
-    tableMapList: {
-      handler (val) {
-        if (!val) {
-          return
-        }
-        this.contentList = val
-        val.forEach((element, index) => {
-          this.paramIdBParamMap[element.id] = this.contentList[index]
-        })
-      },
-      immediate: true
+    /**
+     * 父组件选中遥测参数改变时调用此函数
+     */
+    changeParamList (paramList) {
+      /* 表格数据变更与对象映射变更 */
+      this.paramTable.paramList = paramList
+      let paramIdArr = []
+      this.paramTable.paramIdParamMap = {}
+      paramList.forEach(param => {
+        // 建立id和对象的映射
+        let id = param.id
+        this.paramTable.paramIdParamMap[id] = param
+        paramIdArr.push(id)
+      })
+
+      /* 通知后端页面订阅参数变更 */
+      let connectKey = {
+        type: 'param',
+        params: paramIdArr.join(',')
+      }
+      this.websocket_send(JSON.stringify(connectKey))
     }
   }
-
 }
 </script>
 <style lang="less" scoped>

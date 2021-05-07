@@ -56,8 +56,7 @@ export default {
         this.websocket.obj = undefined
       }
       const uuid = this.$fun.getUUID()
-      console.log(uuid)
-      const url = 'ws://' + this.$var + '/infoWebSocket/' + uuid
+      const url = 'ws://' + '127.0.0.1:7000' + '/infoWebSocket/' + uuid
       this.websocket.obj = new WebSocket(url)
       this.websocket.obj.onmessage = this.websocket_onmessage
       this.websocket.obj.onopen = this.websocket_onopen

@@ -769,7 +769,7 @@
 </template>
 
 <script>
-import SatelliteModel from 'api/SatelliteModel'
+import SatelliteModel from 'api/sat_satellite/SatelliteModel'
 import TelemetryPlanModel from 'api/TelemetryPlanModel'
 import UserModel from 'api/UserModel'
 import DingTalkModel from 'api/DingTalkModel'

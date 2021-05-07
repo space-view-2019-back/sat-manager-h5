@@ -1,7 +1,7 @@
 <template>
   <div>
     <div class="header">
-      <ConstellationHeader></ConstellationHeader>
+      <ConstellationHeader/>
       <div class="realTimeTelemetry">
         <div class="left">
           <p>实时遥测速览</p>
@@ -45,10 +45,8 @@
                             :borderLine="false"
                             :resizable="false"
                             label="操作">
-              <template slot-scope="scope">
-                <el-button @click="subParam(scope.row)" type="text" size="small">订阅</el-button>
-                <el-button type="text" size="small">编辑</el-button>
-              </template>
+              <el-button type="text">订阅</el-button>
+              <el-button type="text">编辑</el-button>
             </u-table-column>
           </u-table>
         </div>
@@ -58,7 +56,9 @@
 
         </div>
         <div class="right">
-          <TelemChart></TelemChart>
+          <div id="myChartSheet"
+               ref="myChartSheet"
+               style="width:600px;height:190px"></div>
         </div>
       </div>
       <div class="putItAway">
@@ -85,7 +85,7 @@
                 </li>
               </ul>
             </div>
-            <div class="lineType"></div>
+            <div class="line"></div>
             <div class="rightList">
               <div class="rightHeader">
                 <span>指令查询:</span>
@@ -144,34 +144,34 @@
                      inverse-current-row
                      header-drag-style
                      :border="true">
-              <u-table-column type="index"
-                              label="序号"
-                              :borderLine="false">
-              </u-table-column>
-              <u-table-column prop="code"
-                              label="指令代号"
-                              :borderLine="false"
-                              width="80">
-              </u-table-column>
-              <u-table-column prop="name"
-                              :borderLine="false"
-                              label="指令名称"
-                              width="250">
-              </u-table-column>
-              <u-table-column prop="content"
-                              :borderLine="false"
-                              :resizable="false"
-                              label="指令数据">
-              </u-table-column>
+              <vuedraggable v-model="tableData" :animation="1000">
+                <u-table-column prop="index"
+                                label="序号"
+                                :borderLine="false">
+                </u-table-column>
+                <u-table-column prop="code"
+                                label="指令代号"
+                                :borderLine="false">
+                </u-table-column>
+                <u-table-column prop="name"
+                                :borderLine="false"
+                                label="指令名称">
+                </u-table-column>
+                <u-table-column prop="content"
+                                :borderLine="false"
+                                :resizable="false"
+                                label="指令数据">
+                </u-table-column>
+              </vuedraggable>
             </u-table>
 
           </div>
           <div class="card_queue">
             <span class="option">队列选项:</span>
-            <el-radio v-model="insertType"
+            <el-radio v-model="radio"
                       label="1">插入队列当前位置
             </el-radio>
-            <el-radio v-model="insertType"
+            <el-radio v-model="radio"
                       label="2">追加至当前队列
             </el-radio>
           </div>
@@ -179,13 +179,8 @@
             <el-button size="mini">保存为快速序列</el-button>
             <el-button size="mini"
                        type="primary"
-                       @click="emptyInsert">置空
-            </el-button>
-            <el-button size="mini"
-                       type="primary"
-                       @click="insertIns"
-                       v-loading.fullscreen.lock="fullscreenLoading"
-                       :disabled="defInsert">发送
+                       @click="openFullScreen1()"
+                       v-loading.fullscreen.lock="fullscreenLoading">发送
             </el-button>
           </div>
         </el-card>
@@ -200,8 +195,7 @@
               <div>
                 <el-button size="mini"
                            v-if="isShow"
-                           @click="suspendInsSending"
-                           :disabled="suspendIns">暂停
+                           @click="suspendInsSending">暂停
                 </el-button>
                 <el-button size="mini"
                            v-else
@@ -211,50 +205,7 @@
               </div>
             </div>
             <div>
-              <div class="block">
-                <!-- 页面右下角时间线-->
-                <Timeline>
-                  <TimelineItem v-for="(item,index) in activities" :key="index"
-                                :color="item.sendStatus ===41?'blue':item.sendStatus ===32?'blue':'grey'">
-                    <Icon
-                      :type="item.sendStatus=== 41 ?'md-radio-button-off':item.sendStatus ===32?'md-radio-button-off':'ios-close-circle-outline'"
-                      slot="dot"/>
-                    <div v-if="item.sendStatus === 41">
-                      <p class="title">{{ item.updateTime }}</p>
-                      <p>{{ item.description }}</p>
-                    </div>
-                    <!--  删除元素-->
-                    <div v-else-if="item.sendStatus ===0" class="deleteParentDom">
-                      <p @click="deleteInsCom(item)" class="deleteDom">删除</p>
-                      <p>{{ item.description }}</p>
-                    </div>
-                    <div v-else-if="item.sendStatus === 32">
-                      <p class="">{{ item.description }}</p>
-                      <div class="prejudgment">
-                        <div class="prejudgement-title">指令前判：</div>
-                        <div class="prejudgement-content"><span>{{ item.description }}</span>
-                          <Icon type="ios-loading" style="margin-left:5px;animation:rotating 1.2s linear infinite "
-                                color="blue"/>
-                          <br/>
-                        </div>
-                      </div>
-                      <p class="prejudgment">
-                        指令发送:
-                        <span>{{ item.description }}</span>
-                        <Icon type="md-checkmark" style="margin-left:5px "/>
-                      </p>
-                      <p class="prejudgment">
-                        指令后判:
-                        <span>{{ item.description }}</span>
-                        <Icon type="md-checkmark" style="margin-left:5px "/>
-                      </p>
-                    </div>
-                    <div v-else>
-                      <p>{{ item.description }}</p>
-                    </div>
-                  </TimelineItem>
-                </Timeline>
-              </div>
+              <SendTimeLine :isShow="isShow"></SendTimeLine>
             </div>
           </div>
         </el-card>
@@ -266,17 +217,17 @@
 /**
  * 指令发送页面
  */
+import * as echarts from 'echarts'
 import ConstellationHeader from 'components/ConstellationHeader'
 import SendCommand from 'api/sendCommand'
-import dateUtil from 'utils/dateUtil'
-import TelemChart from './telemChart'
-// import vuedraggable from 'vuedraggable'
+import SendTimeLine from './sendTimeLine'
+import vuedraggable from 'vuedraggable'
 
 export default {
   components: {
     ConstellationHeader,
-    TelemChart
-    // vuedraggable
+    SendTimeLine,
+    vuedraggable
   },
   data () {
     return {
@@ -308,33 +259,71 @@ export default {
           label: '大连'
         }]
       }], // 快速队列列表
-      insertType: '2', // 队列选项
-      isShow: false, // 指令队列进度暂停或开始
+      radio: '1', // 队列选项
+      isShow: true, // 指令队列进度暂停或开始
       fullscreenLoading: false, // 点击发送快速指令遮罩层
       parameterList: {}, // 底部选择指令
       activeTrue: 0, // 指令选项
-      insList: [], // 已选择指令列表
-      defInsert: false, // 禁止发送点击
-      suspendIns: false, // 禁止暂停点击
-      activities: null, // 指令队列
-      /* WebSocket */
-      websocket: {
-        obj: null,
-        heartbeatIntervalId: null
-      }
+      insList: [] // 已选择指令列表
     }
   },
   methods: {
+    // 实时遥测进度柱状图
+    drawLine () {
+      let myChart = echarts.init(document.getElementById('myChartSheet'))
+      myChart.setOption({
+        color: ['#1890FF'],
+        tooltip: {
+          trigger: 'axis',
+          axisPointer: { // 坐标轴指示器，坐标轴触发有效
+            type: 'shadow' // 默认为直线，可选为：'line' | 'shadow'
+          }
+        },
+        grid: {
+          left: '3%',
+          right: '4%',
+          bottom: '3%',
+          containLabel: true
+        },
+        xAxis: [
+          {
+            type: 'category',
+            data: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+            axisTick: {
+              alignWithLabel: true
+            }
+          }
+        ],
+        yAxis: [
+          {
+            type: 'value'
+          }
+        ],
+        series: [
+          {
+            name: '直接访问',
+            type: 'bar',
+            barWidth: '60%',
+            data: [10, 52, 200, 334, 390, 330, 220]
+          }
+        ]
+      })
+    },
     // 左侧指令列表点击
-    async handleClick (tab) {
-      let time = await dateUtil.geNowTime()
-      console.log(time)
+    handleClick (tab) {
       this.tableData.push(tab)
     },
     // 获取卫星指令
     async queryInstruction () {
       let res = await SendCommand.queryInstruction()
       console.log(res)
+    },
+    // 发送指令
+    openFullScreen1 () {
+      this.fullscreenLoading = true
+      setTimeout(() => {
+        this.fullscreenLoading = false
+      }, 2000)
     },
     // 遥感参数查询
     async paramData () {
@@ -344,13 +333,11 @@ export default {
     // 暂停发送指令
     async suspendInsSending (satelliteId) {
       let res = await SendCommand.suspendInsSending(1)
-      console.log(res)
       if (res.status) {
         this.$message({
-          message: `${res.data.msg}`,
+          message: '暂停成功',
           type: 'success'
         })
-        this.defInsert = false
         this.isShow = !this.isShow
       } else {
         this.$message.error('暂停失败')
@@ -360,12 +347,10 @@ export default {
     async resumeInsSending (satelliteId) {
       let res = await SendCommand.resumeInsSending(1)
       if (res.status) {
-        this.initWebSocket()
         this.$message({
-          message: `${res.data.msg}`,
+          message: '重新开始发送',
           type: 'success'
         })
-        this.defInsert = true
         this.isShow = !this.isShow
       } else {
         this.$message.error('重新开始失败')
@@ -376,12 +361,9 @@ export default {
       let res = await SendCommand.stopInsSending(1)
       if (res.status) {
         this.$message({
-          message: `${res.data.msg}`,
+          message: '成功终止发送',
           type: 'success'
         })
-        this.defInsert = true
-        this.suspendIns = true
-        this.stopWebSocketHeartBeat()
       } else {
         this.$message.error('终止失败')
       }
@@ -403,132 +385,19 @@ export default {
       this.insList = this.parameterList[item]
     },
     // 插入指令到指令队列
-    async insertIns () {
-      // this.tableData
-      if (this.tableData.length !== 0) {
-        let conTableData = JSON.stringify(this.tableData)
-        let res = await SendCommand.insertIns(1, this.insertIns, conTableData)
-        if (res.data.status) {
-          this.$message({
-            message: `${res.data.msg}`,
-            type: 'success'
-          })
-        }
-      } else {
-        this.$message.error('当前未选取指令,请获取后重新发送')
-      }
-    },
-    // 获取指令发送队列
-    async getInsList () {
-      let res = await SendCommand.getInsList(1)
-      this.activities = res.data.info.queueData
-    },
-    // 删除指令
-    async deleteInsCom (item) {
-      let id = item.id
-      let res = await SendCommand.removeIns(1, id)
-      if (res.status) {
-        this.$message({
-          message: `${res.data.msg}`,
-          type: 'success'
-        })
-        await this.getInsList()
-      } else {
-        this.$message.error('删除失败')
-      }
-    },
-    // 置空快速指令队列
-    emptyInsert () {
-      this.tableData = []
-    },
-    /**
-     * 初始化WebSocket
-     */
-    initWebSocket () {
-      if (this.websocket.obj) {
-        this.websocket.obj.close()
-        this.websocket.obj = undefined
-      }
-      const uuid = this.$fun.getUUID()
-      const url = 'ws://192.168.10.122:7000/sat-information/infoWebSocket/' + uuid
-      this.websocket.obj = new WebSocket(url)
-      this.websocket.obj.onmessage = this.websocket_onmessage
-      this.websocket.obj.onopen = this.websocket_onopen
-      this.websocket.obj.onerror = this.websocket_onerror
-      this.websocket.obj.onclose = this.websocket_close
-    },
-    /**
-     * 连接建立之后执行回调函数
-     */
-    websocket_onopen () {
-      this.$toastUtil.showNotification('提示', '全局消息推送服务连接成功！', 'success', 800)
-      let connectKey = {
-        params: '1',
-        type: 'instruction'
-      }
-      this.websocket_send(JSON.stringify(connectKey))
-      this.startWebSocketHeartBeat()
-    },
-    /**
-     * 连接建立失败重连
-     */
-    websocket_onerror () {
-      this.$toastUtil.showNotification('错误', '全局消息推送服务断开连接！')
-      setTimeout(() => {
-        this.initWebSocket()
-      }, 3000)
-    },
-    /**
-     * 数据接收
-     */
-    websocket_onmessage (e) {
-      console.log(e)
-    },
-    /**
-     * 数据发送
-     */
-    websocket_send (Data) {
-      this.websocket.obj.send(Data)
-    },
-    /**
-     * 断开连接
-     */
-    websocket_close (e) {
-      this.stopWebSocketHeartBeat()
-    },
-    /**
-     * 开始WebSocket与后端的长连接心跳
-     */
-    startWebSocketHeartBeat () {
-      this.websocket.heartbeatIntervalId = setInterval(() => {
-        this.websocket_send('satManager heart beat...')
-      }, 30000)
-    },
-    /**
-     * 停止WebSocket与后端的长连接心跳
-     */
-    stopWebSocketHeartBeat () {
-      if (this.websocket.heartbeatIntervalId) {
-        clearInterval(this.websocket.heartbeatIntervalId)
-        this.websocket.heartbeatIntervalId = null
-      }
-    },
-    // 订阅参数
-    subParam (row) {
-      console.log(row)
+    insertIns () {
+// this.tableData
+      let res = SendCommand.insertIns(1, this.tableData)
     }
   },
   mounted () {
-  this.initWebSocket()
+    this.drawLine()
   },
   created () {
     this.queryInstruction()
     // this.queryInsGroupBySatId()
     this.paramData()
     this.queryInstructionGroupBySatelliteId()
-    this.getInsList()
-    // 进来让发送按钮置灰
-    this.defInsert = true
   }
 
 }
@@ -603,7 +472,6 @@ export default {
 
       .container {
         display: flex;
-        justify-content: flex-start;
 
         .leftList {
           ul {
@@ -628,14 +496,8 @@ export default {
 
         }
 
-        .lineType {
-          width: 0.2vw;
-          background-color: #d6d6d6;
-          height: 57vh;
-        }
-
         .rightList {
-          width: 25vw;
+          flex: 1;
 
           .rightHeader {
             display: flex;
@@ -666,6 +528,12 @@ export default {
             overflow-y: auto;
             max-height: 50vh;
           }
+        }
+
+        .line {
+          width: 2px;
+          background-color: #d6d6d6;
+          height: 57vh;
         }
       }
     }
@@ -733,45 +601,6 @@ export default {
         justify-content: space-between;
       }
     }
-  }
-}
-
-.title {
-  color: rgba(85, 85, 85, 0.647058823529412);
-}
-
-.deleteParentDom {
-  position: relative;
-}
-
-.deleteDom {
-  position: absolute;
-  left: -1.5vw;
-  border-radius: 50%;
-  opacity: 0;
-  z-index: 1000;
-  cursor: pointer;
-}
-
-.prejudgment {
-  color: rgba(85, 85, 85, 0.647058823529412);
-  font-size: 12px;
-  width: 70%;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-
-.prejudgment {
-  display: flex;
-}
-
-@keyframes rotating {
-  to {
-    transform: rotate(0)
-  }
-  from {
-    transform: rotate(360deg)
   }
 }
 </style>

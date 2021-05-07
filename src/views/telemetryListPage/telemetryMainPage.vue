@@ -1,6 +1,7 @@
 <template>
   <div class="all">
     <div class="header">
+      <!-- 星座与卫星Header -->
       <div class="top">
         <div class="left">
           <p>卫星:</p>
@@ -9,43 +10,45 @@
           <div class="content">
             <div v-for="(item,index) in satelliteList"
                  :key="index"
-                 :class="{active:satellite ==index}"
-                 @click="satellite=index">
+                 :class="{active:satelliteId ===index}"
+                 @click="satelliteId=index">
               {{ item.cnName }}
             </div>
           </div>
-
         </div>
       </div>
-      <div class="bottam">
+      <!-- 遥测包分类 -->
+      <div class="bottom">
         <div class="left">
           <p>分类:</p>
         </div>
         <div class="right">
           <div class="group">
-            <el-checkbox :indeterminate="isIndeterminate"
-                         v-model="checkAll"
-                         @change="handleCheckAllChange">全选按钮
+            <el-checkbox :indeterminate="packageCheckbox.isIndeterminate"
+                         v-model="packageCheckbox.isCheckAll"
+                         @change="onPackageCheckAllChange">全选按钮
             </el-checkbox>
-            <div style="margin: 15px 0;"></div>
-            <el-checkbox-group v-model="checkedCities"
-                               @change="handleCheckedCitiesChange">
-              <el-checkbox v-for="city in cities"
-                           :label="city"
-                           :key="city">{{ city }}
+            <div style="margin: 15px 0;"/>
+            <el-checkbox-group v-model="packageCheckbox.checkedPackageNames"
+                               @change="onCheckedPackageChange">
+              <el-checkbox v-for="pkg in Object.keys(packageCheckbox.allPackages)"
+                           :label="pkg"
+                           :key="pkg">{{ pkg }}
               </el-checkbox>
             </el-checkbox-group>
           </div>
         </div>
       </div>
     </div>
+
     <div class="main">
       <div class="mainLeft">
+        <!-- 参数搜索框 -->
         <div class="searchItem">
-          <div class="seachInt">
+          <div class="searchInt">
             <div>
               参数查询：
-              <el-input v-model="searchValue"></el-input>
+              <el-input v-model="paramTable.searchValue"></el-input>
             </div>
             <div class="right">
               <el-button type="primary"
@@ -53,105 +56,95 @@
               </el-button>
               <el-button plain
                          size="small"
-                         @click="cancelSearch">取消
+                         @click="emptySearch">取消
               </el-button>
 
             </div>
           </div>
-          <div class="seachBtn">
-            <el-button type="primary"
-                       size="small">多选
-            </el-button>
-            <el-button plain
-                       size="small">取消
-            </el-button>
-
-          </div>
         </div>
-        <!-- 左侧查询列表 -->
-        <TelemeterDataTable :satePage.sync="pageList"
-                            :tableMapList.sync="tableMapList"></TelemeterDataTable>
+        <!-- 左侧遥测参数列表 -->
+        <TelemetryDataTable ref="telemetryDataTable"/>
       </div>
       <!-- 右侧图表列表 -->
       <div class="mainRightChart">
-        <TelemeterMainChartList></TelemeterMainChartList>
+        <TelemetryMainChartList/>
       </div>
     </div>
   </div>
 </template>
+
 <script>
-// 页面整体
-// const cityOptions =
-import TelemeterDataTable from './telemeterDataTable'
-import TelemeterMainChartList from './telemeterMainChartList'
-import Realtelemetry from 'api/RealtelemetryModel'
+import TelemetryDataTable from './telemetryDataTable'
+import TelemetryMainChartList from './telemetryMainChartList'
+import SatelliteModel from 'api/sat_satellite/SatelliteModel'
 
 export default {
   components: {
-    TelemeterDataTable,
-    TelemeterMainChartList
+    TelemetryDataTable,
+    TelemetryMainChartList
   },
   data () {
     return {
-      satellite: 0,
-      checkAll: false,
-      checkedCities: [],
-      cities: null, // 数据包名
-      isIndeterminate: true,
-      searchValue: '', // 搜索框
-      satelliteList: null,
-      childSatePage: null,
-      pageList: [],
-      tableMapList: []
-    }
-  },
-  methods: {
-    handleCheckAllChange (val) {
-      this.checkedCities = val ? this.cities : []
-      this.isIndeterminate = false
-    },
-    handleCheckedCitiesChange (value) {
-      let checkedCount = value.length
-      this.checkAll = checkedCount === this.cities.length
-      this.isIndeterminate = checkedCount > 0 && checkedCount < this.cities.length
-    },
-    // 搜索置空
-    cancelSearch () {
-      this.searchValue = ''
-    },
-    async queryInfo () {
-      let res = await Realtelemetry.getQueryInfo()
-      this.satelliteList = res.data.info
-    },
-    // 获取卫星包名
-    async queryPackgeAndParam () {
-      let res = await Realtelemetry.queryPackageAndParam(1)
-      this.cities = Object.keys(res.data.info[1])
-      this.childSatePage = res.data.info[1]
+      /* 星座及卫星选择 */
+      satelliteList: [],
+      satelliteId: 1,
+      /* 遥测包checkbox */
+      packageCheckbox: {
+        isCheckAll: false, // 是否全选
+        isIndeterminate: false, // 半选中状态
+        checkedPackageNames: [], // 已选中包
+        allPackages: [] // 全部遥测包
+      },
+      /* 参数table */
+      paramTable: {
+        searchValue: '', // 搜索框
+        paramList: []
+      }
     }
   },
   created () {
-    this.queryInfo()
-    this.queryPackgeAndParam()
+    this.queryPackageAndParams()
   },
-  watch: {
-
-    checkedCities: {
-      handler (val, oldVal) {
-        if (val.length === 0) {
-          return
-        }
-        this.pageList = []
-        this.tableMapList = []
-
-        val.forEach(item => {
-          this.tableMapList = this.tableMapList.concat(this.childSatePage[item])
-          this.pageList = this.pageList.concat(this.childSatePage[item].map(item => {
-            return item.id
-          }))
-        })
-      },
-      immediate: true
+  methods: {
+    /**
+     * 遥测包全选按钮change事件
+     */
+    onPackageCheckAllChange (status) {
+      this.packageCheckbox.checkedPackageNames = status ? Object.keys(this.packageCheckbox.allPackages) : []
+      this.packageCheckbox.isIndeterminate = false
+    },
+    /**
+     * 已选中遥测包change事件
+     */
+    onCheckedPackageChange (checkPackageNames) {
+      /* 修改全选框选中样式 */
+      let checkedCount = checkPackageNames.length
+      let allPackageLen = Object.getOwnPropertyNames(this.packageCheckbox.allPackages).length
+      this.packageCheckbox.isCheckAll = checkedCount === allPackageLen
+      this.packageCheckbox.isIndeterminate = checkedCount > 0 && (checkedCount < allPackageLen)
+      /* 获取参数列表 */
+      let paramList = []
+      checkPackageNames.forEach(pkgName => {
+        paramList = paramList.concat(this.packageCheckbox.allPackages[pkgName])
+      })
+      this.paramTable.paramList = paramList
+      this.$refs.telemetryDataTable.changeParamList(this.paramTable.paramList)
+    },
+    /**
+     * 清空搜索框
+     */
+    emptySearch () {
+      // 清空搜索框内容
+      this.searchValue = ''
+      // 重新搜索
+      // ...
+    },
+    /**
+     * 获取对应卫星的遥测包类型与参数
+     */
+    async queryPackageAndParams () {
+      let res = await SatelliteModel.queryPackageAndParams(this.satelliteId)
+      this.packageCheckbox.allPackages = res.data.info[this.satelliteId]
     }
   }
 }
@@ -216,7 +209,7 @@ export default {
       }
     }
 
-    .bottam {
+    .bottom {
       width: 100%;
       border-bottom: 1px solid #eaeaea;
       display: flex;
@@ -254,14 +247,14 @@ export default {
       width: 60%;
 
       .searchItem {
-        height: 100px;
+        height: 60px;
         display: flex;
         align-items: center;
         width: 99%;
         justify-content: space-between;
         border: 1px solid #eaeaea;
 
-        .seachInt {
+        .searchInt {
           width: 70%;
           padding-left: 20px;
           display: flex;
@@ -276,7 +269,7 @@ export default {
           }
         }
 
-        .seachBtn {
+        .searchBtn {
           flex: 1;
           display: flex;
           justify-content: flex-end;
