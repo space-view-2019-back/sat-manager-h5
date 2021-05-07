@@ -30,7 +30,7 @@
   </div>
 </template>
 <script>
-import RealtelemetryModel from 'api/RealtelemetryModel'
+import SatelliteModel from 'api/sat_satellite/SatelliteModel'
 
 export default {
   data () {
@@ -45,7 +45,7 @@ export default {
   methods: {
     async RealtelemetryModel () {
       try {
-        let res = await RealtelemetryModel.getQueryInfo()
+        let res = await SatelliteModel.getQueryInfo()
         this.constellationList = res.data.info[0]
         this.refuseList = Object.values(res.data.info[0])
         this.satelliteList = this.refuseList[0]
