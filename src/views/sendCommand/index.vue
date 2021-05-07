@@ -1,7 +1,7 @@
 <template>
   <div>
     <div class="header">
-      <PublicHeader></PublicHeader>
+      <ConstellationHeader/>
       <div class="realTimeTelemetry">
         <div class="left">
           <p>实时遥测速览</p>
@@ -218,14 +218,14 @@
  * 指令发送页面
  */
 import * as echarts from 'echarts'
-import PublicHeader from 'components/PublicHeader'
+import ConstellationHeader from 'components/ConstellationHeader'
 import SendCommand from 'api/sendCommand'
 import SendTimeLine from './sendTimeLine'
 import vuedraggable from 'vuedraggable'
 
 export default {
   components: {
-    PublicHeader,
+    ConstellationHeader,
     SendTimeLine,
     vuedraggable
   },

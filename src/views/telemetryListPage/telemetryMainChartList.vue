@@ -95,10 +95,10 @@ export default {
   },
   methods: {
     drawRose () {
-      var echarts = require('echarts')
-      var roseCharts = document.getElementsByClassName('roseChart') // 对应地使用ByClassName
-      for (var i = 0; i < roseCharts.length; i++) { // 通过for循环，在相同class的dom内绘制元素
-        var myChart = echarts.init(roseCharts[i])
+      let echarts = require('echarts')
+      let roseCharts = document.getElementsByClassName('roseChart') // 对应地使用ByClassName
+      for (let i = 0; i < roseCharts.length; i++) { // 通过for循环，在相同class的dom内绘制元素
+        let myChart = echarts.init(roseCharts[i])
 
         myChart.setOption({
           title: {

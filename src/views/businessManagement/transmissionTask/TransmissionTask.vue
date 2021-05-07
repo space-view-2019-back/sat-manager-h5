@@ -129,7 +129,7 @@
 </template>
 
 <script>
-import SatelliteModel from 'api/SatelliteModel'
+import SatelliteModel from 'api/sat_satellite/SatelliteModel'
 import DataTransmissionTaskModel from 'api/DataTransmissionTaskModel'
 import TaskDetailBlock from './components/TaskDetailBlock'
 import TaskManageDialog from './components/TaskManageDialog'

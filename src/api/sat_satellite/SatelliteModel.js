@@ -3,15 +3,17 @@ import globalVariable from 'utils/globalVariable'
 
 export default {
   /**
-   *
-   * @returns 获取卫星名字
+   * 获取星座及卫星列表
    */
-  getQueryInfo () {
+  getConstellationAndSatellite () {
     return axios.post(`${globalVariable.baseUrl.localUrl}/sat-satellite/satellite/queryInfo`, {})
   },
-  queryPackageAndParam (data) {
+  /**
+   * 获取对应卫星的遥测包类型与参数
+   */
+  queryPackageAndParams (satelliteId) {
     return axios.post(`${globalVariable.baseUrl.localUrl}/sat-satellite/satellite/queryParamBySatelliteId`, {
-      satelliteId: data
+      satelliteId: satelliteId
     })
   }
 }

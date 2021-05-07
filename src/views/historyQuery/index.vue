@@ -1,6 +1,6 @@
 <template>
   <div class="header">
-    <PublicHeader></PublicHeader>
+    <ConstellationHeader/>
     <div class="queryCondition">
       <div class="left">
         <p class="titele">
@@ -138,14 +138,14 @@
   </div>
 </template>
 <script>
-import PublicHeader from 'components/PublicHeader'
+import ConstellationHeader from 'components/ConstellationHeader'
 import HistoryQueryDiglog from './historyQueryDiglog' // 选择参数弹窗
 import * as echarts from 'echarts'
 import sendCommand from 'api/sendCommand'
 
 export default {
   components: {
-    PublicHeader,
+    ConstellationHeader,
     HistoryQueryDiglog
   },
   data () {

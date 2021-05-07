@@ -384,7 +384,7 @@
 </template>
 
 <script>
-import SatelliteModel from 'api/SatelliteModel'
+import SatelliteModel from 'api/sat_satellite/SatelliteModel'
 import StationModel from 'api/StationModel'
 import OrekitModel from 'api/OrekitModel'
 import TelemetryPlanModel from 'api/TelemetryPlanModel'

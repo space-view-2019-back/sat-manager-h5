@@ -1,7 +1,7 @@
 <template>
   <div>
     <div class="header">
-      <PublicHeader></PublicHeader>
+      <ConstellationHeader/>
       <div class="bottom">
         <div class="left">
           <p class="title">任务条件：</p>
@@ -223,11 +223,11 @@
   </div>
 </template>
 <script>
-import PublicHeader from 'components/PublicHeader'
+import ConstellationHeader from 'components/ConstellationHeader'
 
 export default {
   components: {
-    PublicHeader
+    ConstellationHeader
   },
   data () {
     return {
