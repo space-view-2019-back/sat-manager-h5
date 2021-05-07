@@ -16,9 +16,9 @@
             <li v-for="item in count"
                 :key="item.id"
                 class="infinite-list-item">
-              <p>{{item.time}}{{item.datatime}}</p>
+              <p>{{ item.time }}{{ item.datatime }}</p>
 
-              <p>{{item.condition}}</p>
+              <p>{{ item.condition }}</p>
             </li>
           </ul>
           <span class="border row1"></span>
@@ -46,9 +46,9 @@
             <li v-for="item in count"
                 :key="item.id"
                 class="infinite-list-item">
-              <p>{{item.time}}{{item.datatime}}</p>
+              <p>{{ item.time }}{{ item.datatime }}</p>
 
-              <p>{{item.condition}}</p>
+              <p>{{ item.condition }}</p>
             </li>
           </ul>
           <span class="border row1"></span>
@@ -98,59 +98,179 @@
 </template>
 <script>
 export default {
-  name: "navigationLeft",
+  name: 'navigationLeft',
   data () {
     return {
       count: [
-        { time: "2021-1-14", datatime: "16:00:01", condition: "尚未过境" },
-        { time: "2021-1-14", datatime: "16:00:02", condition: "尚未过境" },
-        { time: "2021-1-14", datatime: "16:00:03", condition: "尚未过境" },
-        { time: "2021-1-14", datatime: "16:00:04", condition: "尚未过境" },
-        { time: "2021-1-14", datatime: "16:00:05", condition: "正在过境" },
-        { time: "2021-1-14", datatime: "16:00:05", condition: "正在过境" },
-        { time: "2021-1-14", datatime: "16:00:05", condition: "正在过境" },
-        { time: "2021-1-14", datatime: "16:00:05", condition: "正在过境" },
-        { time: "2021-1-14", datatime: "16:00:05", condition: "正在过境" },
-        { time: "2021-1-14", datatime: "16:00:05", condition: "正在过境" },
-        { time: "2021-1-14", datatime: "16:00:05", condition: "正在过境" },
-        { time: "2021-1-14", datatime: "16:00:05", condition: "正在过境" },
-        { time: "2021-1-14", datatime: "16:00:05", condition: "正在过境" },
-        { time: "2021-1-14", datatime: "16:00:05", condition: "正在过境" },
-        { time: "2021-1-14", datatime: "16:00:05", condition: "正在过境" },
+        {
+          time: '2021-1-14',
+          datatime: '16:00:01',
+          condition: '尚未过境'
+        },
+        {
+          time: '2021-1-14',
+          datatime: '16:00:02',
+          condition: '尚未过境'
+        },
+        {
+          time: '2021-1-14',
+          datatime: '16:00:03',
+          condition: '尚未过境'
+        },
+        {
+          time: '2021-1-14',
+          datatime: '16:00:04',
+          condition: '尚未过境'
+        },
+        {
+          time: '2021-1-14',
+          datatime: '16:00:05',
+          condition: '正在过境'
+        },
+        {
+          time: '2021-1-14',
+          datatime: '16:00:05',
+          condition: '正在过境'
+        },
+        {
+          time: '2021-1-14',
+          datatime: '16:00:05',
+          condition: '正在过境'
+        },
+        {
+          time: '2021-1-14',
+          datatime: '16:00:05',
+          condition: '正在过境'
+        },
+        {
+          time: '2021-1-14',
+          datatime: '16:00:05',
+          condition: '正在过境'
+        },
+        {
+          time: '2021-1-14',
+          datatime: '16:00:05',
+          condition: '正在过境'
+        },
+        {
+          time: '2021-1-14',
+          datatime: '16:00:05',
+          condition: '正在过境'
+        },
+        {
+          time: '2021-1-14',
+          datatime: '16:00:05',
+          condition: '正在过境'
+        },
+        {
+          time: '2021-1-14',
+          datatime: '16:00:05',
+          condition: '正在过境'
+        },
+        {
+          time: '2021-1-14',
+          datatime: '16:00:05',
+          condition: '正在过境'
+        },
+        {
+          time: '2021-1-14',
+          datatime: '16:00:05',
+          condition: '正在过境'
+        }
       ],
       count2: [
-        { time: "2021-1-14", datatime: "16:00:01", condition: "尚未过境" },
-        { time: "2021-1-14", datatime: "16:00:02", condition: "尚未过境" },
-        { time: "2021-1-14", datatime: "16:00:03", condition: "尚未过境" },
-        { time: "2021-1-14", datatime: "16:00:04", condition: "尚未过境" },
-        { time: "2021-1-14", datatime: "16:00:05", condition: "正在过境" },
-        { time: "2021-1-14", datatime: "16:00:05", condition: "正在过境" },
-        { time: "2021-1-14", datatime: "16:00:05", condition: "正在过境" },
-        { time: "2021-1-14", datatime: "16:00:05", condition: "正在过境" },
-        { time: "2021-1-14", datatime: "16:00:05", condition: "正在过境" },
-        { time: "2021-1-14", datatime: "16:00:05", condition: "正在过境" },
-        { time: "2021-1-14", datatime: "16:00:05", condition: "正在过境" },
-        { time: "2021-1-14", datatime: "16:00:05", condition: "正在过境" },
-        { time: "2021-1-14", datatime: "16:00:05", condition: "正在过境" },
-        { time: "2021-1-14", datatime: "16:00:05", condition: "正在过境" },
-        { time: "2021-1-14", datatime: "16:00:05", condition: "正在过境" },
+        {
+          time: '2021-1-14',
+          datatime: '16:00:01',
+          condition: '尚未过境'
+        },
+        {
+          time: '2021-1-14',
+          datatime: '16:00:02',
+          condition: '尚未过境'
+        },
+        {
+          time: '2021-1-14',
+          datatime: '16:00:03',
+          condition: '尚未过境'
+        },
+        {
+          time: '2021-1-14',
+          datatime: '16:00:04',
+          condition: '尚未过境'
+        },
+        {
+          time: '2021-1-14',
+          datatime: '16:00:05',
+          condition: '正在过境'
+        },
+        {
+          time: '2021-1-14',
+          datatime: '16:00:05',
+          condition: '正在过境'
+        },
+        {
+          time: '2021-1-14',
+          datatime: '16:00:05',
+          condition: '正在过境'
+        },
+        {
+          time: '2021-1-14',
+          datatime: '16:00:05',
+          condition: '正在过境'
+        },
+        {
+          time: '2021-1-14',
+          datatime: '16:00:05',
+          condition: '正在过境'
+        },
+        {
+          time: '2021-1-14',
+          datatime: '16:00:05',
+          condition: '正在过境'
+        },
+        {
+          time: '2021-1-14',
+          datatime: '16:00:05',
+          condition: '正在过境'
+        },
+        {
+          time: '2021-1-14',
+          datatime: '16:00:05',
+          condition: '正在过境'
+        },
+        {
+          time: '2021-1-14',
+          datatime: '16:00:05',
+          condition: '正在过境'
+        },
+        {
+          time: '2021-1-14',
+          datatime: '16:00:05',
+          condition: '正在过境'
+        },
+        {
+          time: '2021-1-14',
+          datatime: '16:00:05',
+          condition: '正在过境'
+        }
       ],
-      record: 99, //总共数据多少
+      record: 99, // 总共数据多少
       disabled: false,
       list: [],
       list2: [],
       busy: false,
       busy2: false,
       itemPerload: 5,
-      pageIndex: 1,
+      pageIndex: 1
 
     }
   },
   methods: {
     load () {
-      this.busy = true;
-      // 请求 判断结果大于总页数不在执行 
-      // 否则就把数据push空数组中 结束后把busy置为false 
+      this.busy = true
+      // 请求 判断结果大于总页数不在执行
+      // 否则就把数据push空数组中 结束后把busy置为false
     },
     load2 () {
       this.busy2 = true
@@ -164,6 +284,7 @@ export default {
 <style lang="less" scoped>
 .leftList {
   width: 30%;
+
   .header {
     width: 100%;
     font-size: 20px;
@@ -173,6 +294,7 @@ export default {
 
     .show {
       margin-bottom: 10px;
+
       .title {
         font-size: 20px;
         font-weight: 600;
@@ -180,10 +302,12 @@ export default {
         color: white;
       }
     }
+
     .text {
       font-size: 14px;
       font-weight: 500;
     }
+
     .border {
       position: relative;
 
@@ -193,29 +317,35 @@ export default {
         border-style: solid;
         border-color: #167ce4e0;
       }
+
       .row1 {
         border-width: 5px 0 0 5px;
         top: -5px;
         left: -5px;
       }
+
       .row2 {
         border-width: 5px 5px 0 0;
         top: -5px;
         right: 35px;
       }
+
       .col1 {
         border-width: 0 0 5px 5px;
         bottom: -5px;
         left: -5px;
       }
+
       .col2 {
         border-width: 0 5px 5px 0;
         bottom: -5px;
         right: 35px;
       }
+
       .dataList {
         font-size: 14px;
         height: 120px;
+
         .text {
           font-size: 14px;
           height: 40px;
@@ -223,12 +353,15 @@ export default {
           margin-left: 20px;
           display: flex;
           align-items: center;
+
           .title {
             margin-right: 8px;
           }
+
           span {
             font-size: 14px;
           }
+
           .title2 {
             font-size: 20px;
             font-weight: 600;
@@ -238,6 +371,7 @@ export default {
         }
       }
     }
+
     .infinite-list {
       height: 180px;
       border: 1px solid #244c75c9;
@@ -251,6 +385,7 @@ export default {
         align-items: center;
         width: 100%;
         margin: 3px 0;
+
         &:hover {
           background: rgb(98, 158, 223);
         }
@@ -258,10 +393,12 @@ export default {
     }
   }
 }
-/deep/.el-progress {
+
+/deep/ .el-progress {
   flex: 1;
 }
-/deep/.el-progress__text {
+
+/deep/ .el-progress__text {
   color: white;
 }
 </style>

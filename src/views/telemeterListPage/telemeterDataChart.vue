@@ -31,10 +31,10 @@ export default {
     this.drawLine()
   },
   watch: {
-    devicePressure (newData, oldData) {
+    devicePressure (newData) {
       this.upPressure = newData
       this.drawLine()
-    },
+    }
   },
   methods: {
     drawLine () {

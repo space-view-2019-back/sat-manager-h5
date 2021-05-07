@@ -16,9 +16,7 @@
                    class="demo-table-expand">
             <div class="middleLineCard">
               <div>
-                <TelemeterDataTableChart :devicePressure="childlist"
-                                         :dataTime="dataTime"
-                                         ref="childChart"></TelemeterDataTableChart>
+                <TelemeterDataTableChart :devicePressure="childlist" :dataTime="dataTime" ref=""/>
               </div>
               <div>
                 <el-card class="box-card">
@@ -106,21 +104,29 @@ export default {
       contentList: [],
       category: null,
       paramIdBParamMap: {},
-      dataTime: []
+      dataTime: [],
+      openChartList: {
+        id: '',
+        paramValue: [],
+        paramTime: []
+      } // 当前展开的图表id
+
     }
   },
   methods: {
+    // 订阅数据
     handleClick (val) {
+      console.log(val.id)
     },
 
     // table每次只能展开一行
     expandSelect (row, expandedRows) {
+      this.openChartList.id = row.id
       this.expands = []
       if (expandedRows.length > 0) {
         row ? this.expands.push(row.id) : ''
       }
       // this.childlist = row.list
-      // console.log(row);
     },
     /**
      * 初始化WebSocket
@@ -135,7 +141,7 @@ export default {
       if (serverPath.includes('http') && serverPath.includes('://')) {
         serverPath = serverPath.substring(serverPath.indexOf('://') + 1)
       }
-      const url = 'ws://192.168.10.107:7000/sat-information/infoWebSocket/' + uuid
+      const url = 'ws://192.168.10.108:7000/sat-information/infoWebSocket/' + uuid
       this.websocket.obj = new WebSocket(url)
       this.websocket.obj.onmessage = this.websocket_onmessage
       this.websocket.obj.onopen = this.websocket_onopen
@@ -148,10 +154,11 @@ export default {
     websocket_onopen () {
       this.$toastUtil.showNotification('提示', '与服务器连接成功，遥测数据显示正常！', 'success', 800)
       this.startWebSocketHeartBeat()
-      let arr = {
-        params: '1234',
-        type: 'changeParam'
-      }
+      // let arr = {
+      //   params: '1234',
+      //   type: 'param'
+      // }
+      // this.websocket_send(arr)
     },
     /**
      * 连接建立失败重连
@@ -200,24 +207,18 @@ export default {
     // 接受到的后端数据处理
     handleWebSocketMessage (data) {
       let _this = this
-      try {
-        let _data = JSON.parse(data)
-        _this.$set(_this.paramIdBParamMap[_data.paramId], 'rawValue', _data.rawValue)
-        _this.$set(_this.paramIdBParamMap[_data.paramId], 'paramValueDetail', _data.paramValueDetail)
-        _this.$set(_this.paramIdBParamMap[_data.paramId], 'satelliteTime', _data.satelliteTime)
-        _this.$set(_this.paramIdBParamMap[_data.paramId], 'insertTime', _data.insertTime)
-        // console.log(typeof (this.paramIdBParamMap[_data.paramId].rawValue));
-        let chartData = [_data.satelliteTime, _data.rawValue]
-        _this.childlist.push(Number(_this.paramIdBParamMap[_data.paramId].rawValue))
-        let time = _this.paramIdBParamMap[_data.paramId].satelliteTime.slice(12, 19)
-        _this.dataTime.push(time)
-        let childChartRef = this.$refs.childChart
-        //  !childChartRef && this.$refs.childChart.appendData(0, chartData)
-      } catch (error) {
-        console.log(error)
-      }
+      let _data = JSON.parse(data)
+      // debugger
+      _this.$set(_this.paramIdBParamMap[_data.paramId], 'rawValue', _data.rawValue)
+      _this.$set(_this.paramIdBParamMap[_data.paramId], 'paramValueDetail', _data.paramValueDetail)
+      _this.$set(_this.paramIdBParamMap[_data.paramId], 'satelliteTime', _data.satelliteTime)
+      _this.$set(_this.paramIdBParamMap[_data.paramId], 'insertTime', _data.insertTime)
+      _this.childlist.push(Number(_this.paramIdBParamMap[this.openChartList.id].rawValue))
+      // let time = _this.paramIdBParamMap[_data.paramId].satelliteTime.slice(12, 19)
+      // _this.dataTime.push(time)
+      // let childChartRef = this.$refs.childChart
+      // !childChartRef && this.$refs.childChart.appendData(0, chartData)
     }
-
   },
   created () {
     this.initWebSocket()
@@ -229,10 +230,9 @@ export default {
         if (!val || !this.websocket.obj) {
           return
         }
-        console.log(val)
         this.websocket_send(JSON.stringify({
           params: JSON.stringify(val),
-          type: 'changeParam'
+          type: 'param'
         }))
       },
       immediate: true
@@ -242,12 +242,10 @@ export default {
         if (!val) {
           return
         }
-
         this.contentList = val
         val.forEach((element, index) => {
           this.paramIdBParamMap[element.id] = this.contentList[index]
         })
-        // console.log(this.paramIdBParamMap);
       },
       immediate: true
     }

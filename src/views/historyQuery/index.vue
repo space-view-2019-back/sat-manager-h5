@@ -71,7 +71,7 @@
         <div class="operation">
 
           <div class="cotainer"
-               v-show="bomListShow ==1">
+               v-show="bomListShow ===1">
             <div>
               <el-button size="medium">批量操作</el-button>
               <el-button size="medium">数据导出</el-button>
@@ -127,7 +127,7 @@
 
           </div>
           <div class="cotainer"
-               v-show="bomListShow ==2">
+               v-show="bomListShow ===2">
             <div class="myChart"
                  style="width:100%;height:100%;min-height:50vh"
                  ref="myChart"></div>
@@ -141,7 +141,7 @@
 import PublicHeader from 'components/PublicHeader'
 import HistoryQueryDiglog from './historyQueryDiglog' // 选择参数弹窗
 import * as echarts from 'echarts'
-import sendCommand from 'api/sendCommand'
+import ParamDataModel from 'api/ParamDataModel'
 
 export default {
   components: {
@@ -269,7 +269,7 @@ export default {
     }
   },
   methods: {
-    formatter (row, column) {
+    formatter (row) {
       return row.address
     },
     // 曲线查询图表
@@ -360,7 +360,7 @@ export default {
     *   参数查询
     * */
     async historyQueryData () {
-      let res = await sendCommand.paramData(this.paramIds, this.paramType, this.value, this.searchTimeRange, this.isShowInstructionInfo)
+      let res = await ParamDataModel.paramData(this.paramIds, this.paramType, this.value, this.searchTimeRange, this.isShowInstructionInfo)
       console.log(res.data.info)
     }
   },

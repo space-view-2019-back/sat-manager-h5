@@ -8,7 +8,7 @@ export default {
    * @param page 分页参数
    */
   getTelemetryPlansPaging (condition, page) {
-    return axios.post(`${globalVariable.baseUrl.satManager}/telemetryPlan/getTelemetryPlansPaging`, {
+    return axios.post(`${globalVariable.baseUrl.satManager}/sat-task/telemetryPlan/getTelemetryPlansPaging`, {
       condition: JSON.stringify(condition),
       page: JSON.stringify(page)
     })
@@ -18,7 +18,7 @@ export default {
    * @param planId 遥测计划id
    */
   getTelemetryPlanById (planId) {
-    return axios.post(`${globalVariable.baseUrl.satManager}/telemetryPlan/getTelemetryPlanById`, {
+    return axios.post(`${globalVariable.baseUrl.satManager}/sat-task/telemetryPlan/getTelemetryPlanById`, {
       planId: planId
     })
   },
@@ -36,7 +36,7 @@ export default {
    * @param telemetryPlan 圈次对象数组
    */
   saveOrUpdatePlan (telemetryPlan) {
-    return axios.post(`${globalVariable.baseUrl.satManager}/telemetryPlan/saveOrUpdatePlan`, {
+    return axios.post(`${globalVariable.baseUrl.satManager}/sat-task/telemetryPlan/saveOrUpdatePlan`, {
       telemetryPlan: JSON.stringify(telemetryPlan)
     })
   },
@@ -45,7 +45,7 @@ export default {
    * @param telemetryPlans 圈次对象数组
    */
   saveBatch (telemetryPlans) {
-    return axios.post(`${globalVariable.baseUrl.satManager}/telemetryPlan/saveBatch`, {
+    return axios.post(`${globalVariable.baseUrl.satManager}/sat-task/telemetryPlan/saveBatch`, {
       telemetryPlans: JSON.stringify(telemetryPlans)
     })
   },
@@ -54,7 +54,7 @@ export default {
    * @param id 遥测圈次id
    */
   remove (id) {
-    return axios.post(`${globalVariable.baseUrl.satManager}/telemetryPlan/remove`, {
+    return axios.post(`${globalVariable.baseUrl.satManager}/sat-task/telemetryPlan/remove`, {
       id: id
     })
   },
@@ -62,7 +62,7 @@ export default {
    * 添加或修改圈次描述
    */
   async saveOrUpdatePlanDescription (id, description) {
-    return axios.post(`${globalVariable.baseUrl.satManager}/telemetryPlan/saveOrUpdatePlanDescription`, {
+    return axios.post(`${globalVariable.baseUrl.satManager}/sat-task/telemetryPlan/saveOrUpdatePlanDescription`, {
       id: id,
       description: description
     })
