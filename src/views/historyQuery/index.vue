@@ -71,7 +71,7 @@
         <div class="operation">
 
           <div class="cotainer"
-               v-show="bomListShow ==1">
+               v-show="bomListShow ===1">
             <div>
               <el-button size="medium">批量操作</el-button>
               <el-button size="medium">数据导出</el-button>
@@ -128,7 +128,7 @@
 
           </div>
           <div class="cotainer"
-               v-show="bomListShow ==2">
+               v-show="bomListShow ===2">
             <div class="myChart"
                  style="width:100%;height:100%;min-height:50vh"
                  ref="myChart"></div>
@@ -280,6 +280,7 @@ export default {
     parameterList () {
       this.bomListShow = 1
       let res = this.teleQueryParam()
+      console.log(res)
     },
     // echart图表
     curveQuery () {

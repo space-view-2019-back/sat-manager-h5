@@ -11,7 +11,7 @@ export default {
   * @param:isShowInstructionInfo  是否显示遥测指令 true-显示 false不显示
   * @param:satelliteId  卫星id
   * */
-  query (paramIds, paramType, timeType, searchTimeRange, isShowInstructionInfo,satelliteId) {
+  query (paramIds, paramType, timeType, searchTimeRange, isShowInstructionInfo, satelliteId) {
     return axios.post(`${globalVariable.baseUrl.localUrl}/sat-telemetry/paramData/query`, {
       paramIds: paramIds,
       paramType: paramType,
