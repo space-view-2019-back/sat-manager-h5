@@ -2,7 +2,7 @@
   <div>
     <el-dialog title=""
                :visible.sync="dialogVisible"
-               width='75vh'
+               width='40%'
                :before-close="handleClose"
                :close-on-click-modal="false"
                :show-close="false"
@@ -12,14 +12,15 @@
       <div class="container">
         <div class="left">
           <ul>
-            <li>
+            <li :class="{active:activeTrue==999}"
+                @click="subParam">
               <p>订阅参数</p>
             </li>
-            <li v-for="(item,index) in parameterList"
+            <li v-for="(item,index) in Object.keys(diglogArr.parameterList[1])"
                 :key="index"
-                @click="activeTrue = index"
+                @click="getCurrentIns(item,index)"
                 :class="{active:activeTrue==index}">
-              <p>{{ item.name }}</p>
+              <p>{{ item }}</p>
             </li>
           </ul>
         </div>
@@ -33,20 +34,22 @@
             </el-button>
           </div>
           <el-divider></el-divider>
-          <u-table :data="tableData"
+          <u-table :data="diglogArr.tableData"
                    style="width: 100%"
                    :border="false"
                    beautifyTable
-                   @selection-change="handleSelectionChange">
+                   @selection-change="handleSelectionChange"
+          >
             <u-table-column type="selection"
                             width="55"
                             label="全选">
             </u-table-column>
-            <u-table-column label="日期">
-              <template slot-scope="scope">{{ scope.row.date }}</template>
+            <u-table-column label="参数代号"
+                            width="80"
+                            prop="paraCode">
             </u-table-column>
-            <u-table-column prop="name"
-                            label="姓名">
+            <u-table-column prop="paraName"
+                            label="参数名称">
             </u-table-column>
           </u-table>
         </div>
@@ -61,10 +64,10 @@
             </el-button>
           </div>
           <el-divider></el-divider>
-          <el-tree :data="treeDateList"
+          <el-tree :data="diglogArr.treeDateList"
                    show-checkbox
-                   @check-change="handleCheckChange"
-                   style="height:80%;overflow-y:auto">
+                   style="height:80%;overflow-y:auto"
+                   :render-content="renderContent">
           </el-tree>
           <div class="footer">
             <el-button size="mini">移除</el-button>
@@ -81,96 +84,36 @@
   </div>
 </template>
 <script>
+import SatelliteModel from 'api/sat_satellite/SatelliteModel'
+import subscribe from 'api/sat-user/subscribe'
+
 export default {
   props: {
     dialogVisible: {
       type: Boolean,
       default: false
+    },
+    dialogList: {
+      type: Array
     }
   },
   data () {
     return {
-      parameterList: [
-        { name: 'BD_北斗遥测' },
-        { name: 'BD_北斗遥测' },
-        { name: 'BD_北斗遥测' },
-        { name: 'BD_北斗遥测' },
-        { name: 'BD_北斗遥测' },
-        { name: 'BD_北斗遥测' },
-        { name: 'BD_北斗遥测' },
-        { name: 'BD_北斗遥测' },
-        { name: 'BD_北斗遥测' }
-      ],
-      activeTrue: null,
+      diglogArr: {
+        parameterList: {},
+        tableData: [],
+        // 右侧树形结构
+        treeDateList: []
+      },
+      activeTrue: 0, // 选中包
       input: '',
       input2: '',
-      tableData: [{
-        date: '2016-05-03',
-        name: '王小虎',
-        address: '上海市普陀区金沙江路 1518 弄'
-      }, {
-        date: '2016-05-02',
-        name: '王小虎',
-        address: '上海市普陀区金沙江路 1518 弄'
-      }, {
-        date: '2016-05-04',
-        name: '王小虎',
-        address: '上海市普陀区金沙江路 1518 弄'
-      }, {
-        date: '2016-05-01',
-        name: '王小虎',
-        address: '上海市普陀区金沙江路 1518 弄'
-      }, {
-        date: '2016-05-08',
-        name: '王小虎',
-        address: '上海市普陀区金沙江路 1518 弄'
-      }, {
-        date: '2016-05-06',
-        name: '王小虎',
-        address: '上海市普陀区金沙江路 1518 弄'
-      }, {
-        date: '2016-05-07',
-        name: '王小虎',
-        address: '上海市普陀区金沙江路 1518 弄'
-      }],
-      // 右侧树形结构
-      treeDateList: [{
-        label: '一级 1',
-        children: [{
-          label: '二级 1-1'
-        },
-          { label: '二级 1-2' }]
-      }, {
-        label: '一级 2',
-        children: [{
-          label: '二级 2-1',
-          children: [{
-            label: '三级 2-1-1'
-          }]
-        }, {
-          label: '二级 2-2',
-          children: [{
-            label: '三级 2-2-1'
-          }]
-        }]
-      }, {
-        label: '一级 3',
-        children: [{
-          label: '二级 3-1',
-          children: [{
-            label: '三级 3-1-1'
-          }]
-        }, {
-          label: '二级 3-2',
-          children: [{
-            label: '三级 3-2-1'
-          }]
-        }]
-      }],
       defaultProps: {
         children: 'children',
         label: 'label'
-      }
+      },
+      pid: [],
+      chosePage: ''
     }
   },
   methods: {
@@ -186,7 +129,45 @@ export default {
       this.$emit('update:dialogVisible', false)
     },
     handleSelectionChange (val) {
-      console.log(val)
+      this.pid = val
+    },
+    /**
+     * 获取对应卫星的遥测包类型与参数
+     */
+    async queryPackageAndParams () {
+      let res = await SatelliteModel.queryPackageAndParams(1)
+      this.diglogArr.parameterList = res.data.info
+      let arr = Object.values(this.diglogArr.parameterList[1])
+      this.diglogArr.tableData = arr[0]
+    },
+    /*
+    * 订阅参数
+    * */
+    async subParam () {
+      this.activeTrue = 999
+      let res = await subscribe.queryAllSubscribe(1)
+      this.diglogArr.tableData = res.data.info
+    },
+    /*
+    * 点击当前包显示包内容
+    * */
+    getCurrentIns (item, index) {
+      this.activeTrue = index
+      let arr = Object.values(this.diglogArr.parameterList[1])
+      this.diglogArr.tableData = arr[index]
+      this.chosePage = item
+    }
+  },
+  created () {
+    this.queryPackageAndParams()
+  },
+  // 监视转换树形
+  watch: {
+    pid: {
+      handler (val) {
+        this.diglogArr.treeDateList.push(this.chosePage)
+      },
+      immediate: true
     }
   }
 
@@ -195,6 +176,11 @@ export default {
 <style lang="less" scoped>
 .container {
   display: flex;
+
+  .left {
+    max-height: 80vh;
+    overflow-y: auto;
+  }
 
   li {
     min-width: 120px;
@@ -219,6 +205,8 @@ export default {
 
   .middle {
     width: 40%;
+    max-height: 80vh;
+    overflow-y: auto;
 
     .header {
       width: 100%;

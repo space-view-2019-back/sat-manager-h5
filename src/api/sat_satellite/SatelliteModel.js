@@ -15,5 +15,13 @@ export default {
     return axios.post(`${globalVariable.baseUrl.localUrl}/sat-satellite/satellite/queryParamBySatelliteId`, {
       satelliteId: satelliteId
     })
+  },
+  /*
+  * 根据卫星获取过境时间信息
+  * */
+  telemetryPlan (satelliteId) {
+    return axios.post(`${globalVariable.baseUrl.localUrl}/sat-satellite/satellite/telemetryPlan`, {
+      satelliteId: satelliteId
+    })
   }
 }

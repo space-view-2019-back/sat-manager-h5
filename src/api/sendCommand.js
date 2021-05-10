@@ -6,7 +6,7 @@ export default {
    * 卫星指令删除
    */
   deleteInstruction (data) {
-    return axios.post(`${globalVariable.baseUrl.mockUrl}/sat-satellite/instruction/deleteInstruction`, {
+    return axios.post(`${globalVariable.baseUrl.localUrl}/sat-satellite/instruction/deleteInstruction`, {
       id: data
     })
   },
@@ -15,7 +15,7 @@ export default {
    * 修改携带id  否则为新增
    */
   saveOrUpdateInstruction (data) {
-    return axios.post(`${globalVariable.baseUrl.mockUrl}/sat-satellite/instruction/saveOrUpdateInstruction`, {
+    return axios.post(`${globalVariable.baseUrl.localUrl}/sat-satellite/instruction/saveOrUpdateInstruction`, {
       id: data
     })
   },
@@ -24,7 +24,7 @@ export default {
    * @param satelliteId:所选卫星id
    */
   queryInstruction (satelliteId) {
-    return axios.post(`${globalVariable.baseUrl.mockUrl}/sat-instruction/instruction/queryInstruction`, {
+    return axios.post(`${globalVariable.baseUrl.localUrl}/sat-instruction/instruction/queryInstruction`, {
       satelliteId: satelliteId
     })
   },
@@ -33,7 +33,7 @@ export default {
  * @param satelliteId:所选卫星id
  * */
   getInsList (satelliteId) {
-    return axios.post(`${globalVariable.baseUrl.mockUrl}/sat-instruction/instruction/getInsList`, {
+    return axios.post(`${globalVariable.baseUrl.localUrl}/sat-instruction/instruction/getInsList`, {
       satelliteId: satelliteId
     })
   },
@@ -43,7 +43,7 @@ export default {
   * @param insId:指令id
   * */
   removeIns (satelliteId, insId) {
-    return axios.post(`${globalVariable.baseUrl.mockUrl}/sat-instruction/instruction/removeIns`, {
+    return axios.post(`${globalVariable.baseUrl.localUrl}/sat-instruction/instruction/removeIns`, {
       satelliteId: satelliteId,
       insId: insId
     })
@@ -53,7 +53,7 @@ export default {
   * @param satelliteId:所选卫星id
   * */
   stopInsSending (satelliteId) {
-    return axios.post(`${globalVariable.baseUrl.mockUrl}/sat-instruction/instruction/stopInsSending`, {
+    return axios.post(`${globalVariable.baseUrl.localUrl}/sat-instruction/instruction/stopInsSending`, {
       satelliteId: satelliteId
     })
   },
@@ -62,7 +62,7 @@ export default {
   * @param satelliteId:所选卫星id
   * */
   suspendInsSending (satelliteId) {
-    return axios.post(`${globalVariable.baseUrl.mockUrl}/sat-instruction/instruction/suspendInsSending`, {
+    return axios.post(`${globalVariable.baseUrl.localUrl}/sat-instruction/instruction/suspendInsSending`, {
       satelliteId: satelliteId
     })
   },
@@ -71,16 +71,7 @@ export default {
   * @param satelliteId:所选卫星id
   * */
   resumeInsSending (satelliteId) {
-    return axios.post(`${globalVariable.baseUrl.mockUrl}/sat-instruction/instruction/resumeInsSending`, {
-      satelliteId: satelliteId
-    })
-  },
-  /*
-  * 查询指令分组列表
-  * @param satelliteId:所选卫星id
-  * */
-  queryInsGroupBySatId (satelliteId) {
-    return axios.post(`${globalVariable.baseUrl.mockUrl}/sat-instruction/instruction/queryInsGroupBySatId`, {
+    return axios.post(`${globalVariable.baseUrl.localUrl}/sat-instruction/instruction/resumeInsSending`, {
       satelliteId: satelliteId
     })
   },
@@ -90,7 +81,7 @@ export default {
   * @name 李
   * */
   queryInstructionGroupBySatelliteId (satelliteId) {
-    return axios.post(`${globalVariable.baseUrl.mockUrl}/sat-instruction/instruction/queryInstructionGroupBySatelliteId`, {
+    return axios.post(`${globalVariable.baseUrl.localUrl}/sat-instruction/instruction/queryInstructionGroupBySatelliteId`, {
       satelliteId: satelliteId
     })
   },
@@ -102,7 +93,7 @@ export default {
   * @name 王
   * */
   insertIns (satelliteId, insertType, insList) {
-    return axios.post(`${globalVariable.baseUrl.mockUrl}/sat-instruction/instruction/insertIns`, {
+    return axios.post(`${globalVariable.baseUrl.localUrl}/sat-instruction/instruction/insertIns`, {
       satelliteId: satelliteId,
       insertType: insertType,
       insList: insList

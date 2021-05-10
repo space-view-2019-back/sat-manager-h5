@@ -177,6 +177,7 @@
           </div>
           <div class="operation">
             <el-button size="mini">保存为快速序列</el-button>
+            <el-button size="mini" @click="setEmpty">置空</el-button>
             <el-button size="mini"
                        type="primary"
                        @click="openFullScreen1()"
@@ -334,10 +335,6 @@ export default {
     async suspendInsSending (satelliteId) {
       let res = await SendCommand.suspendInsSending(1)
       if (res.status) {
-        this.$message({
-          message: '暂停成功',
-          type: 'success'
-        })
         this.isShow = !this.isShow
       } else {
         this.$message.error('暂停失败')
@@ -347,10 +344,6 @@ export default {
     async resumeInsSending (satelliteId) {
       let res = await SendCommand.resumeInsSending(1)
       if (res.status) {
-        this.$message({
-          message: '重新开始发送',
-          type: 'success'
-        })
         this.isShow = !this.isShow
       } else {
         this.$message.error('重新开始失败')
@@ -360,10 +353,6 @@ export default {
     async stopInsSending (satelliteId) {
       let res = await SendCommand.stopInsSending(1)
       if (res.status) {
-        this.$message({
-          message: '成功终止发送',
-          type: 'success'
-        })
       } else {
         this.$message.error('终止失败')
       }
@@ -388,6 +377,10 @@ export default {
     insertIns () {
 // this.tableData
       let res = SendCommand.insertIns(1, this.tableData)
+    },
+    // 置空数据
+    setEmpty () {
+      this.tableData = []
     }
   },
   mounted () {

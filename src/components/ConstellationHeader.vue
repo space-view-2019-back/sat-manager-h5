@@ -45,7 +45,7 @@ export default {
   methods: {
     async RealtelemetryModel () {
       try {
-        let res = await SatelliteModel.getQueryInfo()
+        let res = await SatelliteModel.getConstellationAndSatellite()
         this.constellationList = res.data.info[0]
         this.refuseList = Object.values(res.data.info[0])
         this.satelliteList = this.refuseList[0]

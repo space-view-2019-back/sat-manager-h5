@@ -18,12 +18,12 @@
             <div class="middleLineCard">
               <div>
                 <TelemetryDataTableChart
-                    :devicePressure="childlist"
-                    :dataTime="dataTime"
-                    ref="childChart"/>
+                  :devicePressure="childList"
+                  :dataTime="dataTime"
+                  ref="childChart"/>
               </div>
               <div>
-                <el-card class="box-card">
+                <el-card class="box-card" shadow="false">
                   <div v-for="o in 5"
                        :key="o.id"
                        class="text item">
@@ -32,7 +32,6 @@
                 </el-card>
               </div>
             </div>
-
           </el-form>
         </template>
       </u-table-column>
@@ -59,12 +58,9 @@
       </u-table-column>
       <u-table-column label="操作">
         <template slot-scope="scope">
-          <el-button @click="handleClick(scope.row)"
+          <el-button @click="subscribe(scope.row)"
                      type="text"
                      size="small">订阅
-          </el-button>
-          <el-button type="text"
-                     size="small">编辑
           </el-button>
         </template>
       </u-table-column>
@@ -74,7 +70,10 @@
 
 <script>
 /* 单参详情echarts */
-import TelemetryDataTableChart from './telemetryDataChart'
+import TelemetryDataTableChart from './telemetryListChart'
+import dateUtil from 'utils/dateUtil'
+import satSatellite from 'api/sat_satellite/SatelliteModel'
+import ParamDataModel from 'api/sat-telemetry/ParamDataModel'
 
 export default {
   components: {
@@ -86,7 +85,7 @@ export default {
         return row.id
       },
       expands: [], // 通过该属性设置Table目前的展开行，需要设置row-key属性才能使用，该属性为展开行的keys数组
-      childlist: [],
+      childList: [],
       /* WebSocket */
       websocket: {
         obj: null,
@@ -98,24 +97,44 @@ export default {
       paramTable: {
         paramList: [], // 参数列表，由父组件传入
         paramIdParamMap: {} // id-paramId value-param对象
-      }
+      },
+      // 当前展开列表id
+      openListId: '',
+      // 右边订阅参数图表数据
+      subChartList: {
+        sub_code: '', // 订阅参数id
+        _chartsMap: []
+      },
+      /* 点击展开列表当前时间 */
+      openTableTime: '',
+      //  建立长链接后获取当前时间
+      setLinkTime: '',
+      searchTimeRange: []
     }
   },
   created () {
     this.initWebSocket()
   },
   methods: {
-    handleClick (val) {
+    // 订阅参数
+    subscribe (val) {
+      this.subChartList.sub_code = val.id
     },
 
     // table每次只能展开一行
     expandSelect (row, expandedRows) {
       this.expands = []
       if (expandedRows.length > 0) {
-        row ? this.expands.push(row.id) : ''
+        row ? this.expands.push(row.id) : this.expands.push('')
+        this.openListId = row.id
+        this.openTableTime = dateUtil.format(new Date(), 'yyyy-MM-dd HH:mm:ss')
+        this.childList = []
+        this.dataTime = []
+
+        this.telemetryPlan()
+        debugger
+        this.teleQueryParam()
       }
-      // this.childlist = row.list
-      // console.log(row);
     },
     /**
      * 初始化WebSocket
@@ -126,9 +145,8 @@ export default {
         this.websocket.obj = undefined
       }
       const uuid = this.$fun.getUUID()
-      const url = 'ws://127.0.0.1:7000/sat-information/infoWebSocket/' + uuid
+      const url = 'ws://192.168.10.122:7000/sat-information/infoWebSocket/' + uuid
       this.websocket.obj = new WebSocket(url, 'chat')
-      console.log(this.websocket.obj)
       this.websocket.obj.onmessage = this.websocket_onmessage
       this.websocket.obj.onopen = this.websocket_onopen
       this.websocket.obj.onerror = this.websocket_onerror
@@ -165,7 +183,7 @@ export default {
     /**
      * 断开连接
      */
-    websocket_close (e) {
+    websocket_close () {
       this.stopWebSocketHeartBeat()
     },
     /**
@@ -195,6 +213,14 @@ export default {
       this.$set(this.paramTable.paramIdParamMap[data.paramId], 'paramValueDetail', data.paramValueDetail)
       this.$set(this.paramTable.paramIdParamMap[data.paramId], 'satelliteTime', data.satelliteTime)
       this.$set(this.paramTable.paramIdParamMap[data.paramId], 'insertTime', data.insertTime)
+      if (this.openListId) {
+        this.childList.push(this.paramTable.paramIdParamMap[this.openListId].rawValue)
+        this.dataTime.push(this.paramTable.paramIdParamMap[this.openListId].satelliteTime)
+      }
+      if (this.subChartList.sub_code) {
+        let code = this.subChartList.sub_code
+        this.subChartList._chartsMap.push(this.childList.push(this.paramTable.paramIdParamMap[code].rawValue))
+      }
     },
     /**
      * 父组件选中遥测参数改变时调用此函数
@@ -217,6 +243,20 @@ export default {
         params: paramIdArr.join(',')
       }
       this.websocket_send(JSON.stringify(connectKey))
+    },
+    /*
+    * 获取卫星过境时间
+    * */
+    async telemetryPlan (satelliteId) {
+      let res = await satSatellite.telemetryPlan(1)
+      this.setLinkTime = res.info.actualStartTime
+    },
+    /*
+    * 遥测参数查询
+    * */
+    async teleQueryParam () {
+      let res = await ParamDataModel.query(this.openListId, 2, 2, [this.openTableTime, this.openTableTime], false, 1)
+      console.log(res)
     }
   }
 }
@@ -237,7 +277,7 @@ export default {
   width: 50%;
 }
 
-.echartsCotainer {
+.echartsContainer {
   display: flex;
   width: 100%;
   min-height: 300px;

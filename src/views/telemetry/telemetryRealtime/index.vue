@@ -3,22 +3,10 @@
     <div class="header">
       <!-- 星座与卫星Header -->
       <div class="top">
-        <div class="left">
-          <p>卫星:</p>
-        </div>
-        <div class="right">
-          <div class="content">
-            <div v-for="(item,index) in satelliteList"
-                 :key="index"
-                 :class="{active:satelliteId ===index}"
-                 @click="satelliteId=index">
-              {{ item.cnName }}
-            </div>
-          </div>
-        </div>
+        <ConstellationHeader></ConstellationHeader>
       </div>
       <!-- 遥测包分类 -->
-      <div class="bottom">
+      <div class="bottom" v-show="claifyListShow">
         <div class="left">
           <p>分类:</p>
         </div>
@@ -37,10 +25,13 @@
               </el-checkbox>
             </el-checkbox-group>
           </div>
+          <div class="claifyList">
+            <i :class="claifyListShow?'el-icon-caret-top':'el-icon-caret-bottom'"
+               @click="claifyListShow =!claifyListShow"></i>
+          </div>
         </div>
       </div>
     </div>
-
     <div class="main">
       <div class="mainLeft">
         <!-- 参数搜索框 -->
@@ -63,25 +54,27 @@
           </div>
         </div>
         <!-- 左侧遥测参数列表 -->
-        <TelemetryDataTable ref="telemetryDataTable"/>
+        <TelemetryList ref="telemetryDataTable"/>
       </div>
       <!-- 右侧图表列表 -->
       <div class="mainRightChart">
-        <TelemetryMainChartList/>
+        <telemetrySideChart/>
       </div>
     </div>
   </div>
 </template>
 
 <script>
-import TelemetryDataTable from './telemetryDataTable'
-import TelemetryMainChartList from './telemetryMainChartList'
+import TelemetryList from './telemetryList'
+import TelemetrySideChart from './telemetrySideChart'
 import SatelliteModel from 'api/sat_satellite/SatelliteModel'
+import ConstellationHeader from 'components/ConstellationHeader'
 
 export default {
   components: {
-    TelemetryDataTable,
-    TelemetryMainChartList
+    TelemetryList,
+    TelemetrySideChart,
+    ConstellationHeader
   },
   data () {
     return {
@@ -99,7 +92,8 @@ export default {
       paramTable: {
         searchValue: '', // 搜索框
         paramList: []
-      }
+      },
+      claifyListShow: true
     }
   },
   created () {
@@ -145,8 +139,16 @@ export default {
     async queryPackageAndParams () {
       let res = await SatelliteModel.queryPackageAndParams(this.satelliteId)
       this.packageCheckbox.allPackages = res.data.info[this.satelliteId]
+    },
+    /**
+     * 搜索参数
+     * */
+    searchParam () {
+
     }
+
   }
+
 }
 </script>
 <style lang="less" scoped>
@@ -155,59 +157,12 @@ export default {
   color: black;
   font-size: 14px;
   background-color: white;
+  position: relative;
 
   .header {
     width: 100%;
     min-height: 190px;
     height: auto;
-
-    .top {
-      width: 100%;
-      border: 1px solid #eaeaea;
-      display: flex;
-      height: 60px;
-
-      .left {
-        min-width: 160px;
-        min-height: 40px;
-        background-color: rgb(240, 243, 246);
-        display: flex;
-        align-items: center;
-        justify-content: center;
-
-        p {
-          width: 80%;
-          font-weight: 600;
-        }
-      }
-
-      .right {
-        flex: 1;
-
-        .content {
-          display: flex;
-          width: 90%;
-          justify-content: space-around;
-          align-items: center;
-          height: 100%;
-          font-size: 13px;
-
-          div {
-            min-width: 120px;
-            height: 30px;
-            line-height: 30px;
-            text-align: center;
-            cursor: pointer;
-            border-radius: 5px;
-          }
-
-          .active {
-            background-color: #409eff;
-            color: #fff;
-          }
-        }
-      }
-    }
 
     .bottom {
       width: 100%;
@@ -216,7 +171,7 @@ export default {
       height: auto;
 
       .left {
-        min-width: 160px;
+        min-width: 103px;
         min-height: 78px;
         background-color: rgb(240, 243, 246);
         display: flex;
@@ -234,7 +189,9 @@ export default {
 
         .group {
           margin: 8px 0 0 40px;
+          padding-bottom: 20px;
         }
+
       }
     }
   }

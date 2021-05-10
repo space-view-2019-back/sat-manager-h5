@@ -8,7 +8,7 @@ const baseUrl = {
   satManager: 'http://192.168.10.108:7000',
   shortUrl: 'http://139.9.206.20:8900',
   localUrl: 'http://192.168.10.108:7000', // 李靖华本地服务
-  mockUrl: 'http://192.168.10.108:7000' // mock地址
+  mockUrl: 'http://192.168.10.122:7000' // mock地址
 }
 
 /**

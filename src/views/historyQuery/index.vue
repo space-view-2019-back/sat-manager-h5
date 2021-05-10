@@ -62,7 +62,7 @@
         </el-button>
         <!-- 选择参数弹窗 -->
         <HistoryQueryDiglog class="location"
-                            :dialogVisible.sync="dialogVisible"></HistoryQueryDiglog>
+                            :dialogVisible.sync="dialogVisible" :dialogList="dialogList"></HistoryQueryDiglog>
       </div>
     </div>
     <div class="bottom">
@@ -103,7 +103,8 @@
                 <el-table :data="tableData"
                           style="width: 100%"
                           :default-sort="{prop: 'date', order: 'descending'}"
-                          height="50vh">
+                          height="50vh"
+                @header-click="columClick(column, event)">
                   <el-table-column prop="date"
                                    label="日期"
                                    sortable
@@ -141,7 +142,7 @@
 import ConstellationHeader from 'components/ConstellationHeader'
 import HistoryQueryDiglog from './historyQueryDiglog' // 选择参数弹窗
 import * as echarts from 'echarts'
-import sendCommand from 'api/sendCommand'
+import ParamDataModel from 'api/sat-telemetry/ParamDataModel'
 
 export default {
   components: {
@@ -168,8 +169,8 @@ export default {
         label: '延时遥测参数'
       }],
       paramType: '', // 参数类型
-      timeType: '', // 查询时间类型
-      searchTimeRange: '', // 查询时间范围
+      timeType: '1', // 查询时间类型
+      searchTimeRange: [], // 查询时间范围
       timePickerOptions: {
         shortcuts: [
           this.$fun.generateShortcut('近3时', 'hour', 3),
@@ -189,83 +190,26 @@ export default {
           date: '2016-05-02',
           name: '王小虎',
           address: '上海市普陀区金沙江路 1518 弄'
-        },
-        {
-          date: '2016-05-02',
+        }, {
+          date: '2016-05-04',
           name: '王小虎',
-          address: '上海市普陀区金沙江路 1518 弄'
-        },
-        {
-          date: '2016-05-02',
+          address: '上海市普陀区金沙江路 1517 弄'
+        }, {
+          date: '2016-05-01',
           name: '王小虎',
-          address: '上海市普陀区金沙江路 1518 弄'
-        },
-        {
-          date: '2016-05-02',
+          address: '上海市普陀区金沙江路 1519 弄'
+        }, {
+          date: '2016-05-03',
           name: '王小虎',
-          address: '上海市普陀区金沙江路 1518 弄'
-        },
-        {
-          date: '2016-05-02',
-          name: '王小虎',
-          address: '上海市普陀区金沙江路 1518 弄'
-        },
-        {
-          date: '2016-05-02',
-          name: '王小虎',
-          address: '上海市普陀区金沙江路 1518 弄'
-        },
-        {
-          date: '2016-05-02',
-          name: '王小虎',
-          address: '上海市普陀区金沙江路 1518 弄'
-        },
-        {
-          date: '2016-05-02',
-          name: '王小虎',
-          address: '上海市普陀区金沙江路 1518 弄'
-        },
-        {
-          date: '2016-05-02',
-          name: '王小虎',
-          address: '上海市普陀区金沙江路 1518 弄'
-        },
-        {
-          date: '2016-05-02',
-          name: '王小虎',
-          address: '上海市普陀区金沙江路 1518 弄'
-        },
-        {
-          date: '2016-05-02',
-          name: '王小虎',
-          address: '上海市普陀区金沙江路 1518 弄'
-        },
-        {
-          date: '2016-05-02',
-          name: '王小虎',
-          address: '上海市普陀区金沙江路 1518 弄'
-        },
-        {
-          date: '2016-05-02',
-          name: '王小虎',
-          address: '上海市普陀区金沙江路 1518 弄'
-        },
-        {
-          date: '2016-05-02',
-          name: '王小虎',
-          address: '上海市普陀区金沙江路 1518 弄'
-        },
-        {
-          date: '2016-05-02',
-          name: '王小虎',
-          address: '上海市普陀区金沙江路 1518 弄'
+          address: '上海市普陀区金沙江路 1516 弄'
         }
       ],
       bomListShow: 1,
       tableShow: true,
-      choseNumber: 2,
+      choseNumber: 0, // 已选择项目
       paramIds: [1352055720840925184, 1352055707314294784], // 参数id数组
-      isShowInstructionInfo: false
+      isShowInstructionInfo: false,
+      dialogList: []
     }
   },
   methods: {
@@ -285,7 +229,8 @@ export default {
             text: 'Step Line'
           },
           tooltip: {
-            trigger: 'axis'
+            trigger: 'axis',
+            order: 'valueDesc'
           },
           legend: {
             data: ['Step Start', 'Step Middle', 'Step End']
@@ -312,13 +257,13 @@ export default {
             {
               name: 'Step Start',
               type: 'line',
-              step: 'start',
+              step: 'end',
               data: [120, 132, 101, 134, 90, 230, 210]
             },
             {
               name: 'Step Middle',
               type: 'line',
-              step: 'middle',
+              step: 'end',
               data: [220, 282, 201, 234, 290, 430, 410]
             },
             {
@@ -334,7 +279,7 @@ export default {
     // 顶部参数查询按钮
     parameterList () {
       this.bomListShow = 1
-      this.historyQueryData()
+      let res = this.teleQueryParam()
     },
     // echart图表
     curveQuery () {
@@ -359,9 +304,9 @@ export default {
     /*
     *   参数查询
     * */
-    async historyQueryData () {
-      let res = await sendCommand.paramData(this.paramIds, this.paramType, this.value, this.searchTimeRange, this.isShowInstructionInfo)
-      console.log(res.data.info)
+    async teleQueryParam () {
+      let res = await ParamDataModel.query(this.openListId, this.paramType, this.timeType, this.searchTimeRange, false, 1)
+      return res
     }
   },
   created () {

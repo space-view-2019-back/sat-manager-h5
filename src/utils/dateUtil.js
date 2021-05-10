@@ -65,10 +65,10 @@ export default {
   /*
   * 获取当前时间
   * */
-  geNowTime () {
+  getNowTime () {
     let myData = new Date()
     let nowTime = myData.toLocaleString('chinese', { hour12: false })
-    nowTime= nowTime.replace(/(\/)/g, '-')
+    nowTime = nowTime.replace(/(\/)/g, '-')
     return nowTime
   }
 

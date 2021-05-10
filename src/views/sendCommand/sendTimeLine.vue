@@ -3,16 +3,16 @@
     <div class="block">
       <Timeline>
         <TimelineItem v-for="(item,index) in activities" :key="index"
-                      :color="item.sendStatus ===41?'blue':item.sendStatus ===32?'blue':'grey'">
+                      :color="item.sendStatus !== 51?'blue':item.sendStatus !== 0?'blue':'grey'">
           <Icon
-            :type="item.sendStatus=== 41 ?'md-radio-button-off':item.sendStatus ===32?'md-radio-button-off':'ios-close-circle-outline'"
+            :type="item.sendStatus !== 51 ?'md-radio-button-off':item.sendStatus !==0?'md-radio-button-off':'ios-close-circle-outline'"
             slot="dot"/>
           <div v-if="item.sendStatus === 41">
             <p class="title">{{ item.updateTime }}</p>
             <p>{{ item.description }}</p>
           </div>
           <!--  删除元素-->
-          <div v-else-if="item.sendStatus ===0" class="deleteParentDom">
+          <div v-else-if="item.sendStatus === 0" class="deleteParentDom">
             <p @click="deleteInsCom(item)" class="deleteDom">删除</p>
             <p>{{ item.description }}</p>
           </div>
