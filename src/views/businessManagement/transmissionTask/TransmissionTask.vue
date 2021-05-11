@@ -109,7 +109,7 @@
           <TaskDetailBlock :row="row"/>
         </template>
       </u-table-column>
-      <u-table-column align="center" label="管理" min-width="100">
+      <u-table-column align="center" label="管理" min-width="100" v-if="permissions.includes(`${menu.id}:manage`)">
         <template slot-scope="{ row }">
           <el-button type="primary" @click="showManageDialog(row)">管理</el-button>
         </template>
@@ -138,6 +138,14 @@ export default {
   components: {
     TaskDetailBlock,
     TaskManageDialog
+  },
+  props: {
+    menu: {
+      type: Object
+    },
+    permissions: {
+      type: Array
+    }
   },
   data () {
     return {

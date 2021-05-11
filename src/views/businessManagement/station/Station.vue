@@ -105,7 +105,7 @@
           <div style="color: brown">{{ scope.row.description }}</div>
         </template>
       </u-table-column>
-      <u-table-column align="center" label="管理" min-width="80">
+      <u-table-column align="center" label="管理" min-width="80" v-if="permissions.includes(`${menu.id}:manage`)">
         <template slot-scope="scope">
           <el-button type="primary" @click="showManageDialog(scope.row.id)">管理</el-button>
         </template>
@@ -240,7 +240,7 @@
     </el-dialog>
 
     <!-- 右下角操作区 -->
-    <CornerButton :icons="['/png/global.png','/png/save.png']"
+    <CornerButton v-if="permissions.includes(`${menu.id}:manage`)" :icons="['/png/global.png','/png/save.png']"
                   :click-event-names="['showCesiumDialog','showSaveDialog']"/>
   </div>
 </template>
@@ -386,7 +386,10 @@ export default {
           stationId: this.manageDialog.station.id
         }])
       }
-      let { x, y } = JSON.parse(this.manageDialog.station.labelOffset)
+      let {
+        x,
+        y
+      } = JSON.parse(this.manageDialog.station.labelOffset)
       /* 这里不能给labelOffsetX直接赋值，否则会无法修改，vue不允许在已经创建的实例上添加新的根级响应式属性，但可以通过set添加 */
       this.$set(this.manageDialog.station, 'labelOffsetX', x)
       this.$set(this.manageDialog.station, 'labelOffsetY', y)
@@ -488,7 +491,10 @@ export default {
     /**
      * 根据条件给table中某row上色
      */
-    paintRow ({ row, rowIndex }) {
+    paintRow ({
+      row,
+      rowIndex
+    }) {
       let rowData = this.table.data[rowIndex]
       if (!rowData.status) {
         return 'station-disabled'
@@ -503,7 +509,12 @@ export default {
     minusStationDetail (index) {
       this.manageDialog.station.stationDetails.splice(index, 1)
     },
-    spanMethod ({ row, column, rowIndex, columnIndex }) {
+    spanMethod ({
+      row,
+      column,
+      rowIndex,
+      columnIndex
+    }) {
       if (row.rowCount === undefined) {
         return [1, 1]
       }
