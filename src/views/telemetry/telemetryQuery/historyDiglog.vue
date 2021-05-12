@@ -12,14 +12,14 @@
       <div class="container">
         <div class="left">
           <ul>
-            <li :class="{active:activeTrue==999}"
+            <li :class="{active:activeTrue===999}"
                 @click="subParam">
               <p>订阅参数</p>
             </li>
             <li v-for="(item,index) in Object.keys(diglogArr.parameterList[1])"
                 :key="index"
                 @click="getCurrentIns(item,index)"
-                :class="{active:activeTrue==index}">
+                :class="{active:activeTrue===index}">
               <p>{{ item }}</p>
             </li>
           </ul>
@@ -145,7 +145,7 @@ export default {
           this.faterId.map(item => {
             obj.label = item
           })
-          selection.map((item, index) => {
+          selection.map((item) => {
             obj.children.push({ label: item.paraCode + '\xa0\xa0\xa0\xa0\xa0\xa0\xa0\xa0' + item.paraName })
             obj.id.push(item.id)
           })
@@ -194,7 +194,7 @@ export default {
     },
     getCurrentNode () {
       let code = this.$refs.tree.getCheckedNodes()
-      this.remove(code)
+      console.log(code)
     },
     clearDefaultProps () {
       this.defaultProps = []
