@@ -8,7 +8,7 @@
         <div class="content">
           <div :class="{active:constellationItem === index}" v-for="(item,index) in Object.keys(constellationList)"
                :key="index"
-               @click="constellation(index)">
+               @click="constellation(item,index)">
             {{ item }}
           </div>
         </div>
@@ -21,7 +21,7 @@
       <div class="right">
         <div class="content">
           <div v-for="(item,index) in satelliteList" :key="index" :class="{active:satellite === index}"
-               @click="getCurrentIns(index)">
+               @click="getCurrentIns(item,index)">
             {{ item.cnName }}
           </div>
         </div>
@@ -33,6 +33,12 @@
 import SatelliteModel from 'api/sat_satellite/SatelliteModel'
 
 export default {
+  props: {
+    satelliteId: {
+      type: Number,
+      default: 1
+    }
+  },
   data () {
     return {
       constellationItem: 0,
@@ -53,10 +59,11 @@ export default {
         console.log(error, '错误信息')
       }
     },
-    getCurrentIns (index) {
+    getCurrentIns (item, index) {
       this.satellite = index
+      this.$emit('sendSatelliteId', Number(item.id))
     },
-    constellation (index) {
+    constellation (item, index) {
       this.satellite = 0
       this.constellationItem = index
       this.satelliteList = this.refuseList[index]

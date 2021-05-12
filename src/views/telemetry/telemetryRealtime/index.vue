@@ -3,7 +3,7 @@
     <div class="header">
       <!-- 星座与卫星Header -->
       <div class="top">
-        <ConstellationHeader></ConstellationHeader>
+        <ConstellationHeader @sendSatelliteId="sendSatelliteId"></ConstellationHeader>
       </div>
       <!-- 遥测包分类 -->
       <div class="bottom" v-show="claifyListShow">
@@ -54,11 +54,11 @@
           </div>
         </div>
         <!-- 左侧遥测参数列表 -->
-        <TelemetryList ref="telemetryDataTable"/>
+        <TelemetryList ref="telemetryDataTable" :subscribeChartList="subscribeChartList"/>
       </div>
       <!-- 右侧图表列表 -->
       <div class="mainRightChart">
-        <telemetrySideChart/>
+        <telemetrySideChart :subscribeChartList="subscribeChartList"/>
       </div>
     </div>
   </div>
@@ -93,7 +93,14 @@ export default {
         searchValue: '', // 搜索框
         paramList: []
       },
-      claifyListShow: true
+      claifyListShow: true,
+      // 右边订阅参数图表数据
+      subscribeChartList: {
+        subscribeCodes: [], // 订阅参数id
+        subscribeChartMap: {}, // key-订阅参数id value-chart的数据
+        subscribeChartTime: {},
+        subscribeTitle: []
+      }
     }
   },
   created () {
@@ -145,6 +152,10 @@ export default {
      * */
     searchParam () {
 
+    },
+    // 获取卫星id
+    sendSatelliteId (data) {
+      this.satelliteId = data
     }
 
   }

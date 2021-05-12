@@ -1,7 +1,7 @@
 <template>
   <div>
     <div class="header">
-      <ConstellationHeader/>
+      <ConstellationHeader @sendSatelliteId="sendSatelliteId"/>
       <div class="realTimeTelemetry">
         <div class="left">
           <p>实时遥测速览</p>
@@ -138,13 +138,13 @@
           </div>
           <div class="card_bottom">
 
-            <u-table :data="tableData"
+            <u-table :data="fastSequenceList"
                      beautifyTable
                      highlight-current-row
                      inverse-current-row
                      header-drag-style
                      :border="true">
-              <vuedraggable v-model="tableData" :animation="1000">
+              <vuedraggable v-model="fastSequenceList" :animation="1000">
                 <u-table-column prop="index"
                                 label="序号"
                                 :borderLine="false">
@@ -176,11 +176,13 @@
             </el-radio>
           </div>
           <div class="operation">
-            <el-button size="mini">保存为快速序列</el-button>
+            <el-popconfirm title="确认保存为快速序列吗？" @onConfirm="saveFastSeq">
+              <el-button size="mini" slot="reference">保存为快速序列</el-button>
+            </el-popconfirm>
             <el-button size="mini" @click="setEmpty">置空</el-button>
             <el-button size="mini"
                        type="primary"
-                       @click="openFullScreen1()"
+                       @click="insertIns()"
                        v-loading.fullscreen.lock="fullscreenLoading">发送
             </el-button>
           </div>
@@ -212,6 +214,18 @@
         </el-card>
       </div>
     </div>
+    <div>
+      <el-dialog
+        title="提示"
+        :visible="dialogVisible"
+        width="30%">
+        <span>这是一段信息</span>
+        <span slot="footer" class="dialog-footer">
+    <el-button @click="dialogVisible = false">取 消</el-button>
+    <el-button type="primary" @click="dialogVisible = false">确 定</el-button>
+  </span>
+      </el-dialog>
+    </div>
   </div>
 </template>
 <script>
@@ -223,6 +237,8 @@ import ConstellationHeader from 'components/ConstellationHeader'
 import SendCommand from 'api/sendCommand'
 import SendTimeLine from './sendTimeLine'
 import vuedraggable from 'vuedraggable'
+import setLocalStorage from 'utils/storageUtil'
+import subscribe from 'api/sat-user/subscribe.js'
 
 export default {
   components: {
@@ -232,8 +248,11 @@ export default {
   },
   data () {
     return {
+      dialogVisible: false,
+      satelliteId: 1,
       isTurn: false, // 头部显示
       tableData: [], // 快速指令列表
+      fastSequenceList: [], // 快速指令列表
       value: '', // 快速队列序列选择
       options: [{
         label: '热门城市',
@@ -265,7 +284,13 @@ export default {
       fullscreenLoading: false, // 点击发送快速指令遮罩层
       parameterList: {}, // 底部选择指令
       activeTrue: 0, // 指令选项
-      insList: [] // 已选择指令列表
+      insList: [], // 已选择指令列表
+      /* WebSocket */
+      websocket: {
+        obj: null,
+        heartbeatIntervalId: null
+      },
+      paramIdParamMap: {}
     }
   },
   methods: {
@@ -310,27 +335,22 @@ export default {
         ]
       })
     },
+    // 查询快速序列列表
+    async querySequenceList () {
+      let res = await SendCommand.querySequenceList(this.satelliteId)
+      console.log(res)
+    },
     // 左侧指令列表点击
     handleClick (tab) {
-      this.tableData.push(tab)
+      this.fastSequenceList.push(tab)
     },
     // 获取卫星指令
     async queryInstruction () {
       let res = await SendCommand.queryInstruction()
       console.log(res)
     },
-    // 发送指令
-    openFullScreen1 () {
-      this.fullscreenLoading = true
-      setTimeout(() => {
-        this.fullscreenLoading = false
-      }, 2000)
-    },
     // 遥感参数查询
-    async paramData () {
-      let res = await SendCommand.paramData()
-      console.log(res)
-    },
+
     // 暂停发送指令
     async suspendInsSending (satelliteId) {
       let res = await SendCommand.suspendInsSending(1)
@@ -374,13 +394,106 @@ export default {
       this.insList = this.parameterList[item]
     },
     // 插入指令到指令队列
-    insertIns () {
-// this.tableData
-      let res = SendCommand.insertIns(1, this.tableData)
+    async insertIns () {
+      // 判断是暂停还是开始状态 暂停中可以发送
+      if (this.isShow && this.fastSequenceList !== []) {
+        let res = await SendCommand.insertIns(1, this.fastSequenceList).catch(() => {
+        })
+      } else {
+        this.$message.error('当前队列进行中，请暂停后发送')
+      }
     },
     // 置空数据
     setEmpty () {
       this.tableData = []
+    },
+    // 获取卫星id
+    sendSatelliteId (data) {
+      this.satelliteId = data
+    },
+    // 保存快速序列
+    async saveFastSeq () {
+      let insList = []
+      this.fastSequenceList.map(item => {
+        insList.push(item.id)
+      })
+      let res = await subscribe.addQuickSequence(insList, this.satelliteId)
+      this.$message(res.data.info)
+    },
+    /**
+     * 初始化WebSocket
+     */
+    initWebSocket () {
+      if (this.websocket.obj) {
+        this.websocket.obj.close()
+        this.websocket.obj = undefined
+      }
+      const uuid = this.$fun.getUUID()
+      const url = 'ws://192.168.10.108:7000/sat-information/infoWebSocket/' + uuid
+      this.websocket.obj = new WebSocket(url, 'chat')
+      this.websocket.obj.onmessage = this.websocket_onmessage
+      this.websocket.obj.onopen = this.websocket_onopen
+      this.websocket.obj.onerror = this.websocket_onerror
+      this.websocket.obj.onclose = this.websocket_close
+    },
+    /**
+     * 连接建立之后执行回调函数
+     */
+    websocket_onopen () {
+      this.$toastUtil.showNotification('提示', '与服务器连接成功，指令发送显示正常', 'success', 800)
+      this.startWebSocketHeartBeat()
+    },
+    /**
+     * 连接建立失败重连
+     */
+    websocket_onerror () {
+      this.$toastUtil.showNotification('错误', 'WebSocket断开连接，指令发送显示一场！')
+      setTimeout(() => {
+        this.initWebSocket()
+      }, 3000)
+    },
+    /**
+     * 数据接收
+     */
+    websocket_onmessage (e) {
+      this.handleWebSocketMessage(e.data)
+    },
+    /**
+     * 数据发送
+     */
+    websocket_send (Data) {
+      this.websocket.obj.send(Data)
+    },
+    /**
+     * 断开连接
+     */
+    websocket_close () {
+      this.stopWebSocketHeartBeat()
+    },
+    /**
+     * 开始WebSocket与后端的长连接心跳
+     */
+    startWebSocketHeartBeat () {
+      this.websocket.heartbeatIntervalId = setInterval(() => {
+        this.websocket_send(JSON.stringify({ type: 'heart' }))
+      }, 3000)
+    },
+    /**
+     * 停止WebSocket与后端的长连接心跳
+     */
+    stopWebSocketHeartBeat () {
+      if (this.websocket.heartbeatIntervalId) {
+        clearInterval(this.websocket.heartbeatIntervalId)
+        this.websocket.heartbeatIntervalId = null
+      }
+    },
+    // 接受到的后端数据处理
+    handleWebSocketMessage (data) {
+      data = this.$objectUtil.isJsonString(data)
+      if (!data) {
+        return
+      }
+      console.log(data)
     }
   },
   mounted () {
@@ -389,8 +502,9 @@ export default {
   created () {
     this.queryInstruction()
     // this.queryInsGroupBySatId()
-    this.paramData()
     this.queryInstructionGroupBySatelliteId()
+    this.initWebSocket()
+    this.querySequenceList()
   }
 
 }

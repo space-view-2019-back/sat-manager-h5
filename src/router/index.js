@@ -90,17 +90,17 @@ export const constantRouterMap = [
       {
         path: '/sendCommand',
         name: 'sendCommand',
-        component: _import('sendCommand/index')
+        component: _import('telemetry/telemetrySendCommand/index')
       },
       {
         path: '/historyQuery',
         name: 'historyQuery',
-        component: _import('historyQuery/index')
+        component: _import('telemetry/telemetryQuery/index')
       },
       {
         path: '/missionPlan',
         name: 'missionPlan',
-        component: _import('missionPlan/index')
+        component: _import('telemetry/telemetryMissPlan/index')
       }
     ]
   }

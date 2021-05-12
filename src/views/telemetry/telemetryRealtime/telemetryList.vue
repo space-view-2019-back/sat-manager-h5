@@ -79,6 +79,11 @@ export default {
   components: {
     TelemetryDataTableChart
   },
+  props: {
+    subscribeChartList: {
+      type: Object
+    }
+  },
   data () {
     return {
       getRowKeys (row) { // 行数据的Key
@@ -100,11 +105,6 @@ export default {
       },
       // 当前展开列表id
       openListId: '',
-      // 右边订阅参数图表数据
-      subChartList: {
-        sub_code: '', // 订阅参数id
-        _chartsMap: []
-      },
       /* 点击展开列表当前时间 */
       openTableTime: '',
       //  建立长链接后获取当前时间
@@ -118,9 +118,12 @@ export default {
   methods: {
     // 订阅参数
     subscribe (val) {
-      this.subChartList.sub_code = val.id
+      if (this.subscribeChartList.subscribeCodes.indexOf(val.id) === -1) {
+        this.subscribeChartList.subscribeCodes.push(val.id)
+        this.subscribeChartList.subscribeChartMap[val.id] = []
+        this.subscribeChartList.subscribeTitle.push(val.paraName)
+      }
     },
-
     // table每次只能展开一行
     expandSelect (row, expandedRows) {
       this.expands = []
@@ -132,7 +135,6 @@ export default {
         this.dataTime = []
 
         this.telemetryPlan()
-        debugger
         this.teleQueryParam()
       }
     },
@@ -145,7 +147,7 @@ export default {
         this.websocket.obj = undefined
       }
       const uuid = this.$fun.getUUID()
-      const url = 'ws://192.168.10.122:7000/sat-information/infoWebSocket/' + uuid
+      const url = 'ws://192.168.10.108:7000/sat-information/infoWebSocket/' + uuid
       this.websocket.obj = new WebSocket(url, 'chat')
       this.websocket.obj.onmessage = this.websocket_onmessage
       this.websocket.obj.onopen = this.websocket_onopen
@@ -209,17 +211,20 @@ export default {
       if (!data) {
         return
       }
-      this.$set(this.paramTable.paramIdParamMap[data.paramId], 'rawValue', data.rawValue)
-      this.$set(this.paramTable.paramIdParamMap[data.paramId], 'paramValueDetail', data.paramValueDetail)
-      this.$set(this.paramTable.paramIdParamMap[data.paramId], 'satelliteTime', data.satelliteTime)
-      this.$set(this.paramTable.paramIdParamMap[data.paramId], 'insertTime', data.insertTime)
+      let paramIdParamMap = this.paramTable.paramIdParamMap
+      let paramId = data.paramId
+      this.$set(paramIdParamMap[paramId], 'rawValue', data.rawValue)
+      this.$set(paramIdParamMap[paramId], 'paramValueDetail', data.paramValueDetail)
+      this.$set(paramIdParamMap[paramId], 'satelliteTime', data.satelliteTime)
+      this.$set(paramIdParamMap[paramId], 'insertTime', data.insertTime)
       if (this.openListId) {
-        this.childList.push(this.paramTable.paramIdParamMap[this.openListId].rawValue)
-        this.dataTime.push(this.paramTable.paramIdParamMap[this.openListId].satelliteTime)
+        this.childList.push(paramIdParamMap[this.openListId].rawValue)
+        this.dataTime.push(paramIdParamMap[this.openListId].satelliteTime)
       }
-      if (this.subChartList.sub_code) {
-        let code = this.subChartList.sub_code
-        this.subChartList._chartsMap.push(this.childList.push(this.paramTable.paramIdParamMap[code].rawValue))
+
+      if (this.subscribeChartList.subscribeCodes.indexOf(paramId) !== -1) {
+        this.subscribeChartList.subscribeChartMap[paramId].push(data.rawValue)
+        this.subscribeChartList.subscribeChartTime[paramId].push(data.satelliteTime)
       }
     },
     /**

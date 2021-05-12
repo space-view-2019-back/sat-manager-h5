@@ -64,14 +64,16 @@
             </el-button>
           </div>
           <el-divider></el-divider>
-          <el-tree :data="diglogArr.treeDateList"
-                   show-checkbox
-                   style="height:80%;overflow-y:auto"
-                   :render-content="renderContent">
+          <el-tree
+            :data="defaultProps"
+            show-checkbox
+            ref="tree"
+            node-key="id"
+          >
           </el-tree>
           <div class="footer">
-            <el-button size="mini">移除</el-button>
-            <el-button size="mini">清空</el-button>
+            <el-button size="mini" @click="getCurrentNode">移除</el-button>
+            <el-button size="mini" @click="clearDefaultProps()">清空</el-button>
 
             <el-button type="primary"
                        @click="determineModal"
@@ -108,12 +110,15 @@ export default {
       activeTrue: 0, // 选中包
       input: '',
       input2: '',
-      defaultProps: {
-        children: 'children',
-        label: 'label'
+      defaultProps: [],
+      props: {
+        label: 'name',
+        children: 'zones'
       },
-      pid: [],
-      chosePage: ''
+      count: 1,
+      faterId: [],
+      choseFaterId: '',
+      choseParamIdList: [] // 已选择的参数id列表
     }
   },
   methods: {
@@ -128,8 +133,35 @@ export default {
     determineModal () {
       this.$emit('update:dialogVisible', false)
     },
-    handleSelectionChange (val) {
-      this.pid = val
+    handleSelectionChange (selection) {
+      let obj = {
+        label: '',
+        children: [],
+        id: []
+      }
+      if (selection.length > 0) {
+        if (this.faterId.indexOf(this.choseFaterId) === -1) {
+          this.faterId.push(this.choseFaterId)
+          this.faterId.map(item => {
+            obj.label = item
+          })
+          selection.map((item, index) => {
+            obj.children.push({ label: item.paraCode + '\xa0\xa0\xa0\xa0\xa0\xa0\xa0\xa0' + item.paraName })
+            obj.id.push(item.id)
+          })
+          this.defaultProps.push(obj)
+        } else {
+          let num = this.faterId.indexOf(this.choseFaterId)
+          let arr = []
+          let idList = []
+          selection.map(item => {
+            arr.push({ label: item.paraCode + '\xa0\xa0\xa0\xa0\xa0\xa0\xa0\xa0' + item.paraName })
+            idList.push(item.id)
+          })
+          this.defaultProps[num].children = arr
+          this.defaultProps[num].id = idList
+        }
+      }
     },
     /**
      * 获取对应卫星的遥测包类型与参数
@@ -139,6 +171,8 @@ export default {
       this.diglogArr.parameterList = res.data.info
       let arr = Object.values(this.diglogArr.parameterList[1])
       this.diglogArr.tableData = arr[0]
+      let code = Object.keys(this.diglogArr.parameterList[1])
+      this.choseFaterId = code[0]
     },
     /*
     * 订阅参数
@@ -147,6 +181,7 @@ export default {
       this.activeTrue = 999
       let res = await subscribe.queryAllSubscribe(1)
       this.diglogArr.tableData = res.data.info
+      this.choseFaterId = '订阅参数'
     },
     /*
     * 点击当前包显示包内容
@@ -155,20 +190,25 @@ export default {
       this.activeTrue = index
       let arr = Object.values(this.diglogArr.parameterList[1])
       this.diglogArr.tableData = arr[index]
-      this.chosePage = item
+      this.choseFaterId = item
+    },
+    getCurrentNode () {
+      let code = this.$refs.tree.getCheckedNodes()
+      this.remove(code)
+    },
+    clearDefaultProps () {
+      this.defaultProps = []
+    },
+    remove (node, data) {
+      const parent = node.parent
+      const children = parent.data.children || parent.data
+      const index = children.findIndex(d => d.id === data.id)
+      children.splice(index, 1)
     }
+
   },
   created () {
     this.queryPackageAndParams()
-  },
-  // 监视转换树形
-  watch: {
-    pid: {
-      handler (val) {
-        this.diglogArr.treeDateList.push(this.chosePage)
-      },
-      immediate: true
-    }
   }
 
 }
@@ -178,6 +218,7 @@ export default {
   display: flex;
 
   .left {
+    width: 17%;
     max-height: 80vh;
     overflow-y: auto;
   }
@@ -231,7 +272,9 @@ export default {
   }
 
   .right {
-    flex: 1;
+    width: 50%;
+    max-height: 80vh;
+    overflow-y: auto;
 
     .header {
       width: 100%;
@@ -257,6 +300,8 @@ export default {
     .footer {
       display: flex;
       width: 90%;
+      height: 60px;
+      align-items: center;
       justify-content: flex-end;
     }
   }

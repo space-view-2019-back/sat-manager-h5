@@ -76,7 +76,7 @@ export default {
     })
   },
   /*
-  * 查询指令分组列表
+  * 根据卫星ID获取指令组
   * @param satelliteId:所选卫星id
   * @name 李
   * */
@@ -97,6 +97,15 @@ export default {
       satelliteId: satelliteId,
       insertType: insertType,
       insList: insList
+    })
+  },
+  /*
+  * 查询快速序列列表
+  * @param satelliteId:所选卫星id
+  * */
+  querySequenceList (satelliteId) {
+    return axios.post(`${globalVariable.baseUrl.localUrl}/sat-instruction/instruction/querySequenceList`, {
+      satelliteId: satelliteId
     })
   }
 

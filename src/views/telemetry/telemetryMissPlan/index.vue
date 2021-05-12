@@ -1,7 +1,7 @@
 <template>
   <div>
     <div class="header">
-      <ConstellationHeader/>
+      <ConstellationHeader :satelliteId="satelliteId"/>
       <div class="bottom">
         <div class="left">
           <p class="title">任务条件：</p>
@@ -231,6 +231,7 @@ export default {
   },
   data () {
     return {
+      satelliteId: 1,
       options: [{
         label: '热门城市',
         options: [{
@@ -424,6 +425,10 @@ export default {
     // 仿真分析结果
     handleSelectionChangeRight (val) {
       this.simAnaSecetion = val
+    },
+    // 获取卫星id
+    sendSatelliteId (data) {
+      this.satelliteId = data
     }
   }
 }

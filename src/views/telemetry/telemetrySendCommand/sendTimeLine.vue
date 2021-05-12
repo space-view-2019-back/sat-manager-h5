@@ -3,9 +3,9 @@
     <div class="block">
       <Timeline>
         <TimelineItem v-for="(item,index) in activities" :key="index"
-                      :color="item.sendStatus !== 51?'blue':item.sendStatus !== 0?'blue':'grey'">
+                      :color="item.sendStatus === 0?'grey':'blue'">
           <Icon
-            :type="item.sendStatus !== 51 ?'md-radio-button-off':item.sendStatus !==0?'md-radio-button-off':'ios-close-circle-outline'"
+            :type="item.sendStatus !== 0 ?'md-radio-button-off':item.sendStatus ===41?'ios-close-circle-off':'ios-close-circle-outline'"
             slot="dot"/>
           <div v-if="item.sendStatus === 41">
             <p class="title">{{ item.updateTime }}</p>

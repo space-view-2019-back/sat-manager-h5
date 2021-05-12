@@ -10,5 +10,16 @@ export default {
     return axios.post(`${globalVariable.baseUrl.localUrl}/sat-user/subscribe/queryAllSubscribe`, {
       satelliteId: satelliteId
     })
+  },
+  /*
+  *   添加快速队列
+  * @param insList 添加快速队列列表
+  * @param satelliteId 卫星id
+  * */
+  addQuickSequence (insList, satelliteId) {
+    return axios.post(`${globalVariable.baseUrl.localUrl}/sat-user/user/addQuickSequence`, {
+       insList: insList,
+      satelliteId: satelliteId
+    })
   }
 }

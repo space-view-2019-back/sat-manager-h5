@@ -1,6 +1,6 @@
 <template>
   <div class="header">
-    <ConstellationHeader/>
+    <ConstellationHeader @sendSatelliteId="sendSatelliteId"/>
     <div class="queryCondition">
       <div class="left">
         <p class="titele">
@@ -77,7 +77,8 @@
               <el-button size="medium">数据导出</el-button>
               <el-button type="primary"
                          icon="el-icon-plus"
-                         size="medium">生成图表
+                         size="medium"
+                         @click="curveQuery">生成图表
               </el-button>
               <el-button size="medium">...</el-button>
             </div>
@@ -104,7 +105,7 @@
                           style="width: 100%"
                           :default-sort="{prop: 'date', order: 'descending'}"
                           height="50vh"
-                @header-click="columClick(column, event)">
+                          @header-click="columClick(column, event)">
                   <el-table-column prop="date"
                                    label="日期"
                                    sortable
@@ -140,7 +141,7 @@
 </template>
 <script>
 import ConstellationHeader from 'components/ConstellationHeader'
-import HistoryQueryDiglog from './historyQueryDiglog' // 选择参数弹窗
+import HistoryQueryDiglog from './historyDiglog' // 选择参数弹窗
 import * as echarts from 'echarts'
 import ParamDataModel from 'api/sat-telemetry/ParamDataModel'
 
@@ -151,6 +152,7 @@ export default {
   },
   data () {
     return {
+      satelliteId: 1,
       options: [{
         value: '1',
         label: '星上时间'
@@ -168,9 +170,6 @@ export default {
         value: '3',
         label: '延时遥测参数'
       }],
-      paramType: '', // 参数类型
-      timeType: '1', // 查询时间类型
-      searchTimeRange: [], // 查询时间范围
       timePickerOptions: {
         shortcuts: [
           this.$fun.generateShortcut('近3时', 'hour', 3),
@@ -186,26 +185,12 @@ export default {
       radio: '0', // 查询选项选择
       dialogVisible: false,
       tableData: [
-        {
-          date: '2016-05-02',
-          name: '王小虎',
-          address: '上海市普陀区金沙江路 1518 弄'
-        }, {
-          date: '2016-05-04',
-          name: '王小虎',
-          address: '上海市普陀区金沙江路 1517 弄'
-        }, {
-          date: '2016-05-01',
-          name: '王小虎',
-          address: '上海市普陀区金沙江路 1519 弄'
-        }, {
-          date: '2016-05-03',
-          name: '王小虎',
-          address: '上海市普陀区金沙江路 1516 弄'
-        }
       ],
       bomListShow: 1,
       tableShow: true,
+      paramType: '', // 参数类型
+      timeType: '1', // 查询时间类型
+      searchTimeRange: [], // 查询时间范围
       choseNumber: 0, // 已选择项目
       paramIds: [1352055720840925184, 1352055707314294784], // 参数id数组
       isShowInstructionInfo: false,
@@ -217,7 +202,7 @@ export default {
       return row.address
     },
     // 曲线查询图表
-    setChart () {
+    setChart (series) {
       // eslint-disable-next-line camelcase
       let bar_dv = this.$refs.myChart
 
@@ -253,26 +238,7 @@ export default {
           yAxis: {
             type: 'value'
           },
-          series: [
-            {
-              name: 'Step Start',
-              type: 'line',
-              step: 'end',
-              data: [120, 132, 101, 134, 90, 230, 210]
-            },
-            {
-              name: 'Step Middle',
-              type: 'line',
-              step: 'end',
-              data: [220, 282, 201, 234, 290, 430, 410]
-            },
-            {
-              name: 'Step End',
-              type: 'line',
-              step: 'end',
-              data: [450, 432, 401, 454, 590, 530, 510]
-            }
-          ]
+          series: series
         })
       }
     },
@@ -306,8 +272,12 @@ export default {
     *   参数查询
     * */
     async teleQueryParam () {
-      let res = await ParamDataModel.query(this.openListId, this.paramType, this.timeType, this.searchTimeRange, false, 1)
+      let res = await ParamDataModel.query(this.paramIds, this.paramType, this.timeType, this.searchTimeRange, false, 1)
       return res
+    },
+    // 获取卫星id
+    sendSatelliteId (data) {
+      this.satelliteId = data
     }
   },
   created () {
