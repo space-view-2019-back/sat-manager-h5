@@ -19,15 +19,6 @@ export default {
       id: data
     })
   },
-  /**
-   * 卫星指令查询
-   * @param satelliteId:所选卫星id
-   */
-  queryInstruction (satelliteId) {
-    return axios.post(`${globalVariable.baseUrl.localUrl}/sat-instruction/instruction/queryInstruction`, {
-      satelliteId: satelliteId
-    })
-  },
   /*
  * 获取指令发送队列
  * @param satelliteId:所选卫星id

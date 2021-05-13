@@ -3,7 +3,6 @@
     <el-dialog title=""
                :visible.sync="dialogVisible"
                width='40%'
-               :before-close="handleClose"
                :close-on-click-modal="false"
                :show-close="false"
                :modal-append-to-body="true"
@@ -17,7 +16,7 @@
               <p>订阅参数</p>
             </li>
             <li v-for="(item,index) in Object.keys(diglogArr.parameterList[1])"
-                :key="index"
+                :key="item.id"
                 @click="getCurrentIns(item,index)"
                 :class="{active:activeTrue===index}">
               <p>{{ item }}</p>
@@ -76,7 +75,7 @@
             <el-button size="mini" @click="clearDefaultProps()">清空</el-button>
 
             <el-button type="primary"
-                       @click="determineModal"
+                       @click="getCurrentNode"
                        size="mini">确 定
             </el-button>
           </div>
@@ -95,7 +94,8 @@ export default {
       type: Boolean,
       default: false
     },
-    dialogList: {
+    // 已选择的参数列表
+    dialogChoseList: {
       type: Array
     }
   },
@@ -117,52 +117,10 @@ export default {
       },
       count: 1,
       faterId: [],
-      choseFaterId: '',
-      choseParamIdList: [] // 已选择的参数id列表
+      choseFaterId: ''
     }
   },
   methods: {
-    handleClose (done) {
-      this.$confirm('确认关闭？')
-        .then(_ => {
-          done()
-        })
-        .catch(_ => {
-        })
-    },
-    determineModal () {
-      this.$emit('update:dialogVisible', false)
-    },
-    handleSelectionChange (selection) {
-      let obj = {
-        label: '',
-        children: [],
-        id: []
-      }
-      if (selection.length > 0) {
-        if (this.faterId.indexOf(this.choseFaterId) === -1) {
-          this.faterId.push(this.choseFaterId)
-          this.faterId.map(item => {
-            obj.label = item
-          })
-          selection.map((item) => {
-            obj.children.push({ label: item.paraCode + '\xa0\xa0\xa0\xa0\xa0\xa0\xa0\xa0' + item.paraName })
-            obj.id.push(item.id)
-          })
-          this.defaultProps.push(obj)
-        } else {
-          let num = this.faterId.indexOf(this.choseFaterId)
-          let arr = []
-          let idList = []
-          selection.map(item => {
-            arr.push({ label: item.paraCode + '\xa0\xa0\xa0\xa0\xa0\xa0\xa0\xa0' + item.paraName })
-            idList.push(item.id)
-          })
-          this.defaultProps[num].children = arr
-          this.defaultProps[num].id = idList
-        }
-      }
-    },
     /**
      * 获取对应卫星的遥测包类型与参数
      */
@@ -192,20 +150,59 @@ export default {
       this.diglogArr.tableData = arr[index]
       this.choseFaterId = item
     },
+    // 点击确认获取当前已选择的列表
     getCurrentNode () {
       let code = this.$refs.tree.getCheckedNodes()
-      console.log(code)
+      if (code.length > 0) {
+        code.map(item => {
+          if (item.identitty) {
+            this.dialogChoseList.push(item.identitty)
+          }
+        })
+         this.$emit('emitChildChoseList', this.dialogChoseList)
+      } else {
+        this.$message('当前没有选择任何参数')
+      }
+      this.$emit('update:dialogVisible', false)
     },
+    // 清空树形列表
     clearDefaultProps () {
       this.defaultProps = []
     },
-    remove (node, data) {
-      const parent = node.parent
-      const children = parent.data.children || parent.data
-      const index = children.findIndex(d => d.id === data.id)
-      children.splice(index, 1)
+    /*
+    * 点击选中添加树形数据
+    * */
+    handleSelectionChange (selection) {
+      let obj = {
+        label: '',
+        children: []
+      }
+      if (selection.length > 0) {
+        if (this.faterId.indexOf(this.choseFaterId) === -1) {
+          this.faterId.push(this.choseFaterId)
+          this.faterId.map(item => {
+            obj.label = item
+          })
+          selection.map((item, index) => {
+            obj.children.push({
+              label: item.paraCode + '\xa0\xa0\xa0\xa0' + item.paraName,
+              identitty: item.id
+            })
+          })
+          this.defaultProps.push(obj)
+        } else {
+          let num = this.faterId.indexOf(this.choseFaterId)
+          let arr = []
+          selection.map(item => {
+            arr.push({
+              label: item.paraCode + '\xa0\xa0\xa0\xa0' + item.paraName,
+              identitty: item.id
+            })
+          })
+          this.defaultProps[num].children = arr
+        }
+      }
     }
-
   },
   created () {
     this.queryPackageAndParams()

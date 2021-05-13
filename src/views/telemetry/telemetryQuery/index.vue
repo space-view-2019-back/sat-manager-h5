@@ -62,7 +62,8 @@
         </el-button>
         <!-- 选择参数弹窗 -->
         <HistoryQueryDiglog class="location"
-                            :dialogVisible.sync="dialogVisible" :dialogList="dialogList"></HistoryQueryDiglog>
+                            :dialogVisible.sync="dialogVisible" :dialogChoseList="dialogChoseList"
+                            @emitChildChoseList="emitChildChoseList"></HistoryQueryDiglog>
       </div>
     </div>
     <div class="bottom">
@@ -114,10 +115,6 @@
                   <el-table-column prop="name"
                                    label="姓名"
                                    width="180">
-                  </el-table-column>
-                  <el-table-column prop="address"
-                                   label="地址"
-                                   :formatter="formatter">
                   </el-table-column>
                   <el-table-column prop="address"
                                    label="地址"
@@ -184,8 +181,7 @@ export default {
       },
       radio: '0', // 查询选项选择
       dialogVisible: false,
-      tableData: [
-      ],
+      tableData: [],
       bomListShow: 1,
       tableShow: true,
       paramType: '', // 参数类型
@@ -194,10 +190,14 @@ export default {
       choseNumber: 0, // 已选择项目
       paramIds: [1352055720840925184, 1352055707314294784], // 参数id数组
       isShowInstructionInfo: false,
-      dialogList: []
+      dialogChoseList: [] // 弹窗所选的参数id列表
     }
   },
   methods: {
+    // 获取子组件传递的选择列表
+    emitChildChoseList (data) {
+      console.log(this.dialogChoseList)
+    },
     formatter (row, column) {
       return row.address
     },
@@ -272,8 +272,8 @@ export default {
     *   参数查询
     * */
     async teleQueryParam () {
-      let res = await ParamDataModel.query(this.paramIds, this.paramType, this.timeType, this.searchTimeRange, false, 1)
-      return res
+      let res = await ParamDataModel.query(this.dialogChoseList, this.paramType, this.timeType, this.searchTimeRange, false, 1)
+      console.log(res)
     },
     // 获取卫星id
     sendSatelliteId (data) {

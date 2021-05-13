@@ -237,8 +237,9 @@ import ConstellationHeader from 'components/ConstellationHeader'
 import SendCommand from 'api/sendCommand'
 import SendTimeLine from './sendTimeLine'
 import vuedraggable from 'vuedraggable'
-import setLocalStorage from 'utils/storageUtil'
 import subscribe from 'api/sat-user/subscribe.js'
+import telemetryFrame from 'api/sat-telemetry/telemetryFrame'
+import satellite from 'api/sat-information/satellite'
 
 export default {
   components: {
@@ -290,7 +291,8 @@ export default {
         obj: null,
         heartbeatIntervalId: null
       },
-      paramIdParamMap: {}
+      paramIdParamMap: {},
+      searchTimeRange: [] // 当前卫星过境时间  获取当前时间
     }
   },
   methods: {
@@ -494,6 +496,15 @@ export default {
         return
       }
       console.log(data)
+    },
+    // 获取刷新页面后遥测帧数据
+    async telemetryFrameQuery () {
+      let res = await telemetryFrame.telemetryFrameQuery(this.satelliteId, 2,)
+    },
+    // 获取当前卫星过境时间
+    async telemetryPlan () {
+      let res = await satellite.telemetryPlan(this.satelliteId)
+      console.log(res)
     }
   },
   mounted () {
@@ -505,6 +516,7 @@ export default {
     this.queryInstructionGroupBySatelliteId()
     this.initWebSocket()
     this.querySequenceList()
+    this.telemetryPlan()
   }
 
 }
