@@ -43,13 +43,13 @@ export default {
           },
           xAxis: {
             type: 'category',
-            data: this.subscribeChartList.satelliteTime[i]
+            data: this.subscribeChartList.satelliteTime ? this.subscribeChartList.satelliteTime[i] : []
           },
           yAxis: {
             type: 'value'
           },
           series: [{
-            data: this.subscribeChartList.subscribeChartMap[i],
+            data: this.subscribeChartList.subscribeChartMap[this.subscribeChartList.subscribeCodes[i]],
             type: 'line',
             step: 'start'
           }]
@@ -63,9 +63,11 @@ export default {
   watch: {
     subscribeChartList: {
       handler (val) {
-        this.drawRose()
+        this.$nextTick(() => {
+          this.drawRose()
+        })
       },
-      immediate: true,
+      immediate: false,
       deep: true
     }
   }
