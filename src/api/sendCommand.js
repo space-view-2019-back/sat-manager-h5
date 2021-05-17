@@ -95,7 +95,7 @@ export default {
   * @param satelliteId:所选卫星id
   * */
   querySequenceList (satelliteId) {
-    return axios.post(`${globalVariable.baseUrl.localUrl}/sat-instruction/instruction/querySequenceList`, {
+    return axios.post(`${globalVariable.baseUrl.localUrl}/sat-user/user/querySequenceList`, {
       satelliteId: satelliteId
     })
   }

@@ -30,30 +30,39 @@ export default {
     }
   },
   data () {
-    return {}
+    return {
+      subChartTime: this.subscribeChartList.satelliteTime,
+      subChartMap: this.subscribeChartList.subChartTime,
+      paramCodeEchartMap: {}
+    }
   },
   methods: {
     drawRose () {
       let roseCharts = document.getElementsByClassName('roseChart') // 对应地使用ByClassName
+      let _this = this
       for (let i = 0; i < this.subscribeChartList.subscribeCodes.length; i++) { // 通过for循环，在相同class的dom内绘制元素
-        let myChart = echarts.init(roseCharts[i])
-        myChart.setOption({
-          title: {
-            text: this.subscribeChartList.subscribeTitle[i]
-          },
-          xAxis: {
-            type: 'category',
-            data: this.subscribeChartList.satelliteTime ? this.subscribeChartList.satelliteTime[i] : []
-          },
-          yAxis: {
-            type: 'value'
-          },
-          series: [{
-            data: this.subscribeChartList.subscribeChartMap[this.subscribeChartList.subscribeCodes[i]],
-            type: 'line',
-            step: 'start'
-          }]
-        })
+        if (!this.paramCodeEchartMap[this.subscribeChartList.subscribeCodes[i]]) {
+          this.paramCodeEchartMap[this.subscribeChartList.subscribeCodes[i]] = echarts.init(roseCharts[i])
+          setInterval(() => {
+            _this.paramCodeEchartMap[_this.subscribeChartList.subscribeCodes[i]].setOption({
+              title: {
+                text: _this.subscribeChartList.subscribeTitle[i]
+              },
+              xAxis: {
+                type: 'category',
+                data: _this.subscribeChartList.satelliteTime ? _this.subscribeChartList.satelliteTime[i] : []
+              },
+              yAxis: {
+                type: 'value'
+              },
+              series: [{
+                data: _this.subscribeChartList.subscribeChartMap[_this.subscribeChartList.subscribeCodes[i]],
+                type: 'line',
+                step: 'start'
+              }]
+            })
+          }, 1000)
+        }
       }
     },
     updated () {
@@ -63,11 +72,12 @@ export default {
   watch: {
     subscribeChartList: {
       handler (val) {
+        console.log(val)
         this.$nextTick(() => {
           this.drawRose()
         })
       },
-      immediate: false,
+      immediate: true,
       deep: true
     }
   }

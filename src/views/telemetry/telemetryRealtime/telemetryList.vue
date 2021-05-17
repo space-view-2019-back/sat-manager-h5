@@ -121,11 +121,12 @@ export default {
       if (this.subscribeChartList.subscribeCodes.indexOf(val.id) === -1) {
         this.subscribeChartList.subscribeCodes.push(val.id)
         this.subscribeChartList.subscribeChartMap[val.id] = []
+        this.subscribeChartList.subscribeChartTime[val.id] = []
         this.subscribeChartList.subscribeTitle.push(val.paraName)
       }
     },
     // table每次只能展开一行
-    expandSelect (row, expandedRows) {
+    async expandSelect (row, expandedRows) {
       this.expands = []
       if (expandedRows.length > 0) {
         row ? this.expands.push(row.id) : this.expands.push('')
@@ -134,8 +135,8 @@ export default {
         this.childList = []
         this.dataTime = []
 
-        this.telemetryPlan()
-        this.teleQueryParam()
+        await this.telemetryPlan()
+        await this.teleQueryParam()
       }
     },
     /**
@@ -217,13 +218,13 @@ export default {
       this.$set(paramIdParamMap[paramId], 'paramValueDetail', data.paramValueDetail)
       this.$set(paramIdParamMap[paramId], 'satelliteTime', data.satelliteTime)
       this.$set(paramIdParamMap[paramId], 'insertTime', data.insertTime)
-      if (this.openListId) {
-        this.childList.push(paramIdParamMap[this.openListId].rawValue)
+      this.$set(paramIdParamMap[paramId], 'paramValue', data.paramValue)
+      if (this.openListId && this.openListId === data.paramId) {
+        this.childList.push(paramIdParamMap[this.openListId].paramValue)
         this.dataTime.push(paramIdParamMap[this.openListId].satelliteTime)
       }
-
       if (this.subscribeChartList.subscribeCodes.indexOf(paramId) !== -1) {
-        this.subscribeChartList.subscribeChartMap[paramId].push(data.rawValue)
+        this.subscribeChartList.subscribeChartMap[paramId].push(data.paramValue)
         this.subscribeChartList.subscribeChartTime[paramId].push(data.satelliteTime)
       }
     },
@@ -254,14 +255,19 @@ export default {
     * */
     async telemetryPlan (satelliteId) {
       let res = await satSatellite.telemetryPlan(1)
-      this.setLinkTime = res.info.actualStartTime
+      this.setLinkTime = res.data.info.scheduledStartTime
     },
     /*
     * 遥测参数查询
     * */
     async teleQueryParam () {
-      let res = await ParamDataModel.query(this.openListId, 2, 2, [this.openTableTime, this.openTableTime], false, 1)
-      console.log(res)
+      let res = await ParamDataModel.queryOneParam(this.openListId, 2, 2, [this.setLinkTime, this.openTableTime], false, 1)
+      let satelliteTimeParamDataMap = res.data.info
+      let satelliteTimeArr = Object.keys(satelliteTimeParamDataMap)
+      for (let len = satelliteTimeArr.length, i = len - 1; i > 0; i--) {
+        this.dataTime.unshift(satelliteTimeArr[i])
+        this.childList.unshift(satelliteTimeParamDataMap[satelliteTimeArr[i]].paramValue)
+      }
     }
   }
 }

@@ -123,17 +123,17 @@
         <el-card class="box-card">
           <div class="card_header">
             <span>快速指令序列</span>
-            <el-select v-model="value"
-                       placeholder="请选择">
-              <el-option-group v-for="group in options"
-                               :key="group.label"
-                               :label="group.label">
-                <el-option v-for="item in group.options"
-                           :key="item.value"
-                           :label="item.label"
-                           :value="item.value">
-                </el-option>
-              </el-option-group>
+            <el-select v-model="value" placeholder="请选择">
+              <el-option
+                v-for="item in options"
+                :key="item.id"
+                :label="item.label"
+                :value="item.label"
+              >
+                <el-tooltip class="item" effect="dark" :content="item.explaination" placement="top">
+                  <span>{{ item.label }}</span>
+                </el-tooltip>
+              </el-option>
             </el-select>
           </div>
           <div class="card_bottom">
@@ -144,25 +144,23 @@
                      inverse-current-row
                      header-drag-style
                      :border="true">
-              <vuedraggable v-model="fastSequenceList" :animation="1000">
-                <u-table-column prop="index"
-                                label="序号"
-                                :borderLine="false">
-                </u-table-column>
-                <u-table-column prop="code"
-                                label="指令代号"
-                                :borderLine="false">
-                </u-table-column>
-                <u-table-column prop="name"
-                                :borderLine="false"
-                                label="指令名称">
-                </u-table-column>
-                <u-table-column prop="content"
-                                :borderLine="false"
-                                :resizable="false"
-                                label="指令数据">
-                </u-table-column>
-              </vuedraggable>
+              <u-table-column type="index"
+                              label="序号"
+                              :borderLine="false">
+              </u-table-column>
+              <u-table-column prop="code"
+                              label="指令代号"
+                              :borderLine="false">
+              </u-table-column>
+              <u-table-column prop="name"
+                              :borderLine="false"
+                              label="指令名称">
+              </u-table-column>
+              <u-table-column prop="content"
+                              :borderLine="false"
+                              :resizable="false"
+                              label="指令数据">
+              </u-table-column>
             </u-table>
 
           </div>
@@ -176,9 +174,7 @@
             </el-radio>
           </div>
           <div class="operation">
-            <el-popconfirm title="确认保存为快速序列吗？" @onConfirm="saveFastSeq">
-              <el-button size="mini" slot="reference">保存为快速序列</el-button>
-            </el-popconfirm>
+            <el-button size="mini" slot="reference" @click="dialogVisible=true">保存为快速序列</el-button>
             <el-button size="mini" @click="setEmpty">置空</el-button>
             <el-button size="mini"
                        type="primary"
@@ -216,14 +212,21 @@
     </div>
     <div>
       <el-dialog
-        title="提示"
+        title="输入指令组名称及描述"
         :visible="dialogVisible"
-        width="30%">
-        <span>这是一段信息</span>
+        width="50%">
+        <el-form ref="form" :model="formTableList" label-width="90px">
+          <el-form-item label="指令组名称">
+            <el-input v-model="formTableList.insTableName"></el-input>
+          </el-form-item>
+          <el-form-item label="指令组描述">
+            <el-input type="textarea" v-model="formTableList.insTabledesc" maxlength="200"></el-input>
+          </el-form-item>
+        </el-form>
         <span slot="footer" class="dialog-footer">
-    <el-button @click="dialogVisible = false">取 消</el-button>
-    <el-button type="primary" @click="dialogVisible = false">确 定</el-button>
-  </span>
+          <el-button @click="dialogVisible = false">取 消</el-button>
+          <el-button type="primary" @click="saveFastSeq">确 定</el-button>
+        </span>
       </el-dialog>
     </div>
   </div>
@@ -236,50 +239,29 @@ import * as echarts from 'echarts'
 import ConstellationHeader from 'components/ConstellationHeader'
 import SendCommand from 'api/sendCommand'
 import SendTimeLine from './sendTimeLine'
-import vuedraggable from 'vuedraggable'
 import subscribe from 'api/sat-user/subscribe.js'
 import telemetryFrame from 'api/sat-telemetry/telemetryFrame'
 import satellite from 'api/sat-information/satellite'
+import dateUtil from 'utils/dateUtil'
 
 export default {
   components: {
     ConstellationHeader,
-    SendTimeLine,
-    vuedraggable
+    SendTimeLine
   },
   data () {
     return {
-      dialogVisible: false,
+      formTableList: {
+        insTableName: '',
+        insTabledesc: ''
+      }, // 弹窗表单
+      dialogVisible: false, // 弹窗显示
       satelliteId: 1,
       isTurn: false, // 头部显示
       tableData: [], // 快速指令列表
       fastSequenceList: [], // 快速指令列表
       value: '', // 快速队列序列选择
-      options: [{
-        label: '热门城市',
-        options: [{
-          value: 'Shanghai',
-          label: '上海'
-        }, {
-          value: 'Beijing',
-          label: '北京'
-        }]
-      }, {
-        label: '城市名',
-        options: [{
-          value: 'Chengdu',
-          label: '成都'
-        }, {
-          value: 'Shenzhen',
-          label: '深圳'
-        }, {
-          value: 'Guangzhou',
-          label: '广州'
-        }, {
-          value: 'Dalian',
-          label: '大连'
-        }]
-      }], // 快速队列列表
+      options: null, // 快速队列列表
       radio: '1', // 队列选项
       isShow: true, // 指令队列进度暂停或开始
       fullscreenLoading: false, // 点击发送快速指令遮罩层
@@ -316,7 +298,7 @@ export default {
         xAxis: [
           {
             type: 'category',
-            data: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+            data: [],
             axisTick: {
               alignWithLabel: true
             }
@@ -332,15 +314,19 @@ export default {
             name: '直接访问',
             type: 'bar',
             barWidth: '60%',
-            data: [10, 52, 200, 334, 390, 330, 220]
+            data: []
           }
         ]
       })
     },
+    changeListMeb (val) {
+      console.log(val)
+    },
     // 查询快速序列列表
     async querySequenceList () {
       let res = await SendCommand.querySequenceList(this.satelliteId)
-      console.log(res)
+      this.options = res.data.info
+      console.log(this.options[0].label)
     },
     // 左侧指令列表点击
     handleClick (tab) {
@@ -354,8 +340,8 @@ export default {
     // 遥感参数查询
 
     // 暂停发送指令
-    async suspendInsSending (satelliteId) {
-      let res = await SendCommand.suspendInsSending(1)
+    async suspendInsSending () {
+      let res = await SendCommand.suspendInsSending(this.satelliteId)
       if (res.status) {
         this.isShow = !this.isShow
       } else {
@@ -363,25 +349,25 @@ export default {
       }
     },
     // 开始发送指令
-    async resumeInsSending (satelliteId) {
-      let res = await SendCommand.resumeInsSending(1)
+    async resumeInsSending () {
+      let res = await SendCommand.resumeInsSending(this.satelliteId)
       if (res.status) {
         this.isShow = !this.isShow
       } else {
-        this.$message.error('重新开始失败')
+        this.$message.error('发送指令失败')
       }
     },
     // 终止发送指令
-    async stopInsSending (satelliteId) {
-      let res = await SendCommand.stopInsSending(1)
+    async stopInsSending () {
+      let res = await SendCommand.stopInsSending(this.satelliteId)
       if (res.status) {
       } else {
         this.$message.error('终止失败')
       }
     },
     // 根据卫星ID获取指令组
-    async queryInstructionGroupBySatelliteId (satelliteId) {
-      let res = await SendCommand.queryInstructionGroupBySatelliteId(1)
+    async queryInstructionGroupBySatelliteId () {
+      let res = await SendCommand.queryInstructionGroupBySatelliteId(this.satelliteId)
       let result = res.data
       if (result.status) {
         this.parameterList = result.info
@@ -399,7 +385,7 @@ export default {
     async insertIns () {
       // 判断是暂停还是开始状态 暂停中可以发送
       if (this.isShow && this.fastSequenceList !== []) {
-        let res = await SendCommand.insertIns(1, this.fastSequenceList).catch(() => {
+        let res = await SendCommand.insertIns(this.satelliteId, this.fastSequenceList).catch(() => {
         })
       } else {
         this.$message.error('当前队列进行中，请暂停后发送')
@@ -407,7 +393,7 @@ export default {
     },
     // 置空数据
     setEmpty () {
-      this.tableData = []
+      this.fastSequenceList = []
     },
     // 获取卫星id
     sendSatelliteId (data) {
@@ -415,12 +401,21 @@ export default {
     },
     // 保存快速序列
     async saveFastSeq () {
-      let insList = []
-      this.fastSequenceList.map(item => {
-        insList.push(item.id)
-      })
-      let res = await subscribe.addQuickSequence(insList, this.satelliteId)
-      this.$message(res.data.info)
+      this.dialogVisible = false
+      if (this.fastSequenceList.length > 0) {
+        let insList = []
+        this.fastSequenceList.map(item => {
+          insList.push(item.id)
+        })
+        await subscribe.addQuickSequence(insList, this.satelliteId)
+          .then(res => {
+            if (res.data.status) {
+              this.setEmpty()
+            }
+          })
+      } else {
+        this.$message('当前没有选中任何指令')
+      }
     },
     /**
      * 初始化WebSocket
@@ -499,24 +494,43 @@ export default {
     },
     // 获取刷新页面后遥测帧数据
     async telemetryFrameQuery () {
-      let res = await telemetryFrame.telemetryFrameQuery(this.satelliteId, 2,)
+      this.searchTimeRange.push(dateUtil.getNowTime())
+      let res = await telemetryFrame.telemetryFrameQuery(this.satelliteId, 2, this.searchTimeRange)
+      console.log(res)
     },
     // 获取当前卫星过境时间
     async telemetryPlan () {
       let res = await satellite.telemetryPlan(this.satelliteId)
-      console.log(res)
+      if (res.data.info) {
+        this.searchTimeRange.push(res.data.info)
+      }
     }
+
   },
   mounted () {
     this.drawLine()
   },
   created () {
-    this.queryInstruction()
+    // this.queryInstruction()
     // this.queryInsGroupBySatId()
     this.queryInstructionGroupBySatelliteId()
     this.initWebSocket()
     this.querySequenceList()
     this.telemetryPlan()
+    this.telemetryFrameQuery()
+  },
+  watch: {
+    value: {
+      handler (val) {
+        this.options.map(item => {
+          let key = item.label
+          if (val === key) {
+            this.fastSequenceList = item.instructionList
+          }
+        })
+      },
+      immediate: false
+    }
   }
 
 }

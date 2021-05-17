@@ -106,15 +106,17 @@
                           style="width: 100%"
                           :default-sort="{prop: 'date', order: 'descending'}"
                           height="50vh"
-                          @header-click="columClick(column, event)">
+                          @header-click="columClick">
                   <el-table-column prop="date"
                                    label="日期"
                                    sortable
-                                   width="180">
+                                   width="180"
+                                   type="selection">
                   </el-table-column>
                   <el-table-column prop="name"
                                    label="姓名"
-                                   width="180">
+                                   width="180"
+                                   type="selection">
                   </el-table-column>
                   <el-table-column prop="address"
                                    label="地址"
@@ -243,10 +245,19 @@ export default {
       }
     },
     // 顶部参数查询按钮
-    parameterList () {
+    async parameterList () {
       this.bomListShow = 1
-      let res = this.teleQueryParam()
-      console.log(res)
+      let res = await ParamDataModel.query(this.dialogChoseList, this.paramType, this.timeType, this.searchTimeRange, false, 1)
+      let list = res.data.info
+      for (const key in list) {
+        list[key].map(item => {
+          this.tableData.push({
+            time: key,
+            value: [item.paramValue]
+          })
+        })
+      }
+      console.log(this.tableData)
     },
     // echart图表
     curveQuery () {
@@ -268,16 +279,13 @@ export default {
     choseAllList () {
       this.choseNumber = this.tableData.length
     },
-    /*
-    *   参数查询
-    * */
-    async teleQueryParam () {
-      let res = await ParamDataModel.query(this.dialogChoseList, this.paramType, this.timeType, this.searchTimeRange, false, 1)
-      console.log(res)
-    },
+
     // 获取卫星id
     sendSatelliteId (data) {
       this.satelliteId = data
+    },
+    columClick (column, event) {
+      console.log(column, event)
     }
   },
   created () {
