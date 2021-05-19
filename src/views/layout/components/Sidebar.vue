@@ -1,6 +1,6 @@
 <template>
   <el-menu class="sidebar__main-menu" router unique-opened :default-active="$route.path"
-           :collapse="isCollapse" background-color="#F0F3F6" text-color="#696969" active-text-color="#409EFF">
+           :collapse="isCollapse" background-color="#FFFFFF" text-color="#696969" active-text-color="#409EFF">
     <SidebarItem :menus="menus"/>
   </el-menu>
 </template>
@@ -26,10 +26,11 @@ export default {
   /* 菜单栏 */
   &__main-menu {
     height: 100vh;
+    border: none !important;
 
     /* 菜单栏（展开态） */
     &:not(.el-menu--collapse) {
-      width: 220px;
+      width: 210px;
     }
 
     /* 菜单栏（折叠态） */

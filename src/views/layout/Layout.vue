@@ -7,17 +7,14 @@
 
     <!-- Container -->
     <el-container>
-
       <!-- 侧边栏菜单 -->
-      <el-aside width="64"
-                class="app__aside">
+      <el-aside width="64" class="app__aside">
         <Sidebar/>
       </el-aside>
 
       <!-- 页面内容container -->
       <el-main class="app__main">
-        <router-view :menu="menu"
-                     :permissions="permissions"/>
+        <router-view :menu="menu" :permissions="permissions"/>
       </el-main>
     </el-container>
 
@@ -80,6 +77,7 @@ body,
   padding: 0;
   height: 100%;
   width: 100%;
+  background: rgb(242, 242, 242);
 }
 
 .app {
@@ -99,6 +97,7 @@ body,
 
   /* 头部 */
   &__header {
+    height: 54px !important;
     padding: 0 !important;
   }
 
@@ -109,7 +108,9 @@ body,
       display: none;
     }
 
-    padding: 10px 20px 0 20px !important;
+    background: white;
+    margin-left: 5px;
+    padding: 5px 20px 0 5px !important;
   }
 }
 </style>

@@ -1,7 +1,14 @@
 <template>
   <div class="navbar__main-container">
-    <!-- hamburger -->
-    <Hamburger/>
+    <!-- hamburger（显示隐藏左侧菜单） -->
+    <!-- <Hamburger/> -->
+
+    <!-- 公司Logo -->
+    <el-image
+      style="width: 90px; height: 72px"
+      :src="logoUrl"
+      fit="scale-down"></el-image>
+
     <!-- 面包屑 -->
     <Breadcrumb/>
     <!-- dragdown -->
@@ -28,7 +35,6 @@
 </template>
 
 <script>
-import Hamburger from './Hamburger'
 import Breadcrumb from './Breadcrumb'
 import { mapState } from 'vuex'
 import UserModel from 'api/UserModel'
@@ -37,11 +43,12 @@ import auth from 'utils/authUtil'
 export default {
   name: 'Navbar',
   components: {
-    Hamburger,
     Breadcrumb
   },
   data () {
-    return {}
+    return {
+      logoUrl: require('../../../assets/images/logo/qxsj-logo.png')
+    }
   },
   methods: {
     async logout () {
@@ -63,7 +70,7 @@ export default {
 <style rel="stylesheet/scss" lang="scss">
 .navbar {
   &__main-container {
-    height: 50px;
+    height: 49px;
     overflow: hidden;
     position: relative;
     background: #fff;
@@ -86,6 +93,7 @@ export default {
     font-size: 17px !important;
     transform: rotate(0deg);
     transition: transform ease 1s;
+
     &:hover {
       transform: rotate(720deg);
     }
