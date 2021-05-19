@@ -7,7 +7,7 @@ export default {
   * @param: satelliteId 卫星id
   * */
   queryAllSubscribe (satelliteId) {
-    return axios.post(`${globalVariable.baseUrl.localUrl}/sat-user/subscribe/queryAllSubscribe`, {
+    return axios.post(`${globalVariable.baseUrl.satManager}/sat-user/subscribe/queryAllSubscribe`, {
       satelliteId: satelliteId
     })
   },
@@ -17,7 +17,7 @@ export default {
   * @param satelliteId 卫星id
   * */
   addQuickSequence (insList, satelliteId) {
-    return axios.post(`${globalVariable.baseUrl.localUrl}/sat-user/user/addQuickSequence`, {
+    return axios.post(`${globalVariable.baseUrl.satManager}/sat-user/user/addQuickSequence`, {
        insList: insList,
       satelliteId: satelliteId
     })

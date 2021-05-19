@@ -6,13 +6,13 @@ export default {
    * 获取星座及卫星列表
    */
   getConstellationAndSatellite () {
-    return axios.post(`${globalVariable.baseUrl.localUrl}/sat-satellite/satellite/queryInfo`, {})
+    return axios.post(`${globalVariable.baseUrl.satManager}/sat-satellite/satellite/queryInfo`, {})
   },
   /**
    * 获取对应卫星的遥测包类型与参数
    */
   queryPackageAndParams (satelliteId) {
-    return axios.post(`${globalVariable.baseUrl.localUrl}/sat-satellite/satellite/queryParamBySatelliteId`, {
+    return axios.post(`${globalVariable.baseUrl.satManager}/sat-satellite/satellite/queryParamBySatelliteId`, {
       satelliteId: satelliteId
     })
   },
@@ -20,7 +20,7 @@ export default {
   * 根据卫星获取过境时间信息
   * */
   telemetryPlan (satelliteId) {
-    return axios.post(`${globalVariable.baseUrl.localUrl}/sat-satellite/satellite/telemetryPlan`, {
+    return axios.post(`${globalVariable.baseUrl.satManager}/sat-satellite/satellite/telemetryPlan`, {
       satelliteId: satelliteId
     })
   }

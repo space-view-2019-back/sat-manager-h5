@@ -9,7 +9,7 @@ export default {
   * @param searchTimeRange:查询时间范围
   * */
   telemetryFrameQuery (satelliteId, timeType, searchTimeRange) {
-    return axios.post(`${globalVariable.baseUrl.localUrl}/sat-telemetry/telemetryFrame/query`, {
+    return axios.post(`${globalVariable.baseUrl.satManager}/sat-telemetry/telemetryFrame/query`, {
       satelliteId: satelliteId,
       timeType: timeType,
       searchTimeRange: searchTimeRange

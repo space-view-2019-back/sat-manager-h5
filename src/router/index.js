@@ -7,13 +7,15 @@ Vue.use(VueRouter)
 
 export const constantRouterMap = [
   {
+    /* 登录页 */
     path: '/login',
     component: _import('system/login/Login'),
     hidden: true
   },
   {
+    /* 404页面 */
     path: '/404',
-    component: _import('404'),
+    component: _import('system/404/404'),
     hidden: true
   },
   {
@@ -29,8 +31,8 @@ export const constantRouterMap = [
     hidden: true,
     children: [
       {
-        path: 'dashboard',
-        component: _import('dashboard/Dashboard')
+        path: '/dashboard',
+        component: _import('system/dashboard/Dashboard')
       },
       {
         path: '/telemetryDisplay/:satelliteId(\\d+)/:paraCodeType(\\w*)',
@@ -75,7 +77,7 @@ export const constantRouterMap = [
       {
         path: '/missionPlanning',
         name: 'missionPlanning',
-        component: _import('businessManagement/missionPlanning/MissionPlanning')
+        component: _import('businessManagement/missionPlan/MissionPlanning')
       },
       {
         path: '/transmissionTask',
@@ -83,30 +85,33 @@ export const constantRouterMap = [
         component: _import('businessManagement/transmissionTask/TransmissionTask')
       },
       {
-        path: '/telemetryList',
-        name: 'telemetryList',
-        component: _import('telemetry/telemetryRealtime/index')
+        /* 实时遥测 */
+        path: '/realTimeTelemetry',
+        name: 'realTimeTelemetry',
+        component: _import('telemetryDisplay/index')
       },
       {
-        path: '/sendCommand',
-        name: 'sendCommand',
-        component: _import('telemetry/telemetrySendCommand/index')
+        /* 指令发送页面 */
+        path: '/instructionSend',
+        name: 'instructionSend',
+        component: _import('instructionSend/index')
       },
       {
-        path: '/historyQuery',
-        name: 'historyQuery',
-        component: _import('telemetry/telemetryQuery/index')
+        /* 遥测查询 */
+        path: '/telemetryQuery',
+        name: 'dataQuery',
+        component: _import('dataQuery/index')
       },
       {
+        /* 任务规划 */
         path: '/missionPlan',
         name: 'missionPlan',
-        component: _import('telemetry/telemetryMissPlan/index')
+        component: _import('businessManagement/missionPlan/index')
       }
     ]
   }
 ]
 
 export default new VueRouter({
-  // routes: constantRouterMap
   routes: constantRouterMap
 })

@@ -12,7 +12,7 @@ export default {
   * @param:satelliteId  卫星id
   * */
   query (paramIds, paramType, timeType, searchTimeRange, isShowInstructionInfo, satelliteId) {
-    return axios.post(`${globalVariable.baseUrl.localUrl}/sat-telemetry/paramData/query`, {
+    return axios.post(`${globalVariable.baseUrl.satManager}/sat-telemetry/paramData/query`, {
       paramIds: paramIds,
       paramType: paramType,
       timeType: timeType,
@@ -30,7 +30,7 @@ export default {
   * @param:satelliteId  卫星id
   * */
   queryOneParam (paramId, paramType, timeType, searchTimeRange, isShowInstructionInfo, satelliteId) {
-    return axios.post(`${globalVariable.baseUrl.localUrl}/sat-telemetry/paramData/queryOneParam`, {
+    return axios.post(`${globalVariable.baseUrl.satManager}/sat-telemetry/paramData/queryOneParam`, {
       paramId: paramId,
       paramType: paramType,
       timeType: timeType,

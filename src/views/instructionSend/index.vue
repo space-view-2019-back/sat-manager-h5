@@ -61,13 +61,6 @@
                style="width:600px;height:190px"></div>
         </div>
       </div>
-      <div class="putItAway">
-        <div class="icon">
-          <i class="el-icon-arrow-up"
-             :class="isTurn?'el-icon-arrow-down':'el-icon-arrow-up'"
-             @click="isTurn = !isTurn"></i>
-        </div>
-      </div>
     </div>
     <!-- 底部三列表格 -->
     <div class="bottom">
@@ -232,13 +225,11 @@
   </div>
 </template>
 <script>
-/**
- * 指令发送页面
- */
+
 import * as echarts from 'echarts'
 import ConstellationHeader from 'components/ConstellationHeader'
+import SendTimeLine from './components/sendTimeLine'
 import SendCommand from 'api/sendCommand'
-import SendTimeLine from './sendTimeLine'
 import subscribe from 'api/sat-user/subscribe.js'
 import telemetryFrame from 'api/sat-telemetry/telemetryFrame'
 import satellite from 'api/sat-information/satellite'
@@ -270,7 +261,7 @@ export default {
       insList: [], // 已选择指令列表
       /* WebSocket */
       websocket: {
-        obj: null,
+        progressWebsocket: null,
         heartbeatIntervalId: null
       },
       paramIdParamMap: {},
@@ -421,30 +412,34 @@ export default {
      * 初始化WebSocket
      */
     initWebSocket () {
-      if (this.websocket.obj) {
-        this.websocket.obj.close()
-        this.websocket.obj = undefined
+      if (this.websocket.progressWebsocket) {
+        this.websocket.progressWebsocket.close()
+        this.websocket.progressWebsocket = undefined
       }
       const uuid = this.$fun.getUUID()
-      const url = 'ws://192.168.10.108:7000/sat-information/infoWebSocket/' + uuid
-      this.websocket.obj = new WebSocket(url, 'chat')
-      this.websocket.obj.onmessage = this.websocket_onmessage
-      this.websocket.obj.onopen = this.websocket_onopen
-      this.websocket.obj.onerror = this.websocket_onerror
-      this.websocket.obj.onclose = this.websocket_close
+      let serverPath = this.$var.baseUrl.satManager
+      if (serverPath.includes('://')) {
+        serverPath = serverPath.substring(serverPath.indexOf('://') + 3)
+      }
+      const url = 'ws://' + serverPath + '/sat-information/infoWebSocket/' + uuid
+      this.websocket.progressWebsocket = new WebSocket(url, 'chat')
+      this.websocket.progressWebsocket.onmessage = this.onProgressWSMessage
+      this.websocket.progressWebsocket.onopen = this.onProgressWSOpen
+      this.websocket.progressWebsocket.onerror = this.onProgressWSError
+      this.websocket.progressWebsocket.onclose = this.onProgressWSClose
     },
     /**
      * 连接建立之后执行回调函数
      */
-    websocket_onopen () {
+    onProgressWSOpen () {
       this.$toastUtil.showNotification('提示', '与服务器连接成功，指令发送显示正常', 'success', 800)
       this.startWebSocketHeartBeat()
     },
     /**
      * 连接建立失败重连
      */
-    websocket_onerror () {
-      this.$toastUtil.showNotification('错误', 'WebSocket断开连接，指令发送显示一场！')
+    onProgressWSError () {
+      this.$toastUtil.showNotification('错误', 'WebSocket断开连接，指令发送显示异常！')
       setTimeout(() => {
         this.initWebSocket()
       }, 3000)
@@ -452,27 +447,27 @@ export default {
     /**
      * 数据接收
      */
-    websocket_onmessage (e) {
-      this.handleWebSocketMessage(e.data)
-    },
-    /**
-     * 数据发送
-     */
-    websocket_send (Data) {
-      this.websocket.obj.send(Data)
+    onProgressWSMessage (e) {
+      this.handleProgressWSMessage(e.data)
     },
     /**
      * 断开连接
      */
-    websocket_close () {
+    onProgressWSClose () {
       this.stopWebSocketHeartBeat()
+    },
+    /**
+     * 数据发送
+     */
+    sendWSMessage (wsObj, message) {
+      wsObj.send(message)
     },
     /**
      * 开始WebSocket与后端的长连接心跳
      */
     startWebSocketHeartBeat () {
       this.websocket.heartbeatIntervalId = setInterval(() => {
-        this.websocket_send(JSON.stringify({ type: 'heart' }))
+        this.sendWSMessage(JSON.stringify({ type: 'heart' }))
       }, 3000)
     },
     /**
@@ -485,7 +480,7 @@ export default {
       }
     },
     // 接受到的后端数据处理
-    handleWebSocketMessage (data) {
+    handleProgressWSMessage (data) {
       data = this.$objectUtil.isJsonString(data)
       if (!data) {
         return

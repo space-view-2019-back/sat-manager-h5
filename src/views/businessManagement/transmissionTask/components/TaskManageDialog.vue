@@ -84,7 +84,7 @@
 
 <script>
 import DataTransmissionTaskModel from 'api/DataTransmissionTaskModel'
-import PlanSelectDialog from 'views/businessManagement/missionPlanning/components/PlanSelectDialog'
+import PlanSelectDialog from 'views/businessManagement/missionPlan/components/PlanSelectDialog'
 import TelemetryPlanModel from 'api/TelemetryPlanModel'
 import PlanLogModel from 'api/PlanLogModel'
 

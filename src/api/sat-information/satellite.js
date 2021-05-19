@@ -7,7 +7,7 @@ export default {
   * @param: satelliteId  所选卫星id
   * */
   telemetryPlan (satelliteId) {
-    return axios.post(`${globalVariable.baseUrl.localUrl}/sat-satellite/satellite/telemetryPlan`, {
+    return axios.post(`${globalVariable.baseUrl.satManager}/sat-satellite/satellite/telemetryPlan`, {
       satelliteId: satelliteId
     })
   }
