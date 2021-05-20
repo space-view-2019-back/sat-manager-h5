@@ -11,7 +11,7 @@ module.exports = {
     parser: 'babel-eslint'
   },
   rules: {
-    'indent': ['off', 2],
+    indent: ['off', 2],
     /* 强制将不变更的let转换成const */
     'prefer-const': 'off',
     'no-console': process.env.NODE_ENV === 'production' ? 'warn' : 'off',
