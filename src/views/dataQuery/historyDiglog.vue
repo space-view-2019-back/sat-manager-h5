@@ -86,7 +86,7 @@
 </template>
 <script>
 import SatelliteModel from 'api/sat_satellite/SatelliteModel'
-import subscribe from 'api/sat-user/subscribe'
+import SubscribeModel from 'api/sat-user/SubscribeModel'
 
 export default {
   props: {
@@ -137,7 +137,7 @@ export default {
     * */
     async subParam () {
       this.activeTrue = 999
-      let res = await subscribe.queryAllSubscribe(1)
+      let res = await SubscribeModel.queryAllSubscribe(1)
       this.diglogArr.tableData = res.data.info
       this.choseFaterId = '订阅参数'
     },
@@ -156,10 +156,10 @@ export default {
       if (code.length > 0) {
         code.map(item => {
           if (item.identitty) {
-            this.dialogChoseList.push(item.identitty)
+            return this.dialogChoseList.push(item.identitty)
           }
         })
-         this.$emit('emitChildChoseList', this.dialogChoseList)
+        this.$emit('emitChildChoseList', this.dialogChoseList)
       } else {
         this.$message('当前没有选择任何参数')
       }

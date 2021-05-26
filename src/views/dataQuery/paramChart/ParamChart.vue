@@ -42,10 +42,10 @@
                        placeholder="时间类型">
               <el-option :key="1"
                          label="星上时间"
-                         :value="1" />
+                         :value="1"/>
               <el-option :key="2"
                          label="实际时间"
-                         :value="2" />
+                         :value="2"/>
             </el-select>
           </el-form-item>
           <!-- 时间选择器 -->
@@ -72,7 +72,8 @@
           <!-- SubmitButton -->
           <el-form-item>
             <el-button type="primary"
-                       @click="QueryByCondition">查询</el-button>
+                       @click="QueryByCondition">查询
+            </el-button>
           </el-form-item>
           <!-- 曲线Loading -->
           <el-form-item style="width: 60px;"
@@ -259,14 +260,17 @@ export default {
         yAxis: {}
       }
       /* 初始化echart obj */
-      this.echartObj = this.$fun.initChart('paramChart', this.echartOption, { renderer: 'svg' })
+      this.echartObj = this.$echartsUtil.initSvgEChartByOption('paramChart', this.echartOption, { renderer: 'svg' })
       /* 监视datazoom resize */
       this.echartObj.on('datazoom', params => {
         let dataZoomId = params.dataZoomId
         switch (dataZoomId) {
           case 'xAxisInsideDataZoom':
           case 'xAxisSliderDataZoom': {
-            let { startValue, endValue } = this.echartObj.getOption().dataZoom[1]
+            let {
+              startValue,
+              endValue
+            } = this.echartObj.getOption().dataZoom[1]
             this.xDataZoom.startValue = startValue
             this.xDataZoom.endValue = endValue
             break
@@ -280,7 +284,10 @@ export default {
         this.isDisplaySlider = true
         let gridIndex = params.seriesIndex
         let currentGrid = this.echartOption.grid[gridIndex]
-        let { y2, height } = currentGrid
+        let {
+          y2,
+          height
+        } = currentGrid
         let currentGridY2 = parseFloat(y2.replace('%', ''))
         let currentGridHeight = parseFloat(height.replace('%', ''))
 
@@ -453,28 +460,28 @@ export default {
       this.echartOption.yAxis = yAxis
       this.echartOption.grid = grid
       this.echartOption.dataZoom.push({
-        id: 'xAxisSliderDataZoom',
-        type: 'slider',
-        xAxisIndex: dataZoomIndex,
-        show: true,
-        startValue: 0,
-        endValue: 500,
-        height: 14,
-        bottom: 5,
-        borderColor: 'transparent',
-        backgroundColor: '#e2e2e2',
-        // 拖拽手柄样式 svg 路径
-        handleIcon: 'M512 512m-208 0a6.5 6.5 0 1 0 416 0 6.5 6.5 0 1 0-416 0Z M512 192C335.264 192 192 335.264 192 512c0 176.736 143.264 320 320 320s320-143.264 320-320C832 335.264 688.736 192 512 192zM512 800c-159.072 0-288-128.928-288-288 0-159.072 128.928-288 288-288s288 128.928 288 288C800 671.072 671.072 800 512 800z',
-        handleColor: '#aab6c6',
-        handleSize: 20,
-        handleStyle: {
-          borderColor: '#aab6c6',
-          shadowBlur: 4,
-          shadowOffsetX: 1,
-          shadowOffsetY: 1,
-          shadowColor: '#e5e5e5'
-        }
-      },
+          id: 'xAxisSliderDataZoom',
+          type: 'slider',
+          xAxisIndex: dataZoomIndex,
+          show: true,
+          startValue: 0,
+          endValue: 500,
+          height: 14,
+          bottom: 5,
+          borderColor: 'transparent',
+          backgroundColor: '#e2e2e2',
+          // 拖拽手柄样式 svg 路径
+          handleIcon: 'M512 512m-208 0a6.5 6.5 0 1 0 416 0 6.5 6.5 0 1 0-416 0Z M512 192C335.264 192 192 335.264 192 512c0 176.736 143.264 320 320 320s320-143.264 320-320C832 335.264 688.736 192 512 192zM512 800c-159.072 0-288-128.928-288-288 0-159.072 128.928-288 288-288s288 128.928 288 288C800 671.072 671.072 800 512 800z',
+          handleColor: '#aab6c6',
+          handleSize: 20,
+          handleStyle: {
+            borderColor: '#aab6c6',
+            shadowBlur: 4,
+            shadowOffsetX: 1,
+            shadowOffsetY: 1,
+            shadowColor: '#e5e5e5'
+          }
+        },
         {
           id: 'xAxisInsideDataZoom',
           type: 'inside',
@@ -687,7 +694,10 @@ export default {
     onPositionSliderInput (positionCurrentValue) {
       let gridIndex = this.positionSlider.gridIndex
       let currentGrid = this.echartOption.grid[gridIndex]
-      let { y2, height } = currentGrid
+      let {
+        y2,
+        height
+      } = currentGrid
       let currentGridY2 = parseFloat(y2.replace('%', ''))
       let currentGridHeight = parseFloat(height.replace('%', ''))
       let positionPreValue = currentGridY2 + currentGridHeight / 2

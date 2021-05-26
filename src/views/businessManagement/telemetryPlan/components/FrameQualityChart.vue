@@ -23,7 +23,12 @@ export default {
   },
   methods: {
     async initFrameQualityChart (plan) {
-      let { actualStartTime, actualEndTime, scheduledEndTime, satelliteId } = plan
+      let {
+        actualStartTime,
+        actualEndTime,
+        scheduledEndTime,
+        satelliteId
+      } = plan
       let condition = {
         satelliteId
       }
@@ -109,7 +114,7 @@ export default {
         }
       }
       /* 初始化echart obj */
-      this.chart.object = this.$fun.initChart('frameQualityChart', this.chart.option, { renderer: 'svg' })
+      this.chart.object = this.$echartsUtil.initSvgEChartByOption('frameQualityChart', this.chart.option, { renderer: 'svg' })
       this.chart.object.resize({
         height: '200px'
       })

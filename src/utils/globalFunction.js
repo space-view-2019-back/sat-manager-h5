@@ -71,15 +71,6 @@ export default {
     }
   },
   /**
-   * 初始化ECharts
-   */
-  initChart (id, option) {
-    let chartDivDom = document.getElementById(id)
-    let echartsObj = echarts.init(chartDivDom)
-    echartsObj.setOption(option)
-    return echartsObj
-  },
-  /**
    * 防抖函数(用法如下方示例)
    */
   /*

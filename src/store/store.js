@@ -3,6 +3,7 @@ import Vuex from 'vuex'
 import user from 'store/modules/user'
 import sidebar from 'store/modules/sidebar'
 import permission from 'store/modules/permission'
+import instructionSend from 'store/modules/instructionSend'
 import getters from 'store/getters'
 
 Vue.use(Vuex)
@@ -11,7 +12,8 @@ export default new Vuex.Store({
   modules: {
     user,
     sidebar,
-    permission
+    permission,
+    instructionSend
   },
   getters
 })

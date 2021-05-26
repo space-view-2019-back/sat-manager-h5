@@ -22,6 +22,7 @@
     "qs": "^6.10.1",
     "register-service-worker": "^1.7.2",
     "sass-loader": "^10.2.0",
+    "sortablejs": "^1.13.0",
     "umy-ui": "^1.1.6",
     "view-design": "^4.5.0",
     "vue": "^2.6.12",

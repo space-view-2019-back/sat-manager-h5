@@ -25,7 +25,7 @@ export default {
 .sidebar {
   /* 菜单栏 */
   &__main-menu {
-    height: 100vh;
+    height: 100%;
     border: none !important;
 
     /* 菜单栏（展开态） */

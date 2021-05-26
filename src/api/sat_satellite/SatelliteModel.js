@@ -6,7 +6,7 @@ export default {
    * 获取星座及卫星列表
    */
   getConstellationAndSatellite () {
-    return axios.post(`${globalVariable.baseUrl.satManager}/sat-satellite/satellite/queryInfo`, {})
+    return axios.post(`${globalVariable.baseUrl.satManager}/sat-satellite/satellite/querySatelliteGroup`, {})
   },
   /**
    * 获取对应卫星的遥测包类型与参数

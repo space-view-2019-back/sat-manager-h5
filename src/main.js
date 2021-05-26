@@ -20,6 +20,8 @@ import arrayUtil from 'utils/arrayUtil'
 import objectUtil from 'utils/objectUtil'
 import desUtil from 'utils/desUtil'
 import dateUtil from 'utils/dateUtil'
+import storageUtil from 'utils/storageUtil'
+import echartsUtil from 'utils/echartsUtil'
 /* UmyUi */
 import UmyUi from 'umy-ui'
 import 'umy-ui/lib/theme-chalk/index.css' // 引入样式
@@ -37,8 +39,6 @@ import ViewUI from 'view-design'
 import 'view-design/dist/styles/iview.css'
 // less
 import less from 'less'
-import storageUtil from 'utils/storageUtil'
-// umi
 
 Vue.use(less)
 Vue.use(directives)
@@ -62,6 +62,7 @@ Vue.prototype.$desUtil = desUtil
 Vue.prototype.$objectUtil = objectUtil
 Vue.prototype.$dateUtil = dateUtil
 Vue.prototype.$storageUtil = storageUtil
+Vue.prototype.$echartsUtil = echartsUtil
 
 Vue.config.productionTip = false
 

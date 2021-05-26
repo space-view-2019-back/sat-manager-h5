@@ -11,18 +11,18 @@
                           :czml="czml"
                           :show="true"
                           @dblclick="dblclick"
-                          @click="click" />
+                          @click="click"/>
 
       <vc-entity v-for="(station,index) in stations"
                  :key="index"
                  :position="station.position"
                  :description="station.name">
         <vc-graphics-point :color="station.pointColor"
-                           :pixelSize="9" />
+                           :pixelSize="9"/>
         <vc-graphics-label font="18px sans-serif"
                            :text="station.name"
                            :fillColor="station.labelColor"
-                           :pixelOffset="JSON.parse(station.labelOffset)" />
+                           :pixelOffset="JSON.parse(station.labelOffset)"/>
       </vc-entity>
 
     </vc-viewer>
@@ -30,6 +30,7 @@
 </template>
 <script>
 import CesiumModel from 'api/CesiumModel'
+
 export default {
   props: {
     /**
@@ -50,12 +51,12 @@ export default {
         animation: false, /* 时间流速调节 */
         timeline: false, /* 时间线 */
         shouldAnimate: true, /* 自动流动时间 */
-        logo: false,/* 显示默认logo */
+        logo: false/* 显示默认logo */
 
       },
       czml: '',
       list: this.childList,
-      cesiumInstance: null,
+      cesiumInstance: null
 
     }
   },
@@ -68,20 +69,21 @@ export default {
       // this.cesiumInstance = e
     },
     dblclick (e) {
-      console.log(e);
+      console.log(e)
     },
     click (e) {
-      console.log(e);
+      console.log(e)
     },
     async getCzmlData (cesiumInstance) {
       let result = await CesiumModel.getAllCzmlData()
-      this.czml = result.data;
-      //console.log(cesiumInstance)
-
+      this.czml = result.data
+      // console.log(cesiumInstance)
     },
     onViewerReady (cesiumInstance) {
-
-      const { Cesium, viewer } = cesiumInstance
+      const {
+        Cesium,
+        viewer
+      } = cesiumInstance
       this.cesiumInstance = cesiumInstance
       /* 先切换时间流速为real-time，下一步再切换回来，用于解决czml显示不全的bug */
       viewer.clock.clockStep = Cesium.ClockStep.SYSTEM_CLOCK
@@ -112,15 +114,15 @@ export default {
       /* 设置时间日期格式化处理函数 */
       // viewer.animation.viewModel.dateFormatter = this.localeDateTimeFormatter
       // viewer.animation.viewModel.timeFormatter = this.localeTimeFormatter
-      //禁止默认行为
+      // 禁止默认行为
       // viewer.scene.screenSpaceCameraController.enableRotate = false;
       // viewer.scene.screenSpaceCameraController.enableTranslate = false;
       // viewer.scene.screenSpaceCameraController.enableZoom = false;
       // viewer.scene.screenSpaceCameraController.enableTilt = false;
       // viewer.scene.screenSpaceCameraController.enableLook = false;
-      //背景色透明
-      viewer.scene.skyBox.show = false;
-      viewer.scene.backgroundColor = new Cesium.Color(0.0, 0.0, 0.0, 0.0);
+      // 背景色透明
+      viewer.scene.skyBox.show = false
+      viewer.scene.backgroundColor = new Cesium.Color(0.0, 0.0, 0.0, 0.0)
     },
     /**
      * 时间日期格式化函数，用于将界面左下角Clock显示的时间本地化，代码显示报错不用管，实际不报错
@@ -165,7 +167,6 @@ export default {
           console.log(this.cesiumInstance)
           console.log(val)
         }
-
       },
       immediate: true
 
