@@ -14,7 +14,7 @@
 
       <!-- 页面内容container -->
       <el-main class="app__main">
-        <router-view :menu="menu" :permissions="permissions"/>
+        <router-view ref="contentContainer" :menu="menu" :permissions="permissions"/>
       </el-main>
     </el-container>
 
@@ -46,11 +46,19 @@ export default {
   created () {
     this.getMenuByUrl()
   },
+  mounted () {
+    this.initAppMainContentContainerHeight()
+  },
   methods: {
     async getMenuByUrl () {
       let path = this.$route.path
       let promise = await MenuModel.getMenuByUrl(path)
       this.menu = promise.data.info
+    },
+    initAppMainContentContainerHeight () {
+      const headerHeight = 54
+      const appMainPadding = 5
+      this.$refs.contentContainer.$el.style.height = (document.body.clientHeight - headerHeight - appMainPadding) + 'px'
     }
   },
   watch: {
