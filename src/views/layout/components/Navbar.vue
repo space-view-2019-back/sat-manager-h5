@@ -1,7 +1,7 @@
 <template>
   <div class="navbar__main-container">
-    <!-- hamburger（显示隐藏左侧菜单） -->
-    <!-- <Hamburger/> -->
+    <!-- hamburger（显示隐藏左侧菜单）-->
+    <Hamburger/>
 
     <!-- 公司Logo -->
     <el-image
@@ -36,6 +36,7 @@
 
 <script>
 import Breadcrumb from './Breadcrumb'
+import Hamburger from './Hamburger'
 import { mapState } from 'vuex'
 import UserModel from 'api/UserModel'
 import auth from 'utils/authUtil'
@@ -43,7 +44,8 @@ import auth from 'utils/authUtil'
 export default {
   name: 'Navbar',
   components: {
-    Breadcrumb
+    Breadcrumb,
+    Hamburger
   },
   data () {
     return {
