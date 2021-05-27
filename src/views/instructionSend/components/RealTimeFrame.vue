@@ -116,7 +116,7 @@ export default {
      * 更新遥测帧质量图时间
      */
     async updateFrameQualityChart () {
-      let promise = await SatelliteModel.telemetryPlan(this.satellite.id)
+      let promise = await SatelliteModel.preTelemetryPlan(this.satellite.id)
       if (!promise.data.status) {
         return
       }

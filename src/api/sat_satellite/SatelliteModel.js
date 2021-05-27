@@ -16,11 +16,19 @@ export default {
       satelliteId: satelliteId
     })
   },
-  /*
-  * 根据卫星获取过境时间信息
-  * */
+  /**
+   * 根据卫星获取过境时间信息
+   */
   telemetryPlan (satelliteId) {
     return axios.post(`${globalVariable.baseUrl.satManager}/sat-satellite/satellite/telemetryPlan`, {
+      satelliteId: satelliteId
+    })
+  },
+  /**
+   * 获取上一圈测控圈次或当前正过境测控圈次
+   */
+  preTelemetryPlan (satelliteId) {
+    return axios.post(`${globalVariable.baseUrl.satManager}/sat-satellite/satellite/preTelemetryPlan`, {
       satelliteId: satelliteId
     })
   }
