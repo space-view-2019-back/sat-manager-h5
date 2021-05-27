@@ -29,6 +29,9 @@ export default {
       this.initFrameEcharts()
     })
   },
+  beforeDestroy () {
+    clearInterval(this.frameChart.updateIntervalId)
+  },
   methods: {
     initFrameEcharts () {
       let options = {

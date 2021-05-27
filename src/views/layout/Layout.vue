@@ -67,6 +67,9 @@ export default {
      */
     $route (to, from) {
       this.getMenuByUrl()
+      this.$nextTick(() => {
+        this.initAppMainContentContainerHeight()
+      })
     }
   },
   computed: {
