@@ -91,7 +91,7 @@ export default {
       let satellite = this.satelliteSelect.options.filter(item => {
         return item.cnName === satelliteName
       })[0]
-      this.$parent.onSatelliteChange(satellite)
+      this.$emit('onSatelliteChange', satellite)
     }
   }
 }

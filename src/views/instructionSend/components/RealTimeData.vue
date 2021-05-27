@@ -32,7 +32,9 @@ export default {
   },
   methods: {
     initTableHeight () {
-      this.tableHeight = document.getElementsByClassName('instruction-send__telemetry-container')[0].clientHeight
+      this.$nextTick(() => {
+        this.tableHeight = document.getElementsByClassName('instruction-send__telemetry-container')[0].clientHeight
+      })
     }
   },
   computed: {

@@ -71,7 +71,6 @@ export default {
       this.roleTable.isLoading = false
     },
     async removeRole ($index) {
-      debugger
       let role = this.roleTable.data[$index]
       let promise = await RoleModel.removeRole(role.id)
       if (promise.data.status) {

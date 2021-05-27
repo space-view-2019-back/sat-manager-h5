@@ -38,7 +38,7 @@
     </el-card>
 
     <!-- 已选指令框 -->
-    <el-card shadow="never" :body-style="{padding:'0 2% 0 2%'}"
+    <el-card shadow="never" :body-style="{padding:'0 2% 0 2%',height:'100%'}"
              class="instruction-chose__ins-selected-container">
       <!-- 选择快速序列 -->
       <div class="instruction-chose__fast-sequence-container">
@@ -290,11 +290,11 @@ export default {
      * 查询快速序列
      */
     async queryInsSequence () {
-      // let promise = await UserModel.querySequenceList(this.satellite.id)
-      // this.insSelected.insSequence.sequenceList = promise.data.info
+      let promise = await UserModel.querySequenceList(this.satellite.id)
+      this.insSelected.insSequence.sequenceList = promise.data.info
 
       // !!!!!!!!!!!测试数据
-      this.insSelected.insSequence.sequenceList = JSON.parse('{"status":true,"info":[{"id":"1392322326093778945","name":"测试用","content":"1386145808998465536,1386145809136877568,1386145809434673152,1386145809573085184","instructionList":[{"id":"1386145808998465536","code":"K003","name":"星载机主关备开"},{"id":"1386145809136877568","code":"K007","name":"OC指令7（备用）"},{"id":"1386145809434673152","code":"K013","name":"测控相干关"},{"id":"1386145809573085184","code":"K008","name":"测控FPGA复位"}]},{"id":"1392325250962395137","name":"测试用1","content":"1386145808998465536,1386145809136877568,1386145809434673152,1386145809573085184","instructionList":[{"id":"1386145808998465536","code":"K003","name":"星载机主关备开"},{"id":"1386145809136877568","code":"K007","name":"OC指令7（备用）"},{"id":"1386145809434673152","code":"K013","name":"测控相干关"},{"id":"1386145809573085184","code":"K008","name":"测控FPGA复位"}]}]}').info
+      // this.insSelected.insSequence.sequenceList = JSON.parse('{"status":true,"info":[{"id":"1392322326093778945","name":"测试用","content":"1386145808998465536,1386145809136877568,1386145809434673152,1386145809573085184","instructionList":[{"id":"1386145808998465536","code":"K003","name":"星载机主关备开"},{"id":"1386145809136877568","code":"K007","name":"OC指令7（备用）"},{"id":"1386145809434673152","code":"K013","name":"测控相干关"},{"id":"1386145809573085184","code":"K008","name":"测控FPGA复位"}]},{"id":"1392325250962395137","name":"测试用1","content":"1386145808998465536,1386145809136877568,1386145809434673152,1386145809573085184","instructionList":[{"id":"1386145808998465536","code":"K003","name":"星载机主关备开"},{"id":"1386145809136877568","code":"K007","name":"OC指令7（备用）"},{"id":"1386145809434673152","code":"K013","name":"测控相干关"},{"id":"1386145809573085184","code":"K008","name":"测控FPGA复位"}]}]}').info
     },
     /**
      * 用户选择指令序列时触发
@@ -409,6 +409,11 @@ export default {
       height: 100%;
       margin-left: 5px;
 
+      /* 已选指令容器 */
+      .el-card {
+        height: 80%;
+      }
+
       .instruction-chose {
         /* 快速序列 */
         &__fast-sequence-container {
@@ -416,7 +421,7 @@ export default {
           align-items: center;
           justify-content: center;
           padding: 10px 0 10px 0;
-          height: 5vh;
+          height: 10%;
 
           p {
             font-size: 13px;
@@ -440,7 +445,7 @@ export default {
         &__insert-method-container {
           display: flex;
           align-items: center;
-          height: 2.5vh;
+          height: 5%;
           margin-left: 2%;
         }
 
@@ -448,7 +453,7 @@ export default {
         &__send-operation-container {
           display: flex;
           justify-content: flex-end;
-          height: 3vh;
+          height: 5%;
         }
       }
 

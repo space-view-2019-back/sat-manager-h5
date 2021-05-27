@@ -1,7 +1,7 @@
 <template>
   <div>
-    <!-- 星座卫星选择头 -->
-    <ConstellationHeader/>
+    <!-- 星座选择头 -->
+    <PageHeader class="instruction-send__constellation-container"/>
 
     <!-- 遥测内容container -->
     <div class="instruction-send__telemetry-container">
@@ -30,16 +30,15 @@
 </template>
 
 <script>
-import ConstellationHeader from 'components/ConstellationHeader'
+import PageHeader from './components/PageHeader'
 import RealTimeData from './components/RealTimeData'
 import RealTimeFrame from './components/RealTimeFrame'
 import InstructionChose from './components/InstructionChose'
 import SendTimeLine from './components/SendTimeline'
-import store from 'store/store'
 
 export default {
   components: {
-    ConstellationHeader,
+    PageHeader,
     RealTimeData,
     RealTimeFrame,
     InstructionChose,
@@ -48,18 +47,19 @@ export default {
   data () {
     return {}
   },
-  methods: {
-    onSatelliteChange (satellite) {
-      store.commit('instructionSend/SET_SATELLITE', satellite)
-    }
-  }
+  methods: {}
 }
 </script>
 
 <style rel="stylesheet/scss" lang="scss">
 .instruction-send {
+  &__constellation-container {
+    height: 5%;
+  }
+
   &__telemetry-container {
     display: flex;
+    height: 35%;
 
     .instruction-send {
       &__label {
@@ -80,29 +80,26 @@ export default {
 
       &__real-time-data {
         width: 42vw;
-        height: 25vh;
       }
 
       &__real-time-frame {
         width: 42vw;
-        height: 25vh;
       }
     }
   }
 
   &__instruction-container {
     display: flex;
+    height: 60%;
 
     .instruction-send {
       /* 指令选择 */
       &__instruction-chose {
-        height: 57vh;
         width: 70vw;
       }
 
       /* 指令发送时间轴 */
       &__send-time-line {
-        height: 57vh;
         width: 30vw;
       }
     }

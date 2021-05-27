@@ -163,7 +163,6 @@ export default {
     list: {
       handler (val) {
         if (!val) {
-          debugger
           console.log(this.cesiumInstance)
           console.log(val)
         }

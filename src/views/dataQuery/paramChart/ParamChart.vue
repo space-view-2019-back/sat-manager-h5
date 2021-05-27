@@ -536,7 +536,7 @@ export default {
         })
         dataAll[dataIndex] = dataChildren
       }
-      debugger
+
       return dataAll
     },
     /**

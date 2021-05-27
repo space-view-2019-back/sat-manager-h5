@@ -52,7 +52,7 @@ const errorHandle = (status, other) => {
 }
 
 // 创建axios实例
-var instance = axios.create({
+let instance = axios.create({
   timeout: 1000 * 60 * 2,
   withCredentials: true
 })

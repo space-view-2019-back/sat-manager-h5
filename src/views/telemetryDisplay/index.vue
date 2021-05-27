@@ -3,7 +3,7 @@
     <div class="header">
       <!-- 星座与卫星Header -->
       <div class="top">
-        <ConstellationHeader @sendSatelliteId="sendSatelliteId"></ConstellationHeader>
+        <ConstellationHeader @onSatelliteChange="sendSatelliteId"></ConstellationHeader>
       </div>
       <!-- 遥测包分类 -->
       <div class="bottom" v-show="claifyListShow">
@@ -155,9 +155,14 @@ export default {
     },
     // 获取卫星id
     sendSatelliteId (data) {
-      this.satelliteId = data
+      this.satelliteId = data.id
     }
 
+  },
+  watch: {
+    satelliteId (newSat, oldSat) {
+      this.queryPackageAndParams()
+    }
   }
 
 }

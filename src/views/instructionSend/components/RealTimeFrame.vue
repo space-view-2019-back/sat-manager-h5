@@ -7,6 +7,10 @@
 
 <script>
 
+import { mapState } from 'vuex'
+import TelemetryFrameModel from 'api/sat-telemetry/TelemetryFrameModel'
+import SatelliteModel from 'api/sat_satellite/SatelliteModel'
+
 export default {
   data () {
     return {
@@ -15,12 +19,15 @@ export default {
        */
       frameChart: {
         obj: null,
-        options: null
+        options: null,
+        updateIntervalId: null
       }
     }
   },
   mounted () {
-    this.initFrameEcharts()
+    this.$nextTick(() => {
+      this.initFrameEcharts()
+    })
   },
   methods: {
     initFrameEcharts () {
@@ -58,9 +65,7 @@ export default {
         xAxis: [
           {
             type: 'category',
-            data: ['15:33:01',
-              '15:33:02', '15:33:03', '15:33:04',
-              '15:33:05', '15:33:06', '15:33:07']
+            data: []
           }
         ],
         yAxis: [
@@ -73,8 +78,7 @@ export default {
             name: '正确帧',
             type: 'bar',
             stack: '遥测帧',
-            data: [1, 1, 0, 1, 2, 0, 2],
-            barWidth: 30,
+            data: [],
             itemStyle: {
               normal: {
                 color: '#16A5A3'
@@ -85,8 +89,7 @@ export default {
             name: '错误帧',
             type: 'bar',
             stack: '遥测帧',
-            data: [1, 2, 0, 2, 1, 0, 0],
-            barWidth: 30,
+            data: [],
             itemStyle: {
               normal: {
                 color: '#EC6091'
@@ -97,8 +100,7 @@ export default {
             name: '空帧',
             type: 'bar',
             stack: '遥测帧',
-            data: [0, 0, 1, 0, 0, 1, 0],
-            barWidth: 30,
+            data: [],
             itemStyle: {
               normal: {
                 color: '#fbc78d'
@@ -109,6 +111,96 @@ export default {
       }
       this.frameChart.options = options
       this.frameChart.obj = this.$echartsUtil.initEChartByOption('frameEcharts', options)
+    },
+    /**
+     * 更新遥测帧质量图时间
+     */
+    async updateFrameQualityChart () {
+      let promise = await SatelliteModel.telemetryPlan(this.satellite.id)
+      if (!promise.data.status) {
+        return
+      }
+      let telemetryPlanId = promise.data.info.id
+      // !!!!!!测试数据
+      // let telemetryPlanId = '1397034400927977473'
+      let framePromise = await TelemetryFrameModel.queryFrameQualityData(telemetryPlanId)
+      let frameDataQualityArr = framePromise.data.info
+      let timeArr = []
+      let rightArr = []
+      let wrongArr = []
+      let emptyArr = []
+      frameDataQualityArr.forEach(frameDataQuality => {
+        timeArr.push(frameDataQuality.current)
+        rightArr.push(frameDataQuality.rightCount)
+        wrongArr.push(frameDataQuality.wrongCount)
+        emptyArr.push(frameDataQuality.emptyCount)
+      })
+
+      let options = {
+        xAxis: [
+          {
+            type: 'category',
+            data: timeArr
+          }
+        ],
+        series: [
+          {
+            name: '正确帧',
+            type: 'bar',
+            stack: '遥测帧',
+            data: rightArr,
+            itemStyle: {
+              normal: {
+                color: '#16A5A3'
+              }
+            }
+          },
+          {
+            name: '错误帧',
+            type: 'bar',
+            stack: '遥测帧',
+            data: wrongArr,
+            itemStyle: {
+              normal: {
+                color: '#EC6091'
+              }
+            }
+          },
+          {
+            name: '空帧',
+            type: 'bar',
+            stack: '遥测帧',
+            data: emptyArr,
+            itemStyle: {
+              normal: {
+                color: '#fbc78d'
+              }
+            }
+          }
+        ]
+      }
+      this.frameChart.obj.setOption(options)
+    }
+  },
+  computed: {
+    ...mapState({
+      satellite: state => state.instructionSend.satellite
+    })
+  },
+  watch: {
+    satellite (newSat, oldSat) {
+      let satId = newSat.id
+      if (!satId) {
+        return
+      }
+      /* 更新遥测帧数据信息 */
+      if (this.frameChart.updateIntervalId) {
+        clearInterval(this.frameChart.updateIntervalId)
+        this.frameChart.updateIntervalId = null
+      }
+      this.frameChart.updateIntervalId = setInterval(() => {
+        this.updateFrameQualityChart()
+      }, 1000)
     }
   }
 }
