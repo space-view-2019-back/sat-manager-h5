@@ -114,7 +114,7 @@ export default {
         }
       }
       /* 初始化echart obj */
-      this.chart.object = this.$echartsUtil.initSvgEChartByOption('frameQualityChart', this.chart.option, { renderer: 'svg' })
+      this.chart.object = this.$echartsUtil.initSvgEChart(document.getElementById('frameQualityChart'), this.chart.option, { renderer: 'svg' })
       this.chart.object.resize({
         height: '200px'
       })

@@ -1,0 +1,37 @@
+import objectUtil from 'utils/objectUtil'
+
+export default {
+  namespaced: true,
+  state: {
+    satellite: null, // 当前选择的卫星
+    displayParams: [], // 当前选择的遥测参数,
+    packageNameBParamsMap: [], // 当前卫星的全部遥测包
+    currentTelemetryPlan: {}, // 当前遥测圈次
+    subscribedParamIds: [], // 所有的订阅参数的id
+    subscribedParamsMap: {} // 订阅的遥测参数，key-paramId value-param
+  },
+  mutations: {
+    SET_SATELLITE: (state, satellite) => {
+      state.satellite = satellite
+    },
+    SET_DISPLAY_PARAMS: (state, displayParams) => {
+      state.displayParams = displayParams
+    },
+    SET_PACKAGE_NAME_BPARAMS_MAP: (state, packageNameBParamsMap) => {
+      state.packageNameBParamsMap = packageNameBParamsMap
+    },
+    SET_CURRENT_TELEMETRY_PLAN: (state, currentTelemetryPlan) => {
+      state.currentTelemetryPlan = currentTelemetryPlan
+    },
+    SET_SUBSCRIBED_PARAM_IDS: (state, subscribedParamIds) => {
+      /* 这样变化才能被watch到 */
+      state.subscribedParamIds = objectUtil.deepClone(subscribedParamIds)
+    },
+    SET_SUBSCRIBED_PARAMS_MAP: (state, subscribedParamsMap) => {
+      /* 这样变化才能被watch到 */
+      state.subscribedParamsMap = objectUtil.deepClone(subscribedParamsMap)
+    }
+  },
+  actions: {},
+  getters: {}
+}

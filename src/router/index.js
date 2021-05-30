@@ -35,11 +35,6 @@ export const constantRouterMap = [
         component: _import('system/dashboard/Dashboard')
       },
       {
-        path: '/telemetryDisplay/:satelliteId(\\d+)/:paraCodeType(\\w*)',
-        name: 'telemetryDisplay',
-        component: _import('telemetryDisplay/TelemetryDisplay')
-      },
-      {
         path: '/paramQuery',
         name: 'paramQuery',
         component: _import('dataQuery/paramQuery/ParamQuery')
@@ -85,12 +80,6 @@ export const constantRouterMap = [
         component: _import('businessManagement/transmissionTask/TransmissionTask')
       },
       {
-        /* 实时遥测 */
-        path: '/realTimeTelemetry',
-        name: 'realTimeTelemetry',
-        component: _import('telemetryDisplay/index')
-      },
-      {
         /* 指令发送页面 */
         path: '/instructionSend',
         name: 'instructionSend',
@@ -107,6 +96,12 @@ export const constantRouterMap = [
         path: '/missionPlan',
         name: 'missionPlan',
         component: _import('businessManagement/missionPlan/index')
+      },
+      {
+        /* 实时遥测 */
+        path: '/realTimeTelemetry1',
+        name: 'realTimeTelemetry1',
+        component: _import('realTimeTelemetry/index')
       }
     ]
   }

@@ -260,7 +260,7 @@ export default {
         yAxis: {}
       }
       /* 初始化echart obj */
-      this.echartObj = this.$echartsUtil.initSvgEChartByOption('paramChart', this.echartOption, { renderer: 'svg' })
+      this.echartObj = this.$echartsUtil.initSvgEChart(document.getElementById('paramChart'), this.echartOption, { renderer: 'svg' })
       /* 监视datazoom resize */
       this.echartObj.on('datazoom', params => {
         let dataZoomId = params.dataZoomId

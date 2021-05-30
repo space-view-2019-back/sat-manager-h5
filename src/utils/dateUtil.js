@@ -62,14 +62,10 @@ export default {
     }
     return false
   },
-  /*
-  * 获取当前时间
-  * */
-  getNowTime () {
-    let myData = new Date()
-    let nowTime = myData.toLocaleString('chinese', { hour12: false })
-    nowTime = nowTime.replace(/(\/)/g, '-')
-    return nowTime
+  /**
+   * 获取当前时间
+   */
+  getCurrentTime () {
+    return this.format(new Date(), 'yyyy-MM-dd HH:mm:ss')
   }
-
 }

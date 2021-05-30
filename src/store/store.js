@@ -4,6 +4,7 @@ import user from 'store/modules/user'
 import sidebar from 'store/modules/sidebar'
 import permission from 'store/modules/permission'
 import instructionSend from 'store/modules/instructionSend'
+import realTimeDisplay from 'store/modules/realTimeDisplay'
 import getters from 'store/getters'
 
 Vue.use(Vuex)
@@ -13,7 +14,8 @@ export default new Vuex.Store({
     user,
     sidebar,
     permission,
-    instructionSend
+    instructionSend,
+    realTimeDisplay
   },
   getters
 })

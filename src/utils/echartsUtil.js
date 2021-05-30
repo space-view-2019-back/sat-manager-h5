@@ -4,31 +4,19 @@ export default {
   /**
    * 初始化ECharts
    */
-  initEChart (id) {
-    let chartDivDom = document.getElementById(id)
-    return echarts.init(chartDivDom)
-  },
-  /**
-   * 初始化ECharts
-   */
-  initEChartByOption (id, option) {
-    let echartsObj = this.initEChart(id)
-    echartsObj.setOption(option)
-    return echartsObj
+  initEChart (dom, option) {
+    let chart = echarts.init(dom)
+    if (option) {
+      chart.setOption(option)
+    }
+    return chart
   },
   /**
    * 初始化ECharts SVG
    */
-  initSvgEChart (id) {
-    let chartDivDom = document.getElementById(id)
-    return echarts.init(chartDivDom, null, { renderer: 'svg' })
-  },
-  /**
-   * 初始化ECharts SVG
-   */
-  initSvgEChartByOption (id, option) {
-    let echartsObj = this.initSvgEChart(id)
-    echartsObj.setOption(option)
-    return echartsObj
+  initSvgEChart (dom, option) {
+    let chart = echarts.init(dom, null, { renderer: 'svg' })
+    chart.setOption(option)
+    return chart
   }
 }
