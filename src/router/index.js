@@ -99,8 +99,8 @@ export const constantRouterMap = [
       },
       {
         /* 实时遥测 */
-        path: '/realTimeTelemetry1',
-        name: 'realTimeTelemetry1',
+        path: '/realTimeTelemetry',
+        name: 'realTimeTelemetry',
         component: _import('realTimeTelemetry/index')
       }
     ]
