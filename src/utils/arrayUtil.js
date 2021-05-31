@@ -39,5 +39,18 @@ export default {
    */
   isEmpty (arr) {
     return !this.isNotEmpty(arr)
+  },
+  /**
+   * array分成长度为subGroupLength的小数组并返回新数组
+   * @param array 数组
+   * @param subGroupLength 分组长度
+   */
+  splitToFixedLength (array, subGroupLength) {
+    let index = 0
+    let newArray = []
+    while (index < array.length) {
+      newArray.push(array.slice(index, index += subGroupLength))
+    }
+    return newArray
   }
 }

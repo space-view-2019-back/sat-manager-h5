@@ -98,9 +98,7 @@ export default {
       /* 获取当前过境圈次 */
       let promise = await SatelliteModel.preTelemetryPlan(satellite.id)
       let currentTelemetryPlan = promise.data.info
-      if (currentTelemetryPlan) {
-        store.commit('realTimeDisplay/SET_CURRENT_TELEMETRY_PLAN', currentTelemetryPlan)
-      }
+      store.commit('realTimeDisplay/SET_CURRENT_TELEMETRY_PLAN', currentTelemetryPlan === null ? currentTelemetryPlan : null)
     },
     /**
      * 重新查询所有星包与参数
@@ -122,6 +120,7 @@ export default {
         this.packageCheckbox.isIndeterminate = false
         this.packageCheckbox.checkedPackageNames = []
       }
+      this.onCheckedPackageChange()
     },
     /**
      * 已选遥测包变更触发事件

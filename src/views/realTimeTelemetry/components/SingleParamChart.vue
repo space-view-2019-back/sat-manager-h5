@@ -70,6 +70,10 @@ export default {
       this.chart.obj = this.$echartsUtil.initEChart(document.getElementsByClassName(`${this.param.id}_ParamChart`)[0], option)
     },
     async getHistoryData () {
+      if (!this.currentTelemetryPlan) {
+        return
+      }
+
       let promise = await ParamDataModel.query(this.param.satelliteId, [this.param.id], 2, 2
         , [this.currentTelemetryPlan.actualStartTime, this.$dateUtil.getCurrentTime()], false)
       let allData = promise.data.info

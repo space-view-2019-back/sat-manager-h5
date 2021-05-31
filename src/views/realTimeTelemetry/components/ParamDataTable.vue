@@ -224,15 +224,28 @@ export default {
      * 修改通过WebSocket订阅的参数
      */
     changeWSSubscribedParam (params) {
-      let paramIds = params.map(param => {
-        return param.id
-      }).join(',')
-
-      let connectKey = {
+      /* 清除原有订阅参数 */
+      let clearKey = {
         type: 'param',
-        params: paramIds
+        params: '',
+        clearParams: true
       }
-      this.sendWSMessage(JSON.stringify(connectKey))
+      this.sendWSMessage(JSON.stringify(clearKey))
+
+      /* 参数拆分 */
+      let smallGroup = this.$arrayUtil.splitToFixedLength(params, 200)
+      smallGroup.forEach(params => {
+        let paramIds = params.map(param => {
+          return param.id
+        }).join(',')
+
+        let subcribeKey = {
+          type: 'param',
+          params: paramIds,
+          clearParams: false
+        }
+        this.sendWSMessage(JSON.stringify(subcribeKey))
+      })
     },
     /**
      * 定时批量更新表格数据
