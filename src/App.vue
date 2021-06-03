@@ -29,7 +29,7 @@ body,
   width: 100vw;
   height: 100vh;
   font-family: Helvetica Neue, Helvetica, PingFang SC, Hiragino Sans GB,
-    Microsoft YaHei, Arial, sans-serif !important;
+  Microsoft YaHei, Arial, sans-serif !important;
 }
 
 * {
@@ -40,6 +40,11 @@ body,
 /* 所有元素默认隐藏滚动条 */
 *::-webkit-scrollbar {
   display: none;
+}
+
+/* 显示ux-grid的滚动条 */
+.elx-table *::-webkit-scrollbar {
+  display: unset !important;
 }
 
 /* 默认显示所有el-table的滚动条 */
