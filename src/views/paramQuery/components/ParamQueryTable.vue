@@ -1,0 +1,232 @@
+<template>
+  <div v-if="displayType===1">
+    <div class="param-query-param-data-table__operation-container">
+      <div>
+        <el-button icon="el-icon-share" size="small" @click="exportToExcel">数据导出</el-button>
+        <el-button type="primary" icon="el-icon-pie-chart" size="small" @click="tableToChart">生成图表</el-button>
+      </div>
+      <span>{{ `当前查询${searchCondition.selectedParams.length}个参数` }}</span>
+    </div>
+
+    <ux-grid ref="paramDataTable" size="small" use-virtual beautifyTable
+             :border='false' :height="getTableHeight" show-body-overflow="tooltip"
+             v-loading.body="table.isLoading"
+             element-loading-text="参数查询中..."
+             element-loading-spinner="el-icon-loading"
+             element-loading-background="rgba(255, 255, 255, 0.8)">
+      <ux-table-column title="序号" type="index" align="center" min-width="60"/>
+      <ux-table-column title="星上时间" field="satelliteTime" align="center" min-width="150"/>
+      <ux-table-column v-for="param in searchCondition.selectedParams" :key="param.id"
+                       :title="param.paraName" :min-width="getColumnWidth(param.paraName)" resizable align="center">
+        <template slot-scope="{ row }">
+          <div v-html="getParaValue(row,param.id)"
+               :style="{'text-align':param.paraName==='指令上注信息'?'left':'center',...getParaValueStyle(row,param.id)}"
+               style="white-space: pre-wrap">
+          </div>
+        </template>
+      </ux-table-column>
+    </ux-grid>
+
+    <div class="param-query-param-data-table__pagination-container">
+      <el-pagination background layout="total,prev, pager, next,jumper"
+                     :page-size="table.page.size" :total="table.page.total"
+                     :current-page.sync="table.page.current"
+                     @current-change="queryByCondition(table.page.current)"/>
+    </div>
+  </div>
+</template>
+
+<script>
+
+import { mapState } from 'vuex'
+import pakoUtil from 'utils/pakoUtil'
+import ParamDataModel from 'api/sat-telemetry/ParamDataModel'
+
+export default {
+  data () {
+    return {
+      table: {
+        isLoading: false,
+        data: [],
+        page: {
+          size: 1,
+          total: 0,
+          current: 0
+        }
+      }
+    }
+  },
+  created () {
+    this.$EventBus.$on('onParamTableQuery', () => {
+      this.queryByCondition(1)
+    })
+  },
+  beforeDestroy () {
+    this.$EventBus.$off('onParamTableQuery')
+  },
+  methods: {
+    /**
+     * 导出Excel
+     */
+    exportToExcel () {
+      this.$toastUtil.showMessage('功能开发中,敬请期待！', 'success')
+    },
+    /**
+     * table转换成Chart
+     */
+    tableToChart () {
+      this.$toastUtil.showMessage('功能开发中,敬请期待！', 'success')
+    },
+    /**
+     * 查询表格数据
+     */
+    async queryByCondition (current) {
+      this.table.isLoading = true
+      this.table.page.current = current
+      let size = this.table.page.size
+
+      let {
+        timeType,
+        timeRange,
+        dataType,
+        isShowInstructionInfo,
+        selectedParams
+      } = this.searchCondition
+
+      let searchStartDate = new Date(timeRange[0])
+      let searchEndDate = new Date(timeRange[1])
+      /* 获取数据总页数 */
+      this.table.page.total = Math.ceil((searchEndDate.getTime() - searchStartDate.getTime()) / (size * 86400000))
+
+      /* 根据当前页数计算时间 */
+      let startDate = null
+      let endDate = null
+
+      if (current === 1) {
+        /* 如果当前为第一页 */
+        startDate = searchStartDate
+        endDate = this.$dateUtil.getStartOfDay(this.$dateUtil.plusDay(startDate, size))
+        if (searchEndDate.getTime() < endDate.getTime()) {
+          /* 如果endTime晚于查询结束时间 */
+          endDate = searchEndDate
+        }
+      } else if (current === this.table.page.total) {
+        /* 如果当前为最后一页 */
+        startDate = this.$dateUtil.getStartOfDay(this.$dateUtil.plusDay(searchStartDate, size * (current - 1)))
+        endDate = searchEndDate
+      } else {
+        /* 如果为中间页 */
+        startDate = this.$dateUtil.getStartOfDay(this.$dateUtil.plusDay(searchStartDate, size * (current - 1)))
+        endDate = this.$dateUtil.plusDay(startDate, size)
+      }
+      // this.$toastUtil.showMessage(`查询时间范围（${this.$dateUtil.formatByDefault(startDate)}==>${this.$dateUtil.formatByDefault(endDate)}）`, 'success', 10000)
+
+      /* 根据查询时间进行参数查询 */
+      let paramIds = selectedParams.map(item => {
+        return item.id
+      })
+      let promise = await ParamDataModel.queryForTable(this.satellite.id, paramIds, dataType, timeType
+        , [this.$dateUtil.formatByDefault(startDate), this.$dateUtil.formatByDefault(endDate)]
+        , isShowInstructionInfo)
+      if (!promise.data.status) {
+        this.$toastUtil.showMessage(`参数历史查询失败，原因：${promise.data.msg}`)
+        return
+      }
+      let data = JSON.parse(pakoUtil.unzip(promise.data.info))
+      if (!Object.keys(data).length) {
+        this.$toastUtil.showMessage(`${this.$dateUtil.formatByDefault(startDate)}到${this.$dateUtil.formatByDefault(endDate)}之间无历史参数数据！`, 'warning', 10000)
+      }
+      this.$refs.paramDataTable.reloadData(data)
+      this.table.isLoading = false
+    }
+  },
+  computed: {
+    ...mapState({
+      satellite: state => state.paramQuery.satellite,
+      searchCondition: state => state.paramQuery.searchCondition,
+      displayType: state => state.paramQuery.displayType
+    }),
+    /**
+     * 获取table显示的paraValue
+     */
+    getParaValue () {
+      return function (rowData, paramId) {
+        let paramData = rowData[paramId]
+        if (!paramData) {
+          return ''
+        }
+        let paraValue = paramData.paramValueDetail
+        if (this.searchCondition.isShowRawValue) {
+          paraValue += `(${paramData.rawValue})`
+        }
+        let errorFlagMap = {
+          1: '阈值错误',
+          2: '阈值错误',
+          3: '阈值错误',
+          4: '随时间变化错误',
+          5: '随时间变化错误',
+          6: '随时间变化错误',
+          7: '关联计算错误'
+        }
+        let errorFlag = paramData.errorFlag
+        if (errorFlag) {
+          paraValue += `(${errorFlagMap[errorFlag]})`
+        }
+        return paraValue
+      }
+    },
+    /**
+     * 为异常的参数工程值添加标识
+     */
+    getParaValueStyle () {
+      return function (rowData, paramId) {
+        let paramData = rowData[paramId]
+        if (!paramData) {
+          return ''
+        }
+        let errorFlag = paramData.errorFlag
+        let style = {}
+        if (errorFlag) {
+          style.color = 'rgba(255, 0, 0, 0.63)'
+        }
+        return style
+      }
+    },
+    /**
+     * 计算列宽
+     */
+    getColumnWidth () {
+      return function (paraName) {
+        return paraName.length * 14
+      }
+    },
+    getTableHeight () {
+      let routerViewContainer = document.getElementsByClassName('el-main')[0]
+      const operationContainerHeight = 50
+      const paginationContainerHeight = 32
+      // ParamQueryTable组件占router-view的86.7%，10为预留的余量
+      return routerViewContainer.offsetHeight * 0.867 - operationContainerHeight - paginationContainerHeight - 10
+    }
+  }
+}
+</script>
+
+<style rel="stylesheet/scss" lang="scss">
+.param-query-param-data-table {
+  &__operation-container {
+    padding: 0.5% 0 0.5% 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    > span {
+      color: #A6A6A6;
+    }
+  }
+
+  &__pagination-container {
+    display: flex;
+    justify-content: center;
+  }
+}
+</style>

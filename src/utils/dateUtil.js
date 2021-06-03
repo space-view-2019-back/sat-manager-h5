@@ -1,3 +1,5 @@
+import objectUtil from 'utils/objectUtil'
+
 export default {
   /**
    * 格式化时间戳
@@ -41,6 +43,12 @@ export default {
     return format
   },
   /**
+   * 将时间格式化成yyyy-MM-dd HH:mm:ss
+   */
+  formatByDefault (date) {
+    return this.format(date, 'yyyy-MM-dd HH:mm:ss')
+  },
+  /**
    * 判断两个时间是否有交集
    */
   isDateIntersection (s1, s2, n1, n2) {
@@ -57,15 +65,38 @@ export default {
       return true
     }
 
-    if (s1 <= n1 && s2 >= n2) {
-      return true
-    }
-    return false
+    return s1 <= n1 && s2 >= n2
   },
   /**
    * 获取当前时间
    */
   getCurrentTime () {
     return this.format(new Date(), 'yyyy-MM-dd HH:mm:ss')
+  },
+  /**
+   * 获取某天开始时间
+   */
+  getStartOfDay (dateStr) {
+    return new Date(new Date(new Date(dateStr).toLocaleDateString()).getTime())
+  },
+  /**
+   * 获取某天开始时间
+   */
+  getEndOfDay (dateStr) {
+    return new Date(new Date(new Date(dateStr).toLocaleDateString()).getTime() + 24 * 60 * 60 * 1000 - 1)
+  },
+  /**
+   * 加n天
+   */
+  plusDay (date, dayToPlus) {
+    let cloneDate = new Date(objectUtil.deepClone(date))
+    cloneDate = cloneDate.setDate(cloneDate.getDate() + dayToPlus)
+    return new Date(cloneDate)
+  },
+  /**
+   * 减n天
+   */
+  minusDay (date, dayToMinus) {
+    return this.plusDay(date, dayToMinus * -1)
   }
 }

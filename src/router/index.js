@@ -35,16 +35,6 @@ export const constantRouterMap = [
         component: _import('system/dashboard/Dashboard')
       },
       {
-        path: '/paramQuery',
-        name: 'paramQuery',
-        component: _import('dataQuery/paramQuery/ParamQuery')
-      },
-      {
-        path: '/paramChart',
-        name: 'paramChart',
-        component: _import('dataQuery/paramChart/ParamChart')
-      },
-      {
         path: '/playBack',
         name: 'playBack',
         component: _import('system/playBack/PlayBack')
@@ -70,11 +60,6 @@ export const constantRouterMap = [
         component: _import('businessManagement/station/Station')
       },
       {
-        path: '/missionPlanning',
-        name: 'missionPlanning',
-        component: _import('businessManagement/missionPlan/MissionPlanning')
-      },
-      {
         path: '/transmissionTask',
         name: 'transmissionTask',
         component: _import('businessManagement/transmissionTask/TransmissionTask')
@@ -87,15 +72,15 @@ export const constantRouterMap = [
       },
       {
         /* 遥测查询 */
-        path: '/telemetryQuery',
-        name: 'dataQuery',
-        component: _import('dataQuery/index')
+        path: '/paramQuery',
+        name: 'paramQuery',
+        component: _import('paramQuery/index')
       },
       {
         /* 任务规划 */
-        path: '/missionPlan',
-        name: 'missionPlan',
-        component: _import('businessManagement/missionPlan/index')
+        path: '/missionPlanning',
+        name: 'missionPlanning',
+        component: _import('missionPlanning/index')
       },
       {
         /* 实时遥测 */

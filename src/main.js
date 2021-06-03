@@ -63,6 +63,7 @@ Vue.prototype.$objectUtil = objectUtil
 Vue.prototype.$dateUtil = dateUtil
 Vue.prototype.$storageUtil = storageUtil
 Vue.prototype.$echartsUtil = echartsUtil
+Vue.prototype.$EventBus = new Vue()
 
 Vue.config.productionTip = false
 

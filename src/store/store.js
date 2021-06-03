@@ -5,6 +5,8 @@ import sidebar from 'store/modules/sidebar'
 import permission from 'store/modules/permission'
 import instructionSend from 'store/modules/instructionSend'
 import realTimeDisplay from 'store/modules/realTimeDisplay'
+import paramQuery from 'store/modules/paramQuery'
+import missionPlanning from 'store/modules/missionPlanning'
 import getters from 'store/getters'
 
 Vue.use(Vuex)
@@ -15,7 +17,9 @@ export default new Vuex.Store({
     sidebar,
     permission,
     instructionSend,
-    realTimeDisplay
+    realTimeDisplay,
+    paramQuery,
+    missionPlanning
   },
   getters
 })
