@@ -56,7 +56,11 @@ export default {
         this.websocket.obj = undefined
       }
       const uuid = this.$fun.getUUID()
-      const url = 'ws://' + '192.168.10.108:7000' + '/infoWebSocket/' + uuid
+      let serverPath = this.$var.baseUrl.satManager
+      if (serverPath.includes('://')) {
+        serverPath = serverPath.substring(serverPath.indexOf('://') + 3)
+      }
+      const url = 'ws://' + serverPath + '/sat-information/infoWebSocket/' + uuid
       this.websocket.obj = new WebSocket(url)
       this.websocket.obj.onmessage = this.websocket_onmessage
       this.websocket.obj.onopen = this.websocket_onopen
