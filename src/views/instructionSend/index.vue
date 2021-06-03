@@ -21,10 +21,12 @@
     <!-- 指令内容container -->
     <div class="instruction-send__instruction-container">
       <!-- 指令选择框 -->
-      <InstructionChose class="instruction-send__instruction-chose"/>
+      <InstructionChose class="instruction-send__instruction-chose"
+                        :menu="menu" :permissions="permissions"/>
 
       <!-- 指令进度队列 -->
-      <SendTimeLine class="instruction-send__send-time-line"/>
+      <SendTimeLine class="instruction-send__send-time-line"
+                    :menu="menu" :permissions="permissions"/>
     </div>
   </div>
 </template>
@@ -37,6 +39,14 @@ import InstructionChose from './components/InstructionChose'
 import SendTimeLine from './components/SendTimeline'
 
 export default {
+  props: {
+    menu: {
+      type: Object
+    },
+    permissions: {
+      type: Array
+    }
+  },
   components: {
     PageHeader,
     RealTimeData,
@@ -44,10 +54,13 @@ export default {
     InstructionChose,
     SendTimeLine
   },
+  mounted () {
+  },
   data () {
     return {}
   },
-  methods: {}
+  methods: {
+  }
 }
 </script>
 

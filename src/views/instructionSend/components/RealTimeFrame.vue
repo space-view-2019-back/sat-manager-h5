@@ -9,7 +9,6 @@
 
 import { mapState } from 'vuex'
 import TelemetryFrameModel from 'api/sat-telemetry/TelemetryFrameModel'
-import SatelliteModel from 'api/sat_satellite/SatelliteModel'
 
 export default {
   data () {
@@ -113,19 +112,14 @@ export default {
         ]
       }
       this.frameChart.options = options
-      this.frameChart.obj = this.$echartsUtil.initEChartByOption('frameEcharts', options)
+      this.frameChart.obj = this.$echartsUtil.initEChart(document.getElementById('frameEcharts'), options)
     },
     /**
      * 更新遥测帧质量图时间
      */
-    async updateFrameQualityChart () {
-      let promise = await SatelliteModel.preTelemetryPlan(this.satellite.id)
-      if (!promise.data.status) {
-        return
-      }
-      let telemetryPlanId = promise.data.info.id
+    async updateFrameQualityChart (telemetryPlanId) {
       // !!!!!!测试数据
-      // let telemetryPlanId = '1397034400927977473'
+      // telemetryPlanId = '1397034400927977473'
       let framePromise = await TelemetryFrameModel.queryFrameQualityData(telemetryPlanId)
       let frameDataQualityArr = framePromise.data.info
       let timeArr = []
@@ -187,13 +181,12 @@ export default {
   },
   computed: {
     ...mapState({
-      satellite: state => state.instructionSend.satellite
+      telemetryPlanId: state => state.instructionSend.telemetryPlanId
     })
   },
   watch: {
-    satellite (newSat, oldSat) {
-      let satId = newSat.id
-      if (!satId) {
+    telemetryPlanId (newValue, oldValue) {
+      if (!newValue) {
         return
       }
       /* 更新遥测帧数据信息 */
@@ -202,7 +195,7 @@ export default {
         this.frameChart.updateIntervalId = null
       }
       this.frameChart.updateIntervalId = setInterval(() => {
-        this.updateFrameQualityChart()
+        this.updateFrameQualityChart(newValue)
       }, 1000)
     }
   }

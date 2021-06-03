@@ -1,28 +1,36 @@
 <template>
-  <!-- 星座卫星选择头 -->
-  <el-popover placement="bottom-start"
-              :width="constellationContainerWidth"
-              trigger="hover" :visible-arrow="false"
-              class="instruction-send-constellation-header__container">
-    <el-button slot="reference">
-      <el-breadcrumb separator=">>">
-        <el-breadcrumb-item>{{ satellite && satellite.constellation }}</el-breadcrumb-item>
-        <el-breadcrumb-item>{{ satellite && satellite.cnName }}</el-breadcrumb-item>
-      </el-breadcrumb>
-    </el-button>
-    <ConstellationHeader @onSatelliteChange="onSatelliteChange"/>
+  <div>
+    <!-- 星座卫星选择头 -->
+    <el-popover placement="bottom-start"
+                :width="constellationContainerWidth"
+                trigger="hover" :visible-arrow="false"
+                class="instruction-send-constellation-header__popover"
+                popper-class="instruction-send-constellation-header__popover-content">
+      <el-button slot="reference">
+        <el-breadcrumb separator=">>">
+          <el-breadcrumb-item>{{ satellite && satellite.constellation }}</el-breadcrumb-item>
+          <el-breadcrumb-item>{{ satellite && satellite.cnName }}</el-breadcrumb-item>
+        </el-breadcrumb>
+        <el-link type="primary" @click.stop="openPlanSelectPage">圈次选择</el-link>
+      </el-button>
+      <ConstellationHeader @onSatelliteChange="onSatelliteChange"/>
+    </el-popover>
 
-
-  </el-popover>
+    <PlanSelectPage ref="PlanSelectPage" @onPlanSelected="onPlanSelected" :satelliteId="satellite && satellite.id"
+                    :missionType="1"/>
+  </div>
 </template>
 
 <script>
-import ConstellationHeader from 'components/ConstellationHeader'
 import store from 'store/store'
 import { mapState } from 'vuex'
+import PlanSelectPage from 'components/PlanSelectPage'
+import ConstellationHeader from 'components/ConstellationHeader'
+import SatelliteModel from 'api/sat_satellite/SatelliteModel'
 
 export default {
   components: {
+    PlanSelectPage,
     ConstellationHeader
   },
   data () {
@@ -34,11 +42,28 @@ export default {
     this.getConstellationContainerWidth()
   },
   methods: {
-    onSatelliteChange (satellite) {
+    async onSatelliteChange (satellite) {
+      /* 设置Vuex中的当前卫星 */
       store.commit('instructionSend/SET_SATELLITE', satellite)
+
+      /* 获取新卫星的上一圈测控圈次或当前正过境测控圈次 */
+      let promise = await SatelliteModel.preTelemetryPlan(satellite.id)
+      let planInfo = promise.data.info
+      if (!planInfo) {
+        this.$toastUtil.showMessage('当前卫星无上一圈或正过境圈次！', 'warning', 5000)
+        return
+      }
+      store.commit('instructionSend/SET_TELEMETRY_PLAN_ID', planInfo.id)
     },
     getConstellationContainerWidth () {
       this.constellationContainerWidth = document.getElementsByClassName('instruction-send__constellation-container')[0].offsetWidth
+    },
+    openPlanSelectPage () {
+      this.$refs.PlanSelectPage.openPlanSelectPage()
+    },
+    onPlanSelected (plan) {
+      this.$toastUtil.showMessage('测控圈次变更成功！', 'success')
+      store.commit('instructionSend/SET_TELEMETRY_PLAN_ID', plan.id)
     }
   },
   computed: {
@@ -50,16 +75,33 @@ export default {
 </script>
 
 <style rel="stylesheet/scss" lang="scss">
-.instruction-send-constellation-header__container {
-  button {
-    width: 100%;
-    background: #f8f8f8;
-    border: 1px solid #EBEEF5;
+.instruction-send-constellation-header {
+  /* popover对应的触发按钮与按钮内容 */
+  &__popover {
+    button {
+      width: 100%;
+      background: #f8f8f8;
+      border: 1px solid #EBEEF5;
+    }
+
+    /* popover header的内容框 */
+    .el-popover__reference {
+      & > span {
+        display: flex;
+        justify-content: space-between;
+      }
+    }
+
+    .el-breadcrumb__inner {
+      font-size: 13px;
+      font-weight: bold !important;
+    }
   }
 
-  .el-breadcrumb__inner {
-    font-size: 13px;
-    font-weight: bold !important;
+  /* popover对应内容container */
+  &__popover-content {
+    margin-top: 0 !important;
+    padding: 0 !important;
   }
 }
 </style>

@@ -4,49 +4,49 @@ import globalVariable from 'utils/globalVariable'
 export default {
   /**
    * 获取指令发送队列，用于指令发送暂停时页面刷新的指令上注状态恢复
-   * @param satelliteId 所选卫星id
+   * @param telemetryPlanId 遥测圈次id
    */
-  getInsList (satelliteId) {
+  getInsList (telemetryPlanId) {
     return axios.post(`${globalVariable.baseUrl.satManager}/sat-instruction/instruction/getInsList`, {
-      satelliteId: satelliteId
+      telemetryPlanId: telemetryPlanId
     })
   },
   /**
    * 移除指令队列中的指令
-   * @param satelliteId 所选卫星id
+   * @param telemetryPlanId 遥测圈次id
    * @param insId 指令id
    */
-  removeIns (satelliteId, insId) {
+  removeIns (telemetryPlanId, insId) {
     return axios.post(`${globalVariable.baseUrl.satManager}/sat-instruction/instruction/removeIns`, {
-      satelliteId: satelliteId,
+      telemetryPlanId: telemetryPlanId,
       insId: insId
     })
   },
   /**
    * 指令发送中止
-   * @param satelliteId 所选卫星id
+   * @param telemetryPlanId 遥测圈次id
    */
-  stopInsSending (satelliteId) {
+  stopInsSending (telemetryPlanId) {
     return axios.post(`${globalVariable.baseUrl.satManager}/sat-instruction/instruction/stopInsSending`, {
-      satelliteId: satelliteId
+      telemetryPlanId: telemetryPlanId
     })
   },
   /**
    * 指令发送暂停
-   * @param satelliteId 所选卫星id
+   * @param telemetryPlanId 遥测圈次id
    */
-  suspendInsSending (satelliteId) {
+  suspendInsSending (telemetryPlanId) {
     return axios.post(`${globalVariable.baseUrl.satManager}/sat-instruction/instruction/suspendInsSending`, {
-      satelliteId: satelliteId
+      telemetryPlanId: telemetryPlanId
     })
   },
   /**
    * 指令发送继续
-   * @param satelliteId 所选卫星id
+   * @param telemetryPlanId 遥测圈次id
    */
-  resumeInsSending (satelliteId) {
+  resumeInsSending (telemetryPlanId) {
     return axios.post(`${globalVariable.baseUrl.satManager}/sat-instruction/instruction/resumeInsSending`, {
-      satelliteId: satelliteId
+      telemetryPlanId: telemetryPlanId
     })
   },
   /**

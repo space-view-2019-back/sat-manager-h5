@@ -61,10 +61,20 @@
                    :row-height="40" :height="insSelected.table.height"
                    show-body-overflow="tooltip" :key="insSelected.table.key">
             <u-table-column label="序号" type="index" align="center" width="50"/>
-            <u-table-column label="指令代号" prop="code" align="center" min-width="60"/>
-            <u-table-column label="指令名称" prop="name" align="center" min-width="100"/>
+            <u-table-column label="指令代号" prop="code" align="center" min-width="70"/>
+            <u-table-column label="指令名称" prop="name" align="center" min-width="140"/>
             <u-table-column label="指令数据" prop="content" align="center" min-width="100"/>
-            <u-table-column align="center" label="操作" min-width="110">
+            <u-table-column align="center" label="发送方式" min-width="125">
+              <template slot-scope="{row}">
+                <el-select v-model="row.instructionSendType" size="mini"
+                           @change="onInstructionSendTypeChange()">
+                  <el-option :key="1" label="自动上注" :value="1"/>
+                  <el-option :key="2" label="听口令" :value="2"/>
+                  <el-option :key="3" label="仅记录" :value="3"/>
+                </el-select>
+              </template>
+            </u-table-column>
+            <u-table-column align="center" label="操作" width="60">
               <template slot-scope="{row}">
                 <i class="el-icon-error" style="font-size: 15px" @click="onRemoveIns(row.uuid)"/>
               </template>
@@ -80,7 +90,8 @@
       </div>
 
       <!-- 发送与保存为快速序列 -->
-      <div class="instruction-chose__send-operation-container">
+      <div class="instruction-chose__send-operation-container"
+           v-if="permissions.includes(`${menu.id}:manage`)">
         <el-button size="mini" @click="onInsSequenceDialogOpen"
                    :disabled="!insSelected.table.data.length">保存为快速序列
         </el-button>
@@ -121,6 +132,14 @@ import InstructionModel from 'api/sat-instruction/InstructionModel'
 import UserModel from 'api/sat-user/UserModel'
 
 export default {
+  props: {
+    menu: {
+      type: Object
+    },
+    permissions: {
+      type: Array
+    }
+  },
   data () {
     return {
       /**
@@ -255,6 +274,7 @@ export default {
      */
     onSelectIns (ins) {
       ins.uuid = this.$fun.getUUID()
+      ins.instructionSendType = 1 // 指令默认自动上注
       this.insSelected.table.data.push(ins)
     },
     /**
@@ -320,6 +340,12 @@ export default {
         return
       }
       this.$toastUtil.showMessage(`快速序列保存失败！原因：${promise.data.desc}`, 'error')
+    },
+    /**
+     * 指令发送类型改变时触发
+     */
+    onInstructionSendTypeChange () {
+      this.$refs.insSelectedTable.reloadData(this.insSelected.table.data)
     }
   },
   computed: {
