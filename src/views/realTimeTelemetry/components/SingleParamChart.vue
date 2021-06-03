@@ -6,6 +6,7 @@
 
 import { mapState } from 'vuex'
 import ParamDataModel from 'api/sat-telemetry/ParamDataModel'
+import pakoUtil from 'utils/pakoUtil'
 
 export default {
   props: {
@@ -75,8 +76,8 @@ export default {
       }
 
       let promise = await ParamDataModel.query(this.param.satelliteId, [this.param.id], 2, 2
-        , [this.currentTelemetryPlan.actualStartTime, this.$dateUtil.getCurrentTime()], false)
-      let allData = promise.data.info
+        , [this.currentTelemetryPlan.actualStartTime, this.$dateUtil.getCurrentTime()])
+      let allData = JSON.parse(pakoUtil.unzip(promise.data.info))
       let tableDataArr = []
       Object.keys(allData).forEach(satTime => {
         tableDataArr.push([satTime, allData[satTime][0].paramValue])
