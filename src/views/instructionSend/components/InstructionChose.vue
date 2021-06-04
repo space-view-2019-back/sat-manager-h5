@@ -46,7 +46,7 @@
         <el-select v-model="insSelected.insSequence.selectedInsSequenceId"
                    filterable placeholder="请选择快速序列" @change="onInsSequenceChange">
           <el-option v-for="item in insSelected.insSequence.sequenceList"
-                     :key="item.id" :label="item.name" :value="item.id">
+                     :key="item.id" :label="item.label" :value="item.id">
             <el-tooltip class="item" effect="dark" :content="item.description||'无序列描述'" placement="top">
               <span>{{ item.name }}</span>
             </el-tooltip>
@@ -289,7 +289,7 @@ export default {
       let insIds = this.insSelected.table.data.map(item => {
         return item.id
       })
-      let promise = await InstructionModel.insertIns(this.satellite.id, this.insSelected.insertMethod, insIds)
+      let promise = await InstructionModel.insertIns(this.telemetryPlanId, this.insSelected.insertMethod, insIds)
       if (promise.data.status) {
         this.$toastUtil.showMessage('指令插入成功！', 'success')
         return
@@ -350,7 +350,8 @@ export default {
   },
   computed: {
     ...mapState({
-      satellite: state => state.instructionSend.satellite
+      satellite: state => state.instructionSend.satellite,
+      telemetryPlanId: state => state.instructionSend.telemetryPlanId
     })
   },
   watch: {

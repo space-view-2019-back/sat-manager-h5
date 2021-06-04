@@ -60,13 +60,13 @@ export default {
   },
   /**
    * 插入指令到指令队列
-   * @param satelliteId:所选卫星id
-   * @param insertType：节点插入位置
-   * @param insList：指令id列表
+   * @param telemetryPlanId 测控圈次id
+   * @param insertType 节点插入位置
+   * @param insList 指令id列表
    */
-  insertIns (satelliteId, insertType, insList) {
+  insertIns (telemetryPlanId, insertType, insList) {
     return axios.post(`${globalVariable.baseUrl.satManager}/sat-instruction/instruction/insertIns`, {
-      satelliteId: satelliteId,
+      telemetryPlanId: telemetryPlanId,
       insertType: insertType,
       insList: insList
     })
