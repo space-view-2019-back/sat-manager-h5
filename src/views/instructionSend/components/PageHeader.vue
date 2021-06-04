@@ -16,8 +16,8 @@
       <ConstellationHeader @onSatelliteChange="onSatelliteChange"/>
     </el-popover>
 
-    <PlanSelectPage ref="PlanSelectPage" @onPlanSelected="onPlanSelected" :satelliteId="satellite && satellite.id"
-                    :missionType="1"/>
+    <PlanSelectPage ref="PlanSelectPage" @onPlanSelected="onPlanSelected"
+                    :satelliteId="satellite && Number(satellite.id)" :missionType="1"/>
   </div>
 </template>
 
