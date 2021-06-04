@@ -51,4 +51,13 @@ body,
 .el-table__body-wrapper::-webkit-scrollbar {
   display: block !important;
 }
+
+.icon {
+  width: 1.4em;
+  height: 1.4em;
+  vertical-align: -0.15em;
+  margin-right: 1.0em;
+  fill: currentColor;
+  overflow: hidden;
+}
 </style>

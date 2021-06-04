@@ -6,7 +6,11 @@
         <!-- 没有父节点的菜单（）  -->
         <el-menu-item v-if="!item.children || !item.children.length " :index="item.url"
                       style="padding: 0 10px">
-          <i class="el-icon-menu"/>
+
+          <svg class="icon" aria-hidden="true">
+            <use v-if="item.icon" :xlink:href="item.icon"></use>
+            <use v-else xlink:href="#iconmenu"></use>
+          </svg>
           <router-link :to="{path:item.url}" v-text="item.name"/>
         </el-menu-item>
 
@@ -14,7 +18,9 @@
         <el-submenu v-else :index="item.id.toString()" :key="item.id">
           <!-- 父节点 -->
           <template slot="title">
-            <i class="el-icon-menu"/>
+            <svg class="icon" aria-hidden="true">
+              <use xlink:href="#iconmenu"></use>
+            </svg>
             <router-link :to="{path:item.url}" v-text="item.name"/>
           </template>
 
@@ -24,6 +30,10 @@
             </sidebar-item>
 
             <el-menu-item :index="child.url" :key="child.id">
+              <svg class="icon" aria-hidden="true">
+                <use v-if="item.icon" :xlink:href="item.icon"></use>
+                <use v-else xlink:href="#iconmenu"></use>
+              </svg>
               <router-link :to="{path:child.url}" v-text="child.name"/>
             </el-menu-item>
           </template>
