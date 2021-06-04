@@ -14,7 +14,7 @@
               <el-input v-model="insSelected.queryInsName" @input="queryInsByName" placeholder="请输入指令名称"/>
             </div>
             <u-table :data="insChose.insList" use-virtual beautifyTable stripe size="small" empty-text="暂无数据..."
-                     :excess-rows="0" :row-height="40" :border="false" :height="insChose.tableHeight"
+                     :excess-rows="0" :row-height="40" :border="false" :height="getInsChoseTableHeight"
                      show-body-overflow="tooltip" class="instruction-chose__ins-table">
               <u-table-column label="指令代号" align="center" width="70">
                 <template slot-scope="scope">
@@ -23,7 +23,8 @@
               </u-table-column>
               <u-table-column label="指令名称" align="center" min-width="200">
                 <template slot-scope="scope">
-                  <div v-text="scope.row.name" @dblclick="onSelectIns(scope.row)"/>
+                  <div v-text="scope.row.name" :class="{instructionDisabled:scope.row.isDisable}"
+                       @dblclick="onSelectIns(scope.row)"/>
                 </template>
               </u-table-column>
               <u-table-column label="指令数据 " align="center" min-width="100">
@@ -48,7 +49,7 @@
           <el-option v-for="item in insSelected.insSequence.sequenceList"
                      :key="item.id" :label="item.label" :value="item.id">
             <el-tooltip class="item" effect="dark" :content="item.description||'无序列描述'" placement="top">
-              <span>{{ item.name }}</span>
+              <span>{{ item.label }}</span>
             </el-tooltip>
           </el-option>
         </el-select>
@@ -58,7 +59,7 @@
         <div>
           <u-table ref="insSelectedTable" :data="insSelected.table.data"
                    beautifyTable size="small" empty-text="暂无数据..." :border="false"
-                   :row-height="40" :height="insSelected.table.height"
+                   :row-height="40" :height="getInsSelectedTableHeight"
                    show-body-overflow="tooltip" :key="insSelected.table.key">
             <u-table-column label="序号" type="index" align="center" width="50"/>
             <u-table-column label="指令代号" prop="code" align="center" min-width="70"/>
@@ -96,7 +97,7 @@
                    :disabled="!insSelected.table.data.length">保存为快速序列
         </el-button>
         <el-button type="primary" size="mini" @click="onInsertInsList"
-                   :disabled="!insSelected.table.data.length">发送
+                   :disabled="!queueStatus||queueStatus===0||!insSelected.table.data.length">发送
         </el-button>
       </div>
     </el-card>
@@ -117,6 +118,13 @@
         <u-table-column label="指令代号" prop="code" align="center" min-width="60"/>
         <u-table-column label="指令名称" prop="name" align="center" min-width="100"/>
         <u-table-column label="指令数据" prop="content" align="center" min-width="100"/>
+        <u-table-column label="指令发送方式" prop="instructionSendType" align="center" min-width="100">
+          <template slot-scope="{row}">
+            <p v-if="row.instructionSendType===1">自动上注</p>
+            <p v-if="row.instructionSendType===2">听口令</p>
+            <p v-if="row.instructionSendType===3">仅记录</p>
+          </template>
+        </u-table-column>
       </u-table>
       <div style="display: flex;justify-content: flex-end">
         <el-button @click="saveInsSequence">保存序列</el-button>
@@ -153,15 +161,12 @@ export default {
         /* 当前选择的指令类型 */
         activeInsType: '',
         /* 指令类型对应的指令List */
-        insList: [],
-        /* 指令详情table 高度 */
-        tableHeight: 0
+        insList: []
       },
       insSelected: {
         queryInsName: '',
         table: {
           data: [],
-          height: 0,
           key: ''
         },
         insertMethod: 1,
@@ -176,8 +181,6 @@ export default {
     }
   },
   mounted () {
-    this.initInsChoseTableHeight()
-    this.initInsSelectedTableHeight()
     this.initInsSelectedTableDrag()
   },
   methods: {
@@ -230,20 +233,6 @@ export default {
       this.insChose.insList = this.insChose.insTypeInsListMap[this.insChose.activeInsType]
     },
     /**
-     * 初始化指令列表Table的高度
-     */
-    initInsChoseTableHeight () {
-      this.insChose.tableHeight = document.getElementsByClassName('instruction-send__instruction-chose')[0].clientHeight
-    },
-    /**
-     * 初始化已选指令Table的高度
-     */
-    initInsSelectedTableHeight () {
-      const pageHeight = document.getElementsByTagName('body')[0].clientHeight
-      /* 减pageHeight*0.11是因为快速序列占5vh 队列选项占3vh，发送区域占3vh */
-      this.insSelected.table.height = this.insChose.tableHeight - pageHeight * (0.11)
-    },
-    /**
      * 删除已选指令
      */
     onRemoveIns (uuid) {
@@ -273,6 +262,10 @@ export default {
      * 选择指令
      */
     onSelectIns (ins) {
+      if (ins.isDisable) {
+        this.$toastUtil.showMessage('此指令已禁发！', 'error')
+        return
+      }
       ins.uuid = this.$fun.getUUID()
       ins.instructionSendType = 1 // 指令默认自动上注
       this.insSelected.table.data.push(ins)
@@ -286,10 +279,13 @@ export default {
         return
       }
 
-      let insIds = this.insSelected.table.data.map(item => {
-        return item.id
+      let insList = this.insSelected.table.data.map(item => {
+        return {
+          id: item.id,
+          sendType: item.instructionSendType
+        }
       })
-      let promise = await InstructionModel.insertIns(this.telemetryPlanId, this.insSelected.insertMethod, insIds)
+      let promise = await InstructionModel.insertIns(this.telemetryPlanId, this.insSelected.insertMethod, insList)
       if (promise.data.status) {
         this.$toastUtil.showMessage('指令插入成功！', 'success')
         return
@@ -330,11 +326,14 @@ export default {
      * 保存快速序列事件
      */
     async saveInsSequence () {
-      let insIds = this.insSelected.table.data.map(item => {
-        return item.id
+      let insList = this.insSelected.table.data.map(item => {
+        return {
+          id: item.id,
+          instructionSendType: item.instructionSendType
+        }
       })
       let promise = await UserModel.addQuickSequence(this.satellite.id, this.insSelected.insSequence.sequenceLabel,
-        this.insSelected.insSequence.sequenceDescription, insIds)
+        this.insSelected.insSequence.sequenceDescription, JSON.stringify(insList))
       if (promise.data.status) {
         this.$toastUtil.showMessage('快速序列保存成功！', 'success')
         return
@@ -351,8 +350,15 @@ export default {
   computed: {
     ...mapState({
       satellite: state => state.instructionSend.satellite,
-      telemetryPlanId: state => state.instructionSend.telemetryPlanId
-    })
+      telemetryPlanId: state => state.instructionSend.telemetryPlanId,
+      queueStatus: state => state.instructionSend.queueStatus
+    }),
+    getInsChoseTableHeight () {
+      return document.body.offsetHeight * 0.595 - 95
+    },
+    getInsSelectedTableHeight () {
+      return document.body.offsetHeight * 0.595 - 110
+    }
   },
   watch: {
     satellite (newSat, oldSat) {
@@ -492,4 +498,9 @@ export default {
   }
 }
 
+.instructionDisabled {
+  width: 100%;
+  height: 100%;
+  color: darkred;
+}
 </style>

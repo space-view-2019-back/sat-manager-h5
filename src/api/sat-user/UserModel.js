@@ -16,7 +16,7 @@ export default {
    * @param satelliteId 所选卫星id
    * @param name 快速序列名称
    * @param description 快速序列描述
-   * @param insList 序列指令id
+   * @param insList 序列指令JSON
    */
   addQuickSequence (satelliteId, name, description, insList) {
     return axios.post(`${globalVariable.baseUrl.satManager}/sat-user/user/querySequenceList`, {

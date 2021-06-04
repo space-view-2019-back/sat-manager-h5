@@ -68,7 +68,7 @@ export default {
     return axios.post(`${globalVariable.baseUrl.satManager}/sat-instruction/instruction/insertIns`, {
       telemetryPlanId: telemetryPlanId,
       insertType: insertType,
-      insList: insList
+      insList: JSON.stringify(insList)
     })
   }
 }

@@ -103,7 +103,7 @@ export default {
 
   &__instruction-container {
     display: flex;
-    height: 60%;
+    height: 59.5%;
 
     .instruction-send {
       /* 指令选择 */

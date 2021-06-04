@@ -7,7 +7,9 @@
         <div v-if="permissions.includes(`${menu.id}:manage`)">
           <el-button v-if="queueStatus===1" type="plain" size="mini" @click="onSendStart">继续</el-button>
           <el-button v-if="queueStatus===2" type="plain" size="mini" @click="onSendPause">暂停</el-button>
-          <el-button :disabled="queueStatus===0" type="plain" size="mini" @click="onSendFinish">停止</el-button>
+          <el-button :disabled="queueStatus===0||queueStatus===3"
+                     type="plain" size="mini" @click="onSendFinish">停止
+          </el-button>
         </div>
       </div>
 
@@ -16,39 +18,47 @@
           <el-timeline-item v-for="item in insTimeline.data" :key="item.id"
                             :timestamp="item.updateTime?item.updateTime:'...'" placement="top"
                             :color="getColorByStatus(item.sendStatus)">
-            <i v-if="item.sendStatus!==0" class="el-icon-circle-close" @click="onRemoveIns(item.id)"/>
+            <i v-if="item.sendStatus===0 && queueStatus!==0" class="el-icon-circle-close"
+               @click="onRemoveIns(item.id)"/>
             <i v-else class="el-icon-remove-outline" style="cursor: default"/>
             <p v-text="item.description"/>
             <div v-if="[0,43].indexOf(item.sendStatus)===-1">
               <!-- 指令前判 -->
-              <div class="send-time-line__judge-container">
+              <div v-if="item.judgeLog && item.judgeLog.beforJudge"
+                   class="send-time-line__judge-container">
                 <p>指令前判：</p>
                 <div>
                   <span v-for="(judgeItem,index) in item.judgeLog.beforJudge" :key="index">
                     <span v-text="judgeItem.description"/>
-                    <i :class="{ 'el-icon-loading': judgeItem.sendStatus===0,
-                     'el-icon-check': judgeItem.sendStatus===2 }"/>
+                    <!-- 0,"处理中" 1,"处理成功" 2,"处理失败" -->
+                    <i :class="{ 'el-icon-loading': judgeItem.sendStatus===0
+                     ,'el-icon-check': judgeItem.sendStatus===1
+                     ,'el-icon-close': judgeItem.sendStatus===2}"/>
                   </span>
                 </div>
               </div>
               <!--  指令发送 -->
-              <div class="send-time-line__judge-container">
+              <div v-if="item.judgeLog && item.judgeLog.sendStation"
+                   class="send-time-line__judge-container">
                 <p>指令发送：</p>
                 <div>
                   <span v-for="(judgeItem,index) in item.judgeLog.sendStation" :key="index">
                     <span v-text="judgeItem.description"/>
-                    <i :class="{ 'el-icon-loading': judgeItem.sendStatus===0,
-                     'el-icon-check': judgeItem.sendStatus===2 }"/>
+                  <i :class="{ 'el-icon-loading': judgeItem.sendStatus===0
+                     ,'el-icon-check': judgeItem.sendStatus===1
+                     ,'el-icon-close': judgeItem.sendStatus===2}"/>
                   </span>
                 </div>
               </div>
-              <div class="send-time-line__judge-container">
+              <div v-if="item.judgeLog && item.judgeLog.afterJudge"
+                   class="send-time-line__judge-container">
                 <p>指令后判：</p>
                 <div>
                   <span v-for="(judgeItem,index) in item.judgeLog.afterJudge" :key="index">
                     <span v-text="judgeItem.description"/>
-                    <i :class="{ 'el-icon-loading': judgeItem.sendStatus===0,
-                     'el-icon-check': judgeItem.sendStatus===2 }"/>
+                  <i :class="{ 'el-icon-loading': judgeItem.sendStatus===0
+                     ,'el-icon-check': judgeItem.sendStatus===1
+                     ,'el-icon-close': judgeItem.sendStatus===2}"/>
                   </span>
                 </div>
               </div>
@@ -78,8 +88,8 @@ export default {
   data () {
     return {
       /**
-       * 指令发送状态
-       * 0-中止 1-暂停 2-正常
+       * 圈次状态
+       * 0-中止 1-暂停 2-正常 3-未过境
        */
       queueStatus: 0,
       /**
@@ -143,7 +153,7 @@ export default {
     onStepWSError () {
       this.$toastUtil.showNotification('错误', 'WebSocket断开连接，指令发送显示异常！')
       setTimeout(() => {
-        this.initWS()
+        this.initStepWS()
       }, 3000)
     },
     /**
@@ -190,15 +200,18 @@ export default {
         return
       }
       /* 获取当前圈次指令发送状态 */
-      this.queueStatus = data[0].queueStatus
+      this.queueStatus = data.queueStatus
+      store.commit('instructionSend/SET_QUEUE_STATUS', this.queueStatus)
 
       /* 给指令队列进度Table赋值 */
-      this.insTimeline.data = data
+      this.insTimeline.data = data.messageList
       /* 实时判读遥测速览Table赋值 */
-      let currentData = data.filter(item => {
+      let currentData = this.insTimeline.data.filter(item => {
         return !!item.paramData
       })[0]
-      store.commit('instructionSend/SET_JUDGE_PARAM_DATA', currentData.paramData)
+      if (currentData) {
+        store.commit('instructionSend/SET_JUDGE_PARAM_DATA', currentData.paramData)
+      }
     },
     /**
      * 指令发送继续
@@ -307,7 +320,6 @@ export default {
         overflow-y: scroll;
 
         .el-timeline-item {
-          //border-bottom: solid 1px rgba(0, 0, 0, 1);
           padding: 0 0 2% 0;
           position: relative;
 
