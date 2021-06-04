@@ -96,7 +96,7 @@
         <el-button size="mini" @click="onInsSequenceDialogOpen"
                    :disabled="!insSelected.table.data.length">保存为快速序列
         </el-button>
-        <el-button type="primary" size="mini" @click="onInsertInsList"
+        <el-button type="primary" size="mini" @click="insertInsList"
                    :disabled="!queueStatus||queueStatus===0||!insSelected.table.data.length">发送
         </el-button>
       </div>
@@ -273,12 +273,19 @@ export default {
     /**
      * 插入指令到待发送队列
      */
-    async onInsertInsList () {
+    async insertInsList () {
       if (!this.insSelected.table.data.length) {
         this.$toastUtil.showMessage('指令队列为空！', 'error')
         return
       }
 
+      /* 暂停圈次 */
+      let suspendPromise = await InstructionModel.suspendInsSending(this.telemetryPlanId)
+      if (!suspendPromise.data.status) {
+        return
+      }
+
+      /* 发送指令 */
       let insList = this.insSelected.table.data.map(item => {
         return {
           id: item.id,
@@ -288,9 +295,10 @@ export default {
       let promise = await InstructionModel.insertIns(this.telemetryPlanId, this.insSelected.insertMethod, insList)
       if (promise.data.status) {
         this.$toastUtil.showMessage('指令插入成功！', 'success')
-        return
       }
-      this.$toastUtil.showMessage(`指令插入失败！原因：${promise.data.desc}`, 'error')
+
+      /* 恢复圈次 */
+      await InstructionModel.resumeInsSending(this.telemetryPlanId)
     },
     /**
      * 快速序列dialog打开触发事件

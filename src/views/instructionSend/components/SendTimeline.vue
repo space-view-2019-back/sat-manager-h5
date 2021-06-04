@@ -238,6 +238,13 @@ export default {
      * 删除指令
      */
     async onRemoveIns (insId) {
+      /* 暂停圈次 */
+      let suspendPromise = await InstructionModel.suspendInsSending(this.telemetryPlanId)
+      if (!suspendPromise.data.status) {
+        return
+      }
+
+      /* 删除指令 */
       let promise = await InstructionModel.removeIns(this.telemetryPlanId, insId)
       if (promise.data.status) {
         /* 指令删除成功 */
@@ -246,9 +253,10 @@ export default {
           return item.id === insId
         })
         this.insTimeline.data.splice(index, 1)
-        return
       }
-      this.$toastUtil.showMessage(`指令删除失败！原因：${promise.data.desc}`, 'error')
+
+      /* 恢复圈次 */
+      await InstructionModel.resumeInsSending(this.telemetryPlanId)
     }
   },
   computed: {
