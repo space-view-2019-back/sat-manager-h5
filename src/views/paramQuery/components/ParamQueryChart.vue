@@ -124,7 +124,6 @@ export default {
      * 查询表格数据
      */
     async queryByCondition (current) {
-      console.log(`当前为第${current}页`)
       this.chart.page.current = current
       let size = this.chart.page.size
 

@@ -13,7 +13,8 @@
              v-loading.body="table.isLoading"
              element-loading-text="参数查询中..."
              element-loading-spinner="el-icon-loading"
-             element-loading-background="rgba(255, 255, 255, 0.8)">
+             element-loading-background="rgba(255, 255, 255, 0.8)"
+             class="param-query-param-data-table__param-data-table">
       <ux-table-column title="序号" type="index" align="center" min-width="60"/>
       <ux-table-column title="星上时间" field="satelliteTime" align="center" min-width="150"/>
       <ux-table-column v-for="param in searchCondition.selectedParams" :key="param.id"
@@ -197,6 +198,9 @@ export default {
      */
     getColumnWidth () {
       return function (paraName) {
+        if (paraName === '指令上注信息') {
+          return 300
+        }
         return paraName.length * 14
       }
     },
@@ -227,6 +231,13 @@ export default {
   &__pagination-container {
     display: flex;
     justify-content: center;
+  }
+
+  &__param-data-table {
+    /* 取消设置table中td最高高度 */
+    .elx-cell {
+      max-height: unset !important;
+    }
   }
 }
 </style>
