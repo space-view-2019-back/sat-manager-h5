@@ -45,9 +45,6 @@
         </el-form-item>
       </el-form>
     </el-card>
-    <div>
-      <router-link to="trafficMonitoring">111</router-link>
-    </div>
   </div>
 </template>
 
@@ -159,8 +156,8 @@ export default {
   &__login-card {
     margin-top: 26vh;
     padding-top: 40px;
-    width: 460px;
-    height: 260px;
+    width: 500px;
+    height: 300px;
     padding-right: 30px;
 
     & .login-page {

@@ -25,7 +25,11 @@ router.beforeEach(async (to, from, next) => {
     } else {
       if (toPath !== '/404') { // 防止404页面重新跳转到404
         /* 判断用户是否有该菜单,防止用户通过直接输入网站跳转路由 */
-        await UserModel.isPass(toPath)
+        let promise = await UserModel.isPass(toPath)
+        if (!promise.data.status) {
+          debugger
+          next('/404')
+        }
       }
       next()
     }
