@@ -9,7 +9,7 @@
     <u-table ref="paramTable" size="small" use-virtual beautifyTable
              :border='false' :height="table.height"
              :row-class-name="markErrorParam" show-body-overflow="tooltip"
-             :data-changes-scroll-top="false">
+             :data-changes-scroll-top="false" class="param-data-table__table">
       <u-table-column label="序号" type="index" align="center" width="60"/>
       <u-table-column label="参数代号" prop="paraCode" align="center" width="70"/>
       <u-table-column label="参数名" prop="paraName" align="center" min-width="100"/>
@@ -94,8 +94,10 @@ export default {
     /**
      * 标记paramTable中错误参数
      */
-    markErrorParam () {
-      return ''
+    markErrorParam (row) {
+      if (this.table.data[row.rowIndex].errorFlag) {
+        return 'error-param-row'
+      }
     },
     /**
      * 初始化paramTable高度
@@ -328,6 +330,7 @@ export default {
 <style rel="stylesheet/scss" lang="scss">
 .param-data-table__main-container {
   .param-data-table {
+    /* 搜索框 */
     &__search-container {
       display: flex;
       justify-content: center;
@@ -343,6 +346,20 @@ export default {
 
       & > .el-input {
         width: 40%;
+      }
+    }
+
+    /* 表格 */
+    &__table {
+      width: 100%;
+      /* 选中栏样式 */
+      .el-table__body tr.current-row > td {
+        background: #ebeef5 !important;
+      }
+
+      /* row warning样式 */
+      .el-table .error-param-row td {
+        background: #ffb2b2 !important
       }
     }
   }
