@@ -1,0 +1,99 @@
+<template>
+  <div class="task-management-telemetry-plan-display__main_container">
+    <u-table ref="planTable" :height="getTableHeight" show-body-overflow="tooltip"
+             :border="false" fit stripe beautifyTable size="mini">
+      <u-table-column align="center" type="index" label="序号" width="55"/>
+      <u-table-column align="center" label="代号" prop="code" min-width="150"/>
+      <u-table-column align="center" label="所属卫星" prop="satellite.cnName" min-width="80"/>
+      <u-table-column align="center" label="站点" prop="stationInfo.name" min-width="70"/>
+      <u-table-column align="center" label="计划开始时间" prop="scheduledStartTime" min-width="145"/>
+      <u-table-column align="center" label="计划结束时间" prop="scheduledEndTime" min-width="145"/>
+      <u-table-column align="center" label="实际开始时间" prop="actualStartTime" min-width="145"/>
+      <u-table-column align="center" label="实际结束时间" prop="actualEndTime" min-width="145"/>
+      <u-table-column align="center" label="计划时长(min)" prop="scheduledDuration" min-width="100"/>
+      <u-table-column align="center" label="最高仰角(°)" prop="maxElevation" min-width="85"/>
+      <u-table-column align="center" label="值班人员" min-width="95">
+        <template slot-scope="scope">
+          <el-tooltip v-if="scope.row.caretakerUser" :content="'手机号:'+scope.row.caretakerUser.mobile"
+                      placement="bottom">
+            <el-tag v-text="scope.row.caretakerUser.nickname"/>
+          </el-tooltip>
+          <span v-else style="color: gray" v-text="'暂未设定'"/>
+        </template>
+      </u-table-column>
+    </u-table>
+    <!-- Plan Pagination -->
+    <div class="telemetry-plan__pagination-container">
+      <el-pagination background
+                     layout="total,prev, pager, next,jumper"
+                     :page-size="table.page.size"
+                     :total="table.page.total"
+                     :current-page.sync="table.page.current"
+                     @current-change="getPlansByConditionPaging(table.page.current)"/>
+    </div>
+  </div>
+</template>
+
+<script>
+import { mapState } from 'vuex'
+import TaskPlanModel from 'api/sat-task/TaskPlanModel'
+
+export default {
+  components: {},
+  data () {
+    return {
+      table: {
+        data: [],
+        page: {
+          size: 50,
+          total: 0,
+          current: 1
+        }
+      }
+    }
+  },
+  mounted () {
+    this.getPlansByConditionPaging(1)
+  },
+  methods: {
+    async getPlansByConditionPaging (current) {
+      this.table.page.current = current
+      let promise = await TaskPlanModel.getPlansByConditionPaging(this.satellite.id, this.condition.taskType
+        , this.condition.timeRange ? this.condition.timeRange[0] : null
+        , this.condition.timeRange ? this.condition.timeRange[1] : null
+        , null, null, this.table.page)
+      let page = promise.data.info
+      this.table.data = page.records
+      this.table.page.total = page.total
+      this.$refs.planTable.reloadData(this.table.data)
+    }
+  },
+  computed: {
+    ...mapState({
+      satellite: state => state.taskManagement.satellite,
+      condition: state => state.taskManagement.condition
+    }),
+    getTableHeight () {
+      let routerViewHeight = document.getElementsByClassName('el-main')[0].offsetHeight
+
+      return routerViewHeight * 0.86 - 40
+    }
+  },
+  watch: {
+    condition: {
+      handler (newVal, oldVal) {
+        this.getPlansByConditionPaging(1)
+      },
+      deep: true
+    }
+  }
+}
+</script>
+
+<style rel="stylesheet/scss" lang="scss">
+.task-management-telemetry-plan-display__main_container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+</style>

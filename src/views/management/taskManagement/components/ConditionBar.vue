@@ -1,0 +1,138 @@
+<template>
+  <div class="task-management-condition__main-container">
+    <div class="task-management-condition-bar__label-container">
+      <p>任务条件：</p>
+    </div>
+    <div class="task-management-condition__condition-container">
+      <el-form :inline="true">
+        <!-- 任务类型选择 -->
+        <el-form-item label="任务类型:">
+          <el-select v-model="condition.taskType" placeholder="请选择"
+                     style="width: 150px">
+            <el-option-group v-for="group in taskTypeGroup" :key="group.label" :label="group.label">
+              <el-option v-for="item in group.options" :key="item.value"
+                         :label="item.label" :value="item.value" :disabled="item.disabled">
+              </el-option>
+            </el-option-group>
+          </el-select>
+        </el-form-item>
+
+        <!-- 时间选择器 -->
+        <el-form-item label="任务时间:">
+          <el-date-picker v-model="condition.timeRange" type="datetimerange" :picker-options="timePickerOptions"
+                          range-separator="至" start-placeholder="开始时间" end-placeholder="结束时间"
+                          class="param-query__time-condition" value-format="yyyy-MM-dd HH:mm:ss">
+          </el-date-picker>
+        </el-form-item>
+      </el-form>
+    </div>
+  </div>
+</template>
+
+<script>
+import store from 'store/store'
+import { mapState } from 'vuex'
+
+export default {
+  data () {
+    return {
+      taskTypeGroup: [{
+        label: '测控/数传',
+        options: [{
+          value: 1,
+          label: '测控任务'
+        }, {
+          value: 2,
+          label: '数传任务',
+          disabled: true
+        }]
+      }, {
+        label: '载荷任务',
+        options: [{
+          value: 3,
+          label: '成像任务',
+          disabled: true
+        }]
+      }],
+      timePickerOptions: {
+        shortcuts: [
+          this.$fun.generateShortcut('近1天', 'day', 2, true),
+          this.$fun.generateShortcut('近3天', 'day', 4, true),
+          this.$fun.generateShortcut('近7天', 'day', 8, true),
+          this.$fun.generateShortcut('近1月', 'month', 1, true)
+        ]
+      },
+      condition: {
+        taskType: 1,
+        timeRange: []
+      }
+    }
+  },
+  mounted () {
+    this.updateVuexCondition()
+  },
+  methods: {
+    updateVuexCondition () {
+      store.commit('taskManagement/SET_CONDITION', this.condition)
+    }
+  },
+  computed: {
+    ...mapState({
+      satellite: state => state.taskManagement.satellite
+    })
+  },
+  watch: {
+    satellite (newVal, oldVal) {
+      this.condition.taskType = 1
+      this.condition.timeRange = null
+      this.updateVuexCondition()
+    },
+    /**
+     * 监控搜索条件，若有变化更新Vuex中存储值
+     */
+    condition: {
+      handler (newVal, oldVal) {
+        this.updateVuexCondition()
+      },
+      deep: true
+    }
+  }
+}
+</script>
+
+<style rel="stylesheet/scss" lang="scss">
+.task-management-condition__main-container {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  box-shadow: 0 2px 12px 0 rgba(0, 0, 0, 0.1);
+  border: 1px solid #EBEEF5;
+  background-color: #FFF;
+
+  .task-management-condition-bar__label-container {
+    background-color: #f8f8f8;
+    height: 100%;
+    width: 5%;
+    min-width: 60px;
+    display: flex;
+    align-items: center;
+
+    > p {
+      color: #515a6e;
+      margin-left: 10%;
+      font-size: 13px;
+      font-weight: 600;
+    }
+  }
+
+  .task-management-condition__condition-container {
+    width: 95%;
+    margin-left: 2%;
+
+    .el-form-item {
+      margin-left: 2% !important;
+      margin-bottom: 0 !important;
+    }
+  }
+}
+</style>

@@ -19,6 +19,7 @@ export const constantRouterMap = [
     hidden: true
   },
   {
+    /* 运管大屏 */
     path: '/trafficMonitoring',
     component: _import('trafficMonitoring/allList'),
     hidden: true
@@ -30,39 +31,10 @@ export const constantRouterMap = [
     name: 'dashboard',
     hidden: true,
     children: [
+      /* 首页 */
       {
         path: '/dashboard',
         component: _import('system/dashboard/Dashboard')
-      },
-      {
-        path: '/playBack',
-        name: 'playBack',
-        component: _import('system/playBack/PlayBack')
-      },
-      {
-        path: '/roleManage',
-        name: 'roleManage',
-        component: _import('system/management/role/Role')
-      },
-      {
-        path: '/userManage',
-        name: 'userManage',
-        component: _import('system/management/User')
-      },
-      {
-        path: '/telemetryPlan',
-        name: 'telemetryPlan',
-        component: _import('businessManagement/telemetryPlan/TelemetryPlan')
-      },
-      {
-        path: '/station',
-        name: 'station',
-        component: _import('businessManagement/station/Station')
-      },
-      {
-        path: '/transmissionTask',
-        name: 'transmissionTask',
-        component: _import('businessManagement/transmissionTask/TransmissionTask')
       },
       {
         /* 指令发送页面 */
@@ -87,6 +59,12 @@ export const constantRouterMap = [
         path: '/realTimeTelemetry',
         name: 'realTimeTelemetry',
         component: _import('realTimeTelemetry/index')
+      },
+      {
+        /* 任务管理 */
+        path: '/taskManagement',
+        name: 'taskManagement',
+        component: _import('management/taskManagement/index')
       }
     ]
   }
