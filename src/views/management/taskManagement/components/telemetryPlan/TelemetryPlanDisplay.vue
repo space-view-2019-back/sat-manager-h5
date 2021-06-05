@@ -1,7 +1,8 @@
 <template>
   <div class="task-management-telemetry-plan-display__main_container">
     <u-table ref="planTable" :height="getTableHeight" show-body-overflow="tooltip"
-             :border="false" fit stripe beautifyTable size="mini">
+             :border="false" fit stripe beautifyTable size="mini"
+             :row-class-name="markPassingTask" :data-changes-scroll-top="false">
       <u-table-column align="center" type="index" label="序号" width="55"/>
       <u-table-column align="center" label="代号" prop="code" min-width="150"/>
       <u-table-column align="center" label="所属卫星" prop="satellite.cnName" min-width="80"/>
@@ -43,6 +44,7 @@ export default {
   data () {
     return {
       table: {
+        updateIntervalId: null,
         data: [],
         page: {
           size: 50,
@@ -54,6 +56,15 @@ export default {
   },
   mounted () {
     this.getPlansByConditionPaging(1)
+    /* 开启个定时器更新页面圈次数据,否则卫星过境/出境页面不更新标记 */
+    this.table.updateIntervalId = setInterval(() => {
+      this.getPlansByConditionPaging(this.table.page.current)
+    }, 3000)
+  },
+  beforeDestroy () {
+    if (this.table.updateIntervalId) {
+      clearInterval(this.table.updateIntervalId)
+    }
   },
   methods: {
     async getPlansByConditionPaging (current) {
@@ -66,6 +77,15 @@ export default {
       this.table.data = page.records
       this.table.page.total = page.total
       this.$refs.planTable.reloadData(this.table.data)
+    },
+    /**
+     * 标明正过境圈次
+     */
+    markPassingTask (row) {
+      let rowData = this.table.data[row.rowIndex]
+      if (rowData.actualStartTime && !rowData.actualEndTime) {
+        return 'passing-task'
+      }
     }
   },
   computed: {
@@ -95,5 +115,22 @@ export default {
   display: flex;
   flex-direction: column;
   align-items: center;
+
+  /* 标明正过境圈次 */
+  .passing-task {
+    $borderWidth: 1px;
+    $borderColor: orange;
+    $animationDuration: 2s;
+
+    td {
+      border: none;
+      background: #ffb9a9 !important;
+      animation: pulse;
+      -webkit-animation-duration: $animationDuration;
+      animation-duration: $animationDuration;
+      -webkit-animation-iteration-count: infinite;
+      animation-iteration-count: infinite;
+    }
+  }
 }
 </style>

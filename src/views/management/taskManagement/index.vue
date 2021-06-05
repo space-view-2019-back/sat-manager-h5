@@ -14,7 +14,7 @@
 import { mapState } from 'vuex'
 import PageHeader from './components/PageHeader'
 import ConditionBar from './components/ConditionBar'
-import TelemetryPlanDisplay from './components/TelemetryPlanDisplay'
+import TelemetryPlanDisplay from './components/telemetryPlan/TelemetryPlanDisplay'
 
 export default {
   components: {
