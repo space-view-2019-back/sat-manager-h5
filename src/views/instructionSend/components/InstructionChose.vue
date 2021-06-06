@@ -72,6 +72,7 @@
                   <el-option :key="1" label="自动上注" :value="1"/>
                   <el-option :key="2" label="听口令" :value="2"/>
                   <el-option :key="3" label="仅记录" :value="3"/>
+                  <el-option :key="4" label="手动上注" :value="4"/>
                 </el-select>
               </template>
             </u-table-column>
@@ -123,6 +124,7 @@
             <p v-if="row.instructionSendType===1">自动上注</p>
             <p v-if="row.instructionSendType===2">听口令</p>
             <p v-if="row.instructionSendType===3">仅记录</p>
+            <p v-if="row.instructionSendType===4">手动上注</p>
           </template>
         </u-table-column>
       </u-table>
@@ -336,7 +338,7 @@ export default {
     async saveInsSequence () {
       let insList = this.insSelected.table.data.map(item => {
         return {
-          id: item.id,
+          instructionId: item.id,
           instructionSendType: item.instructionSendType
         }
       })
@@ -347,6 +349,7 @@ export default {
         return
       }
       this.$toastUtil.showMessage(`快速序列保存失败！原因：${promise.data.desc}`, 'error')
+      this.insSelected.insSequence.isShowDialog = false
     },
     /**
      * 指令发送类型改变时触发
