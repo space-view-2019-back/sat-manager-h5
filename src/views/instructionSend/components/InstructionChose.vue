@@ -330,7 +330,13 @@ export default {
         return item.id === insSequenceId
       })
       /* 防止篡改原数据 */
-      this.insSelected.table.data = this.$objectUtil.deepClone(insSequence.instructionList)
+      let instructions = []
+      insSequence.userSequenceInstructions.forEach(item => {
+        let tempIns = item.instruction
+        tempIns.instructionSendType = item.instructionSendType
+        instructions.push(tempIns)
+      })
+      this.insSelected.table.data = this.$objectUtil.deepClone(instructions)
     },
     /**
      * 保存快速序列事件
