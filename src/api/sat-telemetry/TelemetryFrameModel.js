@@ -19,8 +19,9 @@ export default {
    * 查询遥测帧质量信息
    * @param telemetryPlanId:所选卫星id
    */
-  queryFrameQualityData (telemetryPlanId) {
+  queryFrameQualityData (satelliteId, telemetryPlanId) {
     return axios.post(`${globalVariable.baseUrl.satManager}/sat-telemetry/telemetryFrame/queryFrameQualityData`, {
+      satelliteId: satelliteId,
       telemetryPlanId: telemetryPlanId
     })
   }

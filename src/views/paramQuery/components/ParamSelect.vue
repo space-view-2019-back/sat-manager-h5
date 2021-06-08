@@ -315,6 +315,11 @@ export default {
       justify-content: flex-end;
     }
   }
+
+  /* 隐藏查询参数中遥测包选择Tab的翻页箭头 */
+  .el-tabs__nav-prev, .el-tabs__nav-next {
+    display: none;
+  }
 }
 
 </style>

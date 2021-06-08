@@ -19,7 +19,7 @@ export default {
       frameChart: {
         obj: null,
         options: null,
-        updateIntervalId: null
+        updateTimeOutId: null
       }
     }
   },
@@ -29,7 +29,7 @@ export default {
     })
   },
   beforeDestroy () {
-    clearInterval(this.frameChart.updateIntervalId)
+    clearTimeout(this.frameChart.updateTimeOutId)
   },
   methods: {
     initFrameEcharts () {
@@ -120,24 +120,14 @@ export default {
     async updateFrameQualityChart (telemetryPlanId) {
       // !!!!!!测试数据
       // telemetryPlanId = '1397034400927977473'
-      let framePromise = await TelemetryFrameModel.queryFrameQualityData(telemetryPlanId)
-      let frameDataQualityArr = framePromise.data.info
-      let timeArr = []
-      let rightArr = []
-      let wrongArr = []
-      let emptyArr = []
-      frameDataQualityArr.forEach(frameDataQuality => {
-        timeArr.push(frameDataQuality.current)
-        rightArr.push(frameDataQuality.rightCount)
-        wrongArr.push(frameDataQuality.wrongCount)
-        emptyArr.push(frameDataQuality.emptyCount)
-      })
+      let framePromise = await TelemetryFrameModel.queryFrameQualityData(this.satellite.id, telemetryPlanId)
+      let echartsDataMap = framePromise.data.info
 
       let options = {
         xAxis: [
           {
             type: 'category',
-            data: timeArr
+            data: echartsDataMap.timeList
           }
         ],
         series: [
@@ -145,7 +135,7 @@ export default {
             name: '正确帧',
             type: 'bar',
             stack: '遥测帧',
-            data: rightArr,
+            data: echartsDataMap.rightCountList,
             itemStyle: {
               normal: {
                 color: '#16A5A3'
@@ -156,7 +146,7 @@ export default {
             name: '错误帧',
             type: 'bar',
             stack: '遥测帧',
-            data: wrongArr,
+            data: echartsDataMap.wrongCountList,
             itemStyle: {
               normal: {
                 color: '#EC6091'
@@ -167,7 +157,7 @@ export default {
             name: '空帧',
             type: 'bar',
             stack: '遥测帧',
-            data: emptyArr,
+            data: echartsDataMap.emptyCountList,
             itemStyle: {
               normal: {
                 color: '#fbc78d'
@@ -177,10 +167,15 @@ export default {
         ]
       }
       this.frameChart.obj.setOption(options)
+
+      setTimeout(() => {
+        this.updateFrameQualityChart(this.telemetryPlanId)
+      }, 700)
     }
   },
   computed: {
     ...mapState({
+      satellite: state => state.instructionSend.satellite,
       telemetryPlanId: state => state.instructionSend.telemetryPlanId
     })
   },
@@ -190,13 +185,11 @@ export default {
         return
       }
       /* 更新遥测帧数据信息 */
-      if (this.frameChart.updateIntervalId) {
-        clearInterval(this.frameChart.updateIntervalId)
-        this.frameChart.updateIntervalId = null
+      if (this.frameChart.updateTimeOutId) {
+        clearTimeout(this.frameChart.updateTimeOutId)
+        this.frameChart.updateTimeOutId = null
       }
-      this.frameChart.updateIntervalId = setInterval(() => {
-        this.updateFrameQualityChart(newValue)
-      }, 1000)
+      this.updateFrameQualityChart(newValue)
     }
   }
 }
