@@ -140,7 +140,8 @@ export default {
               normal: {
                 color: '#16A5A3'
               }
-            }
+            },
+            large: true
           },
           {
             name: '错误帧',
@@ -151,7 +152,8 @@ export default {
               normal: {
                 color: '#EC6091'
               }
-            }
+            },
+            large: true
           },
           {
             name: '空帧',
@@ -162,7 +164,8 @@ export default {
               normal: {
                 color: '#fbc78d'
               }
-            }
+            },
+            large: true
           }
         ]
       }
