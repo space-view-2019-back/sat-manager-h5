@@ -172,7 +172,7 @@ export default {
       this.frameChart.obj.setOption(options)
 
       setTimeout(() => {
-        this.updateFrameQualityChart(this.telemetryPlanId)
+        this.frameChart.updateTimeOutId = this.updateFrameQualityChart(this.telemetryPlanId)
       }, 700)
     }
   },
