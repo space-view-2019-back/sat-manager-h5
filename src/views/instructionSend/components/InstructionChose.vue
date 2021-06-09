@@ -71,7 +71,6 @@
                            @change="onInstructionSendTypeChange()">
                   <el-option :key="1" label="自动上注" :value="1"/>
                   <el-option :key="2" label="听口令" :value="2"/>
-                  <el-option :key="3" label="仅记录" :value="3"/>
                   <el-option :key="4" label="手动上注" :value="4"/>
                 </el-select>
               </template>
@@ -123,7 +122,6 @@
           <template slot-scope="{row}">
             <p v-if="row.instructionSendType===1">自动上注</p>
             <p v-if="row.instructionSendType===2">听口令</p>
-            <p v-if="row.instructionSendType===3">仅记录</p>
             <p v-if="row.instructionSendType===4">手动上注</p>
           </template>
         </u-table-column>
@@ -299,8 +297,8 @@ export default {
         this.$toastUtil.showMessage('指令插入成功！', 'success')
       }
 
-      /* 恢复圈次 */
-      await InstructionModel.resumeInsSending(this.telemetryPlanId)
+      /* 恢复圈次,由后端恢复 */
+      // await InstructionModel.resumeInsSending(this.telemetryPlanId)
     },
     /**
      * 快速序列dialog打开触发事件
