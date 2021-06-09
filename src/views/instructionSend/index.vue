@@ -37,6 +37,7 @@ import RealTimeData from './components/RealTimeData'
 import RealTimeFrame from './components/RealTimeFrame'
 import InstructionChose from './components/InstructionChose'
 import SendTimeLine from './components/SendTimeline'
+import store from 'store/store'
 
 export default {
   props: {
@@ -54,13 +55,14 @@ export default {
     InstructionChose,
     SendTimeLine
   },
-  mounted () {
+  beforeDestroy () {
+    store.commit('instructionSend/SET_QUEUE_STATUS', null)
+    store.commit('instructionSend/SET_TELEMETRY_PLAN_ID', null)
   },
   data () {
     return {}
   },
-  methods: {
-  }
+  methods: {}
 }
 </script>
 

@@ -255,8 +255,8 @@ export default {
         this.insTimeline.data.splice(index, 1)
       }
 
-      /* 恢复圈次 */
-      await InstructionModel.resumeInsSending(this.telemetryPlanId)
+      /*  恢复圈次,由后端恢复  */
+      // await InstructionModel.resumeInsSending(this.telemetryPlanId)
     }
   },
   computed: {
