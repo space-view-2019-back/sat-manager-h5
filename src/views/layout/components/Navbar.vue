@@ -23,10 +23,10 @@
 
         <el-dropdown-menu class="user-dropdown" slot="dropdown">
           <router-link class="inlineBlock" to="/">
-            <el-dropdown-item>Home</el-dropdown-item>
+            <el-dropdown-item>首页</el-dropdown-item>
           </router-link>
           <el-dropdown-item divided>
-            <span @click="logout" style="display:block;">LogOut</span>
+            <span @click="logout" style="display:block;">退出账号</span>
           </el-dropdown-item>
         </el-dropdown-menu>
       </el-dropdown>
@@ -38,7 +38,6 @@
 import Breadcrumb from './Breadcrumb'
 import Hamburger from './Hamburger'
 import { mapState } from 'vuex'
-import UserModel from 'api/UserModel'
 import auth from 'utils/authUtil'
 
 export default {

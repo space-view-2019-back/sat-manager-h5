@@ -268,7 +268,7 @@ export default {
       }
       ins.uuid = this.$fun.getUUID()
       ins.instructionSendType = 1 // 指令默认自动上注
-      this.insSelected.table.data.push(ins)
+      this.insSelected.table.data.push(this.$objectUtil.deepClone(ins))
     },
     /**
      * 插入指令到待发送队列
@@ -433,6 +433,24 @@ export default {
       .instruction-chose__ins-table {
         tr {
           cursor: pointer;
+
+          td {
+            padding: 0 !important;
+
+            .cell {
+              height: 100%;
+              padding: 0 !important;
+              user-select: none;
+
+              div {
+                height: 100%;
+                width: 100%;
+                display: flex;
+                justify-content: center;
+                align-items: center;
+              }
+            }
+          }
         }
       }
 

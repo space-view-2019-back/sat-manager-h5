@@ -118,6 +118,9 @@ export default {
      * 更新遥测帧质量图时间
      */
     async updateFrameQualityChart (telemetryPlanId) {
+      if (!telemetryPlanId) {
+        return
+      }
       // !!!!!!测试数据
       // telemetryPlanId = '1397034400927977473'
       let framePromise = await TelemetryFrameModel.queryFrameQualityData(this.satellite.id, telemetryPlanId)
