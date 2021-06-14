@@ -31,5 +31,14 @@ export default {
     return axios.post(`${globalVariable.baseUrl.satManager}/sat-satellite/satellite/preTelemetryPlan`, {
       satelliteId: satelliteId
     })
+  },
+  /**
+   * 获取卫星最新TLE对应的CZML
+   * @param: satelliteId []
+   */
+  getLatestCZMLBySatelliteId (satelliteIds) {
+    return axios.post(`${globalVariable.baseUrl.satManager}/sat-satellite/tle/getCzmlByCondition`, {
+      satelliteIds: satelliteIds
+    })
   }
 }

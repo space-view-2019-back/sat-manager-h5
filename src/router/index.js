@@ -20,8 +20,8 @@ export const constantRouterMap = [
   },
   {
     /* 运管大屏 */
-    path: '/trafficMonitoring',
-    component: _import('trafficMonitoring/allList'),
+    path: '/monitorCenter',
+    component: _import('monitorCenter/index'),
     hidden: true
   },
   {
@@ -52,7 +52,7 @@ export const constantRouterMap = [
         /* 任务规划 */
         path: '/missionPlanning',
         name: 'missionPlanning',
-        component: _import('missionPlanning/index')
+        component: _import('system/404/404')
       },
       {
         /* 实时遥测 */

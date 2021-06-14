@@ -1,0 +1,98 @@
+<template>
+  <div id="important-msg-card">
+    <v-card :card="cardOptions">
+      <div class="table-container">
+        <table style="width: 100%">
+          <thead>
+          <tr>
+            <th>时间</th>
+            <th>卫星</th>
+            <th>关键信息</th>
+          </tr>
+          </thead>
+          <tbody>
+          <tr v-for="(item, key) in tableData" :key="key">
+            <td>{{ item.time }}</td>
+            <td>{{ item.satellite }}</td>
+            <td>{{ item.msg }}</td>
+          </tr>
+          <tr v-if="tableData.length==0">
+            <td>暂无相关信息</td>
+          </tr>
+          </tbody>
+        </table>
+      </div>
+    </v-card>
+  </div>
+</template>
+
+<script>
+import Card from './common/Card'
+
+export default {
+  name: 'ImportantMsgCard',
+  components: {
+    'v-card': Card
+  },
+  data () {
+    return {
+      tableData: [],
+      cardOptions: {
+        title: '关键信息',
+        desc: 'Recent Important Message',
+        width: 300,
+        height: 300,
+        padding: 10
+      }
+    }
+  },
+  mounted () {
+    this.getScreenSize()
+  },
+  methods: {
+    getScreenSize () {
+      this.cardOptions.width = document.body.clientWidth * 0.3
+      this.cardOptions.height = document.body.clientHeight * 0.2
+    },
+    getKeyLogMessage () {
+    }
+  }
+}
+</script>
+
+<style scoped>
+#important-msg-card {
+  position: relative;
+  top: 80px;
+}
+
+.table-container {
+  overflow: scroll;
+  font-size: 0.9rem;
+  -webkit-overflow-scrolling: touch;
+}
+
+tbody tr:hover {
+  background-color: #4894EB;
+}
+
+tbody tr > td {
+  line-height: 30px;
+  text-align: center;
+}
+
+tbody tr > td:last-child {
+  text-align: left;
+  padding-left: 12px;
+}
+
+/* 表头固定 */
+thead tr > th {
+  background-color: black;
+  padding: 8px 13px;
+  position: sticky;
+  top: 0;
+  z-index: 2;
+}
+
+</style>
