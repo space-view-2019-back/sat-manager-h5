@@ -65,6 +65,12 @@ export const constantRouterMap = [
         path: '/taskManagement',
         name: 'taskManagement',
         component: _import('management/taskManagement/index')
+      },
+      {
+        /* 用户管理 */
+        path: '/userManagement',
+        name: 'userManagement',
+        component: _import('systemManagement/userManagement/index')
       }
     ]
   }

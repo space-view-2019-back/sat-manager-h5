@@ -32,7 +32,7 @@
   </div>
 </template>
 <script>
-import SatelliteModel from 'api/sat_satellite/SatelliteModel'
+import UserModel from 'api/sat-user/UserModel'
 
 export default {
   data () {
@@ -58,11 +58,11 @@ export default {
     }
   },
   created () {
-    this.getConstellationAndSatellite()
+    this.queryAuthedSatelliteGroup()
   },
   methods: {
-    async getConstellationAndSatellite () {
-      let res = await SatelliteModel.getConstellationAndSatellite()
+    async queryAuthedSatelliteGroup () {
+      let res = await UserModel.queryAuthedSatelliteGroup()
       let data = res.data.info
       this.constellationNameSatellitesMap = data
       /* 星座选择对象赋值 */

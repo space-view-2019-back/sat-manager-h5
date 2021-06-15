@@ -40,6 +40,7 @@
 import ConstellationHeader from 'components/ConstellationHeader'
 import store from 'store/store'
 import SatelliteModel from 'api/sat_satellite/SatelliteModel'
+import UserModel from 'api/sat-user/UserModel'
 
 export default {
   components: {
@@ -80,7 +81,7 @@ export default {
 
       /* 若没有获取过遥测包与参数数据则查询 */
       if (!this.packageCheckbox.satIdPackageNameBParamsMaps) {
-        await this.queryPackageAndParams()
+        await this.queryAuthedParamGroup()
       }
       this.satellite = satellite
 
@@ -103,8 +104,8 @@ export default {
     /**
      * 重新查询所有星包与参数
      */
-    async queryPackageAndParams () {
-      let res = await SatelliteModel.queryPackageAndParams()
+    async queryAuthedParamGroup () {
+      let res = await UserModel.queryAuthedParamGroup()
       this.packageCheckbox.satIdPackageNameBParamsMaps = res.data.info
     },
     /**

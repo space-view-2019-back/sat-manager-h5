@@ -43,7 +43,7 @@
 <script>
 
 import { mapState } from 'vuex'
-import SatelliteModel from 'api/sat_satellite/SatelliteModel'
+import UserModel from 'api/sat-user/UserModel'
 
 export default {
   data () {
@@ -70,8 +70,8 @@ export default {
       /* 组件显示时,勾选已选择的参数 */
       this.recheckParamTableCheckbox()
     },
-    async queryPackageAndParams () {
-      let res = await SatelliteModel.queryPackageAndParams()
+    async queryAuthedParamGroup () {
+      let res = await UserModel.queryAuthedParamGroup()
       this.satIdPackageNameBParamsMaps = res.data.info
     },
     /**
@@ -231,7 +231,7 @@ export default {
         return
       }
       if (!this.satIdPackageNameBParamsMaps) {
-        await this.queryPackageAndParams()
+        await this.queryAuthedParamGroup()
       }
       /* 构造this.packageNameBParamsMap */
       this.packageNameBParamsMap = this.satIdPackageNameBParamsMaps[newSat.id]

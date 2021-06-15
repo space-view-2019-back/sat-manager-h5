@@ -3,17 +3,19 @@ import globalVariable from 'utils/globalVariable'
 
 export default {
   /**
-   * 获取星座及卫星列表
+   * 获取对应卫星的遥测包类型与参数
+   * @param satelliteId 卫星id，可不传
    */
-  getConstellationAndSatellite () {
-    return axios.post(`${globalVariable.baseUrl.satManager}/sat-satellite/satellite/querySatelliteGroup`, {})
+  queryParamGroup (satelliteId) {
+    return axios.post(`${globalVariable.baseUrl.satManager}/sat-satellite/satellite/queryParamGroup`, {
+      satelliteId: satelliteId
+    })
   },
   /**
-   * 获取对应卫星的遥测包类型与参数
+   * 获取星座、卫星对应的包信息和参数信息
    */
-  queryPackageAndParams (satelliteId) {
-    return axios.post(`${globalVariable.baseUrl.satManager}/sat-satellite/satellite/queryParamBySatelliteId`, {
-      satelliteId: satelliteId
+  queryConstellationParamGroup () {
+    return axios.post(`${globalVariable.baseUrl.satManager}/sat-satellite/satellite/queryConstellationParamGroup`, {
     })
   },
   /**

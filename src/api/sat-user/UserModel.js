@@ -25,5 +25,52 @@ export default {
       description: description,
       insList: insList
     })
+  },
+  /**
+   * 查询用户拥有权限的的星座卫星信息
+   */
+  queryAuthedSatelliteGroup () {
+    return axios.post(`${globalVariable.baseUrl.satManager}/sat-user/user/queryAuthedSatelliteGroup`, {})
+  },
+  /**
+   * 获取用户拥有权限的遥测包信息和参数信息
+   * @param satelliteId 卫星id,可为空
+   */
+  queryAuthedParamGroup (satelliteId) {
+    return axios.post(`${globalVariable.baseUrl.satManager}/sat-user/user/queryAuthedParamGroup`, {
+      satelliteId: satelliteId
+    })
+  },
+  /**
+   * 查询用户拥有权限的参数id
+   * @param userId 用户id
+   */
+  queryAuthedParamIdByUserId (userId) {
+    return axios.post(`${globalVariable.baseUrl.satManager}/sat-user/user/queryAuthedParamIdByUserId`, {
+      userId: userId
+    })
+  },
+  /**
+   * 获取所有用户的信息(id、账号、昵称、手机号、头像、状态、角色)
+   */
+  getAllUserInfos () {
+    return axios.post(`${globalVariable.baseUrl.satManager}/sat-user/user/getAllUserInfos`, {})
+  },
+  /**
+   * 修改用户启用状态
+   * @param userId 用户id
+   */
+  toggleUserStatus (userId) {
+    return axios.post(`${globalVariable.baseUrl.satManager}/sat-user/user/toggleUserStatus`, {
+      id: userId
+    })
+  },
+  /**
+   * 创建或修改用户
+   */
+  createOrUpdateUser (user) {
+    return axios.post(`${globalVariable.baseUrl.satManager}/sat-user/user/createOrUpdateUser`, {
+      user: JSON.stringify(user)
+    })
   }
 }
