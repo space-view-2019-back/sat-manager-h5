@@ -3,11 +3,11 @@
     <!-- 指令搜索框 -->
     <div class="param-data-table__search-container">
       <p>参数查询</p>
-      <el-input v-model="table.queryParamName" @input="debounceQueryParamByName" placeholder="请输入参数名称"/>
+      <el-input v-model="table.queryCondition" @input="debounceQueryParamByName" placeholder="请输入参数名称"/>
     </div>
 
-    <u-table ref="paramTable" size="small" use-virtual beautifyTable
-             :border='false' :height="table.height"
+    <u-table ref="paramTable" size="mini" use-virtual beautifyTable
+             :border='false' :height="table.height" :row-height="30"
              :row-class-name="markErrorParam" show-body-overflow="tooltip"
              :data-changes-scroll-top="false" class="param-data-table__table">
       <u-table-column label="序号" type="index" align="center" width="60"/>
@@ -19,10 +19,13 @@
       <u-table-column label="更新时间" prop="insertTime" align="center" width="135"/>
       <u-table-column label="操作" align="center" width="180">
         <template slot-scope="scope">
-          <el-button type="text" v-if="!scope.row.isSubscribed" @click="subscribeSingleParam(scope.row)">订阅</el-button>
-          <el-button type="text" v-else @click="unsubscribeSingleParam(scope.row)">取消订阅</el-button>
-          <el-button type="text" :disabled="true">组订阅</el-button>
-          <el-button type="text" :disabled="true">监控</el-button>
+          <div style="height: 30px;">
+            <el-button type="text" v-if="!scope.row.isSubscribed" @click="subscribeSingleParam(scope.row)">订阅
+            </el-button>
+            <el-button type="text" v-else @click="unsubscribeSingleParam(scope.row)">取消订阅</el-button>
+            <el-button type="text" :disabled="true">组订阅</el-button>
+            <el-button type="text" :disabled="true">监控</el-button>
+          </div>
         </template>
       </u-table-column>
     </u-table>
@@ -38,7 +41,7 @@ export default {
   data () {
     return {
       table: {
-        queryParamName: '',
+        queryCondition: '',
         data: [],
         height: 300,
         paramIdParamMap: {}, // key-paramId,value-data中的数据，建立索引
@@ -46,7 +49,8 @@ export default {
       },
       websocket: {
         obj: null,
-        heartBeatIntervalId: null
+        heartBeatIntervalId: null,
+        reconnectIntervalId: null
       }
     }
   },
@@ -65,30 +69,31 @@ export default {
      */
     debounceQueryParamByName: globalFunction.debounce(
       function () {
-        this.queryParamByName()
+        this.queryParamByCondition()
       }, 500),
     /**
      * 根据参数名称查询对应遥测参数
      */
-    queryParamByName () {
-      if (!this.table.queryParamName) {
-        this.changeWSSubscribedParam(this.displayParams)
+    queryParamByCondition () {
+      if (!this.table.queryCondition) {
         this.setParamTableData(this.displayParams)
+        this.changeWSSubscribedParam()
         this.buildParamIdParamMap()
         return
       }
 
       let resultParams = []
       Object.values(this.packageNameBParamsMap).forEach(params => {
-        let searchResult = params.find((param) => {
-          return param.paraName.indexOf(this.table.queryParamName) !== -1
+        let searchResult = params.filter((param) => {
+          return param.paraName.indexOf(this.table.queryCondition) !== -1 ||
+            param.paraCode.indexOf(this.table.queryCondition) !== -1
         })
         if (searchResult) {
           resultParams = resultParams.concat(searchResult)
         }
       })
-      this.changeWSSubscribedParam(resultParams)
       this.setParamTableData(resultParams)
+      this.changeWSSubscribedParam()
       this.buildParamIdParamMap()
     },
     /**
@@ -154,16 +159,15 @@ export default {
      */
     onWSOpen () {
       this.$toastUtil.showNotification('提示', '与服务器连接成功，遥测数据显示正常！', 'success', 800)
-      this.startWSHeartBeat()
+      this.changeWSSubscribedParam() //
+      this.stopWSReconnect() // 断开重连
+      this.startWSHeartBeat() // 开启心跳
     },
     /**
      * 连接建立失败重连
      */
     onWSError () {
       this.$toastUtil.showNotification('错误', 'WebSocket断开连接，遥测数据显示异常！')
-      setTimeout(() => {
-        this.initWS()
-      }, 3000)
     },
     /**
      * 数据接收
@@ -176,6 +180,7 @@ export default {
      */
     onWSClose () {
       this.stopWSHeartBeat()
+      this.startReconnectWS()
     },
     /**
      * 数据发送
@@ -201,6 +206,24 @@ export default {
       }
     },
     /**
+     * 开始重连WebSocket
+     */
+    startReconnectWS () {
+      this.stopWSReconnect()
+      this.websocket.reconnectIntervalId = setInterval(() => {
+        this.initWS()
+      }, 3000)
+    },
+    /**
+     * 停止WebSocket重连
+     */
+    stopWSReconnect () {
+      if (this.websocket.reconnectIntervalId) {
+        clearInterval(this.websocket.reconnectIntervalId)
+        this.websocket.reconnectIntervalId = null
+      }
+    },
+    /**
      * 处理WebSocket接收到的数据
      */
     handleWSMessage (data) {
@@ -223,9 +246,10 @@ export default {
       }
     },
     /**
-     * 修改通过WebSocket订阅的参数
+     * 修改通过WebSocket订阅的参数，此方法一定要放在setParamTableData之后
      */
-    changeWSSubscribedParam (params) {
+    changeWSSubscribedParam () {
+      let params = this.$objectUtil.deepClone(this.table.data)
       /* 清除原有订阅参数 */
       let clearKey = {
         type: 'param',
@@ -241,12 +265,12 @@ export default {
           return param.id
         }).join(',')
 
-        let subcribeKey = {
+        let subscribeKey = {
           type: 'param',
           params: paramIds,
           clearParams: false
         }
-        this.sendWSMessage(JSON.stringify(subcribeKey))
+        this.sendWSMessage(JSON.stringify(subscribeKey))
       })
     },
     /**
@@ -318,8 +342,8 @@ export default {
   watch: {
     displayParams (newValue, oldValue) {
       let newParams = this.$objectUtil.deepClone(newValue)
-      this.changeWSSubscribedParam(newParams)
       this.setParamTableData(newParams)
+      this.changeWSSubscribedParam()
       this.buildParamIdParamMap()
       this.resumeSubscribedSingleParam()
     }
