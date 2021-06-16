@@ -197,6 +197,9 @@ export default {
      * 根据已选参数勾选paramTable的checkbox
      */
     recheckParamTableCheckbox () {
+      if (!this.$refs.paramTable) {
+        return
+      }
       this.$refs.paramTable[0].clearSelection()
       /* 组件显示时,勾选已选择的参数 */
       let selectedParamIds = this.selectedParams.map(param => {

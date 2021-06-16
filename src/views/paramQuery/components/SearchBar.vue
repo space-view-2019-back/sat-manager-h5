@@ -19,7 +19,7 @@
         <el-form-item label="查询时间:" :style="[{'margin-right': '0px'},{'margin-top': '1px'}]">
           <el-select v-model="search.timeType" placeholder="时间类型" style="width: 110px">
             <el-option :key="1" label="星上时间" :value="1"/>
-            <el-option :key="2" label="实际时间" :value="2"/>
+            <el-option :key="2" label="入库时间" :value="2"/>
           </el-select>
         </el-form-item>
         <!-- 时间选择器 -->

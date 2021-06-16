@@ -199,6 +199,9 @@ export default {
      * 格式化echartsToolTipsInfo
      */
     echartsToolTipsFormatter (params, ticket, callback) {
+      if (!params) {
+        return ''
+      }
       let paramLength = params.length
       if (!paramLength) {
         return
