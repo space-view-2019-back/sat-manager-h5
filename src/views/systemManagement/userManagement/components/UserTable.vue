@@ -1,5 +1,5 @@
 <template>
-  <u-table ref="userTable" :height="800" show-body-overflow="tooltip"
+  <u-table ref="userTable" :height="getTableHeight" show-body-overflow="tooltip"
            :border="false" fit stripe beautifyTable :data-changes-scroll-top="false">
     <u-table-column align="center" type="index" label="序号" width="70"/>
     <u-table-column align="center" label="头像" min-width="120">
@@ -86,6 +86,12 @@ export default {
      */
     showModifyDialog (mode, userInfo) {
       this.$EventBus.$emit('showModifyDialog', mode, userInfo)
+    }
+  },
+  computed: {
+    getTableHeight () {
+      let routerViewHeight = document.getElementsByClassName('el-main')[0].offsetHeight
+      return routerViewHeight - 20
     }
   }
 }

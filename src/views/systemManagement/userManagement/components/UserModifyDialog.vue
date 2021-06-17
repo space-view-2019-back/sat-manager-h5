@@ -129,7 +129,7 @@ export default {
             paramInfo.forEach(param => {
               let paramNode = {
                 id: param.id,
-                label: param.paraName
+                label: param.paraCode + '_' + param.paraName
               }
               pkgNode.children.push(paramNode)
             })
