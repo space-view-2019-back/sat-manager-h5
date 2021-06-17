@@ -29,7 +29,8 @@
       </el-tab-pane>
 
       <el-tab-pane label="用户参数" name="param">
-        <el-tree :data="paramSelectTreeData" show-checkbox
+        <el-tree v-if="visible" v-loading="isParamTreeLoading"
+                 :data="paramSelectTreeData" show-checkbox
                  node-key="id" ref="paramSelectTree" highlight-current
                  :props="{ children: 'children', label: 'label' }"/>
       </el-tab-pane>
@@ -65,11 +66,13 @@ export default {
       currentUser: {}, // 当前编辑页的用户
       roleOptions: [], // 获取角色全部可选项
       paramSelectTreeData: [], // 用户参数选择树数据
-      isOperating: false // 是否正在执行操作
+      isOperating: false, // 是否正在执行操作
+      isParamTreeLoading: false // 是否参数显示树正加载
     }
   },
   mounted () {
     this.$EventBus.$on('showModifyDialog', (mode, userInfo) => {
+      this.activeTab = 'info'
       this.mode = mode
       this.visible = true
       this.currentUser = userInfo
@@ -78,6 +81,7 @@ export default {
       this.getAuthedParams()
     })
     this.$EventBus.$on('showCreateDialog', (mode, userInfo) => {
+      this.activeTab = 'info'
       this.mode = mode
       this.visible = true
       this.currentUser = userInfo
@@ -97,8 +101,10 @@ export default {
       this.roleOptions = promise.data.info
     },
     async getAuthedParams () {
+      this.isParamTreeLoading = true
       let promise = await UserModel.queryAuthedParamIdByUserId(this.currentUser.id)
       this.$refs.paramSelectTree.setCheckedKeys(promise.data.info)
+      this.isParamTreeLoading = false
     },
     async getParamSelectTreeData () {
       let promise = await SatelliteModel.queryConstellationParamGroup()
