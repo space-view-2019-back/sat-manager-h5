@@ -7,9 +7,7 @@
         <div v-if="permissions.includes(`${menu.id}:manage`)">
           <el-button v-if="queueStatus===1" type="plain" size="mini" @click="onSendStart">继续</el-button>
           <el-button v-if="queueStatus===2" type="plain" size="mini" @click="onSendPause">暂停</el-button>
-          <el-button :disabled="queueStatus===0||queueStatus===3"
-                     type="plain" size="mini" @click="onSendFinish">停止
-          </el-button>
+          <!--<el-button  :disabled="queueStatus===0||queueStatus===3" type="plain" size="mini" @click="onSendFinish">停止</el-button>-->
         </div>
       </div>
 
