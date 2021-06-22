@@ -162,6 +162,7 @@ export default {
           telemetryPlan.instructionList.forEach(instruction => {
             temp.detailList.push({
               insType: instruction.type,
+              instructionSendType: instruction.instructionSendType,
               insId: instruction.id,
               dataBlock: {
                 content: instruction.content,
