@@ -48,11 +48,25 @@ export default {
     }
   },
   mounted () {
+    this.$EventBus.$on('refreshMissionList', () => {
+      this.getMissionList()
+    })
+  },
+  beforeDestroy () {
+    this.$EventBus.$off('refreshMissionList')
   },
   methods: {
     setMissionTableData (data) {
       this.missionTable.data = data
       this.$refs.missionTable.reloadData(data)
+    },
+    async getMissionList () {
+      let startTime = new Date(this.taskTime[0])
+      let endTime = new Date(this.taskTime[1])
+      let searchStartDate = this.$dateUtil.formatByDefault(this.$dateUtil.minusDay(startTime, 7))
+      let searchEndDate = this.$dateUtil.formatByDefault(this.$dateUtil.plusDay(endTime, 7))
+      let promise = await TaskPlanModel.getPlansByCondition(this.satellite.id, null, searchStartDate, searchEndDate)
+      this.setMissionTableData(promise.data.info)
     }
   },
   computed: {
@@ -67,12 +81,7 @@ export default {
   },
   watch: {
     async taskTime (newVal, oldVal) {
-      let startTime = new Date(newVal[0])
-      let endTime = new Date(newVal[1])
-      let searchStartDate = this.$dateUtil.formatByDefault(this.$dateUtil.minusDay(startTime, 7))
-      let searchEndDate = this.$dateUtil.formatByDefault(this.$dateUtil.plusDay(endTime, 7))
-      let promise = await TaskPlanModel.getPlansByCondition(this.satellite.id, null, searchStartDate, searchEndDate)
-      this.setMissionTableData(promise.data.info)
+      await this.getMissionList()
     }
   }
 }

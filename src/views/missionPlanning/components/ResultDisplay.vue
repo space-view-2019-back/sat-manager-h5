@@ -143,6 +143,7 @@ export default {
         this.resultTable.selectedData = []
         this.resultTable.selectedNum = 0
         this.$toastUtil.showMessage('任务添加成功！', 'success')
+        this.$EventBus.$emit('refreshMissionList')
       }
     },
     async saveTelemetryPlan (telemetryPlans) {
@@ -159,16 +160,18 @@ export default {
           taskType: 1,
           detailList: []
         }
-        telemetryPlan.instructionList.forEach(instruction => {
-          temp.detailList.push({
-            insType: instruction.type,
-            insId: instruction.id,
-            dataBlock: {
-              content: instruction.content,
-              description: instruction.name
-            }
+        if (telemetryPlan.instructionList) {
+          telemetryPlan.instructionList.forEach(instruction => {
+            temp.detailList.push({
+              insType: instruction.type,
+              insId: instruction.id,
+              dataBlock: {
+                content: instruction.content,
+                description: instruction.name
+              }
+            })
           })
-        })
+        }
         telemetryPlansToSave.push(temp)
       })
       return await TelemetryPlanModel.saveBatch(telemetryPlansToSave)
