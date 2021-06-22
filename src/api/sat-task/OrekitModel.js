@@ -1,0 +1,24 @@
+import axios from 'utils/http'
+import globalVariable from 'utils/globalVariable'
+
+export default {
+  /**
+   * 不分页查询数传,测控任务列表
+   * @param stations 地面站List
+   * @param startTime 可见性分析开始时间
+   * @param endTime 可见性分析结束时间
+   * @param tleLine1 两行数行1
+   * @param tleLine2 两行数行2
+   */
+  analyseStationVisibility (stations, startTime, endTime, tleLine1, tleLine2) {
+    return axios.post(`${globalVariable.baseUrl.satManager}/sat-task/orekit/analyseStationVisibility`, {
+      stations: JSON.stringify(stations),
+      startTime: startTime,
+      endTime: endTime,
+      tle: JSON.stringify({
+        tleLine1: tleLine1,
+        tleLine2: tleLine2
+      })
+    })
+  }
+}

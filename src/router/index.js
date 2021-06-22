@@ -52,7 +52,7 @@ export const constantRouterMap = [
         /* 任务规划 */
         path: '/missionPlanning',
         name: 'missionPlanning',
-        component: _import('system/404/404')
+        component: _import('missionPlanning/index')
       },
       {
         /* 实时遥测 */

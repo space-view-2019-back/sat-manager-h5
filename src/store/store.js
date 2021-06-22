@@ -6,7 +6,7 @@ import permission from 'store/modules/permission'
 import instructionSend from 'store/modules/instructionSend'
 import realTimeDisplay from 'store/modules/realTimeDisplay'
 import paramQuery from 'store/modules/paramQuery'
-// import missionPlanning from 'store/modules/missionPlanning'
+import missionPlanning from 'store/modules/missionPlanning'
 import taskManagement from 'store/modules/taskManagement'
 import getters from 'store/getters'
 
@@ -20,7 +20,7 @@ export default new Vuex.Store({
     instructionSend,
     realTimeDisplay,
     paramQuery,
-    // missionPlanning,
+    missionPlanning,
     taskManagement
   },
   getters

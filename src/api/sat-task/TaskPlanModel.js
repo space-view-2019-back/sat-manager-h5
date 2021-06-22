@@ -33,6 +33,7 @@ export default {
    * @param endTime 查询任务时间段结束时间时间
    * @param stationId 测控或数传任务对应所使用地面站的id
    * @param targetId 成像任务对应地面目标的Id
+   * @param isPass 任务是否已完成
    */
   getPlansByCondition (satelliteId, missionType, startTime, endTime, stationId, targetId, isPass) {
     return axios.post(`${globalVariable.baseUrl.satManager}/sat-task/taskPlan/list`, {

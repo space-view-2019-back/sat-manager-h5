@@ -20,7 +20,7 @@ export default {
 }
 </script>
 
-<style>
+<style rel="stylesheet/scss" lang="scss">
 html,
 body,
 #app {
@@ -50,6 +50,24 @@ body,
 /* 默认显示所有el-table的滚动条 */
 .el-table__body-wrapper::-webkit-scrollbar {
   display: block !important;
+}
+
+/* el-table与u-table的样式设置 */
+.el-table tbody {
+  /* 鼠标悬停在td上时不改变该行的颜色 */
+  & tr:hover > td {
+    background-color: unset !important
+  }
+
+  /* 鼠标点击Table中的某行时不改变该行的颜色 */
+  & tr.current-row > td {
+    background-color: unset !important
+  }
+}
+
+/* 提高全局TooltipPopper的堆叠显示优先级 */
+.el-tooltip__popper {
+  z-index: 3000 !important;
 }
 
 .icon {
