@@ -121,7 +121,7 @@ body,
 
     background: white;
     margin-left: 5px;
-    padding: 5px 20px 0 5px !important;
+    padding: 5px 5px 0 5px !important;
   }
 }
 </style>
