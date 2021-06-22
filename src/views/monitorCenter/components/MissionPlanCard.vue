@@ -1,6 +1,6 @@
 <template>
   <div id="mission-plan-card">
-    <v-card :card="cardOptions">
+    <v-card ref="cardComponent" :card="cardOptions">
       <div class="table-container" :style="{
         width: cardOptions.width - 2 * cardOptions.padding + 'px',
         height: cardOptions.height - 2 * cardOptions.padding + 'px'
@@ -52,7 +52,6 @@ export default {
         title: '任务计划',
         desc: 'Recent Mission Plan',
         width: 300,
-        height: 300,
         padding: 10
       },
       missionList: [],
@@ -65,7 +64,7 @@ export default {
   },
   methods: {
     getScreenSize () {
-      this.cardOptions.width = document.body.clientWidth * 0.3
+      this.cardOptions.width = document.body.clientWidth * 0.25
       this.cardOptions.height = document.body.clientHeight * 0.2
     },
     async getMissionList (satelliteId) {
@@ -74,8 +73,7 @@ export default {
       let missionType = null
       let stationId = null
       let targetId = null
-      let isPass = false
-      let promise = await TaskPlanModel.getPlansByCondition(satelliteId, missionType, startTime, endTime, stationId, targetId, isPass)
+      let promise = await TaskPlanModel.getPlansByCondition(satelliteId, missionType, startTime, endTime, stationId, targetId)
       let res = promise.data.info
       let _this = this
       res.forEach(function (item) {
@@ -133,6 +131,10 @@ export default {
         satelliteIds.forEach(function (satelliteId) {
           _this.getMissionList(satelliteId)
         })
+        this.$nextTick(() => {
+          // 调用card子组件的方法绘制背景框svg
+          this.$refs.cardComponent.generateSvg()
+        })
       }
     }
   }
@@ -142,7 +144,6 @@ export default {
 <style scoped>
 #mission-plan-card {
   position: relative;
-  top: 80px;
 }
 .table-container {
   overflow: scroll;

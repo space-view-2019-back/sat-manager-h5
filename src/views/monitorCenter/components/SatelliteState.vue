@@ -1,6 +1,6 @@
 <template>
   <div id="satellite-state-card">
-    <v-card :card="cardOptions">
+    <v-card ref="cardComponent" :card="cardOptions">
       <div class="table-container">
         <div class="sat-select">
             <span class="dropdown-select" @click="isShowOptions=!isShowOptions">{{ activeSat.name }}<i
@@ -87,10 +87,12 @@ export default {
         this.initSatLight()
       }, 1000)
     })
+    // 调用card子组件的方法绘制背景框svg
+    this.$refs.cardComponent.generateSvg()
   },
   methods: {
     getScreenSize () {
-      this.cardOptions.width = document.body.clientWidth * 0.3
+      this.cardOptions.width = document.body.clientWidth * 0.25
       this.cardOptions.height = document.body.clientHeight * 0.4
     },
     initSatLight () {
@@ -204,6 +206,7 @@ export default {
 }
 
 .dropdown-select-options {
+  position: absolute;
   width: 20%;
   padding: 5px;
   border-radius: 2px;

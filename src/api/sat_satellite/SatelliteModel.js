@@ -46,5 +46,15 @@ export default {
     return axios.post(`${globalVariable.baseUrl.satManager}/sat-satellite/tle/getCzmlByCondition`, {
       satelliteIds: satelliteIds
     })
+  },
+  /**
+   * 获取卫星属性信息
+   * @param: satelliteId
+   */
+  // TODO 更改接口地址，接口应该为查询卫星固定属性接口，而不是查询卫星在轨时长。querySatelliteLifeTime > querySatelliteInfo
+  getSatelliteInfo (satelliteId) {
+    return axios.post(`${globalVariable.baseUrl.satManager}/sat-satellite/satellite/querySatelliteLifeTime`, {
+      satelliteId: satelliteId
+    })
   }
 }

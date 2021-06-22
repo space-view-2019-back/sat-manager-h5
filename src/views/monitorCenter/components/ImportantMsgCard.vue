@@ -1,6 +1,6 @@
 <template>
   <div id="important-msg-card">
-    <v-card :card="cardOptions">
+    <v-card ref="cardComponent" :card="cardOptions">
       <div class="table-container">
         <table style="width: 100%">
           <thead>
@@ -48,10 +48,12 @@ export default {
   },
   mounted () {
     this.getScreenSize()
+    // 调用card子组件的方法绘制背景框svg
+    this.$refs.cardComponent.generateSvg()
   },
   methods: {
     getScreenSize () {
-      this.cardOptions.width = document.body.clientWidth * 0.3
+      this.cardOptions.width = document.body.clientWidth * 0.25
       this.cardOptions.height = document.body.clientHeight * 0.2
     },
     getKeyLogMessage () {
@@ -63,7 +65,6 @@ export default {
 <style scoped>
 #important-msg-card {
   position: relative;
-  top: 80px;
 }
 
 .table-container {

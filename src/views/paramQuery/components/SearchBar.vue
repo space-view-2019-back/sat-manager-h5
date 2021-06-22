@@ -4,7 +4,7 @@
       <p>查询条件：</p>
     </div>
     <div class="param-query-search-bar__search-container">
-      <el-form :inline="true">
+      <el-form size="small" :inline="true">
         <el-form-item label="查询参数:">
           <el-popover placement="bottom-start" title="查询参数选择" trigger="click"
                       :visible-arrow="false"
@@ -43,8 +43,8 @@
         </el-form-item>
       </el-form>
       <div>
-        <el-button type="primary" @click="paramTableQuery">参数查询</el-button>
-        <el-button type="primary" @click="paramChartQuery">曲线查询</el-button>
+        <el-button size="small" type="primary" @click="paramTableQuery">参数查询</el-button>
+        <el-button size="small" type="primary" @click="paramChartQuery">曲线查询</el-button>
       </div>
     </div>
   </div>
@@ -176,13 +176,10 @@ export default {
       flex-shrink: 0;
       flex-wrap: nowrap;
       align-items: center;
-      justify-content: space-between;
+      justify-content: space-around;
       width: 95%;
 
       & > form {
-        display: flex;
-        align-items: center;
-
         .el-form-item {
           margin-bottom: 0 !important;
           margin-left: 10px;
@@ -194,6 +191,7 @@ export default {
       }
 
       & > div {
+        display: flex;
         .el-button {
           padding: 10px 18px !important;
         }

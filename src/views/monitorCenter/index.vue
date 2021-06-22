@@ -5,27 +5,36 @@
     </div>
     <div id="logo">
       <el-image
+        v-if="userInfo.id === targetUserId.xmu"
+        style="width: 90px; height: 72px"
+        :src="xmuLogoUrl"
+        fit="scale-down">
+      </el-image>
+      <el-image
+        v-if="userInfo.id !== targetUserId.xmu"
         style="width: 90px; height: 72px"
         :src="logoUrl"
         fit="scale-down"></el-image>
     </div>
     <div id="main-title" :style="{ background: 'url(' + titleBackground + ')', backgroundRepeat: 'no-repeat', backgroundSize: 'contain'
- }">卫星运管监视大屏
+ }">{{ userInfo.id === targetUserId.xmu ? '海丝星座运管监视大屏' : '卫星运管监视大屏' }}
     </div>
-        <div id="earth-view">
-          <EarthView v-bind:subscribeSatelliteIds="subscribeSatelliteIds"></EarthView>
-        </div>
-        <div class="col-container">
-          <div class="left-col">
-            <MissionPlanCard v-bind:subscribeSatelliteIds="subscribeSatelliteIds"></MissionPlanCard>
-            <ImportantMsgCard></ImportantMsgCard>
-            <DataInfoSummary></DataInfoSummary>
-          </div>
-          <div class="right-col">
-            <ConstellationState></ConstellationState>
-            <SatelliteState></SatelliteState>
-          </div>
-        </div>
+    <div id="earth-view">
+      <EarthView v-bind:subscribeSatelliteIds="subscribeSatelliteIds"></EarthView>
+    </div>
+    <div class="col-container">
+      <div class="left-col">
+        <MissionPlanCard v-bind:subscribeSatelliteIds="subscribeSatelliteIds"></MissionPlanCard>
+        <ImportantMsgCard v-if="userInfo.id !== targetUserId.xmu"></ImportantMsgCard>
+        <DataInfoSummary v-if="userInfo.id !== targetUserId.xmu"></DataInfoSummary>
+        <ImgSlider v-if="userInfo.id === targetUserId.xmu" :image-list="imageListLeft" :height-rate="0.55"></ImgSlider>
+      </div>
+      <div class="right-col">
+        <ConstellationState v-bind:subscribeSatelliteIds="subscribeSatelliteIds"></ConstellationState>
+        <SatelliteState v-if="userInfo.id !== targetUserId.xmu"></SatelliteState>
+        <ImgSlider v-if="userInfo.id === targetUserId.xmu" :image-list="imageListRight" :height-rate="0.65"></ImgSlider>
+      </div>
+    </div>
   </div>
 </template>
 
@@ -38,7 +47,10 @@ import ImportantMsgCard from './components/ImportantMsgCard'
 import DataInfoSummary from './components/DataInfoSummary'
 import ConstellationState from './components/ConstellationState'
 import SatelliteState from './components/SatelliteState'
+import ImgSlider from 'views/monitorCenter/components/ImgSlider'
+
 import SubscribeModel from '../../api/sat-user/SubscribeModel'
+import UserModel from 'api/UserModel'
 
 export default {
   components: {
@@ -47,7 +59,8 @@ export default {
     ImportantMsgCard,
     DataInfoSummary,
     ConstellationState,
-    SatelliteState
+    SatelliteState,
+    ImgSlider
   },
   data () {
     return {
@@ -56,14 +69,114 @@ export default {
         desc: 'desc'
       },
       logoUrl: require('../../assets/images/logo/qxsj-white-logo.png'),
+      xmuLogoUrl: require('../../assets/images/logo/xmu-logo.png'),
       titleBackground: require('../../assets/images/background/title_border.png'),
       subscribeSatelliteIds: [],
-      subscribeInfoList: []
+      subscribeInfoList: [],
+      userInfo: {
+        id: ''
+      },
+      targetUserId: {
+        xmu: '31'
+      },
+      imageListLeft: [
+        {
+          name: '苏伊士运河堵船事件',
+          url: require('@/assets/images/xmuData/苏伊士运河堵船事件.jpg')
+        },
+        {
+          name: '苏伊士运河舰船识别',
+          url: require('@/assets/images/xmuData/苏伊士运河舰船识别.png')
+        },
+        {
+          name: '渤海海冰被困舰船识别',
+          url: require('@/assets/images/xmuData/渤海海冰被困舰船识别.png')
+        },
+        {
+          name: '厦门岛',
+          url: require('@/assets/images/xmuData/厦门岛.jpg')
+        },
+        {
+          name: '厦门西溪',
+          url: require('@/assets/images/xmuData/厦门西溪.jpg')
+        },
+        {
+          name: '福建湄洲岛',
+          url: require('@/assets/images/xmuData/福建湄洲岛.jpg')
+        },
+        {
+          name: '福建宁德穆阳溪、交溪',
+          url: require('@/assets/images/xmuData/福建宁德穆阳溪、交溪.jpg')
+        },
+        {
+          name: '福建省湄洲岛红树林',
+          url: require('@/assets/images/xmuData/福建省湄洲岛红树林.jpg')
+        },
+        {
+          name: '福建漳江口',
+          url: require('@/assets/images/xmuData/福建漳江口.jpg')
+        },
+        {
+          name: '福建漳州东山鲍鱼养殖区',
+          url: require('@/assets/images/xmuData/福建漳州东山鲍鱼养殖区.jpg')
+        },
+        {
+          name: '福建漳州东山湾',
+          url: require('@/assets/images/xmuData/福建漳州东山湾.jpg')
+        }
+      ],
+      imageListRight: [
+        {
+          name: '大嶝岛水域',
+          url: require('@/assets/images/xmuData/3_厦门市大嶝岛附近水域_RGB.png')
+        },
+        {
+          name: '墨西哥海湾',
+          url: require('@/assets/images/xmuData/3_墨西哥海湾_RGB.png')
+        },
+        {
+          name: '海丝二号首图',
+          url: require('@/assets/images/xmuData/海丝二号_首图.jpg')
+        },
+        {
+          name: '福建晋江附近海域',
+          url: require('@/assets/images/xmuData/4_福建省晋江市附近海域_B05.png')
+        },
+        {
+          name: '福建漳州六鳌半岛',
+          url: require('@/assets/images/xmuData/4_福建省漳州市六鳌半岛附近海域_B05.png')
+        },
+        {
+          name: '台湾台东县海域',
+          url: require('@/assets/images/xmuData/4_中国台湾地区台东县海域_B05.png')
+        },
+        {
+          name: '台湾花莲附近海域_B05',
+          url: require('@/assets/images/xmuData/4_中国台湾地区花莲县附近海域_B05.png')
+        },
+        {
+          name: '美国温纳贝戈湖',
+          url: require('@/assets/images/xmuData/3_美国温纳贝戈湖_RGB.png')
+        },
+        {
+          name: '美国苏必利尔湖',
+          url: require('@/assets/images/xmuData/3_美国苏必利尔湖_B05.png')
+        },
+        {
+          name: '迪拜棕榈岛',
+          url: require('@/assets/images/xmuData/3_阿拉伯湾（迪拜棕榈岛）_B05.png')
+        },
+        {
+          name: '霍尔木兹海峡',
+          url: require('@/assets/images/xmuData/3_霍尔木兹海峡_B05.png')
+        }
+      ]
     }
   },
-  async mounted () {
+  async created () {
     await this.getUserSubscribeList()
     // await this.initBackgroundLine()
+    await this.getUserInfo()
   },
   methods: {
     async getUserSubscribeList () {
@@ -81,6 +194,12 @@ export default {
       this.subscribeInfoList = subscribeInfoList
       this.subscribeSatelliteIds = subscribeSatelliteIds
     },
+    async getUserInfo () {
+      let res = await UserModel.getInfo()
+      // console.log(res.data.info)
+      this.userInfo = res.data.info
+    },
+    // TODO 待更新全局的背景框线图生成
     async initBackgroundLine () {
       let s = Snap('#left-line')
       let line = s.path({ d: 'M0,0 V100' })
@@ -141,9 +260,9 @@ export default {
 
 .left-col, .right-col {
   position: absolute;
-  height: 90%;
+  height: 80%;
   padding: 0 20px;
-  top: 0;
+  top: 10%;
   z-index: 2;
 }
 

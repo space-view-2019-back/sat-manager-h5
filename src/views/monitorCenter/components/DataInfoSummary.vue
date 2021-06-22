@@ -1,6 +1,6 @@
 <template>
   <div id="data-info-summary-card">
-    <v-card :card="cardOptions">
+    <v-card ref="cardComponent" :card="cardOptions">
       <div class="table-container">
         <div class="data-receive-progress">
           <el-row>
@@ -61,10 +61,12 @@ export default {
   },
   mounted () {
     this.getScreenSize()
+    // 调用card子组件的方法绘制背景框svg
+    this.$refs.cardComponent.generateSvg()
   },
   methods: {
     getScreenSize () {
-      this.cardOptions.width = document.body.clientWidth * 0.3
+      this.cardOptions.width = document.body.clientWidth * 0.25
       this.cardOptions.height = document.body.clientHeight * 0.2
     }
   }

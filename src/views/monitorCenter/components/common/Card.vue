@@ -5,9 +5,8 @@
       <span class="card-title-desc">{{ card.desc }}</span>
     </div>
     <div class="card-content" ref="cardContent"
-         :style="{background: 'center / cover no-repeat url(data:image/svg+xml;base64,'+ cardBackground +')',
+         :style="{background: 'center / contain no-repeat url(data:image/svg+xml;base64,'+ cardBackground +')',
          width: card.width + 'px',
-         height: card.height + 'px',
          padding: card.padding + 'px'
          }">
       <slot></slot>
@@ -26,14 +25,15 @@ export default {
     card: {
       title: '默认标题',
       desc: 'Default Title',
-      height: 300,
       width: 300,
+      height: 300,
       padding: 8
     }
   },
   data () {
     return {
       cardBackground: '',
+      cardHeight: 0,
       cornerLength: 20,
       defaultStrokeWidth: this.card.padding < 4 ? this.card.padding : 4
     }
@@ -42,6 +42,7 @@ export default {
   },
   methods: {
     generateSvg () {
+      this.cardHeight = this.$refs.cardContent.offsetHeight
       let s = Snap('#background-svg')
       s.clear() // 重复调用时需移除旧的元素
       let rect = s.path(Snap.format('M{x},{y}H{dim.x1}V{dim.y1}H{dim.x2}z', {
@@ -49,7 +50,7 @@ export default {
         y: this.defaultStrokeWidth / 2,
         dim: {
           x1: this.card.width - (this.defaultStrokeWidth / 2),
-          y1: this.card.height - (this.defaultStrokeWidth / 2),
+          y1: this.cardHeight - (this.defaultStrokeWidth / 2),
           x2: this.defaultStrokeWidth / 2
         }
       }))
@@ -69,13 +70,13 @@ export default {
         x4: this.card.width - this.defaultStrokeWidth / 2,
         y4: 0,
         x5: this.card.width - this.defaultStrokeWidth / 2,
-        y5: this.card.height - this.cornerLength,
+        y5: this.cardHeight - this.cornerLength,
         x6: this.card.width - this.cornerLength,
-        y6: this.card.height - this.defaultStrokeWidth / 2,
+        y6: this.cardHeight - this.defaultStrokeWidth / 2,
         x7: this.defaultStrokeWidth / 2,
-        y7: this.card.height - this.cornerLength,
+        y7: this.cardHeight - this.cornerLength,
         x8: 0,
-        y8: this.card.height - this.defaultStrokeWidth / 2
+        y8: this.cardHeight - this.defaultStrokeWidth / 2
       }))
       corner.attr({
         fill: 'none',
@@ -84,15 +85,6 @@ export default {
       })
       s.add(corner)
       this.cardBackground = Base64.encode(s)
-    }
-  },
-  watch: {
-    card: {
-      deep: true,
-      handler: function () {
-        this.generateSvg()
-        console.log('ttt')
-      }
     }
   }
 }
@@ -106,9 +98,11 @@ export default {
   width: 100%;
   height: 100%;
 }
+
 .card-title-wrapper {
-  margin: 2% 0 1% 0;
+  margin: 5% 0 1% 0;
 }
+
 .card-title {
   font-weight: bold;
   font-size: 21px;
