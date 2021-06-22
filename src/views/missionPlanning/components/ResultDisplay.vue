@@ -26,6 +26,7 @@
              show-body-overflow="tooltip" :border="false" fit stripe
              beautifyTable size="mini" :row-height="50"
              :row-class-name="paintRow"
+             :data="resultTable.data"
              @selection-change="onResultTableSelectChange">
       <u-table-column type="selection" width="35"/>
       <u-table-column align="center" label="序号" type="index" min-width="45"/>
@@ -121,7 +122,6 @@ export default {
     },
     setResultTableData (data) {
       this.resultTable.data = data
-      this.$refs.resultTable.reloadData(data)
     },
     editPlanInstructions (row) {
       this.$EventBus.$emit('showInstructionChoseDialog', row)
@@ -139,9 +139,7 @@ export default {
       })
       let telemetryPlanPromise = await this.saveTelemetryPlan(telemetryPlans)
       if (telemetryPlanPromise.data.status) {
-        this.resultTable.data = []
-        this.resultTable.selectedData = []
-        this.resultTable.selectedNum = 0
+        this.clearResultTableData()
         this.$toastUtil.showMessage('任务添加成功！', 'success')
         this.$EventBus.$emit('refreshMissionList')
       }
@@ -182,6 +180,11 @@ export default {
         return 'instruction-set-plan'
       }
       return ''
+    },
+    clearResultTableData () {
+      this.resultTable.data = []
+      this.resultTable.selectedData = []
+      this.resultTable.selectedNum = 0
     }
   },
   computed: {
@@ -192,6 +195,11 @@ export default {
     getTableHeight () {
       let containerDom = document.getElementsByClassName('app__main')[0]
       return containerDom.offsetHeight * 0.863 * 0.84
+    }
+  },
+  watch: {
+    satellite (newVal, oldVal) {
+      this.clearResultTableData()
     }
   }
 }

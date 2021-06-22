@@ -61,6 +61,9 @@ export default {
       this.$refs.missionTable.reloadData(data)
     },
     async getMissionList () {
+      if (!this.taskTime && this.taskTime.length !== 2) {
+        return
+      }
       let startTime = new Date(this.taskTime[0])
       let endTime = new Date(this.taskTime[1])
       let searchStartDate = this.$dateUtil.formatByDefault(this.$dateUtil.minusDay(startTime, 7))
@@ -80,6 +83,9 @@ export default {
     }
   },
   watch: {
+    async satellite (newVal, oldVal) {
+      await this.getMissionList()
+    },
     async taskTime (newVal, oldVal) {
       await this.getMissionList()
     }

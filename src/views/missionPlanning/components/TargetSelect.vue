@@ -130,6 +130,19 @@ export default {
     setTargetTableData (data) {
       this.stationTargetTable.data = this.$objectUtil.deepClone(data)
       this.$refs.stationTargetTable.reloadData(data)
+    },
+    getTargetList () {
+      this.clearSelectedTarget()
+      switch (this.taskType) {
+        case '测控':
+        case '数传':
+        case '测控|数传':
+          this.getStationTarget()
+          break
+        case '成像':
+          break
+        default:
+      }
     }
   },
   computed: {
@@ -145,18 +158,11 @@ export default {
     }
   },
   watch: {
+    satellite (newVal, oldVal) {
+      this.getTargetList()
+    },
     taskType (newVal, oldVal) {
-      this.clearSelectedTarget()
-      switch (newVal) {
-        case '测控':
-        case '数传':
-        case '测控|数传':
-          this.getStationTarget()
-          break
-        case '成像':
-          break
-        default:
-      }
+      this.getTargetList()
     }
   }
 }

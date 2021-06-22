@@ -166,6 +166,11 @@ export default {
     getTableHeight () {
       return document.body.offsetHeight * 0.5
     }
+  },
+  watch: {
+    satellite (newVal, oldVal) {
+      store.commit('missionPlanning/SET_ORBIT', [null, null])
+    }
   }
 }
 </script>
