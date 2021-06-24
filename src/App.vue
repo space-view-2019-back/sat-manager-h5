@@ -70,6 +70,11 @@ body,
   z-index: 3000 !important;
 }
 
+/* el-button hover时鼠标指针变pointer */
+.el-button {
+  cursor: pointer !important;
+}
+
 .icon {
   width: 1.4em;
   height: 1.4em;
