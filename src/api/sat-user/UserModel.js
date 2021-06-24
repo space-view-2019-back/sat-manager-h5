@@ -72,5 +72,13 @@ export default {
     return axios.post(`${globalVariable.baseUrl.satManager}/sat-user/user/createOrUpdateUser`, {
       user: JSON.stringify(user)
     })
+  },
+  /**
+   * 根据角色名称查询角色用户
+   */
+  getUsersByRoleName (roleName) {
+    return axios.post(`${globalVariable.baseUrl.satManager}/sat-user/user/getUsersByRoleName`, {
+      roleName: roleName
+    })
   }
 }

@@ -6,7 +6,11 @@
     <!-- 任务规划条件 -->
     <ConditionBar v-if="satellite" class="task-management__condition-bar"/>
 
+    <!-- 测控圈次Table展示 -->
     <TelemetryPlanDisplay v-if="condition.taskType===1" class="task-management__display-container"/>
+
+    <!-- 添加测控圈次 -->
+    <CornerButton :icons="['/png/save.png']" :click-event-names="['showCreateDialog']"/>
   </div>
 </template>
 
@@ -14,18 +18,26 @@
 import { mapState } from 'vuex'
 import PageHeader from './components/PageHeader'
 import ConditionBar from './components/ConditionBar'
+import CornerButton from 'components/CornerButton'
 import TelemetryPlanDisplay from './components/telemetryPlan/TelemetryPlanDisplay'
 
 export default {
   components: {
     PageHeader,
     ConditionBar,
+    CornerButton,
     TelemetryPlanDisplay
   },
   data () {
     return {}
   },
-  methods: {},
+  methods: {
+    showCreateDialog () {
+      if (this.condition.taskType === 1) {
+        this.$EventBus.$emit('showTelemetryPlanDialog')
+      }
+    }
+  },
   computed: {
     ...mapState({
       satellite: state => state.taskManagement.satellite,

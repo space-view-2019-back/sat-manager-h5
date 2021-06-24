@@ -2,6 +2,10 @@ import axios from 'utils/http'
 import globalVariable from 'utils/globalVariable'
 
 export default {
+  querySatelliteGroup () {
+    return axios.post(`${globalVariable.baseUrl.satManager}/sat-satellite/satellite/querySatelliteGroup`, {
+    })
+  },
   /**
    * 获取对应卫星的遥测包类型与参数
    * @param satelliteId 卫星id，可不传

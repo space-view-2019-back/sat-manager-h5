@@ -1,7 +1,7 @@
 <template>
   <div class="task-management-telemetry-plan-display__main_container">
     <u-table ref="planTable" :height="getTableHeight" show-body-overflow="tooltip"
-             :border="false" fit stripe beautifyTable size="mini"
+             :border="false" fit stripe beautifyTable size="small"
              :row-class-name="markPassingTask" :data-changes-scroll-top="false">
       <u-table-column align="center" type="index" label="序号" width="55"/>
       <u-table-column align="center" label="代号" prop="code" min-width="150"/>
@@ -9,8 +9,16 @@
       <u-table-column align="center" label="站点" prop="stationInfo.name" min-width="70"/>
       <u-table-column align="center" label="计划开始时间" prop="scheduledStartTime" min-width="145"/>
       <u-table-column align="center" label="计划结束时间" prop="scheduledEndTime" min-width="145"/>
-      <u-table-column align="center" label="实际开始时间" prop="actualStartTime" min-width="145"/>
-      <u-table-column align="center" label="实际结束时间" prop="actualEndTime" min-width="145"/>
+      <u-table-column align="center" label="实际开始时间" min-width="145">
+        <template slot-scope="scope">
+          {{ scope.row.actualStartTime || '未过境' }}
+        </template>
+      </u-table-column>
+      <u-table-column align="center" label="实际结束时间" min-width="145">
+        <template slot-scope="scope">
+          {{ scope.row.actualEndTime || '未过境' }}
+        </template>
+      </u-table-column>
       <u-table-column align="center" label="计划时长(min)" prop="scheduledDuration" min-width="100"/>
       <u-table-column align="center" label="最高仰角(°)" prop="maxElevation" min-width="85"/>
       <u-table-column align="center" label="值班人员" min-width="95">
@@ -20,6 +28,11 @@
             <el-tag v-text="scope.row.caretakerUser.nickname"/>
           </el-tooltip>
           <span v-else style="color: gray" v-text="'暂未设定'"/>
+        </template>
+      </u-table-column>
+      <u-table-column align="center" label="操作" min-width="95">
+        <template slot-scope="scope">
+          <el-button type="primary" @click="editTelemetryPlan(scope.row)">管理</el-button>
         </template>
       </u-table-column>
     </u-table>
@@ -32,15 +45,18 @@
                      :current-page.sync="table.page.current"
                      @current-change="getPlansByConditionPaging(table.page.current)"/>
     </div>
+
+    <PlanEditDialog/>
   </div>
 </template>
 
 <script>
 import { mapState } from 'vuex'
 import TaskPlanModel from 'api/sat-task/TaskPlanModel'
+import PlanEditDialog from './PlanEditDialog'
 
 export default {
-  components: {},
+  components: { PlanEditDialog },
   data () {
     return {
       table: {
@@ -60,8 +76,12 @@ export default {
     this.table.updateIntervalId = setInterval(() => {
       this.getPlansByConditionPaging(this.table.page.current)
     }, 3000)
+    this.$EventBus.$on('refreshTelemetryPlanTable', () => {
+      this.getPlansByConditionPaging(1)
+    })
   },
   beforeDestroy () {
+    this.$EventBus.$off('refreshTelemetryPlanTable')
     if (this.table.updateIntervalId) {
       clearInterval(this.table.updateIntervalId)
     }
@@ -86,6 +106,9 @@ export default {
       if (rowData.actualStartTime && !rowData.actualEndTime) {
         return 'passing-task'
       }
+    },
+    editTelemetryPlan (row) {
+      this.$EventBus.$emit('showTelemetryPlanDialog', row)
     }
   },
   computed: {
@@ -95,7 +118,6 @@ export default {
     }),
     getTableHeight () {
       let routerViewHeight = document.getElementsByClassName('el-main')[0].offsetHeight
-
       return routerViewHeight * 0.86 - 40
     }
   },
