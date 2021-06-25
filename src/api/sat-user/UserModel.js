@@ -19,7 +19,7 @@ export default {
    * @param insList 序列指令JSON
    */
   addQuickSequence (satelliteId, name, description, insList) {
-    return axios.post(`${globalVariable.baseUrl.satManager}/sat-user/user/querySequenceList`, {
+    return axios.post(`${globalVariable.baseUrl.satManager}/sat-user/user/addQuickSequence`, {
       satelliteId: satelliteId,
       name: name,
       description: description,

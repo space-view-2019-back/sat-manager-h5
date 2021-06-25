@@ -204,9 +204,9 @@ export default {
       /* 给指令队列进度Table赋值 */
       this.insTimeline.data = data.messageList
       /* 实时判读遥测速览Table赋值 */
-      let currentData = this.insTimeline.data.filter(item => {
-        return !!item.paramData
-      })[0]
+      let currentData = this.insTimeline.data.find(item => {
+        return !!item.paramData && item.paramData.length
+      })
       if (currentData) {
         store.commit('instructionSend/SET_JUDGE_PARAM_DATA', currentData.paramData)
       }
@@ -214,23 +214,25 @@ export default {
     /**
      * 指令发送继续
      */
-    onSendStart () {
+    async onSendStart () {
+      this.$EventBus.$emit('refreshSelectedTable')
+      await InstructionModel.resumeInsSending(this.telemetryPlanId)
       this.queueStatus = 2
-      InstructionModel.resumeInsSending(this.telemetryPlanId)
     },
     /**
      * 指令发送暂停
      */
-    onSendPause () {
+    async onSendPause () {
+      this.$EventBus.$emit('refreshSelectedTable')
+      await InstructionModel.suspendInsSending(this.telemetryPlanId)
       this.queueStatus = 1
-      InstructionModel.suspendInsSending(this.telemetryPlanId)
     },
     /**
      * 指令发送中止
      */
-    onSendFinish () {
+    async onSendFinish () {
+      await InstructionModel.stopInsSending(this.telemetryPlanId)
       this.queueStatus = 0
-      InstructionModel.stopInsSending(this.telemetryPlanId)
     },
     /**
      * 删除指令

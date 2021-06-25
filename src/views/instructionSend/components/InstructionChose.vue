@@ -45,7 +45,9 @@
       <div class="instruction-chose__fast-sequence-container">
         <p>快速指令序列</p>
         <el-select v-model="insSelected.insSequence.selectedInsSequenceId"
-                   filterable placeholder="请选择快速序列" @change="onInsSequenceChange">
+                   filterable placeholder="请选择快速序列" clearable
+                   @change="onInsSequenceChange" @clear="onInsSequenceChange"
+                   style="width: 60%">
           <el-option v-for="item in insSelected.insSequence.sequenceList"
                      :key="item.id" :label="item.label" :value="item.id">
             <el-tooltip class="item" effect="dark" :content="item.description||'无序列描述'" placement="top">
@@ -65,19 +67,16 @@
             <u-table-column label="指令代号" prop="code" align="center" min-width="70"/>
             <u-table-column label="指令名称" prop="name" align="center" min-width="140"/>
             <u-table-column label="指令数据" prop="content" align="center" min-width="100"/>
-            <u-table-column align="center" label="发送方式" min-width="125">
+            <u-table-column align="center" label="是否前后判" min-width="80">
               <template slot-scope="{row}">
-                <el-select v-model="row.instructionSendType" size="mini"
-                           @change="onInstructionSendTypeChange()">
-                  <el-option :key="1" label="自动上注" :value="1"/>
-                  <el-option :key="2" label="听口令" :value="2"/>
-                  <el-option :key="4" label="手动上注" :value="4"/>
-                </el-select>
+                <el-switch v-model="row.instructionSendType"/>
               </template>
             </u-table-column>
-            <u-table-column align="center" label="操作" width="60">
+            <u-table-column align="center" label="操作" min-width="160">
               <template slot-scope="{row}">
-                <i class="el-icon-error" style="font-size: 15px" @click="onRemoveIns(row.uuid)"/>
+                <el-button v-if="queueStatus!==2" type="warning" size="mini" @click="sendInsDirectly(row)">发送
+                </el-button>
+                <el-button type="danger" size="mini" @click="onRemoveIns(row.uuid)">移除</el-button>
               </template>
             </u-table-column>
           </u-table>
@@ -118,11 +117,9 @@
         <u-table-column label="指令代号" prop="code" align="center" min-width="60"/>
         <u-table-column label="指令名称" prop="name" align="center" min-width="100"/>
         <u-table-column label="指令数据" prop="content" align="center" min-width="100"/>
-        <u-table-column label="指令发送方式" prop="instructionSendType" align="center" min-width="100">
+        <u-table-column label="是否前后判" align="center" min-width="100">
           <template slot-scope="{row}">
-            <p v-if="row.instructionSendType===1">自动上注</p>
-            <p v-if="row.instructionSendType===2">听口令</p>
-            <p v-if="row.instructionSendType===4">手动上注</p>
+            <el-switch v-model="row.instructionSendType"/>
           </template>
         </u-table-column>
       </u-table>
@@ -182,6 +179,12 @@ export default {
   },
   mounted () {
     this.initInsSelectedTableDrag()
+    this.$EventBus.$on('refreshSelectedTable', () => {
+      this.refreshSelectedTable()
+    })
+  },
+  beforeDestroy () {
+    this.$EventBus.$off('refreshSelectedTable')
   },
   methods: {
     /**
@@ -267,7 +270,7 @@ export default {
         return
       }
       ins.uuid = this.$fun.getUUID()
-      ins.instructionSendType = 1 // 指令默认自动上注
+      ins.instructionSendType = true // 指令默认需要前后判
       this.insSelected.table.data.push(this.$objectUtil.deepClone(ins))
     },
     /**
@@ -289,7 +292,7 @@ export default {
       let insList = this.insSelected.table.data.map(item => {
         return {
           id: item.id,
-          sendType: item.instructionSendType
+          sendType: item.instructionSendType ? 1 : 4 // 1-需要前后判 4-不需要前后判
         }
       })
       let promise = await InstructionModel.insertIns(this.telemetryPlanId, this.insSelected.insertMethod, insList)
@@ -324,6 +327,12 @@ export default {
      * 用户选择指令序列时触发
      */
     onInsSequenceChange (insSequenceId) {
+      /* 判断是否是清除已选序列 */
+      if (!insSequenceId) {
+        this.insSelected.table.data = []
+        return
+      }
+      /* 用户选择了序列 */
       let insSequence = this.insSelected.insSequence.sequenceList.find(item => {
         return item.id === insSequenceId
       })
@@ -331,7 +340,7 @@ export default {
       let instructions = []
       insSequence.userSequenceInstructions.forEach(item => {
         let tempIns = item.instruction
-        tempIns.instructionSendType = item.instructionSendType
+        tempIns.instructionSendType = (item.instructionSendType === 1)
         instructions.push(tempIns)
       })
       this.insSelected.table.data = this.$objectUtil.deepClone(instructions)
@@ -343,22 +352,34 @@ export default {
       let insList = this.insSelected.table.data.map(item => {
         return {
           instructionId: item.id,
-          instructionSendType: item.instructionSendType
+          instructionSendType: item.instructionSendType ? 1 : 4 // 1-需要前后判 4-不需要前后判
         }
       })
       let promise = await UserModel.addQuickSequence(this.satellite.id, this.insSelected.insSequence.sequenceLabel,
         this.insSelected.insSequence.sequenceDescription, JSON.stringify(insList))
       if (promise.data.status) {
         this.$toastUtil.showMessage('快速序列保存成功！', 'success')
+        this.insSelected.insSequence.isShowDialog = false
+        await this.queryInsSequence() // 重新查询用户序列
         return
       }
       this.$toastUtil.showMessage(`快速序列保存失败！原因：${promise.data.desc}`, 'error')
       this.insSelected.insSequence.isShowDialog = false
     },
     /**
-     * 指令发送类型改变时触发
+     * 指令直接发送
      */
-    onInstructionSendTypeChange () {
+    async sendInsDirectly (row) {
+      let promise = await InstructionModel.insertBlindIns(this.telemetryPlanId, row.id)
+      if (promise.data.status) {
+        this.$toastUtil.showMessage(`${row.name} 指令,直接发送成功！`, 'success')
+        this.onRemoveIns(row.uuid)
+      }
+    },
+    /**
+     * 强制已选指令Table重新渲染
+     */
+    refreshSelectedTable () {
       this.$refs.insSelectedTable.reloadData(this.insSelected.table.data)
     }
   },

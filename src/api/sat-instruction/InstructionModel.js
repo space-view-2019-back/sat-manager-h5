@@ -70,5 +70,15 @@ export default {
       insertType: insertType,
       insList: JSON.stringify(insList)
     })
+  },
+  /**
+   * 添加盲发指令
+   * @param telemetryPlanId 测控圈次id
+   */
+  insertBlindIns (telemetryPlanId, insId) {
+    return axios.post(`${globalVariable.baseUrl.satManager}/sat-instruction/instruction/insertBlindIns`, {
+      telemetryPlanId: telemetryPlanId,
+      insId: insId
+    })
   }
 }

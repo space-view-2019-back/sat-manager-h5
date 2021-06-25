@@ -162,7 +162,7 @@ export default {
           telemetryPlan.instructionList.forEach(instruction => {
             temp.detailList.push({
               insType: instruction.type,
-              instructionSendType: instruction.instructionSendType,
+              instructionSendType: instruction.instructionSendType ? 1 : 4, // 1-需要前后判 4-不需要前后判
               insId: instruction.id,
               dataBlock: {
                 content: instruction.content,

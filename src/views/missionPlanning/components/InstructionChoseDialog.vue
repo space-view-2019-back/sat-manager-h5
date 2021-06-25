@@ -86,12 +86,7 @@
               <u-table-column label="指令数据" prop="content" align="center" min-width="100"/>
               <u-table-column align="center" label="发送方式" min-width="125">
                 <template slot-scope="{row}">
-                  <el-select v-model="row.instructionSendType" size="mini"
-                             @change="onInstructionSendTypeChange()">
-                    <el-option :key="1" label="自动上注" :value="1"/>
-                    <el-option :key="2" label="听口令" :value="2"/>
-                    <el-option :key="4" label="手动上注" :value="4"/>
-                  </el-select>
+                  <el-switch v-model="row.instructionSendType"/>
                 </template>
               </u-table-column>
               <u-table-column align="center" label="操作" width="60">
@@ -129,11 +124,9 @@
           <u-table-column label="指令代号" prop="code" align="center" min-width="60"/>
           <u-table-column label="指令名称" prop="name" align="center" min-width="100"/>
           <u-table-column label="指令数据" prop="content" align="center" min-width="100"/>
-          <u-table-column label="指令发送方式" prop="instructionSendType" align="center" min-width="100">
+          <u-table-column label="指令发送方式" align="center" min-width="100">
             <template slot-scope="{row}">
-              <p v-if="row.instructionSendType===1">自动上注</p>
-              <p v-if="row.instructionSendType===2">听口令</p>
-              <p v-if="row.instructionSendType===4">手动上注</p>
+              <el-switch v-model="row.instructionSendType"/>
             </template>
           </u-table-column>
         </u-table>
@@ -314,7 +307,7 @@ export default {
         return
       }
       ins.uuid = this.$fun.getUUID()
-      ins.instructionSendType = 1 // 指令默认自动上注
+      ins.instructionSendType = true // 指令默认需要前后判
       this.insSelected.table.data.push(this.$objectUtil.deepClone(ins))
     },
     /**
@@ -356,7 +349,7 @@ export default {
       let instructions = []
       insSequence.userSequenceInstructions.forEach(item => {
         let tempIns = item.instruction
-        tempIns.instructionSendType = item.instructionSendType
+        tempIns.instructionSendType = (item.instructionSendType === 1)
         instructions.push(tempIns)
       })
       this.insSelected.table.data = this.$objectUtil.deepClone(instructions)
@@ -368,7 +361,7 @@ export default {
       let insList = this.insSelected.table.data.map(item => {
         return {
           instructionId: item.id,
-          instructionSendType: item.instructionSendType
+          instructionSendType: item.instructionSendType ? 1 : 4 // 1-需要前后判 4-不需要前后判
         }
       })
       let promise = await UserModel.addQuickSequence(this.satellite.id, this.insSelected.insSequence.sequenceLabel,
@@ -379,12 +372,6 @@ export default {
       }
       this.$toastUtil.showMessage(`快速序列保存失败！原因：${promise.data.desc}`, 'error')
       this.insSelected.insSequence.isShowDialog = false
-    },
-    /**
-     * 指令发送类型改变时触发
-     */
-    onInstructionSendTypeChange () {
-      this.$refs.insSelectedTable.reloadData(this.insSelected.table.data)
     },
     /**
      * 添加自定义注入数据
@@ -403,7 +390,7 @@ export default {
         name: this.insChose.dataBlock.description,
         content: this.insChose.dataBlock.content,
         type: this.insChose.dataBlock.type,
-        instructionSendType: 1,
+        instructionSendType: true,
         uuid: this.$fun.getUUID()
       }
       this.insSelected.table.data.push(this.$objectUtil.deepClone(ins))
