@@ -175,9 +175,11 @@ export default {
       }
       frameChartObj.setOption(options)
 
-      setTimeout(() => {
-        this.frameChart.updateTimeOutId = this.updateFrameQualityChart(this.telemetryPlanId)
-      }, 700)
+      if (this.telemetryPlanId === telemetryPlanId) {
+        setTimeout(() => {
+          this.frameChart.updateTimeOutId = this.updateFrameQualityChart(telemetryPlanId)
+        }, 700)
+      }
     }
   },
   computed: {
@@ -190,11 +192,6 @@ export default {
     telemetryPlanId (newValue, oldValue) {
       if (!newValue) {
         return
-      }
-      /* 更新遥测帧数据信息 */
-      if (this.frameChart.updateTimeOutId) {
-        clearTimeout(this.frameChart.updateTimeOutId)
-        this.frameChart.updateTimeOutId = null
       }
       this.updateFrameQualityChart(newValue)
     }
