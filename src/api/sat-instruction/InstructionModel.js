@@ -80,5 +80,14 @@ export default {
       telemetryPlanId: telemetryPlanId,
       insId: insId
     })
+  },
+  /**
+   * 查看指令包装后发送内容
+   * @param insIds 指令id数组
+   */
+  showInsContent (insIds) {
+    return axios.post(`${globalVariable.baseUrl.satManager}/sat-instruction/instruction/showInsContent`, {
+      insIds: insIds
+    })
   }
 }

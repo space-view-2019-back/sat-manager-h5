@@ -3,19 +3,19 @@
   <div class="instruction-chose__main-container">
     <!-- 指令挑选框 -->
     <el-card shadow="never" :body-style="{padding:'0px'}"
-             class="instruction-chose__ins-container">
+             class="ins-container">
       <el-tabs tab-position="left" v-model="insChose.activeInsType" style="height: 100%!important;"
                @tab-click="onActiveInsTypeChange">
         <el-tab-pane :name="type" :label="type" v-for="type in insChose.insTypes" :key="type">
           <el-card shadow="never" :body-style="{padding:'0px'}">
             <!-- 指令搜索框 -->
-            <div class="instruction-chose__ins-search-container">
+            <div class="ins-search-container">
               <p>指令查询</p>
               <el-input v-model="insSelected.queryInsName" @input="queryInsByName" placeholder="请输入指令名称"/>
             </div>
             <u-table :data="insChose.insList" use-virtual beautifyTable stripe size="small" empty-text="暂无数据..."
                      :excess-rows="0" :row-height="40" :border="false" :height="getInsChoseTableHeight"
-                     show-body-overflow="tooltip" class="instruction-chose__ins-table">
+                     show-body-overflow="tooltip" class="ins-table">
               <u-table-column label="指令代号" align="center" width="70">
                 <template slot-scope="scope">
                   <div v-text="scope.row.code" @dblclick="onSelectIns(scope.row)"/>
@@ -40,9 +40,9 @@
 
     <!-- 已选指令框 -->
     <el-card shadow="never" :body-style="{padding:'0 2% 0 2%',height:'100%'}"
-             class="instruction-chose__ins-selected-container">
+             class="ins-selected-container">
       <!-- 选择快速序列 -->
-      <div class="instruction-chose__fast-sequence-container">
+      <div class="fast-sequence-container">
         <p>快速指令序列</p>
         <el-select v-model="insSelected.insSequence.selectedInsSequenceId"
                    filterable placeholder="请选择快速序列" clearable
@@ -63,34 +63,36 @@
                    beautifyTable size="small" empty-text="暂无数据..." :border="false"
                    :row-height="40" :height="getInsSelectedTableHeight"
                    show-body-overflow="tooltip" :key="insSelected.table.key">
-            <u-table-column label="序号" type="index" align="center" width="50"/>
-            <u-table-column label="指令代号" prop="code" align="center" min-width="70"/>
+            <u-table-column label="序号" type="index" align="center" width="45"/>
+            <u-table-column label="指令代号" prop="code" align="center" width="68"/>
             <u-table-column label="指令名称" prop="name" align="center" min-width="140"/>
             <u-table-column label="指令数据" prop="content" align="center" min-width="100"/>
-            <u-table-column align="center" label="是否前后判" min-width="80">
+            <u-table-column align="center" label="前后判" width="65">
               <template slot-scope="{row}">
                 <el-switch v-model="row.instructionSendType"/>
               </template>
             </u-table-column>
-            <u-table-column align="center" label="操作" min-width="160">
+            <u-table-column align="center" label="操作" width="130">
               <template slot-scope="{row}">
-                <el-button v-if="queueStatus!==2" type="warning" size="mini" @click="sendInsDirectly(row)">发送
+                <el-button class="operation-button" :disabled="queueStatus===2" type="warning" size="mini"
+                           @click="showInstructionSendConfirmDialog(row)">发送
                 </el-button>
-                <el-button type="danger" size="mini" @click="onRemoveIns(row.uuid)">移除</el-button>
+                <el-button class="operation-button" type="danger" size="mini" @click="onRemoveIns(row.uuid)">移除
+                </el-button>
               </template>
             </u-table-column>
           </u-table>
         </div>
       </el-card>
       <!-- 插入方式选择 -->
-      <div class="instruction-chose__insert-method-container">
+      <div class="insert-method-container">
         <p>队列选项：</p>
         <el-radio v-model="insSelected.insertMethod" :label="1">插入队列当前位置</el-radio>
         <el-radio v-model="insSelected.insertMethod" :label="2">追加至当前队列</el-radio>
       </div>
 
       <!-- 发送与保存为快速序列 -->
-      <div class="instruction-chose__send-operation-container"
+      <div class="send-operation-container"
            v-if="permissions.includes(`${menu.id}:manage`)">
         <el-button size="mini" @click="onInsSequenceDialogOpen"
                    :disabled="!insSelected.table.data.length">保存为快速序列
@@ -127,6 +129,9 @@
         <el-button @click="saveInsSequence">保存序列</el-button>
       </div>
     </el-dialog>
+
+    <!-- 直接发送Dialog -->
+    <InstructionSendConfirmDialog ref="instructionSendConfirmDialog"/>
   </div>
 </template>
 
@@ -135,6 +140,7 @@ import { mapState } from 'vuex'
 import Sortable from 'sortablejs/modular/sortable.core.esm.js'
 import InstructionModel from 'api/sat-instruction/InstructionModel'
 import UserModel from 'api/sat-user/UserModel'
+import InstructionSendConfirmDialog from './InstructionSendConfirmDialog'
 
 export default {
   props: {
@@ -144,6 +150,9 @@ export default {
     permissions: {
       type: Array
     }
+  },
+  components: {
+    InstructionSendConfirmDialog
   },
   data () {
     return {
@@ -367,6 +376,12 @@ export default {
       this.insSelected.insSequence.isShowDialog = false
     },
     /**
+     * 显示指令直接发送Dialog
+     */
+    showInstructionSendConfirmDialog (row) {
+      this.$refs.instructionSendConfirmDialog.showDialog(row)
+    },
+    /**
      * 指令直接发送
      */
     async sendInsDirectly (row) {
@@ -418,136 +433,136 @@ export default {
   display: flex;
   flex-wrap: nowrap;
 
-  .instruction-chose {
-    /* 指令选择框 */
-    &__ins-container {
-      width: 50%;
-      height: 100%;
+  /* 指令选择框 */
+  .ins-container {
+    width: 50%;
+    height: 100%;
 
-      /* 指令搜索框 */
-      .instruction-chose__ins-search-container {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        padding: 10px 0 10px 0;
-        height: 5vh;
+    /* 指令搜索框 */
+    .ins-search-container {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 10px 0 10px 0;
+      height: 5vh;
 
-        p {
-          font-size: 13px;
-          font-weight: bold;
-          color: #515a6e;
-          vertical-align: middle;
-          margin-right: 2%;
-        }
-
-        .el-input {
-          width: 60%;
-
-          input {
-            height: 36px;
-            width: 100%;
-          }
-        }
+      p {
+        font-size: 13px;
+        font-weight: bold;
+        color: #515a6e;
+        vertical-align: middle;
+        margin-right: 2%;
       }
 
-      /* 指令table */
-      .instruction-chose__ins-table {
-        tr {
-          cursor: pointer;
+      .el-input {
+        width: 60%;
 
-          td {
-            padding: 0 !important;
-
-            .cell {
-              height: 100%;
-              padding: 0 !important;
-              user-select: none;
-
-              div {
-                height: 100%;
-                width: 100%;
-                display: flex;
-                justify-content: center;
-                align-items: center;
-              }
-            }
-          }
+        input {
+          height: 36px;
+          width: 100%;
         }
-      }
-
-      .el-tabs__header {
-        width: 14%;
-        height: 100vh !important;
-        min-width: 100px;
-        margin-right: 1px !important;
-      }
-
-      .el-tabs__item {
-        border-bottom: 1px solid #F2F2F2;
-        color: gray;
-        font-size: 12px;
-        text-align: center !important;
       }
     }
 
-    /* 已选指令框 */
-    &__ins-selected-container {
-      width: 50%;
-      height: 100%;
-      margin-left: 5px;
+    /* 指令table */
+    .ins-table {
+      tr {
+        cursor: pointer;
 
-      /* 已选指令容器 */
-      .el-card {
-        height: 80%;
-      }
+        td {
+          padding: 0 !important;
 
-      .instruction-chose {
-        /* 快速序列 */
-        &__fast-sequence-container {
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          padding: 10px 0 10px 0;
-          height: 10%;
+          .cell {
+            height: 100%;
+            padding: 0 !important;
+            user-select: none;
 
-          p {
-            font-size: 13px;
-            font-weight: bold;
-            color: #515a6e;
-            vertical-align: middle;
-            margin-right: 2%;
-          }
-
-          .el-select {
-            width: 80%;
-
-            input {
-              height: 36px;
-              line-height: 36px;
+            div {
+              height: 100%;
+              width: 100%;
+              display: flex;
+              justify-content: center;
+              align-items: center;
             }
           }
         }
+      }
+    }
 
-        /* 插入方式选择 */
-        &__insert-method-container {
-          display: flex;
-          align-items: center;
-          height: 5%;
-          margin-left: 2%;
-        }
+    .el-tabs__header {
+      width: 14%;
+      height: 100vh !important;
+      min-width: 100px;
+      margin-right: 1px !important;
+    }
 
-        /* 保存快速序列和发送 */
-        &__send-operation-container {
-          display: flex;
-          justify-content: flex-end;
-          height: 5%;
-        }
+    .el-tabs__item {
+      border-bottom: 1px solid #F2F2F2;
+      color: gray;
+      font-size: 12px;
+      text-align: center !important;
+    }
+  }
+
+  /* 已选指令框 */
+  .ins-selected-container {
+    width: 50%;
+    height: 100%;
+    margin-left: 5px;
+
+    /* 已选指令容器 */
+    .el-card {
+      height: 80%;
+    }
+
+    /* 快速序列 */
+    .fast-sequence-container {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 10px 0 10px 0;
+      height: 10%;
+
+      p {
+        font-size: 13px;
+        font-weight: bold;
+        color: #515a6e;
+        vertical-align: middle;
+        margin-right: 2%;
       }
 
-      /* 已选指令Table */
-      .plTableBox th, .plTableBox tr, .plTableBox td, .el-table__body-wrapper {
-        background: #FAFAFA;
+      .el-select {
+        width: 80%;
+
+        input {
+          height: 36px;
+          line-height: 36px;
+        }
       }
+    }
+
+    /* 插入方式选择 */
+    .insert-method-container {
+      display: flex;
+      align-items: center;
+      height: 5%;
+      margin-left: 2%;
+    }
+
+    /* 保存快速序列和发送 */
+    .send-operation-container {
+      display: flex;
+      justify-content: flex-end;
+      height: 5%;
+    }
+
+    /* 已选指令Table */
+    .plTableBox th, .plTableBox tr, .plTableBox td, .el-table__body-wrapper {
+      background: #FAFAFA;
+    }
+
+    .operation-button {
+      padding: 6px 10px;
     }
   }
 }
