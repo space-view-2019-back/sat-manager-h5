@@ -10,6 +10,8 @@
 import { mapState } from 'vuex'
 import TelemetryFrameModel from 'api/sat-telemetry/TelemetryFrameModel'
 
+let frameChartObj = null
+
 export default {
   data () {
     return {
@@ -17,8 +19,6 @@ export default {
        * echarts图表
        */
       frameChart: {
-        obj: null,
-        options: null,
         updateTimeOutId: null
       }
     }
@@ -51,9 +51,11 @@ export default {
           }
         },
         dataZoom: [{
-          type: 'inside'
+          type: 'inside',
+          start: 90
         }, {
-          type: 'slider'
+          type: 'slider',
+          start: 90
         }],
         legend: {
           data: ['正确帧', '错误帧', '空帧']
@@ -111,8 +113,7 @@ export default {
           }
         ]
       }
-      this.frameChart.options = options
-      this.frameChart.obj = this.$echartsUtil.initEChart(document.getElementById('frameEcharts'), options)
+      frameChartObj = this.$echartsUtil.initEChart(document.getElementById('frameEcharts'), options)
     },
     /**
      * 更新遥测帧质量图时间
@@ -172,7 +173,7 @@ export default {
           }
         ]
       }
-      this.frameChart.obj.setOption(options)
+      frameChartObj.setOption(options)
 
       setTimeout(() => {
         this.frameChart.updateTimeOutId = this.updateFrameQualityChart(this.telemetryPlanId)
