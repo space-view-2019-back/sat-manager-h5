@@ -52,7 +52,7 @@
               </el-form-item>
             </el-form>
             <div style="float: right">
-              <el-button type="primary" @click="addDataBlock">确认添加</el-button>
+              <el-button type="primary" size="small" @click="addDataBlock">确认添加</el-button>
             </div>
           </el-tab-pane>
         </el-tabs>
@@ -197,7 +197,7 @@ export default {
     }
   },
   async mounted () {
-    this.$EventBus.$on('showInstructionChoseDialog', (telemetryPlan) => {
+    this.$EventBus.$on('showInstructionChoseDialog', async (telemetryPlan) => {
       /* 恢复数据到初始状态 */
       this.insChose = this.$objectUtil.deepClone(this.initialInsChose)
       this.insSelected = this.$objectUtil.deepClone(this.initialInsSelected)
@@ -210,11 +210,11 @@ export default {
       }
       /* 初始化已选指令拖拽排序 */
       this.initInsSelectedTableDrag()
-    })
 
-    /* 获取指令类型分组与快速序列 */
-    await this.queryInstructionGroupBySatelliteId()
-    await this.queryInsSequence()
+      /* 获取指令类型分组与快速序列 */
+      await this.queryInstructionGroupBySatelliteId()
+      await this.queryInsSequence()
+    })
 
     /* 备份初始状态对象 */
     this.initialInsChose = this.$objectUtil.deepClone(this.insChose)

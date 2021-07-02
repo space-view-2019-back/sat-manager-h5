@@ -68,7 +68,7 @@
 
     <div class="operation-container">
       <el-button size="small" @click="exportResults" :disabled="true">结果导出</el-button>
-      <el-button type="primary" size="small" @click="saveResults">添加任务</el-button>
+      <el-button type="primary" size="small" @click="saveResults" :disabled="resultTable.isSaving">添加任务</el-button>
     </div>
   </div>
 </template>
@@ -88,7 +88,8 @@ export default {
         data: [],
         selectedNum: 0,
         selectedData: [],
-        isLoading: false
+        isLoading: false,
+        isSaving: false // 是否正在保存任务
       }
     }
   },
@@ -130,6 +131,7 @@ export default {
       this.$toastUtil.showMessage('功能开发中，敬请期待...', 'success')
     },
     async saveResults () {
+      this.resultTable.isSaving = true
       if (!this.resultTable.selectedNum) {
         this.$toastUtil.showMessage('请选择待添加任务', 'error')
         return
@@ -138,6 +140,7 @@ export default {
         return item.taskType === '测控'
       })
       let telemetryPlanPromise = await this.saveTelemetryPlan(telemetryPlans)
+      this.resultTable.isSaving = false
       if (telemetryPlanPromise.data.status) {
         this.clearResultTableData()
         this.$toastUtil.showMessage('任务添加成功！', 'success')
