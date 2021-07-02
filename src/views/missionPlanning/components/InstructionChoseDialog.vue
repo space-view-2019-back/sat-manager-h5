@@ -358,7 +358,10 @@ export default {
      * 保存快速序列事件
      */
     async saveInsSequence () {
-      let insList = this.insSelected.table.data.map(item => {
+      let sequenceInsArr = this.insSelected.table.data.filter(item => {
+        return item.type !== 3
+      })
+      let insList = sequenceInsArr.map(item => {
         return {
           instructionId: item.id,
           instructionSendType: item.instructionSendType ? 1 : 4 // 1-需要前后判 4-不需要前后判
@@ -366,12 +369,13 @@ export default {
       })
       let promise = await UserModel.addQuickSequence(this.satellite.id, this.insSelected.insSequence.sequenceLabel,
         this.insSelected.insSequence.sequenceDescription, JSON.stringify(insList))
+      this.insSelected.insSequence.isShowDialog = false
       if (promise.data.status) {
+        await this.queryInsSequence() // 刷新快速序列
         this.$toastUtil.showMessage('快速序列保存成功！', 'success')
         return
       }
       this.$toastUtil.showMessage(`快速序列保存失败！原因：${promise.data.desc}`, 'error')
-      this.insSelected.insSequence.isShowDialog = false
     },
     /**
      * 添加自定义注入数据
