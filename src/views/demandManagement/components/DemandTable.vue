@@ -1,0 +1,126 @@
+<template>
+  <div id="demand-table">
+    <div class="content-body">
+      <el-table
+        size="mini"
+        :data="demandList"
+        :key="tableItemKey"
+        max-height="300"
+        style="width: 100%"
+        @selection-change="handleDemandSelectionChange">
+        <el-table-column
+          type="selection"
+          width="55">
+        </el-table-column>
+        <el-table-column
+          prop="name"
+          label="需求名称"
+          width="150">
+        </el-table-column>
+        <el-table-column
+          prop="frequency"
+          label="频次要求"
+          width="70">
+        </el-table-column>
+        <el-table-column
+          prop="cloudPercent"
+          label="云量限制"
+          width="70">
+        </el-table-column>
+        <el-table-column
+          prop="priority"
+          label="任务优先级"
+          width="80">
+        </el-table-column>
+        <el-table-column
+          prop="createTime"
+          label="提交时间">
+        </el-table-column>
+      </el-table>
+    </div>
+    <!-- 列表操作选项-->
+    <div class="content-footer">
+      <div class="content-footer-info">
+        <span>已选择</span>
+        <span> {{ demandSelection.length }} </span>
+        <span>项</span>
+      </div>
+      <div class="content-footer-button">
+        <el-button size="mini" @click="deleteDemands">删除</el-button>
+      </div>
+    </div>
+  </div>
+</template>
+
+<script>
+import DemandModel from 'api/sat-demand/DemandModel'
+import Map from '@/utils/map'
+import { mapState } from 'vuex'
+import arrayUtil from 'utils/arrayUtil'
+
+export default {
+  name: 'DemandTable.vue',
+  data () {
+    return {
+      demandList: [],
+      tableItemKey: Math.random(),
+      demandSelection: [],
+      selectedDemandShpLayers: {}
+    }
+  },
+  created () {
+    this.queryDemandList()
+  },
+  methods: {
+    handleDemandSelectionChange (val) {
+      let formerDemandSelection = JSON.stringify(this.demandSelection)
+      this.demandSelection = val
+      this.initSelectShp(JSON.parse(formerDemandSelection), val)
+    },
+    async queryDemandList () {
+      let queryCondition = {}
+      let demandList = []
+      let promise = await DemandModel.queryDemandList(queryCondition)
+      let res = promise.data.info
+      for (let i in res) {
+        demandList = demandList.concat(res[i])
+      }
+      this.demandList = demandList
+      this.tableItemKey = Math.random()
+    },
+    initSelectShp (formerDemandSelection, afterDemandSelection) {
+      let diffObj = arrayUtil.getArrayDiffByOption(formerDemandSelection, afterDemandSelection, 'id')
+      if (diffObj.deletedItems.length !== 0) {
+        this.leafletMap.map.removeLayer(this.selectedDemandShpLayers[diffObj.deletedItems[0].id])
+      }
+      if (diffObj.addedItems.length !== 0) {
+        this.selectedDemandShpLayers[diffObj.addedItems[0].id] = Map.createGeoJsonLayer(this.leafletMap.map, JSON.parse(diffObj.addedItems[0].geom))
+      }
+    },
+    deleteDemands () {
+      this.demandSelection.forEach((item) => {
+        this.demandList.splice(this.demandList.indexOf(item), 1)
+        DemandModel.deleteDemandList(item.id)
+      })
+    }
+  },
+  computed: {
+    ...mapState({
+      leafletMap: state => state.leafletMap
+    })
+  }
+}
+</script>
+
+<style scoped>
+
+.content-body {
+  width: 600px;
+  margin: 10px -10px;
+}
+
+.content-footer {
+  display: flex;
+  justify-content: space-between;
+}
+</style>

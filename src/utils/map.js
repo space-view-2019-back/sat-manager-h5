@@ -1,13 +1,5 @@
 import 'leaflet/dist/leaflet.css'
 import * as $L from 'leaflet'
-// import 'leaflet.markercluster'
-
-// import 'leaflet.heat'
-// import 'leaflet.markercluster/dist/MarkerCluster.css'
-// import 'leaflet.markercluster/dist/MarkerCluster.Default.css'
-
-// import 'leaflet-measure-path'
-// import 'leaflet-measure-path/leaflet-measure-path.css'
 
 // 解决默认 maker 无法显示的问题
 import icon from 'leaflet/dist/images/marker-icon.png'
@@ -33,6 +25,11 @@ const createTileLayer = async (map, url, options) => {
   return tileLayer
 }
 
+const createGeoJsonLayer = (map, geoJsonObj, options) => {
+  let geoJsonLayer = $L.geoJSON(geoJsonObj, options)
+  geoJsonLayer.addTo(map)
+  return geoJsonLayer
+}
 /**
  * 创建 Icon
  *
@@ -144,6 +141,7 @@ const removeCursorStyle = map => {
 export default {
   createMap,
   createTileLayer,
+  createGeoJsonLayer,
   createIcon,
   createMakerByXY,
   createMakerByLatLng,

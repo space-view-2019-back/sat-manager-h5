@@ -7,6 +7,7 @@ const baseUrl = {
    */
   // satManager: 'http://192.168.10.106:7000',
   satManager: 'http://backend.satmanager.qxsjcloud.com',
+  dataPlatform: 'http://183.238.25.134:7000',
   // satManager: 'http://satmanager.qxsjcloud.com:8090',
   /**
    * 短连接服务URL
@@ -17,7 +18,15 @@ const baseUrl = {
    */
   mockUrl: 'http://192.168.10.122:7000' // mock地址
 }
+/**
+ * 用到的Token集合
+ */
+const key = {
+  /* 高德地图开发者key */
+  amapWebApiKey: 'cafb6f8ddc1be4639341d42f6d85adbe'
+}
 
 export default {
-  baseUrl
+  baseUrl,
+  key
 }

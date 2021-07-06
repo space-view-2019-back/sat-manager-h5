@@ -2,7 +2,7 @@
   <div id="map-view">
     <div id="demand-map">
     </div>
-    <FunctionMenuCard @point="drawPoint" @rectangle="drawRectangle" @polygon="drawPolygon"
+    <FunctionMenuCard :geoJSONObj="geoJSONObj" @point="drawPoint" @rectangle="drawRectangle" @polygon="drawPolygon"
                       @end="drawOff"></FunctionMenuCard>
   </div>
 </template>
@@ -37,13 +37,17 @@ export default {
         rectangleNodeLen: 0,
         tempRectangle: null
       },
-      shapeLayer: null // 用于统一管理绘制的各类图形
+      shapeLayer: null, // 用于统一管理绘制的各类图形
+      geoJSONObj: null, // 用于存储绘制后转成的geoJSON对象，传递给FunctionMenu发给后端
+      map: null // leaflet map 对象
     }
   },
   mounted () {
+    // 创建地图并加载相应图层
     this.map = Map.createMap('demand-map', this.mapOptions)
     this.baseLayer = Map.createTileLayer(this.map, 'https://t4.tianditu.gov.cn/DataServer?T=vec_w&x={x}&y={y}&l={z}&tk=d5bfee021b7bd548a4c24cd3fe22031c', {})
     this.nameMarkerLayer = Map.createTileLayer(this.map, 'https://t4.tianditu.gov.cn/DataServer?T=cva_w&x={x}&y={y}&l={z}&tk=d5bfee021b7bd548a4c24cd3fe22031c', {})
+    this.$store.commit('leafletMap/SET_LEAFLET_MAP', this.map)
   },
   methods: {
     drawOn () {
@@ -66,6 +70,8 @@ export default {
       this.map.doubleClickZoom.enable()
       // 复原鼠标平移样式
       Map.removeCursorStyle(this.map)
+      // 将所绘制的几何形状转为geoJSON
+      this.geoJSONObj = this.shapeLayer.toGeoJSON()
     },
     clearTemps () {
       // 清空面中间数据

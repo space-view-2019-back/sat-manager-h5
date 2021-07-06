@@ -8,6 +8,8 @@ import realTimeDisplay from 'store/modules/realTimeDisplay'
 import paramQuery from 'store/modules/paramQuery'
 import missionPlanning from 'store/modules/missionPlanning'
 import taskManagement from 'store/modules/taskManagement'
+import subscribeInfo from 'store/modules/subscribeInfo'
+import leafletMap from 'store/modules/leafletMap'
 import getters from 'store/getters'
 
 Vue.use(Vuex)
@@ -21,7 +23,9 @@ export default new Vuex.Store({
     realTimeDisplay,
     paramQuery,
     missionPlanning,
-    taskManagement
+    taskManagement,
+    subscribeInfo,
+    leafletMap
   },
   getters
 })

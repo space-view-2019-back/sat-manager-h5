@@ -52,5 +52,29 @@ export default {
       newArray.push(array.slice(index, index += subGroupLength))
     }
     return newArray
+  },
+  /**
+   * firstArray, secondArray 进行比对，分别返回 1->2 变化后数组减少的元素组成的数组、增加的元素组成的数组
+   * @param firstArray 数组
+   * @param secondArray  数组
+   * @param Option 判断元素是否一致所用的对比项
+   */
+  getArrayDiffByOption (firstArray, secondArray, Option) {
+    let deletedItems = []
+    let addedItems = []
+    deletedItems = Object.values(firstArray.concat(secondArray).reduce((acc, cur) => {
+      if (acc[cur[Option]] && acc[cur[Option]][Option] === cur[Option]) {
+        delete acc[cur[Option]]
+      } else if (secondArray.indexOf(cur) > -1) {
+        addedItems.push(cur)
+      } else {
+        acc[cur[Option]] = cur
+      }
+      return acc
+    }, {}))
+    return {
+      deletedItems: deletedItems,
+      addedItems: addedItems
+    }
   }
 }
