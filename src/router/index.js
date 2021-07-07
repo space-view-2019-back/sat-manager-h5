@@ -77,6 +77,12 @@ export const constantRouterMap = [
         path: '/demandManagement',
         name: 'demandManagement',
         component: _import('demandManagement/index')
+      },
+      {
+        /* 指令生成页面 */
+        path: '/instructionGenerator',
+        name: 'instructionGenerator',
+        component: _import('instructionGenerator/index')
       }
     ]
   }
