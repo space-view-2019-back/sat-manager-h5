@@ -98,10 +98,12 @@ export default {
       }
     },
     deleteDemands () {
+      let deletedIds = []
       this.demandSelection.forEach((item) => {
         this.demandList.splice(this.demandList.indexOf(item), 1)
-        DemandModel.deleteDemandList(item.id)
+        deletedIds.push(item.id)
       })
+      DemandModel.deleteDemandList(deletedIds)
     }
   },
   computed: {

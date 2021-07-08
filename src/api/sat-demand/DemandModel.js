@@ -22,11 +22,11 @@ export default {
   },
   /**
    * 删除用户需求
-   * @param demandId 查询条件
+   * @param demandIds [] 需要删除的需求ID数组
    */
-  deleteDemandList (demandId) {
+  deleteDemandList (demandIds) {
     return axios.post(`${globalVariable.baseUrl.dataPlatform}/platform-demand/demand/deleteDemand`, {
-      id: demandId
+      demandIds: demandIds
     })
   }
 }
