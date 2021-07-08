@@ -93,7 +93,7 @@
                 <div v-if="scope.row.type===2">
                   <el-select placeholder="请选择可选数据" :disabled="true" :value="userOption[scope.row.id]">
                     <el-option v-for="item in Object.keys(JSON.parse(scope.row.valueOption))"
-                               :label="item" :value="JSON.parse(scope.row.valueOption)[item]" :key="item.id"/>
+                               :label="item" :value="item" :key="item.id"/>
                   </el-select>
                 </div>
                 <!-- 用户自定义输入 -->
@@ -113,7 +113,7 @@
                   <el-select v-model="userOption[scope.row.id]" placeholder="请选择可选数据"
                              @change="onUserOptionChange($event,scope.row)">
                     <el-option v-for="item in Object.keys(JSON.parse(scope.row.valueOption))"
-                               :label="item" :value="JSON.parse(scope.row.valueOption)[item]" :key="item.id"/>
+                               :label="item" :value="item" :key="item.id"/>
                   </el-select>
                 </div>
                 <!-- 用户自定义输入 -->
