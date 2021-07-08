@@ -83,4 +83,8 @@ body,
   fill: currentColor;
   overflow: hidden;
 }
+
+.el-menu-item * {
+  vertical-align: middle !important;
+}
 </style>
