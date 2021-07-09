@@ -10,17 +10,23 @@
           <el-select v-model="condition.templateId" placeholder="请选择任务模板"
                      @change="onInstructionTemplateChange()">
             <el-option v-for="item in options.instructionTemplates"
-                       :key="item.id" :label="item.name" :value="item.id">
-            </el-option>
+                       :key="item.id" :label="item.name" :value="item.id"/>
           </el-select>
         </el-form-item>
 
         <!-- 时间选择器 -->
         <el-form-item label="任务时间:">
-          <el-date-picker v-model="condition.timeRange" type="datetimerange" :picker-options="timePickerOptions"
-                          range-separator="至" start-placeholder="开始时间" end-placeholder="结束时间"
-                          class="param-query__time-condition" value-format="yyyy-MM-dd HH:mm:ss">
-          </el-date-picker>
+          <el-select v-model="condition.timeType" :width="150" class="time-type-select">
+            <el-option key="timeType1" :label="'任务时长'" :value="1"/>
+            <el-option key="timeType2" :label="'结束时间'" :value="2"/>
+          </el-select>
+          <el-date-picker v-model="condition.startTime" type="datetime" placeholder="开始时间"
+                          class="param-query__time-condition" value-format="yyyy-MM-dd HH:mm:ss"/>
+          <el-date-picker v-if="condition.timeType===2"
+                          v-model="condition.endTime" type="datetime" placeholder="结束时间"
+                          class="param-query__time-condition" value-format="yyyy-MM-dd HH:mm:ss"/>
+          <el-input v-if="condition.timeType===1" type="text" placeholder="任务时长(秒)"
+                    v-model="condition.timeDuration" prefix-icon="el-icon-time" class="time-duration-input"/>
         </el-form-item>
 
         <el-form-item label="">
@@ -39,20 +45,15 @@ import InstructionTemplateModel from 'api/sat-instruction/InstructionTemplateMod
 export default {
   data () {
     return {
-      timePickerOptions: {
-        shortcuts: [
-          this.$fun.generateShortcut('近1天', 'day', 2, true),
-          this.$fun.generateShortcut('近3天', 'day', 4, true),
-          this.$fun.generateShortcut('近7天', 'day', 8, true),
-          this.$fun.generateShortcut('近1月', 'month', 1, true)
-        ]
-      },
       options: {
         instructionTemplates: []
       },
       condition: {
         templateId: null,
-        timeRange: []
+        timeType: 1, // 1-通过任务时长计算结束时间 2-直接设定结束时间
+        timeDuration: null, // 任务时长
+        startTime: '',
+        endTime: ''
       }
     }
   },
@@ -78,6 +79,12 @@ export default {
       store.commit('instructionGenerator/SET_TEMPLATE_DETAIL', templateDetail)
     },
     generateInstruction () {
+      if (this.condition.timeType === 1) {
+        this.condition.endTime = this.$dateUtil.formatByDefault(
+          new Date(new Date(this.condition.startTime).getTime() + this.condition.timeDuration * 1000)
+        )
+      }
+      this.updateVuexCondition()
       this.$EventBus.$emit('generateInstruction')
     }
   },
@@ -89,7 +96,8 @@ export default {
   watch: {
     satellite (newVal, oldVal) {
       this.condition.templateId = null
-      this.condition.timeRange = null
+      this.condition.startTime = null
+      this.condition.endTime = null
       this.updateVuexCondition()
       this.getInstructionTemplate()
     },
@@ -138,6 +146,14 @@ export default {
     .el-form-item {
       margin-left: 2% !important;
       margin-bottom: 0 !important;
+    }
+
+    .time-type-select {
+      width: 110px;
+    }
+
+    .el-date-editor.el-input, .time-duration-input {
+      width: 200px !important;
     }
   }
 }

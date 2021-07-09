@@ -172,7 +172,7 @@ export default {
 
       /* 生成指令 */
       let promise = await InstructionTemplateModel.generateTemplateInstruction(this.satellite.id, this.condition.templateId,
-        this.condition.timeRange[0], this.condition.timeRange[1], this.userOption)
+        this.condition.startTime, this.condition.endTime, this.userOption)
 
       let instructionContent = ''
       promise.data.info.forEach((templateInstruction, index) => {
@@ -187,7 +187,7 @@ export default {
      */
     checkOptions () {
       /* 校验时间 */
-      if (!this.condition.timeRange || this.condition.timeRange.length !== 2) {
+      if (!this.condition.startTime || !this.condition.endTime) {
         this.$toastUtil.showMessage('任务时间为空！', 'error')
         return false
       }
