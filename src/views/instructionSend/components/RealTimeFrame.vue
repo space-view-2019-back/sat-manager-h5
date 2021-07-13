@@ -52,13 +52,13 @@ export default {
         },
         dataZoom: [{
           type: 'inside',
-          start: 90
+          start: 85
         }, {
           type: 'slider',
-          start: 90
+          start: 85
         }],
         legend: {
-          data: ['正确帧', '错误帧', '空帧']
+          data: ['正确帧', '错误帧', '无遥测帧']
         },
         grid: {
           left: '3%',
@@ -101,7 +101,7 @@ export default {
             }
           },
           {
-            name: '空帧',
+            name: '无遥测帧',
             type: 'bar',
             stack: '遥测帧',
             data: [],
@@ -160,7 +160,7 @@ export default {
             large: true
           },
           {
-            name: '空帧',
+            name: '无遥测帧',
             type: 'bar',
             stack: '遥测帧',
             data: echartsDataMap.emptyCountList,
