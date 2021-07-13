@@ -75,6 +75,17 @@ body,
   cursor: pointer !important;
 }
 
+/* el-tooltip样式 */
+.el-tooltip__popper {
+  word-break: break-word;
+  max-width: 60vw;
+
+  &is-dark {
+    background: rgba(0, 0, 0, 0.65);
+  }
+}
+
+/* icon图标样式 */
 .icon {
   width: 1.4em;
   height: 1.4em;
@@ -84,6 +95,7 @@ body,
   overflow: hidden;
 }
 
+/* 菜单文字居中 */
 .el-menu-item * {
   vertical-align: middle !important;
 }
