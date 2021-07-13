@@ -35,6 +35,26 @@
             </u-table>
           </el-card>
         </el-tab-pane>
+        <el-tab-pane name="自定义注入数据" label="自定义注入数据" key="自定义注入数据">
+          <el-form label-width="75px" size="mini">
+            <el-form-item label="数据类型:">
+              <el-select v-model="insChose.dataBlock.type">
+                <el-option :key="3" label="程控数据块" :value="3"/>
+                <el-option :key="4" label="程控指令块" :value="4"/>
+              </el-select>
+            </el-form-item>
+            <el-form-item label="数据描述:">
+              <el-input v-model="insChose.dataBlock.description"></el-input>
+            </el-form-item>
+            <el-form-item label="数据内容:">
+              <el-input type="textarea" :rows="20" v-model="insChose.dataBlock.content"
+                        placeholder="请输入遥测注入数据，例如：03A240FF00B00004111099B69C90033FAD202FBE0511ADEF68191099B775F002000000010C02AAAAAAAA191099B779F00501030303AAAAAAAAAAAA191099B77DF0060101090AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA447B"/>
+            </el-form-item>
+          </el-form>
+          <div style="float: right">
+            <el-button type="primary" size="small" @click="addDataBlock">确认添加</el-button>
+          </div>
+        </el-tab-pane>
       </el-tabs>
     </el-card>
 
@@ -74,7 +94,8 @@
             </u-table-column>
             <u-table-column align="center" label="操作" width="130">
               <template slot-scope="{row}">
-                <el-button class="operation-button" :disabled="queueStatus===2" type="warning" size="mini"
+                <el-button class="operation-button" type="warning" size="mini"
+                           :disabled="queueStatus===2||(row.type===3||row.type===4)"
                            @click="showInstructionSendConfirmDialog(row)">发送
                 </el-button>
                 <el-button class="operation-button" type="danger" size="mini" @click="onRemoveIns(row.uuid)">移除
@@ -167,7 +188,13 @@ export default {
         /* 当前选择的指令类型 */
         activeInsType: '',
         /* 指令类型对应的指令List */
-        insList: []
+        insList: [],
+        /* 自定义遥测注入数据 */
+        dataBlock: {
+          description: '',
+          type: 3,
+          content: ''
+        }
       },
       insSelected: {
         queryInsName: '',
@@ -271,6 +298,32 @@ export default {
       this.insChose.insList = results
     },
     /**
+     * 添加自定义注入数据
+     */
+    addDataBlock () {
+      if (!this.insChose.dataBlock.content.startsWith('03')) {
+        this.$toastUtil.showMessage('自定义上注数据格式错误，不以03开头,', 'error')
+        return
+      }
+      if (this.insChose.dataBlock.content.length % 64 !== 0) {
+        this.$toastUtil.showMessage('自定义上注数据长度不正确，请检查长度,', 'error')
+        return
+      }
+      let ins = {
+        code: 'Block',
+        name: this.insChose.dataBlock.description,
+        content: this.insChose.dataBlock.content,
+        type: this.insChose.dataBlock.type,
+        instructionSendType: true,
+        uuid: this.$fun.getUUID()
+      }
+      this.insSelected.table.data.push(this.$objectUtil.deepClone(ins))
+      this.$toastUtil.showMessage('自定义上注数据添加成功,', 'success')
+      this.insChose.dataBlock.description = ''
+      this.insChose.dataBlock.content = ''
+      this.insChose.dataBlock.type = 3
+    },
+    /**
      * 选择指令
      */
     onSelectIns (ins) {
@@ -292,25 +345,35 @@ export default {
       }
 
       /* 暂停圈次 */
-      let suspendPromise = await InstructionModel.suspendInsSending(this.telemetryPlanId)
+      let suspendPromise = await InstructionModel.suspendInsSending(this.currentPlan.id)
       if (!suspendPromise.data.status) {
         return
       }
 
       /* 发送指令 */
-      let insList = this.insSelected.table.data.map(item => {
-        return {
-          id: item.id,
-          sendType: item.instructionSendType ? 1 : 4 // 1-需要前后判 4-不需要前后判
+      let insList = []
+      this.insSelected.table.data.forEach(item => {
+        if (item.id) { /* 有id，为直接指令或间接指令 */
+          insList.push({
+            id: item.id,
+            sendType: item.instructionSendType ? 1 : 4 // 1-需要前后判 4-不需要前后判
+          })
+        } else {
+          insList.push({
+            sendType: item.instructionSendType ? 1 : 4, // 1-需要前后判 4-不需要前后判
+            dataBlock: {
+              insType: item.type,
+              content: item.content,
+              description: item.name
+            }
+          })
         }
       })
-      let promise = await InstructionModel.insertIns(this.telemetryPlanId, this.insSelected.insertMethod, insList)
+
+      let promise = await InstructionModel.insertIns(this.currentPlan.id, this.insSelected.insertMethod, insList)
       if (promise.data.status) {
         this.$toastUtil.showMessage('指令插入成功！', 'success')
       }
-
-      /* 恢复圈次,由后端恢复 */
-      // await InstructionModel.resumeInsSending(this.telemetryPlanId)
     },
     /**
      * 快速序列dialog打开触发事件
@@ -385,7 +448,7 @@ export default {
      * 指令直接发送
      */
     async sendInsDirectly (row) {
-      let promise = await InstructionModel.insertBlindIns(this.telemetryPlanId, row.id)
+      let promise = await InstructionModel.insertBlindIns(this.currentPlan.id, row.id)
       if (promise.data.status) {
         this.$toastUtil.showMessage(`${row.name} 指令,直接发送成功！`, 'success')
         this.onRemoveIns(row.uuid)
@@ -401,7 +464,7 @@ export default {
   computed: {
     ...mapState({
       satellite: state => state.instructionSend.satellite,
-      telemetryPlanId: state => state.instructionSend.telemetryPlanId,
+      currentPlan: state => state.instructionSend.currentPlan,
       queueStatus: state => state.instructionSend.queueStatus
     }),
     getInsChoseTableHeight () {
@@ -432,6 +495,10 @@ export default {
 .instruction-chose__main-container {
   display: flex;
   flex-wrap: nowrap;
+
+  .el-card__body {
+    height: 100%;
+  }
 
   /* 指令选择框 */
   .ins-container {
@@ -489,15 +556,29 @@ export default {
       }
     }
 
+    /* el-tabs样式 */
     .el-tabs__header {
       width: 14%;
-      height: 100vh !important;
+      height: 100%;
       min-width: 100px;
       margin-right: 1px !important;
+
+      .el-tabs__nav-wrap {
+        padding: 0 !important;
+      }
+
+      .el-tabs__nav-prev, .el-tabs__nav-next {
+        display: none;
+      }
+
+      .el-tabs__nav {
+        height: 100%;
+        overflow-y: scroll;
+      }
     }
 
+    /* el-tabs中的选项item */
     .el-tabs__item {
-      border-bottom: 1px solid #F2F2F2;
       color: gray;
       font-size: 12px;
       text-align: center !important;

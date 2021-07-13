@@ -175,7 +175,7 @@ export default {
       }
       frameChartObj.setOption(options)
 
-      if (this.telemetryPlanId === telemetryPlanId) {
+      if (this.currentPlan.id === telemetryPlanId) {
         setTimeout(() => {
           this.frameChart.updateTimeOutId = this.updateFrameQualityChart(telemetryPlanId)
         }, 700)
@@ -185,15 +185,15 @@ export default {
   computed: {
     ...mapState({
       satellite: state => state.instructionSend.satellite,
-      telemetryPlanId: state => state.instructionSend.telemetryPlanId
+      currentPlan: state => state.instructionSend.currentPlan
     })
   },
   watch: {
-    telemetryPlanId (newValue, oldValue) {
-      if (!newValue) {
+    currentPlan (newValue, oldValue) {
+      if (!newValue.id) {
         return
       }
-      this.updateFrameQualityChart(newValue)
+      this.updateFrameQualityChart(newValue.id)
     }
   }
 }

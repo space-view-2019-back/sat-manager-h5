@@ -1,12 +1,14 @@
 <template>
   <div>
     <!-- 星座卫星选择头 -->
-    <el-popover placement="bottom-start"
-                :width="constellationContainerWidth"
-                trigger="hover" :visible-arrow="false"
-                class="instruction-send-constellation-header__popover"
-                popper-class="instruction-send-constellation-header__popover-content">
+    <el-popover
+      placement="bottom-start"
+      :width="constellationContainerWidth"
+      trigger="hover" :visible-arrow="false"
+      class="instruction-send-constellation-header__popover"
+      popper-class="instruction-send-constellation-header__popover-content">
       <el-button slot="reference">
+        <!-- 星座/卫星信息面包屑 -->
         <el-breadcrumb separator=">>">
           <el-breadcrumb-item>{{ satellite && satellite.constellation }}</el-breadcrumb-item>
           <el-breadcrumb-item>{{ satellite && satellite.cnName }}</el-breadcrumb-item>
@@ -16,8 +18,11 @@
       <ConstellationHeader @onSatelliteChange="onSatelliteChange"/>
     </el-popover>
 
-    <PlanSelectPage ref="PlanSelectPage" @onPlanSelected="onPlanSelected"
-                    :satelliteId="satellite && Number(satellite.id)" :missionType="1"/>
+    <PlanSelectPage
+      ref="PlanSelectPage"
+      :missionType="1"
+      :satelliteId="satellite && Number(satellite.id)"
+      @onPlanSelected="onPlanSelected"/>
   </div>
 </template>
 
@@ -53,7 +58,7 @@ export default {
         this.$toastUtil.showMessage('当前卫星无上一圈或正过境圈次！', 'warning', 5000)
         return
       }
-      store.commit('instructionSend/SET_TELEMETRY_PLAN_ID', planInfo.id)
+      store.commit('instructionSend/SET_CURRENT_PLAN', planInfo)
     },
     getConstellationContainerWidth () {
       this.constellationContainerWidth = document.getElementsByClassName('instruction-send__constellation-container')[0].offsetWidth
@@ -63,12 +68,13 @@ export default {
     },
     onPlanSelected (plan) {
       this.$toastUtil.showMessage('测控圈次变更成功！', 'success')
-      store.commit('instructionSend/SET_TELEMETRY_PLAN_ID', plan.id)
+      store.commit('instructionSend/SET_CURRENT_PLAN', plan)
     }
   },
   computed: {
     ...mapState({
-      satellite: state => state.instructionSend.satellite
+      satellite: state => state.instructionSend.satellite,
+      currentPlan: state => state.instructionSend.currentPlan
     })
   }
 }

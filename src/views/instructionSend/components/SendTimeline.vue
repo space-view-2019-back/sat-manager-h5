@@ -28,10 +28,10 @@
                 <div>
                   <span v-for="(judgeItem,index) in item.judgeLog.beforJudge" :key="index">
                     <span v-text="judgeItem.description"/>
-                    <!-- 0,"处理中" 1,"处理成功" 2,"处理失败" -->
-                    <i :class="{ 'el-icon-loading': judgeItem.sendStatus===0
-                     ,'el-icon-check': judgeItem.sendStatus===1
-                     ,'el-icon-close': judgeItem.sendStatus===2}"/>
+                    <!-- 0"处理中" 1"处理成功" 2"处理失败" -->
+                      <i :class="{ 'el-icon-loading': judgeItem.judgeStatus===0
+                        ,'el-icon-circle-check': judgeItem.judgeStatus===1
+                        ,'el-icon-circle-close': judgeItem.judgeStatus===2}"/>
                   </span>
                 </div>
               </div>
@@ -42,9 +42,9 @@
                 <div>
                   <span v-for="(judgeItem,index) in item.judgeLog.sendStation" :key="index">
                     <span v-text="judgeItem.description"/>
-                  <i :class="{ 'el-icon-loading': judgeItem.sendStatus===0
-                     ,'el-icon-check': judgeItem.sendStatus===1
-                     ,'el-icon-close': judgeItem.sendStatus===2}"/>
+                      <i :class="{ 'el-icon-loading': judgeItem.judgeStatus===0
+                        ,'el-icon-circle-check': judgeItem.judgeStatus===1
+                        ,'el-icon-circle-close': judgeItem.judgeStatus===2}"/>
                   </span>
                 </div>
               </div>
@@ -54,9 +54,9 @@
                 <div>
                   <span v-for="(judgeItem,index) in item.judgeLog.afterJudge" :key="index">
                     <span v-text="judgeItem.description"/>
-                  <i :class="{ 'el-icon-loading': judgeItem.sendStatus===0
-                     ,'el-icon-check': judgeItem.sendStatus===1
-                     ,'el-icon-close': judgeItem.sendStatus===2}"/>
+                      <i :class="{ 'el-icon-loading': judgeItem.judgeStatus===0
+                        ,'el-icon-circle-check': judgeItem.judgeStatus===1
+                        ,'el-icon-circle-close': judgeItem.judgeStatus===2}"/>
                   </span>
                 </div>
               </div>
@@ -113,10 +113,10 @@ export default {
      * 用于页面刷新时，恢复页面状态
      */
     getInsList () {
-      if (!this.telemetryPlanId) {
+      if (!this.currentPlan.id) {
         return
       }
-      InstructionModel.getInsList(this.telemetryPlanId)
+      InstructionModel.getInsList(this.currentPlan.id)
     },
     /**
      * 初始化Frame WebSocket
@@ -216,7 +216,7 @@ export default {
      */
     async onSendStart () {
       this.$EventBus.$emit('refreshSelectedTable')
-      await InstructionModel.resumeInsSending(this.telemetryPlanId)
+      await InstructionModel.resumeInsSending(this.currentPlan.id)
       this.queueStatus = 2
     },
     /**
@@ -224,14 +224,14 @@ export default {
      */
     async onSendPause () {
       this.$EventBus.$emit('refreshSelectedTable')
-      await InstructionModel.suspendInsSending(this.telemetryPlanId)
+      await InstructionModel.suspendInsSending(this.currentPlan.id)
       this.queueStatus = 1
     },
     /**
      * 指令发送中止
      */
     async onSendFinish () {
-      await InstructionModel.stopInsSending(this.telemetryPlanId)
+      await InstructionModel.stopInsSending(this.currentPlan.id)
       this.queueStatus = 0
     },
     /**
@@ -239,13 +239,13 @@ export default {
      */
     async onRemoveIns (insId) {
       /* 暂停圈次 */
-      let suspendPromise = await InstructionModel.suspendInsSending(this.telemetryPlanId)
+      let suspendPromise = await InstructionModel.suspendInsSending(this.currentPlan.id)
       if (!suspendPromise.data.status) {
         return
       }
 
       /* 删除指令 */
-      let promise = await InstructionModel.removeIns(this.telemetryPlanId, insId)
+      let promise = await InstructionModel.removeIns(this.currentPlan.id, insId)
       if (promise.data.status) {
         /* 指令删除成功 */
         this.$toastUtil.showMessage('指令删除成功！', 'success')
@@ -254,14 +254,11 @@ export default {
         })
         this.insTimeline.data.splice(index, 1)
       }
-
-      /*  恢复圈次,由后端恢复  */
-      // await InstructionModel.resumeInsSending(this.telemetryPlanId)
     }
   },
   computed: {
     ...mapState({
-      telemetryPlanId: state => state.instructionSend.telemetryPlanId
+      currentPlan: state => state.instructionSend.currentPlan
     }),
     getColorByStatus () {
       return function (status) {
@@ -273,15 +270,16 @@ export default {
     }
   },
   watch: {
-    telemetryPlanId (newVal, oldVal) {
-      if (!newVal) {
+    currentPlan (newVal, oldVal) {
+      let planId = newVal.id
+      if (!planId) {
         return
       }
 
       /* 通知后端页面订阅卫星 */
       let connectKey = {
         type: 'instruction',
-        params: newVal
+        params: planId
       }
       this.sendStepWSMessage(JSON.stringify(connectKey))
 
