@@ -13,8 +13,16 @@
           <el-breadcrumb-item>{{ satellite && satellite.constellation }}</el-breadcrumb-item>
           <el-breadcrumb-item>{{ satellite && satellite.cnName }}</el-breadcrumb-item>
         </el-breadcrumb>
-        <el-link type="primary" @click.stop="openPlanSelectPage">圈次选择</el-link>
+
+        <!-- 过境进度 -->
+        <TaskProgress/>
+
+        <!-- 圈次选择面包屑 -->
+        <el-link type="primary" @click.stop="openPlanSelectPage">
+          {{ `${currentPlan.code ? currentPlan.code+' '+currentPlan.station : '圈次选择'}` }}
+        </el-link>
       </el-button>
+
       <ConstellationHeader @onSatelliteChange="onSatelliteChange"/>
     </el-popover>
 
@@ -29,12 +37,14 @@
 <script>
 import store from 'store/store'
 import { mapState } from 'vuex'
+import TaskProgress from './TaskProgress'
 import PlanSelectPage from 'components/PlanSelectPage'
 import ConstellationHeader from 'components/ConstellationHeader'
 import SatelliteModel from 'api/sat_satellite/SatelliteModel'
 
 export default {
   components: {
+    TaskProgress,
     PlanSelectPage,
     ConstellationHeader
   },
@@ -101,6 +111,10 @@ export default {
     .el-breadcrumb__inner {
       font-size: 13px;
       font-weight: bold !important;
+    }
+
+    .el-progress {
+      width: 20vw;
     }
   }
 
