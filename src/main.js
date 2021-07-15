@@ -34,9 +34,6 @@ import SlideVerify from 'vue-monoplasty-slide-verify'
 import animated from 'animate.css'
 /* VueCesium */
 import VueCesium from 'vue-cesium'
-// iview
-import ViewUI from 'view-design'
-import 'view-design/dist/styles/iview.css'
 // less
 import less from 'less'
 
@@ -47,7 +44,6 @@ Vue.use(UmyUi)
 Vue.use(WlTreeTransfer)
 Vue.use(SlideVerify)
 Vue.use(animated)
-Vue.use(ViewUI)
 Vue.use(VueCesium, {
   cesiumPath: './Cesium/Cesium.js',
   accessToken: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJqdGkiOiIzNjhhZGYyMi05NzVjLTQ4MTktYjcwMS02NDVlNDBiMTYyZDAiLCJpZCI6MjU0MzEsInNjb3BlcyI6WyJhc3IiLCJnYyJdLCJpYXQiOjE1ODU5MDM3MTV9.EwAoTZtUEnBIAg49S1wuNpB6ZQ72rmPTqIEE9Ld_ugw'
