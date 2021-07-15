@@ -176,7 +176,7 @@
 
 <script>
 import { mapState } from 'vuex'
-import DemandModel from 'api/sat-demand/DemandModel'
+import DemandModel from 'api/platform-demand/DemandModel'
 import dateUtil from 'utils/dateUtil'
 import DemandTable from 'views/demandManagement/components/DemandTable'
 export default {

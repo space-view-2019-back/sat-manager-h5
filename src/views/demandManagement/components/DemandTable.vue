@@ -53,7 +53,7 @@
 </template>
 
 <script>
-import DemandModel from 'api/sat-demand/DemandModel'
+import DemandModel from 'api/platform-demand/DemandModel'
 import Map from '@/utils/map'
 import { mapState } from 'vuex'
 import arrayUtil from 'utils/arrayUtil'
