@@ -83,6 +83,12 @@ export const constantRouterMap = [
         path: '/instructionGenerator',
         name: 'instructionGenerator',
         component: _import('instructionGenerator/index')
+      },
+      {
+        /* 地面站管理 */
+        path: '/groundManagement',
+        name: 'groundManagement',
+        component: _import('systemManagement/groundManagement/index')
       }
     ]
   }
