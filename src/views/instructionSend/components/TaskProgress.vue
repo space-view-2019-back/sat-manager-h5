@@ -21,7 +21,7 @@ export default {
   data () {
     return {
       percentage: 0,
-      progressDescription: '距离过境时间还有5分20秒',
+      progressDescription: '',
       colors: [{
         color: '#5cb87a',
         percentage: 60
@@ -77,8 +77,6 @@ export default {
   },
   watch: {
     currentPlan (newVal, oldVal) {
-      newVal.scheduledStartTime = '2021-07-14 09:40:00'
-      newVal.scheduledEndTime = '2021-07-14 09:42:00'
       this.getPercentage(newVal.id)
     }
   }
