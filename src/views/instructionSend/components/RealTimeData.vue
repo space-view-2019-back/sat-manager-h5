@@ -5,12 +5,11 @@
              :row-height="40" :border="false" :data-changes-scroll-top="false" :height="tableHeight"
              show-body-overflow="tooltip">
       <u-table-column label="序号" type="index" align="center" width="50"/>
-      <u-table-column label="参数代号" align="center" min-width="70" prop="paraCode"/>
+      <u-table-column label="参数代号" align="center" width="70" prop="paraCode"/>
       <u-table-column label="参数名" align="center" min-width="200" prop="paraName"/>
-      <u-table-column label="源码值" align="center" min-width="60" prop="rawValue"/>
-      <u-table-column label="工程值" align="center" min-width="60" prop="paramValueDetail"/>
-      <u-table-column label="星上时间" align="center" min-width="120" prop="satelliteTime"/>
-      <u-table-column label="更新时间" align="center" min-width="120" prop="insertTime"/>
+      <u-table-column label="工程值" align="center" min-width="100" prop="paramValueDetail"/>
+      <u-table-column label="星上时间" align="center" min-width="140" prop="satelliteTime"/>
+      <u-table-column label="更新时间" align="center" min-width="140" prop="insertTime"/>
     </u-table>
   </el-card>
 </template>
@@ -33,7 +32,7 @@ export default {
   methods: {
     initTableHeight () {
       this.$nextTick(() => {
-        this.tableHeight = document.getElementsByClassName('instruction-send__telemetry-container')[0].clientHeight
+        this.tableHeight = document.getElementsByClassName('telemetry-container')[0].clientHeight
       })
     }
   },

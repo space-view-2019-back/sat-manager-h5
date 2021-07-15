@@ -421,7 +421,10 @@ export default {
      * 保存快速序列事件
      */
     async saveInsSequence () {
-      let insList = this.insSelected.table.data.map(item => {
+      let sequenceInsArr = this.insSelected.table.data.filter(item => {
+        return item.type !== 3
+      })
+      let insList = sequenceInsArr.map(item => {
         return {
           instructionId: item.id,
           instructionSendType: item.instructionSendType ? 1 : 4 // 1-需要前后判 4-不需要前后判
@@ -429,14 +432,13 @@ export default {
       })
       let promise = await UserModel.addQuickSequence(this.satellite.id, this.insSelected.insSequence.sequenceLabel,
         this.insSelected.insSequence.sequenceDescription, JSON.stringify(insList))
+      this.insSelected.insSequence.isShowDialog = false
       if (promise.data.status) {
-        this.$toastUtil.showMessage('快速序列保存成功！', 'success')
-        this.insSelected.insSequence.isShowDialog = false
         await this.queryInsSequence() // 重新查询用户序列
+        this.$toastUtil.showMessage('快速序列保存成功！', 'success')
         return
       }
       this.$toastUtil.showMessage(`快速序列保存失败！原因：${promise.data.desc}`, 'error')
-      this.insSelected.insSequence.isShowDialog = false
     },
     /**
      * 显示指令直接发送Dialog
@@ -511,7 +513,7 @@ export default {
       align-items: center;
       justify-content: center;
       padding: 10px 0 10px 0;
-      height: 5vh;
+      height: 30px;
 
       p {
         font-size: 13px;
@@ -602,7 +604,7 @@ export default {
       align-items: center;
       justify-content: center;
       padding: 10px 0 10px 0;
-      height: 10%;
+      height: 30px;
 
       p {
         font-size: 13px;

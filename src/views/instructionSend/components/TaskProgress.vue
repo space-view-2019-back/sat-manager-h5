@@ -3,7 +3,7 @@
     <span>{{ currentPlan.scheduledStartTime }}</span>
     <el-progress
       :text-inside="true"
-      :stroke-width="20"
+      :stroke-width="16"
       :percentage="percentage"
       :color="colors"/>
     <span>{{ currentPlan.scheduledEndTime }}</span>
@@ -87,12 +87,12 @@ export default {
 .instruction-send-task-progress__main-controller {
   display: flex;
   flex-direction: row;
-  justify-items: center;
+  justify-content: center;
+  align-items: center;
 
   & > span {
-    margin-top: 4.5px;
     padding: 0 4px 0 4px;
-    font-size: 10px;
+    font-size: 11px;
   }
 }
 </style>
