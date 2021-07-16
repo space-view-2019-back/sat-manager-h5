@@ -20,16 +20,16 @@
         </el-select>
       </div>
       <div class="put-item">
-        <el-button type="primary" @click="getData" :loading="loading">
+        <el-button type="primary" @click="eventTrigger('query')" :loading="loading">
           {{ loading ? '查询中' : '查询' }}
         </el-button>
       </div>
     </div>
     <div class="put-list">
-      <el-button type="primary" icon="el-icon-plus">添加</el-button>
-      <el-button icon="el-icon-circle-check">启用</el-button>
-      <el-button icon="el-icon-circle-close">禁用</el-button>
-      <el-button icon="el-icon-delete">删除</el-button>
+      <el-button type="primary" icon="el-icon-plus" @click="eventTrigger('add')">添加</el-button>
+      <el-button icon="el-icon-circle-check" @click="eventTrigger('enable')">启用</el-button>
+      <el-button icon="el-icon-circle-close" @click="eventTrigger('unEnable')">禁用</el-button>
+      <el-button icon="el-icon-delete" @click="eventTrigger('del')">删除</el-button>
     </div>
   </div>
 </template>
@@ -67,9 +67,9 @@ export default {
     }
   },
   methods: {
-    getData () {
-      console.log(13)
-      this.$emit('getDatas')
+    // 触发事件
+    eventTrigger (event) {
+      this.$emit('sonEvent', event)
     }
   }
 }

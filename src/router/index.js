@@ -86,9 +86,9 @@ export const constantRouterMap = [
       },
       {
         /* 地面站管理 */
-        path: '/groundManagement',
-        name: 'groundManagement',
-        component: _import('systemManagement/groundManagement/index')
+        path: '/stationManagement',
+        name: 'stationManagement',
+        component: _import('systemManagement/stationManagement/index')
       }
     ]
   }
