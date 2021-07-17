@@ -124,13 +124,13 @@ export default {
 
         /* 过境进度 */
         &:nth-of-type(1) {
-          height: 15%;
+          height: 11%;
 
           .task-progress {
             width: 100%;
 
             .el-progress {
-              width: 200px;
+              width: 180px;
               margin-bottom: 4px;
             }
           }
@@ -138,7 +138,7 @@ export default {
 
         /* 遥测帧质量图 */
         &:nth-of-type(2) {
-          height: 85%;
+          height: 89%;
 
           .real-time-frame {
             width: 100%;

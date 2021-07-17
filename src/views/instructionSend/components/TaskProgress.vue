@@ -50,19 +50,19 @@ export default {
         let dValue = (currentTime - endTime) / 1000
         let minus = Math.floor(dValue / 60)
         let second = Math.floor(dValue % 60)
-        this.progressDescription = `卫星已过境${minus}分${second}秒`
+        this.progressDescription = `已过境${minus}分${second}秒`
       } else if (currentTime >= startTime) {
         this.percentage = parseFloat(((currentTime - startTime) * 100.0 / (endTime - startTime)).toFixed(1))
         let dValue = (endTime - currentTime) / 1000
         let minus = Math.floor(dValue / 60)
         let second = Math.floor(dValue % 60)
-        this.progressDescription = `卫星离过境${minus}分${second}秒`
+        this.progressDescription = `离出境${minus}分${second}秒`
       } else if (currentTime < startTime) {
         this.percentage = 0
         let dValue = (startTime - currentTime) / 1000
         let minus = Math.floor(dValue / 60)
         let second = Math.floor(dValue % 60)
-        this.progressDescription = `卫星离过境${minus}分${second}秒`
+        this.progressDescription = `离过境${minus}分${second}秒`
       }
       setTimeout(() => {
         this.getPercentage(planId)
