@@ -107,7 +107,7 @@ export default {
     }
 
     .real-time-data {
-      width: 42vw;
+      width: 50%;
     }
 
     /* 过境进度及遥测帧质量图container */
@@ -115,7 +115,7 @@ export default {
       display: flex;
       flex-direction: column;
       height: 100%;
-      width: 42vw;
+      width: 50%;
 
       .sub-container {
         display: flex;
@@ -124,7 +124,7 @@ export default {
 
         /* 过境进度 */
         &:nth-of-type(1) {
-          height: 10%;
+          height: 15%;
 
           .task-progress {
             width: 100%;
@@ -138,7 +138,7 @@ export default {
 
         /* 遥测帧质量图 */
         &:nth-of-type(2) {
-          height: 90%;
+          height: 85%;
 
           .real-time-frame {
             width: 100%;

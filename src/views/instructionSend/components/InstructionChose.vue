@@ -119,7 +119,7 @@
                    :disabled="!insSelected.table.data.length">保存为快速序列
         </el-button>
         <el-button type="primary" size="mini" @click="insertInsList"
-                   :disabled="!queueStatus||!insSelected.table.data.length">发送
+                   :disabled="!queueStatus||!insSelected.table.data.length">发送序列
         </el-button>
       </div>
     </el-card>
@@ -635,8 +635,13 @@ export default {
     /* 保存快速序列和发送 */
     .send-operation-container {
       display: flex;
+      align-items: center;
       justify-content: flex-end;
       height: 5%;
+
+      & > .el-button {
+        height: 35px;
+      }
     }
 
     /* 已选指令Table */

@@ -1,15 +1,15 @@
 <template>
   <div class="instruction-send-task-progress__main-controller">
-    <span>{{ currentPlan.scheduledStartTime }}</span>
+    <span>{{ currentPlan.scheduledStartTime.replaceAll('-', '/') }}</span>
     <el-progress
       :text-inside="true"
-      :stroke-width="16"
+      :stroke-width="17"
       :percentage="percentage"
       :color="colors"/>
-    <span>{{ currentPlan.scheduledEndTime }}</span>
+    <span>{{ currentPlan.scheduledEndTime.replaceAll('-', '/') }}</span>
 
     <span>
-      ，{{ progressDescription }}
+      {{ progressDescription }}
     </span>
   </div>
 </template>
@@ -50,19 +50,19 @@ export default {
         let dValue = (currentTime - endTime) / 1000
         let minus = Math.floor(dValue / 60)
         let second = Math.floor(dValue % 60)
-        this.progressDescription = `卫星已出境${minus}分${second}秒`
+        this.progressDescription = `卫星已过境${minus}分${second}秒`
       } else if (currentTime >= startTime) {
         this.percentage = parseFloat(((currentTime - startTime) * 100.0 / (endTime - startTime)).toFixed(1))
         let dValue = (endTime - currentTime) / 1000
         let minus = Math.floor(dValue / 60)
         let second = Math.floor(dValue % 60)
-        this.progressDescription = `卫星距离出境还剩${minus}分${second}秒`
+        this.progressDescription = `卫星离过境${minus}分${second}秒`
       } else if (currentTime < startTime) {
         this.percentage = 0
         let dValue = (startTime - currentTime) / 1000
         let minus = Math.floor(dValue / 60)
         let second = Math.floor(dValue % 60)
-        this.progressDescription = `卫星距离过境还剩${minus}分${second}秒`
+        this.progressDescription = `卫星离过境${minus}分${second}秒`
       }
       setTimeout(() => {
         this.getPercentage(planId)
@@ -91,8 +91,8 @@ export default {
   align-items: center;
 
   & > span {
-    padding: 0 4px 0 4px;
-    font-size: 11px;
+    padding: 0 4px 2px 4px;
+    font-size: 12.5px;
   }
 }
 </style>
