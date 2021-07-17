@@ -157,7 +157,7 @@ export default {
     margin-top: 26vh;
     padding-top: 40px;
     width: 500px;
-    height: 300px;
+    height: 275px;
     padding-right: 30px;
 
     & .login-page {
