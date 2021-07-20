@@ -19,7 +19,7 @@
             <i v-if="item.sendStatus===0 && queueStatus!==0" class="el-icon-circle-close"
                @click="onRemoveIns(item.id)"/>
             <i v-else class="el-icon-remove-outline" style="cursor: default"/>
-            <p v-text="item.description"/>
+            <p v-html="`${item.description}<span style='color:green'>(发送次数${item.resendCount})</span>`"/>
             <div v-if="[0,43].indexOf(item.sendStatus)===-1">
               <!-- 指令前判 -->
               <div v-if="item.judgeLog && item.judgeLog.beforJudge"
@@ -27,8 +27,8 @@
                 <p>指令前判：</p>
                 <div>
                   <span v-for="(judgeItem,index) in item.judgeLog.beforJudge" :key="index">
-                    <span v-text="judgeItem.description"/>
-                    <!-- 0"处理中" 1"处理成功" 2"处理失败" -->
+                    <span :style="{color:judgeItem.judgeStatus===2?'#e60000':'unset'}" v-html="judgeItem.description"/>
+                      <!-- 0"处理中" 1"处理成功" 2"处理失败" -->
                       <i :class="{ 'el-icon-loading': judgeItem.judgeStatus===0
                         ,'el-icon-circle-check': judgeItem.judgeStatus===1
                         ,'el-icon-circle-close': judgeItem.judgeStatus===2}"/>
@@ -41,7 +41,7 @@
                 <p>指令发送：</p>
                 <div>
                   <span v-for="(judgeItem,index) in item.judgeLog.sendStation" :key="index">
-                    <span v-text="judgeItem.description"/>
+                    <span :style="{color:judgeItem.judgeStatus===2?'#e60000':'unset'}" v-html="judgeItem.description"/>
                       <i :class="{ 'el-icon-loading': judgeItem.judgeStatus===0
                         ,'el-icon-circle-check': judgeItem.judgeStatus===1
                         ,'el-icon-circle-close': judgeItem.judgeStatus===2}"/>
@@ -53,7 +53,7 @@
                 <p>指令后判：</p>
                 <div>
                   <span v-for="(judgeItem,index) in item.judgeLog.afterJudge" :key="index">
-                    <span v-text="judgeItem.description"/>
+                    <span :style="{color:judgeItem.judgeStatus===2?'#e60000':'unset'}" v-html="judgeItem.description"/>
                       <i :class="{ 'el-icon-loading': judgeItem.judgeStatus===0
                         ,'el-icon-circle-check': judgeItem.judgeStatus===1
                         ,'el-icon-circle-close': judgeItem.judgeStatus===2}"/>

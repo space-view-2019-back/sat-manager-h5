@@ -5,12 +5,12 @@
         <span class="put-title">地面站查找：</span>
         <el-input
           placeholder="请输入地面站"
-          v-model="input1">
+          v-model="fromQuery.name">
         </el-input>
       </div>
       <div class="put-item">
         <span class="put-title">状态：</span>
-        <el-select v-model="input1" placeholder="请选择">
+        <el-select v-model="fromQuery.status" clearable placeholder="请选择">
           <el-option
             v-for="item in options"
             :key="item.value"
@@ -36,33 +36,30 @@
 
 <script>
 export default {
-  name: 'grounHeader',
+  name: 'groundHeader',
   props: {
     loading: {
       type: Boolean,
       default: () => {
         return false
       }
+    },
+    query: {
+      type: Object,
+      default: () => {
+        return {}
+      }
     }
   },
   data () {
     return {
-      input1: '',
+      fromQuery: this.query,
       options: [{
-        value: '选项1',
-        label: '黄金糕'
+        value: 'true',
+        label: '启用'
       }, {
-        value: '选项2',
-        label: '双皮奶'
-      }, {
-        value: '选项3',
-        label: '蚵仔煎'
-      }, {
-        value: '选项4',
-        label: '龙须面'
-      }, {
-        value: '选项5',
-        label: '北京烤鸭'
+        value: 'false',
+        label: '禁用'
       }]
     }
   },

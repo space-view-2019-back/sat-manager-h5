@@ -9,8 +9,6 @@
       :src="logoUrl"
       fit="scale-down"></el-image>
 
-    <!-- 面包屑 -->
-    <Breadcrumb/>
     <!-- dragdown -->
     <div class="navbar__avatar-container">
       <el-dropdown trigger="click">
@@ -35,7 +33,6 @@
 </template>
 
 <script>
-import Breadcrumb from './Breadcrumb'
 import Hamburger from './Hamburger'
 import { mapState } from 'vuex'
 import auth from 'utils/authUtil'
@@ -43,7 +40,6 @@ import auth from 'utils/authUtil'
 export default {
   name: 'Navbar',
   components: {
-    Breadcrumb,
     Hamburger
   },
   data () {

@@ -1,82 +1,77 @@
 <template>
-  <div class="groun-manage-table">
+  <div class="ground-manage-table">
     <el-alert :closable="false" type="info" show-icon>
       <span slot="title">
-        当前选中了<span class="color">10</span>项 <span class="color">清空</span>
+        当前选中了<span class="color">{{ checkNum }}</span>项 <span class="color" @click="setCurrent">清空</span>
       </span>
     </el-alert>
-    <!--    <u-table-->
-    <!--      :data="tableData"-->
-    <!--      :height="height"-->
-    <!--      how-body-overflow="tooltip"-->
-    <!--      beautifyTable-->
-    <!--      style="width: 100%">-->
-    <!--      <u-table-column type="expand">-->
-    <!--        <template slot-scope="{ row }">-->
-    <!--          <u-table-->
-    <!--            :data="row.stationDetails"-->
-    <!--            style="width: 100%">-->
-    <!--            <u-table-column prop="altitude" label="高程"/>-->
-    <!--            <u-table-column prop="antennaAperture" label="天线口径"/>-->
-    <!--            <u-table-column prop="minElevation" label="最低仰角"/>-->
-    <!--            <u-table-column prop="maxElevation" label="最高仰角"/>-->
-    <!--            <u-table-column prop="frequencyChannel" label="频段"/>-->
-    <!--            <u-table-column prop="function" label="功能"/>-->
-    <!--            <u-table-column prop="status" label="状态"/>-->
-    <!--          </u-table>-->
-    <!--        </template>-->
-    <!--      </u-table-column>-->
-    <!--      <u-table-column-->
-    <!--        v-for="item in columns"-->
-    <!--        :key="item.id"-->
-    <!--        :resizable="item.resizable"-->
-    <!--        :show-overflow-tooltip="item.showOverflow"-->
-    <!--        :prop="item.prop"-->
-    <!--        :label="item.label"-->
-    <!--        :fixed="item.fixed"-->
-    <!--        :width="item.width"/>-->
-    <!--    </u-table>-->
-    <ux-grid
-      ref="plTable"
-      :height="height"
-      :big-data-checkbox="checked"
-      how-body-overflow="tooltip"
-      beautifyTable
-      :row-height="rowHeight"
-      :border="false"
-      :checkboxConfig="{highlight: true}"
+    <el-table
+      ref="stationTable"
+      :data="tableData"
       :span-method="arraySpanMethod"
-      :expand-config="{labelField: 'name', expandAll: false}"
-    >
-      <ux-table-column type="checkbox" width="80"/>
-      <ux-table-column type="index" width="100"/>
-      <ux-table-column
-        v-for="item in columns"
-        :key="item.id"
-        :resizable="item.resizable"
-        :show-overflow-tooltip="item.showOverflow"
-        :field="item.prop"
-        :title="item.label"
-        :fixed="item.fixed"
-        :width="item.width"/>
-    </ux-grid>
+      border
+      v-loading="loading"
+      @selection-change="handleSelectionChange"
+      height="600"
+      style="width: 100%">
+      <el-table-column
+        type="selection"
+        width="55"/>
+      <template v-for="item in columns">
+        <el-table-column
+          :prop="item.prop"
+          :key="item.id"
+          :label="item.label"
+          :width="item.width">
+        </el-table-column>
+      </template>
+      <el-table-column label="状态">
+        <template slot-scope="{row}">
+          <span :class="{'status-box-enable' : !row.status }" class="status-box">
+            {{ row.status ? '启用' : '禁用' }}
+          </span>
+        </template>
+      </el-table-column>
+      <el-table-column prop="function" label="功能"/>
+      <el-table-column prop="description" label="描述信息"/>
+      <el-table-column
+        fixed="right"
+        label="操作"
+        width="120">
+        <template slot-scope="{row}">
+          <el-button type="text" @click="editItem(row)">
+            编辑
+          </el-button>
+          <el-button type="text" @click="changeItem(row)">
+            {{ row.status ? '禁用' : '启用' }}
+          </el-button>
+        </template>
+      </el-table-column>
+    </el-table>
   </div>
 </template>
 
 <script>
 export default {
-  name: 'Table',
+  name: 'groundTable',
   props: {
     tableData: {
       type: Array,
       default: () => {
         return []
       }
+    },
+    loading: {
+      type: Boolean,
+      default: () => {
+        return false
+      }
     }
   },
   watch: {
     tableData (newData, old) {
-      this.$refs.plTable.reloadData(newData)
+      this.rowspan()
+      // this.$refs.plTable.reloadData(newData)
     }
   },
   data () {
@@ -132,49 +127,153 @@ export default {
           width: 200
         },
         {
-          prop: 'latitude',
+          prop: 'frequencyChannel',
           id: 10,
           label: '频段',
           width: 200
         }
-      ]
+      ],
+      // 单元格合并
+      objPosition: {},
+      // 当前选中项
+      checkNum: 0
     }
   },
   methods: {
-    selectable (row, index) {
-      if (index === 1) {
-        return false
-      } else {
-        return true
+    // 取消多选框选中
+    setCurrent () {
+      this.$refs.stationTable.clearSelection()
+    },
+    // 多选事件
+    handleSelectionChange (e) {
+      let str = ''
+      e.forEach(v => {
+        str += v.id + ','
+      })
+      // this.checkArr = str.slice(0, str.length - 1)
+      this.$store.dispatch('station/setStations', str.slice(0, str.length - 1))
+      this.checkNum = e.length
+    },
+    // 初始化单元格合并
+    resetSpan () {
+      this.objPosition = {
+        name: [],
+        nameIndex: 0,
+        bitMark: [],
+        bitMarkIndex: 0,
+        providerId: [],
+        providerIdIndex: 0,
+        longitude: [],
+        longitudeIndex: 0,
+        latitude: [],
+        latitudeIndex: 0,
+        altitude: [],
+        altitudeIndex: 0,
+        antennaAperture: [],
+        antennaApertureIndex: 0,
+        minElevation: [],
+        minElevationIndex: 0,
+        maxElevation: [],
+        maxElevationIndex: 0,
+        frequencyChannel: [],
+        frequencyChannelIndex: 0
       }
+    },
+    rowspan () {
+      // rowArrObj: {},
+      // objPosition: {}
+      this.resetSpan()
+      // 单元格合并计算
+      this.tableData.forEach((item, index) => {
+        if (index === 0) {
+          this.objPosition.name.push(1)
+          this.objPosition.nameIndex = 0
+          this.objPosition.bitMark.push(1)
+          this.objPosition.bitMarkIndex = 0
+          this.objPosition.providerId.push(1)
+          this.objPosition.providerIdIndex = 0
+          this.objPosition.longitude.push(1)
+          this.objPosition.longitudeIndex = 0
+          this.objPosition.latitude.push(1)
+          this.objPosition.latitudeIndex = 0
+          this.objPosition.altitude.push(1)
+          this.objPosition.altitudeIndex = 0
+          this.objPosition.antennaAperture.push(1)
+          this.objPosition.antennaApertureIndex = 0
+          this.objPosition.minElevation.push(1)
+          this.objPosition.minElevationIndex = 0
+          this.objPosition.maxElevation.push(1)
+          this.objPosition.maxElevationIndex = 0
+          this.objPosition.frequencyChannel.push(1)
+          this.objPosition.frequencyChannelIndex = 0
+        } else {
+          this.columns.forEach((v, i) => {
+            if (this.tableData[index][v.prop] === this.tableData[index - 1][v.prop] && this.tableData[index].id === this.tableData[index - 1].id) {
+              this.objPosition[v.prop][this.objPosition[v.prop + 'Index']] += 1
+              this.objPosition[v.prop].push(0)
+            } else {
+              this.objPosition[v.prop].push(1)
+              this.objPosition[v.prop + 'Index'] = index
+            }
+          })
+        }
+        // if (index === 0) {
+        //   this.spanArr.push(1)
+        //   this.position = 0
+        // } else {
+        //   if (this.tableData[index].name === this.tableData[index - 1].name) {
+        //     this.spanArr[this.position] += 1
+        //     this.spanArr.push(0)
+        //   } else {
+        //     this.spanArr.push(1)
+        //     this.position = index
+        //   }
+        // }
+      })
     },
     // 单元格合并
     arraySpanMethod ({ row, column, rowIndex, columnIndex }) {
-      // columnIndex---列 rowIndex---行
-      console.log(row, column, rowIndex, columnIndex)
-      const data = this.tableData
-      if (data[columnIndex].id === data[columnIndex + 1]?.id && data[columnIndex][column.property] === data[columnIndex + 1][column.property]) {
+      // columnIndex---列 rowIndex---行 column.property
+      // 需要合并的列
+      const arr = [1, 2, 3, 4, 5, 6, 7, 8, 9]
+      // 合并多选框 序号
+      if (columnIndex === 0) {
+        const _row = this.objPosition.name[rowIndex]
+        const _col = _row > 0 ? 1 : 0
         return {
-          rowspan: 2,
-          colspan: 1
-        }
-      } else {
-        return {
-          rowspan: 1,
-          colspan: 1
+          rowspan: _row,
+          colspan: _col
         }
       }
-      // console.log(row, column, rowIndex, columnIndex)
+      if (arr.includes(columnIndex)) {
+        const _row = this.objPosition[column.property][rowIndex]
+        const _col = _row > 0 ? 1 : 0
+        return {
+          rowspan: _row,
+          colspan: _col
+        }
+      }
+    },
+    // 编辑一行数据
+    editItem (row) {
+      this.$emit('sonEvent', 'edit', row)
+    },
+    changeItem (row) {
+      const { id } = row
+      this.$store.dispatch('station/setStations', id)
+      this.$emit('sonEvent', 'change', row)
+      this.setCurrent()
     }
   }
 }
 </script>
 
 <style lang="scss">
-.groun-manage-table {
+.ground-manage-table {
   .el-alert--info.is-light {
     background-color: rgba(230, 247, 255, 1) !important;
     border: 1px solid rgba(186, 231, 255, 1) !important;
+    margin-bottom: 20px;
   }
 
   .el-icon-info {
@@ -184,6 +283,31 @@ export default {
   .color {
     color: #1890FF;
     cursor: pointer;
+  }
+
+  .status-box {
+    display: block;
+    text-align: center;
+    position: relative;
+
+    &:before {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background-color: #18A957;
+      content: '*';
+      display: block;
+      position: absolute;
+      top: calc(50% - 4px);
+      text-indent: 9999px;
+      left: 5px;
+    }
+  }
+
+  .status-box-enable {
+    &:before {
+      background-color: #FFBF00 !important;
+    }
   }
 }
 </style>

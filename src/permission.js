@@ -1,44 +1,68 @@
 import router from 'router/index'
 import store from 'store/store'
-import NProgress from 'nprogress'
-import 'nprogress/nprogress.css'
 import auth from 'utils/authUtil'
 import UserModel from 'api/UserModel'
+import NProgress from 'nprogress'
+import 'nprogress/nprogress.css'
 
-const whiteList = ['/login', '/404'] // 白名单,不需要登录的路由
+const whiteList = ['/login', '/404', '/stationManagement'] // 白名单,不需要登录的路由
 
 router.beforeEach(async (to, from, next) => {
   /* 进度条显示 */
-  NProgress.start() /*  */
+  NProgress.start()
 
-  /* 跳转拦截 */
+  /* 变更页面标题为跳转到的页面 */
+  document.title = to.name ? to.name : '未知页面'
+
+  /* 获取页面跳转路径 */
   let toPath = to.fullPath
-  if (auth.getToken()) { /* 如果已经登录 */
-    if (toPath === '/login') { /* 如果用户登录了跳转到了登录页面，直接重定向到首页 */
+
+  /* 权限校验->用户已登录逻辑 */
+  if (auth.getToken()) {
+    /* 用户登录时，白名单重的“登录页”特殊处理 */
+    if (toPath === '/login') {
       next({ path: '/' })
-      NProgress.done()
-    } else if (!store.state.user.id) { /* 判断vuex中是否存在用户信息 */
-      // 获取用户信息
+      return
+    }
+
+    /* 除“登录页”以外的白名单直接放行 */
+    if (whiteList.indexOf(toPath) !== -1) {
+      next()
+      return
+    }
+
+    /* 缓存中无用户信息重新获取用户信息后跳转页面，重新触发登录拦截 */
+    if (!store.state.user.id) {
       store.dispatch('user/GetInfo').then(() => {
         next({ path: toPath })
       })
-    } else {
-      if (toPath !== '/404') { // 防止404页面重新跳转到404
-        /* 判断用户是否有该菜单,防止用户通过直接输入网站跳转路由 */
-        let promise = await UserModel.isPass(toPath)
-        // if (!promise.data.status) {
-        //   next('/404')
-        // }
-      }
-      next()
+      return
     }
-  } else if (whiteList.indexOf(toPath) !== -1) { /* 未登录用户访问白名单路径 */
+
+    /* 其余菜单，校验权限后访问 */
+    let promise = await UserModel.isPass(toPath)
+    if (promise.data.status) {
+      next()
+      return
+    }
+
+    /* 其余未考虑到的情况一律404 */
+    next('/404')
+  }
+
+  /* 权限校验->用户未登录逻辑 */
+  if (whiteList.indexOf(toPath) !== -1) {
+    // 访问白名单内路径直接放行
     next()
-  } else { /* 既不为白名单路径，又没有登录 */
+  } else {
+    /* 访问需授权页面，要求用户登录 */
     // 重置用户缓存信息
     store.commit('user/RESET_USER')
     //  跳转登录页
     next('/login')
+
+    /* 如果是从/login访问需要授权的页面未登录会跳转回/login不会触发afterEach中事件 */
+    document.title = '登录页'
     NProgress.done()
   }
 })

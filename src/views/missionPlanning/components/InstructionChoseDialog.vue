@@ -84,7 +84,7 @@
               <u-table-column label="指令代号" prop="code" align="center" min-width="70"/>
               <u-table-column label="指令名称" prop="name" align="center" min-width="140"/>
               <u-table-column label="指令数据" prop="content" align="center" min-width="100"/>
-              <u-table-column align="center" label="发送方式" min-width="125">
+              <u-table-column align="center" label="是否前后判" min-width="125">
                 <template slot-scope="{row}">
                   <el-switch v-model="row.instructionSendType"/>
                 </template>
@@ -488,7 +488,6 @@ export default {
     }
 
     .el-tabs__item {
-      border-bottom: 1px solid #F2F2F2;
       color: gray;
       font-size: 12px;
       text-align: center !important;
@@ -507,7 +506,7 @@ export default {
 
     /* 已选指令容器 */
     .el-card {
-      height: 85%;
+      height: 78%;
     }
 
     /* 快速序列 */
@@ -540,6 +539,7 @@ export default {
     .send-operation-container {
       display: flex;
       justify-content: flex-end;
+      margin-top: 2%;
       height: 5%;
     }
 

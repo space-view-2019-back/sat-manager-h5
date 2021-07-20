@@ -1,7 +1,7 @@
 <!-- 实时遥测帧echarts组件 -->
 <template>
-  <el-card shadow="never" :body-style="{padding:'0px'}" class="real-time-frame__container">
-    <div id="frameEcharts" class="real-time-frame__echarts"></div>
+  <el-card shadow="never" :body-style="{padding:'0px'}" class="instruction-send-real-time-frame__container">
+    <div id="frameEcharts" class="echarts"/>
   </el-card>
 </template>
 
@@ -200,19 +200,15 @@ export default {
 </script>
 
 <style rel="stylesheet/scss" lang="scss">
-.real-time-frame {
-  &__container {
-    .el-card__body {
-      height: 100%;
-    }
+.instruction-send-real-time-frame__container {
+  .el-card__body {
+    height: 100%;
+  }
 
-    .real-time-frame {
-      &__echarts {
-        height: 100% !important;
-        width: 100% !important;
-        min-width: 400px;
-      }
-    }
+  .echarts {
+    height: 100% !important;
+    width: 100% !important;
+    min-width: 400px;
   }
 }
 </style>
