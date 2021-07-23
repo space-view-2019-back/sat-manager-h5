@@ -15,11 +15,11 @@ export const getStationList = ({ status, name }) => {
 export const stationChangeStatus = ({ ids, status, description }) => {
   /**
    * 更改地面站可用状态
-   * @param id 地面站id
+   * @param ids 地面站id
    * @param status 地面站状态
    * @param description 更改说明
    */
-  return axios.post(`${urlPath}/sat-station/station/changeStatus`, { id: ids, status, description })
+  return axios.post(`${urlPath}/sat-station/station/changeStatus`, { ids, status, description })
 }
 
 export const saveOrUpdateStation = (params) => {
@@ -28,7 +28,7 @@ export const saveOrUpdateStation = (params) => {
    * @param id 地面站id
    * @param status 地面站状态
    */
-  return axios.postJson(`${urlPath}/sat-station/station/saveOrUpdateStation`, params,
+  return axios.postJson(`${urlPath}/sat-station/station/saveOrUpdateStation`, { condition: params },
     { headers: { 'content-type': 'application/json' } })
 }
 
