@@ -1,0 +1,248 @@
+<template>
+  <div class="ground-main">
+    <common-header @sonEvent="sonEvent" :checkNum="checkNum" :loading="loading">
+      <template slot="put-box">
+        <div class="put-item">
+          <span class="put-title">地面站查找：</span>
+          <el-input
+            placeholder="请输入地面站"
+            v-model="query.name">
+          </el-input>
+        </div>
+        <div class="put-item">
+          <span class="put-title">状态：</span>
+          <el-select v-model="query.status" clearable placeholder="请选择">
+            <el-option
+              v-for="item in options"
+              :key="item.value"
+              :label="item.label"
+              :value="item.value"
+            >
+            </el-option>
+          </el-select>
+        </div>
+      </template>
+    </common-header>
+    <ground-table :tableData="tableData" :checkNum="checkNum" :loading="loading" @sonEvent="sonEvent"
+                  ref="stationTable"/>
+    <ground-modal
+      :providerList="providerList"
+      :isVisible.sync="isVisible"
+      @sonEvent="sonEvent"
+      :option="option"
+      :form="form"
+      title="地面站信息"
+    />
+
+  </div>
+</template>
+
+<script>
+import { merge } from 'lodash'
+import CommonHeader from 'components/CommonHeader'
+import groundTable from './components/Table'
+import groundModal from './components/Modal'
+import {
+  getStationList,
+  saveOrUpdateStation,
+  getProviderList,
+  stationChangeStatus,
+  removeStation
+}
+  from 'api/sat-station/stationModel'
+
+let vm
+export default {
+  name: 'index',
+  components: {
+    CommonHeader,
+    groundTable,
+    groundModal
+  },
+  data () {
+    return {
+      // 加载中
+      loading: false,
+      // 用户操作 true新增 false 为修改
+      option: true,
+      // 事件汇总
+      eventList: {
+        add: 'addFun',
+        del: 'delFun',
+        // 启用
+        enable: 'enableFun',
+        // 禁用
+        unEnable: 'unEnableFun',
+        // 查询
+        query: 'getData',
+        // 修改
+        edit: 'editFun',
+        // 保存
+        save: 'saveEditFun',
+        change: 'changeFun',
+        // 重置表格多选
+        cancelCurrent: 'cancelCurrentFun',
+        changeNumeric: 'changeNumericFun'
+      },
+      // 模态框是否显示
+      isVisible: false,
+      tableData: [],
+      form: {},
+      // 查询参数
+      query: {},
+      // 运营商列表
+      providerList: [],
+      // 当前选中项
+      checkNum: 0,
+      options: [{
+        value: 'true',
+        label: '启用'
+      }, {
+        value: 'false',
+        label: '禁用'
+      }]
+    }
+  },
+  created () {
+    vm = this
+    vm.getData()
+  },
+  methods: {
+    // 请求数据
+    getData () {
+      vm.loading = true
+      getStationList(vm.query).then((res) => {
+        if (res.status === 200) {
+          const { data: { info } } = res
+          // 数据处理
+          vm.tableData = vm.listFilter(info)
+        }
+      }).finally(() => {
+        vm.loading = false
+      })
+      getProviderList().then((res => {
+        if (res.status === 200) {
+          const { data: { info } } = res
+          vm.providerList = info
+        }
+      }))
+    },
+    // 数组处理
+    listFilter (list) {
+      const arr = []
+      for (let i = 0; i < list.length; i++) {
+        if (list[i].functions.length > 0 && Array.isArray(list[i].functions)) {
+          list[i].functions.forEach((v, index) => {
+            const newObj = { ...list[i].stationDetails[index] }
+            delete newObj.id
+            const newListItem = merge(list[i], newObj)
+            arr.push(newListItem)
+          })
+          // vm.listFilter(list)
+          // break
+        }
+      }
+      return arr
+    },
+    // 子组件事件管理
+    sonEvent (event, params) {
+      // 触发对应事件
+      try {
+        vm[vm.eventList[event]](params)
+      } catch (err) {
+        console.error('该事件不存在')
+      }
+    },
+    // 新增
+    addFun (params) {
+      vm.form = {}
+      vm.option = true
+      vm.isVisible = true
+    },
+    // 删除
+    delFun (params) {
+      const ids = this.$store.getters.stationids
+      if (ids.length < 1) {
+        this.$message.warning('请至少选择一项进行操作!')
+        return
+      }
+      vm.$confirm('此操作将删除该地面站, 是否继续?', '提示', {
+        confirmButtonText: '确定',
+        cancelButtonText: '取消',
+        type: 'warning'
+      }).then(() => {
+        removeStation({ ids }).then(res => {
+          if (res.status) {
+            vm.$message.success('成功')
+            vm.getData()
+          }
+        })
+      }).catch(() => {
+      })
+    },
+    // 启用
+    enableFun (params) {
+      vm.changeStatus(true)
+    },
+    // 禁用
+    unEnableFun (params) {
+      vm.changeStatus(false)
+    },
+    changeFun (params) {
+      const { status } = params
+      vm.changeStatus(!status)
+    },
+    // 启用禁用
+    changeStatus (status) {
+      const ids = this.$store.getters.stationids
+      if (ids.length < 1) {
+        this.$message.warning('请至少选择一项进行操作!')
+        return
+      }
+      const description = 'test'
+      stationChangeStatus({
+        ids,
+        status,
+        description
+      }).then(res => {
+        if (res.status) {
+          vm.$message.success('成功')
+          vm.getData()
+        }
+      })
+    },
+    // 编辑一行数据
+    editFun (row) {
+      vm.form = row
+      vm.option = false
+      vm.isVisible = true
+    },
+    // 保存
+    saveEditFun () {
+      // 新增 或 修改
+      const data = saveOrUpdateStation(vm.form)
+      data.then(res => {
+        if (res.status) {
+          vm.getData()
+          vm.$message.success('成功')
+          vm.isVisible = false
+        }
+      })
+    },
+    // 重置表格多选
+    cancelCurrentFun () {
+      vm.$refs.stationTable.setCurrent()
+    },
+    // 同步选项
+    changeNumericFun (index) {
+      this.checkNum = index
+    }
+  }
+}
+</script>
+
+<style scoped lang="scss">
+.ground-main {
+  padding: 20px;
+}
+</style>

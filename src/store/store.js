@@ -1,33 +1,18 @@
 import Vue from 'vue'
 import Vuex from 'vuex'
-import user from 'store/modules/user'
-import sidebar from 'store/modules/sidebar'
-import permission from 'store/modules/permission'
-import instructionSend from 'store/modules/instructionSend'
-import realTimeDisplay from 'store/modules/realTimeDisplay'
-import paramQuery from 'store/modules/paramQuery'
-import missionPlanning from 'store/modules/missionPlanning'
-import taskManagement from 'store/modules/taskManagement'
-import subscribeInfo from 'store/modules/subscribeInfo'
-import leafletMap from 'store/modules/leafletMap'
-import instructionGenerator from 'store/modules/instructionGenerator'
 import getters from 'store/getters'
+const modulesFiles = require.context('./modules', true, /\.js$/)
+
+const modules = modulesFiles.keys().reduce((modules, modulePath) => {
+  const moduleName = modulePath.replace(/^\.\/(.*)\.\w+$/, '$1')
+  const value = modulesFiles(modulePath)
+  modules[moduleName] = value.default
+  return modules
+}, {})
 
 Vue.use(Vuex)
 
 export default new Vuex.Store({
-  modules: {
-    user,
-    sidebar,
-    permission,
-    instructionSend,
-    realTimeDisplay,
-    paramQuery,
-    missionPlanning,
-    taskManagement,
-    subscribeInfo,
-    leafletMap,
-    instructionGenerator
-  },
+  modules,
   getters
 })
