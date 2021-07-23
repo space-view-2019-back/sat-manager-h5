@@ -81,6 +81,12 @@ export const constantRouterMap = [
         path: '/stationManagement',
         name: 'stationManagement',
         component: _import('systemManagement/stationManagement/index')
+      },
+      {
+        /* 卫星管理 */
+        path: '/satelliteManagement',
+        name: 'satelliteManagement',
+        component: _import('systemManagement/satelliteManagement/index')
       }
     ]
   }

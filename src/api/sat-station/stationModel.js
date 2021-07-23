@@ -2,8 +2,8 @@
 import axios from 'utils/http'
 import globalVariable from 'utils/globalVariable'
 
-// const urlPath = globalVariable.baseUrl.satManager
-const urlPath = globalVariable.baseUrl.mockUrl
+const urlPath = globalVariable.baseUrl.satManager
+// const urlPath = globalVariable.baseUrl.mockUrl1
 
 // 获取可用地面站列表
 export const getStationList = ({ status, name }) => {
@@ -28,7 +28,8 @@ export const saveOrUpdateStation = (params) => {
    * @param id 地面站id
    * @param status 地面站状态
    */
-  return axios.post(`${urlPath}/sat-station/station/saveOrUpdateStation`, params)
+  return axios.postJson(`${urlPath}/sat-station/station/saveOrUpdateStation`, params,
+    { headers: { 'content-type': 'application/json' } })
 }
 
 export const removeStation = ({ ids }) => {

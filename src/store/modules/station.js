@@ -9,8 +9,11 @@ export default {
     }
   },
   actions: {
-    async setStations ({ commit }, data) {
-      commit('SET_STATIONS', data)
+     setStations ({ commit }, data) {
+        return new Promise((resolve, reject) => {
+          commit('SET_STATIONS', data)
+          resolve('success')
+        })
     }
   }
 }

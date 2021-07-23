@@ -110,7 +110,7 @@
       </template>
     </el-form>
     <span slot="footer" class="dialog-footer">
-      <el-button @click="$emit('sonEvent', 'visible')">取 消</el-button>
+      <el-button @click="$emit('update:isVisible', false)">取 消</el-button>
       <el-button type="primary" @click="$emit('sonEvent', 'save')">确 定</el-button>
     </span>
   </el-dialog>
@@ -182,13 +182,13 @@ export default {
         this.$confirm('输入未保存，是否退出？')
           .then(_ => {
             this.$refs.form.resetFields()
-            this.$emit('sonEvent', 'visible')
+            this.$emit('update:isVisible', false)
           })
           .catch(_ => {
           })
       } else {
         this.$refs.form.resetFields()
-        this.$emit('sonEvent', 'visible')
+        this.$emit('update:isVisible', false)
       }
     },
     // 新增参数

@@ -1,10 +1,33 @@
 <template>
   <div class="ground-main">
-    <ground-header @sonEvent="sonEvent" :loading="loading" :query="query"/>
-    <ground-table :tableData="tableData" :loading="loading" @sonEvent="sonEvent"/>
+    <common-header @sonEvent="sonEvent" :checkNum="checkNum" :loading="loading">
+      <template slot="put-box">
+        <div class="put-item">
+          <span class="put-title">地面站查找：</span>
+          <el-input
+            placeholder="请输入地面站"
+            v-model="query.name">
+          </el-input>
+        </div>
+        <div class="put-item">
+          <span class="put-title">状态：</span>
+          <el-select v-model="query.status" clearable placeholder="请选择">
+            <el-option
+              v-for="item in options"
+              :key="item.value"
+              :label="item.label"
+              :value="item.value"
+            >
+            </el-option>
+          </el-select>
+        </div>
+      </template>
+    </common-header>
+    <ground-table :tableData="tableData" :checkNum="checkNum" :loading="loading" @sonEvent="sonEvent"
+                  ref="stationTable"/>
     <ground-modal
       :providerList="providerList"
-      :isVisible="isVisible"
+      :isVisible.sync="isVisible"
       @sonEvent="sonEvent"
       :option="option"
       :form="form"
@@ -16,7 +39,7 @@
 
 <script>
 import { merge } from 'lodash'
-import groundHeader from './components/Header'
+import CommonHeader from 'components/CommonHeader'
 import groundTable from './components/Table'
 import groundModal from './components/Modal'
 import {
@@ -32,7 +55,7 @@ let vm
 export default {
   name: 'index',
   components: {
-    groundHeader,
+    CommonHeader,
     groundTable,
     groundModal
   },
@@ -52,13 +75,14 @@ export default {
         unEnable: 'unEnableFun',
         // 查询
         query: 'getData',
-        // 关闭模态框
-        visible: 'unVisibleFun',
         // 修改
         edit: 'editFun',
         // 保存
         save: 'saveEditFun',
-        change: 'changeFun'
+        change: 'changeFun',
+        // 重置表格多选
+        cancelCurrent: 'cancelCurrentFun',
+        changeNumeric: 'changeNumericFun'
       },
       // 模态框是否显示
       isVisible: false,
@@ -67,7 +91,16 @@ export default {
       // 查询参数
       query: {},
       // 运营商列表
-      providerList: []
+      providerList: [],
+      // 当前选中项
+      checkNum: 0,
+      options: [{
+        value: 'true',
+        label: '启用'
+      }, {
+        value: 'false',
+        label: '禁用'
+      }]
     }
   },
   created () {
@@ -114,7 +147,11 @@ export default {
     // 子组件事件管理
     sonEvent (event, params) {
       // 触发对应事件
-      vm[vm.eventList[event]](params)
+      try {
+        vm[vm.eventList[event]](params)
+      } catch (err) {
+        console.error('该事件不存在')
+      }
     },
     // 新增
     addFun (params) {
@@ -140,7 +177,8 @@ export default {
             vm.getData()
           }
         })
-      }).catch(() => {})
+      }).catch(() => {
+      })
     },
     // 启用
     enableFun (params) {
@@ -157,17 +195,21 @@ export default {
     // 启用禁用
     changeStatus (status) {
       const ids = this.$store.getters.stationids
+      if (ids.length < 1) {
+        this.$message.warning('请至少选择一项进行操作!')
+        return
+      }
       const description = 'test'
-        stationChangeStatus({ ids, status, description }).then(res => {
+      stationChangeStatus({
+        ids,
+        status,
+        description
+      }).then(res => {
         if (res.status) {
           vm.$message.success('成功')
           vm.getData()
         }
       })
-    },
-    // 关闭模态框
-    unVisibleFun () {
-      vm.isVisible = false
     },
     // 编辑一行数据
     editFun (row) {
@@ -186,6 +228,14 @@ export default {
           vm.isVisible = false
         }
       })
+    },
+    // 重置表格多选
+    cancelCurrentFun () {
+      vm.$refs.stationTable.setCurrent()
+    },
+    // 同步选项
+    changeNumericFun (index) {
+      this.checkNum = index
     }
   }
 }

@@ -1,10 +1,5 @@
 <template>
   <div class="ground-manage-table">
-    <el-alert :closable="false" type="info" show-icon>
-      <span slot="title">
-        当前选中了<span class="color">{{ checkNum }}</span>项 <span class="color" @click="setCurrent">清空</span>
-      </span>
-    </el-alert>
     <el-table
       ref="stationTable"
       :data="tableData"
@@ -65,6 +60,12 @@ export default {
       type: Boolean,
       default: () => {
         return false
+      }
+    },
+    checkNum: {
+      type: Number,
+      default: () => {
+        return 0
       }
     }
   },
@@ -134,9 +135,7 @@ export default {
         }
       ],
       // 单元格合并
-      objPosition: {},
-      // 当前选中项
-      checkNum: 0
+      objPosition: {}
     }
   },
   methods: {
@@ -151,8 +150,9 @@ export default {
         str += v.id + ','
       })
       // this.checkArr = str.slice(0, str.length - 1)
+      // this.checkNum = e.length
+      this.$emit('sonEvent', 'changeNumeric', e.length)
       this.$store.dispatch('station/setStations', str.slice(0, str.length - 1))
-      this.checkNum = e.length
     },
     // 初始化单元格合并
     resetSpan () {
@@ -260,9 +260,10 @@ export default {
     },
     changeItem (row) {
       const { id } = row
-      this.$store.dispatch('station/setStations', id)
-      this.$emit('sonEvent', 'change', row)
-      this.setCurrent()
+      this.$store.dispatch('station/setStations', id).then(res => {
+        this.$emit('sonEvent', 'change', row)
+        this.setCurrent()
+      })
     }
   }
 }
@@ -270,20 +271,6 @@ export default {
 
 <style lang="scss">
 .ground-manage-table {
-  .el-alert--info.is-light {
-    background-color: rgba(230, 247, 255, 1) !important;
-    border: 1px solid rgba(186, 231, 255, 1) !important;
-    margin-bottom: 20px;
-  }
-
-  .el-icon-info {
-    color: #268FE7 !important;
-  }
-
-  .color {
-    color: #1890FF;
-    cursor: pointer;
-  }
 
   .status-box {
     display: block;

@@ -163,5 +163,17 @@ export default {
           reject(err)
         })
     })
+  },
+  // postJSON请求方式
+  postJson (url, params, config = null) {
+    return new Promise((resolve, reject) => {
+      instance.post(url, JSON.stringify(params), config)
+        .then(res => {
+          resolve(res)
+        })
+        .catch(err => {
+          reject(err)
+        })
+    })
   }
 }
