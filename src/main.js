@@ -34,10 +34,7 @@ import SlideVerify from 'vue-monoplasty-slide-verify'
 import animated from 'animate.css'
 /* VueCesium */
 import VueCesium from 'vue-cesium'
-// less
-import less from 'less'
 
-Vue.use(less)
 Vue.use(directives)
 Vue.use(ElementUI)
 Vue.use(UmyUi)
