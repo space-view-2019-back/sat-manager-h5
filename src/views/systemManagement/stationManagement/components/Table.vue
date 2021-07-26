@@ -30,7 +30,6 @@
       <el-table-column prop="function" label="功能"/>
       <el-table-column prop="description" label="描述信息"/>
       <el-table-column
-        fixed="right"
         label="操作"
         width="120">
         <template slot-scope="{row}">
