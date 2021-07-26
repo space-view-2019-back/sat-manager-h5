@@ -7,37 +7,37 @@
       :before-close="handleClose"
     >
       <div>
-        <el-form label-position="top" label-width="100px" :model="formData">
+        <el-form ref="formData" label-position="top" label-width="100px" :rules="rules" :model="formData">
           <el-row :gutter="20">
             <el-col :span="8">
-              <el-form-item label="卫星名称" required>
+              <el-form-item label="卫星名称" prop="cnName">
                 <el-input v-model="formData.cnName"></el-input>
               </el-form-item>
             </el-col>
             <el-col :span="8">
-              <el-form-item label="卫星代号" required>
+              <el-form-item label="卫星代号" prop="alias">
                 <el-input v-model="formData.alias"></el-input>
               </el-form-item>
             </el-col>
             <el-col :span="8">
-              <el-form-item label="轨道高度" required>
+              <el-form-item label="轨道高度" prop="orbitHeight">
                 <el-input v-model="formData.orbitHeight"></el-input>
               </el-form-item>
             </el-col>
           </el-row>
           <el-row :gutter="20">
             <el-col :span="8">
-              <el-form-item label="轨道倾角" required>
+              <el-form-item label="轨道倾角" prop="orbitDip">
                 <el-input v-model="formData.orbitDip"></el-input>
               </el-form-item>
             </el-col>
             <el-col :span="8">
-              <el-form-item label="两行数编号" required>
+              <el-form-item label="两行数编号" prop="catalogNumber">
                 <el-input v-model="formData.catalogNumber"></el-input>
               </el-form-item>
             </el-col>
             <el-col :span="8">
-              <el-form-item label="与地面站约定卫星标识" required>
+              <el-form-item label="与地面站约定卫星标识" prop="stationCatalogNumber">
                 <el-input v-model="formData.stationCatalogNumber"></el-input>
               </el-form-item>
             </el-col>
@@ -222,6 +222,14 @@ export default {
   },
   data () {
     return {
+      rules: {
+        cnName: [{ required: true, message: '请输入卫星名称', trigger: 'blur' }],
+        alias: [{ required: true, message: '请输入卫星代号', trigger: 'blur' }],
+        orbitHeight: [{ required: true, message: '请输入轨道高度', trigger: 'blur' }],
+        orbitDip: [{ required: true, message: '请输入轨道倾角', trigger: 'blur' }],
+        catalogNumber: [{ required: true, message: '请输入两行数编号', trigger: 'blur' }],
+        stationCatalogNumber: [{ required: true, message: '请输入与地面站约定卫星标识', trigger: 'blur' }]
+      },
       formData: this.form,
       visible: false,
       robotForm: {},
@@ -281,7 +289,11 @@ export default {
       }
     },
     saveChange () {
-      this.$emit('sonEvent', 'save', this.satelliteAsRobot)
+      this.$refs.formData.validate(valid => {
+        if (valid) {
+          this.$emit('sonEvent', 'save', this.satelliteAsRobot)
+        }
+      })
     },
     // 多选
     handleSelectionChange (e) {

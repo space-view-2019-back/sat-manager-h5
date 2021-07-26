@@ -85,7 +85,7 @@ instance.interceptors.response.use(
         msg
       } = data
       if (status === undefined || status) {
-
+        console.log('请求成功')
       } else {
         prompt.showMessage(msg, 'error', 5000)
         switch (code) {

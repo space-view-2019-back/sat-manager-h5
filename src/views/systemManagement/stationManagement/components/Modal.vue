@@ -16,12 +16,12 @@
       <el-row>
         <el-col :span="12">
           <el-form-item label="经度" prop="longitude">
-            <el-input v-model="formData.longitude"></el-input>
+            <el-input v-model.number="formData.longitude"></el-input>
           </el-form-item>
         </el-col>
         <el-col :span="12">
           <el-form-item label="纬度" prop="latitude">
-            <el-input v-model="formData.latitude"></el-input>
+            <el-input v-model.number="formData.latitude"></el-input>
           </el-form-item>
         </el-col>
       </el-row>
@@ -58,7 +58,7 @@
       </el-row>
       <el-row>
         <el-col :span="12">
-          <el-form-item label="高程"  prop="altitude">
+          <el-form-item label="高程" prop="altitude">
             <el-input v-model="formData.altitude"></el-input>
           </el-form-item>
 
@@ -84,24 +84,24 @@
           </el-form-item>
           <el-row>
             <el-col :span="12">
-              <el-form-item label="最低仰角">
-                <el-input v-model="item.minElevation"></el-input>
+              <el-form-item label="最低仰角" required>
+                <el-input v-model.number="item.minElevation"></el-input>
               </el-form-item>
             </el-col>
             <el-col :span="12">
-              <el-form-item label="最高仰角">
-                <el-input v-model="item.maxElevation"></el-input>
+              <el-form-item label="最高仰角" required>
+                <el-input v-model.number="item.maxElevation"></el-input>
               </el-form-item>
             </el-col>
           </el-row>
           <el-row>
             <el-col :span="12">
-              <el-form-item label="频段">
+              <el-form-item label="频段" required>
                 <el-input v-model="item.frequencyChannel"></el-input>
               </el-form-item>
             </el-col>
             <el-col :span="12">
-              <el-form-item label="功能">
+              <el-form-item label="功能" required>
                 <el-input v-model="item.function"></el-input>
               </el-form-item>
             </el-col>
@@ -111,12 +111,14 @@
     </el-form>
     <span slot="footer" class="dialog-footer">
       <el-button @click="$emit('update:isVisible', false)">取 消</el-button>
-      <el-button type="primary" @click="$emit('sonEvent', 'save')">确 定</el-button>
+      <el-button type="primary" @click="saveFun">确 定</el-button>
     </span>
   </el-dialog>
 </template>
 
 <script>
+import { isNumber } from 'lodash'
+
 export default {
   name: 'groundModal',
   props: {
@@ -158,15 +160,51 @@ export default {
     }
   },
   data () {
+    const checkLong = (rule, value, callback) => {
+      if (!value) {
+        return callback(new Error('不能为空'))
+      }
+      setTimeout(() => {
+        if (!isNumber(value)) {
+          callback(new Error('请输入数字'))
+        } else {
+          callback()
+        }
+      }, 500)
+    }
     return {
       formData: this.form,
       rules: {
-        name: [{ required: true, message: '请输入地面站名称', trigger: 'blur' }],
-        longitude: [{ required: true, message: '请输入经度', trigger: 'blur' }],
-        latitude: [{ required: true, message: '请输入纬度', trigger: 'blur' }],
-        manager: [{ required: true, message: '请输入负责人', trigger: 'blur' }],
-        altitude: [{ required: true, message: '请输入高程', trigger: 'blur' }],
-        antennaAperture: [{ required: true, message: '请输入天线口径', trigger: 'blur' }],
+        name: [{
+          required: true,
+          message: '请输入地面站名称',
+          trigger: 'blur'
+        }],
+        longitude: [{
+          required: true,
+          validator: checkLong,
+          trigger: 'blur'
+        }],
+        latitude: [{
+          required: true,
+          validator: checkLong,
+          trigger: 'blur'
+        }],
+        manager: [{
+          required: true,
+          message: '请输入负责人',
+          trigger: 'blur'
+        }],
+        altitude: [{
+          required: true,
+          message: '请输入高程',
+          trigger: 'blur'
+        }],
+        antennaAperture: [{
+          required: true,
+          message: '请输入天线口径',
+          trigger: 'blur'
+        }]
       }
     }
   },
@@ -193,7 +231,7 @@ export default {
     },
     // 新增参数
     addItemFun () {
-      let { stationDetails } = this.formData
+      let { stationDetails, id = null } = this.formData
       if (!stationDetails || !Array.isArray(stationDetails)) {
         stationDetails = []
       }
@@ -205,16 +243,24 @@ export default {
         function: null
         // stationDetails: null
       }
+      if (id) tableObj.stationId = id
       stationDetails.push(tableObj)
       this.$set(this.formData, 'stationDetails', stationDetails)
     },
     // 删除自定义参数
     delItem (index) {
-      console.log(index)
       let { stationDetails } = this.formData
       if (Array.isArray(stationDetails)) {
         stationDetails.splice(index, 1)
       }
+    },
+    saveFun () {
+      this.$refs.form.validate((valid) => {
+        console.log(valid)
+        if (valid) {
+          this.$emit('sonEvent', 'save')
+        }
+      })
     }
   }
 }

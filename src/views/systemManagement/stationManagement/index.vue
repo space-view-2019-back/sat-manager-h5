@@ -50,6 +50,7 @@ import {
   removeStation
 }
   from 'api/sat-station/stationModel'
+import qs from 'qs'
 
 let vm
 export default {
@@ -106,6 +107,16 @@ export default {
   created () {
     vm = this
     vm.getData()
+    console.log(qs.stringify({
+        condition: {
+          id: 123,
+          name: '新测试'
+        }
+      },
+      {
+        arrayFormat: 'repeat'
+      }
+    ))
   },
   methods: {
     // 请求数据
