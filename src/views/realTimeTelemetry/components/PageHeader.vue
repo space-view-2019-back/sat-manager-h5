@@ -1,13 +1,15 @@
 <template>
-  <el-popover placement="bottom-start"
-              :width="constellationContainerWidth"
-              trigger="hover" :visible-arrow="false"
-              class="real-time-telemetry-header__popover"
-              popper-class="real-time-telemetry-header__popover-content">
+  <el-popover
+    trigger="hover"
+    :visible-arrow="false"
+    placement="bottom-start"
+    :width="constellationContainerWidth"
+    class="real-time-telemetry-header__popover"
+    popper-class="real-time-telemetry-header__popover-content">
     <el-button slot="reference">
-      <el-breadcrumb separator=">>">
-        <el-breadcrumb-item>{{ satellite && satellite.constellation }}</el-breadcrumb-item>
-        <el-breadcrumb-item>{{ satellite && satellite.cnName }}</el-breadcrumb-item>
+      <el-breadcrumb separator=">>" v-if="satellite">
+        <el-breadcrumb-item>{{ satellite.constellation }}</el-breadcrumb-item>
+        <el-breadcrumb-item>{{ satellite.cnName }}</el-breadcrumb-item>
         <el-breadcrumb-item v-if="packageCheckbox.checkedPackageNames&&packageCheckbox.checkedPackageNames.length">
           {{ packageCheckbox.checkedPackageNames.join(' | ') }}
         </el-breadcrumb-item>
@@ -23,8 +25,10 @@
         <p>分类</p>
       </div>
       <div>
-        <el-checkbox :indeterminate="packageCheckbox.isIndeterminate" v-model="packageCheckbox.isCheckAll"
-                     @change="onPackageCheckAllChange">全选按钮
+        <el-checkbox
+          :indeterminate="packageCheckbox.isIndeterminate"
+          v-model="packageCheckbox.isCheckAll"
+          @change="onPackageCheckAllChange">全选按钮
         </el-checkbox>
         <el-checkbox-group v-model="packageCheckbox.checkedPackageNames" @change="onCheckedPackageChange">
           <el-checkbox v-for="pkg in Object.keys(packageCheckbox.packageNameBParamsMap)" :label="pkg" :key="pkg">
@@ -37,10 +41,10 @@
 </template>
 
 <script>
-import ConstellationHeader from 'components/ConstellationHeader'
 import store from 'store/store'
-import SatelliteModel from 'api/sat_satellite/SatelliteModel'
 import UserModel from 'api/sat-user/UserModel'
+import SatelliteModel from 'api/sat_satellite/SatelliteModel'
+import ConstellationHeader from 'components/ConstellationHeader'
 
 export default {
   components: {
@@ -56,18 +60,25 @@ export default {
         checkedPackageNames: [], // 已选中包
         packageNameBParamsMap: [], // 全部遥测包,
         satIdPackageNameBParamsMaps: null// key-卫星id value-全部遥测包
-      }
+      },
+      isSatelliteInfoInitialized: false
     }
   },
   mounted () {
     /* 获取ConstellationContainer宽度 */
     this.getConstellationContainerWidth()
 
-    /* !!!!!!测试数据 */
-    /* setTimeout(() => {
-      this.packageCheckbox.checkedPackageNames = ['XS_星务速变']
-      this.onCheckedPackageChange()
-    }, 1000) */
+    this.$EventBus.$on('setSelectedPackages', async (checkedPackageNames) => {
+      /* 等待卫星数据初始化 */
+      while (!this.isSatelliteInfoInitialized) {
+        await this.$threadUtil.sleep(200)
+      }
+      /* 卫星数据初始化完成 */
+      this.packageCheckbox.checkedPackageNames = checkedPackageNames
+    })
+  },
+  beforeDestroy () {
+    this.$EventBus.$off('setSelectedPackages')
   },
   methods: {
     /**
@@ -76,8 +87,6 @@ export default {
     async onSatelliteChange (satellite) {
       /* 清空当前已选包和已显示参数 */
       this.packageCheckbox.checkedPackageNames = []
-      this.packageCheckbox.isCheckAll = false
-      this.packageCheckbox.isIndeterminate = false
 
       /* 若没有获取过遥测包与参数数据则查询 */
       if (!this.packageCheckbox.satIdPackageNameBParamsMaps) {
@@ -99,7 +108,8 @@ export default {
       /* 获取当前过境圈次 */
       let promise = await SatelliteModel.preTelemetryPlan(satellite.id)
       let currentTelemetryPlan = promise.data.info
-      store.commit('realTimeDisplay/SET_CURRENT_TELEMETRY_PLAN', currentTelemetryPlan === null ? currentTelemetryPlan : null)
+      store.commit('realTimeDisplay/SET_CURRENT_TELEMETRY_PLAN', currentTelemetryPlan)
+      this.isSatelliteInfoInitialized = true
     },
     /**
      * 重新查询所有星包与参数
@@ -112,15 +122,7 @@ export default {
      * 遥测包全选按钮值变更触发事件
      */
     onPackageCheckAllChange (isCheckAll) {
-      if (isCheckAll) {
-        this.packageCheckbox.isCheckAll = true
-        this.packageCheckbox.isIndeterminate = false
-        this.packageCheckbox.checkedPackageNames = Object.keys(this.packageCheckbox.packageNameBParamsMap)
-      } else {
-        this.packageCheckbox.isCheckAll = false
-        this.packageCheckbox.isIndeterminate = false
-        this.packageCheckbox.checkedPackageNames = []
-      }
+      this.packageCheckbox.checkedPackageNames = isCheckAll ? Object.keys(this.packageCheckbox.packageNameBParamsMap) : []
       this.onCheckedPackageChange()
     },
     /**
@@ -155,6 +157,20 @@ export default {
      */
     getConstellationContainerWidth () {
       this.constellationContainerWidth = document.getElementsByClassName('real-time-telemetry__constellation-container')[0].offsetWidth
+    }
+  },
+  watch: {
+    /**
+     * 监视当前选中的packages
+     */
+    'packageCheckbox.checkedPackageNames': {
+      handler (newVal, oldVal) {
+        if (newVal.toString() === oldVal.toString()) {
+          return
+        }
+        this.onCheckedPackageChange()
+        this.$storageUtil.setSessionStorage('selectedPackageNames', newVal)
+      }
     }
   }
 }

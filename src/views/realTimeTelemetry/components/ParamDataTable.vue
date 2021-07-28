@@ -64,6 +64,9 @@ export default {
     this.stopUpdateTableData()
   },
   methods: {
+    recoverySelectedPackages () {
+      this.$EventBus.$emit('setSelectedPackages', this.$storageUtil.getSessionStorage('selectedPackageNames') || [])
+    },
     /**
      * 对参数名称查询遥测参数函数做防抖处理
      */
@@ -158,8 +161,9 @@ export default {
      * 连接建立之后执行回调函数
      */
     onWSOpen () {
+      this.recoverySelectedPackages()
       this.$toastUtil.showNotification('提示', '与服务器连接成功，遥测数据显示正常！', 'success', 800)
-      this.changeWSSubscribedParam() //
+      this.changeWSSubscribedParam()
       this.stopWSReconnect() // 断开重连
       this.startWSHeartBeat() // 开启心跳
     },

@@ -3,14 +3,16 @@
     <!-- 星座遥测包选择头 -->
     <PageHeader class="real-time-telemetry__constellation-container"/>
 
-    <div class="real-time-telemetry__param-data-container">
+    <div v-if="satellite" class="real-time-telemetry__param-data-container">
       <!-- 遥测数据Table -->
       <ParamDataTable class="real-time-telemetry__param-data-table-container"/>
 
       <!-- 遥测数据charts -->
       <div class="real-time-telemetry__param-data-chart-container">
-        <SingleParamChart v-for="paramId in subscribedParamIds"
-                          :param="subscribedParamsMap[paramId]" :key="paramId"/>
+        <SingleParamChart
+          v-for="paramId in subscribedParamIds"
+          :param="subscribedParamsMap[paramId]"
+          :key="paramId"/>
       </div>
     </div>
   </div>
@@ -34,6 +36,7 @@ export default {
   methods: {},
   computed: {
     ...mapState({
+      satellite: state => state.realTimeDisplay.satellite,
       subscribedParamIds: state => state.realTimeDisplay.subscribedParamIds,
       subscribedParamsMap: state => state.realTimeDisplay.subscribedParamsMap
     })

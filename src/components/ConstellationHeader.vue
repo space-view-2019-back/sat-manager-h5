@@ -1,14 +1,17 @@
 <template>
   <div>
     <el-card shadow="never" :body-style="{padding:'0px'}">
-      <div class="constellation-header__chose-container">
-        <div class="constellation-header__left-label">
+      <div class="chose-container">
+        <div class="left-label">
           <p>星座:</p>
         </div>
-        <div class="constellation-header__right-choices">
-          <el-radio-group v-model="constellationSelect.selected"
-                          v-for="item in constellationSelect.options" :key="item"
-                          @change="onConstellationChange">
+
+        <div class="right-choices">
+          <el-radio-group
+            v-for="item in constellationSelect.options"
+            :key="item"
+            v-model="constellationSelect.selected"
+            @change="onConstellationChange($event,true)">
             <el-radio-button :label="item"/>
           </el-radio-group>
         </div>
@@ -16,14 +19,17 @@
     </el-card>
 
     <el-card shadow="never" :body-style="{padding:'0px'}">
-      <div class="constellation-header__chose-container">
-        <div class="constellation-header__left-label">
+      <div class="chose-container">
+        <div class="left-label">
           <p>卫星:</p>
         </div>
-        <div class="constellation-header__right-choices">
-          <el-radio-group v-model="satelliteSelect.selected" :key="item.id"
-                          v-for="item in satelliteSelect.options"
-                          @change="onSatelliteChange">
+
+        <div class="right-choices">
+          <el-radio-group
+            v-for="(item,index) in satelliteSelect.options"
+            :key="item.id"
+            v-model="satelliteSelect.selected"
+            @change="onSatelliteChange($event,satelliteSelect.options[index])">
             <el-radio-button :label="`${item.cnName}(${item.alias})`"/>
           </el-radio-group>
         </div>
@@ -53,85 +59,105 @@ export default {
        */
       satelliteSelect: {
         options: [],
-        selected: ''
+        selected: '',
+        selectedSatellite: null
       }
     }
   },
-  created () {
-    this.queryAuthedSatelliteGroup()
+  async created () {
+    await this.queryAuthedSatelliteGroup()
+    this.recoverySatellite()
   },
   methods: {
+    /**
+     * 从SessionStorage中恢复当前所选卫星
+     */
+    recoverySatellite () {
+      let satellite = this.$storageUtil.getSessionStorage('satellite')
+      this.onConstellationChange(satellite && satellite.constellationName)
+      this.$nextTick(() => {
+        this.onSatelliteChange(null, satellite)
+      })
+    },
+    /**
+     * 查询星座卫星信息
+     */
     async queryAuthedSatelliteGroup () {
       let res = await UserModel.queryAuthedSatelliteGroup()
-      let data = res.data.info
-      this.constellationNameSatellitesMap = data
+      this.constellationNameSatellitesMap = res.data.info
+    },
+    /**
+     * @param constellationLabel 当前选择的星座label
+     * @param isChangeManually 是否通过手动点击改变星座
+     * 获取星座options与默认选择项
+     */
+    onConstellationChange (constellationLabel, isChangeManually) {
       /* 星座选择对象赋值 */
-      const constellationNames = Object.keys(data)
-      const defaultConstellationName = constellationNames[0]
+      const constellationNames = Object.keys(this.constellationNameSatellitesMap)
+      const defaultConstellationName = constellationLabel || constellationNames[0]
       this.constellationSelect = {
         options: constellationNames,
         selected: defaultConstellationName
       }
-      /* 卫星选择对象赋值 */
-      this.onConstellationChange()
+      if (isChangeManually) {
+        this.onSatelliteChange()
+      }
     },
-    onConstellationChange () {
+    /**
+     * @param satelliteLabel 当前选择的卫星label
+     * @param satellite 当前选择的卫星
+     * 获取卫星options与默认选择项
+     */
+    onSatelliteChange (satelliteLabel, satellite) {
       /* 卫星选择对象赋值 */
       let satellites = this.constellationNameSatellitesMap[this.constellationSelect.selected]
-      const satSelectLabel = `${satellites[0].cnName}(${satellites[0].alias})`
+      satellite = satellite || satellites[0]
       this.satelliteSelect = {
         options: satellites,
-        selected: satSelectLabel
+        selected: `${satellite.cnName}(${satellite.alias})`,
+        selectedSatellite: satellite
       }
-      this.onSatelliteChange(satSelectLabel)
-    },
-    onSatelliteChange (label) {
-      let nameEndIndex = label.indexOf('(')
-      let satelliteName = label.substr(0, nameEndIndex)
-      let satellite = this.satelliteSelect.options.filter(item => {
-        return item.cnName === satelliteName
-      })[0]
+      satellite.constellationName = this.constellationSelect.selected
       this.$emit('onSatelliteChange', satellite)
     }
+  },
+  beforeDestroy () {
+    /* 离开页面时缓存下当前所选卫星 */
+    this.$storageUtil.setSessionStorage('satellite', this.satelliteSelect.selectedSatellite)
   }
 }
 </script>
 
-<style rel="stylesheet/scss" lang="scss">
-.constellation-header {
-  /* 星座与卫星选择 */
-  &__chose-container {
+<style rel="stylesheet/scss" lang="scss" scoped>
+.chose-container {
+  display: flex;
+
+  /* 左侧标签 */
+  .left-label {
+    background-color: rgb(248, 248, 248);
+    width: 5vw;
+    min-width: 60px;
+
+    p {
+      color: #515a6e;
+      margin-left: 10%;
+      margin-top: 8%;
+      vertical-align: middle;
+      font-size: 13px;
+      font-weight: 600;
+    }
+  }
+
+  /* 右侧选项 */
+  /deep/ .right-choices {
     display: flex;
+    flex-wrap: nowrap;
+    padding: 10px 30px 10px 30px;
 
-    .constellation-header {
-      /* 左侧标签 */
-      &__left-label {
-        background-color: rgb(248, 248, 248);
-        width: 5vw;
-        min-width: 60px;
-
-        p {
-          color: #515a6e;
-          margin-left: 10%;
-          margin-top: 8%;
-          vertical-align: middle;
-          font-size: 13px;
-          font-weight: 600;
-        }
-      }
-
-      /* 右侧选项 */
-      &__right-choices {
-        display: flex;
-        flex-wrap: nowrap;
-        padding: 10px 30px 10px 30px;
-
-        span {
-          font-size: 11px;
-          border: none !important;
-          width: 200px;
-        }
-      }
+    span {
+      font-size: 11px;
+      border: none !important;
+      width: 200px;
     }
   }
 }
