@@ -7,21 +7,24 @@
     <el-image
       style="width: 90px; height: 72px"
       :src="logoUrl"
-      fit="scale-down"></el-image>
+      fit="scale-down"/>
 
     <!-- dragdown -->
     <div class="navbar__avatar-container">
       <el-dropdown trigger="click">
         <!-- avatar -->
         <div>
-          <el-avatar class="navbar__avatar" shape="circle"
-                     size="medium" v-text="nickname.substr(0,1)"/>
+          <el-avatar
+            class="navbar__avatar"
+            shape="circle"
+            size="medium"
+            v-text="nickname.substr(0,1)"/>
           <i class="el-icon-caret-bottom navbar__dragdown-icon"/>
         </div>
 
         <el-dropdown-menu class="user-dropdown" slot="dropdown">
           <router-link class="inlineBlock" to="/">
-            <el-dropdown-item>首页</el-dropdown-item>
+            <el-dropdown-item>用户中心</el-dropdown-item>
           </router-link>
           <el-dropdown-item divided>
             <span @click="logout" style="display:block;">退出账号</span>
