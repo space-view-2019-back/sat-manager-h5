@@ -4,60 +4,67 @@ import globalVariable from 'utils/globalVariable'
 
 const urlPath = globalVariable.baseUrl.satManager
 
-// 获取可用地面站列表
-export const getStationList = ({
-                                 status,
-                                 name
-                               }) => {
-  return axios.post(`${urlPath}/sat-station/station/listStationsByCondition`, {
-    queryCondition: JSON.stringify({
-      status,
-      name
-    })
-  })
-}
-
-export const stationChangeStatus = ({
-                                      ids,
-                                      status,
-                                      description
-                                    }) => {
+export default {
   /**
-   * 更改地面站可用状态
-   * @param ids 地面站id
+   * 获取地面站列表
    * @param status 地面站状态
-   * @param description 更改说明
+   * @param name 地面站名称
    */
-  return axios.post(`${urlPath}/sat-station/station/changeStatus`, {
-    ids,
-    status,
-    description
-  })
-}
+  getStationList ({ status, name }) {
+    return axios.post(`${urlPath}/sat-station/station/listStationsByCondition`, {
+      queryCondition: JSON.stringify({
+        status,
+        name
+      })
+    })
+  },
+  /**
+   * 更改地面站状态
+   * @param ids 地面站状态IDs
+   * @param isEnabled 地面站状态
+   */
+  setStationStatus ({ ids, isEnabled }) {
+    return axios.post(`${urlPath}/sat-station/station/changeDetailStatus`, {
+        ids,
+        isEnabled
+    })
+  },
 
-export const saveOrUpdateStation = (params) => {
+  stationChangeStatus ({ ids, status, description }) {
+    /**
+     * 更改地面站可用状态
+     * @param ids 地面站id
+     * @param status 地面站状态
+     * @param description 更改说明
+     */
+    return axios.post(`${urlPath}/sat-station/station/changeStatus`, {
+      ids,
+      status,
+      description
+    })
+  },
   /**
    * 新建或修改站点
    * @param id 地面站id
    * @param status 地面站状态
    */
-  return axios.post(`${urlPath}/sat-station/station/saveOrUpdateStation`,
-    {
-      condition: JSON.stringify(params)
-    })
-}
-
-export const removeStation = ({ ids }) => {
+  saveOrUpdateStation (params) {
+    return axios.post(`${urlPath}/sat-station/station/saveOrUpdateStation`,
+      {
+        condition: JSON.stringify(params)
+      })
+  },
   /**
    * 删除站点
    * @param id 地面站id
    */
-  return axios.post(`${urlPath}/sat-station/station/removeStation`, { id: ids })
-}
-
-export const getProviderList = () => {
+  removeStation ({ ids }) {
+    return axios.post(`${urlPath}/sat-station/station/removeStation`, { id: ids })
+  },
   /**
    * 运营商获取
    */
-  return axios.post(`${urlPath}/sat-station/provider/list`, {})
+  getProviderList () {
+    return axios.post(`${urlPath}/sat-station/provider/list`, {})
+  }
 }

@@ -52,19 +52,9 @@
 import SatelliteModal from './components/Modal'
 import SatelliteTable from './components/Table'
 import CommonHeader from 'components/CommonHeader'
-import {
-  getConstellationList,
-  getSatelliteList,
-  getSatelliteInfo,
-  addOrUpdateSatellite,
-  addRelation,
-  toggleSatelliteStatus,
-  delSatellite
-} from 'api/sat-satellite/satelliteModel'
+import satelliteModel from 'api/sat-satellite/satelliteModel'
 // 获取地面站
-import {
-  getStationList
-} from 'api/sat-station/stationModel'
+import stationModel from 'api/sat-station/stationModel'
 
 let vm
 export default {
@@ -126,7 +116,11 @@ export default {
   methods: {
     getData () {
       vm.isLoading = true
-      Promise.all([getSatelliteList(vm.query), getConstellationList(), getStationList({})]).then(res => {
+      Promise.all([
+        satelliteModel.getSatelliteList(vm.query),
+        satelliteModel.getConstellationList(),
+        stationModel.getStationList({})
+      ]).then(res => {
         console.log(res)
         if (res[0].data.status) {
           const { data: { info } } = res[0]
@@ -185,7 +179,7 @@ export default {
     // 获取卫星下属钉钉机器人
     getRobotDetail (satelliteId) {
       vm.isLoading = true
-      getSatelliteInfo({ satelliteId }).then(res => {
+      satelliteModel.getSatelliteInfo({ satelliteId }).then(res => {
         const { data: { info } } = res
         if (res.status === 200) vm.robotData = info
       }).finally(() => {
@@ -199,18 +193,15 @@ export default {
     // 保存模态框信息
     saveEditFun () {
       // 新增或修改
-      addOrUpdateSatellite(vm.form).then(res => {
+      satelliteModel.addOrUpdateSatellite(vm.form).then(res => {
         const { data, data: { info: satelliteId } } = res
-        console.log(satelliteId)
         if (data.status) {
           const list = vm.robotIdList
           list.forEach(v => {
             v.satelliteId = satelliteId
           })
-          console.log(list)
-          return addRelation(list)
+          return satelliteModel.addRelation(list)
         }
-        // if (res.stau)
       }).then(res => {
         if (res.data.status) {
           vm.$message.success('成功')
@@ -229,10 +220,7 @@ export default {
         vm.$message.warning('请至少选择一项进行操作!')
         return
       }
-      toggleSatelliteStatus({
-        satelliteIds,
-        status
-      }).then(res => {
+      satelliteModel.toggleSatelliteStatus({ satelliteIds, status }).then(res => {
         if (res.status) {
           vm.satelliteIds = ''
           vm.$message.success('成功')
@@ -250,7 +238,10 @@ export default {
       this.onChangeStatus(false)
     },
     changeFun (params) {
-      const { status, id } = params
+      const {
+        status,
+        id
+      } = params
       vm.satelliteIds = id
       this.onChangeStatus(!status)
     },
@@ -265,7 +256,7 @@ export default {
         cancelButtonText: '取消',
         type: 'warning'
       }).then(() => {
-        delSatellite({ satelliteIds }).then(res => {
+        satelliteModel.delSatellite({ satelliteIds }).then(res => {
           if (res.status) {
             vm.satelliteIds = ''
             vm.$message.success('成功')
@@ -281,7 +272,7 @@ export default {
 </script>
 
 <style>
-  .satellite-main{
-    padding: 20px;
-  }
+.satellite-main {
+  padding: 20px;
+}
 </style>

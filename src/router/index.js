@@ -87,6 +87,12 @@ export const constantRouterMap = [
         path: '/satelliteManagement',
         name: 'satelliteManagement',
         component: _import('systemManagement/satelliteManagement/index')
+      },
+      {
+        /* 用户中心 */
+        path: '/userProfile',
+        name: 'userProfile',
+        component: _import('systemManagement/userProfile/index')
       }
     ]
   }

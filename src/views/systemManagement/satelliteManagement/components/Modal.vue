@@ -160,7 +160,7 @@
 </template>
 
 <script>
-import { addOrUpdateRobot } from 'api/sat-satellite/satelliteModel'
+import satelliteModel from 'api/sat-satellite/satelliteModel'
 
 export default {
   name: 'Modal',
@@ -319,14 +319,13 @@ export default {
       })
     },
     // 新增机器人
-    addRobotFun () {
-      addOrUpdateRobot(this.robotForm).then(res => {
-        console.log(res)
-        if (res.data.status) {
-          this.visible = false
-          this.$emit('sonEvent', 'getRobot', null)
-        }
-      })
+    async addRobotFun () {
+      const res = await satelliteModel.addOrUpdateRobot(this.robotForm)
+      const { data } = res
+      if (data.status) {
+        this.visible = false
+        this.$emit('sonEvent', 'getRobot', null)
+      }
     }
   }
 }

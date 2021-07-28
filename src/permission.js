@@ -5,7 +5,7 @@ import UserModel from 'api/UserModel'
 import NProgress from 'nprogress'
 import 'nprogress/nprogress.css'
 
-const whiteList = ['/login', '/404', '/stationManagement', '/satelliteManagement'] // 白名单,不需要登录的路由
+const whiteList = ['/login', '/404', '/stationManagement', '/satelliteManagement', '/userProfile'] // 白名单,不需要登录的路由
 
 router.beforeEach(async (to, from, next) => {
   /* 进度条显示 */

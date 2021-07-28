@@ -21,12 +21,24 @@
             </el-option>
           </el-select>
         </div>
+        <div class="put-item">
+          <span class="put-title">运营商：</span>
+          <el-select v-model="query.provider" clearable placeholder="请选择">
+            <el-option
+              v-for="item in providerList"
+              :key="item.id"
+              :label="item.name"
+              :value="item.id"
+            >
+            </el-option>
+          </el-select>
+        </div>
       </template>
     </common-header>
     <ground-table :tableData="tableData" :checkNum="checkNum" :loading="loading" @sonEvent="sonEvent"
-                  ref="stationTable"/>
+                  ref="stationTable" :provider-list="providerList" />
     <ground-modal
-      :providerList="providerList"
+      :provider-list="providerList"
       :isVisible.sync="isVisible"
       @sonEvent="sonEvent"
       :option="option"
@@ -38,18 +50,11 @@
 </template>
 
 <script>
-import { merge } from 'lodash'
+import { merge, cloneDeep } from 'lodash'
 import CommonHeader from 'components/CommonHeader'
 import groundTable from './components/Table'
 import groundModal from './components/Modal'
-import {
-  getStationList,
-  saveOrUpdateStation,
-  getProviderList,
-  stationChangeStatus,
-  removeStation
-}
-  from 'api/sat-station/stationModel'
+import api from 'api/sat-station/stationModel'
 import qs from 'qs'
 
 let vm
@@ -101,52 +106,46 @@ export default {
       }, {
         value: 'false',
         label: '禁用'
-      }]
+      }],
+      // 选中地面站对应功能的状态
+      functionIds: null,
+      // 选中的地面站
+      stationids: null
     }
   },
   created () {
     vm = this
     vm.getData()
-    console.log(qs.stringify({
-        condition: {
-          id: 123,
-          name: '新测试'
-        }
-      },
-      {
-        arrayFormat: 'repeat'
-      }
-    ))
   },
   methods: {
     // 请求数据
     getData () {
       vm.loading = true
-      getStationList(vm.query).then((res) => {
-        if (res.status === 200) {
-          const { data: { info } } = res
+      Promise.all([api.getStationList(vm.query), api.getProviderList()]).then(res => {
+        if (res[1].status === 200) {
+          const { data: { info } } = res[1]
+          vm.providerList = info
+        }
+        if (res[0].status === 200) {
+          const { data: { info } } = res[0]
           // 数据处理
           vm.tableData = vm.listFilter(info)
         }
       }).finally(() => {
         vm.loading = false
       })
-      getProviderList().then((res => {
-        if (res.status === 200) {
-          const { data: { info } } = res
-          vm.providerList = info
-        }
-      }))
     },
     // 数组处理
     listFilter (list) {
       const arr = []
       for (let i = 0; i < list.length; i++) {
-        if (list[i].functions.length > 0 && Array.isArray(list[i].functions)) {
-          list[i].functions.forEach((v, index) => {
-            const newObj = { ...list[i].stationDetails[index] }
+        if (list[i].stationDetails.length > 0 && Array.isArray(list[i].stationDetails)) {
+          list[i].stationDetails.forEach((v, index) => {
+            const newObj = cloneDeep(v)
+            newObj.statusId = newObj.id
             delete newObj.id
-            const newListItem = merge(list[i], newObj)
+            const newList = cloneDeep(list[i])
+            const newListItem = merge(newList, newObj)
             arr.push(newListItem)
           })
           // vm.listFilter(list)
@@ -172,7 +171,7 @@ export default {
     },
     // 删除
     delFun (params) {
-      const ids = this.$store.getters.stationids
+      const ids = vm.stationids
       if (ids.length < 1) {
         this.$message.warning('请至少选择一项进行操作!')
         return
@@ -182,7 +181,7 @@ export default {
         cancelButtonText: '取消',
         type: 'warning'
       }).then(() => {
-        removeStation({ ids }).then(res => {
+        api.removeStation({ ids }).then(res => {
           if (res.status) {
             vm.$message.success('成功')
             vm.getData()
@@ -200,21 +199,22 @@ export default {
       vm.changeStatus(false)
     },
     changeFun (params) {
-      const { status } = params
-      vm.changeStatus(!status)
+      console.log(params)
+      const { isEnabled, id, statusId } = params
+      vm.stationids = id
+      vm.functionIds = statusId
+      vm.changeStatus(!isEnabled)
     },
     // 启用禁用
-    changeStatus (status) {
-      const ids = this.$store.getters.stationids
+    changeStatus (isEnabled) {
+      const ids = vm.functionIds
       if (ids.length < 1) {
         this.$message.warning('请至少选择一项进行操作!')
         return
       }
-      const description = 'test'
-      stationChangeStatus({
+      api.setStationStatus({
         ids,
-        status,
-        description
+        isEnabled
       }).then(res => {
         if (res.status) {
           vm.$message.success('成功')
@@ -231,7 +231,7 @@ export default {
     // 保存
     saveEditFun () {
       // 新增 或 修改
-      const data = saveOrUpdateStation(vm.form)
+      const data = api.saveOrUpdateStation(vm.form)
       data.then(res => {
         if (res.status) {
           vm.getData()
@@ -245,8 +245,10 @@ export default {
       vm.$refs.stationTable.setCurrent()
     },
     // 同步选项
-    changeNumericFun (index) {
-      this.checkNum = index
+    changeNumericFun ({ index, ids, fids }) {
+      vm.checkNum = index
+      vm.stationids = ids
+      vm.functionIds = fids
     }
   }
 }
@@ -254,6 +256,6 @@ export default {
 
 <style scoped lang="scss">
 .ground-main {
-  padding: 20px;
+  padding: 20px 20px 0;
 }
 </style>

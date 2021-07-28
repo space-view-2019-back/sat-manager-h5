@@ -8,6 +8,7 @@
       v-loading="loading"
       @selection-change="handleSelectionChange"
       height="600"
+      class="station-table"
       style="width: 100%">
       <el-table-column
         type="selection"
@@ -28,7 +29,7 @@
         </template>
       </el-table-column>
       <el-table-column prop="function" label="功能"/>
-      <el-table-column prop="description" label="描述信息"/>
+      <el-table-column prop="description" label="描述信息" width="200"/>
       <el-table-column
         label="操作"
         width="120">
@@ -37,7 +38,7 @@
             编辑
           </el-button>
           <el-button type="text" @click="changeItem(row)">
-            {{ row.status ? '禁用' : '启用' }}
+            {{ row.isEnabled ? '禁用' : '启用' }}
           </el-button>
         </template>
       </el-table-column>
@@ -113,24 +114,26 @@ export default {
         {
           prop: 'antennaAperture',
           id: 7,
-          label: '天线口径'
+          label: '天线口径',
+          width: 80
         },
         {
           prop: 'minElevation',
           id: 8,
-          label: '最低仰角'
+          label: '最低仰角',
+          width: 80
         },
         {
           prop: 'maxElevation',
           id: 9,
           label: '最高仰角',
-          width: 200
+          width: 80
         },
         {
           prop: 'frequencyChannel',
           id: 10,
           label: '频段',
-          width: 200
+          width: 80
         }
       ],
       // 单元格合并
@@ -144,14 +147,18 @@ export default {
     },
     // 多选事件
     handleSelectionChange (e) {
+      // 地面站ids
       let str = ''
+      // 地面站功能ids
+      let funIds = ''
       e.forEach(v => {
         str += v.id + ','
+        funIds += v.statusId + ','
       })
       // this.checkArr = str.slice(0, str.length - 1)
       // this.checkNum = e.length
-      this.$emit('sonEvent', 'changeNumeric', e.length)
-      this.$store.dispatch('stationManagement/setStations', str.slice(0, str.length - 1))
+      this.$emit('sonEvent', 'changeNumeric', { index: e.length, ids: str.slice(0, str.length - 1), fids: funIds.slice(0, funIds.length - 1) })
+      // this.$store.dispatch('stationManagement/setStations', str.slice(0, str.length - 1))
     },
     // 初始化单元格合并
     resetSpan () {
@@ -231,7 +238,12 @@ export default {
       })
     },
     // 单元格合并
-    arraySpanMethod ({ row, column, rowIndex, columnIndex }) {
+    arraySpanMethod ({
+                       row,
+                       column,
+                       rowIndex,
+                       columnIndex
+                     }) {
       // columnIndex---列 rowIndex---行 column.property
       // 需要合并的列
       const arr = [1, 2, 3, 4, 5, 6, 7, 8, 9]
@@ -258,11 +270,10 @@ export default {
       this.$emit('sonEvent', 'edit', row)
     },
     changeItem (row) {
-      const { id } = row
-      this.$store.dispatch('stationManagement/setStations', id).then(res => {
-        this.$emit('sonEvent', 'change', row)
-        this.setCurrent()
-      })
+      // vm.stationids = ids
+      // vm.functionIds = fids
+      this.$emit('sonEvent', 'change', row)
+      this.setCurrent()
     }
   }
 }
@@ -270,6 +281,13 @@ export default {
 
 <style lang="scss">
 .ground-manage-table {
+  .station-table {
+    td {
+      padding: 0 !important;
+      line-height: 42px;
+      height: 42px;
+    }
+  }
 
   .status-box {
     display: block;

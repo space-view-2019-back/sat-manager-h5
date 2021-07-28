@@ -118,11 +118,11 @@ body,
     &::-webkit-scrollbar {
       display: none;
     }
-
+    overflow: hidden!important;
     background: white;
     margin-left: 5px;
     padding: 5px 5px 0 5px !important;
-    height: calc(100vh - 54px);
+    height: calc(100vh - 59px);
   }
 }
 </style>
