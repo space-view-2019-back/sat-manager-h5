@@ -10,6 +10,7 @@
   "dependencies": {
     "animate.css": "^4.1.1",
     "axios": "^0.21.1",
+    "babel-plugin-transform-remove-console": "^6.9.4",
     "cesium": "^1.81.0",
     "core-js": "^3.12.1",
     "crypto-js": "^4.0.0",

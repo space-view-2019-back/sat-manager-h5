@@ -8,6 +8,7 @@
       v-loading="loading"
       @selection-change="handleSelectionChange"
       height="600"
+      class="station-table"
       style="width: 100%">
       <el-table-column
         type="selection"
@@ -28,7 +29,7 @@
         </template>
       </el-table-column>
       <el-table-column prop="function" label="功能"/>
-      <el-table-column prop="description" label="描述信息"/>
+      <el-table-column prop="description" label="描述信息" width="200"/>
       <el-table-column
         label="操作"
         width="120">
@@ -113,24 +114,26 @@ export default {
         {
           prop: 'antennaAperture',
           id: 7,
-          label: '天线口径'
+          label: '天线口径',
+          width: 80
         },
         {
           prop: 'minElevation',
           id: 8,
-          label: '最低仰角'
+          label: '最低仰角',
+          width: 80
         },
         {
           prop: 'maxElevation',
           id: 9,
           label: '最高仰角',
-          width: 200
+          width: 80
         },
         {
           prop: 'frequencyChannel',
           id: 10,
           label: '频段',
-          width: 200
+          width: 80
         }
       ],
       // 单元格合并
@@ -231,7 +234,12 @@ export default {
       })
     },
     // 单元格合并
-    arraySpanMethod ({ row, column, rowIndex, columnIndex }) {
+    arraySpanMethod ({
+                       row,
+                       column,
+                       rowIndex,
+                       columnIndex
+                     }) {
       // columnIndex---列 rowIndex---行 column.property
       // 需要合并的列
       const arr = [1, 2, 3, 4, 5, 6, 7, 8, 9]
@@ -270,6 +278,13 @@ export default {
 
 <style lang="scss">
 .ground-manage-table {
+  .station-table {
+    td {
+      padding: 0 !important;
+      line-height: 42px;
+      height: 42px;
+    }
+  }
 
   .status-box {
     display: block;

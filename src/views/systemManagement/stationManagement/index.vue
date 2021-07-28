@@ -21,12 +21,24 @@
             </el-option>
           </el-select>
         </div>
+        <div class="put-item">
+          <span class="put-title">运营商：</span>
+          <el-select v-model="query.provider" clearable placeholder="请选择">
+            <el-option
+              v-for="item in providerList"
+              :key="item.id"
+              :label="item.name"
+              :value="item.id"
+            >
+            </el-option>
+          </el-select>
+        </div>
       </template>
     </common-header>
     <ground-table :tableData="tableData" :checkNum="checkNum" :loading="loading" @sonEvent="sonEvent"
-                  ref="stationTable"/>
+                  ref="stationTable" :provider-list="providerList" />
     <ground-modal
-      :providerList="providerList"
+      :provider-list="providerList"
       :isVisible.sync="isVisible"
       @sonEvent="sonEvent"
       :option="option"
@@ -42,14 +54,7 @@ import { merge } from 'lodash'
 import CommonHeader from 'components/CommonHeader'
 import groundTable from './components/Table'
 import groundModal from './components/Modal'
-import {
-  getStationList,
-  saveOrUpdateStation,
-  getProviderList,
-  stationChangeStatus,
-  removeStation
-}
-  from 'api/sat-station/stationModel'
+import  api from 'api/sat-station/stationModel'
 import qs from 'qs'
 
 let vm
@@ -107,36 +112,24 @@ export default {
   created () {
     vm = this
     vm.getData()
-    console.log(qs.stringify({
-        condition: {
-          id: 123,
-          name: '新测试'
-        }
-      },
-      {
-        arrayFormat: 'repeat'
-      }
-    ))
   },
   methods: {
     // 请求数据
     getData () {
       vm.loading = true
-      getStationList(vm.query).then((res) => {
-        if (res.status === 200) {
-          const { data: { info } } = res
+      Promise.all([api.getStationList(vm.query), api.getProviderList()]).then(res => {
+        if (res[1].status === 200) {
+          const { data: { info } } = res[1]
+          vm.providerList = info
+        }
+        if (res[0].status === 200) {
+          const { data: { info } } = res[0]
           // 数据处理
           vm.tableData = vm.listFilter(info)
         }
       }).finally(() => {
         vm.loading = false
       })
-      getProviderList().then((res => {
-        if (res.status === 200) {
-          const { data: { info } } = res
-          vm.providerList = info
-        }
-      }))
     },
     // 数组处理
     listFilter (list) {
@@ -182,7 +175,7 @@ export default {
         cancelButtonText: '取消',
         type: 'warning'
       }).then(() => {
-        removeStation({ ids }).then(res => {
+        api.removeStation({ ids }).then(res => {
           if (res.status) {
             vm.$message.success('成功')
             vm.getData()
@@ -210,8 +203,8 @@ export default {
         this.$message.warning('请至少选择一项进行操作!')
         return
       }
-      const description = 'test'
-      stationChangeStatus({
+      const description = ''
+      api.stationChangeStatus({
         ids,
         status,
         description
@@ -231,7 +224,7 @@ export default {
     // 保存
     saveEditFun () {
       // 新增 或 修改
-      const data = saveOrUpdateStation(vm.form)
+      const data = api.saveOrUpdateStation(vm.form)
       data.then(res => {
         if (res.status) {
           vm.getData()
@@ -254,6 +247,6 @@ export default {
 
 <style scoped lang="scss">
 .ground-main {
-  padding: 20px;
+  padding: 20px 20px 0;
 }
 </style>

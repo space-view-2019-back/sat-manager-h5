@@ -1,0 +1,115 @@
+<template>
+  <div class="user-profile-container">
+    <div class="user-profile-main">
+      <div class="user-left-box">
+        <left-component :user-form="userForm"></left-component>
+      </div>
+      <div class="user-left-right">
+        <right-component></right-component>
+      </div>
+    </div>
+  </div>
+</template>
+
+<script>
+import ApiModel from 'api/sat-userProfile/userProfileModel'
+import rightComponent from './components/rightComponent'
+import leftComponent from './components/leftComponent'
+
+let api
+let vm
+export default {
+  name: 'index',
+  data () {
+    return {
+      userForm: {}
+    }
+  },
+  created () {
+    vm = this
+    api = new ApiModel()
+    vm.getData()
+  },
+  methods: {
+    getData () {
+      // 获取个人信息
+      api.getUserInfo().then(res => {
+        const {
+          data,
+          data: { info }
+        } = res
+        if (data.status) {
+          vm.userForm = info
+        }
+      })
+      // 获取个人卫星订阅信息
+      const data = {
+        queryType: 2,
+        satelliteIds: [],
+        userIds: [],
+        paramIds: []
+      }
+      api.querySubscribeInfo(data).then(res => {
+        if (res.status) {
+          let data = []
+          const { data: { info } } = res
+          Object.keys(info).forEach(v => {
+            data = [...data, ...info[v]]
+          })
+          console.log(data)
+        }
+      })
+    }
+  },
+  components: {
+    rightComponent,
+    leftComponent
+  }
+}
+</script>
+
+<style lang="scss">
+.user-profile-container {
+  //padding: 20px;
+
+  .icon {
+    font-size: 12px;
+    cursor: pointer;
+    margin: 0 5px;
+  }
+
+  .user-profile-main {
+    display: flex;
+
+    .user-left-box {
+      padding: 0 20px;
+      min-width: 360px;
+      max-width: 362px;
+      border-right: 5px solid #f2f2f2;
+      height: calc(100vh - 54px);
+      flex: 1;
+
+      .user-left-title {
+        text-align: center;
+        margin-bottom: 20px;
+
+        .user-title {
+          font-size: 20px;
+          font-weight: bold;
+        }
+      }
+
+      .user-left-list {
+        .user-left-item {
+          line-height: 32px;
+        }
+      }
+    }
+
+    .user-left-right {
+      flex: 2;
+      padding: 10px 20px;
+    }
+  }
+}
+</style>
