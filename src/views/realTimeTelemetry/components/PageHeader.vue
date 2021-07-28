@@ -169,7 +169,10 @@ export default {
           return
         }
         this.onCheckedPackageChange()
-        this.$storageUtil.setSessionStorage('selectedPackageNames', newVal)
+        this.$storageUtil.setSessionStorage('selectedPackageNames', {
+          satelliteId: this.satellite.id,
+          selectedPackageNames: newVal
+        })
       }
     }
   }

@@ -61,11 +61,18 @@ export default {
   },
   beforeDestroy () {
     this.stopWSHeartBeat()
+    this.stopWSReconnect()
     this.stopUpdateTableData()
   },
   methods: {
     recoverySelectedPackages () {
-      this.$EventBus.$emit('setSelectedPackages', this.$storageUtil.getSessionStorage('selectedPackageNames') || [])
+      let satellite = this.$storageUtil.getSessionStorage('satellite')
+      let packageInfo = this.$storageUtil.getSessionStorage('selectedPackageNames')
+      if (packageInfo && packageInfo.satelliteId === satellite.id) {
+        this.$EventBus.$emit('setSelectedPackages', packageInfo.selectedPackageNames || [])
+      } else {
+        this.$EventBus.$emit('setSelectedPackages', [])
+      }
     },
     /**
      * 对参数名称查询遥测参数函数做防抖处理
