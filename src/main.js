@@ -22,6 +22,7 @@ import desUtil from 'utils/desUtil'
 import dateUtil from 'utils/dateUtil'
 import storageUtil from 'utils/storageUtil'
 import echartsUtil from 'utils/echartsUtil'
+import threadUtil from 'utils/threadUtil'
 /* UmyUi */
 import UmyUi from 'umy-ui'
 import 'umy-ui/lib/theme-chalk/index.css' // 引入样式
@@ -56,6 +57,7 @@ Vue.prototype.$objectUtil = objectUtil
 Vue.prototype.$dateUtil = dateUtil
 Vue.prototype.$storageUtil = storageUtil
 Vue.prototype.$echartsUtil = echartsUtil
+Vue.prototype.$threadUtil = threadUtil
 Vue.prototype.$EventBus = new Vue()
 
 Vue.config.productionTip = false

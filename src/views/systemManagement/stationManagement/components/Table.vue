@@ -154,7 +154,7 @@ export default {
       // this.checkArr = str.slice(0, str.length - 1)
       // this.checkNum = e.length
       this.$emit('sonEvent', 'changeNumeric', e.length)
-      this.$store.dispatch('station/setStations', str.slice(0, str.length - 1))
+      this.$store.dispatch('stationManagement/setStations', str.slice(0, str.length - 1))
     },
     // 初始化单元格合并
     resetSpan () {
@@ -267,7 +267,7 @@ export default {
     },
     changeItem (row) {
       const { id } = row
-      this.$store.dispatch('station/setStations', id).then(res => {
+      this.$store.dispatch('stationManagement/setStations', id).then(res => {
         this.$emit('sonEvent', 'change', row)
         this.setCurrent()
       })

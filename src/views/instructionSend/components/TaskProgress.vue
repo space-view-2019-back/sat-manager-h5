@@ -66,7 +66,6 @@ export default {
       }
       setTimeout(() => {
         this.getPercentage(planId)
-        // debugger
       }, 1000)
     }
   },
