@@ -38,7 +38,7 @@
             编辑
           </el-button>
           <el-button type="text" @click="changeItem(row)">
-            {{ row.status ? '禁用' : '启用' }}
+            {{ row.isEnabled ? '禁用' : '启用' }}
           </el-button>
         </template>
       </el-table-column>
@@ -147,14 +147,18 @@ export default {
     },
     // 多选事件
     handleSelectionChange (e) {
+      // 地面站ids
       let str = ''
+      // 地面站功能ids
+      let funIds = ''
       e.forEach(v => {
         str += v.id + ','
+        funIds += v.statusId + ','
       })
       // this.checkArr = str.slice(0, str.length - 1)
       // this.checkNum = e.length
-      this.$emit('sonEvent', 'changeNumeric', e.length)
-      this.$store.dispatch('stationManagement/setStations', str.slice(0, str.length - 1))
+      this.$emit('sonEvent', 'changeNumeric', { index: e.length, ids: str.slice(0, str.length - 1), fids: funIds.slice(0, funIds.length - 1) })
+      // this.$store.dispatch('stationManagement/setStations', str.slice(0, str.length - 1))
     },
     // 初始化单元格合并
     resetSpan () {
@@ -266,11 +270,10 @@ export default {
       this.$emit('sonEvent', 'edit', row)
     },
     changeItem (row) {
-      const { id } = row
-      this.$store.dispatch('stationManagement/setStations', id).then(res => {
-        this.$emit('sonEvent', 'change', row)
-        this.setCurrent()
-      })
+      // vm.stationids = ids
+      // vm.functionIds = fids
+      this.$emit('sonEvent', 'change', row)
+      this.setCurrent()
     }
   }
 }

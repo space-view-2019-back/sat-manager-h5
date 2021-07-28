@@ -50,11 +50,11 @@
 </template>
 
 <script>
-import { merge } from 'lodash'
+import { merge, cloneDeep } from 'lodash'
 import CommonHeader from 'components/CommonHeader'
 import groundTable from './components/Table'
 import groundModal from './components/Modal'
-import  api from 'api/sat-station/stationModel'
+import api from 'api/sat-station/stationModel'
 import qs from 'qs'
 
 let vm
@@ -106,7 +106,11 @@ export default {
       }, {
         value: 'false',
         label: '禁用'
-      }]
+      }],
+      // 选中地面站对应功能的状态
+      functionIds: null,
+      // 选中的地面站
+      stationids: null
     }
   },
   created () {
@@ -135,11 +139,13 @@ export default {
     listFilter (list) {
       const arr = []
       for (let i = 0; i < list.length; i++) {
-        if (list[i].functions.length > 0 && Array.isArray(list[i].functions)) {
-          list[i].functions.forEach((v, index) => {
-            const newObj = { ...list[i].stationDetails[index] }
+        if (list[i].stationDetails.length > 0 && Array.isArray(list[i].stationDetails)) {
+          list[i].stationDetails.forEach((v, index) => {
+            const newObj = cloneDeep(v)
+            newObj.statusId = newObj.id
             delete newObj.id
-            const newListItem = merge(list[i], newObj)
+            const newList = cloneDeep(list[i])
+            const newListItem = merge(newList, newObj)
             arr.push(newListItem)
           })
           // vm.listFilter(list)
@@ -165,7 +171,7 @@ export default {
     },
     // 删除
     delFun (params) {
-      const ids = this.$store.getters.stationids
+      const ids = vm.stationids
       if (ids.length < 1) {
         this.$message.warning('请至少选择一项进行操作!')
         return
@@ -193,21 +199,22 @@ export default {
       vm.changeStatus(false)
     },
     changeFun (params) {
-      const { status } = params
-      vm.changeStatus(!status)
+      console.log(params)
+      const { isEnabled, id, statusId } = params
+      vm.stationids = id
+      vm.functionIds = statusId
+      vm.changeStatus(!isEnabled)
     },
     // 启用禁用
-    changeStatus (status) {
-      const ids = this.$store.getters.stationids
+    changeStatus (isEnabled) {
+      const ids = vm.functionIds
       if (ids.length < 1) {
         this.$message.warning('请至少选择一项进行操作!')
         return
       }
-      const description = ''
-      api.stationChangeStatus({
+      api.setStationStatus({
         ids,
-        status,
-        description
+        isEnabled
       }).then(res => {
         if (res.status) {
           vm.$message.success('成功')
@@ -238,8 +245,10 @@ export default {
       vm.$refs.stationTable.setCurrent()
     },
     // 同步选项
-    changeNumericFun (index) {
-      this.checkNum = index
+    changeNumericFun ({ index, ids, fids }) {
+      vm.checkNum = index
+      vm.stationids = ids
+      vm.functionIds = fids
     }
   }
 }

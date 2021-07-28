@@ -2,12 +2,12 @@
 import axios from 'utils/http'
 import globalVariable from 'utils/globalVariable'
 
-// const urlPath = globalVariable.baseUrl.satManager
-const urlPath = globalVariable.baseUrl.mockUrl1
+const urlPath = globalVariable.baseUrl.satManager
+// const urlPath = globalVariable.baseUrl.mockUrl1
 
 export default {
   /**
-   * 更改地面站可用状态
+   * 获取地面站列表
    * @param status 地面站状态
    * @param name 地面站名称
    */
@@ -17,6 +17,17 @@ export default {
         status,
         name
       })
+    })
+  },
+  /**
+   * 更改地面站状态
+   * @param ids 地面站状态IDs
+   * @param isEnabled 地面站状态
+   */
+  setStationStatus ({ ids, isEnabled }) {
+    return axios.post(`${urlPath}/sat-station/station/changeDetailStatus`, {
+        ids,
+        isEnabled
     })
   },
 
