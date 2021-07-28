@@ -42,7 +42,6 @@ export default {
     async GetInfo () {
       let promise = await UserModel.getInfo()
       /* 储存用户信息 */
-      console.log(promise)
       let userInfo = promise.data.info
       store.commit('user/SET_USER', userInfo)
       /* 获取根据用户信息（存储在shiro中的用户信息）生成菜单树 */

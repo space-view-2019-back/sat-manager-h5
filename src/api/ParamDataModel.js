@@ -95,7 +95,7 @@ export default {
  * @name: 赖
  * */
   query (paramIds, paramType, timeType, searchTimeRange, isShowInstructionInfo) {
-    return axios.post(`${globalVariable.baseUrl.mockUrl}/sat-telemetry/query/query`, {
+    return axios.post(`${globalVariable.baseUrl.baseUrl}/sat-telemetry/query/query`, {
       paramIds: paramIds,
       paramType: paramType,
       timeType: timeType,
