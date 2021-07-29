@@ -2,16 +2,14 @@
   <div>
     <template v-for="item in menus">
       <div :key="item.id">
-
         <!-- 没有父节点的菜单（）  -->
         <el-menu-item v-if="!item.children || !item.children.length " :index="item.url"
-                      style="padding: 0 10px">
+                      style="padding: 0 10px!important;">
 
           <svg class="icon" aria-hidden="true">
-            <use v-if="item.icon" :xlink:href="item.icon"></use>
-            <use v-else xlink:href="#iconmenu"></use>
+            <use :xlink:href="item.icon||'#iconziyuanguanli'"/>
           </svg>
-          <router-link :to="{path:item.url}" v-text="item.name"/>
+          <router-link :to="{path:item.url}" v-text="item.name+''"/>
         </el-menu-item>
 
         <!--  有父节点的菜单 -->
@@ -19,7 +17,7 @@
           <!-- 父节点 -->
           <template slot="title">
             <svg class="icon" aria-hidden="true">
-              <use xlink:href="#iconmenu"></use>
+              <use :xlink:href="item.icon||'#iconziyuanguanli'"/>
             </svg>
             <router-link :to="{path:item.url}" v-text="item.name"/>
           </template>
@@ -31,8 +29,7 @@
 
             <el-menu-item :index="child.url" :key="child.id">
               <svg class="icon" aria-hidden="true">
-                <use v-if="item.icon" :xlink:href="item.icon"></use>
-                <use v-else xlink:href="#iconmenu"></use>
+                <use :xlink:href="child.icon||'#iconziyuanguanli'"/>
               </svg>
               <router-link :to="{path:child.url}" v-text="child.name"/>
             </el-menu-item>
@@ -55,8 +52,8 @@ export default {
 }
 </script>
 
-<style rel="stylesheet/scss" lang="scss">
-.el-submenu, .el-menu-item {
+<style rel="stylesheet/scss" lang="scss" scoped>
+/deep/ .el-submenu, /deep/ .el-menu-item {
   a {
     color: unset;
   }
