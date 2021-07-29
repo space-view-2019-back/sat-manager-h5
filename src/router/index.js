@@ -32,7 +32,7 @@ export const constantRouterMap = [
     hidden: true,
     children: [
       {
-        name: '首页',
+        name: '首页面板',
         path: '/dashboard',
         component: _import('system/dashboard/Dashboard')
       },

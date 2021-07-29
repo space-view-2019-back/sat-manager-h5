@@ -69,8 +69,8 @@ export default {
         desc: 'desc'
       },
       logoUrl: require('../../assets/images/logo/qxsj-white-logo.png'),
-      // xmuLogoUrl: require('../../assets/images/logo/xmu-logo.png'),
-      xmuLogoUrl: '',
+      xmuLogoUrl: require('../../assets/images/logo/xmu-logo.png'),
+      // xmuLogoUrl: '',
       titleBackground: require('../../assets/images/background/title_border.png'),
       subscribeSatelliteIds: [],
       subscribeInfoList: [],
@@ -81,96 +81,96 @@ export default {
         xmu: '31'
       },
       imageListLeft: [
-        // {
-        //   name: '苏伊士运河堵船事件',
-        //   url: require('@/assets/images/xmuData/苏伊士运河堵船事件.jpg')
-        // },
-        // {
-        //   name: '苏伊士运河舰船识别',
-        //   url: require('@/assets/images/xmuData/苏伊士运河舰船识别.png')
-        // },
-        // {
-        //   name: '渤海海冰被困舰船识别',
-        //   url: require('@/assets/images/xmuData/渤海海冰被困舰船识别.png')
-        // },
-        // {
-        //   name: '厦门岛',
-        //   url: require('@/assets/images/xmuData/厦门岛.jpg')
-        // },
-        // {
-        //   name: '厦门西溪',
-        //   url: require('@/assets/images/xmuData/厦门西溪.jpg')
-        // },
-        // {
-        //   name: '福建湄洲岛',
-        //   url: require('@/assets/images/xmuData/福建湄洲岛.jpg')
-        // },
-        // {
-        //   name: '福建宁德穆阳溪、交溪',
-        //   url: require('@/assets/images/xmuData/福建宁德穆阳溪、交溪.jpg')
-        // },
-        // {
-        //   name: '福建省湄洲岛红树林',
-        //   url: require('@/assets/images/xmuData/福建省湄洲岛红树林.jpg')
-        // },
-        // {
-        //   name: '福建漳江口',
-        //   url: require('@/assets/images/xmuData/福建漳江口.jpg')
-        // },
-        // {
-        //   name: '福建漳州东山鲍鱼养殖区',
-        //   url: require('@/assets/images/xmuData/福建漳州东山鲍鱼养殖区.jpg')
-        // },
-        // {
-        //   name: '福建漳州东山湾',
-        //   url: require('@/assets/images/xmuData/福建漳州东山湾.jpg')
-        // }
+        {
+          name: '苏伊士运河堵船事件',
+          url: 'https://common-assets.obs.cn-south-1.myhuaweicloud.com/xmu-image-for-slider/苏伊士运河堵船事件.jpg'
+        },
+        {
+          name: '苏伊士运河舰船识别',
+          url: 'https://common-assets.obs.cn-south-1.myhuaweicloud.com/xmu-image-for-slider/苏伊士运河舰船识别.png'
+        },
+        {
+          name: '渤海海冰被困舰船识别',
+          url: 'https://common-assets.obs.cn-south-1.myhuaweicloud.com/xmu-image-for-slider/渤海海冰被困舰船识别.png'
+        },
+        {
+          name: '厦门岛',
+          url: 'https://common-assets.obs.cn-south-1.myhuaweicloud.com/xmu-image-for-slider/厦门岛.jpg'
+        },
+        {
+          name: '厦门西溪',
+          url: 'https://common-assets.obs.cn-south-1.myhuaweicloud.com/xmu-image-for-slider/厦门西溪.jpg'
+        },
+        {
+          name: '福建湄洲岛',
+          url: 'https://common-assets.obs.cn-south-1.myhuaweicloud.com/xmu-image-for-slider/福建湄洲岛.jpg'
+        },
+        {
+          name: '福建宁德穆阳溪、交溪',
+          url: 'https://common-assets.obs.cn-south-1.myhuaweicloud.com/xmu-image-for-slider/福建宁德穆阳溪、交溪.jpg'
+        },
+        {
+          name: '福建省湄洲岛红树林',
+          url: 'https://common-assets.obs.cn-south-1.myhuaweicloud.com/xmu-image-for-slider/福建省湄洲岛红树林.jpg'
+        },
+        {
+          name: '福建漳江口',
+          url: 'https://common-assets.obs.cn-south-1.myhuaweicloud.com/xmu-image-for-slider/福建漳江口.jpg'
+        },
+        {
+          name: '福建漳州东山鲍鱼养殖区',
+          url: 'https://common-assets.obs.cn-south-1.myhuaweicloud.com/xmu-image-for-slider/福建漳州东山鲍鱼养殖区.jpg'
+        },
+        {
+          name: '福建漳州东山湾',
+          url: 'https://common-assets.obs.cn-south-1.myhuaweicloud.com/xmu-image-for-slider/福建漳州东山湾.jpg'
+        }
       ],
       imageListRight: [
-        // {
-        //   name: '大嶝岛水域',
-        //   url: require('@/assets/images/xmuData/3_厦门市大嶝岛附近水域_RGB.png')
-        // },
-        // {
-        //   name: '墨西哥海湾',
-        //   url: require('@/assets/images/xmuData/3_墨西哥海湾_RGB.png')
-        // },
-        // {
-        //   name: '海丝二号首图',
-        //   url: require('@/assets/images/xmuData/海丝二号_首图.jpg')
-        // },
-        // {
-        //   name: '福建晋江附近海域',
-        //   url: require('@/assets/images/xmuData/4_福建省晋江市附近海域_B05.png')
-        // },
-        // {
-        //   name: '福建漳州六鳌半岛',
-        //   url: require('@/assets/images/xmuData/4_福建省漳州市六鳌半岛附近海域_B05.png')
-        // },
-        // {
-        //   name: '台湾台东县海域',
-        //   url: require('@/assets/images/xmuData/4_中国台湾地区台东县海域_B05.png')
-        // },
-        // {
-        //   name: '台湾花莲附近海域_B05',
-        //   url: require('@/assets/images/xmuData/4_中国台湾地区花莲县附近海域_B05.png')
-        // },
-        // {
-        //   name: '美国温纳贝戈湖',
-        //   url: require('@/assets/images/xmuData/3_美国温纳贝戈湖_RGB.png')
-        // },
-        // {
-        //   name: '美国苏必利尔湖',
-        //   url: require('@/assets/images/xmuData/3_美国苏必利尔湖_B05.png')
-        // },
-        // {
-        //   name: '迪拜棕榈岛',
-        //   url: require('@/assets/images/xmuData/3_阿拉伯湾（迪拜棕榈岛）_B05.png')
-        // },
-        // {
-        //   name: '霍尔木兹海峡',
-        //   url: require('@/assets/images/xmuData/3_霍尔木兹海峡_B05.png')
-        // }
+        {
+          name: '大嶝岛水域',
+          url: 'https://common-assets.obs.cn-south-1.myhuaweicloud.com/xmu-image-for-slider/3_厦门市大嶝岛附近水域_RGB.png'
+        },
+        {
+          name: '墨西哥海湾',
+          url: 'https://common-assets.obs.cn-south-1.myhuaweicloud.com/xmu-image-for-slider/3_墨西哥海湾_RGB.png'
+        },
+        {
+          name: '海丝二号首图',
+          url: 'https://common-assets.obs.cn-south-1.myhuaweicloud.com/xmu-image-for-slider/海丝二号_首图.jpg'
+        },
+        {
+          name: '福建晋江附近海域',
+          url: 'https://common-assets.obs.cn-south-1.myhuaweicloud.com/xmu-image-for-slider/4_福建省晋江市附近海域_B05.png'
+        },
+        {
+          name: '福建漳州六鳌半岛',
+          url: 'https://common-assets.obs.cn-south-1.myhuaweicloud.com/xmu-image-for-slider/4_福建省漳州市六鳌半岛附近海域_B05.png'
+        },
+        {
+          name: '台湾台东县海域',
+          url: 'https://common-assets.obs.cn-south-1.myhuaweicloud.com/xmu-image-for-slider/4_中国台湾地区台东县海域_B05.png'
+        },
+        {
+          name: '台湾花莲附近海域_B05',
+          url: 'https://common-assets.obs.cn-south-1.myhuaweicloud.com/xmu-image-for-slider/4_中国台湾地区花莲县附近海域_B05.png'
+        },
+        {
+          name: '美国温纳贝戈湖',
+          url: 'https://common-assets.obs.cn-south-1.myhuaweicloud.com/xmu-image-for-slider/3_美国温纳贝戈湖_RGB.png'
+        },
+        {
+          name: '美国苏必利尔湖',
+          url: 'https://common-assets.obs.cn-south-1.myhuaweicloud.com/xmu-image-for-slider/3_美国苏必利尔湖_B05.png'
+        },
+        {
+          name: '迪拜棕榈岛',
+          url: 'https://common-assets.obs.cn-south-1.myhuaweicloud.com/xmu-image-for-slider/3_阿拉伯湾（迪拜棕榈岛）_B05.png'
+        },
+        {
+          name: '霍尔木兹海峡',
+          url: 'https://common-assets.obs.cn-south-1.myhuaweicloud.com/xmu-image-for-slider/3_霍尔木兹海峡_B05.png'
+        }
       ]
     }
   },
