@@ -46,26 +46,121 @@
         </svg>
       </div>
     </div>
+    <div class="user-left-pwd-reset">
+      <el-form ref="perform" style="width: 90%" :rules="rules" :model="pwdForm" label-width="100px">
+        <el-form-item label="原密码" prop="oldPassword">
+          <el-input v-model="pwdForm.oldPassword" type="password"></el-input>
+        </el-form-item>
+        <el-form-item label="新密码" prop="newPassword">
+          <el-input v-model="pwdForm.newPassword" type="password"></el-input>
+        </el-form-item>
+        <el-form-item label="确认新密码" prop="newPwd">
+          <el-input v-model="pwdForm.newPwd" type="password"></el-input>
+        </el-form-item>
+        <el-form-item class="pwd-btn-item">
+          <el-button @click="resetPwdFrom">重置</el-button>
+          <el-button type="primary" @click="onSubmit">提交</el-button>
+        </el-form-item>
+      </el-form>
+    </div>
   </div>
 </template>
 
 <script>
+import ApiModel from 'api/sat-userProfile/userProfileModel'
+
+let api
 export default {
   name: 'leftComponent',
   props: ['userForm'],
   data () {
-    return {
-      form: this.userForm
+    const validatePass = (rule, value, callback) => {
+      if (value === '') {
+        callback(new Error('请再次输入密码'))
+      } else if (value !== this.pwdForm.newPassword) {
+        callback(new Error('两次输入密码不一致!'))
+      } else {
+        callback()
+      }
     }
+    return {
+      form: this.userForm,
+      pwdForm: {},
+      rules: {
+        oldPassword: [
+          {
+            required: true,
+            message: '请输入旧密码',
+            trigger: 'blur'
+          }
+        ],
+        newPassword: [
+          {
+            required: true,
+            message: '请填写新密码',
+            trigger: 'blur'
+          },
+          {
+            min: 6,
+            max: 20,
+            message: '密码需长度在 6 到 20 个字符之间',
+            trigger: 'blur'
+          }
+        ],
+        newPwd: [
+          {
+            validator: validatePass,
+            trigger: 'blur'
+          }
+        ]
+      }
+    }
+  },
+  created () {
+    api = new ApiModel()
   },
   watch: {
     userForm (newData) {
       this.form = newData
     }
+  },
+  methods: {
+    onSubmit () {
+      // 修改密码
+      this.$refs.perform.validate((valid) => {
+        if (valid) {
+          api.resetPassword(this.pwdForm).then(res => {
+            console.log(res)
+          })
+        } else {
+          return false
+        }
+      })
+    },
+    resetPwdFrom () {
+      console.log(123)
+      this.$refs.perform.resetFields()
+    }
   }
 }
 </script>
 
-<style scoped>
+<style lang="scss">
+.user-left-pwd-reset {
+  margin: 20px 0;
 
+  .el-input__inner {
+    line-height: 36px;
+    height: 36px;
+    padding: 0 5px;
+  }
+  .pwd-btn-item {
+    .el-form-item__content {
+      .el-button {
+        padding: 10px 20px;
+        margin-left: 20px;
+      }
+    }
+  }
+}
 </style>

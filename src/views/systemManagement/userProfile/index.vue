@@ -22,7 +22,11 @@ export default {
   name: 'index',
   data () {
     return {
-      userForm: {}
+      userForm: {},
+      msgQuery: {
+        current: 1,
+        size: 10
+      }
     }
   },
   created () {
@@ -100,6 +104,8 @@ export default {
       }
 
       .user-left-list {
+        padding-bottom: 15px;
+        border-bottom: 1px dashed #ccc;
         .user-left-item {
           line-height: 32px;
         }

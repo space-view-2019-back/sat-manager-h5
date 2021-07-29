@@ -5,80 +5,7 @@
         <template #label>
           <span>通知中心</span>
         </template>
-        <div class="user-profile-notification">
-          <div class="notification-title">
-            <div class="notification-title-item">
-              <el-checkbox :indeterminate="isIndeterminate" v-model="checkAll">全选</el-checkbox>
-            </div>
-            <div class="notification-title-item">
-              <el-button>删除</el-button>
-            </div>
-            <div class="notification-title-item">
-              <el-button>标记已读</el-button>
-            </div>
-            <div class="notification-title-item">
-              <el-button>全部已读</el-button>
-            </div>
-            <div class="notification-title-item">
-              <el-button>全部删除</el-button>
-            </div>
-          </div>
-          <div class="user-info-container">
-            <el-checkbox-group v-model="checkedAll" @change="handleChecked">
-              <div class="user-info-item">
-                <div class="user-info-box">
-                  <div class="user-info-check-box">
-                    <el-checkbox label="1"></el-checkbox>
-                  </div>
-                  <div class="user-info-detail-box">
-                    <div class="user-info-title">
-                      <span class="title-trim">海丝二号 预计10分钟后过境，请注意！</span>
-                    </div>
-                    <div class="user-tab-box">
-                      <el-tag type="info">海思二号</el-tag>
-                    </div>
-                    <div class="user-info-list-box">
-                      <div class="user-info-list">站点: 福州站</div>
-                      <div class="user-info-list">开始时间: 2020-07-25</div>
-                      <div class="user-info-list">结束时间: 2020-07-25</div>
-                      <div class="user-info-list">时长(min): 3.563</div>
-                      <div class="user-info-list">最高仰角(°): 43.33</div>
-                      <div class="user-info-list user-info-list-time">
-                        2021-07-25 21:28:29
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-              <div class="user-info-item">
-                <div class="user-info-box">
-                  <div class="user-info-check-box">
-                    <el-checkbox label="2">
-                    </el-checkbox>
-                  </div>
-                  <div class="user-info-detail-box">
-                    <div class="user-info-title">
-                      <span class="title-trim">海丝二号 预计10分钟后过境，请注意！</span>
-                    </div>
-                    <div class="user-tab-box">
-                      <el-tag type="info">海思二号</el-tag>
-                    </div>
-                    <div class="user-info-list-box">
-                      <div class="user-info-list">站点: 福州站</div>
-                      <div class="user-info-list">开始时间: 2020-07-25</div>
-                      <div class="user-info-list">结束时间: 2020-07-25</div>
-                      <div class="user-info-list">时长(min): 3.563</div>
-                      <div class="user-info-list">最高仰角(°): 43.33</div>
-                      <div class="user-info-list user-info-list-time">
-                        2021-07-25 21:28:29
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </el-checkbox-group>
-          </div>
-        </div>
+        <notification-center></notification-center>
       </el-tab-pane>
       <el-tab-pane label="订阅配置" name="subscription-configuration">
         <div class="user-configuration-container">
@@ -172,17 +99,15 @@
 </template>
 
 <script>
+import notificationCenter from './notificationCenter'
 export default {
   name: 'rightComponent',
   data () {
     return {
       activeTab: 'notification-center',
-      // 是否全选
-      isIndeterminate: true,
-      checkAll: false,
-      checkedAll: [],
       // 权限申请列表
       form: {},
+      checked: false,
       permissionList: [
         {
           id: 1,
@@ -198,6 +123,9 @@ export default {
     handleChecked (e) {
       console.log(e)
     }
+  },
+  components: {
+    notificationCenter
   }
 }
 </script>
@@ -259,7 +187,8 @@ export default {
 
         .user-info-list-box {
           .user-info-list {
-            line-height: 28px;
+            line-height: 20px;
+            white-space: pre-wrap;
             font-size: 14px;
           }
 
