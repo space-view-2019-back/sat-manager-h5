@@ -1,6 +1,12 @@
 <template>
-  <el-menu class="sidebar__main-menu" router unique-opened :default-active="$route.path"
-           :collapse="isCollapse" background-color="#FFFFFF" text-color="#696969" active-text-color="#409EFF">
+  <el-menu router
+           class="sidebar__main-menu"
+           :default-active="$route.path"
+           :collapse="isCollapse"
+           background-color="#FFFFFF"
+           text-color="#696969"
+           active-text-color="#409EFF"
+           :default-openeds="getDefaultOpenedIndexArr">
     <SidebarItem :menus="menus"/>
   </el-menu>
 </template>
@@ -16,7 +22,13 @@ export default {
     ...mapState({
       isCollapse: state => state.sidebar.isCollapse,
       menus: state => state.permission.menus
-    })
+    }),
+    getDefaultOpenedIndexArr () {
+      let menuIndexArr = this.menus.filter(menu => {
+        return menu.children && menu.children.length
+      }).map(item => item.id.toString())
+      return menuIndexArr
+    }
   }
 }
 </script>

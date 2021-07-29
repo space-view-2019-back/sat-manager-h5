@@ -2,8 +2,6 @@
 import axios from 'utils/http'
 import globalVariable from 'utils/globalVariable'
 
-// const urlPath = globalVariable.baseUrl.mockUrl1
-// const urlPath1 = globalVariable.baseUrl.mockUrl
 const urlPath = globalVariable.baseUrl.satManager
 
 export default {
