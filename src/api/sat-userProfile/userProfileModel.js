@@ -2,6 +2,7 @@ import axios from 'utils/http'
 import globalVariable from 'utils/globalVariable'
 
 const urlPath = globalVariable.baseUrl.satManager
+// const urlPath = globalVariable.baseUrl.mockUrl1
 
 class UserProfileModel {
   /**
@@ -18,13 +19,32 @@ class UserProfileModel {
       queryCondition: JSON.stringify(params)
     })
   }
+
   /**
    * 获取用户信息
    * /sat-manager/sat-user/user/getInfo
    * */
 
   getUserInfo () {
-    return axios.post(`${urlPath}/sat-user/user/getInfo`)
+    return axios.post(`${urlPath}/sat-user/user/getInfo`, {})
+  }
+
+  /**
+   * 用户未读消息
+   * @param  current 页数
+   * @param size 条数
+   * */
+  getUserMessage ({ current = 1, size = 10 }) {
+    return axios.post(`${urlPath}/sat-user/subscribe/userUnreadMessage`, { current, size })
+  }
+
+  /**
+   * 修改密码
+   * @param  oldPassword 旧密码
+   * @param newPassword 新密码
+   * */
+  resetPassword ({ oldPassword, newPassword }) {
+    return axios.post(`${urlPath}/sat-user/user/resetPassword`, { oldPassword, newPassword })
   }
 }
 

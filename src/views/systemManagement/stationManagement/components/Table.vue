@@ -23,8 +23,8 @@
       </template>
       <el-table-column label="状态">
         <template slot-scope="{row}">
-          <span :class="{'status-box-enable' : !row.status }" class="status-box">
-            {{ row.status ? '启用' : '禁用' }}
+          <span :class="{'status-box-enable' : !row.isEnabled }" class="status-box">
+            {{ row.isEnabled ? '启用' : '禁用' }}
           </span>
         </template>
       </el-table-column>
@@ -92,7 +92,7 @@ export default {
           label: '标识'
         },
         {
-          prop: 'providerId',
+          prop: 'providerName',
           id: 3,
           label: '运营商'
         },
@@ -167,8 +167,8 @@ export default {
         nameIndex: 0,
         bitMark: [],
         bitMarkIndex: 0,
-        providerId: [],
-        providerIdIndex: 0,
+        providerName: [],
+        providerNameIndex: 0,
         longitude: [],
         longitudeIndex: 0,
         latitude: [],
@@ -196,8 +196,8 @@ export default {
           this.objPosition.nameIndex = 0
           this.objPosition.bitMark.push(1)
           this.objPosition.bitMarkIndex = 0
-          this.objPosition.providerId.push(1)
-          this.objPosition.providerIdIndex = 0
+          this.objPosition.providerName.push(1)
+          this.objPosition.providerNameIndex = 0
           this.objPosition.longitude.push(1)
           this.objPosition.longitudeIndex = 0
           this.objPosition.latitude.push(1)

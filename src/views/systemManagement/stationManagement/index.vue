@@ -23,7 +23,7 @@
         </div>
         <div class="put-item">
           <span class="put-title">运营商：</span>
-          <el-select v-model="query.provider" clearable placeholder="请选择">
+          <el-select v-model="query.providerId" clearable placeholder="请选择">
             <el-option
               v-for="item in providerList"
               :key="item.id"
@@ -55,7 +55,6 @@ import CommonHeader from 'components/CommonHeader'
 import groundTable from './components/Table'
 import groundModal from './components/Modal'
 import api from 'api/sat-station/stationModel'
-import qs from 'qs'
 
 let vm
 export default {
@@ -141,10 +140,12 @@ export default {
       for (let i = 0; i < list.length; i++) {
         if (list[i].stationDetails.length > 0 && Array.isArray(list[i].stationDetails)) {
           list[i].stationDetails.forEach((v, index) => {
+            // 深度克隆stationDetails子项
             const newObj = cloneDeep(v)
             newObj.statusId = newObj.id
             delete newObj.id
             const newList = cloneDeep(list[i])
+            // 父级分别合并子项
             const newListItem = merge(newList, newObj)
             arr.push(newListItem)
           })
@@ -160,7 +161,7 @@ export default {
       try {
         vm[vm.eventList[event]](params)
       } catch (err) {
-        console.error('该事件不存在')
+        console.error('该事件不存在或执行出错')
       }
     },
     // 新增

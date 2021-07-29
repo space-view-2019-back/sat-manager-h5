@@ -10,11 +10,12 @@ export default {
    * @param status 地面站状态
    * @param name 地面站名称
    */
-  getStationList ({ status, name }) {
+  getStationList ({ status, name, providerId }) {
     return axios.post(`${urlPath}/sat-station/station/listStationsByCondition`, {
       queryCondition: JSON.stringify({
         status,
-        name
+        name,
+        providerId
       })
     })
   },
