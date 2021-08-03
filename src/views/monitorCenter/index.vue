@@ -69,7 +69,7 @@ export default {
         desc: 'desc'
       },
       logoUrl: require('../../assets/images/logo/qxsj-white-logo.png'),
-      xmuLogoUrl: require('../../assets/images/logo//xmu-logo.png'),
+      xmuLogoUrl: require('../../assets/images/logo/xmu-logo.png'),
       // xmuLogoUrl: '',
       titleBackground: require('../../assets/images/background/title_border.png'),
       subscribeSatelliteIds: [],
