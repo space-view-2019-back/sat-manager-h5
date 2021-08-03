@@ -3,7 +3,7 @@
     <div class="background-svg">
       <svg id="left-line" width="5px" height="100px"></svg>
     </div>
-    <div id="logo">
+    <div id="logo" v-if="userInfo.id !== targetUserId['23']">
       <el-image
         v-if="userInfo.id === targetUserId.xmu"
         style="width: 90px; height: 72px"
@@ -16,7 +16,7 @@
         :src="logoUrl"
         fit="scale-down"></el-image>
     </div>
-    <div id="main-title" :style="{ background: 'url(' + titleBackground + ')', backgroundRepeat: 'no-repeat', backgroundSize: 'contain'
+    <div v-if="userInfo.id !== targetUserId['23']" id="main-title" :style="{ background: 'url(' + titleBackground + ')', backgroundRepeat: 'no-repeat', backgroundSize: 'contain'
  }">{{ userInfo.id === targetUserId.xmu ? '海丝星座运管监视大屏' : '卫星运管监视大屏' }}
     </div>
     <div id="earth-view">
@@ -78,7 +78,8 @@ export default {
         id: ''
       },
       targetUserId: {
-        xmu: '31'
+        xmu: '31',
+        23: '1422081044151099393'
       },
       imageListLeft: [
         {

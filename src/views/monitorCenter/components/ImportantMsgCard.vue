@@ -2,7 +2,7 @@
   <div id="important-msg-card">
     <v-card ref="cardComponent" :card="cardOptions">
       <div class="table-container">
-        <table style="width: 100%">
+        <table style="width: 95%">
           <thead>
           <tr>
             <th>时间</th>
