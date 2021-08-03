@@ -238,12 +238,7 @@ export default {
       })
     },
     // 单元格合并
-    arraySpanMethod ({
-                       row,
-                       column,
-                       rowIndex,
-                       columnIndex
-                     }) {
+    arraySpanMethod ({ row, column, rowIndex, columnIndex }) {
       // columnIndex---列 rowIndex---行 column.property
       // 需要合并的列
       const arr = [1, 2, 3, 4, 5, 6, 7, 8, 9]

@@ -17,7 +17,8 @@ const baseUrl = {
   /**
    * MockURL
    */
-  mockUrl: 'http://yapi.qxsjcloud.com/mock/11/sat-manager' // mock地址
+  mockUrl: 'http://yapi.qxsjcloud.com/mock/11/sat-manager', // mock地址
+  mockUrl1: 'http://192.168.10.108:7000' // mock地址
 }
 /**
  * 用到的Token集合

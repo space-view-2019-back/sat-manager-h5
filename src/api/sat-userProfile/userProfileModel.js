@@ -34,8 +34,14 @@ class UserProfileModel {
    * @param  current 页数
    * @param size 条数
    * */
-  getUserMessage ({ current = 1, size = 10 }) {
-    return axios.post(`${urlPath}/sat-user/subscribe/userUnreadMessage`, { current, size })
+  getUserMessage ({
+                    current = 1,
+                    size = 10
+                  }) {
+    return axios.post(`${urlPath}/sat-user/subscribe/userUnreadMessage`, {
+      current,
+      size
+    })
   }
 
   /**
@@ -43,9 +49,130 @@ class UserProfileModel {
    * @param  oldPassword 旧密码
    * @param newPassword 新密码
    * */
-  resetPassword ({ oldPassword, newPassword }) {
-    return axios.post(`${urlPath}/sat-user/user/resetPassword`, { oldPassword, newPassword })
+  resetPassword ({
+                   oldPassword,
+                   newPassword
+                 }) {
+    return axios.post(`${urlPath}/sat-user/user/resetPassword`, {
+      oldPassword,
+      newPassword
+    })
+  }
+
+  /**
+   * 删除未读消息
+   * @param  messageIds 消息字符串数组
+   * */
+  deleteUserMessage (messageIds) {
+    return axios.post(`${urlPath}/sat-user/subscribe/deleteUserMessage`, { messageIds })
+  }
+
+  /**
+   * 设置消息已读
+   * @param  messageIds 消息字符串数组
+   * */
+  setMessageRead (messageIds) {
+    return axios.post(`${urlPath}/sat-user/subscribe/setMessageRead`, { messageIds })
+  }
+
+  /**
+   * 设置全部消息已读
+   * */
+  allMessageRead () {
+    return axios.post(`${urlPath}/sat-user/subscribe/allMessageRead`, {})
+  }
+
+  /**
+   * 删除所有用户订阅信息创
+   * */
+  deleteAllMessage () {
+    return axios.post(`${urlPath}/sat-user/subscribe/deleteAllMessage`, {})
+  }
+
+  /**
+   * 用户可订阅的参数
+   * */
+  subscribableParamList () {
+    return axios.post(`${urlPath}/sat-user/subscribe/parasWithPermission`, {})
+  }
+
+  /**
+   * 用户可订阅的卫星
+   * */
+  subscribableSatList () {
+    return axios.post(`${urlPath}/sat-user/subscribe/subscribableSat`, {})
+  }
+
+  /**
+   * 用户已订阅的卫星
+   * */
+  subscribableParam () {
+    return axios.post(`${urlPath}/sat-user/subscribe/subscribableParam`, {})
+  }
+
+  /**
+   * 获取所有角色的信息
+   * /sat-manager/sat-user/role/getAllRoleInfos
+   * */
+  getAllRoleInfos () {
+    return axios.post(`${urlPath}/sat-user/role/getAllRoleInfos`, {})
+  }
+
+  /**
+   * 添加用户申请
+   * @param params 参数
+   * */
+  userApplication (params) {
+    return axios.post(`${urlPath}/sat-user/user/userapplication`, {
+      applicationStr: JSON.stringify(params)
+    })
+  }
+
+  /**
+   * 添加用户申请
+   * @param isSatelliteInfo 参数false
+   * @param satelliteIds 参数 3,8,9
+   * @param isParamAlarm  false参数
+   * */
+  satSubscribeConfig ({
+                        isSatelliteInfo = null,
+                        satelliteIds,
+                        isParamAlarm = null
+                      }) {
+    return axios.post(`${urlPath}/sat-user/subscribe/satSubscribeConfig`, {
+      isSatelliteInfo,
+      satelliteIds,
+      isParamAlarm
+    })
+  }
+
+  /**
+   * 参数订阅配置
+   *  @param isPushPara 是否推送参数异常信息
+   *  @param paraIds    需要修改的参数id集合
+   *  @param isPushParamRule  是否推送参数规则更动
+   * */
+  paramSubscribeConfig ({
+                          isPushPara = null,
+                          paraIds,
+                          isPushParamRule = null
+                        }) {
+    return axios.post(`${urlPath}/sat-user/subscribe/paramSubscribeConfig`, {
+      isPushPara,
+      paraIds,
+      isPushParamRule
+    })
+  }
+
+  /**
+   * 新增参数订阅
+   *  @param params  需要修改的参数id集合
+   * */
+  saveUserSubscribe (params) {
+    return axios.post(`${urlPath}/sat-user/subscribe/saveSubscribe`, {
+      subscribeCondition: JSON.stringify(params)
+    })
   }
 }
 
-export default UserProfileModel
+export default new UserProfileModel()
