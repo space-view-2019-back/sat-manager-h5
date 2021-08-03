@@ -3,12 +3,14 @@ import axios from 'utils/http'
 import globalVariable from 'utils/globalVariable'
 
 const urlPath = globalVariable.baseUrl.satManager
+// const urlPath = globalVariable.baseUrl.mockUrl1
 
 export default {
   /**
    * 获取地面站列表
    * @param status 地面站状态
    * @param name 地面站名称
+   * @param providerId 运营商ID
    */
   getStationList ({ status, name, providerId }) {
     return axios.post(`${urlPath}/sat-station/station/listStationsByCondition`, {

@@ -92,7 +92,7 @@ export const constantRouterMap = [
         /* 用户中心 */
         path: '/userProfile',
         name: 'userProfile',
-        component: _import('systemManagement/userProfile/index')
+        component: _import('userProfile/index')
       }
     ]
   }

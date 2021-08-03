@@ -10,7 +10,7 @@
             <use xlink:href="#iconedit"></use>
           </svg>
         </div>
-        <p>{{ form.nickname }}</p>
+        <p>{{ form.nickname || '无'}}</p>
       </div>
     </div>
     <div class="user-left-list">
@@ -18,7 +18,7 @@
         <svg class="icon" aria-hidden="true">
           <use xlink:href="#iconuser"></use>
         </svg>
-        测控工程师
+        无
         <svg class="icon" aria-hidden="true">
           <use xlink:href="#iconedit"></use>
         </svg>
@@ -27,7 +27,7 @@
         <svg class="icon" aria-hidden="true">
           <use xlink:href="#icontipsdepartmentup"></use>
         </svg>
-        深圳东方红-总体设计部-电气工程室
+        无
         <svg class="icon" aria-hidden="true">
           <use xlink:href="#iconedit"></use>
         </svg>
@@ -36,11 +36,11 @@
         <svg class="icon" aria-hidden="true">
           <use xlink:href="#iconmobile"></use>
         </svg>
-        手机: 13898986565
+        手机: {{ form.mobile || '无'}}
         <svg class="icon" aria-hidden="true">
           <use xlink:href="#icontels"></use>
         </svg>
-        座机0755-2565656
+        座机:无
         <svg class="icon" aria-hidden="true">
           <use xlink:href="#iconedit"></use>
         </svg>
@@ -67,9 +67,8 @@
 </template>
 
 <script>
-import ApiModel from 'api/sat-userProfile/userProfileModel'
+import userProfileModel from 'api/sat-userProfile/userProfileModel'
 
-let api
 export default {
   name: 'leftComponent',
   props: ['userForm'],
@@ -117,7 +116,6 @@ export default {
     }
   },
   created () {
-    api = new ApiModel()
   },
   watch: {
     userForm (newData) {
@@ -126,11 +124,15 @@ export default {
   },
   methods: {
     onSubmit () {
+      console.log(this)
       // 修改密码
       this.$refs.perform.validate((valid) => {
         if (valid) {
-          api.resetPassword(this.pwdForm).then(res => {
-            console.log(res)
+          userProfileModel.resetPassword(this.pwdForm).then(res => {
+            if (res.status) {
+              this.$message.success('成功')
+              this.$refs.perform.resetFields()
+            }
           })
         } else {
           return false

@@ -12,11 +12,10 @@
 </template>
 
 <script>
-import ApiModel from 'api/sat-userProfile/userProfileModel'
+import userProfileModel from 'api/sat-userProfile/userProfileModel'
 import rightComponent from './components/rightComponent'
 import leftComponent from './components/leftComponent'
 
-let api
 let vm
 export default {
   name: 'index',
@@ -31,13 +30,12 @@ export default {
   },
   created () {
     vm = this
-    api = new ApiModel()
     vm.getData()
   },
   methods: {
     getData () {
       // 获取个人信息
-      api.getUserInfo().then(res => {
+      userProfileModel.getUserInfo().then(res => {
         const {
           data,
           data: { info }
@@ -53,7 +51,7 @@ export default {
         userIds: [],
         paramIds: []
       }
-      api.querySubscribeInfo(data).then(res => {
+      userProfileModel.querySubscribeInfo(data).then(res => {
         if (res.status) {
           let data = []
           const { data: { info } } = res
