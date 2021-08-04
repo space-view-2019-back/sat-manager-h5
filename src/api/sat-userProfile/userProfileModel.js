@@ -1,8 +1,8 @@
 import axios from 'utils/http'
 import globalVariable from 'utils/globalVariable'
 
-const urlPath = globalVariable.baseUrl.satManager
-// const urlPath = globalVariable.baseUrl.mockUrl1
+// const urlPath = globalVariable.baseUrl.satManager
+const urlPath = globalVariable.baseUrl.mockUrl1
 
 class UserProfileModel {
   /**
