@@ -45,22 +45,22 @@ export default {
         }
       })
       // 获取个人卫星订阅信息
-      const data = {
-        queryType: 2,
-        satelliteIds: [],
-        userIds: [],
-        paramIds: []
-      }
-      userProfileModel.querySubscribeInfo(data).then(res => {
-        if (res.status) {
-          let data = []
-          const { data: { info } } = res
-          Object.keys(info).forEach(v => {
-            data = [...data, ...info[v]]
-          })
-          console.log(data)
-        }
-      })
+      // const data = {
+      //   queryType: 2,
+      //   satelliteIds: [],
+      //   userIds: [],
+      //   paramIds: []
+      // }
+      // userProfileModel.querySubscribeInfo(data).then(res => {
+      //   if (res.status) {
+      //     let data = []
+      //     const { data: { info } } = res
+      //     Object.keys(info).forEach(v => {
+      //       data = [...data, ...info[v]]
+      //     })
+      //     console.log(data)
+      //   }
+      // })
     }
   },
   components: {
