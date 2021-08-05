@@ -2,45 +2,36 @@
   <div id="satellite-state-card">
     <v-card ref="cardComponent" :card="cardOptions">
       <div class="table-container">
-        <div class="sat-select">
-            <span class="dropdown-select" @click="isShowOptions=!isShowOptions">{{ activeSat.name }}<i
-              :class="isShowOptions? 'el-icon-arrow-up': 'el-icon-arrow-down'"></i></span>
-          <div class="dropdown-select-options" v-if="isShowOptions">
-            <span v-for="(item, index) in satOptions" :key="index">{{ item.name }}</span>
-          </div>
+        <!-- 卫星选择 -->
+        <div class="satellite-select-container">
+          <el-select v-model="satelliteSelect.currentSelected"
+                     @change="onSatelliteChange" placeholder="">
+            <el-option
+              v-for="item in satelliteSelect.options"
+              :key="item.id"
+              :label="item.cnName"
+              :value="item.id">
+            </el-option>
+          </el-select>
         </div>
+
         <div class="key-telemetry">
-          <div class="data-storage">
+          <div class="item" v-for="item in satelliteSelect.currentSelectedObj.svgParamDetails" :key="item.id">
             <svg class="icon" aria-hidden="true">
-              <use xlink:href="#iconcunchu"></use>
+              <use :xlink:href='item.icon'/>
             </svg>
-            <span>数传压缩固存</span>
-          </div>
-          <div class="sat-battery">
-            <svg class="icon" aria-hidden="true">
-              <use xlink:href="#icondianchizu"></use>
-            </svg>
-            <span>蓄电池放电深度</span>
-          </div>
-          <div class="sat-light">
-            <svg class="icon" aria-hidden="true">
-              <use xlink:href="#iconguangfu"></use>
-            </svg>
-            <span>卫星光照条件</span>
+            <span>{{ item.desc }}</span>
           </div>
         </div>
+
         <div class="on-equipment">
-          <div class="on-equipment-title">关键单机当班状态</div>
-          <el-row>
-            <el-col :span="12">
-              <div class="on-equipment-item"><span>星载计算机：</span><span>A 机</span></div>
-              <div class="on-equipment-item"><span>动量轮：</span><span>XYZ</span></div>
-            </el-col>
-            <el-col :span="12">
-              <div class="on-equipment-item"><span>GNSS：</span><span>A 机</span></div>
-              <div class="on-equipment-item"><span>测控：</span><span>USB A机</span></div>
-            </el-col>
-          </el-row>
+          <div class="title">关键单机当班状态</div>
+          <div class="content">
+            <div class="item" v-for="item in watchedParamDetails" :key="item.id">
+              <span>{{ item.param.paraName }}：</span>
+              <span>{{ item.paramValueDetail }}</span>
+            </div>
+          </div>
         </div>
       </div>
     </v-card>
@@ -50,6 +41,7 @@
 <script>
 import Snap from 'snapsvg-cjs'
 import Card from './common/Card'
+import ParamDataModel from 'api/sat-telemetry/ParamDataModel'
 
 export default {
   name: 'SatelliteState',
@@ -67,14 +59,125 @@ export default {
       },
       time: 0,
       sunLightValue: 100,
-      batteryValue: 30,
-      storageValue: 25,
-      isShowOptions: false,
-      activeSat: {
-        name: '海丝二号',
-        id: '111'
+      batteryState: {
+        id: '#icondianchizu',
+        x: 100,
+        y: 300,
+        width: 850,
+        height: 550,
+        rectangle: null,
+        value: 50 // 电池百分比
       },
-      satOptions: []
+      storageValue: 25,
+      satelliteSelect: {
+        options: [{
+          id: '9',
+          cnName: '海丝二号',
+          enName: 'XMU1',
+          catalogNumber: '48840',
+          stationCatalogNumber: '48840',
+          labelName: 'XMU-1',
+          status: true,
+          launchTime: '2021-06-11 11:15:43',
+          constellationId: '1',
+          alias: 'XMU-1',
+          constellation: '微景星座',
+          stationCount: '0',
+          robotCount: '0',
+          svgParamDetails: [{
+            id: 1,
+            type: 1,
+            desc: '数传压缩固存',
+            paramCodes: ['SC019', 'SC027'],
+            expression: 'SC019/(SC027>SC019?SC027:(SC027+3799))',
+            value: 0,
+            icon: '#iconcunchu'
+          }, {
+            id: 2,
+            type: 2,
+            desc: '卫星光照条件',
+            paramCodes: ['ZA004'],
+            iconOptions: {
+              0: '#iconsun',
+              1: '#iconshadow'
+            }
+          }],
+          watchedParams: ['XS001', 'XS003', 'XS006', 'XS007']
+        }, {
+          id: '8',
+          cnName: '气象探测试验卫星',
+          enName: 'QX1',
+          catalogNumber: '46355',
+          stationCatalogNumber: '46355',
+          labelName: '气象探测试验卫星',
+          status: false,
+          launchTime: '2021-06-03 17:38:01',
+          constellationId: '3',
+          alias: 'QX-1',
+          constellation: '气象星座',
+          stationCount: '0',
+          robotCount: '0',
+          svgParamDetails: [{
+            id: 1,
+            type: 1,
+            desc: '数传压缩固存',
+            paramCodes: ['SC019', 'SC027'],
+            expression: 'SC019/(SC027>SC019?SC027:(SC027+3799))',
+            value: 0,
+            icon: '#iconcunchu'
+          }, {
+            id: 2,
+            type: 2,
+            desc: '卫星光照条件',
+            paramCodes: ['ZA004'],
+            iconOptions: {
+              0: '#iconsun',
+              1: '#iconshadow'
+            }
+          }],
+          watchedParams: ['XS001', 'XS003', 'XS006', 'XS007']
+        }],
+        currentSelected: '9',
+        currentSelectedObj: {
+          id: '9',
+          cnName: '海丝二号',
+          enName: 'XMU1',
+          catalogNumber: '48840',
+          stationCatalogNumber: '48840',
+          labelName: 'XMU-1',
+          status: true,
+          launchTime: '2021-06-11 11:15:43',
+          constellationId: '1',
+          alias: 'XMU-1',
+          constellation: '微景星座',
+          stationCount: '0',
+          robotCount: '0',
+          /**
+           * 以SVG形式展示的参数
+           * type：1-百分比类型 2-状态类型
+           */
+          svgParamDetails: [{
+            id: 1,
+            type: 1,
+            desc: '数传压缩固存',
+            paramCodes: ['SC019', 'SC027'],
+            expression: 'SC019/(SC027>SC019?SC027:(SC027+3799))',
+            value: 0,
+            icon: '#iconcunchu'
+          }, {
+            id: 2,
+            type: 2,
+            desc: '卫星光照条件',
+            paramCodes: ['ZA004'],
+            iconOptions: {
+              0: '#iconsun',
+              1: '#iconshadow'
+            }
+          }],
+          watchedParams: ['XS001', 'XS003', 'XS006', 'XS007']
+        }
+      },
+      watchedParamDetails: []
     }
   },
   mounted () {
@@ -82,140 +185,123 @@ export default {
     // 需要等待Iconfont图标渲染完成
     this.$nextTick(() => {
       setTimeout(() => {
-        this.initBattery()
-        this.initDataStorage()
-        this.initSatLight()
+        // this.initDataStorage()
+        // this.initBattery()
+        this.updateSvgParamDetails()
       }, 1000)
     })
     // 调用card子组件的方法绘制背景框svg
     this.$refs.cardComponent.generateSvg()
+    // 获取默认监视参数的最新状态
+    this.getWatchedParamDetails()
   },
   methods: {
+    onSatelliteChange (currentVal) {
+      this.satelliteSelect.currentSelectedObj = this.satelliteSelect.options.find(item => {
+        return item.id === currentVal.id
+      })
+      this.getWatchedParamDetails()
+    },
+    async getWatchedParamDetails () {
+      let {
+        id,
+        watchedParams
+      } = this.satelliteSelect.currentSelectedObj
+      let promise = await ParamDataModel.queryLatest(id, watchedParams)
+      this.watchedParamDetails = promise.data.info
+    },
     getScreenSize () {
       this.cardOptions.width = document.body.clientWidth * 0.25
       this.cardOptions.height = document.body.clientHeight * 0.4
     },
-    initSatLight () {
-      let s = Snap('#iconguangfu')
-      this.sunIcon = s.group(s.path('M705.163636 293.329455a29.090909 29.090909 0 0 1 0-41.099637L787.549091 169.890909a29.090909 29.090909 0 0 1 41.099636 0l25.972364 25.925818a29.090909 29.090909 0 0 1 0 41.146182L772.282182 319.301818a29.090909 29.090909 0 0 1-41.146182 0l-25.925818-25.972363zM803.281455 495.336727a29.090909 29.090909 0 0 1 29.137454-29.090909h116.317091c16.058182 0 29.044364 13.032727 29.044364 29.044364v34.071273c0 16.058182-13.032727 29.090909-29.044364 29.090909h-116.317091a29.090909 29.090909 0 0 1-29.044364-29.090909l-0.09309-33.978182zM466.385455 75.682909c0-16.058182 13.032727-29.090909 29.090909-29.090909h34.629818c16.058182 0 29.044364 13.032727 29.044363 29.090909v116.270546c0 16.058182-13.032727 29.044364-29.044363 29.090909h-34.629818a29.090909 29.090909 0 0 1-29.090909-29.090909V75.682909zM697.530182 779.403636c-11.357091-11.357091-13.172364-27.927273-4.096-37.050181l32.907636-32.907637c9.076364-9.076364 25.646545-7.261091 37.050182 4.096l82.245818 82.292364c11.357091 11.357091 13.218909 27.927273 4.142546 37.050182l-32.907637 32.907636c-9.122909 9.076364-25.693091 7.214545-37.050182-4.142545l-82.292363-82.245819zM162.722909 244.549818c-11.357091-11.357091-13.218909-27.927273-4.142545-37.003636l32.954181-32.907637c9.076364-9.122909 25.6-7.261091 37.003637 4.096l82.292363 82.292364c11.357091 11.357091 13.172364 27.927273 4.096 37.003636l-32.907636 32.907637c-9.076364 9.076364-25.646545 7.261091-37.003636-4.096L162.722909 244.549818zM47.010909 494.638545c0-16.058182 12.986182-29.044364 29.044364-29.090909l116.363636-0.093091c16.058182 0 29.090909 13.032727 29.090909 29.09091v34.629818a29.090909 29.090909 0 0 1-29.137454 29.090909H76.101818a29.090909 29.090909 0 0 1-29.090909-29.044364v-34.583273zM466.292364 832.046545a29.090909 29.090909 0 0 1 29.137454-29.137454h33.652364c16.058182 0 29.044364 13.032727 29.090909 29.090909v116.270545c0 16.058182-13.032727 29.090909-29.090909 29.09091h-33.652364a29.090909 29.090909 0 0 1-29.090909-29.09091v-116.224zM170.356364 828.183273a29.090909 29.090909 0 0 1 0-41.146182l82.292363-82.292364a29.090909 29.090909 0 0 1 41.146182 0l26.205091 26.205091a29.090909 29.090909 0 0 1 0 41.146182l-82.292364 82.292364a29.090909 29.090909 0 0 1-41.146181 0l-26.205091-26.205091z'),
-        s.path('M512 279.272727a232.727273 232.727273 0 1 1 0 465.454546 232.727273 232.727273 0 0 1 0-465.454546z m0 93.090909a139.636364 139.636364 0 1 0 0 279.272728 139.636364 139.636364 0 0 0 0-279.272728z')
-      )
-      this.sunIcon.attr({
-        stroke: '#ef0606'
-      })
-      s.add(this.sunIcon)
-      // this.sunPath = s.path('m126.5,344.453125c42,-192 121,-252 212,-291c91,-39 236,-48 235.5,-48.453125')
-    },
-    updateSatLight (oldVal, newVal) {
-      Snap.animate(oldVal, newVal, function (val) {
-        let point = Snap.path.getPointAtLength(this.sunPath, val)
-        let m = new Snap.Matrix()
-        m.translate(point.x, point.y)
-        this.sunIcon.transform(m)
+    updateSvgParamDetails () {
+      const satelliteId = this.satelliteSelect.currentSelectedObj.id
+      this.satelliteSelect.currentSelectedObj.svgParamDetails.forEach(async (item) => {
+        let {
+          type,
+          paramCodes,
+          expression,
+          iconOptions
+        } = item
+        let promise = null
+        let paramCodeBParamMap = null
+        switch (type) {
+          case 1: {
+            promise = await ParamDataModel.queryLatest(satelliteId, paramCodes)
+            paramCodeBParamMap = promise.data.info
+            let tempExpression = expression
+            paramCodes.forEach(paramCode => {
+              tempExpression = tempExpression.replaceAll(paramCode, paramCodeBParamMap[paramCode].paramValue)
+            })
+            // eslint-disable-next-line no-eval
+            let value = eval(tempExpression)
+            // 强制重新渲染
+            item.id = this.$fun.getUUID()
+          }
+            break
+          case 2:
+            promise = await ParamDataModel.queryLatest(satelliteId, paramCodes)
+            paramCodeBParamMap = promise.data.info
+            item.icon = iconOptions[paramCodeBParamMap[item.paramCodes[0]].paramValue]
+            // 强制重新渲染
+            item.id = this.$fun.getUUID()
+            break
+          default: {
+            // do nothing
+          }
+        }
       })
     },
     initBattery () {
-      let s = Snap('#icondianchizu')
-      this.batteryRect = s.rect({
-        x: 100,
-        y: 300,
-        width: 850,
-        height: this.batteryValue / 100 * 550,
+      let {
+        id,
+        x,
+        y,
+        width,
+        height,
+        value,
+        rectangle
+      } = this.batteryState
+      const snap = Snap(id)
+      let batteryValue = (1 - value / 100) * height
+      rectangle = snap.rect({
+        x: x,
+        y: y,
+        width: width,
+        height: batteryValue,
         fill: '#000',
-        fillOpacity: 0.8
+        fillOpacity: 1
       })
-      let rect = s.rect({
-        x: 100,
-        y: 300,
-        width: 850,
-        height: 550,
+      let rect = snap.rect({
+        x: x,
+        y: y,
+        width: width,
+        height: height,
         fill: '#fff',
-        fillOpacity: 0.8
+        fillOpacity: 1
       })
-      s.add(this.batteryRect, rect)
-    },
-    updateBattery (val) {
-      this.batteryRect.animate({
-        x: 100,
-        y: 300,
-        width: 850,
-        height: val / 100 * 550,
-        fill: '#000',
-        fillOpacity: 0.8
-      }, 1000)
-    },
-    initDataStorage () {
-      let s = Snap('#iconcunchu')
-      this.storageRect = s.rect({
-        x: 140,
-        y: 170,
-        width: 740,
-        height: this.storageValue / 100 * 720,
-        fill: '#000',
-        fillOpacity: 0.8
-      })
-      let rect = s.rect({
-        x: 140,
-        y: 170,
-        width: 740,
-        height: 720,
-        fill: '#fff',
-        fillOpacity: 0.8
-      })
-      s.add(this.storageRect, rect)
-    },
-    updateDataStorage (val) {
-      this.storageRect.animate({
-        x: 140,
-        y: 170,
-        width: 740,
-        height: val / 100 * 720,
-        fill: '#000',
-        fillOpacity: 0.8
-      }, 1000)
+      snap.add(rectangle, rect)
     }
-  },
-  watch: {
-    batteryValue: function (val) {
-      this.updateBattery(val)
-    },
-    storageValue: function (val) {
-      this.updateDataStorage(val)
-    }
-    // sunLightValue: function (val) {
-    //   this.updateSatLight(val * 4)
-    // }
   }
 }
 </script>
 
-<style scoped>
+<style rel="stylesheet/scss" lang="scss" scoped>
 #satellite-state-card {
   position: relative;
   top: 80px;
 }
-.dropdown-select {
-  padding-left: 5px;
-  min-width: 20%;
-  cursor: pointer;
-  user-select: none;
-}
 
-.dropdown-select > * {
-  padding-left: 5px;
-}
-
-.dropdown-select-options {
-  position: absolute;
-  width: 20%;
-  padding: 5px;
-  border-radius: 2px;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-around;
-  background: rgba(255, 255, 255, 0.1);
-  cursor: pointer;
-  user-select: none;
+.satellite-select-container {
+  /deep/ .el-select {
+    input {
+      background: transparent;
+      border: none;
+      color: white;
+      text-align: left;
+      width: 162px;
+    }
+  }
 }
 
 /deep/ .icon {
@@ -226,34 +312,40 @@ export default {
   z-index: 10;
 }
 
+/* SVG形式展示的参数状态 */
 .key-telemetry {
   display: flex;
   justify-content: space-between;
+
+  .item {
+    padding: 10px 0;
+    margin-top: 10px;
+    height: 100px;
+    width: 100px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-around;
+    align-items: center;
+  }
 }
 
-.data-storage, .sat-battery, .sat-light {
-  padding: 10px 0;
-  margin-top: 10px;
-  height: 100px;
-  width: 100px;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-around;
-  align-items: center;
-}
-
+/* 关键单机当班状态 */
 .on-equipment {
   padding: 5px;
-}
 
-.on-equipment-title {
-  font-size: 15px;
-  font-weight: bold;
-  margin: 10px 0;
-}
+  .title {
+    font-size: 15px;
+    font-weight: bold;
+    margin: 10px 0;
+  }
 
-.on-equipment-item > * {
-  line-height: 30px;
-  margin-right: 5px;
+  .content {
+    display: flex;
+    flex-wrap: wrap;
+
+    .item {
+      width: 50%;
+    }
+  }
 }
 </style>

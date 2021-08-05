@@ -11,6 +11,7 @@ import taskManagement from 'store/modules/taskManagement'
 import subscribeInfo from 'store/modules/subscribeInfo'
 import leafletMap from 'store/modules/leafletMap'
 import instructionGenerator from 'store/modules/instructionGenerator'
+import monitorCenter from 'store/modules/monitorCenter'
 import getters from 'store/getters'
 
 Vue.use(Vuex)
@@ -27,7 +28,8 @@ export default new Vuex.Store({
     taskManagement,
     subscribeInfo,
     leafletMap,
-    instructionGenerator
+    instructionGenerator,
+    monitorCenter
   },
   getters
 })

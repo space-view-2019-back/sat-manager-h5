@@ -3,6 +3,17 @@ import globalVariable from 'utils/globalVariable'
 
 export default {
   /**
+   * 获取参数的最新数据
+   * @param satelliteId 卫星id
+   * @param paraCodes 参数代号Arr
+   */
+  queryLatest (satelliteId, paraCodes) {
+    return axios.post(`${globalVariable.baseUrl.satManager}/sat-telemetry/paramData/queryLatest`, {
+      satelliteId: satelliteId,
+      paraCodes: paraCodes
+    })
+  },
+  /**
    * 遥测参数查询
    * @param satelliteId  卫星id
    * @param paramIds  参数id数组
