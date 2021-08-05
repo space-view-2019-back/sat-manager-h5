@@ -1,8 +1,8 @@
 import axios from 'utils/http'
 import globalVariable from 'utils/globalVariable'
 
-// const urlPath = globalVariable.baseUrl.satManager
-const urlPath = globalVariable.baseUrl.mockUrl1
+const urlPath = globalVariable.baseUrl.satManager
+// const urlPath = globalVariable.baseUrl.mockUrl1
 
 class UserProfileModel {
   /**
@@ -92,8 +92,14 @@ class UserProfileModel {
   /**
    * 用户可订阅的参数
    * */
-  subscribableParamList () {
-    return axios.post(`${urlPath}/sat-user/subscribe/parasWithPermission`, {})
+  subscribableParamList ({
+                           size,
+                           current
+                         }) {
+    return axios.post(`${urlPath}/sat-user/subscribe/parasWithPermission`, {
+      size,
+      current
+    })
   }
 
   /**

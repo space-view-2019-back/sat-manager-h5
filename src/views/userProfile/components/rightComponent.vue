@@ -26,6 +26,7 @@
               <el-table
                 ref="subscribeTable"
                 :data="subscribeData"
+                header-cell-class-name="table-header-style"
                 height="280"
                 style="width: 100%"
                 @selection-change="subscribeSelection">
@@ -74,6 +75,7 @@
               <el-table
                 ref="paramTable"
                 :data="paramsData"
+                header-cell-class-name="table-header-style"
                 height="280"
                 style="width: 100%"
                 @selection-change="paramSelection">
@@ -180,20 +182,28 @@
       </el-tab-pane>
     </el-tabs>
     <el-dialog :visible.sync="subParamsVisible" title="订阅参数">
-      <u-table
-        ref="plParaTable"
-        :big-data-checkbox="true"
-        :border="false"
-        height="320"
-        row-key="id"
-        showBodyOverflow="title"
-        showHeaderOverflow="title"
-        use-virtual>
-        <u-table-column :selectable="selectable" type="selection" width="55"/>
-        <u-table-column label="参数代号" prop="paraCode"/>
-        <u-table-column label="参数名称" prop="paraName"/>
-        <u-table-column label="所属卫星" prop="satelliteName"/>
-      </u-table>
+      <el-table
+        ref="usableTable"
+        :data="usableTable"
+        header-cell-class-name="table-header-style"
+        height="280"
+        style="width: 100%"
+        @selection-change="usableParamSelection">
+        <el-table-column type="selection" width="55"/>
+        <el-table-column label="参数代号" prop="paraCode"></el-table-column>
+        <el-table-column label="参数名称" prop="paraName"></el-table-column>
+        <el-table-column label="所属卫星" prop="satelliteName"></el-table-column>
+      </el-table>
+      <div class="current-box">
+        <el-pagination
+          :current-page="pageQuery.current"
+          :page-size="pageQuery.size"
+          :total="pageTotal"
+          background
+          layout="total, prev, pager, next"
+          @current-change="handleSizeChange">
+        </el-pagination>
+      </div>
       <div slot="footer" class="dialog-footer">
         <el-button @click="subParamsVisible = false">取 消</el-button>
         <el-button type="primary" @click="saveTableSub">保存</el-button>
@@ -227,7 +237,7 @@ export default {
           permissionIds: [],
           applicationDesc: null, // 权限
           permissionList: []
-        }],
+        }]
       },
       checked: false, // 订阅配置
       subscribeData: [],
@@ -238,6 +248,7 @@ export default {
       rules: {
         satelliteId: [{
           validator: roleValid,
+          required: true,
           trigger: 'change'
         }],
         roleIds: [{
@@ -253,25 +264,22 @@ export default {
       },
       subParamsVisible: false,
       subParamsList: [],
-      paramIds: null
+      paramIds: null, // 分页
+      pageQuery: {
+        size: 10,
+        current: 1
+      }, // 可选参数
+      usableTable: [],
+      usableIds: [],
+      pageTotal: 0
     }
   },
   created () {
     this.getData()
   },
   methods: {
-    selectable (row, index) {
-      if (index === 1) {
-        return false
-      } else {
-        return true
-      }
-    },
     resetForm () {
       this.$refs.permissionForm.resetFields()
-    },
-    handleChecked (e) {
-      console.log(e)
     },
     async getData () {
       // 获取卫星列表
@@ -299,10 +307,9 @@ export default {
         this.roleOptions = info
         console.log(info)
       }
-
-      await this.getSatelliteFun()
       // 已订阅参数
       await this.userAlreadyParam()
+      await this.getSatelliteFun()
     }, // 用户可订阅的卫星
     async getSatelliteFun () {
       const res = await userProfileModel.subscribableSatList()
@@ -376,20 +383,14 @@ export default {
       })
       this.paramIds = str.slice(0, str.length - 1)
     }, // 出入境提醒订阅
-    satelliteReminderFun ({
-                            isSatelliteInfoReminder,
-                            id
-                          }) {
+    satelliteReminderFun ({ isSatelliteInfoReminder, id }) {
       const data = {
         isSatelliteInfo: !isSatelliteInfoReminder,
         satelliteIds: id
       }
       this.satSubscribeConfigFun(data)
     }, // 参数订阅
-    paramsAlarmFun ({
-                      isParamErrorAlarm,
-                      id
-                    }) {
+    paramsAlarmFun ({ isParamErrorAlarm, id }) {
       const data = {
         isParamAlarm: !isParamErrorAlarm,
         satelliteIds: id
@@ -438,25 +439,50 @@ export default {
         this.$message.success(res.data.info)
       }
     }, // 添加参数订阅
-    async addParamsFun () {
-      const loading = this.$loading({
-        lock: true,
-        text: '加载中',
-        spinner: 'el-icon-loading',
-        background: 'rgba(255, 255, 255, 0.8)'
-      })
-      // 用户可订阅参数
-      const res1 = await userProfileModel.subscribableParamList()
-      if (res1.data.status) {
-        const { data: { info } } = res1
-        // this.subParamsList = info
-        this.subParamsVisible = true
-        this.$nextTick(() => this.$refs.plParaTable.reloadData(info))
+    addParamsFun () {
+      this.pageQuery = {
+        current: 1,
+        size: 10
       }
-      loading.close()
-    }, // 保存
+      this.getConfigFun(true)
+    }, // 获取可订阅接口
+    async getConfigFun (isLoading = false) {
+      let loading
+      if (isLoading) {
+         loading = this.$loading({
+          lock: true,
+          text: '加载中',
+          spinner: 'el-icon-loading',
+          background: 'rgba(255, 255, 255, 0.8)'
+        })
+      }
+      // 用户可订阅参数
+      try {
+        const res1 = await userProfileModel.subscribableParamList(this.pageQuery)
+        console.log(res1)
+        if (res1.data.status) {
+          const { data: { info: { records, total } } } = res1
+          // this.subParamsList = info
+          console.log(records)
+          this.usableTable = records
+          this.pageTotal = total
+          this.subParamsVisible = true
+        }
+      } catch (err) {
+        this.$message.warning('请求出错')
+      } finally {
+        loading?.close()
+      }
+    }, // 可选参数多选框
+    usableParamSelection (e) {
+      this.usableIds = e
+    }, // 分页
+    handleSizeChange (e) {
+      this.pageQuery.current = e
+      this.getConfigFun()
+    }, // 保存,
     async saveTableSub () {
-      const arr = this.$refs.plParaTable.getCheckboxRecords()
+      const arr = this.usableIds
       if (arr.length < 0) {
         this.$message.warning('请选择参数')
         return
@@ -481,6 +507,7 @@ export default {
         const { data: { info } } = res
         this.subParamsVisible = false
         this.$message.success(info)
+        await this.userAlreadyParam()
       }
       // let str = ''
       // arr.forEach(v => {
@@ -557,13 +584,23 @@ export default {
     display: none !important;
   }
 
+  .current-box {
+    text-align: center;
+    margin-top: 15px;
+  }
+
   .scroll-main {
     height: calc(100vh - 130px);
     overflow: scroll;
   }
 
   .configuration-table {
-    table-layout: fixed;
+    .table-header-style {
+      background-color: rgba(250, 250, 250, 1);
+      border: 1px solid rgba(232, 232, 232, 1);
+      border-left: none;
+      border-right: none;
+    }
   }
 
   .status-box {
