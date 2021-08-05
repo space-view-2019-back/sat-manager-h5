@@ -184,7 +184,8 @@ export default {
       })
     }, // 分割返回的label
     splitLabel (str) {
-      return str.split(' ')
+      if (str) return str.split(' ')
+      return ''
     }
   }
 }

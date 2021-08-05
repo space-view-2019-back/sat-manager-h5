@@ -92,8 +92,14 @@ class UserProfileModel {
   /**
    * 用户可订阅的参数
    * */
-  subscribableParamList () {
-    return axios.post(`${urlPath}/sat-user/subscribe/parasWithPermission`, {})
+  subscribableParamList ({
+                           size,
+                           current
+                         }) {
+    return axios.post(`${urlPath}/sat-user/subscribe/parasWithPermission`, {
+      size,
+      current
+    })
   }
 
   /**
