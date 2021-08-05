@@ -429,6 +429,10 @@ export default {
     width: 50%;
     height: 100%;
 
+    .el-card__body {
+      height: 100%;
+    }
+
     /* 指令搜索框 */
     .ins-search-container {
       display: flex;
@@ -480,21 +484,32 @@ export default {
       }
     }
 
+    /* el-tabs样式 */
     .el-tabs__header {
       width: 14%;
-      height: 100vh !important;
+      height: 100%;
       min-width: 100px;
       margin-right: 1px !important;
+
+      .el-tabs__nav-wrap {
+        padding: 0 !important;
+      }
+
+      .el-tabs__nav-prev, .el-tabs__nav-next {
+        display: none;
+      }
+
+      .el-tabs__nav {
+        height: 100%;
+        overflow-y: scroll;
+      }
     }
 
+    /* el-tabs中的选项item */
     .el-tabs__item {
       color: gray;
       font-size: 12px;
       text-align: center !important;
-    }
-
-    .el-form-item__label {
-      font-size: 13px;
     }
   }
 
