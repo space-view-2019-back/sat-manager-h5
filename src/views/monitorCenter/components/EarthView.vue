@@ -12,7 +12,8 @@
       :homeButton="homeButton"
       @ready="ready"
     >
-      <vc-navigation style="position: absolute; width:60px; height: 100px; z-index: 1000; top: 100px; right: 27%" :options="navOptions"></vc-navigation>
+      <vc-navigation style="position: absolute; width:60px; height: 100px; z-index: 1000; top: 100px; right: 27%"
+                     :options="navOptions"></vc-navigation>
       <!--加载天地图图层-->
       <vc-layer-imagery>
         <vc-provider-imagery-tianditu mapStyle="img_c" :token="tk"></vc-provider-imagery-tianditu>
@@ -33,8 +34,9 @@
 
 <script>
 
-import SatelliteModel from 'api/sat_satellite/SatelliteModel'
 import 'vue-cesium/lib/vc-navigation.css'
+import TleModel from 'api/sat-satellite/TleModel'
+
 export default {
   name: 'EarthView',
   props: {
@@ -97,7 +99,7 @@ export default {
       // viewer.scene.backgroundColor = Cesium.Color.DARKSLATEGREY
     },
     async getCzmlData (satelliteIds) {
-      let result = await SatelliteModel.getLatestCZMLBySatelliteId(satelliteIds)
+      let result = await TleModel.getCzmlByCondition(satelliteIds)
       this.czml = result.data
     }
   },

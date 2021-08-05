@@ -3,6 +3,56 @@ import globalVariable from 'utils/globalVariable'
 
 export default {
   /**
+   * 用户登录
+   * @param userCode 用户名
+   * @param password 用户密码
+   */
+  doLogin (userCode, password) {
+    return axios.post(`${globalVariable.baseUrl.satManager}/sat-user/user/login`, {
+      username: userCode,
+      password: password
+    })
+  },
+  /**
+   * 用户登录
+   */
+  logout () {
+    return axios.post(`${globalVariable.baseUrl.satManager}/sat-user/user/logout`, {})
+  },
+  /**
+   * 获取当前登录用户的所有信息(id、userCode、nickname、roles、menus、permissions）
+   */
+  getInfo () {
+    return axios.post(`${globalVariable.baseUrl.satManager}/sat-user/user/getInfo`, {})
+  },
+  /**
+  /**
+   * 删除用户
+   */
+  removeUser (id) {
+    return axios.post(`${globalVariable.baseUrl.satManager}/sat-user/user/removeUser`, {
+      id: id
+    })
+  },
+  /**
+   * 是否放行
+   * @param url 路由url
+   */
+  isPass (url) {
+    return axios.post(`${globalVariable.baseUrl.satManager}/sat-user/user/isPass`, {
+      url: url
+    })
+  },
+  /**
+   * 通过角色名称获取用户列表
+   * @param roleName 角色名称
+   */
+  getByRoleName (roleName) {
+    return axios.post(`${globalVariable.baseUrl.satManager}/sat-user/user/getByRoleName`, {
+      roleName: roleName
+    })
+  },
+  /**
    * 查询快速序列列表
    * @param satelliteId 所选卫星id
    */

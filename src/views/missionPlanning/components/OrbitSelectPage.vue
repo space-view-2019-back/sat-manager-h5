@@ -52,7 +52,7 @@
 <script>
 import { mapState } from 'vuex'
 import store from 'store/store'
-import TleModel from 'api/sat_satellite/TleModel'
+import TleModel from 'api/sat-satellite/TleModel'
 
 export default {
   components: {},

@@ -19,5 +19,14 @@ export default {
         }
       })
     })
+  },
+  /**
+   * 根据卫星id生成CZML
+   * @param satelliteIds 需要获取CZML的卫星id数组
+   */
+  getCzmlByCondition (satelliteIds) {
+    return axios.post(`${globalVariable.baseUrl.satManager}/sat-satellite/tle/getCzmlByCondition`, {
+      satelliteIds: satelliteIds
+    })
   }
 }

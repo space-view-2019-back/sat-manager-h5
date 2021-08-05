@@ -67,9 +67,9 @@
 
 <script>
 import UserModel from 'api/sat-user/UserModel'
-import SatelliteModel from 'api/sat_satellite/SatelliteModel'
+import SatelliteModel from 'api/sat-satellite/SatelliteModel'
 import TelemetryPlanModel from 'api/sat-task/TelemetryPlanModel'
-import SatelliteStationModel from 'api/sat_satellite/SatelliteStationModel'
+import SatelliteStationModel from 'api/sat-satellite/SatelliteStationModel'
 import { mapState } from 'vuex'
 
 export default {

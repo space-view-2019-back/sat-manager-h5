@@ -26,7 +26,7 @@
 <script>
 import Navbar from './components/Navbar'
 import Sidebar from './components/Sidebar'
-import MenuModel from 'api/MenuModel'
+import MenuModel from 'api/sat-user/MenuModel'
 import MessagePusher from './components/MessagePusher'
 import { mapState } from 'vuex'
 
@@ -118,7 +118,8 @@ body,
     &::-webkit-scrollbar {
       display: none;
     }
-    overflow: hidden!important;
+
+    overflow: hidden !important;
     background: white;
     margin-left: 5px;
     padding: 5px 5px 0 5px !important;

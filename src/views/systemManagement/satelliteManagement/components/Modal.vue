@@ -160,7 +160,7 @@
 </template>
 
 <script>
-import satelliteModel from 'api/sat-satellite/satelliteModel'
+import satelliteModel from 'api/sat-satellite/SatelliteModel'
 
 export default {
   name: 'Modal',

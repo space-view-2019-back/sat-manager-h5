@@ -1,5 +1,5 @@
-import UserModel from 'api/UserModel'
-import MenuModel from 'api/MenuModel'
+import UserModel from 'api/sat-user/UserModel'
+import MenuModel from 'api/sat-user/MenuModel'
 import store from '../store'
 
 export default {

@@ -52,7 +52,7 @@
 import SatelliteModal from './components/Modal'
 import SatelliteTable from './components/Table'
 import CommonHeader from 'components/CommonHeader'
-import satelliteModel from 'api/sat-satellite/satelliteModel'
+import satelliteModel from 'api/sat-satellite/SatelliteModel'
 // 获取地面站
 import stationModel from 'api/sat-station/stationModel'
 
@@ -179,7 +179,7 @@ export default {
     // 获取卫星下属钉钉机器人
     getRobotDetail (satelliteId) {
       vm.isLoading = true
-      satelliteModel.getSatelliteInfo({ satelliteId }).then(res => {
+      satelliteModel.getSatelliteRobotInfo({ satelliteId }).then(res => {
         const { data: { info } } = res
         if (res.status === 200) vm.robotData = info
       }).finally(() => {

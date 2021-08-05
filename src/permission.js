@@ -1,7 +1,7 @@
 import router from 'router/index'
 import store from 'store/store'
 import auth from 'utils/authUtil'
-import UserModel from 'api/UserModel'
+import UserModel from 'api/sat-user/UserModel'
 import NProgress from 'nprogress'
 import 'nprogress/nprogress.css'
 

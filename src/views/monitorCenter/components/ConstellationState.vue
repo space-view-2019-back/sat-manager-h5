@@ -29,7 +29,7 @@
 
 <script>
 import Card from './common/Card'
-import SatelliteModel from 'api/sat_satellite/SatelliteModel'
+import SatelliteModel from 'api/sat-satellite/SatelliteModel'
 
 export default {
   name: 'ConstellationState',

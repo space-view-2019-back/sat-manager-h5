@@ -50,7 +50,7 @@
 
 import pakoUtil from 'utils/pakoUtil'
 import RoleModel from 'api/sat-user/RoleModel'
-import SatelliteModel from 'api/sat_satellite/SatelliteModel'
+import SatelliteModel from 'api/sat-satellite/SatelliteModel'
 import UserModel from 'api/sat-user/UserModel'
 
 export default {

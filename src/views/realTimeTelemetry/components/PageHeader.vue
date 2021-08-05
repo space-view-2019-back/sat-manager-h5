@@ -43,7 +43,7 @@
 <script>
 import store from 'store/store'
 import UserModel from 'api/sat-user/UserModel'
-import SatelliteModel from 'api/sat_satellite/SatelliteModel'
+import SatelliteModel from 'api/sat-satellite/SatelliteModel'
 import ConstellationHeader from 'components/ConstellationHeader'
 
 export default {

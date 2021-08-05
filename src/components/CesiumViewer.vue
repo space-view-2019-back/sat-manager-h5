@@ -14,7 +14,7 @@
 </template>
 
 <script>
-import CesiumModel from 'api/CesiumModel'
+import TleModel from 'api/sat-satellite/TleModel'
 
 export default {
   props: {
@@ -34,7 +34,7 @@ export default {
         shouldAnimate: true, /* 自动流动时间 */
         logo: false /* 显示默认logo */
       },
-      czml: []
+      czml: null
     }
   },
   mounted () {
@@ -42,7 +42,7 @@ export default {
   },
   methods: {
     async getCzmlData () {
-      let result = await CesiumModel.getAllCzmlData()
+      let result = await TleModel.getCzmlByCondition()
       this.czml = result.data
     },
     onViewerReady (cesiumInstance) {

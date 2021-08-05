@@ -36,7 +36,7 @@ import store from 'store/store'
 import { mapState } from 'vuex'
 import PlanSelectPage from 'components/PlanSelectPage'
 import ConstellationHeader from 'components/ConstellationHeader'
-import SatelliteModel from 'api/sat_satellite/SatelliteModel'
+import SatelliteModel from 'api/sat-satellite/SatelliteModel'
 
 export default {
   components: {
