@@ -58,13 +58,12 @@
       </el-row>
       <el-row>
         <el-col :span="12">
-          <el-form-item label="高程" prop="altitude">
+          <el-form-item label="高程(m)" prop="altitude">
             <el-input v-model="formData.altitude"></el-input>
           </el-form-item>
-
         </el-col>
         <el-col :span="12">
-          <el-form-item label="天线口径" prop="antennaAperture">
+          <el-form-item label="天线口径(m)" prop="antennaAperture">
             <el-input v-model="formData.antennaAperture"></el-input>
           </el-form-item>
         </el-col>
@@ -84,12 +83,12 @@
           </el-form-item>
           <el-row>
             <el-col :span="12">
-              <el-form-item label="最低仰角" required>
+              <el-form-item label="最低仰角(°)" required>
                 <el-input v-model.number="item.minElevation"></el-input>
               </el-form-item>
             </el-col>
             <el-col :span="12">
-              <el-form-item label="最高仰角" required>
+              <el-form-item label="最高仰角(°)" required>
                 <el-input v-model.number="item.maxElevation"></el-input>
               </el-form-item>
             </el-col>
