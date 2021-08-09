@@ -2,9 +2,9 @@
   <el-collapse accordion @change="onCollapseChange()">
     <el-collapse-item v-for="blockCategory in templateDetail.blockCategoryList" :key="blockCategory.id">
       <template slot="title">
-        <span style="font-weight: bold;font-size: 14px"> {{
-            (blockCategory.type === 1 ? '指令块' : '数据块') + '_' + blockCategory.name
-          }}</span>
+        <span style="font-weight: bold;font-size: 14px">
+          {{ (enums.blockCategory.getLabelByValue(blockCategory.type)) + '_' + blockCategory.name }}
+        </span>
       </template>
       <!-- 指令块内容显示 -->
       <div v-if="blockCategory.type===1">
@@ -36,7 +36,7 @@
             <template v-slot="scope">
               <!-- 固定指令 -->
               <div v-if="scope.row.instructionType===1">
-                <span>{{ scope.row.instruction.name + '(' + scope.row.instruction.content + ')' }}</span>
+                <span>{{ scope.row.instructionOption }}</span>
               </div>
               <!-- 可选指令 -->
               <div v-if="scope.row.instructionType===2">
@@ -44,13 +44,14 @@
                   <el-option v-for="item in Object.keys(JSON.parse(scope.row.instructionOption))"
                              :label="item" :value="item" :key="item.id"/>
                 </el-select>
+                {{ JSON.parse(scope.row.instructionOption)[userOption[scope.row.id]] }}
               </div>
             </template>
             <!-- 编辑模式 -->
             <template v-slot:edit="scope">
               <!-- 固定指令 -->
               <div v-if="scope.row.instructionType===1">
-                <span>{{ scope.row.instruction.name + '(' + scope.row.instruction.content + ')' }}</span>
+                <span>{{ scope.row.instructionOption }}</span>
               </div>
               <!-- 可选指令 -->
               <div v-if="scope.row.instructionType===2">
@@ -86,18 +87,18 @@
               <!-- 非编辑模式 -->
               <template v-slot="scope">
                 <!-- 固定指令 -->
-                <div v-if="scope.row.type===1">
+                <div v-if="scope.row.valueType===1">
                   <span>{{ scope.row.valueOption }}</span>
                 </div>
                 <!-- 可选指令 -->
-                <div v-if="scope.row.type===2">
+                <div v-if="scope.row.valueType===2">
                   <el-select placeholder="请选择可选数据" :disabled="true" :value="userOption[scope.row.id]">
                     <el-option v-for="item in Object.keys(JSON.parse(scope.row.valueOption))"
                                :label="item" :value="item" :key="item.id"/>
                   </el-select>
                 </div>
                 <!-- 用户自定义输入 -->
-                <div v-if="scope.row.type===3">
+                <div v-if="scope.row.valueType===3">
                   <el-input :placeholder="(scope.row.valueOption?`选填，默认值${scope.row.valueOption}`:'必填')+'，十六进制'"
                             :disabled="true" :value="userOption[scope.row.id]"/>
                 </div>
@@ -105,11 +106,11 @@
               <!-- 编辑模式 -->
               <template v-slot:edit="scope">
                 <!-- 固定指令 -->
-                <div v-if="scope.row.type===1">
+                <div v-if="scope.row.valueType===1">
                   <span>{{ scope.row.valueOption }}</span>
                 </div>
                 <!-- 可选指令 -->
-                <div v-if="scope.row.type===2">
+                <div v-if="scope.row.valueType===2">
                   <el-select v-model="userOption[scope.row.id]" placeholder="请选择可选数据"
                              @change="onUserOptionChange($event,scope.row)">
                     <el-option v-for="item in Object.keys(JSON.parse(scope.row.valueOption))"
@@ -117,7 +118,7 @@
                   </el-select>
                 </div>
                 <!-- 用户自定义输入 -->
-                <div v-if="scope.row.type===3">
+                <div v-if="scope.row.valueType===3">
                   <el-input :placeholder="scope.row.description" v-model="userOption[scope.row.id]"
                             @input="onUserOptionChange($event,scope.row)"/>
                 </div>
@@ -132,6 +133,7 @@
 </template>
 
 <script>
+import enums from '../enums/enums'
 import { mapState } from 'vuex'
 import InstructionTemplateModel from 'api/sat-instruction/InstructionTemplateModel'
 import store from 'store/store'
@@ -140,7 +142,8 @@ export default {
   data () {
     return {
       userOption: {},
-      uuid: ''
+      uuid: '',
+      enums: enums
     }
   },
   mounted () {
@@ -165,8 +168,10 @@ export default {
       this.uuid = this.$fun.getUUID()
     },
     async generateInstruction () {
+      store.commit('instructionGenerator/SET_TEMPLATE_INSTRUCTION', '指令生成中...')
       /* 生成指令前校验内容 */
       if (!this.checkOptions()) {
+        store.commit('instructionGenerator/SET_TEMPLATE_INSTRUCTION', '选项校验不通过...')
         return
       }
 
@@ -196,7 +201,7 @@ export default {
       for (let i = 0; i < this.templateDetail.blockCategoryList.length; i++) {
         let blockCategory = this.templateDetail.blockCategoryList[i]
         let insType = blockCategory.type
-        if (insType === 1) { // 程控指令块
+        if (insType === enums.blockCategory.INSTRUCTION_BLOCK.value) { // 程控指令块
           let wrongData = blockCategory.instructionBlockCategoryDetailList.find(categoryDetail => {
             return categoryDetail.instructionType === 2 && !this.userOption[categoryDetail.id]
           })
@@ -204,7 +209,7 @@ export default {
             this.$toastUtil.showMessage(`${wrongData.description}，选项为空！`, 'error')
             return false
           }
-        } else if (insType === 2) { // 程控数据块
+        } else if (insType === enums.blockCategory.DATA_BLOCK.value) { // 程控数据块
           let wrongData = null
           blockCategory.dataBlockInstructionCategoryTypeList.forEach(dataBlockInstructionCategoryType => {
             wrongData = dataBlockInstructionCategoryType.dataBlockType.dataBlockTypeDetailList.find(dataBlockTypeDetail => {
