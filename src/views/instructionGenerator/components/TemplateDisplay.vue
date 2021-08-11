@@ -7,7 +7,7 @@
         </span>
       </template>
       <!-- 指令块内容显示 -->
-      <div v-if="blockCategory.type===1">
+      <div v-if="blockCategory.type===enums.blockCategory.INSTRUCTION_BLOCK.value">
         <ux-grid border show-overflow keep-source
                  :data="blockCategory.instructionBlockCategoryDetailList"
                  :highlightCurrentRow="false"
@@ -17,7 +17,7 @@
           <ux-table-column type="index" title="序号" min-width="60" align="center"/>
           <ux-table-column type="index" title="星时偏移基准" min-width="120" align="center">
             <template v-slot="scope">
-              <span>{{ scope.row.offsetTimeType === 1 ? '任务开始时间' : '任务结束时间' }}</span>
+              <span>{{ enums.offsetTimeType.getLabelByValue(scope.row.offsetTimeType) }}</span>
             </template>
           </ux-table-column>
           <ux-table-column type="index" title="星时偏移量" min-width="120" align="center">
@@ -35,30 +35,39 @@
             <!-- 非编辑模式 -->
             <template v-slot="scope">
               <!-- 固定指令 -->
-              <div v-if="scope.row.instructionType===1">
+              <div v-if="scope.row.instructionType===enums.userOptionType.FIXED_VALUE.value">
                 <span>{{ scope.row.instructionOption }}</span>
               </div>
               <!-- 可选指令 -->
-              <div v-if="scope.row.instructionType===2">
-                <el-select placeholder="请选择可选指令" :disabled="true" :value="userOption[scope.row.id]">
-                  <el-option v-for="item in Object.keys(JSON.parse(scope.row.instructionOption))"
-                             :label="item" :value="item" :key="item.id"/>
+              <div v-if="scope.row.instructionType===enums.userOptionType.SELECTABLE_VALUE.value">
+                <el-select
+                  :placeholder="scope.row.instructionDefault?`选填，默认值：${scope.row.instructionDefault}`:'必填'"
+                  :disabled="true"
+                  :value="userOption[scope.row.id]"
+                  style="width: 100%;">
+                  <el-option
+                    v-for="item in Object.keys(JSON.parse(scope.row.instructionOption))"
+                    :label="item" :value="item" :key="item.id">
+                  </el-option>
                 </el-select>
-                {{ JSON.parse(scope.row.instructionOption)[userOption[scope.row.id]] }}
               </div>
             </template>
             <!-- 编辑模式 -->
             <template v-slot:edit="scope">
               <!-- 固定指令 -->
-              <div v-if="scope.row.instructionType===1">
+              <div v-if="scope.row.instructionType===enums.userOptionType.FIXED_VALUE.value">
                 <span>{{ scope.row.instructionOption }}</span>
               </div>
               <!-- 可选指令 -->
-              <div v-if="scope.row.instructionType===2">
-                <el-select v-model="userOption[scope.row.id]" placeholder="请选择可选指令"
-                           @change="onUserOptionChange($event,scope.row)">
-                  <el-option v-for="item in Object.keys(JSON.parse(scope.row.instructionOption))"
-                             :label="item" :value="item" :key="item.id"/>
+              <div v-if="scope.row.instructionType===enums.userOptionType.SELECTABLE_VALUE.value">
+                <el-select
+                  v-model="userOption[scope.row.id]"
+                  @change="onUserOptionChange($event,scope.row)"
+                  style="width: 100%;">
+                  <el-option
+                    v-for="item in Object.keys(JSON.parse(scope.row.instructionOption))"
+                    :label="item" :value="item" :key="item.id">
+                  </el-option>
                 </el-select>
               </div>
             </template>
@@ -67,11 +76,11 @@
       </div>
 
       <!-- 数据块内容显示 -->
-      <div v-else-if="blockCategory.type===2">
+      <div v-else-if="blockCategory.type===enums.blockCategory.DATA_BLOCK.value">
         <div v-for="(categoryType,index) in blockCategory.dataBlockInstructionCategoryTypeList" :key="categoryType.id">
           <div>数据块内容{{ index }}：{{ categoryType.description }}</div>
           <div>虚拟信道号：{{ categoryType.channelCode }}</div>
-          <div>星时偏移基准：{{ categoryType.offsetTimeType === 1 ? '任务开始时间' : '任务结束时间' }}</div>
+          <div>星时偏移基准：{{ enums.offsetTimeType.getLabelByValue(categoryType.offsetTimeType) }}</div>
           <div>星时偏移量：{{ categoryType.offsetTime }}</div>
           <ux-grid border show-overflow keep-source
                    :data="categoryType.dataBlockType.dataBlockTypeDetailList"
@@ -86,39 +95,47 @@
                              :edit-render="{autofocus: '.el-input__inner'}">
               <!-- 非编辑模式 -->
               <template v-slot="scope">
-                <!-- 固定指令 -->
-                <div v-if="scope.row.valueType===1">
+                <!-- 可选数据块 -->
+                <div v-if="scope.row.valueType===enums.userOptionType.FIXED_VALUE.value">
                   <span>{{ scope.row.valueOption }}</span>
                 </div>
-                <!-- 可选指令 -->
-                <div v-if="scope.row.valueType===2">
-                  <el-select placeholder="请选择可选数据" :disabled="true" :value="userOption[scope.row.id]">
-                    <el-option v-for="item in Object.keys(JSON.parse(scope.row.valueOption))"
-                               :label="item" :value="item" :key="item.id"/>
+                <!-- 可选数据块 -->
+                <div v-if="scope.row.valueType===enums.userOptionType.SELECTABLE_VALUE.value">
+                  <el-select
+                    :placeholder="scope.row.valueDefault?`选填，默认值：${scope.row.valueDefault}`:'必填'"
+                    :disabled="true"
+                    :value="userOption[scope.row.id]"
+                    style="width: 100%;">
+                    <el-option
+                      v-for="item in Object.keys(JSON.parse(scope.row.valueOption))"
+                      :label="item" :value="item" :key="item.id"/>
                   </el-select>
                 </div>
                 <!-- 用户自定义输入 -->
-                <div v-if="scope.row.valueType===3">
-                  <el-input :placeholder="(scope.row.valueOption?`选填，默认值${scope.row.valueOption}`:'必填')+'，十六进制'"
+                <div v-if="scope.row.valueType===enums.userOptionType.INPUT_VALUE.value">
+                  <el-input :placeholder="(scope.row.valueDefault?`选填，默认值${scope.row.valueDefault}`:'必填')+'，十六进制'"
                             :disabled="true" :value="userOption[scope.row.id]"/>
                 </div>
               </template>
               <!-- 编辑模式 -->
               <template v-slot:edit="scope">
-                <!-- 固定指令 -->
-                <div v-if="scope.row.valueType===1">
+                <!-- 固定数据块 -->
+                <div v-if="scope.row.valueType===enums.userOptionType.FIXED_VALUE.value">
                   <span>{{ scope.row.valueOption }}</span>
                 </div>
-                <!-- 可选指令 -->
-                <div v-if="scope.row.valueType===2">
-                  <el-select v-model="userOption[scope.row.id]" placeholder="请选择可选数据"
-                             @change="onUserOptionChange($event,scope.row)">
-                    <el-option v-for="item in Object.keys(JSON.parse(scope.row.valueOption))"
-                               :label="item" :value="item" :key="item.id"/>
+                <!-- 可选数据块 -->
+                <div v-if="scope.row.valueType===enums.userOptionType.SELECTABLE_VALUE.value">
+                  <el-select
+                    v-model="userOption[scope.row.id]" placeholder="请选择可选数据"
+                    @change="onUserOptionChange($event,scope.row)"
+                    style="width: 100%;">
+                    <el-option
+                      v-for="item in Object.keys(JSON.parse(scope.row.valueOption))"
+                      :label="item" :value="item" :key="item.id"/>
                   </el-select>
                 </div>
                 <!-- 用户自定义输入 -->
-                <div v-if="scope.row.valueType===3">
+                <div v-if="scope.row.valueType===enums.userOptionType.INPUT_VALUE.value">
                   <el-input :placeholder="scope.row.description" v-model="userOption[scope.row.id]"
                             @input="onUserOptionChange($event,scope.row)"/>
                 </div>
@@ -182,7 +199,7 @@ export default {
       let instructionContent = ''
       promise.data.info.forEach((templateInstruction, index) => {
         let blockCategory = this.templateDetail.blockCategoryList[index]
-        instructionContent += ((blockCategory.type === 1 ? '指令块' : '数据块') + '_' + blockCategory.name + '\r\n')
+        instructionContent += (enums.blockCategory.getLabelByValue(blockCategory.type) + '_' + blockCategory.name + '\r\n')
         instructionContent += (templateInstruction + '\r\n\r\n')
       })
       store.commit('instructionGenerator/SET_TEMPLATE_INSTRUCTION', instructionContent)
@@ -195,33 +212,6 @@ export default {
       if (!this.condition.startTime || !this.condition.endTime) {
         this.$toastUtil.showMessage('任务时间为空！', 'error')
         return false
-      }
-
-      /* 校验选项 */
-      for (let i = 0; i < this.templateDetail.blockCategoryList.length; i++) {
-        let blockCategory = this.templateDetail.blockCategoryList[i]
-        let insType = blockCategory.type
-        if (insType === enums.blockCategory.INSTRUCTION_BLOCK.value) { // 程控指令块
-          let wrongData = blockCategory.instructionBlockCategoryDetailList.find(categoryDetail => {
-            return categoryDetail.instructionType === 2 && !this.userOption[categoryDetail.id]
-          })
-          if (wrongData) {
-            this.$toastUtil.showMessage(`${wrongData.description}，选项为空！`, 'error')
-            return false
-          }
-        } else if (insType === enums.blockCategory.DATA_BLOCK.value) { // 程控数据块
-          let wrongData = null
-          blockCategory.dataBlockInstructionCategoryTypeList.forEach(dataBlockInstructionCategoryType => {
-            wrongData = dataBlockInstructionCategoryType.dataBlockType.dataBlockTypeDetailList.find(dataBlockTypeDetail => {
-              return (dataBlockTypeDetail.type === 2 && !this.userOption[dataBlockTypeDetail.id]) ||
-                (dataBlockTypeDetail.type === 3 && !dataBlockTypeDetail.valueOption && !this.userOption[dataBlockTypeDetail.id])
-            })
-          })
-          if (wrongData) {
-            this.$toastUtil.showMessage(`${wrongData.description}，选项为空！`, 'error')
-            return false
-          }
-        }
       }
       return true
     }
