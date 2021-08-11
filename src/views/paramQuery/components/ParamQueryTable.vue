@@ -17,6 +17,7 @@
              class="param-query-param-data-table__param-data-table">
       <ux-table-column title="序号" type="index" align="center" min-width="60"/>
       <ux-table-column title="星上时间" field="satelliteTime" align="center" min-width="150"/>
+      <ux-table-column title="插入时间" field="insertTime" align="center" min-width="150"/>
       <ux-table-column v-for="param in searchCondition.selectedParams" :key="param.id"
                        :title="param.paraName" :min-width="getColumnWidth(param.paraName)" resizable align="center">
         <template slot-scope="{ row }">
