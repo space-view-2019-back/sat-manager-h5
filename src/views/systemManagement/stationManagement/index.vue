@@ -193,10 +193,39 @@ export default {
     },
     // 启用
     enableFun (params) {
+      vm.getChildId()
       vm.changeStatus(true)
+    },
+    // 多选找到下属ID
+    getChildId () {
+      const ids = vm.stationids
+      let arr = null
+      const idsArr = []
+      if (ids && ids.length > 0) {
+        arr = ids.split(',')
+        arr.forEach(v => {
+          this.tableData.forEach(c => {
+            if (v === c.id) {
+              if (c.stationDetails && c.stationDetails.length > 0) {
+                c.stationDetails.forEach(e => {
+                  idsArr.push(e.id)
+                })
+              }
+            }
+          })
+        })
+        const newList = new Set(idsArr)
+        let str = ''
+        newList.forEach(v => {
+          str += v + ','
+        })
+        console.log(str)
+        vm.functionIds = str.slice(0, str.length - 1)
+      }
     },
     // 禁用
     unEnableFun (params) {
+      vm.getChildId()
       vm.changeStatus(false)
     },
     changeFun (params) {
@@ -209,7 +238,7 @@ export default {
     // 启用禁用
     changeStatus (isEnabled) {
       const ids = vm.functionIds
-      if (ids.length < 1) {
+      if (!ids || ids.length < 1) {
         this.$message.warning('请至少选择一项进行操作!')
         return
       }
