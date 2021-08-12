@@ -12,7 +12,7 @@
 </template>
 
 <script>
-import userProfileModel from 'api/sat-userProfile/userProfileModel'
+import userProfileModel from 'api/sat-user/SubscribeModel'
 import rightComponent from './components/rightComponent'
 import leftComponent from './components/leftComponent'
 

@@ -56,7 +56,7 @@
 </template>
 
 <script>
-import userProfileModel from 'api/sat-userProfile/userProfileModel'
+import userProfileModel from 'api/sat-user/SubscribeModel'
 
 export default {
   name: 'notificationCenter',

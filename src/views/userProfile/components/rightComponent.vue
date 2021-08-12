@@ -214,7 +214,7 @@
 
 <script>
 import { uniqBy } from 'lodash'
-import userProfileModel from 'api/sat-userProfile/userProfileModel'
+import userProfileModel from 'api/sat-user/SubscribeModel'
 import SatelliteModel from 'api/sat-satellite/SatelliteModel'
 import notificationCenter from './notificationCenter'
 
