@@ -2,38 +2,76 @@
   <div v-if="displayType===1">
     <div class="param-query-param-data-table__operation-container">
       <div>
-        <el-button icon="el-icon-share" size="small" @click="exportToExcel">数据导出</el-button>
-        <el-button type="primary" icon="el-icon-pie-chart" size="small" @click="tableToChart">生成图表</el-button>
+        <el-button
+          icon="el-icon-share"
+          size="small"
+          @click="openExportMessageBox">
+          数据导出
+        </el-button>
+        <el-button
+          type="primary"
+          icon="el-icon-pie-chart"
+          size="small"
+          @click="tableToChart">
+          生成图表
+        </el-button>
       </div>
       <span>{{ `当前查询${searchCondition.selectedParams.length}个参数` }}</span>
     </div>
 
-    <ux-grid ref="paramDataTable" size="small" use-virtual beautifyTable
-             :border='false' :height="getTableHeight" show-body-overflow="tooltip"
-             v-loading.body="table.isLoading"
-             element-loading-text="参数查询中..."
-             element-loading-spinner="el-icon-loading"
-             element-loading-background="rgba(255, 255, 255, 0.8)"
-             class="param-query-param-data-table__param-data-table">
+    <ux-grid
+      ref="paramDataTable" size="small"
+      use-virtual beautifyTable
+      :border='false' :height="getTableHeight"
+      show-body-overflow="tooltip"
+      v-loading.body="table.isLoading"
+      element-loading-text="参数查询中..."
+      element-loading-spinner="el-icon-loading"
+      element-loading-background="rgba(255, 255, 255, 0.8)"
+      class="param-query-param-data-table__param-data-table">
       <ux-table-column title="序号" type="index" align="center" min-width="60"/>
-      <ux-table-column title="星上时间" field="satelliteTime" align="center" min-width="150"/>
-      <ux-table-column title="插入时间" field="insertTime" align="center" min-width="150"/>
-      <ux-table-column v-for="param in searchCondition.selectedParams" :key="param.id"
-                       :title="param.paraName" :min-width="getColumnWidth(param.paraName)" resizable align="center">
-        <template slot-scope="{ row }">
-          <div v-html="getParaValue(row,param.id)"
-               :style="{'text-align':param.paraName==='指令上注信息'?'left':'center',...getParaValueStyle(row,param.id)}"
-               style="white-space: pre-wrap">
-          </div>
-        </template>
-      </ux-table-column>
+      <ux-table-column v-if="searchCondition.timeType===1"
+                       title="星上时间" field="satelliteTime" align="center" min-width="150"/>
+      <ux-table-column v-if="searchCondition.timeType===2"
+                       title="插入时间" field="insertTime" align="center" min-width="150"/>
+      <template v-for="param in searchCondition.selectedParams">
+        <ux-table-column :key="param.id" :title="param.paraName" :min-width="getColumnWidth(param.paraName)" resizable
+                         align="center">
+          <template slot-scope="{ row }">
+            <div v-html="getParaValue(row,param.id)"
+                 :style="{'text-align':param.paraName==='指令上注信息'?'left':'center',...getParaValueStyle(row,param.id)}"
+                 style="white-space: pre-wrap">
+            </div>
+          </template>
+        </ux-table-column>
+        <ux-table-column
+          v-if="searchCondition.timeType===1 && param.paraName!=='指令上注信息'"
+          :key="'insertTime_'+param.id"
+          :title="`${param.paraName.split('_')[0]}_插入时间`"
+          min-width="160" resizable align="center">
+          <template slot-scope="{ row }">
+            <div v-text="row[param.id].insertTime"/>
+          </template>
+        </ux-table-column>
+        <ux-table-column
+          v-if="searchCondition.timeType===2 && param.paraName!=='指令上注信息'"
+          :key="'satelliteTime_'+param.id"
+          :title="`${param.paraName.split('_')[0]}_星上时间`"
+          min-width="160" resizable align="center">
+          <template slot-scope="{ row }">
+            <div v-text="row[param.id].satelliteTime"/>
+          </template>
+        </ux-table-column>
+      </template>
     </ux-grid>
 
     <div class="param-query-param-data-table__pagination-container">
-      <el-pagination background layout="total,prev, pager, next,jumper"
-                     :page-size="table.page.size" :total="table.page.total"
-                     :current-page.sync="table.page.current"
-                     @current-change="queryByCondition(table.page.current)"/>
+      <el-pagination
+        background layout="total,prev, pager, next,jumper"
+        :total="table.page.total"
+        :page-size="table.page.size"
+        :current-page.sync="table.page.current"
+        @current-change="queryByCondition(table.page.current)"/>
     </div>
   </div>
 </template>
@@ -42,6 +80,7 @@
 
 import { mapState } from 'vuex'
 import pakoUtil from 'utils/pakoUtil'
+import exportUtil from 'utils/exportUtil'
 import ParamDataModel from 'api/sat-telemetry/ParamDataModel'
 
 export default {
@@ -68,10 +107,46 @@ export default {
   },
   methods: {
     /**
+     * 打开导出MessageBox
+     */
+    openExportMessageBox () {
+      this.$confirm('是否导出当前查询条件数据？', '提示', {
+        confirmButtonText: '确定',
+        cancelButtonText: '取消',
+        type: 'warning'
+      }).then(() => {
+        this.exportToExcel()
+      }).catch(() => {
+        this.$message({
+          type: 'info',
+          message: '导出操作取消'
+        })
+      })
+    },
+    /**
      * 导出Excel
      */
     exportToExcel () {
-      this.$toastUtil.showMessage('功能开发中,敬请期待！', 'success')
+      let {
+        timeType,
+        timeRange,
+        dataType,
+        isShowInstructionInfo,
+        selectedParams
+      } = this.searchCondition
+
+      if (!timeRange || timeRange.length !== 2) {
+        this.$toastUtil.showMessage('未选择查询时间范围！', 'error')
+        return
+      }
+      if (!selectedParams || selectedParams.length === 0) {
+        this.$toastUtil.showMessage('未选择查询参数！', 'error')
+        return
+      }
+      let paramIds = selectedParams.map(item => item.id)
+      let promise = ParamDataModel.exportToExcel(this.satellite.id, paramIds, dataType, timeType
+        , [timeRange[0], timeRange[1]], isShowInstructionInfo)
+      promise.then(response => exportUtil.exportExcel(response.data, response))
     },
     /**
      * table转换成Chart
@@ -94,6 +169,15 @@ export default {
         isShowInstructionInfo,
         selectedParams
       } = this.searchCondition
+
+      if (!timeRange || timeRange.length !== 2) {
+        this.$toastUtil.showMessage('未选择查询时间范围！', 'error')
+        return
+      }
+      if (!selectedParams || selectedParams.length === 0) {
+        this.$toastUtil.showMessage('未选择查询参数！', 'error')
+        return
+      }
 
       let searchStartDate = new Date(timeRange[0])
       let searchEndDate = new Date(timeRange[1])
@@ -124,12 +208,9 @@ export default {
       // this.$toastUtil.showMessage(`查询时间范围（${this.$dateUtil.formatByDefault(startDate)}==>${this.$dateUtil.formatByDefault(endDate)}）`, 'success', 10000)
 
       /* 根据查询时间进行参数查询 */
-      let paramIds = selectedParams.map(item => {
-        return item.id
-      })
+      let paramIds = selectedParams.map(item => item.id)
       let promise = await ParamDataModel.queryForTable(this.satellite.id, paramIds, dataType, timeType
-        , [this.$dateUtil.formatByDefault(startDate), this.$dateUtil.formatByDefault(endDate)]
-        , isShowInstructionInfo)
+        , [this.$dateUtil.formatByDefault(startDate), this.$dateUtil.formatByDefault(endDate)], isShowInstructionInfo)
       if (!promise.data.status) {
         this.$toastUtil.showMessage(`参数历史查询失败，原因：${promise.data.msg}`)
         return
@@ -200,7 +281,7 @@ export default {
     getColumnWidth () {
       return function (paraName) {
         if (paraName === '指令上注信息') {
-          return 300
+          return 200
         }
         return paraName.length * 14
       }
