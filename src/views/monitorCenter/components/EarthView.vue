@@ -100,7 +100,6 @@ export default {
     },
     async getCzmlData (satelliteIds) {
       let result = await TleModel.getCzmlByCondition(satelliteIds)
-      console.log(result)
       this.czml = result.data
     }
   },

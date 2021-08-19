@@ -23,7 +23,7 @@
         </div>
 
         <el-dropdown-menu class="user-dropdown" slot="dropdown">
-          <router-link class="inlineBlock" to="/">
+          <router-link class="inlineBlock" to="/userProfile">
             <el-dropdown-item>用户中心</el-dropdown-item>
           </router-link>
           <el-dropdown-item divided>
