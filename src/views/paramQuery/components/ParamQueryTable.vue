@@ -220,6 +220,7 @@ export default {
         this.$toastUtil.showMessage(`${this.$dateUtil.formatByDefault(startDate)}到${this.$dateUtil.formatByDefault(endDate)}之间无历史参数数据！`, 'warning', 10000)
       }
       this.$refs.paramDataTable.reloadData(data)
+      this.$refs.paramDataTable.doLayout()
       this.table.isLoading = false
     }
   },
