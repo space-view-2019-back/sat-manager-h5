@@ -16,13 +16,6 @@ export default {
       this.$toastUtil.showNotification('提示', '系统尚未做移动端适配，页面布局可能错乱，浏览页面时隐藏菜单可获得更佳体验！'
         , 'error', '10000')
     }
-    /* 接收XX23所传来的token数据 */
-    window.addEventListener('message', function (e) {
-      if (e.source === window.parent) {
-        console.log(e.data)
-        localStorage.setItem('token', e.data)
-      }
-    }, false)
   }
 }
 </script>

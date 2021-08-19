@@ -36,6 +36,8 @@ import animated from 'animate.css'
 /* VueCesium */
 import VueCesium from 'vue-cesium'
 
+import listen23Promise from 'utils/listen23Promise'
+
 Vue.use(directives)
 Vue.use(ElementUI)
 Vue.use(UmyUi)
@@ -62,8 +64,10 @@ Vue.prototype.$EventBus = new Vue()
 
 Vue.config.productionTip = false
 
-new Vue({
-  router,
-  store,
-  render: h => h(App)
-}).$mount('#app')
+listen23Promise().then(() => {
+  new Vue({
+    router,
+    store,
+    render: h => h(App)
+  }).$mount('#app')
+})
