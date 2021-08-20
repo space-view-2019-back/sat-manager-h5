@@ -50,7 +50,7 @@
           :title="`${param.paraName.split('_')[0]}_插入时间`"
           min-width="160" resizable align="center">
           <template slot-scope="{ row }">
-            <div v-text="row[param.id].insertTime"/>
+            <div v-text="row[param.id]&&row[param.id].insertTime"/>
           </template>
         </ux-table-column>
         <ux-table-column
@@ -59,7 +59,7 @@
           :title="`${param.paraName.split('_')[0]}_星上时间`"
           min-width="160" resizable align="center">
           <template slot-scope="{ row }">
-            <div v-text="row[param.id].satelliteTime"/>
+            <div v-text="row[param.id]&&row[param.id].satelliteTime"/>
           </template>
         </ux-table-column>
       </template>
@@ -220,7 +220,7 @@ export default {
         this.$toastUtil.showMessage(`${this.$dateUtil.formatByDefault(startDate)}到${this.$dateUtil.formatByDefault(endDate)}之间无历史参数数据！`, 'warning', 10000)
       }
       this.$refs.paramDataTable.reloadData(data)
-      this.$refs.paramDataTable.doLayout()
+      this.$refs.paramDataTable.doLayout(true)
       this.table.isLoading = false
     }
   },
