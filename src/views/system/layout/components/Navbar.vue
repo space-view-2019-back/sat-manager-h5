@@ -47,7 +47,7 @@ export default {
   },
   data () {
     return {
-      logoUrl: require('../../../assets/images/logo/qxsj-logo.png')
+      logoUrl: require('../../../../assets/images/logo/qxsj-logo.png')
     }
   },
   methods: {

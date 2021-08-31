@@ -10,7 +10,7 @@
 <script>
 import leaflet from 'leaflet'
 import Map from '@/utils/map'
-import FunctionMenuCard from 'views/demandManagement/components/FunctionMenuCard'
+import FunctionMenuCard from './FunctionMenuCard'
 
 export default {
   name: 'MapView.vue',
