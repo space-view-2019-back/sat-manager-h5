@@ -5,10 +5,12 @@ export default {
   /**
    * 根据卫星ID获取指令模板及模板详情
    * @param satelliteId 卫星id
+   * @param templateType 任务指令模板类型
    */
-  getInstructionTemplateDetails (satelliteId) {
+  getInstructionTemplateDetails (satelliteId, templateType) {
     return axios.post(`${globalVariable.baseUrl.satManager}/sat-instruction/instructionTemplate/getInstructionTemplateDetails`, {
-      satelliteId: satelliteId
+      satelliteId: satelliteId,
+      templateType: templateType
     })
   },
   /**

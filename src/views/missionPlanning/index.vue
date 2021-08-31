@@ -16,7 +16,15 @@
       <ResultDisplay class="result-display"/>
     </div>
 
-    <InstructionChoseDialog v-if="satellite"/>
+    <!-- 测控圈次设置 -->
+    <TelemetryPlanSetting
+      v-if="satellite"
+      :key="key.TelemetryPlanSetting"/>
+
+    <!-- 数传任务设置 -->
+    <DataTransmissionSetting
+      v-if="satellite"
+      :key="key.dataTransmissionSetting"/>
   </div>
 </template>
 
@@ -27,7 +35,8 @@ import ConditionBar from './components/ConditionBar'
 import TargetSelect from './components/TargetSelect'
 import ResultDisplay from './components/ResultDisplay'
 import MissionDisplay from './components/MissionDisplay'
-import InstructionChoseDialog from './components/InstructionChoseDialog'
+import TelemetryPlanSetting from './components/settingDialog/TelemetryPlanSetting'
+import DataTransmissionSetting from './components/settingDialog/DataTransmissionSetting'
 
 export default {
   components: {
@@ -36,10 +45,28 @@ export default {
     TargetSelect,
     ResultDisplay,
     MissionDisplay,
-    InstructionChoseDialog
+    TelemetryPlanSetting,
+    DataTransmissionSetting
   },
   data () {
-    return {}
+    return {
+      key: {
+        telemetryPlanSetting: 'telemetryPlanSetting',
+        dataTransmissionSetting: 'dataTransmissionSetting'
+      }
+    }
+  },
+  mounted () {
+    this.$EventBus.$on('resetTelemetryPlanSetting', () => {
+      this.key.telemetryPlanSetting = this.$fun.getUUID()
+    })
+    this.$EventBus.$on('resetDataTransmissionSetting', () => {
+      this.key.dataTransmissionSetting = this.$fun.getUUID()
+    })
+  },
+  beforeDestroy () {
+    this.$EventBus.$off('resetTelemetryPlanSetting')
+    this.$EventBus.$off('resetDataTransmissionSetting')
   },
   methods: {},
   computed: {
@@ -72,8 +99,6 @@ export default {
     margin-top: 0.1%;
     width: 100%;
     height: 86.3%;
-    box-shadow: 0 2px 1px 0 rgba(0, 0, 0, .1);
-    border: 1px solid #EBEEF5;
     background-color: #F1F1F1;
     display: flex;
     justify-content: space-between;
@@ -89,8 +114,6 @@ export default {
       justify-content: space-between;
 
       .target-select, .mission-display {
-        box-shadow: 0 2px 1px 0 rgba(0, 0, 0, .1);
-        border: 1px solid #EBEEF5;
         background-color: #FFF;
         width: 100%;
       }

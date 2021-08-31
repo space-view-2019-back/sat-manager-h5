@@ -72,8 +72,7 @@ export default {
       let endTime = dateUtil.formatByDefault(dateUtil.plusDay(new Date(startTime), 1))
       let missionType = null
       let stationId = null
-      let targetId = null
-      let promise = await TaskPlanModel.getPlansByCondition(satelliteId, missionType, startTime, endTime, stationId, targetId)
+      let promise = await TaskPlanModel.getPlansByCondition(satelliteId, missionType, startTime, endTime, stationId)
       let res = promise.data.info
       let _this = this
       res.forEach(function (item) {
@@ -145,11 +144,13 @@ export default {
 #mission-plan-card {
   position: relative;
 }
+
 .table-container {
   overflow: scroll;
   font-size: 0.8rem;
   -webkit-overflow-scrolling: touch;
 }
+
 tbody tr:hover {
   background-color: #4894EB;
 }

@@ -59,7 +59,7 @@ export default {
         }, {
           value: '数传',
           label: '数传任务',
-          disabled: true
+          disabled: false
         }, {
           value: '测控|数传',
           label: '测控+数传任务',
@@ -76,9 +76,13 @@ export default {
       timePickerOptions: {
         shortcuts: [
           this.$fun.generateShortcut('近1天', 'day', -2, true),
+          this.$fun.generateShortcut('近2天', 'day', -3, true),
           this.$fun.generateShortcut('近3天', 'day', -4, true),
-          this.$fun.generateShortcut('近7天', 'day', -8, true),
-          this.$fun.generateShortcut('近1月', 'month', -1, true)
+          this.$fun.generateShortcut('近4天', 'day', -5, true),
+          this.$fun.generateShortcut('近5天', 'day', -6, true),
+          this.$fun.generateShortcut('近6天', 'day', -7, true),
+          this.$fun.generateShortcut('近1周', 'day', -8, true),
+          this.$fun.generateShortcut('近2周', 'day', -15, true)
         ]
       },
       condition: {
