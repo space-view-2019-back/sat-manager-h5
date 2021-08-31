@@ -62,7 +62,7 @@
       <u-table-column align="center" label="操作" min-width="100">
         <template slot-scope="{row}">
           <el-button v-if="row.taskType==='测控'" type="text" @click="editPlanInstructions(row)">编辑指令</el-button>
-          <el-button v-if="row.taskType==='数传'" type="text" @click="editDataTransmissionSetting(row)">上注圈次</el-button>
+          <el-button v-if="row.taskType==='数传'" type="text" @click="editDataTransmissionSetting(row)">数传设置</el-button>
         </template>
       </u-table-column>
     </u-table>
@@ -118,6 +118,8 @@ export default {
     /* 当数传任务设置被设定 */
     this.$EventBus.$on('onDataTransmissionSettingConfirmed', (setting) => {
       let task = this.resultTable.data.find(item => item.uuid === setting.taskRow.uuid)
+      this.$set(task, 'startTime', setting.taskStartTime)
+      this.$set(task, 'endTime', setting.taskEndTime)
       this.$set(task, 'settings', setting)
       this.$EventBus.$emit('resetDataTransmissionSetting')
     })

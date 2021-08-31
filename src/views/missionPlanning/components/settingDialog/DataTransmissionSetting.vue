@@ -47,6 +47,23 @@
         <el-form>
           <el-form-item>
             <el-row>
+              <el-col :span="5">数传时间</el-col>
+              <el-col :span="9.5">
+                <el-date-picker
+                  v-model="setting.taskStartTime"
+                  type="datetime" placeholder="开始时间"
+                  value-format="yyyy-MM-dd HH:mm:ss"/>
+              </el-col>
+              <el-col :span="9.5">
+                <el-date-picker
+                  v-model="setting.taskEndTime"
+                  type="datetime" placeholder="结束时间"
+                  value-format="yyyy-MM-dd HH:mm:ss"/>
+              </el-col>
+            </el-row>
+          </el-form-item>
+          <el-form-item>
+            <el-row>
               <el-col :span="5">任务模板</el-col>
               <el-col :span="19">
                 <el-select
@@ -133,6 +150,8 @@ export default {
       },
       setting: {
         taskRow: null,
+        taskStartTime: null,
+        taskEndTime: null,
         telemetryPlanId: null,
         template: null,
         templateUserOptions: {}
@@ -158,6 +177,8 @@ export default {
   methods: {
     async showDataTransmissionSetting (taskRow) {
       this.isVisible = true
+      this.setting.taskStartTime = taskRow.startTime
+      this.setting.taskEndTime = taskRow.endTime
       await this.initPlanTable(taskRow)
       await this.initInstructionTemplates()
     },
