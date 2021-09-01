@@ -16,7 +16,7 @@
 
         <!-- 圈次选择面包屑 -->
         <el-link type="primary" @click.stop="openPlanSelectPage">
-          {{ `${currentPlan.code ? currentPlan.code + ' ' + currentPlan.station : '圈次选择'}` }}
+          {{ `${currentPlan ? currentPlan.code + ' ' + currentPlan.station : '圈次选择'}` }}
         </el-link>
       </el-button>
 
@@ -61,6 +61,7 @@ export default {
       let planInfo = promise.data.info
       if (!planInfo) {
         this.$toastUtil.showMessage('当前卫星无上一圈或正过境圈次！', 'warning', 5000)
+        store.commit('instructionSend/SET_CURRENT_PLAN', null)
         return
       }
       store.commit('instructionSend/SET_CURRENT_PLAN', planInfo)

@@ -175,7 +175,7 @@ export default {
       }
       frameChartObj.setOption(options)
 
-      if (this.currentPlan.id === telemetryPlanId) {
+      if (this.currentPlan && this.currentPlan.id === telemetryPlanId) {
         setTimeout(() => {
           this.frameChart.updateTimeOutId = this.updateFrameQualityChart(telemetryPlanId)
         }, 700)
@@ -190,7 +190,7 @@ export default {
   },
   watch: {
     currentPlan (newValue, oldValue) {
-      if (!newValue.id) {
+      if (!newValue) {
         return
       }
       this.updateFrameQualityChart(newValue.id)

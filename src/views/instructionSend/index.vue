@@ -68,7 +68,7 @@ export default {
   },
   beforeDestroy () {
     store.commit('instructionSend/SET_QUEUE_STATUS', null)
-    store.commit('instructionSend/SET_CURRENT_PLAN', {})
+    store.commit('instructionSend/SET_CURRENT_PLAN', null)
   },
   data () {
     return {}
