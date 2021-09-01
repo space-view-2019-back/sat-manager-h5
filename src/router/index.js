@@ -27,7 +27,7 @@ export const constantRouterMap = [
   {
     name: '首页',
     path: '/',
-    component: _import('layout/Layout'),
+    component: _import('system/layout/Layout'),
     redirect: '/dashboard',
     hidden: true,
     children: [
