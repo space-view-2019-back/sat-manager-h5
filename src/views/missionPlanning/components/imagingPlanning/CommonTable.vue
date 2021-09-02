@@ -1,0 +1,134 @@
+<template>
+  <div class="imaging-common-table">
+    <el-table
+      :ref="refs"
+      :data="data"
+      :height="height"
+      header-cell-class-name="table-header-style"
+      stripe
+      style="width: 100%"
+      @selection-change="handleSelectionChange"
+    >
+      <el-table-column v-if="isShowSelection" type="selection" width="55"></el-table-column>
+      <el-table-column v-if="isShowIndex" label="序号" type="index" width="55"></el-table-column>
+      <template v-for="(item, index) in tableColumn">
+        <el-table-column
+          :key="index"
+          :label="item.label"
+          :prop="item.prop"
+          :sortable="!!item.sortable"
+          :width="item.width">
+          <template slot-scope="scope">
+            <span v-if="item.render">{{ item.render(scope.row) }} </span>
+            <span v-else>{{ scope.row[item.prop] }}
+            </span>
+          </template>
+        </el-table-column>
+      </template>
+      <el-table-column :width="configWidth" label="操作">
+        <template slot-scope="scope">
+          <template v-for="(item, index) in tableConfig">
+            <el-button
+              :key="index"
+              :type="item.type"
+              size="mini"
+              @click="optionEvent(item.event, scope.row, scope.$index)"
+            >{{ item.label }}
+            </el-button>
+          </template>
+        </template>
+      </el-table-column>
+    </el-table>
+  </div>
+</template>
+
+<script>
+export default {
+  name: 'CommonTable',
+  props: {
+    height: {
+      type: Number,
+      default: () => {
+        return 240
+      }
+    },
+    refs: {
+      type: String,
+      default: () => {
+        return ''
+      }
+    },
+    configWidth: {
+      type: Number,
+      default: () => {
+        return 120
+      }
+    },
+    tableData: {
+      type: Array,
+      default: () => {
+        return []
+      }
+    },
+    isShowSelection: {
+      type: Boolean,
+      default: () => {
+        return false
+      }
+    },
+    isShowIndex: {
+      type: Boolean,
+      default: () => {
+        return false
+      }
+    },
+    tableColumn: {
+      type: Array,
+      default: () => {
+        return []
+      }
+    },
+    tableConfig: {
+      type: Array,
+      default: () => {
+        return []
+      }
+    }
+  },
+  data () {
+    return {
+      data: this.tableData
+    }
+  },
+  watch: {
+    tableData (data) {
+      this.data = data
+    }
+  },
+  methods: {
+    handleSelectionChange (e) {
+      this.$emit('selectionChangeFun', e)
+    }, // 向父组件传递操作行事件
+    optionEvent (event, row, index) {
+      if (event) {
+        this.$emit('optionEvent', {
+          event,
+          row,
+          index
+        })
+      }
+    }, // 清空表格选中状态
+    setCurrent (ref) {
+      this.$refs[ref]?.clearSelection()
+    }
+  }
+}
+</script>
+
+<style lang="scss">
+.imaging-common-table {
+  .el-table__body-wrapper::-webkit-scrollbar {
+    display: none !important;
+  }
+}
+</style>

@@ -1,7 +1,7 @@
 import axios from 'utils/http'
 import globalVariable from 'utils/globalVariable'
-const urlPath = globalVariable.baseUrl.satManager
-// const urlPath = globalVariable.baseUrl.mockUrl1
+// const urlPath = globalVariable.baseUrl.satManager
+const urlPath = globalVariable.baseUrl.mockUrl1
 
 class UserProfileModel {
   /**
@@ -175,10 +175,12 @@ class UserProfileModel {
   /**
    * 新增参数订阅
    *  @param params  需要修改的参数id集合
+   *  @param groupId  分组ID
    * */
-  saveUserSubscribe (params) {
+  saveUserSubscribe ({ params, groupId }) {
     return axios.post(`${urlPath}/sat-user/subscribe/saveSubscribe`, {
-      subscribeCondition: JSON.stringify(params)
+      subscribeCondition: JSON.stringify(params),
+      groupId
     })
   }
 }

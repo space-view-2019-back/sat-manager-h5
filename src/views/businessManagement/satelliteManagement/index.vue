@@ -44,6 +44,7 @@
       :robot-data="robotData"
       @sonEvent="sonEvent"
       @getRobotDetail="getRobotDetail"
+      :satellite-id = "satelliteId"
     />
   </div>
 </template>
@@ -110,7 +111,8 @@ export default {
         getRobot: 'getRobotDetail'
       },
       // 选中卫星ID
-      satelliteIds: ''
+      satelliteIds: '',
+      satelliteId: ''
     }
   },
   methods: {
@@ -157,6 +159,7 @@ export default {
       vm.option = true
       vm.isLoading = true
       vm.form = {}
+      this.satelliteId = null
       this.getRobotDetail(null)
       // vm.isVisible = true
     },
@@ -177,6 +180,7 @@ export default {
       vm.robotData = []
       vm.option = false
       const { id } = params
+      this.satelliteId = id
       this.getRobotDetail(id)
     },
     // 获取卫星下属钉钉机器人

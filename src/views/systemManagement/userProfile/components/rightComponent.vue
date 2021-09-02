@@ -72,47 +72,61 @@
               </div>
             </div>
             <div class="configuration-table">
-              <el-table
-                ref="paramTable"
-                :data="paramsData"
-                header-cell-class-name="table-header-style"
-                height="280"
-                style="width: 100%"
-                @selection-change="paramSelection">
-                <el-table-column type="selection" width="55"/>
-                <el-table-column label="参数代号" prop="paraCode"></el-table-column>
-                <el-table-column label="参数名称" prop="paraName" width="240"></el-table-column>
-                <el-table-column label="所属卫星" prop="satelliteName"></el-table-column>
-                <el-table-column label="最新状态">
-                  <template slot-scope="{row}">
+              <el-collapse v-model="activeSubName" accordion>
+                <template v-for="(value,key,index) in subList">
+                  <el-collapse-item :key="key" :title="key" :name="index">
+                    <template slot="title">
+                     <div class="el-collapse-item-name">
+                       <div> {{key}} </div>
+                       <div class="el-collapse-button-button-item">
+                         <el-button size="mini" @click.stop="deleteGroupFun(key, value[0].id)">删除</el-button>
+                       </div>
+                     </div>
+                    </template>
+                    <el-table
+                      :ref="'paramTable'+ index"
+                      :data="value[0].params"
+                      header-cell-class-name="table-header-style"
+                      max-height="280"
+                      style="width: 100%"
+                      @selection-change="paramSelection">
+                      <el-table-column type="selection" width="55"/>
+                      <el-table-column label="参数代号" prop="paraCode"></el-table-column>
+                      <el-table-column label="参数名称" prop="paraName" width="240"></el-table-column>
+                      <el-table-column label="所属卫星" prop="satelliteName"></el-table-column>
+                      <el-table-column label="最新状态">
+                        <template slot-scope="{row}">
                     <span :class="row.paraValueType === 1 ? 's' : 'status-box-enable' " class="status-box">
                        {{ row.paraValueType === 1 ? '有效' : '无效' }}
                     </span>
-                  </template>
-                </el-table-column>
-                <el-table-column label="历史范围" prop="launchTime">
-                  <template slot-scope="{row}">
-                    <span>[{{ row.minValue }}, {{ row.maxValue }} ]</span>
-                  </template>
-                </el-table-column>
-                <el-table-column label="累计异常计数" prop="errorCount" width="120"></el-table-column>
-                <el-table-column label="规则更动">
-                  <template slot-scope="{row}">
-                    <el-button type="text" @click="rulSubFun(row)">{{
-                        row.isParamRuleReminder ? '取消订阅' : '订阅'
-                      }}
-                    </el-button>
-                  </template>
-                </el-table-column>
-                <el-table-column label="异常报警">
-                  <template slot-scope="{row}">
-                    <el-button type="text" @click="abnormalSubFun(row)">{{
-                        row.isParamErrorAlarm ? '取消订阅' : '订阅'
-                      }}
-                    </el-button>
-                  </template>
-                </el-table-column>
-              </el-table>
+                        </template>
+                      </el-table-column>
+                      <el-table-column label="历史范围" prop="launchTime">
+                        <template slot-scope="{row}">
+                          <span>[{{ row.minValue }}, {{ row.maxValue }} ]</span>
+                        </template>
+                      </el-table-column>
+                      <el-table-column label="累计异常计数" prop="errorCount" width="120"></el-table-column>
+                      <el-table-column label="规则更动">
+                        <template slot-scope="{row}">
+                          <el-button type="text" @click="rulSubFun(row)">{{
+                              row.isParamRuleReminder ? '取消订阅' : '订阅'
+                            }}
+                          </el-button>
+                        </template>
+                      </el-table-column>
+                      <el-table-column label="异常报警">
+                        <template slot-scope="{row}">
+                          <el-button type="text" @click="abnormalSubFun(row)">{{
+                              row.isParamErrorAlarm ? '取消订阅' : '订阅'
+                            }}
+                          </el-button>
+                        </template>
+                      </el-table-column>
+                    </el-table>
+                  </el-collapse-item>
+                </template>
+              </el-collapse>
             </div>
           </div>
         </div>
@@ -206,8 +220,26 @@
       </div>
       <div slot="footer" class="dialog-footer">
         <el-button @click="subParamsVisible = false">取 消</el-button>
-        <el-button type="primary" @click="saveTableSub">保存</el-button>
+        <el-button type="primary" @click="groupVisible = true">保存</el-button>
       </div>
+    </el-dialog>
+    <el-dialog
+      :visible.sync="groupVisible"
+      title="订阅组"
+      width="40%">
+      <el-form :inline="true">
+        <el-form-item label="订阅组">
+          <el-select v-model="groupId" placeholder="请选择订阅组">
+            <template v-for="item in groupList">
+              <el-option :key="item.id" :label="item.groupName" :value="item.id"></el-option>
+            </template>
+          </el-select>
+        </el-form-item>
+      </el-form>
+      <span slot="footer" class="dialog-footer">
+        <el-button @click="groupVisible = false">取 消</el-button>
+        <el-button type="primary" @click="saveTableSub">确 定</el-button>
+      </span>
     </el-dialog>
   </div>
 </template>
@@ -217,6 +249,7 @@ import { uniqBy } from 'lodash'
 import userProfileModel from 'api/sat-user/SubscribeModel'
 import SatelliteModel from 'api/sat-satellite/SatelliteModel'
 import notificationCenter from './notificationCenter'
+import UserModel from 'api/sat-user/UserModel'
 
 export default {
   name: 'rightComponent',
@@ -271,15 +304,37 @@ export default {
       }, // 可选参数
       usableTable: [],
       usableIds: [],
-      pageTotal: 0
+      pageTotal: 0,
+      // 用户订阅组
+      subList: {},
+      activeSubName: 1,
+      groupList: [],
+      groupVisible: false,
+      groupId: null
     }
   },
   created () {
     this.getData()
+    this.getSubData()
+    this.queryGroupList()
   },
   methods: {
     resetForm () {
       this.$refs.permissionForm.resetFields()
+    },
+    // 查询用户订阅组信息及其下参数信息
+    async getSubData () {
+      const res = await UserModel.queryAllGroup()
+      const {
+        data: {
+          status,
+          info
+        }
+      } = res
+      if (status) {
+        console.log(info)
+        this.subList = info
+      }
     },
     async getData () {
       // 获取卫星列表
@@ -319,11 +374,12 @@ export default {
       }
     }, // 用户已订阅参数
     async userAlreadyParam () {
-      const res = await userProfileModel.subscribableParam()
-      if (res.data.status) {
-        const { data: { info } } = res
-        this.paramsData = info
-      }
+      await this.getSubData()
+      // const res = await userProfileModel.subscribableParam()
+      // if (res.data.status) {
+      //   const { data: { info } } = res
+      //   this.paramsData = info
+      // }
     }, // 新增权限批量申请
     addPersonList () {
       console.log('新增')
@@ -444,6 +500,7 @@ export default {
         current: 1,
         size: 10
       }
+      this.groupId = null
       this.getConfigFun(true)
     }, // 获取可订阅接口
     async getConfigFun (isLoading = false) {
@@ -482,8 +539,12 @@ export default {
       this.getConfigFun()
     }, // 保存,
     async saveTableSub () {
+      if (!this.groupId) {
+        this.$message.warning('必须选择一个订阅组')
+        return
+      }
       const arr = this.usableIds
-      if (arr.length < 0) {
+      if (arr.length < 1) {
         this.$message.warning('请选择参数')
         return
       }
@@ -491,21 +552,20 @@ export default {
       arr.forEach(v => {
         const {
           id,
-          satelliteId,
-          satelliteName
+          satelliteId
         } = v
         const obj = {
           id,
-          satelliteId,
-          satelliteName
+          satelliteId
         }
         newArr.push(obj)
       })
-      const res = await userProfileModel.saveUserSubscribe(newArr)
+      const res = await userProfileModel.saveUserSubscribe({ params: newArr, groupId: this.groupId })
       console.log(res)
       if (res.data.status) {
         const { data: { info } } = res
         this.subParamsVisible = false
+        this.groupVisible = false
         this.$message.success(info)
         await this.userAlreadyParam()
       }
@@ -570,6 +630,43 @@ export default {
         await this.userAlreadyParam()
         this.$message.success(res.data.info)
       }
+    },
+    // 删除分组
+    deleteGroupFun (name, id) {
+      const that = this
+      that.$confirm(`操作将删除${name} 分组, 是否继续?`, '提示', {
+          confirmButtonText: '确定',
+          cancelButtonText: '取消',
+          type: 'warning'
+        }).then(async () => {
+          const res = await UserModel.deleteAllGroup(id)
+          const { data: { status } } = res
+          if (status) {
+            await this.getSubData()
+            that.$message({
+              type: 'success',
+              message: '删除成功!'
+            })
+          } else {
+            that.$message({
+              type: 'warning',
+              message: '删除失败!'
+            })
+          }
+        }).catch(() => {})
+    },
+    // 查询订阅组
+    async queryGroupList () {
+      const res = await UserModel.queryGroupMsg()
+      const {
+        data: {
+          status,
+          info
+        }
+      } = res
+      if (status) {
+        this.groupList = info
+      }
     }
   },
   components: {
@@ -595,6 +692,8 @@ export default {
   }
 
   .configuration-table {
+    overflow-y: scroll;
+    height: 280px;
     .table-header-style {
       background-color: rgba(250, 250, 250, 1);
       border: 1px solid rgba(232, 232, 232, 1);
@@ -773,6 +872,14 @@ export default {
 
     .el-select {
       width: 100%;
+    }
+  }
+  .el-collapse-item-name {
+    display: flex;
+    width: 100%;
+    justify-content: space-between;
+    .el-collapse-button-button-item {
+      margin-right: 10px;
     }
   }
 }

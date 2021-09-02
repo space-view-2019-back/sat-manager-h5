@@ -1,0 +1,321 @@
+<template>
+  <div class="imaging-tabs">
+    <el-tabs v-model="activeName" @tab-click="handleClick">
+      <el-tab-pane label="新建目标" name="first">
+        <common-header>
+          <template #title>
+            当前选中了<span class="color">{{ addTargetLength }}</span>项
+            <span class="color" @click="clearTableSelection('targetRef')">清除选择</span>
+            <span class="color">添加需求</span>
+          </template>
+        </common-header>
+        <common-table
+          ref="targetRef"
+          :config-width="160"
+          :is-show-index="true"
+          :is-show-selection="true"
+          :table-column="targetColumn"
+          :table-config="targetConfig"
+          :table-data="targetTable"
+          refs="targetRef"
+          @optionEvent="optionEvent"
+          @selectionChangeFun="targetSelectChange"
+        >
+        </common-table>
+        <div class="imaging-btn-list">
+          <el-button class="tab-active-button" @click="dialogVisible = true">开始分析</el-button>
+          <el-button @click="clearAllTarget">清空所有</el-button>
+        </div>
+      </el-tab-pane>
+      <el-tab-pane label="需求列表" name="second">
+        <div class="demand-put">
+          <el-input placeholder="请输入内容" size="mini"/>
+          <el-button type="primary">搜索</el-button>
+        </div>
+        <common-header>
+          <template #title>
+            当前选中了<span class="color">{{ addTargetLength }}</span>项
+            <span class="color" @click="clearTableSelection('demandRef')">清除选择</span>
+            <span class="color">添加需求</span>
+          </template>
+        </common-header>
+        <common-table
+          ref="demandRef"
+          :config-width="160"
+          :is-show-index="true"
+          :is-show-selection="true"
+          :table-column="demandColumn"
+          :table-config="demandConfig"
+          :table-data="demandTable"
+          refs="demandRef"
+          @optionEvent="optionEvent"
+          @selectionChangeFun="targetSelectChange"
+        >
+        </common-table>
+        <div class="imaging-btn-list">
+          <el-button class="tab-active-button">开始分析</el-button>
+          <el-button>删除需求</el-button>
+        </div>
+      </el-tab-pane>
+      <el-tab-pane label="分析结果" name="third">
+        <el-table
+          :data="addData"
+          header-cell-class-name="table-header-style"
+          stripe
+          style="width: 100%">
+          <el-table-column type="selection" width="55"></el-table-column>
+          <el-table-column label="序号" type="index" width="55"></el-table-column>
+          <el-table-column label="目标名称" prop="selection"></el-table-column>
+          <el-table-column label="需求类型" prop="selection"></el-table-column>
+          <el-table-column label="创建时间" prop="selection"></el-table-column>
+        </el-table>
+        <div class="imaging-btn-list">
+          <el-button class="tab-active-button">添加任务</el-button>
+          <el-button>删除结果</el-button>
+        </div>
+      </el-tab-pane>
+    </el-tabs>
+    <el-dialog
+      :modal-append-to-body="false"
+      :visible.sync="dialogVisible"
+      title="分析条件设置"
+      width="60%">
+      <el-table
+        :data="setData"
+        header-cell-class-name="table-header-style"
+        stripe
+        style="width: 100%">
+        <el-table-column label="目标区域" prop="selection"></el-table-column>
+        <el-table-column label="侧仰角(°)" prop="selection"></el-table-column>
+        <el-table-column label="俯仰角(°)" prop="selection"></el-table-column>
+        <el-table-column label="偏转角(°)" prop="selection"></el-table-column>
+        <el-table-column label="分析时间" prop="selection"></el-table-column>
+        <el-table-column label="选择轨道" prop="selection"></el-table-column>
+        <el-table-column label="操作">
+          <template>
+            <el-button type="text">编辑</el-button>
+            <el-button type="text">取消</el-button>
+          </template>
+        </el-table-column>
+      </el-table>
+      <div slot="footer" class="imaging-btn-list">
+        <el-button @click="dialogVisible = false">取 消</el-button>
+        <el-button class="tab-active-button" @click="dialogVisible = false">确 定</el-button>
+      </div>
+    </el-dialog>
+    <el-dialog
+      :modal-append-to-body="false"
+      :visible.sync="submitVisible"
+      title="需求提交"
+      width="50%">
+      <el-form ref="targetFrom" :model="targetFrom" label-width="100px">
+        <el-form-item label="任务命名">
+          <el-input v-model="targetFrom.name" placeholder="请输入自定义任务名称"></el-input>
+        </el-form-item>
+        <el-form-item label="所选卫星">
+          <el-select v-model="targetFrom.region" placeholder="请选择活动区域">
+            <el-option label="区域一" value="shanghai"></el-option>
+            <el-option label="区域二" value="beijing"></el-option>
+          </el-select>
+        </el-form-item>
+        <el-form-item label="云量限制">
+          <el-input v-model="targetFrom.name" placeholder="云量百分百,0-100,默认25"></el-input>
+        </el-form-item>
+        <el-form-item label="需求时间">
+          <el-date-picker
+            v-model="targetFrom.value"
+            end-placeholder="结束日期"
+            range-separator="至"
+            start-placeholder="开始日期"
+            type="daterange">
+          </el-date-picker>
+        </el-form-item>
+
+        <el-form-item label="拍摄频次">
+          <el-input v-model="targetFrom.name" placeholder="云量百分百,0-100,默认25">
+            <template slot="append">小时一次</template>
+          </el-input>
+        </el-form-item>
+        <el-form-item label="任务优先级">
+          <el-input v-model="targetFrom.name" placeholder="0-100,数值越小优先级越高,默认为100">
+          </el-input>
+        </el-form-item>
+        <el-form-item label="任务描述">
+          <el-input v-model="targetFrom.name" type="textarea">
+          </el-input>
+        </el-form-item>
+      </el-form>
+      <div slot="footer" class="dialog-footer">
+        <el-button @click="submitVisible = false">取 消</el-button>
+        <el-button type="primary" @click="submitVisible = false">确 定</el-button>
+      </div>
+    </el-dialog>
+  </div>
+</template>
+
+<script>
+import CommonHeader from './CommonHeader'
+import CommonTable from './CommonTable'
+import TargetModel from '@/api/sat-task/targetModel'
+import { mapGetters } from 'vuex'
+import store from 'store/store'
+// 引入防抖函数
+// import { debounce } from 'lodash'
+
+export default {
+  name: 'Tags',
+  data () {
+    return {
+      activeName: 'first', // 新建目标数据
+      addData: [],
+      dialogVisible: false,
+      submitVisible: false,
+      targetFrom: {},
+      setData: [], // 新建目标表格数据
+      // 新建目标表格选中数量
+      addTargetLength: 0,
+      targetConfig: [{
+        label: '删除目标',
+        type: 'text',
+        event: 'delTargetFun'
+      }, {
+        label: '添加需求',
+        type: 'text',
+        event: 'addTargetFun'
+      }],
+      targetColumn: [{
+        label: '目标区域',
+        prop: 'targetArea',
+        width: 110
+      }, {
+        label: '创建时间',
+        prop: 'createTime',
+        width: 160,
+        sortable: true
+      }],
+      demandColumn: [{
+        label: '目标名称',
+        prop: ''
+      }, {
+        label: '需求类型',
+        prop: ''
+      }, {
+        label: '创建时间',
+        prop: ''
+      }],
+      demandConfig: [{
+        label: '删除目标',
+        type: 'text'
+      }, {
+        label: '添加需求',
+        type: 'text'
+      }],
+      demandTable: []
+    }
+  },
+  components: {
+    CommonHeader,
+    CommonTable
+  },
+  computed: {
+    ...mapGetters(['targetTable', 'manualList'])
+  },
+  created () {
+    // this.getNewTargetData()
+  },
+  methods: {
+    // 切换tab
+    handleClick (e) {
+      console.log(e)
+    }, // 需求列表多选事件
+    targetSelectChange (e) {
+      this.addTargetLength = e.length
+    }, // 添加需求按钮事件
+    addTargetFun () {
+      this.submitVisible = true
+    }, // 清空所有新增的需求
+    clearAllTarget () {
+      // this.targetTable = []
+      this.manualList.forEach(v => {
+        v?.remove()
+      })
+      store.dispatch('imagingPlanning/setManual', [])
+      store.dispatch('imagingPlanning/setTarget', [])
+      localStorage.setItem('targetTable', JSON.stringify(this.targetTable))
+    }, // 删除需求按钮事件
+    delTargetFun ({
+                    row,
+                    index
+                  }) {
+      // 删除图形
+      this.manualList[index]?.remove()
+      this.targetTable.splice(index, 1)
+      const data = this.manualList
+      data.splice(index, 1)
+      store.dispatch('imagingPlanning/setManual', data)
+
+      localStorage.setItem('targetTable', JSON.stringify(this.targetTable))
+    }, // 需求列表操作时事件 row当前行数据 index 当前行index列
+    optionEvent ({
+                   event,
+                   row,
+                   index
+                 }) {
+      this[event]({
+        row,
+        index
+      })
+    }, // 获取新建目标数据
+    async getNewTargetData () {
+      const res = await TargetModel.getNewTargetList()
+      const {
+        data: {
+          status,
+          info
+        }
+      } = res
+      if (status) {
+        localStorage.setItem('targetTable', JSON.stringify(info))
+      }
+    }, // 清除表格选择
+    clearTableSelection (ref) {
+      this.$refs[ref]?.setCurrent(ref)
+      // targetRef
+    }
+  }
+}
+</script>
+
+<style lang="scss">
+.imaging-tabs {
+  .imaging-btn-list {
+    margin-top: 10px;
+    text-align: right;
+
+    .tab-active-button {
+      background-color: #2b9ad2;
+      color: #FFFFFF;
+      margin-right: 10px;
+    }
+  }
+
+  .el-select, .el-range-editor.el-input__inner {
+    width: 100%;
+  }
+
+  .demand-put {
+    display: flex;
+    margin-bottom: 10px;
+
+    .el-input {
+      margin-right: 10px;
+    }
+
+    .el-button {
+      height: 28px;
+      line-height: 28px;
+      padding: 0 20px;
+    }
+  }
+}
+</style>

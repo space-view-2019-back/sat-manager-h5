@@ -5,38 +5,46 @@
 
     <!-- 任务规划条件 -->
     <ConditionBar class="condition-bar"/>
-
+    <!--    成像规划-->
+    <template v-if="taskType === '成像'">
+      <imaging-planning/>
+    </template>
     <!-- 任务规划区 -->
-    <div class="planning-container" v-if="satellite">
-      <div class="left">
-        <TargetSelect class="target-select"/>
-        <MissionDisplay class="mission-display"/>
+    <template v-else>
+      <div v-if="satellite" class="planning-container">
+        <div class="left">
+          <TargetSelect class="target-select"/>
+          <MissionDisplay class="mission-display"/>
+        </div>
+
+        <ResultDisplay class="result-display"/>
       </div>
 
-      <ResultDisplay class="result-display"/>
-    </div>
-
+      <!-- <InstructionChoseDialog v-if="satellite" /> -->
+    </template>
+    <ResultDisplay class="result-display"/>
     <!-- 测控圈次设置 -->
-    <TelemetryPlanSetting
-      v-if="satellite"
-      :key="key.TelemetryPlanSetting"/>
+    <TelemetryPlanSetting v-if="satellite" :key="key.TelemetryPlanSetting"/>
 
     <!-- 数传任务设置 -->
     <DataTransmissionSetting
       v-if="satellite"
-      :key="key.dataTransmissionSetting"/>
+      :key="key.dataTransmissionSetting"
+    />
   </div>
 </template>
 
 <script>
-import { mapState } from 'vuex'
-import PageHeader from './components/PageHeader'
-import ConditionBar from './components/ConditionBar'
-import TargetSelect from './components/TargetSelect'
-import ResultDisplay from './components/ResultDisplay'
-import MissionDisplay from './components/MissionDisplay'
-import TelemetryPlanSetting from './components/settingDialog/TelemetryPlanSetting'
-import DataTransmissionSetting from './components/settingDialog/DataTransmissionSetting'
+import { mapState } from "vuex";
+import PageHeader from "./components/PageHeader";
+import ConditionBar from "./components/ConditionBar";
+import TargetSelect from "./components/TargetSelect";
+import ResultDisplay from "./components/ResultDisplay";
+import MissionDisplay from "./components/MissionDisplay";
+// import InstructionChoseDialog from "./components/InstructionChoseDialog";
+import ImagingPlanning from "./components/imagingPlanning";
+import TelemetryPlanSetting from "./components/settingDialog/TelemetryPlanSetting";
+import DataTransmissionSetting from "./components/settingDialog/DataTransmissionSetting";
 
 export default {
   components: {
@@ -44,40 +52,42 @@ export default {
     ConditionBar,
     TargetSelect,
     ResultDisplay,
-    MissionDisplay,
+    MissionDisplay, // InstructionChoseDialog,
+    ImagingPlanning,
     TelemetryPlanSetting,
-    DataTransmissionSetting
+    DataTransmissionSetting,
   },
   data () {
     return {
       key: {
-        telemetryPlanSetting: 'telemetryPlanSetting',
-        dataTransmissionSetting: 'dataTransmissionSetting'
-      }
-    }
+        telemetryPlanSetting: "telemetryPlanSetting",
+        dataTransmissionSetting: "dataTransmissionSetting",
+      },
+    };
   },
   mounted () {
-    this.$EventBus.$on('resetTelemetryPlanSetting', () => {
-      this.key.telemetryPlanSetting = this.$fun.getUUID()
-    })
-    this.$EventBus.$on('resetDataTransmissionSetting', () => {
-      this.key.dataTransmissionSetting = this.$fun.getUUID()
-    })
+    this.$EventBus.$on("resetTelemetryPlanSetting", () => {
+      this.key.telemetryPlanSetting = this.$fun.getUUID();
+    });
+    this.$EventBus.$on("resetDataTransmissionSetting", () => {
+      this.key.dataTransmissionSetting = this.$fun.getUUID();
+    });
   },
   beforeDestroy () {
-    this.$EventBus.$off('resetTelemetryPlanSetting')
-    this.$EventBus.$off('resetDataTransmissionSetting')
+    this.$EventBus.$off("resetTelemetryPlanSetting");
+    this.$EventBus.$off("resetDataTransmissionSetting");
   },
   methods: {},
   computed: {
     ...mapState({
-      satellite: state => state.missionPlanning.satellite
-    })
-  }
-}
+      satellite: (state) => state.missionPlanning.satellite,
+      taskType: (state) => state.missionPlanning.taskType,
+    }),
+  },
+};
 </script>
 
-<style rel="stylesheet/scss" lang="scss">
+<style lang="scss" rel="stylesheet/scss">
 .mission-planning__main-container {
   width: 100%;
   height: 100%;
@@ -99,22 +109,23 @@ export default {
     margin-top: 0.1%;
     width: 100%;
     height: 86.3%;
-    background-color: #F1F1F1;
+    background-color: #f1f1f1;
     display: flex;
     justify-content: space-between;
 
     & > .left {
       width: 35%;
       height: 100%;
-      box-shadow: 0 2px 1px 0 rgba(0, 0, 0, .1);
-      border: 1px solid #EBEEF5;
-      background-color: #FFF;
+      box-shadow: 0 2px 1px 0 rgba(0, 0, 0, 0.1);
+      border: 1px solid #ebeef5;
+      background-color: #fff;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
 
-      .target-select, .mission-display {
-        background-color: #FFF;
+      .target-select,
+      .mission-display {
+        background-color: #fff;
         width: 100%;
       }
 
@@ -126,7 +137,6 @@ export default {
       /* 已规划任务列表 */
       .mission-display {
         height: 44.9%;
-
       }
     }
 
@@ -134,9 +144,9 @@ export default {
     & > .result-display {
       width: 64.9%;
       height: 100%;
-      box-shadow: 0 2px 1px 0 rgba(0, 0, 0, .1);
-      border: 1px solid #EBEEF5;
-      background-color: #FFF;
+      box-shadow: 0 2px 1px 0 rgba(0, 0, 0, 0.1);
+      border: 1px solid #ebeef5;
+      background-color: #fff;
     }
   }
 }

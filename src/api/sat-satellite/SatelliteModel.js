@@ -2,7 +2,7 @@
 import axios from 'utils/http'
 import globalVariable from 'utils/globalVariable'
 
-const urlPath = globalVariable.baseUrl.satManager
+const urlPath = globalVariable.baseUrl.mockUrl1
 
 export default {
   /**
@@ -116,6 +116,47 @@ export default {
   getSatelliteInfo (satelliteId) {
     return axios.post(`${globalVariable.baseUrl.satManager}/sat-satellite/satellite/querySatelliteLifeTime`, {
       satelliteId: satelliteId
+    })
+  },
+  /**
+   * 查询参数判断规则
+   * @param: satelliteId 卫星ID
+   * @param: size 数量
+   * @param: current 页码
+   */
+  queryAllRule ({ satelliteId, size, current }) {
+    return axios.post(`${urlPath}/sat-satellite/paramRule/queryAllRule`, {
+      satelliteId, size, current
+    })
+  },
+  /**
+   * 新增或修改参数判读规则
+   * @param: paramRule
+   */
+  saveOrUpdateParamRule (paramRule) {
+    return axios.post(`${urlPath}/sat-satellite/paramRule/saveOrUpdateParamRule`, {
+      paramRule: JSON.stringify(paramRule)
+    })
+  },
+  /**
+   * 删除参数判读规则
+   * @param: paramRule
+   */
+  deleteParamRule (ids) {
+    return axios.post(`${urlPath}/sat-satellite/paramRule/deleteParamRule`, {
+      ids
+    })
+  },
+
+  /**
+   * 根据条件查询判读规则
+   * /sat-satellite/paramRule/queryParamRuleByCondition
+   * @param: satelliteId 卫星ID
+   * @param: name 搜索name
+   * */
+  queryParamRuleByCondition ({ satelliteId, name }) {
+    return axios.post(`${urlPath}/sat-satellite/paramRule/queryParamRuleByCondition`, {
+      satelliteId, name
     })
   }
 }

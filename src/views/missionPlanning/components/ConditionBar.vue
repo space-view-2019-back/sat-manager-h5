@@ -69,8 +69,7 @@ export default {
         label: '载荷任务',
         options: [{
           value: '成像',
-          label: '成像任务',
-          disabled: true
+          label: '成像任务'
         }]
       }],
       timePickerOptions: {

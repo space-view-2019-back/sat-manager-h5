@@ -1,4 +1,5 @@
 import objectUtil from 'utils/objectUtil'
+import { merge } from 'lodash'
 
 export default {
   namespaced: true,
@@ -8,7 +9,8 @@ export default {
     packageNameBParamsMap: [], // 当前卫星的全部遥测包
     currentTelemetryPlan: {}, // 当前遥测圈次
     subscribedParamIds: [], // 所有的订阅参数的id
-    subscribedParamsMap: {} // 订阅的遥测参数，key-paramId value-param
+    subscribedParamsMap: {}, // 订阅的遥测参数，key-paramId value-param
+    subscribedUserConfig: {} // 用户订阅的分组
   },
   mutations: {
     SET_SATELLITE: (state, satellite) => {
@@ -30,8 +32,16 @@ export default {
     SET_SUBSCRIBED_PARAMS_MAP: (state, subscribedParamsMap) => {
       /* 这样变化才能被watch到 */
       state.subscribedParamsMap = objectUtil.deepClone(subscribedParamsMap)
+    }, // 设置用户订阅的分组与原数据合并
+    MERGE_SUBSCRIBED: (state, data) => {
+      state.subscribedUserConfig = data
+      state.packageNameBParamsMap = merge(state.packageNameBParamsMap, data)
     }
   },
-  actions: {},
+  actions: {
+    setSubMerge ({ commit }, data) {
+      commit('MERGE_SUBSCRIBED', data)
+    }
+  },
   getters: {}
 }
