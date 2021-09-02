@@ -27,10 +27,11 @@ export const constantRouterMap = [
   {
     name: '首页',
     path: '/',
-    component: _import('layout/Layout'),
+    component: _import('system/layout/Layout'),
     redirect: '/dashboard',
     hidden: true,
     children: [
+      /* ============================== 常规功能 =================================== */
       {
         name: '首页面板',
         path: '/dashboard',
@@ -57,42 +58,44 @@ export const constantRouterMap = [
         component: _import('realTimeTelemetry/index')
       },
       {
+        name: '指令生成',
+        path: '/instructionGenerator',
+        component: _import('instructionGenerator/index')
+      },
+      /* ============================== 业务管理 =================================== */
+      {
         name: '任务管理',
         path: '/taskManagement',
-        component: _import('management/taskManagement/index')
+        component: _import('businessManagement/taskManagement/index')
       },
+      {
+        /* 卫星管理 */
+        path: '/satelliteManagement',
+        name: 'satelliteManagement',
+        component: _import('businessManagement/satelliteManagement/index')
+      },
+      {
+        /* 地面站管理 */
+        path: '/stationManagement',
+        name: 'stationManagement',
+        component: _import('businessManagement/stationManagement/index')
+      },
+      {
+        name: '需求管理',
+        path: '/demandManagement',
+        component: _import('businessManagement/demandManagement/index')
+      },
+      /* ============================== 系统管理 =================================== */
       {
         name: '用户管理',
         path: '/userManagement',
         component: _import('systemManagement/userManagement/index')
       },
       {
-        name: '需求管理',
-        path: '/demandManagement',
-        component: _import('demandManagement/index')
-      },
-      {
-        name: '指令生成',
-        path: '/instructionGenerator',
-        component: _import('instructionGenerator/index')
-      },
-      {
-        /* 地面站管理 */
-        path: '/stationManagement',
-        name: 'stationManagement',
-        component: _import('systemManagement/stationManagement/index')
-      },
-      {
-        /* 卫星管理 */
-        path: '/satelliteManagement',
-        name: 'satelliteManagement',
-        component: _import('systemManagement/satelliteManagement/index')
-      },
-      {
         /* 用户中心 */
         path: '/userProfile',
         name: 'userProfile',
-        component: _import('userProfile/index')
+        component: _import('systemManagement/userProfile/index')
       }
     ]
   }

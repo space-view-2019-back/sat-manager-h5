@@ -13,9 +13,11 @@
     </MessageLabel>
 
     <u-table v-if="['测控','数传','测控|数传'].indexOf(taskType)!==-1"
-             ref="stationTargetTable" :height="getTableHeight"
-             :row-key="getTableRowKey" use-virtual :big-data-checkbox="true"
-             show-body-overflow="tooltip" :border="false" fit stripe
+             ref="stationTargetTable"
+             v-loading="isLoading" element-loading-text="目标加载中..."
+             :height="getTableHeight" :row-key="getTableRowKey"
+             use-virtual big-data-checkbox fit stripe
+             show-body-overflow="tooltip" :border="false"
              beautifyTable size="mini" :row-height="50"
              @selection-change="onTargetTableSelectChange">
       <u-table-column type="selection" width="35"/>
@@ -50,6 +52,7 @@ export default {
   },
   data () {
     return {
+      isLoading: false,
       searchKeyWords: '',
       stationTargetTable: {
         selectedNum: 0,
@@ -77,9 +80,11 @@ export default {
       this.setTargetTableData(filter)
     },
     async getStationTarget () {
+      this.isLoading = true
       let promise = await SatelliteStationModel.getStationBySatelliteIdAndFunction(this.satellite.id, this.taskType)
       this.setTargetTableData(promise.data.info)
       this.stationTargetTable.dataBackup = promise.data.info
+      this.isLoading = false
     },
     getTableRowKey (row) {
       return row.taskType + '_' + row.id

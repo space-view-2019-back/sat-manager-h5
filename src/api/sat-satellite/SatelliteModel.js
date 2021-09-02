@@ -43,8 +43,7 @@ export default {
    * 指定卫星与钉钉机器人的关联
    */
   addRelation (params) {
-    return axios.postJson(`${urlPath}/sat-satellite/satelliteDingRobot/addRelation`, params,
-      { headers: { 'content-type': 'application/json' } })
+    return axios.postJson(`${urlPath}/sat-satellite/satelliteDingRobot/addRelation`, params)
   },
   /**
    * 添加或者修改钉钉机器人

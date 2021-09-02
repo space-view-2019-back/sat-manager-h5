@@ -168,7 +168,10 @@ export default {
       vm.$refs.satelliteTable.setCurrent()
     },
     // 同步选项
-    changeNumericFun ({ index, ids }) {
+    changeNumericFun ({
+                        index,
+                        ids
+                      }) {
       vm.satelliteIds = ids
       this.checkNum = index
     },
@@ -198,7 +201,10 @@ export default {
     saveEditFun () {
       // 新增或修改
       satelliteModel.addOrUpdateSatellite(vm.form).then(res => {
-        const { data, data: { info: satelliteId } } = res
+        const {
+          data,
+          data: { info: satelliteId }
+        } = res
         if (data.status) {
           const list = vm.robotIdList
           list.forEach(v => {
@@ -224,7 +230,10 @@ export default {
         vm.$message.warning('请至少选择一项进行操作!')
         return
       }
-      satelliteModel.toggleSatelliteStatus({ satelliteIds, status }).then(res => {
+      satelliteModel.toggleSatelliteStatus({
+        satelliteIds,
+        status
+      }).then(res => {
         if (res.status) {
           vm.satelliteIds = ''
           vm.$message.success('成功')

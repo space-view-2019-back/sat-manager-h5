@@ -176,9 +176,10 @@
 
 <script>
 import { mapState } from 'vuex'
-import DemandModel from 'api/platform-demand/DemandModel'
 import dateUtil from 'utils/dateUtil'
-import DemandTable from 'views/demandManagement/components/DemandTable'
+import DemandModel from 'api/platform-demand/DemandModel'
+import DemandTable from './DemandTable'
+
 export default {
   name: 'FunctionMenuCard.vue',
   props: {

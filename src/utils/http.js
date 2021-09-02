@@ -56,7 +56,8 @@ let instance = axios.create({
   timeout: 1000 * 60 * 2,
   withCredentials: true // 影响高德地图获取数据
 })
-// 设置post请求头
+
+// 设置post默认请求头
 instance.defaults.headers.post['Content-Type'] = 'application/x-www-form-urlencoded;charset=UTF-8'
 
 /**
@@ -147,7 +148,7 @@ export default {
     })
   },
   /**
-   * post方法，对应post请求
+   * post方法，content-type为application/x-www-form-urlencoded
    * @param {String} url [请求的url地址]
    * @param {Object} params [请求时携带的参数]
    * @param {Object} config [请求时携带的config]
@@ -165,8 +166,13 @@ export default {
         })
     })
   },
-  // postJSON请求方式
-  postJson (url, params, config = null) {
+  /**
+   * post方法,content-type为application/json
+   * @param {String} url [请求的url地址]
+   * @param {Object} params [请求时携带的参数]
+   * @param {Object} config [请求时携带的config]
+   */
+  postJson (url, params, config = { headers: { 'content-type': 'application/json' } }) {
     return new Promise((resolve, reject) => {
       instance.post(url, JSON.stringify(params), config)
         .then(res => {

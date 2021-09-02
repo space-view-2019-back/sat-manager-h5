@@ -16,12 +16,12 @@
           <el-tag effect="dark" type="primary" v-if="row.taskType===3">成像</el-tag>
         </template>
       </u-table-column>
-      <u-table-column align="center" label="运营商" min-width="56">
+      <u-table-column align="center" label="运营商" min-width="60">
         <template slot-scope="{row}">
-          <el-tag type="success">{{ '驭星' }}</el-tag>
+          <el-tag type="success">{{ (row.provider && row.provider.name)||'未知' }}</el-tag>
         </template>
       </u-table-column>
-      <u-table-column align="center" label="地面站名称" prop="stationInfo.name" min-width="80"/>
+      <u-table-column align="center" label="地面站名称" prop="stationInfo.name" min-width="90"/>
       <u-table-column align="center" label="预计开始时间" prop="scheduledStartTime" min-width="133"/>
       <u-table-column align="center" label="预计结束时间" prop="scheduledEndTime" min-width="133"/>
       <u-table-column align="center" label="操作" min-width="91">
@@ -69,6 +69,9 @@ export default {
       let searchStartDate = this.$dateUtil.formatByDefault(this.$dateUtil.minusDay(startTime, 7))
       let searchEndDate = this.$dateUtil.formatByDefault(this.$dateUtil.plusDay(endTime, 7))
       let promise = await TaskPlanModel.getPlansByCondition(this.satellite.id, null, searchStartDate, searchEndDate)
+      if (!promise.data.status) {
+        return
+      }
       this.setMissionTableData(promise.data.info)
     }
   },

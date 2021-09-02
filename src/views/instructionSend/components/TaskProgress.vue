@@ -1,16 +1,26 @@
 <template>
-  <div class="instruction-send-task-progress__main-controller">
-    <span>{{ currentPlan.scheduledStartTime.replaceAll('-', '/') }}</span>
+  <div v-if="currentPlan"
+       class="instruction-send-task-progress__main-controller">
+    <span>
+      {{ currentPlan ? (currentPlan.scheduledStartTime && currentPlan.scheduledStartTime.replaceAll('-', '/')) : '' }}
+    </span>
     <el-progress
       :text-inside="true"
       :stroke-width="17"
       :percentage="percentage"
       :color="colors"/>
-    <span>{{ currentPlan.scheduledEndTime.replaceAll('-', '/') }}</span>
+    <span>
+      {{ currentPlan ? (currentPlan.scheduledEndTime && currentPlan.scheduledEndTime.replaceAll('-', '/')) : '' }}
+    </span>
 
     <span>
       {{ progressDescription }}
     </span>
+  </div>
+
+  <div v-else
+       class="instruction-send-task-progress__main-controller">
+    <div style="color: gray">无对应过境圈次</div>
   </div>
 </template>
 
@@ -39,7 +49,7 @@ export default {
   methods: {
     getPercentage (planId) {
       /* 判断是否切换圈次若已切换原定时器不再执行 */
-      if (this.currentPlan.id !== planId) {
+      if (!this.currentPlan || this.currentPlan.id !== planId) {
         return
       }
       let currentTime = Date.now()
@@ -76,6 +86,11 @@ export default {
   },
   watch: {
     currentPlan (newVal, oldVal) {
+      if (!newVal) {
+        this.percentage = 0
+        this.progressDescription = ''
+        return
+      }
       this.getPercentage(newVal.id)
     }
   }

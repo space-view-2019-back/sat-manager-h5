@@ -32,20 +32,16 @@ export default {
    * @param startTime 查询任务时间段起始时间
    * @param endTime 查询任务时间段结束时间时间
    * @param stationId 测控或数传任务对应所使用地面站的id
-   * @param targetId 成像任务对应地面目标的Id
    * @param isPass 任务是否已完成
    */
-  getPlansByCondition (satelliteId, missionType, startTime, endTime, stationId, targetId, isPass) {
-    return axios.post(`${globalVariable.baseUrl.satManager}/sat-task/taskPlan/list`, {
-      queryCondition: JSON.stringify({
-        satelliteId: satelliteId,
-        missionType: missionType,
-        startTime: startTime,
-        endTime: endTime,
-        stationId: stationId,
-        targetId: targetId,
-        isPass: isPass
-      })
+  getPlansByCondition (satelliteId, missionType, startTime, endTime, stationId, isPass) {
+    return axios.postJson(`${globalVariable.baseUrl.satManager}/sat-task/taskPlan/list`, {
+      satelliteId: satelliteId,
+      missionType: missionType,
+      startTime: startTime,
+      endTime: endTime,
+      stationId: stationId,
+      isPass: isPass
     })
   }
 }

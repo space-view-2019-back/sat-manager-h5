@@ -1,7 +1,8 @@
 <template>
-  <div class="mission-planning-result-display__main-container"
-       element-loading-text="可见性分析中..."
-       v-loading.body="resultTable.isLoading">
+  <div
+    class="mission-planning-result-display__main-container"
+    element-loading-text="可见性分析中..."
+    v-loading.body="resultTable.isLoading">
     <div class="title">
       <p>仿真分析结果</p>
 
@@ -23,9 +24,9 @@
 
     <u-table ref="resultTable" :height="getTableHeight"
              row-key="id" use-virtual :big-data-checkbox="true"
-             show-body-overflow="tooltip" :border="false" fit stripe
+             show-body-overflow="tooltip" :border="false" fit
              beautifyTable size="mini" :row-height="50"
-             :row-class-name="paintRow"
+             :row-class-name="markConfiguredTask"
              :data="resultTable.data"
              @selection-change="onResultTableSelectChange">
       <u-table-column type="selection" width="35"/>
@@ -61,7 +62,7 @@
       <u-table-column align="center" label="操作" min-width="100">
         <template slot-scope="{row}">
           <el-button v-if="row.taskType==='测控'" type="text" @click="editPlanInstructions(row)">编辑指令</el-button>
-          <el-button v-if="row.taskType==='数传'" type="text">上注圈次</el-button>
+          <el-button v-if="row.taskType==='数传'" type="text" @click="editDataTransmissionSetting(row)">数传设置</el-button>
         </template>
       </u-table-column>
     </u-table>
@@ -75,8 +76,10 @@
 
 <script>
 import { mapState } from 'vuex'
+import arrayUtil from 'utils/arrayUtil'
 import MessageLabel from 'components/MessageLabel'
 import TelemetryPlanModel from 'api/sat-task/TelemetryPlanModel'
+import DataTransmissionTaskModel from 'api/sat-task/DataTransmissionTaskModel'
 
 export default {
   components: {
@@ -94,27 +97,39 @@ export default {
     }
   },
   mounted () {
+    /* 设置可见性分析结果 */
     this.$EventBus.$on('setResultTableData', (data) => {
       this.setResultTableData(data)
     })
+    /* 开启可见性分析Loading */
     this.$EventBus.$on('startResultTableLoading', (data) => {
       this.resultTable.isLoading = true
     })
+    /* 关闭可见性分析Loading */
     this.$EventBus.$on('stopResultTableLoading', (data) => {
       this.resultTable.isLoading = false
     })
-    this.$EventBus.$on('setTelemetryPlanInstructions', (telemetryPlan, instructions) => {
-      let currentTelemetryPlan = this.resultTable.data.find(item => {
-        return item.uuid === telemetryPlan.uuid
-      })
-      this.$set(currentTelemetryPlan, 'instructionList', instructions)
+    /* 当测控圈次设置被设定 */
+    this.$EventBus.$on('onTelemetryPlanSettingConfirmed', (telemetryPlan, instructions) => {
+      let plan = this.resultTable.data.find(item => item.uuid === telemetryPlan.uuid)
+      this.$set(plan, 'instructionList', instructions)
+      this.$EventBus.$emit('resetTelemetryPlanSetting')
+    })
+    /* 当数传任务设置被设定 */
+    this.$EventBus.$on('onDataTransmissionSettingConfirmed', (setting) => {
+      let task = this.resultTable.data.find(item => item.uuid === setting.taskRow.uuid)
+      this.$set(task, 'startTime', setting.taskStartTime)
+      this.$set(task, 'endTime', setting.taskEndTime)
+      this.$set(task, 'settings', setting)
+      this.$EventBus.$emit('resetDataTransmissionSetting')
     })
   },
   beforeDestroy () {
     this.$EventBus.$off('setResultTableData')
     this.$EventBus.$off('startResultTableLoading')
     this.$EventBus.$off('stopResultTableLoading')
-    this.$EventBus.$off('setTelemetryPlanInstructions')
+    this.$EventBus.$off('onTelemetryPlanSettingConfirmed')
+    this.$EventBus.$off('onDataTransmissionSettingConfirmed')
   },
   methods: {
     onResultTableSelectChange (selection) {
@@ -125,7 +140,7 @@ export default {
       this.resultTable.data = data
     },
     editPlanInstructions (row) {
-      this.$EventBus.$emit('showInstructionChoseDialog', row)
+      this.$EventBus.$emit('showTelemetryPlanSetting', row)
     },
     exportResults () {
       this.$toastUtil.showMessage('功能开发中，敬请期待...', 'success')
@@ -134,18 +149,35 @@ export default {
       this.resultTable.isSaving = true
       if (!this.resultTable.selectedNum) {
         this.$toastUtil.showMessage('请选择待添加任务', 'error')
+        this.resultTable.isSaving = false
         return
       }
-      let telemetryPlans = this.resultTable.selectedData.filter(item => {
-        return item.taskType === '测控'
+      /* 任务分组 */
+      let telemetryPlans = []
+      let dataTransmissionTasks = []
+      this.resultTable.selectedData.forEach(item => {
+        switch (item.taskType) {
+          case '测控':
+            telemetryPlans.push(item)
+            break
+          case '数传':
+            dataTransmissionTasks.push(item)
+            break
+        }
       })
-      let telemetryPlanPromise = await this.saveTelemetryPlan(telemetryPlans)
-      this.resultTable.isSaving = false
-      if (telemetryPlanPromise.data.status) {
-        this.clearResultTableData()
-        this.$toastUtil.showMessage('任务添加成功！', 'success')
-        this.$EventBus.$emit('refreshMissionList')
+      /* 保存测控任务 */
+      if (arrayUtil.isNotEmpty(telemetryPlans)) {
+        let telemetryPlanPromise = await this.saveTelemetryPlan(telemetryPlans)
       }
+      /* 保存数传任务 */
+      if (arrayUtil.isNotEmpty(dataTransmissionTasks)) {
+        let dataTransmissionPromise = await this.saveDataTransmissionTasks(dataTransmissionTasks)
+      }
+
+      this.resultTable.isSaving = false
+      this.clearResultTableData()
+      this.$toastUtil.showMessage('任务添加成功！', 'success')
+      this.$EventBus.$emit('refreshMissionList')
     },
     async saveTelemetryPlan (telemetryPlans) {
       let telemetryPlansToSave = []
@@ -178,10 +210,33 @@ export default {
       })
       return await TelemetryPlanModel.saveBatch(telemetryPlansToSave)
     },
-    paintRow (data) {
+    async saveDataTransmissionTasks (tasks) {
+      let params = []
+      tasks.forEach(task => {
+        console.log(task)
+        params.push({
+          satelliteId: this.satellite.id,
+          scheduledStartTime: task.startTime,
+          scheduledEndTime: task.endTime,
+          maxElevation: task.maxElevation,
+          minElevation: task.minElevation,
+          telemetryPlanId: task.settings.telemetryPlanId,
+          templateId: task.settings.template.id,
+          templateStartTime: task.settings.template.startTime,
+          templateEndTime: task.settings.template.endTime,
+          templateOptions: task.settings.templateUserOptions,
+          stationId: task.targetId
+        })
+      })
+      await DataTransmissionTaskModel.saveBatch(params)
+    },
+    markConfiguredTask (data) {
       let row = data.row
-      if (row.instructionList && row.instructionList.length) {
-        return 'instruction-set-plan'
+      if (arrayUtil.isNotEmpty(row.instructionList)) {
+        return 'configured-telemetry-plan'
+      }
+      if (row.settings) {
+        return 'configured-data-transmission-task'
       }
       return ''
     },
@@ -189,6 +244,14 @@ export default {
       this.resultTable.data = []
       this.resultTable.selectedData = []
       this.resultTable.selectedNum = 0
+    },
+    editDataTransmissionSetting (row) {
+      /* 打开前先清除一下Component中的数据 */
+      this.$EventBus.$emit('resetDataTransmissionSetting')
+      /* 打开设置页 */
+      this.$nextTick(() => {
+        this.$EventBus.$emit('showDataTransmissionSetting', row)
+      })
     }
   },
   computed: {
@@ -264,8 +327,8 @@ export default {
     justify-content: flex-end;
   }
 
-  /* 已设置指令的遥测圈次 */
-  .instruction-set-plan {
+  /* 已配置完成的圈次/任务 */
+  .configured-telemetry-plan, .configured-data-transmission-task {
     background: darkseagreen !important;
   }
 }

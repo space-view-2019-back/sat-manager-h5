@@ -5,7 +5,7 @@
 </template>
 
 <script>
-import MapView from 'views/demandManagement/components/MapView'
+import MapView from './components/MapView'
 import SubscribeModel from 'api/sat-user/SubscribeModel'
 
 export default {

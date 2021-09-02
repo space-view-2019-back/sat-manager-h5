@@ -20,20 +20,31 @@
         <ResultDisplay class="result-display"/>
       </div>
 
-      <InstructionChoseDialog v-if="satellite"/>
+      <!-- <InstructionChoseDialog v-if="satellite" /> -->
     </template>
+    <ResultDisplay class="result-display"/>
+    <!-- 测控圈次设置 -->
+    <TelemetryPlanSetting v-if="satellite" :key="key.TelemetryPlanSetting"/>
+
+    <!-- 数传任务设置 -->
+    <DataTransmissionSetting
+      v-if="satellite"
+      :key="key.dataTransmissionSetting"
+    />
   </div>
 </template>
 
 <script>
-import { mapState } from 'vuex'
-import PageHeader from './components/PageHeader'
-import ConditionBar from './components/ConditionBar'
-import TargetSelect from './components/TargetSelect'
-import ResultDisplay from './components/ResultDisplay'
-import MissionDisplay from './components/MissionDisplay'
-import InstructionChoseDialog from './components/InstructionChoseDialog'
-import ImagingPlanning from './components/imagingPlanning'
+import { mapState } from "vuex";
+import PageHeader from "./components/PageHeader";
+import ConditionBar from "./components/ConditionBar";
+import TargetSelect from "./components/TargetSelect";
+import ResultDisplay from "./components/ResultDisplay";
+import MissionDisplay from "./components/MissionDisplay";
+// import InstructionChoseDialog from "./components/InstructionChoseDialog";
+import ImagingPlanning from "./components/imagingPlanning";
+import TelemetryPlanSetting from "./components/settingDialog/TelemetryPlanSetting";
+import DataTransmissionSetting from "./components/settingDialog/DataTransmissionSetting";
 
 export default {
   components: {
@@ -41,21 +52,39 @@ export default {
     ConditionBar,
     TargetSelect,
     ResultDisplay,
-    MissionDisplay,
-    InstructionChoseDialog,
-    ImagingPlanning
+    MissionDisplay, // InstructionChoseDialog,
+    ImagingPlanning,
+    TelemetryPlanSetting,
+    DataTransmissionSetting,
   },
   data () {
-    return {}
+    return {
+      key: {
+        telemetryPlanSetting: "telemetryPlanSetting",
+        dataTransmissionSetting: "dataTransmissionSetting",
+      },
+    };
+  },
+  mounted () {
+    this.$EventBus.$on("resetTelemetryPlanSetting", () => {
+      this.key.telemetryPlanSetting = this.$fun.getUUID();
+    });
+    this.$EventBus.$on("resetDataTransmissionSetting", () => {
+      this.key.dataTransmissionSetting = this.$fun.getUUID();
+    });
+  },
+  beforeDestroy () {
+    this.$EventBus.$off("resetTelemetryPlanSetting");
+    this.$EventBus.$off("resetDataTransmissionSetting");
   },
   methods: {},
   computed: {
     ...mapState({
-      satellite: state => state.missionPlanning.satellite,
-      taskType: state => state.missionPlanning.taskType
-    })
-  }
-}
+      satellite: (state) => state.missionPlanning.satellite,
+      taskType: (state) => state.missionPlanning.taskType,
+    }),
+  },
+};
 </script>
 
 <style lang="scss" rel="stylesheet/scss">
@@ -80,26 +109,23 @@ export default {
     margin-top: 0.1%;
     width: 100%;
     height: 86.3%;
-    box-shadow: 0 2px 1px 0 rgba(0, 0, 0, .1);
-    border: 1px solid #EBEEF5;
-    background-color: #F1F1F1;
+    background-color: #f1f1f1;
     display: flex;
     justify-content: space-between;
 
     & > .left {
       width: 35%;
       height: 100%;
-      box-shadow: 0 2px 1px 0 rgba(0, 0, 0, .1);
-      border: 1px solid #EBEEF5;
-      background-color: #FFF;
+      box-shadow: 0 2px 1px 0 rgba(0, 0, 0, 0.1);
+      border: 1px solid #ebeef5;
+      background-color: #fff;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
 
-      .target-select, .mission-display {
-        box-shadow: 0 2px 1px 0 rgba(0, 0, 0, .1);
-        border: 1px solid #EBEEF5;
-        background-color: #FFF;
+      .target-select,
+      .mission-display {
+        background-color: #fff;
         width: 100%;
       }
 
@@ -111,7 +137,6 @@ export default {
       /* 已规划任务列表 */
       .mission-display {
         height: 44.9%;
-
       }
     }
 
@@ -119,9 +144,9 @@ export default {
     & > .result-display {
       width: 64.9%;
       height: 100%;
-      box-shadow: 0 2px 1px 0 rgba(0, 0, 0, .1);
-      border: 1px solid #EBEEF5;
-      background-color: #FFF;
+      box-shadow: 0 2px 1px 0 rgba(0, 0, 0, 0.1);
+      border: 1px solid #ebeef5;
+      background-color: #fff;
     }
   }
 }

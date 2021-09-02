@@ -1,12 +1,27 @@
-<!-- 指令选择框组件 -->
+<!-- 测控任务的设置界面 -->
 <template>
-  <el-dialog title="圈次指令选择" :visible.sync="isVisible" width="60%">
+  <el-dialog
+    width="60%"
+    title="圈次指令选择"
+    destroy-on-close
+    :visible.sync="isVisible"
+    :close-on-click-modal="false"
+    :close-on-press-escape="false">
+
     <div class="mission-planning-instruction-chose__main-container">
       <!-- 指令挑选框 -->
-      <el-card shadow="never" :body-style="{padding:'0px'}" class="ins-container">
-        <el-tabs tab-position="left" v-model="insChose.activeInsType" style="height: 100%!important;"
-                 @tab-click="onActiveInsTypeChange">
-          <el-tab-pane :name="type" :label="type" v-for="type in insChose.insTypes" :key="type">
+      <el-card
+        shadow="never"
+        :body-style="{padding:'0px'}"
+        class="ins-container">
+        <el-tabs
+          tab-position="left"
+          v-model="insChose.activeInsType"
+          style="height: 100%!important;"
+          @tab-click="onActiveInsTypeChange">
+          <el-tab-pane
+            v-for="type in insChose.insTypes"
+            :name="type" :label="type" :key="type">
             <el-card shadow="never" :body-style="{padding:'0px'}">
               <!-- 指令搜索框 -->
               <div class="ins-search-container">
@@ -35,6 +50,7 @@
               </u-table>
             </el-card>
           </el-tab-pane>
+
           <el-tab-pane name="自定义注入数据" label="自定义注入数据" key="自定义注入数据">
             <el-form label-width="75px" size="mini">
               <el-form-item label="数据类型:">
@@ -197,7 +213,7 @@ export default {
     }
   },
   async mounted () {
-    this.$EventBus.$on('showInstructionChoseDialog', async (telemetryPlan) => {
+    this.$EventBus.$on('showTelemetryPlanSetting', async (telemetryPlan) => {
       /* 恢复数据到初始状态 */
       this.insChose = this.$objectUtil.deepClone(this.initialInsChose)
       this.insSelected = this.$objectUtil.deepClone(this.initialInsSelected)
@@ -221,7 +237,7 @@ export default {
     this.initialInsSelected = this.$objectUtil.deepClone(this.insSelected)
   },
   beforeDestroy () {
-    this.$EventBus.$off('showInstructionChoseDialog')
+    this.$EventBus.$off('showTelemetryPlanSetting')
   },
   methods: {
     /**
@@ -314,7 +330,7 @@ export default {
      * 确认指令
      */
     async onConfirm () {
-      this.$EventBus.$emit('setTelemetryPlanInstructions', this.telemetryPlan, this.insSelected.table.data)
+      this.$EventBus.$emit('onTelemetryPlanSettingConfirmed', this.telemetryPlan, this.insSelected.table.data)
       this.$toastUtil.showMessage('圈次指令设置成功！', 'success')
       this.isVisible = false
     },

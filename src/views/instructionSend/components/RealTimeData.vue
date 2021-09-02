@@ -38,12 +38,17 @@ export default {
   },
   computed: {
     ...mapState({
-      judgeParamData: state => state.instructionSend.judgeParamData
+      judgeParamData: state => state.instructionSend.judgeParamData,
+      currentPlan: state => state.instructionSend.currentPlan
     })
   },
   watch: {
     judgeParamData (newData, oldData) {
       this.$refs.plTable.reloadData(newData)
+    },
+    currentPlan (newVal, oldVal) {
+      /* 切换圈次时清除历史数据 */
+      this.$refs.plTable.reloadData([])
     }
   }
 }
