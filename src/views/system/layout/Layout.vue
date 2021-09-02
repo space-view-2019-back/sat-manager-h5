@@ -20,6 +20,7 @@
 
     <!-- 用户消息推送 -->
     <MessagePusher/>
+    <to-tip />
   </el-container>
 </template>
 
@@ -28,6 +29,7 @@ import Navbar from './components/Navbar'
 import Sidebar from './components/Sidebar'
 import MenuModel from 'api/sat-user/MenuModel'
 import MessagePusher from './components/MessagePusher'
+import ToTip from 'components/ToTip'
 import { mapState } from 'vuex'
 
 export default {
@@ -35,7 +37,8 @@ export default {
   components: {
     Navbar,
     Sidebar,
-    MessagePusher
+    MessagePusher,
+    ToTip
   },
   data () {
     return {
