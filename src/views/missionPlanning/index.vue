@@ -35,16 +35,16 @@
 </template>
 
 <script>
-import { mapState } from "vuex";
-import PageHeader from "./components/PageHeader";
-import ConditionBar from "./components/ConditionBar";
-import TargetSelect from "./components/TargetSelect";
-import ResultDisplay from "./components/ResultDisplay";
-import MissionDisplay from "./components/MissionDisplay";
+import { mapState } from 'vuex'
+import PageHeader from './components/PageHeader'
+import ConditionBar from './components/ConditionBar'
+import TargetSelect from './components/TargetSelect'
+import ResultDisplay from './components/ResultDisplay'
+import MissionDisplay from './components/MissionDisplay'
 // import InstructionChoseDialog from "./components/InstructionChoseDialog";
-import ImagingPlanning from "./components/imagingPlanning";
-import TelemetryPlanSetting from "./components/settingDialog/TelemetryPlanSetting";
-import DataTransmissionSetting from "./components/settingDialog/DataTransmissionSetting";
+import ImagingPlanning from './components/imagingPlanning'
+import TelemetryPlanSetting from './components/settingDialog/TelemetryPlanSetting'
+import DataTransmissionSetting from './components/settingDialog/DataTransmissionSetting'
 
 export default {
   components: {
@@ -55,36 +55,36 @@ export default {
     MissionDisplay, // InstructionChoseDialog,
     ImagingPlanning,
     TelemetryPlanSetting,
-    DataTransmissionSetting,
+    DataTransmissionSetting
   },
   data () {
     return {
       key: {
-        telemetryPlanSetting: "telemetryPlanSetting",
-        dataTransmissionSetting: "dataTransmissionSetting",
-      },
-    };
+        telemetryPlanSetting: 'telemetryPlanSetting',
+        dataTransmissionSetting: 'dataTransmissionSetting'
+      }
+    }
   },
   mounted () {
-    this.$EventBus.$on("resetTelemetryPlanSetting", () => {
-      this.key.telemetryPlanSetting = this.$fun.getUUID();
-    });
-    this.$EventBus.$on("resetDataTransmissionSetting", () => {
-      this.key.dataTransmissionSetting = this.$fun.getUUID();
-    });
+    this.$EventBus.$on('resetTelemetryPlanSetting', () => {
+      this.key.telemetryPlanSetting = this.$fun.getUUID()
+    })
+    this.$EventBus.$on('resetDataTransmissionSetting', () => {
+      this.key.dataTransmissionSetting = this.$fun.getUUID()
+    })
   },
   beforeDestroy () {
-    this.$EventBus.$off("resetTelemetryPlanSetting");
-    this.$EventBus.$off("resetDataTransmissionSetting");
+    this.$EventBus.$off('resetTelemetryPlanSetting')
+    this.$EventBus.$off('resetDataTransmissionSetting')
   },
   methods: {},
   computed: {
     ...mapState({
       satellite: (state) => state.missionPlanning.satellite,
-      taskType: (state) => state.missionPlanning.taskType,
-    }),
-  },
-};
+      taskType: (state) => state.missionPlanning.taskType
+    })
+  }
+}
 </script>
 
 <style lang="scss" rel="stylesheet/scss">
