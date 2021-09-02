@@ -12,6 +12,7 @@ import subscribeInfo from 'store/modules/subscribeInfo'
 import leafletMap from 'store/modules/leafletMap'
 import instructionGenerator from 'store/modules/instructionGenerator'
 import monitorCenter from 'store/modules/monitorCenter'
+import imagingPlanning from 'store/modules/imagingPlanning'
 import getters from 'store/getters'
 
 Vue.use(Vuex)
@@ -29,7 +30,8 @@ export default new Vuex.Store({
     subscribeInfo,
     leafletMap,
     instructionGenerator,
-    monitorCenter
+    monitorCenter,
+    imagingPlanning
   },
   getters
 })

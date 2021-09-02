@@ -87,7 +87,7 @@ export default {
    * @param satelliteId 卫星id,可为空
    */
   queryAuthedParamGroup (satelliteId) {
-    return axios.post(`${globalVariable.baseUrl.satManager}/sat-user/user/queryAuthedParamGroup`, {
+    return axios.post(`${globalVariable.baseUrl.mockUrl1}/sat-user/user/queryAuthedParamGroup`, {
       satelliteId: satelliteId
     })
   },
@@ -130,5 +130,42 @@ export default {
     return axios.post(`${globalVariable.baseUrl.satManager}/sat-user/user/getUsersByRoleName`, {
       roleName: roleName
     })
+  },
+  /**
+  * 新增或修改订阅组
+   * @param subscribeGroup
+  * */
+  saveOrUpdateGroup (subscribeGroup) {
+    return axios.post(`${globalVariable.baseUrl.mockUrl1}/sat-user/subscribe/saveOrUpdateGroup`, {
+      subscribeGroup: JSON.stringify(subscribeGroup)
+    })
+  },
+  /**
+   *查询用户订阅组信息及其下参数信息
+   * /sat-user/subscribe/queryAllGroup
+   * */
+  queryAllGroup () {
+    return axios.post(`${globalVariable.baseUrl.mockUrl1}/sat-user/subscribe/queryAllGroup`, {})
+  },
+  /**
+   * 查询订阅组信息
+   * /sat-user/subscribe/queryGroupMsg
+   * */
+  queryGroupMsg () {
+    return axios.post(`${globalVariable.baseUrl.mockUrl1}/sat-user/subscribe/queryGroupMsg`, {})
+  },
+  /**
+   * 删除订阅信息
+   * /sat-user/subscribe/queryGroupMsg
+   * */
+  unSubParam (ids) {
+    return axios.post(`${globalVariable.baseUrl.mockUrl1}/sat-user/subscribe/unSubParam`, { ids })
+  },
+  /**
+   * 删除订阅组
+   * /sat-user/subscribe/deleteAllGroup
+   * */
+  deleteAllGroup (ids) {
+    return axios.post(`${globalVariable.baseUrl.mockUrl1}/sat-user/subscribe/deleteAllGroup`, { ids })
   }
 }

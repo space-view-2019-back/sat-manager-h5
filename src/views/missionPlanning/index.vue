@@ -5,18 +5,23 @@
 
     <!-- 任务规划条件 -->
     <ConditionBar class="condition-bar"/>
-
+    <!--    成像规划-->
+    <template v-if="taskType === '成像'">
+      <imaging-planning/>
+    </template>
     <!-- 任务规划区 -->
-    <div class="planning-container" v-if="satellite">
-      <div class="left">
-        <TargetSelect class="target-select"/>
-        <MissionDisplay class="mission-display"/>
+    <template v-else>
+      <div v-if="satellite" class="planning-container">
+        <div class="left">
+          <TargetSelect class="target-select"/>
+          <MissionDisplay class="mission-display"/>
+        </div>
+
+        <ResultDisplay class="result-display"/>
       </div>
 
-      <ResultDisplay class="result-display"/>
-    </div>
-
-    <InstructionChoseDialog v-if="satellite"/>
+      <InstructionChoseDialog v-if="satellite"/>
+    </template>
   </div>
 </template>
 
@@ -28,6 +33,7 @@ import TargetSelect from './components/TargetSelect'
 import ResultDisplay from './components/ResultDisplay'
 import MissionDisplay from './components/MissionDisplay'
 import InstructionChoseDialog from './components/InstructionChoseDialog'
+import ImagingPlanning from './components/imagingPlanning'
 
 export default {
   components: {
@@ -36,7 +42,8 @@ export default {
     TargetSelect,
     ResultDisplay,
     MissionDisplay,
-    InstructionChoseDialog
+    InstructionChoseDialog,
+    ImagingPlanning
   },
   data () {
     return {}
@@ -44,13 +51,14 @@ export default {
   methods: {},
   computed: {
     ...mapState({
-      satellite: state => state.missionPlanning.satellite
+      satellite: state => state.missionPlanning.satellite,
+      taskType: state => state.missionPlanning.taskType
     })
   }
 }
 </script>
 
-<style rel="stylesheet/scss" lang="scss">
+<style lang="scss" rel="stylesheet/scss">
 .mission-planning__main-container {
   width: 100%;
   height: 100%;

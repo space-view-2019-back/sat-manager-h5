@@ -49,7 +49,8 @@
     </div>
     <div class="load-more">
       <el-button v-loading="loading" :disabled="isOver" class="add-person-apply" @click="loadMore">
-        {{ isOver ? '加载完毕' : '加载更多' }}
+        <span v-if="isSuccess">{{ isOver ? '加载完毕' : '加载更多' }}</span>
+        <span v-else>请求失败</span>
       </el-button>
     </div>
   </div>
@@ -74,7 +75,8 @@ export default {
       total: 0,
       loading: false, // item id集合
       checkIds: [],
-      isOver: false
+      isOver: false,
+      isSuccess: true
     }
   },
   created () {
@@ -88,28 +90,33 @@ export default {
     }, // 请求数据
     async getData () {
       this.loading = true
-      const res = await userProfileModel.getUserMessage(this.msgQuery)
-      const {
-        data,
-        data: { info }
-      } = res
-      if (data.status) {
+      try {
+        const res = await userProfileModel.getUserMessage(this.msgQuery)
         const {
-          records = [],
-          total = 0
-        } = info
-        this.msgItem = [...this.msgItem, ...records]
-        this.total = total
-        if (total === 0 || this.msgItem.length >= total) {
-          this.isOver = true
+          data,
+          data: { info }
+        } = res
+        if (data.status) {
+          const {
+            records = [],
+            total = 0
+          } = info
+          this.msgItem = [...this.msgItem, ...records]
+          this.total = total
+          if (total === 0 || this.msgItem.length >= total) {
+            this.isOver = true
+          }
         }
-      }
-      if (this.msgItem.length > 0) {
-        const arr = []
-        this.msgItem.forEach(v => {
-          arr.push(v.id)
-        })
-        this.checkIds = arr
+        if (this.msgItem.length > 0) {
+          const arr = []
+          this.msgItem.forEach(v => {
+            arr.push(v.id)
+          })
+          this.checkIds = arr
+        }
+      } catch (err) {
+        this.isSuccess = false
+        this.isOver = true
       }
       this.loading = false
     }, // 加载更多

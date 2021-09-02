@@ -1,99 +1,169 @@
 <template>
   <div>
     <el-dialog
+      :before-close="handleClose"
       :title="title"
       :visible.sync="isVisible"
       :width="width"
-      :before-close="handleClose"
     >
       <div>
-        <el-form ref="formData" label-position="top" label-width="100px" :rules="rules" :model="formData">
-          <el-row :gutter="20">
-            <el-col :span="8">
-              <el-form-item label="卫星名称" prop="cnName">
-                <el-input v-model="formData.cnName"></el-input>
-              </el-form-item>
-            </el-col>
-            <el-col :span="8">
-              <el-form-item label="卫星代号" prop="alias">
-                <el-input v-model="formData.alias"></el-input>
-              </el-form-item>
-            </el-col>
-            <el-col :span="8">
-              <el-form-item label="轨道高度" prop="orbitHeight">
-                <el-input v-model="formData.orbitHeight"></el-input>
-              </el-form-item>
-            </el-col>
-          </el-row>
-          <el-row :gutter="20">
-            <el-col :span="8">
-              <el-form-item label="轨道倾角" prop="orbitDip">
-                <el-input v-model="formData.orbitDip"></el-input>
-              </el-form-item>
-            </el-col>
-            <el-col :span="8">
-              <el-form-item label="两行数编号" prop="catalogNumber">
-                <el-input v-model="formData.catalogNumber"></el-input>
-              </el-form-item>
-            </el-col>
-            <el-col :span="8">
-              <el-form-item label="与地面站约定卫星标识" prop="stationCatalogNumber">
-                <el-input v-model="formData.stationCatalogNumber"></el-input>
-              </el-form-item>
-            </el-col>
-          </el-row>
-          <el-row :gutter="20">
-            <el-col :span="8">
-              <el-form-item label="发射时间" required>
-                <el-date-picker
-                  v-model="formData.launchTime"
-                  type="datetime"
-                  value-format="yyyy-MM-dd hh:mm:ss"
-                  placeholder="选择日期时间">
-                </el-date-picker>
-              </el-form-item>
-            </el-col>
-            <el-col :span="8">
-              <el-form-item label="所属星座" required>
-                <el-select v-model="formData.constellationId" clearable placeholder="请选择">
-                  <el-option
-                    v-for="item in options"
-                    :key="item.id"
-                    :label="item.constellationName"
-                    :value="item.id"
-                  >
-                  </el-option>
-                </el-select>
-              </el-form-item>
-            </el-col>
-            <el-col :span="8">
-              <el-form-item label="可用地面站：" required>
-                <el-select v-model="formData.stationIdList" multiple collapse-tags clearable placeholder="请选择地面站">
-                  <el-option
-                    v-for="item in stationOptions"
-                    :key="item.id"
-                    :label="item.name"
-                    :value="item.id"
-                    :disabled="item.disabled"
-                  >
-                  </el-option>
-                </el-select>
-              </el-form-item>
-            </el-col>
-          </el-row>
-          <el-form-item><h3>机器人配置</h3></el-form-item>
-          <el-form-item>
-            <el-table ref="robotTable" :data="robotList" :loading="loading" @selection-change="handleSelectionChange">
-              <el-table-column prop="remark" label="机器人名称"/>
-              <el-table-column prop="webhook" label="机器人webhook"/>
-              <el-table-column prop="signKey" label="机器人自签signKey"/>
-              <el-table-column type="selection" label="选择" width="55"/>
-            </el-table>
-            <span class="add-robot" @click="visible = true">
+        <el-tabs v-model="activeName" :before-leave="beforeLeave">
+          <el-tab-pane label="基本配置" name="first">
+            <el-form ref="formData" :model="formData" :rules="rules" label-position="top" label-width="100px">
+              <el-row :gutter="20">
+                <el-col :span="8">
+                  <el-form-item label="卫星名称" prop="cnName">
+                    <el-input v-model="formData.cnName"></el-input>
+                  </el-form-item>
+                </el-col>
+                <el-col :span="8">
+                  <el-form-item label="卫星代号" prop="alias">
+                    <el-input v-model="formData.alias"></el-input>
+                  </el-form-item>
+                </el-col>
+                <el-col :span="8">
+                  <el-form-item label="轨道高度" prop="orbitHeight">
+                    <el-input v-model="formData.orbitHeight"></el-input>
+                  </el-form-item>
+                </el-col>
+              </el-row>
+              <el-row :gutter="20">
+                <el-col :span="8">
+                  <el-form-item label="轨道倾角" prop="orbitDip">
+                    <el-input v-model="formData.orbitDip"></el-input>
+                  </el-form-item>
+                </el-col>
+                <el-col :span="8">
+                  <el-form-item label="两行数编号" prop="catalogNumber">
+                    <el-input v-model="formData.catalogNumber"></el-input>
+                  </el-form-item>
+                </el-col>
+                <el-col :span="8">
+                  <el-form-item label="与地面站约定卫星标识" prop="stationCatalogNumber">
+                    <el-input v-model="formData.stationCatalogNumber"></el-input>
+                  </el-form-item>
+                </el-col>
+              </el-row>
+              <el-row :gutter="20">
+                <el-col :span="8">
+                  <el-form-item label="发射时间" required>
+                    <el-date-picker
+                      v-model="formData.launchTime"
+                      placeholder="选择日期时间"
+                      type="datetime"
+                      value-format="yyyy-MM-dd hh:mm:ss">
+                    </el-date-picker>
+                  </el-form-item>
+                </el-col>
+                <el-col :span="8">
+                  <el-form-item label="所属星座" required>
+                    <el-select v-model="formData.constellationId" clearable placeholder="请选择">
+                      <el-option
+                        v-for="item in options"
+                        :key="item.id"
+                        :label="item.constellationName"
+                        :value="item.id"
+                      >
+                      </el-option>
+                    </el-select>
+                  </el-form-item>
+                </el-col>
+                <el-col :span="8">
+                  <el-form-item label="可用地面站：" required>
+                    <el-select v-model="formData.stationIdList" clearable collapse-tags multiple placeholder="请选择地面站">
+                      <el-option
+                        v-for="item in stationOptions"
+                        :key="item.id"
+                        :disabled="item.disabled"
+                        :label="item.name"
+                        :value="item.id"
+                      >
+                      </el-option>
+                    </el-select>
+                  </el-form-item>
+                </el-col>
+              </el-row>
+              <el-form-item><h3>机器人配置</h3></el-form-item>
+              <el-form-item>
+                <el-table ref="robotTable" :data="robotList" :loading="loading"
+                          @selection-change="handleSelectionChange">
+                  <el-table-column label="机器人名称" prop="remark"/>
+                  <el-table-column label="机器人webhook" prop="webhook"/>
+                  <el-table-column label="机器人自签signKey" prop="signKey"/>
+                  <el-table-column label="选择" type="selection" width="55"/>
+                </el-table>
+                <span class="add-robot" @click="visible = true">
               ＋新增机器人
             </span>
-          </el-form-item>
-        </el-form>
+              </el-form-item>
+            </el-form>
+          </el-tab-pane>
+          <el-tab-pane label="参数判读规则" name="second">
+            <div class="demand-put">
+              <el-input placeholder="请输入搜索内容" v-model="queryCondition.name" style="width: 200px"/>
+              <el-button type="primary" @click="searchCondition">搜索</el-button>
+            </div>
+            <ux-grid ref="plxTable"
+                     :edit-config="{trigger: 'click', mode: 'cell'}"
+                     :highlightCurrentRow="false"
+                     border
+                     height="500"
+                     keep-source
+                     show-overflow>
+              <ux-table-column type="index" width="80"></ux-table-column>
+              <ux-table-column field="paraName" min-width="140" title="参数名"/>
+              <ux-table-column field="paraCode" min-width="60" title="参数code"/>
+              <ux-table-column edit-render field="ruleType" title="判读规则" width="120">
+                <template v-slot:edit="scope">
+                  <el-select v-model="scope.row.ruleType" @change="$refs.plxTable.updateStatus(scope)">
+                    <el-option v-for="item in typeList" :key="item.value" :label="item.label"
+                               :value="item.value"></el-option>
+                  </el-select>
+                </template>
+                <template v-slot="{ row }">{{ getLabel(row.ruleType) }}</template>
+              </ux-table-column>
+              <ux-table-column edit-render field="ruleDesc" min-width="140" title="判读描述">
+                <template v-slot:edit="scope">
+                  <el-input v-model="scope.row.ruleDesc"></el-input>
+                </template>
+              </ux-table-column>
+              <ux-table-column edit-render field="errorRange" min-width="100" title="允许最小偏差范围">
+                <template v-slot:edit="scope">
+                  <el-input v-model="scope.row.errorRange"></el-input>
+                </template>
+              </ux-table-column>
+              <ux-table-column field="isAssociated" min-width="80" title="是否为关联判断">
+                <template v-slot="scope">
+                  <el-switch
+                    v-model="scope.row.isAssociated"
+                    active-color="#13ce66"
+                    inactive-color="#ff4949">
+                  </el-switch>
+                </template>
+              </ux-table-column>
+              <ux-table-column field="status" min-width="80" title="是否启用">
+                <template v-slot="scope">
+                  <el-switch
+                    v-model="scope.row.status"
+                    active-color="#13ce66"
+                    inactive-color="#ff4949">
+                  </el-switch>
+                </template>
+              </ux-table-column>
+              <ux-table-column title="操作" width="120">
+                <template v-slot="{ row }">
+                  <el-button @click="saveEvent(row)">保存</el-button>
+                </template>
+              </ux-table-column>
+            </ux-grid>
+            <div class="load-more">
+              <el-button :disabled="isOver" class="add-person-apply" @click="loadMore">
+                <span v-if="isSuccess">{{ isOver ? '加载完毕' : '加载更多' }}</span>
+                <span v-else>请求失败</span>
+              </el-button>
+            </div>
+          </el-tab-pane>
+        </el-tabs>
       </div>
       <span slot="footer" class="dialog-footer">
         <el-button @click="$emit('update:isVisible',false)">取 消</el-button>
@@ -101,8 +171,8 @@
       </span>
     </el-dialog>
     <!--机器人信息-->
-    <el-dialog title="机器人信息" :visible.sync="visible">
-      <el-form label-width="120px" :model="robotForm">
+    <el-dialog :visible.sync="visible" title="机器人信息">
+      <el-form :model="robotForm" label-width="120px">
         <el-row :gutter="20">
           <el-col :span="12">
             <el-form-item label="机器人名称" required>
@@ -168,7 +238,7 @@ export default {
     width: {
       type: String,
       default: () => {
-        return '60%'
+        return '80%'
       }
     },
     stationOptions: {
@@ -218,50 +288,106 @@ export default {
       default: () => {
         return false
       }
+    },
+    satelliteId: {
+      type: String,
+      default: () => {
+        return ''
+      }
     }
   },
   data () {
     return {
       rules: {
-        cnName: [{ required: true, message: '请输入卫星名称', trigger: 'blur' }],
-        alias: [{ required: true, message: '请输入卫星代号', trigger: 'blur' }],
-        orbitHeight: [{ required: true, message: '请输入轨道高度', trigger: 'blur' }],
-        orbitDip: [{ required: true, message: '请输入轨道倾角', trigger: 'blur' }],
-        catalogNumber: [{ required: true, message: '请输入两行数编号', trigger: 'blur' }],
-        stationCatalogNumber: [{ required: true, message: '请输入与地面站约定卫星标识', trigger: 'blur' }]
+        cnName: [{
+          required: true,
+          message: '请输入卫星名称',
+          trigger: 'blur'
+        }],
+        alias: [{
+          required: true,
+          message: '请输入卫星代号',
+          trigger: 'blur'
+        }],
+        orbitHeight: [{
+          required: true,
+          message: '请输入轨道高度',
+          trigger: 'blur'
+        }],
+        orbitDip: [{
+          required: true,
+          message: '请输入轨道倾角',
+          trigger: 'blur'
+        }],
+        catalogNumber: [{
+          required: true,
+          message: '请输入两行数编号',
+          trigger: 'blur'
+        }],
+        stationCatalogNumber: [{
+          required: true,
+          message: '请输入与地面站约定卫星标识',
+          trigger: 'blur'
+        }]
       },
+      activeName: 'first',
       formData: this.form,
+      isOver: false,
+      isSuccess: true,
       visible: false,
       robotForm: {},
-      testOptions: [
-        {
-          key: 1,
-          value: true,
-          label: '测试'
-        },
-        {
-          key: 2,
-          value: false,
-          label: '正式'
-        }
-      ],
-      // * 默认普通信息0
+      testOptions: [{
+        key: 1,
+        value: true,
+        label: '测试'
+      }, {
+        key: 2,
+        value: false,
+        label: '正式'
+      }], // * 默认普通信息0
       // * 紧急信息1 ，需要@相关负责人
-      levelOption: [
-        {
-          key: 0,
-          value: 0,
-          label: '普通信息'
-        },
-        {
-          key: 1,
-          value: 1,
-          label: '紧急信息'
-        }
-      ],
-      robotList: this.robotData,
-      // 指定卫星与钉钉机器人的关联数组
-      satelliteAsRobot: []
+      levelOption: [{
+        key: 0,
+        value: 0,
+        label: '普通信息'
+      }, {
+        key: 1,
+        value: 1,
+        label: '紧急信息'
+      }],
+      robotList: this.robotData, // 指定卫星与钉钉机器人的关联数组
+      satelliteAsRobot: [],
+      tableData: [],
+      typeList: [{
+        label: '阈值',
+        value: 1
+      }, {
+        label: '状态(rule_desc中存正常值)',
+        value: 2
+      }, {
+        label: '状态(rule_desc中存异常值)',
+        value: 3
+      }, {
+        label: '随时间不变',
+        value: 4
+      }, {
+        label: '随时间递减',
+        value: 5
+      }, {
+        label: '随时间递增',
+        value: 6
+      }, {
+        label: '关联计算',
+        value: 7
+      }], // 查询参数
+      query: {
+        satelliteId: null,
+        size: 10,
+        current: 1
+      },
+      queryCondition: {
+        name: null
+      }
     }
   },
   watch: {
@@ -275,8 +401,19 @@ export default {
       })
     }
   },
+  computed: {
+    getLabel () {
+      return function (val) {
+        const item = this.typeList.filter(item => item.value === val)[0]
+        return item ? item.label : '无'
+      }
+    }
+  },
   methods: {
     handleClose (done) {
+      this.$refs.plxTable?.reloadData([])
+      this.isOver = false
+      this.activeName = 'first'
       if (this.option) {
         this.$confirm('输入未保存，是否退出？')
           .then(_ => {
@@ -287,6 +424,33 @@ export default {
       } else {
         this.$emit('update:isVisible', false)
       }
+    }, // 点击保存
+    async saveEvent (row) {
+      // 判断是否发生改变
+      if (this.$refs.plxTable.isUpdateByRow(row)) {
+        // 局部保存，并将行数据恢复到初始状态（如果 第二个参数record 为空则不改动行数据，只恢复状态）
+        // 必须执行这个，不然下次点击保存，还是保存成功哦！状态没改变哦
+        this.$refs.plxTable.reloadRow(row, null, null)
+        // ...保存逻辑相关（后端呀，或者前端呀）
+        const res = await satelliteModel.saveOrUpdateParamRule(row)
+        const { data: { status } } = res
+        if (status) {
+          this.$message({
+            message: '修改成功',
+            type: 'success'
+          })
+        } else {
+          this.$message({
+            message: '修改失败',
+            type: 'error'
+          })
+        }
+      } else {
+        this.$message({
+          message: '保存失败，你没改变当前行的数据',
+          type: 'warning'
+        })
+      }
     },
     saveChange () {
       this.$refs.formData.validate(valid => {
@@ -294,8 +458,7 @@ export default {
           this.$emit('sonEvent', 'save', this.satelliteAsRobot)
         }
       })
-    },
-    // 多选
+    }, // 多选
     handleSelectionChange (e) {
       const arr = []
       e.forEach(v => {
@@ -307,8 +470,7 @@ export default {
       })
       this.satelliteAsRobot = arr
       this.$emit('sonEvent', 'satelliteAsRobot', arr)
-    },
-    // 设置机器人多选框
+    }, // 设置机器人多选框
     setCheckSelection () {
       this.robotList.forEach(v => {
         if (v.isBindSatellite) {
@@ -317,8 +479,7 @@ export default {
           })
         }
       })
-    },
-    // 新增机器人
+    }, // 新增机器人
     async addRobotFun () {
       const res = await satelliteModel.addOrUpdateRobot(this.robotForm)
       const { data } = res
@@ -326,12 +487,76 @@ export default {
         this.visible = false
         this.$emit('sonEvent', 'getRobot', null)
       }
+    },
+    async getData () {
+      this.query.satelliteId = this.satelliteId
+      const res = await satelliteModel.queryAllRule(this.query)
+      console.log(res)
+      const {
+        data: {
+          status = false,
+          info: { records = [], total = 0 }
+        }
+      } = res
+      if (status) {
+        const data = this.$refs.plxTable.getTableData()
+        // 获取当前表格的数据（完整的全量表体数据、处理条件之后的全量表体数据、当前渲染中的表体数据、当前渲染中的表尾数据 ）
+        // fullData, visibleData = [], tableData = [], footerData = []
+        const { fullData = [] } = data
+        // console.log(this.$refs.plxTable.getTableData())
+        const newData = [...fullData, ...records]
+        console.log(fullData, newData)
+        this.$refs.plxTable.reloadData(newData)
+        if (records.length < 10 || fullData >= total) {
+          this.isOver = true
+        }
+      } else {
+        this.isSuccess = false
+      }
+    }, // tab切换 切查看配置参数
+    beforeLeave (active, old) {
+      if (active === 'second') {
+        console.log(this.$refs.plxTable.tableExample())
+        const { fullData = [] } = this.$refs.plxTable.getTableData()
+        if (fullData.length < 1) {
+          // 数据未加载
+          this.getData()
+        }
+      }
+    },
+    // 加载更多
+    loadMore () {
+      this.query.current += 1
+      this.getData()
+    },
+    // 搜索判读规则
+    async searchCondition () {
+      this.queryCondition.satelliteId = this.satelliteId
+      if (!this.queryCondition.name) {
+        this.$message.warning('请输入搜索内容')
+        return
+      }
+      const res = await satelliteModel.queryParamRuleByCondition(this.queryCondition)
+      const {
+        data: {
+          status = false,
+          info = []
+        }
+      } = res
+      if (status) {
+        const data = this.$refs.plxTable.getTableData()
+        const { fullData = [] } = data
+        const newData = [...fullData, ...info]
+        this.$refs.plxTable.reloadData(newData)
+      } else {
+        this.isSuccess = false
+      }
     }
   }
 }
 </script>
 
-<style scoped>
+<style lang="scss" scoped>
 .add-robot {
   margin: 20px 0;
   display: block;
@@ -341,5 +566,32 @@ export default {
   box-shadow: 0 0 1px 1px #D9D9D9;
   border: 1px dashed #D9D9D9;
   border-radius: 5px;
+}
+
+.load-more {
+  margin: 20px 0 10px;
+  text-align: center;
+
+  .add-person-apply {
+    padding: 10px 100px;
+    background-color: white;
+    border-style: dashed;
+    border-color: #dcdfe6;
+    color: #333;
+  }
+
+  .add-person-apply:active, .add-person-apply:focus {
+    background-color: white;
+    border-color: #dcdfe6;
+    color: #333;
+  }
+}
+.demand-put {
+  display: flex;
+  margin-bottom: 10px;
+
+  .el-input {
+    margin-right: 10px;
+  }
 }
 </style>

@@ -54,7 +54,7 @@ const errorHandle = (status, other) => {
 // 创建axios实例
 let instance = axios.create({
   timeout: 1000 * 60 * 2,
-  withCredentials: true
+  withCredentials: true // 影响高德地图获取数据
 })
 // 设置post请求头
 instance.defaults.headers.post['Content-Type'] = 'application/x-www-form-urlencoded;charset=UTF-8'
@@ -65,8 +65,10 @@ instance.defaults.headers.post['Content-Type'] = 'application/x-www-form-urlenco
 instance.interceptors.request.use(config => {
   /* 判断是否是想服务后端发送请求，若是则header携带token */
   let token = auth.getToken()
+  // 访问高德地图不携带token
+  // if (config.url.indexOf('https://restapi.amap.com') === -1 && token) {
   if (token) {
-    config.headers.Authorization = token.replaceAll('"', '')
+      config.headers.Authorization = token.replaceAll('"', '')
   }
   return config
 }, error => Promise.error(error))
@@ -136,7 +138,7 @@ export default {
   get (url, params) {
     return new Promise((resolve, reject) => {
       instance.get(url, {
-        params: params
+        params
       }).then(res => {
         resolve(res)
       }).catch(err => {
