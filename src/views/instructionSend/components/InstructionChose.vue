@@ -79,14 +79,40 @@
       <!-- 已选指令 -->
       <el-card shadow="never" :body-style="{padding:'0px'}">
         <div>
-          <u-table ref="insSelectedTable" :data="insSelected.table.data"
-                   beautifyTable size="small" empty-text="暂无数据..." :border="false"
-                   :row-height="40" :height="getInsSelectedTableHeight"
-                   show-body-overflow="tooltip" :key="insSelected.table.key">
+          <u-table
+            ref="insSelectedTable"
+            beautifyTable size="small" empty-text="暂无数据..." :border="false"
+            :row-height="40" :height="getInsSelectedTableHeight"
+            show-body-overflow="tooltip" :key="insSelected.table.key"
+            :row-class-name="markFixedInstruction">
             <u-table-column label="序号" type="index" align="center" width="45"/>
-            <u-table-column label="指令代号" prop="code" align="center" width="68"/>
+            <u-table-column label="固定" align="center" width="45">
+              <template slot-scope="{row}">
+                <svg
+                  v-if="row.isFixed"
+                  @click="unfixedInstruction(row)"
+                  t="1630486657931" class="icon" viewBox="0 0 1024 1024" version="1.1"
+                  xmlns="http://www.w3.org/2000/svg" p-id="7795" width="200" height="200"
+                  style="cursor: pointer">
+                  <path
+                    d="M771.798516 586.270988c-6.897306 8.296759-17.293245 12.894963-27.989067 12.894963h-0.299882l-175.931277-1.199532-55.178446 422.834831-0.399844 3.19875-0.399844-3.19875-55.178446-422.834831-175.931277 1.199532h-0.299882c-10.795783 0-21.191722-4.598204-27.989067-12.894963-6.897306-8.39672-8.796564-18.292854-8.596642-27.28934 0.399844-13.094885 5.697774-25.590004 14.394377-35.386177l61.87583-69.872706c15.393987-17.393206 24.790316-39.284654 26.589613-62.475596l20.292074-250.402187c0.599766-7.796954-2.199141-15.593909-7.796955-21.091761l-38.584927-38.584927c-19.692308-16.693479-21.891449-33.58688-17.79305-47.581414 5.897696-20.092152 24.690355-33.58688 45.582194-33.58688h0.199922l163.236236 0.499805h0.799688l163.236236-0.499805h0.199922c20.891839 0 39.684498 13.494729 45.582194 33.58688 4.098399 13.994533 1.899258 30.887934-17.79305 47.581414L664.940258 119.753221c-5.597813 5.597813-8.39672 13.294807-7.796955 21.091761L677.435377 391.247169c1.899258 23.190941 11.195627 45.08239 26.589613 62.475596l61.87583 69.872706c8.696603 9.796173 13.894572 22.291292 14.394377 35.386177 0.299883 8.996486-1.599375 18.89262-8.496681 27.28934z"
+                    p-id="7796" fill="#2c2c2c"></path>
+                </svg>
+                <svg
+                  v-else
+                  @click="fixedInstruction(row)"
+                  t="1630486657931" class="icon" viewBox="0 0 1024 1024" version="1.1"
+                  xmlns="http://www.w3.org/2000/svg" p-id="7795" width="200" height="200"
+                  style="cursor: pointer">
+                  <path
+                    d="M771.798516 586.270988c-6.897306 8.296759-17.293245 12.894963-27.989067 12.894963h-0.299882l-175.931277-1.199532-55.178446 422.834831-0.399844 3.19875-0.399844-3.19875-55.178446-422.834831-175.931277 1.199532h-0.299882c-10.795783 0-21.191722-4.598204-27.989067-12.894963-6.897306-8.39672-8.796564-18.292854-8.596642-27.28934 0.399844-13.094885 5.697774-25.590004 14.394377-35.386177l61.87583-69.872706c15.393987-17.393206 24.790316-39.284654 26.589613-62.475596l20.292074-250.402187c0.599766-7.796954-2.199141-15.593909-7.796955-21.091761l-38.584927-38.584927c-19.692308-16.693479-21.891449-33.58688-17.79305-47.581414 5.897696-20.092152 24.690355-33.58688 45.582194-33.58688h0.199922l163.236236 0.499805h0.799688l163.236236-0.499805h0.199922c20.891839 0 39.684498 13.494729 45.582194 33.58688 4.098399 13.994533 1.899258 30.887934-17.79305 47.581414L664.940258 119.753221c-5.597813 5.597813-8.39672 13.294807-7.796955 21.091761L677.435377 391.247169c1.899258 23.190941 11.195627 45.08239 26.589613 62.475596l61.87583 69.872706c8.696603 9.796173 13.894572 22.291292 14.394377 35.386177 0.299883 8.996486-1.599375 18.89262-8.496681 27.28934z"
+                    p-id="7796" fill="#bfbfbf"></path>
+                </svg>
+              </template>
+            </u-table-column>
+            <u-table-column label="代号" prop="code" align="center" width="50"/>
             <u-table-column label="指令名称" prop="name" align="center" min-width="140"/>
-            <u-table-column label="指令数据" prop="content" align="center" min-width="100"/>
+            <u-table-column label="指令数据" prop="content" align="center" min-width="90"/>
             <u-table-column align="center" label="前后判" width="65">
               <template slot-scope="{row}">
                 <el-switch v-model="row.instructionSendType"/>
@@ -94,11 +120,18 @@
             </u-table-column>
             <u-table-column align="center" label="操作" width="130">
               <template slot-scope="{row}">
-                <el-button class="operation-button" type="warning" size="mini"
-                           :disabled="queueStatus===2||(row.type===3||row.type===4)"
-                           @click="showInstructionSendConfirmDialog(row)">发送
+                <el-button
+                  class="operation-button" type="warning" size="mini"
+                  :disabled="queueStatus===2||(row.type===3||row.type===4)"
+                  @click="showInstructionSendConfirmDialog(row)">
+                  发送
                 </el-button>
-                <el-button class="operation-button" type="danger" size="mini" @click="onRemoveIns(row.uuid)">移除
+                <el-button
+                  size="mini"
+                  type="danger"
+                  class="operation-button"
+                  @click="onRemoveIns(row.uuid)">
+                  移除
                 </el-button>
               </template>
             </u-table-column>
@@ -215,12 +248,12 @@ export default {
   },
   mounted () {
     this.initInsSelectedTableDrag()
-    this.$EventBus.$on('refreshSelectedTable', () => {
-      this.refreshSelectedTable()
+    this.$EventBus.$on('refreshSelectedInsTable', () => {
+      this.refreshSelectedInsTable()
     })
   },
   beforeDestroy () {
-    this.$EventBus.$off('refreshSelectedTable')
+    this.$EventBus.$off('refreshSelectedInsTable')
   },
   methods: {
     /**
@@ -241,6 +274,7 @@ export default {
                   }) => {
             let currRow = this.insSelected.table.data.splice(oldIndex, 1)[0]
             this.insSelected.table.data.splice(newIndex, 0, currRow)
+            this.setSelectedInsTableData(this.insSelected.table.data)
 
             /* 变更key强制table重绘 */
             this.insSelected.table.key = this.$fun.getUUID()
@@ -275,10 +309,16 @@ export default {
      * 删除已选指令
      */
     onRemoveIns (uuid) {
-      let index = this.insSelected.table.data.findIndex(item => {
+      let selectedInsArr = this.insSelected.table.data
+      let index = selectedInsArr.findIndex(item => {
         return item.uuid === uuid
       })
-      this.insSelected.table.data.splice(index, 1)
+      let currentIns = selectedInsArr[index]
+      if (currentIns.isFixed) {
+        this.$toastUtil.showErrorMessage(`指令 ${currentIns.name} 已被固定，请解除固定后移除！`, 2000)
+        return
+      }
+      selectedInsArr.splice(index, 1)
     },
     /**
      * 根据指令名称搜索指令
@@ -318,6 +358,7 @@ export default {
         uuid: this.$fun.getUUID()
       }
       this.insSelected.table.data.push(this.$objectUtil.deepClone(ins))
+      this.setSelectedInsTableData(this.insSelected.table.data)
       this.$toastUtil.showMessage('自定义上注数据添加成功,', 'success')
       this.insChose.dataBlock.description = ''
       this.insChose.dataBlock.content = ''
@@ -334,6 +375,7 @@ export default {
       ins.uuid = this.$fun.getUUID()
       ins.instructionSendType = true // 指令默认需要前后判
       this.insSelected.table.data.push(this.$objectUtil.deepClone(ins))
+      this.setSelectedInsTableData(this.insSelected.table.data)
     },
     /**
      * 插入指令到待发送队列
@@ -372,7 +414,9 @@ export default {
 
       let promise = await InstructionModel.insertIns(this.currentPlan.id, this.insSelected.insertMethod, insList)
       if (promise.data.status) {
-        this.$toastUtil.showMessage('指令插入成功！', 'success')
+        this.$toastUtil.showSuccessMessage('序列发送成功！')
+        let fixedIns = this.insSelected.table.data.filter(item => item.isFixed)
+        this.setSelectedInsTableData(fixedIns)
       }
     },
     /**
@@ -401,7 +445,7 @@ export default {
     onInsSequenceChange (insSequenceId) {
       /* 判断是否是清除已选序列 */
       if (!insSequenceId) {
-        this.insSelected.table.data = []
+        this.setSelectedInsTableData([])
         return
       }
       /* 用户选择了序列 */
@@ -415,7 +459,7 @@ export default {
         tempIns.instructionSendType = (item.instructionSendType === 1)
         instructions.push(tempIns)
       })
-      this.insSelected.table.data = this.$objectUtil.deepClone(instructions)
+      this.setSelectedInsTableData(this.$objectUtil.deepClone(instructions))
     },
     /**
      * 保存快速序列事件
@@ -453,13 +497,47 @@ export default {
       let promise = await InstructionModel.insertBlindIns(this.currentPlan.id, row.id)
       if (promise.data.status) {
         this.$toastUtil.showMessage(`${row.name} 指令,直接发送成功！`, 'success')
-        this.onRemoveIns(row.uuid)
+        /* 非固定指令才进行移除 */
+        if (!row.isFixed) {
+          this.onRemoveIns(row.uuid)
+        }
       }
+    },
+    /**
+     * 固定指令
+     */
+    fixedInstruction (row) {
+      this.$set(row, 'isFixed', true)
+      this.$toastUtil.showSuccessMessage(`指令 ${row.name} 已固定！`, 2000)
+    },
+    /**
+     * 解除固定指令
+     */
+    unfixedInstruction (row) {
+      this.$set(row, 'isFixed', false)
+      this.$toastUtil.showSuccessMessage(`指令 ${row.name} 已解除固定！`, 2000)
+    },
+    /**
+     * 标记已固定指令
+     */
+    markFixedInstruction (data) {
+      let row = data.row
+      if (row.isFixed) {
+        return 'fixed-instruction'
+      }
+      return ''
     },
     /**
      * 强制已选指令Table重新渲染
      */
-    refreshSelectedTable () {
+    refreshSelectedInsTable () {
+      this.$refs.insSelectedTable.reloadData(this.insSelected.table.data)
+    },
+    /**
+     * 设置已选指令Table的数据
+     */
+    setSelectedInsTableData (data) {
+      this.insSelected.table.data = data
       this.$refs.insSelectedTable.reloadData(this.insSelected.table.data)
     }
   },
@@ -487,7 +565,7 @@ export default {
       this.queryInsSequence()
 
       /* 清空已选择指令 */
-      this.insSelected.table.data = []
+      this.setSelectedInsTableData([])
     }
   }
 }
@@ -655,9 +733,19 @@ export default {
   }
 }
 
+/* 标红被禁用的指令 */
 .instructionDisabled {
   width: 100%;
   height: 100%;
   color: darkred;
+}
+
+/* 高亮显示被固定的指令 */
+.fixed-instruction {
+  background: linen !important;
+
+  td {
+    background: unset !important;
+  }
 }
 </style>

@@ -215,7 +215,7 @@ export default {
      * 指令发送继续
      */
     async onSendStart () {
-      this.$EventBus.$emit('refreshSelectedTable')
+      this.$EventBus.$emit('refreshSelectedInsTable')
       await InstructionModel.resumeInsSending(this.currentPlan.id)
       this.queueStatus = 2
     },
@@ -223,7 +223,7 @@ export default {
      * 指令发送暂停
      */
     async onSendPause () {
-      this.$EventBus.$emit('refreshSelectedTable')
+      this.$EventBus.$emit('refreshSelectedInsTable')
       await InstructionModel.suspendInsSending(this.currentPlan.id)
       this.queueStatus = 1
     },
