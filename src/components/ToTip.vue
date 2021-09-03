@@ -1,6 +1,6 @@
 <template>
   <div class="to-tip">
-    <form method="post" target="_blank" class="yuntucao-link" action="https://support.qq.com/product/348494"> <!--把1221数字换成你的产品ID，否则会不成功-->
+    <form method="post" target="_blank" class="yuntucao-link" action="https://support.qq.com/product/348494">
       <input type="hidden"  name="openid" :value="nickname">
       <input type="hidden"  name="nickname" :value="nickname">
       <input type="hidden"  name="os" :value="os">
