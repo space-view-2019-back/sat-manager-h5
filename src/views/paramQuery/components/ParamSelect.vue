@@ -43,6 +43,7 @@
 <script>
 
 import { mapState } from 'vuex'
+import pakoUtil from 'utils/pakoUtil'
 import UserModel from 'api/sat-user/UserModel'
 
 export default {
@@ -72,7 +73,7 @@ export default {
     },
     async queryAuthedParamGroup () {
       let res = await UserModel.queryAuthedParamGroup()
-      this.satIdPackageNameBParamsMaps = res.data.info
+      this.satIdPackageNameBParamsMaps = JSON.parse(pakoUtil.unzip(res.data.info))
     },
     /**
      * 参数选择变更触发事件
