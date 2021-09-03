@@ -45,6 +45,7 @@ import store from 'store/store'
 import UserModel from 'api/sat-user/UserModel'
 import SatelliteModel from 'api/sat-satellite/SatelliteModel'
 import ConstellationHeader from 'components/ConstellationHeader'
+import pakoUtil from 'utils/pakoUtil'
 import { mapGetters } from 'vuex'
 
 export default {
@@ -121,7 +122,7 @@ export default {
      */
     async queryAuthedParamGroup () {
       let res = await UserModel.queryAuthedParamGroup()
-      this.packageCheckbox.satIdPackageNameBParamsMaps = res.data.info
+      this.packageCheckbox.satIdPackageNameBParamsMaps = JSON.parse(pakoUtil.unzip(res.data.info))
     },
     /**
      * 遥测包全选按钮值变更触发事件
