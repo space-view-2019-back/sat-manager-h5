@@ -9,7 +9,7 @@ const baseUrl = {
   // satManager: 'http://127.0.0.1:7000',
   // satManager: 'http://192.168.10.122:7000', // 王欢本地
   dataPlatform: 'http://183.238.25.134:7000',
-  satManager: 'http://backend.satmanager.qxsjcloud.com',
+  satManager: 'https://gateway.satmanager.qxsjcloud.com',
   /**
    * 短连接服务URL
    */

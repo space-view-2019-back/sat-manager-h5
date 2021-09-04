@@ -244,7 +244,7 @@ export default {
       if (serverPath.includes('://')) {
         serverPath = serverPath.substring(serverPath.indexOf('://') + 3)
       }
-      const url = 'ws://' + serverPath + '/sat-information/infoWebSocket/' + uuid
+      const url = 'wss://' + serverPath + '/sat-information/infoWebSocket/' + uuid
       this.websocket.obj = new WebSocket(url, 'chat')
       this.websocket.obj.onmessage = this.onWSMessage
       this.websocket.obj.onopen = this.onWSOpen
