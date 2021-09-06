@@ -1,5 +1,4 @@
 import objectUtil from 'utils/objectUtil'
-import { merge } from 'lodash'
 
 export default {
   namespaced: true,
@@ -35,7 +34,7 @@ export default {
     }, // 设置用户订阅的分组与原数据合并
     MERGE_SUBSCRIBED: (state, data) => {
       state.subscribedUserConfig = data
-      state.packageNameBParamsMap = merge(state.packageNameBParamsMap, data)
+      state.packageNameBParamsMap = Object.assign(state.packageNameBParamsMap, data)
     }
   },
   actions: {

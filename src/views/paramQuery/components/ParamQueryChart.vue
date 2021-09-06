@@ -2,19 +2,21 @@
 
     <div v-if="displayType===2" class="chart-box">
       <div
-        v-if="chartGroupList.length === 0"
+        v-if="chartGroupList.length === 0 || showGroup"
         id="paramQueryChart"
         v-loading.body="chart.isLoading"
         element-loading-background="rgba(255, 255, 255, 0.8)"
         element-loading-spinner="el-icon-loading"
         element-loading-text="参数查询中..."
       ></div>
-      <div v-if="chartGroupList.length > 0">
+      <div v-if="chartGroupList.length > 0 && !showGroup">
         <div class="echarts-box-list">
           <div v-if="eChartList.length> 0" class="charts-item">
+            <span class="query-chart-title">未分组</span>
             <echart-component :selected-params="eChartList" dkey="default"/>
           </div>
           <div v-for="(item, index) in chartGroupList" :key="index" class="charts-item">
+            <span class="query-chart-title">{{item.name}}</span>
             <echart-component :dkey="index + ''" :selected-params="item.params"/>
           </div>
         </div>
@@ -83,7 +85,7 @@
 
 <script>
 
-import { mapState } from 'vuex'
+import { mapState, mapGetters } from 'vuex'
 import pakoUtil from 'utils/pakoUtil'
 import ParamDataModel from 'api/sat-telemetry/ParamDataModel'
 import EchartComponent from 'views/paramQuery/components/EchartComponent'
@@ -205,7 +207,6 @@ export default {
           data: []
         })
       })
-      console.log(option)
 
       this.chart.obj = this.$echartsUtil.initEChart(document.getElementById('paramQueryChart'), option)
     },
@@ -350,10 +351,12 @@ export default {
       }
       this.shortList.push(data)
       this.groupVisible = false
+      console.log(newList)
       this.eChartList = newList
     },
     // 保存并展示分组
     saveChartGroup () {
+      console.log(this.eChartList, this.shortChartList)
       if (this.eChartList.length === this.shortChartList.length) {
         console.log('未分组')
         return
@@ -361,7 +364,7 @@ export default {
       if (this.eChartList.length > 0) {
         console.log('还存在未分组数据')
       }
-      console.log(this.shortList)
+      this.$store.dispatch('paramQuery/setIsShowGroup', false)
       this.chartGroupList = this.shortList
       this.chartVisible = false
     }
@@ -372,11 +375,11 @@ export default {
       searchCondition: state => state.paramQuery.searchCondition,
       displayType: state => state.paramQuery.displayType
     }),
-    // 根据id显示分组名称
-    getName () {
-      return (id) => {
-        return this.shortChartList.find(v => v.id === id).paraName
-      }
+    ...mapGetters(['showGroup'])
+  },
+  watch: {
+    showGroup (newData) {
+      if (newData) this.shortList = []
     }
   }
 }
@@ -385,7 +388,11 @@ export default {
 <style lang="scss" rel="stylesheet/scss">
 .chart-box {
   position: relative;
-
+  .query-chart-title {
+    font-size: 14px;
+    margin: 5px 0;
+    font-weight: bold;
+  }
   .chart-set-button {
     position: absolute;
     left: 100px;
@@ -399,12 +406,14 @@ export default {
 
   .echarts-box-list {
     width: 100%;
+    height: calc(100vh - 180px);
+    overflow-y: scroll;
     display: flex;
     flex-wrap: wrap;
     justify-content: space-between;
     //text-align: justify;
     .charts-item {
-      width: 48%;
+      width: 49%;
     }
   }
 }

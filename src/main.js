@@ -37,7 +37,6 @@ import animated from 'animate.css'
 import VueCesium from 'vue-cesium'
 
 import listen23Promise from 'utils/listen23Promise'
-
 Vue.use(directives)
 Vue.use(ElementUI)
 Vue.use(UmyUi)

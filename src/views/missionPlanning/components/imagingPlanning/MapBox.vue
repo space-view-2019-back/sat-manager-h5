@@ -22,7 +22,7 @@
 </template>
 
 <script>
-import L from 'leaflet'
+import 'leaflet/dist/leaflet.css'
 import 'leaflet-draw/dist/leaflet.draw.css'
 import Tags from './Tags'
 import TargetModel from '@/api/sat-task/targetModel'
@@ -31,6 +31,8 @@ import store from 'store/store'
 import moment from 'moment'
 // 高德经纬度转化
 import gcoord from 'gcoord'
+import L from 'leaflet'
+// import * as Maps from '@/utils/map'
 // 深拷贝
 // import { cloneDeep } from 'lodash'
 
@@ -42,12 +44,10 @@ export default {
     return {
       map: null,
       mapOpt: {
-        minZoom: 3,
-        maxZoom: 14,
-        center: [22.67, 114.18],
-        zoom: 12,
+        zoom: 7,
         zoomControl: false,
-        attributionControl: false,
+        center: [22.67, 114.18],
+        render: L.canvas(),
         crs: L.CRS.EPSG3857
       },
       address: null,
@@ -66,6 +66,7 @@ export default {
   },
   mounted () {
     vm.initMap()
+    // store.commit('leafletMap/SET_LEAFLET_MAP', this.map)
     // document.body.addEventListener('click', (e) => {
     //   console.log(e.target)
     //   this.tips = []
@@ -140,6 +141,7 @@ export default {
       }, 1000 * Math.random())
     }, // 初始化地图
     initMap () {
+      vm.map = L.map('imaging-map', vm.mapOpt)
       L.drawLocal.draw.handlers.polyline = {
         tooltip: {
           start: '点击地图开始画线',
@@ -154,7 +156,6 @@ export default {
           end: '点击起点完成绘制'
         }
       }
-      vm.map = L.map('imaging-map', vm.mapOpt)
       L.tileLayer('https://t4.tianditu.gov.cn/DataServer?T=vec_w&x={x}&y={y}&l={z}&tk=d5bfee021b7bd548a4c24cd3fe22031c').addTo(vm.map)
       L.tileLayer('https://t4.tianditu.gov.cn/DataServer?T=cva_w&x={x}&y={y}&l={z}&tk=d5bfee021b7bd548a4c24cd3fe22031c').addTo(vm.map)
       let drawnItems = new L.FeatureGroup()
