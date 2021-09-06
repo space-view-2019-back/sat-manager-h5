@@ -1,0 +1,10 @@
+version: '3'
+services:
+  satmanager-ui:
+    image: swr.cn-south-1.myhuaweicloud.com/sat-manager-cloud/sat-ui
+    build:
+      context: ./
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "50m"
