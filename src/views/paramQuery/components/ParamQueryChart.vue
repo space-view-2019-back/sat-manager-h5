@@ -9,14 +9,15 @@
         element-loading-spinner="el-icon-loading"
         element-loading-text="参数查询中..."
       ></div>
-      <div v-else class="echarts-box-list">
-        123
-        <!--      <div v-if="eChartList.length> 0" class="charts-item">-->
-        <!--        <echart-component :selected-params="eChartList" dkey="default"/>-->
-        <!--      </div>-->
-        <!--      <div v-for="(item, index) in chartGroupList" :key="index" class="charts-item">-->
-        <!--        <echart-component :dkey="index + ''" :selected-params="item.params"/>-->
-        <!--      </div>-->
+      <div v-if="chartGroupList.length > 0">
+        <div class="echarts-box-list">
+          <div v-if="eChartList.length> 0" class="charts-item">
+            <echart-component :selected-params="eChartList" dkey="default"/>
+          </div>
+          <div v-for="(item, index) in chartGroupList" :key="index" class="charts-item">
+            <echart-component :dkey="index + ''" :selected-params="item.params"/>
+          </div>
+        </div>
       </div>
 
       <div class="chart-set-button">
@@ -398,9 +399,9 @@ export default {
 
   .echarts-box-list {
     width: 100%;
-    //display: flex;
-    //flex-wrap: wrap;
-    //justify-content: space-between;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
     //text-align: justify;
     .charts-item {
       width: 48%;
