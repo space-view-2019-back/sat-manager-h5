@@ -5,42 +5,41 @@
         <el-button
           icon="el-icon-share"
           size="small"
-          @click="openExportMessageBox">
+          @click="dialogVisible = true">
           数据导出
         </el-button>
         <el-button
-          type="primary"
           icon="el-icon-pie-chart"
           size="small"
+          type="primary"
           @click="tableToChart">
           生成图表
         </el-button>
       </div>
       <span>{{ `当前查询${searchCondition.selectedParams.length}个参数` }}</span>
     </div>
-
     <ux-grid
-      ref="paramDataTable" size="small"
-      use-virtual beautifyTable
+      ref="paramDataTable" v-loading.body="table.isLoading"
       :border='false' :height="getTableHeight"
-      show-body-overflow="tooltip"
-      v-loading.body="table.isLoading"
-      element-loading-text="参数查询中..."
-      element-loading-spinner="el-icon-loading"
+      beautifyTable class="param-query-param-data-table__param-data-table"
       element-loading-background="rgba(255, 255, 255, 0.8)"
-      class="param-query-param-data-table__param-data-table">
-      <ux-table-column title="序号" type="index" align="center" min-width="60"/>
+      element-loading-spinner="el-icon-loading"
+      element-loading-text="参数查询中..."
+      show-body-overflow="tooltip"
+      size="small"
+      use-virtual>
+      <ux-table-column align="center" min-width="60" title="序号" type="index"/>
       <ux-table-column v-if="searchCondition.timeType===1"
-                       title="星上时间" field="satelliteTime" align="center" min-width="150"/>
+                       align="center" field="satelliteTime" min-width="150" title="星上时间"/>
       <ux-table-column v-if="searchCondition.timeType===2"
-                       title="插入时间" field="insertTime" align="center" min-width="150"/>
+                       align="center" field="insertTime" min-width="150" title="插入时间"/>
       <template v-for="param in searchCondition.selectedParams">
-        <ux-table-column :key="param.id" :title="param.paraName" :min-width="getColumnWidth(param.paraName)" resizable
-                         align="center">
+        <ux-table-column :key="param.id" :min-width="getColumnWidth(param.paraName)" :title="param.paraName" align="center"
+                         resizable>
           <template slot-scope="{ row }">
-            <div v-html="getParaValue(row,param.id)"
-                 :style="{'text-align':param.paraName==='指令上注信息'?'left':'center',...getParaValueStyle(row,param.id)}"
-                 style="white-space: pre-wrap">
+            <div :style="{'text-align':param.paraName==='指令上注信息'?'left':'center',...getParaValueStyle(row,param.id)}"
+                 style="white-space: pre-wrap"
+                 v-html="getParaValue(row,param.id)">
             </div>
           </template>
         </ux-table-column>
@@ -48,7 +47,7 @@
           v-if="searchCondition.timeType===1 && param.paraName!=='指令上注信息'"
           :key="'insertTime_'+param.id"
           :title="`${param.paraName.split('_')[0]}_插入时间`"
-          min-width="160" resizable align="center">
+          align="center" min-width="160" resizable>
           <template slot-scope="{ row }">
             <div v-text="row[param.id]&&row[param.id].insertTime"/>
           </template>
@@ -57,7 +56,7 @@
           v-if="searchCondition.timeType===2 && param.paraName!=='指令上注信息'"
           :key="'satelliteTime_'+param.id"
           :title="`${param.paraName.split('_')[0]}_星上时间`"
-          min-width="160" resizable align="center">
+          align="center" min-width="160" resizable>
           <template slot-scope="{ row }">
             <div v-text="row[param.id]&&row[param.id].satelliteTime"/>
           </template>
@@ -67,12 +66,27 @@
 
     <div class="param-query-param-data-table__pagination-container">
       <el-pagination
-        background layout="total,prev, pager, next,jumper"
+        :current-page.sync="table.page.current" :page-size="table.page.size"
         :total="table.page.total"
-        :page-size="table.page.size"
-        :current-page.sync="table.page.current"
+        background
+        layout="total,prev, pager, next,jumper"
         @current-change="queryByCondition(table.page.current)"/>
     </div>
+
+    <el-dialog
+      :visible.sync="dialogVisible"
+      title="提示"
+      width="30%">
+      <el-checkbox-group v-model="checkList">
+        <template v-for="item in searchCondition.selectedParams">
+            <el-checkbox :key="item.id" :label="item.id"> {{item.paraName}} </el-checkbox>
+        </template>
+      </el-checkbox-group>
+      <span slot="footer" class="dialog-footer">
+    <el-button @click="dialogVisible = false">取 消</el-button>
+    <el-button type="primary" @click="openExportMessageBox">确 定</el-button>
+  </span>
+    </el-dialog>
   </div>
 </template>
 
@@ -94,7 +108,9 @@ export default {
           total: 0,
           current: 0
         }
-      }
+      },
+      dialogVisible: false,
+      checkList: []
     }
   },
   created () {
@@ -110,6 +126,7 @@ export default {
      * 打开导出MessageBox
      */
     openExportMessageBox () {
+      console.log(this.$refs.paramDataTable.getTableColumn())
       this.$confirm('是否导出当前查询条件数据？', '提示', {
         confirmButtonText: '确定',
         cancelButtonText: '取消',
@@ -298,7 +315,7 @@ export default {
 }
 </script>
 
-<style rel="stylesheet/scss" lang="scss">
+<style lang="scss" rel="stylesheet/scss">
 .param-query-param-data-table {
   &__operation-container {
     padding: 0.5% 0 0.5% 0;

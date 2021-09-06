@@ -116,6 +116,7 @@ export default {
       this.search.selectedParams = this.$refs.paramSelect.getSelectedParams()
       store.commit('paramQuery/SET_SEARCH_CONDITION', this.search)
       store.commit('paramQuery/SET_DISPLAY_TYPE', 2)
+      store.dispatch('paramQuery/setIsShowGroup', true)
       this.$EventBus.$emit('onParamChartQuery')
     },
     /**

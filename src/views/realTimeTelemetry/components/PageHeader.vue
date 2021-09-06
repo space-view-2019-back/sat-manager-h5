@@ -46,6 +46,7 @@ import UserModel from 'api/sat-user/UserModel'
 import SatelliteModel from 'api/sat-satellite/SatelliteModel'
 import ConstellationHeader from 'components/ConstellationHeader'
 import pakoUtil from 'utils/pakoUtil'
+import { uniqBy } from 'lodash'
 import { mapGetters } from 'vuex'
 
 export default {
@@ -101,7 +102,6 @@ export default {
 
       /* 获取当前卫星遥测包 */
       let satIdPackageNameBParamsMap = this.packageCheckbox.satIdPackageNameBParamsMaps[this.satellite.id]
-      console.log(satIdPackageNameBParamsMap)
       if (!satIdPackageNameBParamsMap) {
         this.$toastUtil.showMessage(`${this.satellite.cnName}无遥测包数据`, 'error')
       }
@@ -116,6 +116,8 @@ export default {
       let currentTelemetryPlan = promise.data.info
       store.commit('realTimeDisplay/SET_CURRENT_TELEMETRY_PLAN', currentTelemetryPlan)
       this.isSatelliteInfoInitialized = true
+      // 清空图表
+      store.commit('realTimeDisplay/SET_SUBSCRIBED_PARAM_IDS', [])
     },
     /**
      * 重新查询所有星包与参数
@@ -153,13 +155,11 @@ export default {
         /* 变更paramTable中展示参数 */
         let displayParams = []
         this.packageCheckbox.checkedPackageNames.forEach(checkedPackageName => {
-          console.log(checkedPackageName)
           if (this.packageCheckbox.packageNameBParamsMap[checkedPackageName]) {
             displayParams = displayParams.concat(this.packageCheckbox.packageNameBParamsMap[checkedPackageName])
           }
         })
-        console.log(displayParams)
-        store.commit('realTimeDisplay/SET_DISPLAY_PARAMS', displayParams)
+        store.commit('realTimeDisplay/SET_DISPLAY_PARAMS', uniqBy(displayParams, 'id'))
       }
     },
     /**
@@ -173,17 +173,18 @@ export default {
     /**
      * 监视当前选中的packages
      */
-    subscribedUserConfig (data) {
+     subscribedUserConfig (data) {
       let packageInfo = this.$storageUtil.getSessionStorage('selectedPackageNames')
-      if (packageInfo.selectedPackageNames && packageInfo.selectedPackageNames.length < 1) {
-        console.log(123)
-        const arr = []
-        Object.keys(data).forEach(v => {
-          arr.push(v)
-        })
-        this.$EventBus.$emit('setSelectedPackages', arr)
-      } else {
-        this.$EventBus.$emit('setSelectedPackages', packageInfo.selectedPackageNames)
+      if (packageInfo) {
+        if (packageInfo.selectedPackageNames && packageInfo.selectedPackageNames.length < 1) {
+          const arr = []
+          Object.keys(data).forEach(v => {
+            arr.push(v)
+          })
+          this.$EventBus.$emit('setSelectedPackages', arr)
+        } else {
+          this.$EventBus.$emit('setSelectedPackages', packageInfo.selectedPackageNames)
+        }
       }
     },
     'packageCheckbox.checkedPackageNames': {

@@ -3,7 +3,8 @@ export default {
   state: {
     satellite: null, // 当前选择的卫星
     searchCondition: null, // 参数查询或曲线查询的查询条件
-    displayType: 0 // 数据展示形式,1-table 2-chart
+    displayType: 0, // 数据展示形式,1-table 2-chart
+    showGroup: true // 是否不显示分组
   },
   mutations: {
     SET_SATELLITE: (state, satellite) => {
@@ -14,8 +15,15 @@ export default {
     },
     SET_DISPLAY_TYPE: (state, displayType) => {
       state.displayType = displayType
+    },
+    SET_SHOW_GROUP: (state, show) => {
+      state.showGroup = show
     }
   },
-  actions: {},
+  actions: {
+    setIsShowGroup ({ commit }, data) {
+      commit('SET_SHOW_GROUP', data)
+    }
+  },
   getters: {}
 }
