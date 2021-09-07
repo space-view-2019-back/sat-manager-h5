@@ -509,7 +509,6 @@ export default {
   },
   watch: {
     displayParams (newValue, oldValue) {
-      console.log(newValue, oldValue)
       let newParams = this.$objectUtil.deepClone(newValue)
       this.setParamTableData(newParams)
       this.changeWSSubscribedParam()
