@@ -5,7 +5,7 @@
         <el-button
           icon="el-icon-share"
           size="small"
-          @click="dialogVisible = true">
+          @click="openModel">
           数据导出
         </el-button>
         <el-button
@@ -75,8 +75,8 @@
 
     <el-dialog
       :visible.sync="dialogVisible"
-      title="提示"
-      width="30%">
+      title="选择导出字段(不选默认导出全部)"
+      width="40%">
       <el-checkbox-group v-model="checkList">
         <template v-for="item in searchCondition.selectedParams">
             <el-checkbox :key="item.id" :label="item.id"> {{item.paraName}} </el-checkbox>
@@ -122,11 +122,14 @@ export default {
     this.$EventBus.$off('onParamTableQuery')
   },
   methods: {
+    openModel () {
+      this.checkList = []
+      this.dialogVisible = true
+    },
     /**
      * 打开导出MessageBox
      */
     openExportMessageBox () {
-      console.log(this.$refs.paramDataTable.getTableColumn())
       this.$confirm('是否导出当前查询条件数据？', '提示', {
         confirmButtonText: '确定',
         cancelButtonText: '取消',
@@ -160,10 +163,16 @@ export default {
         this.$toastUtil.showMessage('未选择查询参数！', 'error')
         return
       }
-      let paramIds = selectedParams.map(item => item.id)
+      let paramIds
+      if (this.checkList.length < 1) {
+        paramIds = selectedParams.map(item => item.id)
+      } else {
+        paramIds = this.checkList
+      }
       let promise = ParamDataModel.exportToExcel(this.satellite.id, paramIds, dataType, timeType
         , [timeRange[0], timeRange[1]], isShowInstructionInfo)
       promise.then(response => exportUtil.exportExcel(response.data, response))
+      this.dialogVisible = false
     },
     /**
      * table转换成Chart

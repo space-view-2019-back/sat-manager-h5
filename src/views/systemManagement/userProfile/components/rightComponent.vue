@@ -109,6 +109,7 @@
                       <el-table-column label="累计异常计数" prop="errorCount" width="120"></el-table-column>
                       <el-table-column label="规则更动">
                         <template slot-scope="{row}">
+
                           <el-button type="text" @click="rulSubFun(row)">{{
                               row.isParamRuleReminder ? '取消订阅' : '订阅'
                             }}

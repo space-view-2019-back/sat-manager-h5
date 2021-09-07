@@ -42,6 +42,11 @@ export default {
         this.queryByCondition(1)
       })
     },
+    watch: {
+      selectedParams () {
+        this.chart.obj.resize()
+      }
+    },
     computed: {
       ...mapState({
         satellite: state => state.paramQuery.satellite,
@@ -51,8 +56,8 @@ export default {
     },
     methods: {
       initChart () {
-        if (this.chart.object) {
-          this.chart.object.clear()
+        if (this.chart.obj) {
+          this.chart.obj.clear()
         }
         let option = {
           title: {

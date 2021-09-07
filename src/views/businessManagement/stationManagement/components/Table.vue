@@ -7,7 +7,7 @@
       border
       v-loading="loading"
       @selection-change="handleSelectionChange"
-      height="600"
+      height="100%"
       class="station-table"
       style="width: 100%">
       <el-table-column
@@ -276,6 +276,7 @@ export default {
 
 <style lang="scss">
 .ground-manage-table {
+  height: calc(100% - 200px);
   .station-table {
     td {
       padding: 0 !important;

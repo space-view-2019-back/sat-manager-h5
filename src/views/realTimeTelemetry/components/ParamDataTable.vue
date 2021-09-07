@@ -69,7 +69,7 @@ import { mapState } from 'vuex'
 import store from 'store/store'
 import globalFunction from 'utils/globalFunction'
 import UserModel from 'api/sat-user/UserModel'
-import { cloneDeep, uniq, isEqual, unionWith, pullAll } from 'lodash'
+import { cloneDeep, uniq } from 'lodash'
 
 export default {
   data () {
@@ -139,24 +139,24 @@ export default {
         // uniq去重
         store.commit('realTimeDisplay/SET_SUBSCRIBED_PARAM_IDS', uniq(cloneSubscribedParamIds))
         store.commit('realTimeDisplay/SET_SUBSCRIBED_PARAMS_MAP', cloneSubscribedParamsMap)
-        // 判断对象是否相等
-        const arr = []
-        Object.keys(info).forEach(v => {
-          arr.push(v)
-        })
-        if (this.defaultGroup.length < 1) {
-          this.defaultGroup = arr
-        }
-        if (!isEqual(this.defaultGroup, arr) && this.openNum !== 0) {
-          this.defaultGroup = arr
-          let packageInfo = this.$storageUtil.getSessionStorage('selectedPackageNames')
-          const newArr = pullAll(arr, this.defaultGroup)
-          packageInfo.selectedPackageNames = unionWith(packageInfo.selectedPackageNames, newArr, isEqual)
-          this.$storageUtil.setSessionStorage('selectedPackageNames', packageInfo)
-          // this.$EventBus.$emit('setSelectedPackages', arr)
-        }
-        this.openNum++
         await store.dispatch('realTimeDisplay/setSubMerge', obj)
+        // 判断对象是否相等
+        // const arr = []
+        // Object.keys(info).forEach(v => {
+        //   arr.push(v)
+        // })
+        // if (this.defaultGroup.length < 1) {
+        //   this.defaultGroup = arr
+        // }
+        // if (!isEqual(this.defaultGroup, arr) && this.openNum !== 0) {
+        //   this.defaultGroup = arr
+        //   let packageInfo = this.$storageUtil.getSessionStorage('selectedPackageNames')
+        //   const newArr = pullAll(arr, this.defaultGroup)
+        //   packageInfo.selectedPackageNames = unionWith(packageInfo.selectedPackageNames, newArr, isEqual)
+        //   this.$storageUtil.setSessionStorage('selectedPackageNames', packageInfo)
+        //   // this.$EventBus.$emit('setSelectedPackages', arr)
+        // }
+        // this.openNum++
       }
     },
     async queryGroupList () {
@@ -415,7 +415,6 @@ export default {
       /* 加入订阅队列中 */
       let cloneSubscribedParamIds = this.$objectUtil.deepClone(this.subscribedParamIds)
       let cloneSubscribedParamsMap = this.$objectUtil.deepClone(this.subscribedParamsMap)
-      this.$set(param, 'isSubscribed', true)
 
       let cloneParam = this.$objectUtil.deepClone(param)
       cloneSubscribedParamIds.push(param.id)
@@ -426,9 +425,10 @@ export default {
       const res = await UserModel.saveOrUpdateGroup(this.configForm)
       const { data: { status } } = res
       if (status) {
+        this.$set(this.params, 'isSubscribed', true)
         this.$message.success('新增成功')
-        await this.getData()
         this.dialogVisible = false
+        await this.getData()
         const name = this.groupList.find(v => v.id === this.configForm.id)?.groupName
         let packageInfo = this.$storageUtil.getSessionStorage('selectedPackageNames')
         if (name) {
@@ -494,9 +494,7 @@ export default {
      * 页面显示参数变更时，恢复已订阅参数状态（将其 订阅->取消订阅）
      */
     resumeSubscribedSingleParam () {
-      console.log(this.table)
       Object.keys(this.table.paramIdParamMap).forEach(item => {
-        console.log(item)
         this.table.paramIdParamMap[item].isSubscribed = true
       })
     }
@@ -511,6 +509,7 @@ export default {
   },
   watch: {
     displayParams (newValue, oldValue) {
+      console.log(newValue, oldValue)
       let newParams = this.$objectUtil.deepClone(newValue)
       this.setParamTableData(newParams)
       this.changeWSSubscribedParam()
