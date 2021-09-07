@@ -109,6 +109,7 @@
                       <el-table-column label="累计异常计数" prop="errorCount" width="120"></el-table-column>
                       <el-table-column label="规则更动">
                         <template slot-scope="{row}">
+
                           <el-button type="text" @click="rulSubFun(row)">{{
                               row.isParamRuleReminder ? '取消订阅' : '订阅'
                             }}
@@ -332,7 +333,6 @@ export default {
         }
       } = res
       if (status) {
-        console.log(info)
         this.subList = info
       }
     },
@@ -356,11 +356,9 @@ export default {
       }
       // 获取所有角色信息
       const roleRes = await userProfileModel.getAllRoleInfos()
-      console.log(roleRes)
       if (roleRes.data.status) {
         const { data: { info } } = roleRes
         this.roleOptions = info
-        console.log(info)
       }
       // 已订阅参数
       await this.userAlreadyParam()
@@ -382,7 +380,6 @@ export default {
       // }
     }, // 新增权限批量申请
     addPersonList () {
-      console.log('新增')
       const personObj = {
         satelliteId: null,
         roleIds: [],
@@ -401,7 +398,6 @@ export default {
       // 合并权限
       try {
         const { roleIds } = item
-        console.log(roleIds, this.roleOptions)
         let permiss = []
         roleIds.forEach(v => {
           const obj = this.roleOptions.find(s => v === s.id)
@@ -489,7 +485,6 @@ export default {
     }, // 订阅接口
     async satSubscribeConfigFun (data) {
       const res = await userProfileModel.satSubscribeConfig(data)
-      console.log(res)
       if (res.data.status) {
         await this.getSatelliteFun()
         this.$message.success(res.data.info)
@@ -516,11 +511,9 @@ export default {
       // 用户可订阅参数
       try {
         const res1 = await userProfileModel.subscribableParamList(this.pageQuery)
-        console.log(res1)
         if (res1.data.status) {
           const { data: { info: { records, total } } } = res1
           // this.subParamsList = info
-          console.log(records)
           this.usableTable = records
           this.pageTotal = total
           this.subParamsVisible = true
@@ -561,7 +554,6 @@ export default {
         newArr.push(obj)
       })
       const res = await userProfileModel.saveUserSubscribe({ params: newArr, groupId: this.groupId })
-      console.log(res)
       if (res.data.status) {
         const { data: { info } } = res
         this.subParamsVisible = false
@@ -625,7 +617,6 @@ export default {
     }, // 参数订阅接口
     async paramSubscribeConfigFun (data) {
       const res = await userProfileModel.paramSubscribeConfig(data)
-      console.log(res)
       if (res.data.status) {
         await this.userAlreadyParam()
         this.$message.success(res.data.info)

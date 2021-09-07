@@ -87,11 +87,15 @@ export default {
     appendDataToChart (paramDataArr) {
       let currentSeries = this.chart.obj.getOption().series[0].data
       currentSeries = currentSeries.concat(paramDataArr)
+      console.log(currentSeries)
       this.chart.obj.setOption({
         series: [{
           data: currentSeries
         }]
       })
+      setTimeout(() => {
+        this.chart.obj.resize()
+      }, 300)
     }
   },
   computed: {

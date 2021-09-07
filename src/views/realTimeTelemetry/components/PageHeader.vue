@@ -46,7 +46,6 @@ import UserModel from 'api/sat-user/UserModel'
 import SatelliteModel from 'api/sat-satellite/SatelliteModel'
 import ConstellationHeader from 'components/ConstellationHeader'
 import pakoUtil from 'utils/pakoUtil'
-import { uniqBy } from 'lodash'
 import { mapGetters } from 'vuex'
 
 export default {
@@ -159,7 +158,7 @@ export default {
             displayParams = displayParams.concat(this.packageCheckbox.packageNameBParamsMap[checkedPackageName])
           }
         })
-        store.commit('realTimeDisplay/SET_DISPLAY_PARAMS', uniqBy(displayParams, 'id'))
+        store.commit('realTimeDisplay/SET_DISPLAY_PARAMS', displayParams)
       }
     },
     /**
