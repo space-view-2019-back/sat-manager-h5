@@ -351,7 +351,6 @@ export default {
       }
       this.shortList.push(data)
       this.groupVisible = false
-      console.log(newList)
       this.eChartList = newList
     },
     // 保存并展示分组

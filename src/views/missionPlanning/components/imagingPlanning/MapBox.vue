@@ -42,15 +42,19 @@ export default {
   name: 'mapBox',
   data () {
     return {
-      map: null,
+      map: null, // leaflet挂载对象
       mapOpt: {
-        zoom: 7,
-        zoomControl: false,
+        zoom: 9,
+        // + -放大缩小图标是否显示
+        // zoomControl: false,
+        // 默认显示区域
         center: [22.67, 114.18],
+        // 渲染方式，canvas或svg
         render: L.canvas(),
+        // leaflet瓦片加载的核心算法必然依赖项 官方默认给定值
         crs: L.CRS.EPSG3857
       },
-      address: null,
+      address: null, // 搜索地点
       apiInfoMap: new Map(), /* key-高德接口返回的错误码 value-错误码对应的错误信息 */
       tips: [], /* 地点输入提示返回的结果 */
       timeout: null, /* 搜索框延时防抖定时器 */
@@ -66,11 +70,6 @@ export default {
   },
   mounted () {
     vm.initMap()
-    // store.commit('leafletMap/SET_LEAFLET_MAP', this.map)
-    // document.body.addEventListener('click', (e) => {
-    //   console.log(e.target)
-    //   this.tips = []
-    // })
   },
   computed: {
     concatLocationDetail () {
@@ -116,6 +115,7 @@ export default {
       let marker = L.marker(latLng)
       marker.bindPopup(tip.name).openPopup()
       marker.addTo(this.map)
+      // 跳转到指定坐标
       this.map.flyTo(latLng, maxZoom, {})
     }, // 地图搜索
     querySearchAsync (queryString) {
@@ -156,12 +156,14 @@ export default {
           end: '点击起点完成绘制'
         }
       }
+      // 加载地图 第一层为底图，第二层为地点说明
       L.tileLayer('https://t4.tianditu.gov.cn/DataServer?T=vec_w&x={x}&y={y}&l={z}&tk=d5bfee021b7bd548a4c24cd3fe22031c').addTo(vm.map)
       L.tileLayer('https://t4.tianditu.gov.cn/DataServer?T=cva_w&x={x}&y={y}&l={z}&tk=d5bfee021b7bd548a4c24cd3fe22031c').addTo(vm.map)
       let drawnItems = new L.FeatureGroup()
       vm.map.addLayer(drawnItems)
+      // 插件配置
       let drawControl = new L.Control.Draw({
-        draw: { // 禁用圆形 定位 圆圈
+        draw: { // 禁用直线 圆形 定位 圆圈
           polyline: false,
           marker: false,
           circle: false,
@@ -171,13 +173,13 @@ export default {
           featureGroup: drawnItems
         }
       })
+      // 挂载插件
       vm.map.addControl(drawControl)
-
+      // 加载后显示保存到本地的图形，一般为用户上次操作留下的图形，用户可进行删除
       const data = JSON.parse(localStorage.getItem('targetTable')) || []
       data.forEach(v => {
         if (v.layerType === 'polygon') {
           // 绘制多边形
-          console.log(v.list)
           const node = L.polygon([v.list], { color: '#ff0000', weight: 1 }).addTo(vm.map).bindPopup(v.targetArea)
           vm.manualList.push(node)
         }
@@ -191,33 +193,34 @@ export default {
       // var polygon = L.polygon(latlngs, {color: 'red'}).addTo(vm.map)
       // // manualList
       // vm.map.fitBounds(polygon.getBounds())
-
+      // 挂载两次，保证绘制事件正常执行
       vm.map.on(L?.Draw.Event.CREATED, function (event) {
         let layer = event.layer
         drawnItems.addLayer(layer)
       })
+      // 绘制图形结束
       vm.map.on(L?.Draw.Event.CREATED, function (e) {
         const {
           layer,
           layerType,
           layer: {
-            _leaflet_id = null,
-            _latlngs
+            _leaflet_id: leafletId = null,
+            _latlngs: latlngs
           }
         } = e
         let item = {}
+        // 取当前时间
         const createTime = moment().format('YYYY-MM-DD HH:mm:ss')
         if (layerType === 'rectangle' || layerType === 'polygon') {
           // 画的是 正方形 或者多边形
           const arr = []
-          _latlngs[0].forEach(v => {
+          latlngs[0].forEach(v => {
             const newArr = [v.lat, v.lng]
-            console.log(newArr)
             arr.push(newArr)
           })
           item = {
-            _leaflet_id,
-            targetArea: '临时目标' + _leaflet_id,
+            _leaflet_id: leafletId,
+            targetArea: '临时目标' + leafletId,
             createTime,
             list: arr,
             layerType
@@ -226,10 +229,10 @@ export default {
 
         vm.manualList.push(layer)
         store.dispatch('imagingPlanning/setManual', vm.manualList)
-
         const data = JSON.parse(localStorage.getItem('targetTable')) || []
         const items = [...data, item]
         store.dispatch('imagingPlanning/setTarget', items)
+        // 将绘制的图形保存到本地，以便用户重新打开后能看到
         localStorage.setItem('targetTable', JSON.stringify(items))
         vm.map.addLayer(layer)
       })
@@ -247,6 +250,38 @@ export default {
             if (data[i]._leaflet_id === +key) {
               data.splice(i, 1)
               manual.splice(i, 1)
+              store.dispatch('imagingPlanning/setManual', manual)
+              store.dispatch('imagingPlanning/setTarget', data)
+              localStorage.setItem('targetTable', JSON.stringify(data))
+              break
+            }
+          }
+        }
+      })
+      // 图形已编辑并保存
+      vm.map.on('draw:edited', function (e) {
+        // 图形移动或者形状改变时对数组里的对应图形数据进行替换
+        const { layers: { _layers = null } } = e
+        console.log(_layers)
+        let key = ''
+        if (_layers) {
+          for (const keyId in _layers) {
+            key += keyId
+          }
+          const data = JSON.parse(localStorage.getItem('targetTable')) || []
+          const manual = vm.manualList
+          const { _latlngs: latlngs = [] } = _layers[key]
+          for (let i = 0; i <= data.length; i++) {
+            if (data[i]._leaflet_id === +key) {
+              // 更新图形的坐标
+              const arr = []
+              latlngs[0].forEach(v => {
+                const newArr = [v.lat, v.lng]
+                arr.push(newArr)
+              })
+              // 获取移动或者改变了大小之后的图形的最新数据进行替换
+              data[i].list = arr
+              manual[i] = _layers[key]
               store.dispatch('imagingPlanning/setManual', manual)
               store.dispatch('imagingPlanning/setTarget', data)
               localStorage.setItem('targetTable', JSON.stringify(data))
