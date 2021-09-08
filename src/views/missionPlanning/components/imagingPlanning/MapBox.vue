@@ -209,7 +209,7 @@ export default {
           }
         } = e
         let item = {}
-        // 取当前时间
+        // 取当前时间 第三方库
         const createTime = moment().format('YYYY-MM-DD HH:mm:ss')
         if (layerType === 'rectangle' || layerType === 'polygon') {
           // 画的是 正方形 或者多边形
