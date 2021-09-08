@@ -3,7 +3,6 @@
   <el-dialog
     width="60%"
     title="圈次指令选择"
-    destroy-on-close
     :visible.sync="isVisible"
     :close-on-click-modal="false"
     :close-on-press-escape="false">
@@ -329,7 +328,8 @@ export default {
     /**
      * 确认指令
      */
-    async onConfirm () {
+    onConfirm () {
+      console.log('被点击了')
       this.$EventBus.$emit('onTelemetryPlanSettingConfirmed', this.telemetryPlan, this.insSelected.table.data)
       this.$toastUtil.showMessage('圈次指令设置成功！', 'success')
       this.isVisible = false
