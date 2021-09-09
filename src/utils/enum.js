@@ -21,7 +21,7 @@ export class Enum {
    * @param value 枚举值
    */
   getLabelByValue (value) {
-    if (!value) {
+    if (value == null) {
       throw new Error('传入的枚举值为空')
     }
     for (let i in this) {
