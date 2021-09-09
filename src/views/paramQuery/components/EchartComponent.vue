@@ -221,12 +221,10 @@ export default {
        * 追加数据到Echarts当中
        */
       appendDataToChart (allData) {
-        console.log(allData)
         let series = this.chart.obj.getOption().series
         series.forEach(seriesItem => {
           seriesItem.data = seriesItem.data.concat(allData[seriesItem.paramId])
         })
-        console.log(series)
         this.chart.obj.setOption({
           series: series
         })

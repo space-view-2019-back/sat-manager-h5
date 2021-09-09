@@ -328,7 +328,6 @@ export default {
      * 确认指令
      */
     onConfirm () {
-      console.log('被点击了')
       this.$EventBus.$emit('onTelemetryPlanSettingConfirmed', this.telemetryPlan, this.insSelected.table.data)
       this.$toastUtil.showMessage('圈次指令设置成功！', 'success')
       this.isVisible = false

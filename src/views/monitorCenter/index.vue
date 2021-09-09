@@ -198,7 +198,6 @@ export default {
     },
     async getUserInfo () {
       let res = await UserModel.getInfo()
-      // console.log(res.data.info)
       this.userInfo = res.data.info
     },
     // TODO 待更新全局的背景框线图生成

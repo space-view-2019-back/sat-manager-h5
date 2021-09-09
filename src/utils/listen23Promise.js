@@ -5,7 +5,6 @@ const listen23Promise = function () {
     if (!authUtil.getToken()) {
       window.addEventListener('message', function (e) {
         if ((typeof e.data) === 'string') {
-          console.log(e.data)
           authUtil.setToken(JSON.parse(e.data))
         }
       })

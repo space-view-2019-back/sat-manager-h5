@@ -50,7 +50,7 @@
 </template>
 
 <script>
-import { merge, cloneDeep } from 'lodash'
+import { cloneDeep, merge } from 'lodash'
 import CommonHeader from 'components/CommonHeader'
 import groundTable from './components/Table'
 import groundModal from './components/Modal'
@@ -219,7 +219,6 @@ export default {
         newList.forEach(v => {
           str += v + ','
         })
-        console.log(str)
         vm.functionIds = str.slice(0, str.length - 1)
       }
     },
@@ -229,7 +228,6 @@ export default {
       vm.changeStatus(false)
     },
     changeFun (params) {
-      console.log(params)
       const { isEnabled, id, statusId } = params
       vm.stationids = id
       vm.functionIds = statusId

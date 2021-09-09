@@ -213,7 +213,6 @@ export default {
     async saveDataTransmissionTasks (tasks) {
       let params = []
       tasks.forEach(task => {
-        console.log(task)
         params.push({
           satelliteId: this.satellite.id,
           scheduledStartTime: task.startTime,

@@ -76,12 +76,12 @@
                 <template v-for="(value,key,index) in subList">
                   <el-collapse-item :key="key" :title="key" :name="index">
                     <template slot="title">
-                     <div class="el-collapse-item-name">
-                       <div> {{key}} </div>
-                       <div class="el-collapse-button-button-item">
-                         <el-button size="mini" @click.stop="deleteGroupFun(key, value[0].id)">删除</el-button>
-                       </div>
-                     </div>
+                      <div class="el-collapse-item-name">
+                        <div> {{ key }}</div>
+                        <div class="el-collapse-button-button-item">
+                          <el-button size="mini" @click.stop="deleteGroupFun(key, value[0].id)">删除</el-button>
+                        </div>
+                      </div>
                     </template>
                     <el-table
                       :ref="'paramTable'+ index"
@@ -435,14 +435,20 @@ export default {
       })
       this.paramIds = str.slice(0, str.length - 1)
     }, // 出入境提醒订阅
-    satelliteReminderFun ({ isSatelliteInfoReminder, id }) {
+    satelliteReminderFun ({
+                            isSatelliteInfoReminder,
+                            id
+                          }) {
       const data = {
         isSatelliteInfo: !isSatelliteInfoReminder,
         satelliteIds: id
       }
       this.satSubscribeConfigFun(data)
     }, // 参数订阅
-    paramsAlarmFun ({ isParamErrorAlarm, id }) {
+    paramsAlarmFun ({
+                      isParamErrorAlarm,
+                      id
+                    }) {
       const data = {
         isParamAlarm: !isParamErrorAlarm,
         satelliteIds: id
@@ -501,7 +507,7 @@ export default {
     async getConfigFun (isLoading = false) {
       let loading
       if (isLoading) {
-         loading = this.$loading({
+        loading = this.$loading({
           lock: true,
           text: '加载中',
           spinner: 'el-icon-loading',
@@ -512,7 +518,14 @@ export default {
       try {
         const res1 = await userProfileModel.subscribableParamList(this.pageQuery)
         if (res1.data.status) {
-          const { data: { info: { records, total } } } = res1
+          const {
+            data: {
+              info: {
+                records,
+                total
+              }
+            }
+          } = res1
           // this.subParamsList = info
           this.usableTable = records
           this.pageTotal = total
@@ -553,7 +566,10 @@ export default {
         }
         newArr.push(obj)
       })
-      const res = await userProfileModel.saveUserSubscribe({ params: newArr, groupId: this.groupId })
+      const res = await userProfileModel.saveUserSubscribe({
+        params: newArr,
+        groupId: this.groupId
+      })
       if (res.data.status) {
         const { data: { info } } = res
         this.subParamsVisible = false
@@ -565,8 +581,8 @@ export default {
       // arr.forEach(v => {
       //   str += v.id + ','
       // })
-      // console.log(str.slice(0, str.length - 1))
-    }, // 订阅规则改动
+    },
+    // 订阅规则改动
     rulSubFun ({
                  isParamRuleReminder,
                  id
@@ -626,25 +642,26 @@ export default {
     deleteGroupFun (name, id) {
       const that = this
       that.$confirm(`操作将删除${name} 分组, 是否继续?`, '提示', {
-          confirmButtonText: '确定',
-          cancelButtonText: '取消',
-          type: 'warning'
-        }).then(async () => {
-          const res = await UserModel.deleteAllGroup(id)
-          const { data: { status } } = res
-          if (status) {
-            await this.getSubData()
-            that.$message({
-              type: 'success',
-              message: '删除成功!'
-            })
-          } else {
-            that.$message({
-              type: 'warning',
-              message: '删除失败!'
-            })
-          }
-        }).catch(() => {})
+        confirmButtonText: '确定',
+        cancelButtonText: '取消',
+        type: 'warning'
+      }).then(async () => {
+        const res = await UserModel.deleteAllGroup(id)
+        const { data: { status } } = res
+        if (status) {
+          await this.getSubData()
+          that.$message({
+            type: 'success',
+            message: '删除成功!'
+          })
+        } else {
+          that.$message({
+            type: 'warning',
+            message: '删除失败!'
+          })
+        }
+      }).catch(() => {
+      })
     },
     // 查询订阅组
     async queryGroupList () {
@@ -685,6 +702,7 @@ export default {
   .configuration-table {
     overflow-y: scroll;
     height: 280px;
+
     .table-header-style {
       background-color: rgba(250, 250, 250, 1);
       border: 1px solid rgba(232, 232, 232, 1);
@@ -865,10 +883,12 @@ export default {
       width: 100%;
     }
   }
+
   .el-collapse-item-name {
     display: flex;
     width: 100%;
     justify-content: space-between;
+
     .el-collapse-button-button-item {
       margin-right: 10px;
     }

@@ -124,7 +124,6 @@ export default {
   },
   methods: {
     onSubmit () {
-      console.log(this)
       // 修改密码
       this.$refs.perform.validate((valid) => {
         if (valid) {
@@ -140,7 +139,6 @@ export default {
       })
     },
     resetPwdFrom () {
-      console.log(123)
       this.$refs.perform.resetFields()
     }
   }

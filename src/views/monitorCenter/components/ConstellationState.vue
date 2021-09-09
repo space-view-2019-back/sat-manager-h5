@@ -83,7 +83,6 @@ export default {
       let end = this.end
       const now = new Date()
       const millisecond = end - now
-      // console.log(millisecond)
       if (millisecond < 0) {
         this.countUp()
       }
