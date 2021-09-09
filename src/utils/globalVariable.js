@@ -5,15 +5,19 @@ const baseUrl = {
   /**
    * 后端微服务URL
    */
-  // satManager: 'http://192.168.10.188:7000',
-  // satManager: 'http://127.0.0.1:7000',
-  // satManager: 'http://192.168.10.122:7000', // 王欢本地
-  dataPlatform: 'http://183.238.25.134:7000',
+  // webSocket: '192.168.10.106:30001',
+  // satManager: 'http://192.168.10.106:7000',
+  // satManager: 'http://backend.satmanager.qxsjcloud.com',
+  webSocket: '139.9.209.119:30001',
   satManager: 'https://gateway.satmanager.qxsjcloud.com',
   /**
    * 短连接服务URL
    */
   shortUrl: 'http://139.9.206.20:8900',
+  /**
+   * 数据平台URL
+   */
+  dataPlatform: 'http://183.238.25.134:7000',
   /**
    * MockURL
    */
@@ -21,6 +25,7 @@ const baseUrl = {
   mockUrl1: 'http://192.168.10.108:7000', // mock地址,
   mockUrl2: ' http://119.23.71.28:7300/mock/6126e2703766fc4f54a79fae/projectTest'
 }
+
 /**
  * 用到的Token集合
  */
@@ -29,7 +34,15 @@ const key = {
   amapWebApiKey: 'cafb6f8ddc1be4639341d42f6d85adbe'
 }
 
+/**
+ * 系统全局Config
+ */
+const config = {
+  enableSecureWS: true
+}
+
 export default {
   baseUrl,
-  key
+  key,
+  config
 }
