@@ -4,8 +4,7 @@
     width="60%"
     title="圈次指令选择"
     :visible.sync="isVisible"
-    :close-on-click-modal="false"
-    :close-on-press-escape="false">
+    :close-on-click-modal="false">
 
     <div class="mission-planning-instruction-chose__main-container">
       <!-- 指令挑选框 -->

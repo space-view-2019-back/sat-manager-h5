@@ -4,7 +4,6 @@
     width="30%"
     title="数传任务设置"
     :close-on-click-modal="false"
-    :close-on-press-escape="false"
     :visible.sync="isVisible"
     :custom-class="'main-dialog'">
     <div class="dialog-body"
@@ -76,34 +75,6 @@
               </el-col>
             </el-row>
           </el-form-item>
-          <el-form-item>
-            <el-row>
-              <el-col :span="5">任务时间</el-col>
-              <el-col :span="5">
-                <el-select v-model="template.timeType" :width="150">
-                  <el-option key="timeType1" :label="'任务时长'" :value="1"/>
-                  <el-option key="timeType2" :label="'结束时间'" :value="2"/>
-                </el-select>
-              </el-col>
-              <el-col :span="7">
-                <el-date-picker
-                  v-model="template.startTime"
-                  type="datetime" placeholder="开始时间"
-                  value-format="yyyy-MM-dd HH:mm:ss"/>
-              </el-col>
-              <el-col :span="7">
-                <el-date-picker
-                  v-if="template.timeType===2"
-                  v-model="template.endTime"
-                  type="datetime" placeholder="结束时间"
-                  value-format="yyyy-MM-dd HH:mm:ss"/>
-                <el-input
-                  v-if="template.timeType===1"
-                  v-model="template.timeDuration"
-                  type="text" placeholder="任务时长(秒)" prefix-icon="el-icon-time"/>
-              </el-col>
-            </el-row>
-          </el-form-item>
         </el-form>
         <!-- 模板指令详情设定 -->
         <TemplateDisplay
@@ -164,8 +135,6 @@ export default {
       let tempTaskRow = this.$objectUtil.deepClone(taskRow)
       this.setting.taskRow = tempTaskRow
       /* 默认任务开始时间为数传任务的预计开始时间 */
-      this.template.startTime = tempTaskRow.startTime
-
       await this.showDataTransmissionSetting(tempTaskRow)
       /* 已有设置恢复 */
       if (tempTaskRow.settings) {
@@ -208,30 +177,9 @@ export default {
     },
     onConfirm () {
       let tempTemplate = this.$objectUtil.deepClone(this.template)
-      let {
-        id,
-        timeType,
-        startTime,
-        endTime,
-        timeDuration
-      } = tempTemplate
       /* 校验指令模板 */
-      if (!id) {
+      if (!tempTemplate.id) {
         this.$toastUtil.showErrorMessage('未选择任务指令模板！')
-        return
-      }
-      /* 若用户选的是 任务开始时间+任务时长 */
-      if (timeType === 1 && (!startTime || !timeDuration)) {
-        this.$toastUtil.showErrorMessage('开始时间/任务时长，未输入完全！')
-        return
-      } else {
-        tempTemplate.endTime = this.$dateUtil.formatByDefault(
-          new Date(new Date(startTime).getTime() + timeDuration * 1000)
-        )
-      }
-      /* 若用户选的是 任务开始时间+任务结束时间 */
-      if (timeType === 2 && (!startTime || !endTime)) {
-        this.$toastUtil.showErrorMessage('开始时间/结束时间，未输入完全！')
         return
       }
 

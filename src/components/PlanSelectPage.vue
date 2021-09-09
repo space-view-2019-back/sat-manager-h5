@@ -1,5 +1,5 @@
 <template>
-  <el-dialog title="圈次选择" :visible.sync="isVisible" width="70%">
+  <el-dialog title="圈次选择" :visible.sync="isVisible" width="70%" append-to-body>
     <u-table ref="planTable" :height="getTableHeight"
              :border="false" fit highlight-current-row beautifyTable>
       <u-table-column align="center" type="index" label="序号" width="70"/>

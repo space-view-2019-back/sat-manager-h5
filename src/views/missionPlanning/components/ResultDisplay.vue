@@ -222,9 +222,8 @@ export default {
           minElevation: task.minElevation,
           telemetryPlanId: task.settings.telemetryPlanId,
           templateId: task.settings.template.id,
-          templateStartTime: task.settings.template.startTime,
-          templateEndTime: task.settings.template.endTime,
           templateOptions: task.settings.templateUserOptions,
+          description: '任务规划创建的数传任务',
           stationId: task.targetId
         })
       })
