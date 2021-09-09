@@ -1,0 +1,181 @@
+<template>
+  <div class="main-container">
+    <u-table
+      ref="taskTable"
+      :height="getTableHeight" show-body-overflow="tooltip"
+      :border="false" fit stripe beautifyTable size="small"
+      :data-changes-scroll-top="false">
+      <el-table-column type="expand">
+        <template slot-scope="{row}">
+          <TableExpandBlock :task="row" :key="row.id"/>
+        </template>
+      </el-table-column>
+      <u-table-column align="center" type="index" label="序号" width="55"/>
+      <u-table-column align="center" label="所属卫星" prop="satellite.cnName" min-width="80"/>
+      <u-table-column align="center" label="地面站" min-width="80">
+        <template slot-scope="{row}">
+          <el-tag size="small">{{ row.station.name }}</el-tag>
+        </template>
+      </u-table-column>
+      <u-table-column align="center" label="计划上注圈次" width="150">
+        <template slot-scope="{row}">
+          <el-link v-if="row.telemetryPlan" type="primary" v-text="row.telemetryPlan.code"/>
+          <span v-else v-text="'未设定'"/>
+        </template>
+      </u-table-column>
+      <u-table-column align="center" label="计划开始时间" prop="scheduledStartTime" min-width="135"/>
+      <u-table-column align="center" label="计划结束时间" prop="scheduledEndTime" min-width="135"/>
+      <u-table-column align="center" label="计划时长（秒）" prop="scheduledDuration" min-width="105"/>
+      <u-table-column align="center" label="数传帧质量" prop="datFileQuality " min-width="90">
+        <template slot-scope="{row}">
+          {{ row.datFileQualityDetail ? getDatFileQualityDetail(row.datFileQualityDetail) : '暂无' }}
+        </template>
+      </u-table-column>
+      <u-table-column align="center" label="指令上注状态" min-width="95">
+        <template slot-scope="{row}">
+          <span v-if="row.instructionSendFlag===enums.instructionSendFlag.NOT_SEND.value" style="color: darkred">
+           {{ enums.instructionSendFlag.getLabelByValue(row.instructionSendFlag) }}
+          </span>
+          <span v-if="row.instructionSendFlag===enums.instructionSendFlag.SEND_SUCCESS.value" style="color: green">
+           {{ enums.instructionSendFlag.getLabelByValue(row.instructionSendFlag) }}
+          </span>
+          <span v-if="row.instructionSendFlag===enums.instructionSendFlag.SEND_ERROR.value" style="color: red">
+           {{ enums.instructionSendFlag.getLabelByValue(row.instructionSendFlag) }}
+          </span>
+        </template>
+      </u-table-column>
+      <u-table-column align="center" label="数传解析状态" min-width="105">
+        <template slot-scope="{row}">
+          <span v-if="row.datFileParseFlag===enums.datFileParseFlag.NOT_HANDLE.value" style="color: darkred">
+             {{ enums.datFileParseFlag.getLabelByValue(row.datFileParseFlag) }}
+          </span>
+          <span v-if="row.datFileParseFlag===enums.datFileParseFlag.HANDLING.value" style="color:dodgerblue">
+             {{ enums.datFileParseFlag.getLabelByValue(row.datFileParseFlag) }}
+          </span>
+          <span v-if="row.datFileParseFlag===enums.datFileParseFlag.HANDLING_SUCCESS.value" style="color: green">
+             {{ enums.datFileParseFlag.getLabelByValue(row.datFileParseFlag) }}
+          </span>
+          <span v-if="row.datFileParseFlag===enums.datFileParseFlag.HANDLING_ERROR.value" style="color: red">
+            {{ enums.datFileParseFlag.getLabelByValue(row.datFileParseFlag) }}
+          </span>
+        </template>
+      </u-table-column>
+      <u-table-column align="center" label="指令模板" prop="instructionTemplateName" min-width="120"/>
+      <u-table-column align="center" label="描述" prop="description" min-width="210"/>
+      <u-table-column align="center" label="操作" min-width="90">
+        <template slot-scope="scope">
+          <el-button type="primary" @click="editDataTransmissionTask(scope.row)">管理</el-button>
+        </template>
+      </u-table-column>
+    </u-table>
+
+    <!-- Plan Pagination -->
+    <div class="telemetry-plan__pagination-container">
+      <el-pagination
+        background
+        layout="total,prev, pager, next,jumper"
+        :page-size="table.page.size"
+        :total="table.page.total"
+        :current-page.sync="table.page.current"
+        @current-change="getDataTransmissionTasksPaging(table.page.current)"/>
+    </div>
+
+    <TaskEditDialog/>
+  </div>
+</template>
+
+<script>
+import { mapState } from 'vuex'
+import enums from '../../enums/enums'
+import arrayUtil from 'utils/arrayUtil'
+import TaskEditDialog from './TaskEditDialog'
+import TableExpandBlock from './TableExpandBlock'
+import DataTransmissionTaskModel from 'api/sat-task/DataTransmissionTaskModel'
+
+export default {
+  components: {
+    TaskEditDialog,
+    TableExpandBlock
+  },
+  data () {
+    return {
+      enums: enums,
+      table: {
+        data: [],
+        page: {
+          size: 50,
+          total: 0,
+          current: 1
+        }
+      }
+    }
+  },
+  async mounted () {
+    await this.getDataTransmissionTasksPaging(1)
+    this.$EventBus.$on('refreshDataTransmissionTaskTable', () => {
+      this.getDataTransmissionTasksPaging(this.table.page.current)
+    })
+  },
+  beforeDestroy () {
+    this.$EventBus.$off('refreshDataTransmissionTaskTable')
+  },
+  methods: {
+    async getDataTransmissionTasksPaging (current) {
+      this.table.page.current = current
+      const satelliteId = this.satellite.id
+      let timeRange = this.condition.timeRange
+      let promise = await DataTransmissionTaskModel.listPaging({
+        satelliteId: satelliteId,
+        scheduledStartTime: arrayUtil.isNotEmpty(timeRange) ? timeRange[0] : null,
+        scheduledEndTime: arrayUtil.isNotEmpty(timeRange) ? timeRange[1] : null,
+        page: {
+          size: this.table.page.size,
+          current: current
+        }
+      })
+      let pageInfo = promise.data.info
+      this.table.page.total = pageInfo.total
+      this.setTaskTableData(pageInfo.records)
+    },
+    editDataTransmissionTask (task) {
+      this.$EventBus.$emit('showDataTransmissionTaskEditDialog', task)
+    },
+    setTaskTableData (data) {
+      this.table.data = data
+      this.$refs.taskTable.reloadData(this.table.data)
+    },
+    getDatFileQualityDetail (datFileQualityDetail) {
+      const {
+        totalCount,
+        rightCount
+      } = JSON.parse(datFileQualityDetail)
+      return (rightCount / totalCount).toFixed(2) * 100
+    }
+  },
+  computed: {
+    ...mapState({
+      satellite: state => state.taskManagement.satellite,
+      condition: state => state.taskManagement.condition
+    }),
+    getTableHeight () {
+      return 750
+    }
+  },
+  watch: {
+    condition: {
+      handler (newVal, oldVal) {
+        this.getDataTransmissionTasksPaging(1)
+      },
+      deep: true
+    }
+  }
+}
+</script>
+
+<style rel="stylesheet/scss" lang="scss" scoped>
+.main-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+</style>

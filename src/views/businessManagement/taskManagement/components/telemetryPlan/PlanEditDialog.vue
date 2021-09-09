@@ -1,5 +1,9 @@
 <template>
-  <el-dialog class="task-management-telemetry-plan__edit-dialog" :title="modeMap[mode]" :visible.sync="visible">
+  <el-dialog
+    class="task-management-telemetry-plan__edit-dialog"
+    :title="modeMap[mode]"
+    :visible.sync="visible"
+    :close-on-click-modal="false">
     <el-tabs v-model="activeTabName" @tab-click="onTabChange">
       <el-tab-pane label="圈次管理" name="1">
         <el-form label-position="right" label-width="120px" style='width: 300px; margin-left:50px;'>
@@ -98,13 +102,16 @@ export default {
       this.currentPlan = { stationInfo: {} }
       if (plan) {
         this.mode = 'edit'
-        this.currentPlan = plan
+        this.currentPlan = this.$objectUtil.deepClone(plan)
       }
       this.visible = true
     })
     this.getSatelliteOptions()
     this.getCaretakerOptions()
     this.getStationOptions()
+  },
+  beforeDestroy () {
+    this.$EventBus.$off('showTelemetryPlanDialog')
   },
   methods: {
     async getSatelliteOptions () {

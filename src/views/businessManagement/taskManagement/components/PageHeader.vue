@@ -39,7 +39,7 @@ export default {
       store.commit('taskManagement/SET_SATELLITE', satellite)
     },
     getConstellationContainerWidth () {
-      this.constellationContainerWidth = document.getElementsByClassName('task-management__constellation-container')[0].offsetWidth
+      this.constellationContainerWidth = document.getElementsByClassName('constellation-container')[0].offsetWidth
     }
   },
   computed: {

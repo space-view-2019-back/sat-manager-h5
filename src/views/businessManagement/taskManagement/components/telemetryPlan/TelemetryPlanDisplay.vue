@@ -54,8 +54,8 @@
 
 <script>
 import { mapState } from 'vuex'
-import TaskPlanModel from 'api/sat-task/TaskPlanModel'
 import PlanEditDialog from './PlanEditDialog'
+import TaskPlanModel from 'api/sat-task/TaskPlanModel'
 
 export default {
   components: { PlanEditDialog },
