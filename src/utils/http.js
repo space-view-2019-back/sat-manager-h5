@@ -69,7 +69,7 @@ instance.interceptors.request.use(config => {
   // 访问高德地图不携带token
   // if (config.url.indexOf('https://restapi.amap.com') === -1 && token) {
   if (token) {
-      config.headers.Authorization = token.replaceAll('"', '')
+    config.headers.Authorization = token.replaceAll('"', '')
   }
   return config
 }, error => Promise.error(error))
@@ -172,9 +172,9 @@ export default {
    * @param {Object} params [请求时携带的参数]
    * @param {Object} config [请求时携带的config]
    */
-  postJson (url, params, config = { headers: { 'content-type': 'application/json' } }) {
+  postJson (url, params, config = { headers: { 'content-type': 'application/json;charset=UTF-8' } }) {
     return new Promise((resolve, reject) => {
-      instance.post(url, JSON.stringify(params), config)
+      instance.post(url, params, config)
         .then(res => {
           resolve(res)
         })
