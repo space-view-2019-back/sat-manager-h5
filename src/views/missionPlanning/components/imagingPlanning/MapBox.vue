@@ -141,13 +141,6 @@ export default {
     }, // 初始化地图
     initMap () {
       vm.map = L.map('imaging-map', vm.mapOpt)
-      L.drawLocal.draw.handlers.polyline = {
-        tooltip: {
-          start: '点击地图开始画线',
-          cont: '继续选择',
-          end: '双击完成绘制'
-        }
-      }
       L.drawLocal.draw.handlers.polygon = {
         tooltip: {
           start: '点击地图开始绘制多边形',
