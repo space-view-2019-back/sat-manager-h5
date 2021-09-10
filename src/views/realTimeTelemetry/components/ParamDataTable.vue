@@ -256,13 +256,8 @@ export default {
         this.websocket.obj.close()
         this.websocket.obj = undefined
       }
-      const uuid = this.$fun.getUUID()
-      let serverPath = this.$var.baseUrl.satManager
-      if (serverPath.includes('://')) {
-        serverPath = serverPath.substring(serverPath.indexOf('://') + 3)
-      }
-      const url = 'wss://' + serverPath + '/sat-information/infoWebSocket/' + uuid
-      this.websocket.obj = new WebSocket(url, 'chat')
+      const url = `${this.$var.config.enableSecureWS ? 'wss' : 'ws'}://${this.$var.baseUrl.webSocket}/infoWebSocket/${this.$fun.getUUID()}`
+      this.websocket.obj = new WebSocket(url)
       this.websocket.obj.onmessage = this.onWSMessage
       this.websocket.obj.onopen = this.onWSOpen
       this.websocket.obj.onerror = this.onWSError

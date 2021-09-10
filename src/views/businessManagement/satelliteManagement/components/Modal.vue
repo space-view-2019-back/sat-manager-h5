@@ -491,7 +491,6 @@ export default {
     async getData () {
       this.query.satelliteId = this.satelliteId
       const res = await satelliteModel.queryAllRule(this.query)
-      console.log(res)
       const {
         data: {
           status = false,
@@ -503,9 +502,7 @@ export default {
         // 获取当前表格的数据（完整的全量表体数据、处理条件之后的全量表体数据、当前渲染中的表体数据、当前渲染中的表尾数据 ）
         // fullData, visibleData = [], tableData = [], footerData = []
         const { fullData = [] } = data
-        // console.log(this.$refs.plxTable.getTableData())
         const newData = [...fullData, ...records]
-        console.log(fullData, newData)
         this.$refs.plxTable.reloadData(newData)
         if (records.length < 10 || fullData >= total) {
           this.isOver = true
@@ -516,7 +513,6 @@ export default {
     }, // tab切换 切查看配置参数
     beforeLeave (active, old) {
       if (active === 'second') {
-        console.log(this.$refs.plxTable.tableExample())
         const { fullData = [] } = this.$refs.plxTable.getTableData()
         if (fullData.length < 1) {
           // 数据未加载

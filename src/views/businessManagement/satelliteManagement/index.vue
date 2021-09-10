@@ -123,14 +123,12 @@ export default {
         satelliteModel.getConstellationList(),
         stationModel.getStationList({})
       ]).then(res => {
-        console.log(res)
         if (res[0].data.status) {
           const { data: { info } } = res[0]
           vm.tableData = info
         }
         if (res[1].data.status) {
           const { data: { info } } = res[1]
-          console.log(info)
           vm.options = info
         }
         if (res[2].data.status) {
@@ -143,7 +141,6 @@ export default {
           vm.stationOptions = info
         }
       }).finally(() => {
-        console.log(vm.options)
         vm.isLoading = false
       })
     },
@@ -225,7 +222,6 @@ export default {
     // 启用禁用
     onChangeStatus (status) {
       const satelliteIds = vm.satelliteIds
-      console.log(satelliteIds)
       if (satelliteIds.length < 1) {
         vm.$message.warning('请至少选择一项进行操作!')
         return

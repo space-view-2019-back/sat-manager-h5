@@ -226,14 +226,16 @@ export default {
   methods: {
     // 切换tab
     handleClick (e) {
-      console.log(e)
-    }, // 需求列表多选事件
+    },
+    // 需求列表多选事件
     targetSelectChange (e) {
       this.addTargetLength = e.length
-    }, // 添加需求按钮事件
+    },
+    // 添加需求按钮事件
     addTargetFun () {
       this.submitVisible = true
-    }, // 清空所有新增的需求
+    },
+    // 清空所有新增的需求
     clearAllTarget () {
       // this.targetTable = []
       this.manualList.forEach(v => {
@@ -242,7 +244,8 @@ export default {
       store.dispatch('imagingPlanning/setManual', [])
       store.dispatch('imagingPlanning/setTarget', [])
       localStorage.setItem('targetTable', JSON.stringify(this.targetTable))
-    }, // 删除需求按钮事件
+    },
+    // 删除需求按钮事件
     delTargetFun ({
                     row,
                     index
@@ -255,7 +258,8 @@ export default {
       store.dispatch('imagingPlanning/setManual', data)
 
       localStorage.setItem('targetTable', JSON.stringify(this.targetTable))
-    }, // 需求列表操作时事件 row当前行数据 index 当前行index列
+    },
+    // 需求列表操作时事件 row当前行数据 index 当前行index列
     optionEvent ({
                    event,
                    row,
@@ -265,7 +269,8 @@ export default {
         row,
         index
       })
-    }, // 获取新建目标数据
+    },
+    // 获取新建目标数据
     async getNewTargetData () {
       const res = await TargetModel.getNewTargetList()
       const {
@@ -277,7 +282,8 @@ export default {
       if (status) {
         localStorage.setItem('targetTable', JSON.stringify(info))
       }
-    }, // 清除表格选择
+    },
+    // 清除表格选择
     clearTableSelection (ref) {
       this.$refs[ref]?.setCurrent(ref)
       // targetRef

@@ -24,7 +24,6 @@ export default {
       let queryType = 2
       let promise = await SubscribeModel.querySubscribeInfo(queryType)
       let res = promise.data.info
-      // console.log(res)
       for (let i in res) {
         subscribeSatList = subscribeSatList.concat(res[i])
       }

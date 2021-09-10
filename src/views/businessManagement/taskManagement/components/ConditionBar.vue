@@ -43,8 +43,7 @@ export default {
           label: '测控任务'
         }, {
           value: 2,
-          label: '数传任务',
-          disabled: true
+          label: '数传任务'
         }]
       }, {
         label: '载荷任务',
@@ -83,7 +82,6 @@ export default {
   },
   watch: {
     satellite (newVal, oldVal) {
-      this.condition.taskType = 1
       this.condition.timeRange = null
       this.updateVuexCondition()
     },

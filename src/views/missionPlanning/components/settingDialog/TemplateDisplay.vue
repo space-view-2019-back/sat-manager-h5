@@ -34,7 +34,7 @@
               <span>{{ scope.row.description }}</span>
             </template>
           </ux-table-column>
-          <ux-table-column field="name" title="内容" width="200" align="center"
+          <ux-table-column field="name" title="内容" min-width="200" align="center"
                            :edit-render="{autofocus: '.el-input__inner'}">
             <!-- 非编辑模式 -->
             <template v-slot="scope">
@@ -95,7 +95,7 @@
             <ux-table-column title="字节位置" field="byteOffset" width="80" align="center"/>
             <ux-table-column title="字节长度" field="byteLength" width="80" align="center"/>
             <ux-table-column title="描述" field="description" min-width="240" align="center"/>
-            <ux-table-column field="name" title="内容" width="230" align="center"
+            <ux-table-column field="name" title="内容" min-width="230" align="center"
                              :edit-render="{autofocus: '.el-input__inner'}">
               <!-- 非编辑模式 -->
               <template v-slot="scope">

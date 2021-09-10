@@ -238,12 +238,7 @@ export default {
       }
     }
   },
-  mounted () {
-  },
   methods: {
-    test () {
-      console.log(JSON.stringify(this.geoJSONObj.geometry))
-    },
     point () {
       this.$emit('point')
       if (this.activeTool !== 'point') {

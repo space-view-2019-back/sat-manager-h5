@@ -85,7 +85,7 @@
 
 <script>
 
-import { mapState, mapGetters } from 'vuex'
+import { mapGetters, mapState } from 'vuex'
 import pakoUtil from 'utils/pakoUtil'
 import ParamDataModel from 'api/sat-telemetry/ParamDataModel'
 import EchartComponent from 'views/paramQuery/components/EchartComponent'
@@ -277,12 +277,10 @@ export default {
      * 追加数据到Echarts当中
      */
     appendDataToChart (allData) {
-      console.log(allData)
       let series = this.chart.obj.getOption().series
       series.forEach(seriesItem => {
         seriesItem.data = seriesItem.data.concat(allData[seriesItem.paramId])
       })
-      console.log(series)
       this.chart.obj.setOption({
         series: series
       })
@@ -351,18 +349,16 @@ export default {
       }
       this.shortList.push(data)
       this.groupVisible = false
-      console.log(newList)
       this.eChartList = newList
     },
     // 保存并展示分组
     saveChartGroup () {
-      console.log(this.eChartList, this.shortChartList)
       if (this.eChartList.length === this.shortChartList.length) {
-        console.log('未分组')
+        // 未分组
         return
       }
       if (this.eChartList.length > 0) {
-        console.log('还存在未分组数据')
+        // 还存在未分组数据
       }
       this.$store.dispatch('paramQuery/setIsShowGroup', false)
       this.chartGroupList = this.shortList

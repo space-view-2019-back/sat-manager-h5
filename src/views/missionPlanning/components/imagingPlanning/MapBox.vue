@@ -131,7 +131,6 @@ export default {
       this.timeout = setTimeout(async () => {
         const data = await TargetModel.getAddressSearch(params)
         const { data: { pois = [] } } = data
-        console.log(data, pois)
         if (pois.length < 1) {
           this.$message.warning('要搜索的地址不存在')
           this.tips = []
@@ -262,7 +261,6 @@ export default {
       vm.map.on('draw:edited', function (e) {
         // 图形移动或者形状改变时对数组里的对应图形数据进行替换
         const { layers: { _layers = null } } = e
-        console.log(_layers)
         let key = ''
         if (_layers) {
           for (const keyId in _layers) {

@@ -4,8 +4,7 @@
     width="60%"
     title="圈次指令选择"
     :visible.sync="isVisible"
-    :close-on-click-modal="false"
-    :close-on-press-escape="false">
+    :close-on-click-modal="false">
 
     <div class="mission-planning-instruction-chose__main-container">
       <!-- 指令挑选框 -->
@@ -329,7 +328,6 @@ export default {
      * 确认指令
      */
     onConfirm () {
-      console.log('被点击了')
       this.$EventBus.$emit('onTelemetryPlanSettingConfirmed', this.telemetryPlan, this.insSelected.table.data)
       this.$toastUtil.showMessage('圈次指令设置成功！', 'success')
       this.isVisible = false

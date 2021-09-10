@@ -255,7 +255,6 @@ export default {
     },
     saveFun () {
       this.$refs.form.validate((valid) => {
-        console.log(valid)
         if (valid) {
           this.$emit('sonEvent', 'save')
         }
