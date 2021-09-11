@@ -30,7 +30,7 @@
         </el-form-item>
         <!-- 遥测类型 -->
         <el-form-item label="遥测类型:">
-          <el-select v-model="search.dataType" placeholder="遥测类型" style="width: 110px">
+          <el-select v-model="search.dataType" placeh.param-query__constellation-containerolder="遥测类型" style="width: 110px">
             <el-option :key="1" label="全部遥测" :value="1"/>
             <el-option :key="2" label="实时遥测" :value="2"/>
             <el-option :key="3" label="延时遥测" :value="3"/>
@@ -150,9 +150,7 @@ export default {
     flex-shrink: 0;
     flex-wrap: nowrap;
     align-items: center;
-    height: 100%;
-    width: 100%;
-    box-shadow: 0 0 1px 0 rgba(0, 0, 0, .1);
+    //box-shadow: 0 0 1px 0 rgba(0, 0, 0, .1);
     border: 1px solid #EBEEF5;
     background-color: #FFF;
 
@@ -177,8 +175,8 @@ export default {
       flex-shrink: 0;
       flex-wrap: nowrap;
       align-items: center;
-      justify-content: space-around;
-      width: 95%;
+      justify-content: space-between;
+      width: 93%;
 
       & > form {
         .el-form-item {

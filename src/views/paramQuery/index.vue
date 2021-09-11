@@ -39,7 +39,7 @@ export default {
 .param-query {
   &__constellation-container {
     width: 100%;
-    height: 5%;
+    margin-bottom: 3px;
   }
 
   &__search-bar-container {
@@ -52,7 +52,7 @@ export default {
     height: 86.7% !important;
     margin-top: 0.2%;
     padding: 0 10px 0 10px;
-    box-shadow: 0 2px 1px 0 rgba(0, 0, 0, .1);
+    //box-shadow: 0 2px 1px 0 rgba(0, 0, 0, .1);
     border: 1px solid #EBEEF5;
     background-color: #FFF;
   }

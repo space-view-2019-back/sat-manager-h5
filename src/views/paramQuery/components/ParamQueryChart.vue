@@ -135,10 +135,11 @@ export default {
         this.chart.object.clear()
       }
       let option = {
-        title: {
-          text: '参数曲线'
+        grid: {
+          top: '10%'
         },
         legend: {
+          top: '5%',
           type: 'scroll',
           animation: false,
           width: '80%',
@@ -391,8 +392,8 @@ export default {
   }
   .chart-set-button {
     position: absolute;
-    left: 100px;
-    top: 0;
+    left: 1%;
+    top: 1.6%;
   }
 
   #paramQueryChart {

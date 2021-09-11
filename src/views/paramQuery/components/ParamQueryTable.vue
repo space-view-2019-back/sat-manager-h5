@@ -16,7 +16,7 @@
           生成图表
         </el-button>
       </div>
-      <span>{{ `当前查询${searchCondition.selectedParams.length}个参数` }}</span>
+      <span>{{ `当前查询 ${searchCondition.selectedParams.length} 个参数` }}</span>
     </div>
     <ux-grid
       ref="paramDataTable" v-loading.body="table.isLoading"
@@ -334,6 +334,7 @@ export default {
 
     > span {
       color: #A6A6A6;
+      padding-right: 2%;
     }
   }
 
