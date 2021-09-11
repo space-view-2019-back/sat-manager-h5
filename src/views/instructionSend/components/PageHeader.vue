@@ -9,20 +9,18 @@
       popper-class="instruction-send-constellation-header__popover-content">
       <el-button slot="reference">
         <!-- 星座/卫星信息面包屑 -->
-        <el-breadcrumb separator=">>">
+        <el-breadcrumb separator=">">
           <el-breadcrumb-item>{{ satellite && satellite.constellation }}</el-breadcrumb-item>
           <el-breadcrumb-item>{{ satellite && satellite.cnName }}</el-breadcrumb-item>
         </el-breadcrumb>
-
-        <!-- 圈次选择面包屑 -->
-        <el-link type="primary" @click.stop="openPlanSelectPage">
-          {{ `${currentPlan ? currentPlan.code + ' ' + currentPlan.station : '圈次选择'}` }}
-        </el-link>
       </el-button>
-
       <ConstellationHeader @onSatelliteChange="onSatelliteChange"/>
     </el-popover>
 
+    <!-- 圈次选择 -->
+    <span class="instruction-send-constellation-header__plan-select" @click.stop="openPlanSelectPage">
+      {{ `${currentPlan ? currentPlan.code + ' ' + currentPlan.station : '圈次选择'}` }}
+    </span>
     <PlanSelectPage
       ref="PlanSelectPage"
       :missionType="1"
@@ -67,7 +65,7 @@ export default {
       store.commit('instructionSend/SET_CURRENT_PLAN', planInfo)
     },
     getConstellationContainerWidth () {
-      this.constellationContainerWidth = document.getElementsByClassName('constellation-container')[0].offsetWidth
+      this.constellationContainerWidth = document.getElementsByClassName('constellation-container')[0].offsetWidth - 10
     },
     openPlanSelectPage () {
       this.$refs.PlanSelectPage.openPlanSelectPage()
@@ -93,15 +91,12 @@ export default {
     button {
       width: 100%;
       background: #f8f8f8;
-      border: 1px solid #EBEEF5;
+      border: none;
     }
 
     /* popover header的内容框 */
     .el-popover__reference {
-      & > span {
-        display: flex;
-        justify-content: space-between;
-      }
+      width: 88%;
     }
 
     .el-breadcrumb__inner {
@@ -109,10 +104,14 @@ export default {
       font-weight: bold !important;
     }
   }
-
+  /* 圈次选择按钮 */
+  &__plan-select {
+    cursor: pointer;
+    color: #2b9ad2;
+  }
   /* popover对应内容container */
   &__popover-content {
-    margin-top: 0 !important;
+    margin-top: 3px !important;
     padding: 0 !important;
   }
 }

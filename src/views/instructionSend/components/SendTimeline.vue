@@ -295,6 +295,7 @@ export default {
 <style rel="stylesheet/scss" lang="scss">
 .send-time-line {
   &__main-container {
+    margin-left: 4px;
     height: 100%;
 
     .el-card, .el-card__body {

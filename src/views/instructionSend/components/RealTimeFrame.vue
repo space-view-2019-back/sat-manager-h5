@@ -58,12 +58,13 @@ export default {
           start: 85
         }],
         legend: {
+          top: '3%',
           data: ['正确帧', '错误帧', '无遥测帧']
         },
         grid: {
-          left: '3%',
-          right: '4%',
-          bottom: '10%',
+          left: '5%',
+          right: '2%',
+          bottom: '20%',
           containLabel: true
         },
         xAxis: [

@@ -6,24 +6,15 @@
     <!-- 遥测内容container -->
     <div class="telemetry-container">
       <!--  实时遥测  -->
-      <div class="label">
-        <p>实时判读遥测速览</p>
-      </div>
       <RealTimeData class="real-time-data"/>
 
       <div class="frame-progress__container">
         <!-- 过境进度 -->
         <div class="sub-container">
-          <div class="label">
-            <p>过境进度</p>
-          </div>
           <TaskProgress class="task-progress"/>
         </div>
         <!-- 实时遥测帧柱状图 -->
         <div class="sub-container">
-          <div class="label">
-            <p>实时遥测进度及帧质量</p>
-          </div>
           <RealTimeFrame class="real-time-frame"/>
         </div>
       </div>
@@ -81,7 +72,7 @@ export default {
 .instruction-send__main-container {
   /* 星座头 */
   .constellation-container {
-    height: 5%;
+    background: #f8f8f8;
   }
 
   /* 遥测信息container */
@@ -89,20 +80,18 @@ export default {
     display: flex;
     height: 35%;
     width: 100%;
+    margin-top: 5px;
 
     .label {
       background-color: rgb(248, 248, 248);
-      width: 5vw;
       min-width: 60px;
-
       p {
         color: #515a6e;
-        margin-left: 6%;
-        margin-top: 8%;
-        vertical-align: middle;
+        margin: 0 auto;
+        padding: 20px;
+        //letter-spacing: 2px;
         font-size: 13px;
         font-weight: 600;
-        text-align: center;
       }
     }
 
@@ -115,33 +104,31 @@ export default {
       display: flex;
       flex-direction: column;
       height: 100%;
-      width: 50%;
+      width: calc(50% - 3px);
+      margin-left: 4px;
 
       .sub-container {
         display: flex;
         flex-direction: row;
         width: 100%;
 
-        /* 过境进度 */
-        &:nth-of-type(1) {
-          height: 11%;
-
-          .task-progress {
-            width: 100%;
-
-            .el-progress {
-              width: 180px;
-              margin-bottom: 4px;
-            }
-          }
-        }
-
         /* 遥测帧质量图 */
         &:nth-of-type(2) {
-          height: 89%;
-
+          height: 85%;
           .real-time-frame {
             width: 100%;
+          }
+        }
+        /* 过境进度 */
+        &:nth-of-type(1) {
+          height: 15%;
+
+          .task-progress {
+            width: 99.5%;
+
+            .el-progress {
+              width: 100%;
+            }
           }
         }
       }
@@ -153,6 +140,7 @@ export default {
     display: flex;
     height: 59.5%;
     width: 100%;
+    margin-top: 3px;
 
     /* 指令选择 */
     .instruction-chose {
