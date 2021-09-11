@@ -102,6 +102,7 @@
             <div class="demand-put">
               <el-input placeholder="请输入搜索内容" v-model="queryCondition.name" style="width: 200px"/>
               <el-button type="primary" @click="searchCondition">搜索</el-button>
+              <el-button @click="resetTable">重置</el-button>
             </div>
             <ux-grid ref="plxTable"
                      :edit-config="{trigger: 'click', mode: 'cell'}"
@@ -157,10 +158,17 @@
               </ux-table-column>
             </ux-grid>
             <div class="load-more">
-              <el-button :disabled="isOver" class="add-person-apply" @click="loadMore">
-                <span v-if="isSuccess">{{ isOver ? '加载完毕' : '加载更多' }}</span>
-                <span v-else>请求失败</span>
-              </el-button>
+              <el-pagination
+                background
+                @current-change="handleCurrentChange"
+                layout="total, prev, pager, next"
+                :current-page.sync="query.current"
+                :total="total">
+              </el-pagination>
+              <!--              <el-button :disabled="isOver" class="add-person-apply" @click="loadMore">-->
+              <!--                <span v-if="isSuccess">{{ isOver ? '加载完毕' : '加载更多' }}</span>-->
+              <!--                <span v-else>请求失败</span>-->
+              <!--              </el-button>-->
             </div>
           </el-tab-pane>
         </el-tabs>
@@ -296,7 +304,7 @@ export default {
       }
     }
   },
-  data () {
+  data() {
     return {
       rules: {
         cnName: [{
@@ -387,14 +395,15 @@ export default {
       },
       queryCondition: {
         name: null
-      }
+      },
+      total: 0
     }
   },
   watch: {
-    form (newData) {
+    form(newData) {
       this.formData = newData
     },
-    robotData (newData) {
+    robotData(newData) {
       this.robotList = newData
       this.$nextTick(() => {
         this.setCheckSelection()
@@ -402,7 +411,7 @@ export default {
     }
   },
   computed: {
-    getLabel () {
+    getLabel() {
       return function (val) {
         const item = this.typeList.filter(item => item.value === val)[0]
         return item ? item.label : '无'
@@ -410,7 +419,7 @@ export default {
     }
   },
   methods: {
-    handleClose (done) {
+    handleClose(done) {
       this.$refs.plxTable?.reloadData([])
       this.isOver = false
       this.activeName = 'first'
@@ -425,7 +434,7 @@ export default {
         this.$emit('update:isVisible', false)
       }
     }, // 点击保存
-    async saveEvent (row) {
+    async saveEvent(row) {
       // 判断是否发生改变
       if (this.$refs.plxTable.isUpdateByRow(row)) {
         // 局部保存，并将行数据恢复到初始状态（如果 第二个参数record 为空则不改动行数据，只恢复状态）
@@ -433,7 +442,7 @@ export default {
         this.$refs.plxTable.reloadRow(row, null, null)
         // ...保存逻辑相关（后端呀，或者前端呀）
         const res = await satelliteModel.saveOrUpdateParamRule(row)
-        const { data: { status } } = res
+        const {data: {status}} = res
         if (status) {
           this.$message({
             message: '修改成功',
@@ -452,17 +461,17 @@ export default {
         })
       }
     },
-    saveChange () {
+    saveChange() {
       this.$refs.formData.validate(valid => {
         if (valid) {
           this.$emit('sonEvent', 'save', this.satelliteAsRobot)
         }
       })
     }, // 多选
-    handleSelectionChange (e) {
+    handleSelectionChange(e) {
       const arr = []
       e.forEach(v => {
-        const { id: dingRobotId } = v
+        const {id: dingRobotId} = v
         const data = {
           dingRobotId
         }
@@ -471,7 +480,7 @@ export default {
       this.satelliteAsRobot = arr
       this.$emit('sonEvent', 'satelliteAsRobot', arr)
     }, // 设置机器人多选框
-    setCheckSelection () {
+    setCheckSelection() {
       this.robotList.forEach(v => {
         if (v.isBindSatellite) {
           this.$nextTick(() => {
@@ -480,73 +489,65 @@ export default {
         }
       })
     }, // 新增机器人
-    async addRobotFun () {
+    async addRobotFun() {
       const res = await satelliteModel.addOrUpdateRobot(this.robotForm)
-      const { data } = res
+      const {data} = res
       if (data.status) {
         this.visible = false
         this.$emit('sonEvent', 'getRobot', null)
       }
     },
-    async getData () {
+    async getData() {
       this.query.satelliteId = this.satelliteId
       const res = await satelliteModel.queryAllRule(this.query)
       const {
         data: {
           status = false,
-          info: { records = [], total = 0 }
+          info: {records = [], total = 0}
         }
       } = res
       if (status) {
-        const data = this.$refs.plxTable.getTableData()
-        // 获取当前表格的数据（完整的全量表体数据、处理条件之后的全量表体数据、当前渲染中的表体数据、当前渲染中的表尾数据 ）
-        // fullData, visibleData = [], tableData = [], footerData = []
-        const { fullData = [] } = data
-        const newData = [...fullData, ...records]
-        this.$refs.plxTable.reloadData(newData)
-        if (records.length < 10 || fullData >= total) {
-          this.isOver = true
-        }
+        this.total = total
+        this.$refs.plxTable.reloadData(records)
       } else {
         this.isSuccess = false
       }
     }, // tab切换 切查看配置参数
-    beforeLeave (active, old) {
+    beforeLeave(active, old) {
       if (active === 'second') {
-        const { fullData = [] } = this.$refs.plxTable.getTableData()
+        const {fullData = []} = this.$refs.plxTable.getTableData()
         if (fullData.length < 1) {
           // 数据未加载
           this.getData()
         }
       }
     },
-    // 加载更多
-    loadMore () {
-      this.query.current += 1
-      this.getData()
-    },
     // 搜索判读规则
-    async searchCondition () {
+    async searchCondition() {
       this.queryCondition.satelliteId = this.satelliteId
-      if (!this.queryCondition.name) {
-        this.$message.warning('请输入搜索内容')
-        return
-      }
       const res = await satelliteModel.queryParamRuleByCondition(this.queryCondition)
       const {
         data: {
           status = false,
-          info = []
+          info = [],
+          total = 0
         }
       } = res
       if (status) {
-        const data = this.$refs.plxTable.getTableData()
-        const { fullData = [] } = data
-        const newData = [...fullData, ...info]
-        this.$refs.plxTable.reloadData(newData)
+        this.total = total
+        this.$refs.plxTable.reloadData(info)
       } else {
         this.isSuccess = false
       }
+    },
+    handleCurrentChange(e) {
+      this.query.current = e
+      this.getData()
+    },
+    // 重置搜索
+    resetTable() {
+      this.queryCondition.name = null
+      this.getData()
     }
   }
 }
@@ -582,6 +583,7 @@ export default {
     color: #333;
   }
 }
+
 .demand-put {
   display: flex;
   margin-bottom: 10px;
