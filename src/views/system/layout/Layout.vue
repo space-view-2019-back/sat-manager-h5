@@ -123,9 +123,9 @@ body,
     }
 
     overflow: hidden !important;
-    background: white;
+    //background: white;
     margin-left: 5px;
-    padding: 5px 5px 0 5px !important;
+    padding: 0 !important;
     height: calc(100vh - 59px);
   }
 }

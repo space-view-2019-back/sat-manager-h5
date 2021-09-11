@@ -7,7 +7,7 @@
     class="real-time-telemetry-header__popover"
     popper-class="real-time-telemetry-header__popover-content">
     <el-button slot="reference">
-      <el-breadcrumb separator=">>" v-if="satellite">
+      <el-breadcrumb separator=">" v-if="satellite">
         <el-breadcrumb-item>{{ satellite.constellation }}</el-breadcrumb-item>
         <el-breadcrumb-item>{{ satellite.cnName }}</el-breadcrumb-item>
         <el-breadcrumb-item v-if="packageCheckbox.checkedPackageNames&&packageCheckbox.checkedPackageNames.length">
@@ -165,7 +165,7 @@ export default {
      * 设置 ConstellationContainer 宽度
      */
     getConstellationContainerWidth () {
-      this.constellationContainerWidth = document.getElementsByClassName('real-time-telemetry__constellation-container')[0].offsetWidth
+      this.constellationContainerWidth = document.getElementsByClassName('real-time-telemetry__constellation-container')[0].offsetWidth - 10
     }
   },
   watch: {
@@ -208,7 +208,7 @@ export default {
   &__popover {
     button {
       width: 100%;
-      background: #f8f8f8;
+      //background: #f8f8f8;
       border: 1px solid #EBEEF5;
     }
 
@@ -225,7 +225,7 @@ export default {
 
   /* popover对应内容container */
   &__popover-content {
-    margin-top: 0 !important;
+    margin-top: 3px !important;
     padding: 0 !important;
   }
 
