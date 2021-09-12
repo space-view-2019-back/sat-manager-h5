@@ -1,5 +1,3 @@
-import echarts from 'echarts'
-
 export default {
   /**
    * 判断浏览器是否支持LocalStorage

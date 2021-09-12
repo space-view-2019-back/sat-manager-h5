@@ -38,7 +38,7 @@ export default {
       userProfileModel.getUserInfo().then(res => {
         const {
           data,
-          data: { info }
+          data: {info}
         } = res
         if (data.status) {
           vm.userForm = info
@@ -90,6 +90,7 @@ export default {
       border-right: 5px solid #f2f2f2;
       height: calc(100vh - 54px);
       flex: 1;
+      background-color: #FFFFFF;
 
       .user-left-title {
         text-align: center;
@@ -104,6 +105,7 @@ export default {
       .user-left-list {
         padding-bottom: 15px;
         border-bottom: 1px dashed #ccc;
+
         .user-left-item {
           line-height: 32px;
         }
@@ -113,6 +115,7 @@ export default {
     .user-left-right {
       flex: 2;
       padding: 10px 20px;
+      background-color: #FFFFFF;
     }
   }
 }

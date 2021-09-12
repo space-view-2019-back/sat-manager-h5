@@ -7,8 +7,12 @@
           <vue-horizontal-timeline :items="items"></vue-horizontal-timeline>
         </el-col>
         <el-col :span="6">10</el-col>
-        <el-col :span="6">10</el-col>
-        <el-col :span="6">10</el-col>
+        <el-col :span="6">
+          <information></information>
+        </el-col>
+        <el-col :span="6">
+          <follow-table></follow-table>
+        </el-col>
       </el-row>
     </div>
     <div class="home-item">
@@ -18,7 +22,9 @@
 </template>
 
 <script>
-import {VueHorizontalTimeline} from 'vue-horizontal-timeline'
+import { VueHorizontalTimeline } from 'vue-horizontal-timeline'
+import Information from './components/Information'
+import FollowTable from './components/FollowTable'
 
 export default {
   props: {
@@ -45,7 +51,9 @@ export default {
   },
   methods: {},
   components: {
-    VueHorizontalTimeline
+    VueHorizontalTimeline,
+    Information,
+    FollowTable
   }
 }
 </script>

@@ -3,7 +3,7 @@
     <!-- 指令搜索框 -->
     <div class="param-data-table__search-container">
       <p>参数查询</p>
-      <el-input v-model="table.queryCondition" placeholder="请输入参数名称" @input="debounceQueryParamByName"/>
+      <el-input v-model="table.queryCondition" placeholder="请输入参数名称" size="small" @input="debounceQueryParamByName"/>
     </div>
 
     <u-table ref="paramTable" :border='false' :data-changes-scroll-top="false" :height="table.height"
@@ -520,19 +520,22 @@ export default {
     /* 搜索框 */
     &__search-container {
       display: flex;
-      justify-content: center;
+      justify-content: flex-start;
+      padding-left: 20px;
       align-items: center;
       height: 60px;
 
       & > p {
         width: 60px;
+        padding-right: 5px;
         font-size: 13px;
         font-weight: bold;
         color: #515a6e;
       }
 
       & > .el-input {
-        width: 40%;
+        width: 61.8%;
+        font-size: 13px;
       }
     }
 

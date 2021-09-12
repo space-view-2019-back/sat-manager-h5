@@ -1,21 +1,23 @@
 <template>
   <div v-if="currentPlan"
        class="instruction-send-task-progress__main-controller">
-    <span>
-      {{ currentPlan ? (currentPlan.scheduledStartTime && currentPlan.scheduledStartTime.replaceAll('-', '/')) : '' }}
-    </span>
+    <div class="instruction-send-task-progress__info">
+      <span>
+        {{ currentPlan ? (currentPlan.scheduledStartTime && currentPlan.scheduledStartTime.replaceAll('-', '/')) : '' }}
+      </span>
+      <span>
+        {{ progressDescription }}
+      </span>
+      <span>
+        {{ currentPlan ? (currentPlan.scheduledEndTime && currentPlan.scheduledEndTime.replaceAll('-', '/')) : '' }}
+      </span>
+    </div>
     <el-progress
-      :text-inside="true"
-      :stroke-width="17"
+      :stroke-width="2"
+      :show-text="false"
+      stroke-linecap="square"
       :percentage="percentage"
-      :color="colors"/>
-    <span>
-      {{ currentPlan ? (currentPlan.scheduledEndTime && currentPlan.scheduledEndTime.replaceAll('-', '/')) : '' }}
-    </span>
-
-    <span>
-      {{ progressDescription }}
-    </span>
+      color="#909399"/>
   </div>
 
   <div v-else
@@ -31,17 +33,7 @@ export default {
   data () {
     return {
       percentage: 0,
-      progressDescription: '',
-      colors: [{
-        color: '#5cb87a',
-        percentage: 60
-      }, {
-        color: '#e6a23c',
-        percentage: 80
-      }, {
-        color: '#f56c6c',
-        percentage: 100
-      }]
+      progressDescription: ''
     }
   },
   mounted () {
@@ -98,15 +90,17 @@ export default {
 </script>
 
 <style rel="stylesheet/scss" lang="scss">
-.instruction-send-task-progress__main-controller {
-  display: flex;
-  flex-direction: row;
-  justify-content: center;
-  align-items: center;
-
-  & > span {
-    padding: 0 4px 2px 4px;
+.instruction-send-task-progress {
+  &__main-controller{
+    background: white;
+  }
+  &__info {
+    width: 99%;
+    display: flex;
+    justify-content: space-between;
+    padding: 5px;
     font-size: 12.5px;
+    color: #909399;
   }
 }
 </style>

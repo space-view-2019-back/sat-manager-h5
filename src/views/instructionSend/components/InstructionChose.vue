@@ -35,8 +35,8 @@
             </u-table>
           </el-card>
         </el-tab-pane>
-        <el-tab-pane name="自定义注入数据" label="自定义注入数据" key="自定义注入数据">
-          <el-form label-width="75px" size="mini">
+        <el-tab-pane style="padding: 15px;" name="自定义注入数据" label="自定义注入数据" key="自定义注入数据">
+          <el-form label-width="75px" size="medium">
             <el-form-item label="数据类型:">
               <el-select v-model="insChose.dataBlock.type">
                 <el-option :key="3" label="程控数据块" :value="3"/>
@@ -44,7 +44,7 @@
               </el-select>
             </el-form-item>
             <el-form-item label="数据描述:">
-              <el-input v-model="insChose.dataBlock.description"></el-input>
+              <el-input size="medium" v-model="insChose.dataBlock.description"></el-input>
             </el-form-item>
             <el-form-item label="数据内容:">
               <el-input type="textarea" :rows="20" v-model="insChose.dataBlock.content"
@@ -67,7 +67,7 @@
         <el-select v-model="insSelected.insSequence.selectedInsSequenceId"
                    filterable placeholder="请选择快速序列" clearable
                    @change="onInsSequenceChange" @clear="onInsSequenceChange"
-                   style="width: 60%">
+                   >
           <el-option v-for="item in insSelected.insSequence.sequenceList"
                      :key="item.id" :label="item.label" :value="item.id">
             <el-tooltip class="item" effect="dark" :content="item.description||'无序列描述'" placement="top">
@@ -589,8 +589,8 @@ export default {
     .ins-search-container {
       display: flex;
       align-items: center;
-      justify-content: center;
-      padding: 10px 0 10px 0;
+      justify-content: space-between;
+      padding: 10px;
       height: 30px;
 
       p {
@@ -602,7 +602,7 @@ export default {
       }
 
       .el-input {
-        width: 60%;
+        width: 85%;
 
         input {
           height: 36px;
@@ -638,7 +638,7 @@ export default {
 
     /* el-tabs样式 */
     .el-tabs__header {
-      width: 14%;
+      width: 20%;
       height: 100%;
       min-width: 100px;
       margin-right: 1px !important;
@@ -669,7 +669,7 @@ export default {
   .ins-selected-container {
     width: 50%;
     height: 100%;
-    margin-left: 5px;
+    margin-left: 3px;
 
     /* 已选指令容器 */
     .el-card {
@@ -680,8 +680,8 @@ export default {
     .fast-sequence-container {
       display: flex;
       align-items: center;
-      justify-content: center;
-      padding: 10px 0 10px 0;
+      justify-content: space-between;
+      padding: 10px 0;
       height: 30px;
 
       p {
@@ -694,7 +694,6 @@ export default {
 
       .el-select {
         width: 80%;
-
         input {
           height: 36px;
           line-height: 36px;
@@ -706,8 +705,7 @@ export default {
     .insert-method-container {
       display: flex;
       align-items: center;
-      height: 5%;
-      margin-left: 2%;
+      margin-top: 2%;
     }
 
     /* 保存快速序列和发送 */
@@ -719,6 +717,7 @@ export default {
 
       & > .el-button {
         height: 35px;
+        margin-bottom: 3%;
       }
     }
 

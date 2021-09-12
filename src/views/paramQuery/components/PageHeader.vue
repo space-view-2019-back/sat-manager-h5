@@ -7,7 +7,7 @@
                 class="param-query-constellation-header__popover"
                 popper-class="param-query-constellation-header__popover-content">
       <el-button slot="reference">
-        <el-breadcrumb separator=">>">
+        <el-breadcrumb separator=">">
           <el-breadcrumb-item>{{ satellite && satellite.constellation }}</el-breadcrumb-item>
           <el-breadcrumb-item>{{ satellite && satellite.cnName }}</el-breadcrumb-item>
         </el-breadcrumb>
@@ -39,7 +39,7 @@ export default {
       store.commit('paramQuery/SET_SATELLITE', satellite)
     },
     getConstellationContainerWidth () {
-      this.constellationContainerWidth = document.getElementsByClassName('param-query__constellation-container')[0].offsetWidth
+      this.constellationContainerWidth = document.getElementsByClassName('param-query__constellation-container')[0].offsetWidth - 10
     }
   },
   computed: {
@@ -56,17 +56,17 @@ export default {
   &__popover {
     button {
       width: 100%;
-      background: #f8f8f8;
+      //background: #f8f8f8;
       border: 1px solid #EBEEF5;
     }
 
     /* popover header的内容框 */
-    .el-popover__reference {
-      & > span {
-        display: flex;
-        justify-content: space-between;
-      }
-    }
+    //.el-popover__reference {
+    //  & > span {
+    //    display: flex;
+    //    justify-content: space-between;
+    //  }
+    //}
 
     .el-breadcrumb__inner {
       font-size: 13px;
@@ -76,7 +76,7 @@ export default {
 
   /* popover对应内容container */
   &__popover-content {
-    margin-top: 0 !important;
+    margin-top: 3px !important;
     padding: 0 !important;
   }
 }

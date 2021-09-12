@@ -1,5 +1,7 @@
 <template>
-  <div :class="['singleParamChart',`${param.id}_ParamChart`]"></div>
+  <div class="singleParamChart" ref="chartContainer">
+    <div :class="`${param.id}_ParamChart`"></div>
+  </div>
 </template>
 
 <script>
@@ -7,10 +9,14 @@
 import { mapState } from 'vuex'
 import ParamDataModel from 'api/sat-telemetry/ParamDataModel'
 import pakoUtil from 'utils/pakoUtil'
+import globalFunction from 'utils/globalFunction'
 
 export default {
   props: {
     param: {
+      type: Object
+    },
+    chartSize: {
       type: Object
     }
   },
@@ -23,10 +29,20 @@ export default {
     }
   },
   mounted () {
-    this.$nextTick(() => {
-      this.initSingleParamChart()
-      this.getHistoryData()
+    let height = this.chartSize.height
+    let width = this.chartSize.width
+    Object.defineProperty(document.getElementsByClassName(`${this.param.id}_ParamChart`)[0], 'clientWidth', {
+      get: function () {
+        return width
+      }
     })
+    Object.defineProperty(document.getElementsByClassName(`${this.param.id}_ParamChart`)[0], 'clientHeight', {
+      get: function () {
+        return height
+      }
+    })
+    this.initSingleParamChart()
+    this.getHistoryData()
   },
   methods: {
     initSingleParamChart () {
@@ -35,8 +51,12 @@ export default {
           trigger: 'axis'
         },
         title: {
+          top: '5%',
           left: 'center',
-          text: `${this.param.paraName}(${this.param.paraCode})实时遥测图`
+          text: `${this.param.paraName}(${this.param.paraCode})实时遥测图`,
+          textStyle: {
+            fontSize: 15
+          }
         },
         toolbox: {
           feature: {
@@ -67,9 +87,15 @@ export default {
           }
         ]
       }
-
       this.chart.obj = this.$echartsUtil.initEChart(document.getElementsByClassName(`${this.param.id}_ParamChart`)[0], option)
     },
+    resizeChart: globalFunction.debounce(function (newHPx, newWPx) {
+      debugger
+      this.chart.obj.resize({
+        height: newHPx,
+        width: newWPx
+      })
+    }, 500),
     async getHistoryData () {
       if (!this.currentTelemetryPlan) {
         return
@@ -119,11 +145,12 @@ export default {
 <style rel="stylesheet/scss" lang="scss">
 .singleParamChart {
   width: 100%;
-  height: 400px !important;
-  box-shadow: 0 2px 1px 0 rgba(0, 0, 0, .1);
-  border: 1px solid #EBEEF5;
+  height: 100%;
+  border-radius: 3px;
+  //box-shadow: 0 2px 1px 0 rgba(0, 0, 0, .1);
+  //border: 1px solid #EBEEF5;
   background-color: #FFF;
   color: #303133;
-  flex-shrink: 0
+  flex-shrink: 0;
 }
 </style>
