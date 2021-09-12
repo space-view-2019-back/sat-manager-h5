@@ -23,7 +23,7 @@
           :is-resizable="isCustomising"
           :is-mirrored="false"
           :vertical-compact="true"
-          :margin="[5, 5]"
+          :margin="[3, 5]"
           :responsive="true"
           :use-css-transforms="true"
           @layout-ready="setChartSize"
@@ -175,7 +175,7 @@ export default {
 
       &__param-data-table-container {
         border-radius: 3px;
-        margin-top: 5px;
+        margin-top: 3px;
         width: 61.8%;
         height: 100%;
       }
@@ -183,6 +183,8 @@ export default {
       &__param-data-chart-container {
         width: 38%;
         height: 100%;
+        margin-top: -2px;
+        border: none;
         overflow-y: scroll;
         background: transparent;
 

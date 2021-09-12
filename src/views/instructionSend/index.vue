@@ -80,7 +80,7 @@ export default {
     display: flex;
     height: 35%;
     width: 100%;
-    margin-top: 5px;
+    margin-top: 3px;
 
     .label {
       background-color: rgb(248, 248, 248);
@@ -138,7 +138,7 @@ export default {
   /* 指令发送container */
   .instruction-container {
     display: flex;
-    height: 59.5%;
+    height: 62.5%;
     width: 100%;
     margin-top: 3px;
 

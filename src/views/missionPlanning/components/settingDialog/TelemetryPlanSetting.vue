@@ -531,7 +531,7 @@ export default {
   .ins-selected-container {
     width: 50%;
     height: 100%;
-    margin-left: 5px;
+    margin-left: 3px;
 
     /* 已选指令容器 */
     .el-card {

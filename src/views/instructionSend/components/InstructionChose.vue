@@ -575,7 +575,9 @@ export default {
 .instruction-chose__main-container {
   display: flex;
   flex-wrap: nowrap;
-
+  .el-card {
+    border: none;
+  }
   .el-card__body {
     height: 100%;
   }

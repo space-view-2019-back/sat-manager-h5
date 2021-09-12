@@ -11,13 +11,13 @@
       <u-table-column align="center" label="计划结束时间" prop="scheduledEndTime" min-width="145"/>
       <u-table-column align="center" label="实际开始时间" min-width="145">
         <template slot-scope="scope">
-          <span v-if="scope.row.actualStartTime">{{scope.row.actualStartTime}}</span>
+          <span v-if="scope.row.actualStartTime">{{ scope.row.actualStartTime }}</span>
           <span v-else style="color: gray">无</span>
         </template>
       </u-table-column>
       <u-table-column align="center" label="实际结束时间" min-width="145">
         <template slot-scope="scope">
-          <span v-if="scope.row.actualEndTime">{{scope.row.actualEndTime}}</span>
+          <span v-if="scope.row.actualEndTime">{{ scope.row.actualEndTime }}</span>
           <span v-else style="color: gray">无</span>
         </template>
       </u-table-column>
@@ -155,6 +155,10 @@ export default {
       -webkit-animation-iteration-count: infinite;
       animation-iteration-count: infinite;
     }
+  }
+
+  .telemetry-plan__pagination-container {
+    padding-top: 10px;
   }
 }
 </style>

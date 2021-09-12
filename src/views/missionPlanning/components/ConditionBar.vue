@@ -124,7 +124,7 @@ export default {
   //box-shadow: 0 2px 12px 0 rgba(0, 0, 0, 0.1);
   border: 1px solid #ebeef5;
   background-color: #FFF;
-  margin-top: 5px;
+  margin-top: 3px;
 
   .mission-planning-condition-bar__label-container {
     background-color: #f8f8f8;
@@ -143,11 +143,11 @@ export default {
   }
 
   .mission-planning-condition__condition-container {
-    width: 95%;
-    margin-left: 2%;
+    width: 98%;
+    //margin-left: 2%;
 
     .el-form-item {
-      //margin-left: 2% !important;
+      margin-left: 1% !important;
       margin-bottom: 0 !important;
     }
   }

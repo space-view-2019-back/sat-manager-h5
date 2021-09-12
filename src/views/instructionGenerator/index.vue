@@ -46,14 +46,14 @@ export default {
   &__condition-bar {
     width: 100%;
     height: 8%;
-    margin-top: 5px;
+    margin-top: 3px;
   }
 
   &__display-container {
     width: 100%;
     height: 87%;
     display: flex;
-    margin-top: 5px;
+    margin-top: 3px;
     justify-content: space-between;
 
     & > .template-display {
@@ -68,7 +68,7 @@ export default {
       height: 100%;
       padding: 10px;
       background-color: white;
-      margin-left: 5px;
+      margin-left: 3px;
     }
   }
 }

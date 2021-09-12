@@ -88,7 +88,7 @@ export default {
 
 <style lang="scss" rel="stylesheet/scss">
 .mission-planning__main-container {
-  width: 99.9%;
+  width: 100%;
   height: 100%;
   /* 星座 */
   & > .constellation-container {
@@ -103,7 +103,7 @@ export default {
 
   /* 可见性分析区 */
   & > .planning-container {
-    margin-top: 5px;
+    margin-top: 3px;
     width: 100%;
     height: 100%;
     background-color: #f1f1f1;
@@ -135,7 +135,7 @@ export default {
 
     /* 可见性分析结果 */
     & > .result-display {
-      margin-left: 5px;
+      margin-left: 3px;
       width: calc(65% - 10px);
       height: 100%;
       border: 1px solid #ebeef5;

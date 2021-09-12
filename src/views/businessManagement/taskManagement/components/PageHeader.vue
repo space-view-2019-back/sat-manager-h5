@@ -56,16 +56,7 @@ export default {
   &__popover {
     button {
       width: 100%;
-      background: #f8f8f8;
       border: 1px solid #ebeef5;
-    }
-
-    /* popover header的内容框 */
-    .el-popover__reference {
-      & > span {
-        display: flex;
-        justify-content: space-between;
-      }
     }
 
     .el-breadcrumb__inner {

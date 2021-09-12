@@ -48,9 +48,9 @@ export default {
   }
 
   &__param-display-container {
-    width: 100%;
+    width: 99%;
     height: 86.7% !important;
-    margin-top: 0.2%;
+    margin-top: 3px;
     padding: 0 10px 0 10px;
     //box-shadow: 0 2px 1px 0 rgba(0, 0, 0, .1);
     border: 1px solid #ebeef5;
