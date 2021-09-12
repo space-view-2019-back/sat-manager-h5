@@ -7,7 +7,7 @@
       <el-form :inline="true">
         <!-- 模板选择 -->
         <el-form-item label="任务模板:">
-          <el-select v-model="condition.templateId" placeholder="请选择任务模板"
+          <el-select size="small" v-model="condition.templateId" placeholder="请选择任务模板"
                      @change="onInstructionTemplateChange()">
             <el-option v-for="item in options.instructionTemplates"
                        :key="item.id" :label="item.name" :value="item.id"/>
@@ -16,21 +16,21 @@
 
         <!-- 时间选择器 -->
         <el-form-item label="任务时间:">
-          <el-select v-model="condition.timeType" :width="150" class="time-type-select">
+          <el-select size="small" v-model="condition.timeType" :width="150" class="time-type-select">
             <el-option key="timeType1" :label="'任务时长'" :value="1"/>
             <el-option key="timeType2" :label="'结束时间'" :value="2"/>
           </el-select>
-          <el-date-picker v-model="condition.startTime" type="datetime" placeholder="开始时间"
+          <el-date-picker size="small" v-model="condition.startTime" type="datetime" placeholder="开始时间"
                           class="param-query__time-condition" value-format="yyyy-MM-dd HH:mm:ss"/>
-          <el-date-picker v-if="condition.timeType===2"
+          <el-date-picker size="small" v-if="condition.timeType===2"
                           v-model="condition.endTime" type="datetime" placeholder="结束时间"
                           class="param-query__time-condition" value-format="yyyy-MM-dd HH:mm:ss"/>
-          <el-input v-if="condition.timeType===1" type="text" placeholder="任务时长(秒)"
+          <el-input size="small" v-if="condition.timeType===1" type="text" placeholder="任务时长(秒)"
                     v-model="condition.timeDuration" prefix-icon="el-icon-time" class="time-duration-input"/>
         </el-form-item>
 
         <el-form-item label="">
-          <el-button type="primary" @click="generateInstruction">生成指令</el-button>
+          <el-button size="small" type="primary" @click="generateInstruction">生成指令</el-button>
         </el-form-item>
       </el-form>
     </div>
@@ -119,7 +119,7 @@ export default {
   display: flex;
   flex-shrink: 0;
   align-items: center;
-  box-shadow: 0 2px 12px 0 rgba(0, 0, 0, 0.1);
+  //box-shadow: 0 2px 12px 0 rgba(0, 0, 0, 0.1);
   border: 1px solid #EBEEF5;
   background-color: #FFF;
 
@@ -141,10 +141,10 @@ export default {
 
   .instruction-generator-condition__condition-container {
     width: 95%;
-    margin-left: 2%;
+    margin-left: 1%;
 
     .el-form-item {
-      margin-left: 2% !important;
+      //margin-left: 2% !important;
       margin-bottom: 0 !important;
     }
 
@@ -154,6 +154,7 @@ export default {
 
     .el-date-editor.el-input, .time-duration-input {
       width: 200px !important;
+      margin-left: 10px;
     }
   }
 }

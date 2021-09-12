@@ -7,7 +7,7 @@
                 class="instruction-generator-constellation-header__popover"
                 popper-class="instruction-generator-constellation-header__popover-content">
       <el-button slot="reference">
-        <el-breadcrumb separator=">>">
+        <el-breadcrumb separator=">">
           <el-breadcrumb-item>{{ satellite && satellite.constellation }}</el-breadcrumb-item>
           <el-breadcrumb-item>{{ satellite && satellite.cnName }}</el-breadcrumb-item>
         </el-breadcrumb>
@@ -39,7 +39,7 @@ export default {
       store.commit('instructionGenerator/SET_SATELLITE', satellite)
     },
     getConstellationContainerWidth () {
-      this.constellationContainerWidth = document.getElementsByClassName('instruction-generator__constellation-container')[0].offsetWidth
+      this.constellationContainerWidth = document.getElementsByClassName('instruction-generator__constellation-container')[0].offsetWidth - 10
     }
   },
   computed: {
@@ -76,7 +76,7 @@ export default {
 
   /* popover对应内容container */
   &__popover-content {
-    margin-top: 0 !important;
+    margin-top: 3px !important;
     padding: 0 !important;
   }
 }

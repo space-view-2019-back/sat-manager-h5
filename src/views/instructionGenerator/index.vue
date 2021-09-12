@@ -31,7 +31,7 @@ export default {
   methods: {},
   computed: {
     ...mapState({
-      satellite: state => state.instructionGenerator.satellite,
+      satellite: state => state.instructionGenerator.satellite
     })
   }
 }
@@ -41,28 +41,34 @@ export default {
 .instruction-generator {
   &__constellation-container {
     width: 100%;
-    height: 5%;
   }
 
   &__condition-bar {
     width: 100%;
     height: 8%;
+    margin-top: 5px;
   }
 
   &__display-container {
     width: 100%;
     height: 87%;
     display: flex;
+    margin-top: 5px;
     justify-content: space-between;
 
     & > .template-display {
-      width: 60%;
+      background-color: white;
+      width: 61.8%;
       height: 100%;
+      padding: 20px;
     }
 
     & > .instruction-display {
-      width: 39.5%;
+      width: 39%;
       height: 100%;
+      padding: 10px;
+      background-color: white;
+      margin-left: 5px;
     }
   }
 }
