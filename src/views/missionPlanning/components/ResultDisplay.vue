@@ -7,8 +7,8 @@
       <p>仿真分析结果</p>
 
       <div style="display: flex;align-items: center">
-        <div style="width: 10px;height: 10px;background: darkseagreen"></div>
-        <div>已设置指令的测控圈次</div>
+        <div style="width: 10px;height: 10px;background: darkseagreen; margin-right: 5px"></div>
+        <div style="margin-right: 10px">已设置指令的测控圈次</div>
       </div>
 
       <p v-if="orbit.type === 1">{{ `轨道类型：两行数，两行时间：${orbit.data.tleTime}` }}</p>
@@ -17,7 +17,7 @@
 
     <!-- 提示消息Label栏 -->
     <MessageLabel class="message-label">
-      {{ `已选择${resultTable.selectedNum}项` }}
+      {{ `已选择 ${resultTable.selectedNum} 项` }}
       <el-button type="text">全选</el-button>
       <el-button type="text">清空</el-button>
     </MessageLabel>
@@ -167,11 +167,13 @@ export default {
       })
       /* 保存测控任务 */
       if (arrayUtil.isNotEmpty(telemetryPlans)) {
-        let telemetryPlanPromise = await this.saveTelemetryPlan(telemetryPlans)
+        // let telemetryPlanPromise = await this.saveTelemetryPlan(telemetryPlans)
+        await this.saveTelemetryPlan(telemetryPlans)
       }
       /* 保存数传任务 */
       if (arrayUtil.isNotEmpty(dataTransmissionTasks)) {
-        let dataTransmissionPromise = await this.saveDataTransmissionTasks(dataTransmissionTasks)
+        // let dataTransmissionPromise = await this.saveDataTransmissionTasks(dataTransmissionTasks)
+        await this.saveDataTransmissionTasks(dataTransmissionTasks)
       }
 
       this.resultTable.isSaving = false
@@ -272,20 +274,17 @@ export default {
 
 <style rel="stylesheet/scss" lang="scss">
 .mission-planning-result-display__main-container {
-  width: 100%;
-  height: 100%;
   display: flex;
-  flex-shrink: 0;
   flex-direction: column;
-  justify-items: center;
   align-items: center;
+  flex-shrink: 0;
 
   /* 仿真分析结果标题 */
   & > .title {
-    width: 100%;
-    height: 4%;
-    padding: 0 2% 0 2%;
+    width: 96%;
+    height: 25px;
     display: flex;
+    padding: 10px;
     justify-content: space-between;
     align-items: center;
 
@@ -303,26 +302,22 @@ export default {
 
   /* 消息提示框 */
   & > .message-label {
-    height: 4%;
-    width: 97%;
-    margin: 0.5% 0 0.5% 0;
+    height: 35px;
+    width: 98%;
+    font-size: 10px;
+    margin-bottom: 5px;
 
-    & > .el-button:nth-of-type(1) {
-      margin-left: 8px;
-    }
-
-    & > .el-button:nth-of-type(2) {
-      margin-left: 6px;
+    & > .el-button {
+      margin-left: 10px;
+      font-size: 10px;
     }
   }
 
   /* 分析结果操作框 */
   & > .operation-container {
-    margin-top: 0.5%;
-    height: 5%;
-    width: 100%;
+    width: 99%;
     display: flex;
-    justify-content: flex-end;
+    justify-content: right;
   }
 
   /* 已配置完成的圈次/任务 */

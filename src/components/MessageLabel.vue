@@ -29,7 +29,7 @@ export default {
   & > i {
     color: royalblue;
     font-size: 17px;
-    padding: 0 2% 0 2%;
+    padding: 0 10px;
   }
 }
 </style>

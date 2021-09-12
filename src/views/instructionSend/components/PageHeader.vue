@@ -90,7 +90,7 @@ export default {
   &__popover {
     button {
       width: 100%;
-      background: #f8f8f8;
+      //background: #f8f8f8;
       border: none;
     }
 

@@ -69,7 +69,6 @@ export default {
 <style rel="stylesheet/scss" lang="scss">
 .constellation-container {
   width: 100%;
-  height: 5%;
 }
 
 .condition-bar {
@@ -82,7 +81,7 @@ export default {
   height: 86.1% !important;
   margin-top: 0.2%;
   box-shadow: 0 2px 1px 0 rgba(0, 0, 0, .1);
-  border: 1px solid #EBEEF5;
+  border: 1px solid #ebeef5;
   background-color: #FFF;
   padding: 0.2% 0.2% 0 0.2%;
 }

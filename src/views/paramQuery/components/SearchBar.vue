@@ -151,7 +151,7 @@ export default {
     flex-wrap: nowrap;
     align-items: center;
     //box-shadow: 0 0 1px 0 rgba(0, 0, 0, .1);
-    border: 1px solid #EBEEF5;
+    border: 1px solid #ebeef5;
     background-color: #FFF;
 
     & > div:nth-of-type(1) {

@@ -2,13 +2,13 @@
   <div class="mission-planning-target-select__main-container">
     <div class="title">
       <span>可用站点列表</span>
-      <el-input v-model="searchKeyWords" size="small" placeholder="请输入待分析目标名称..." clearable
+      <el-input v-model="searchKeyWords" size="mini" placeholder="请输入待分析目标名称..." clearable
                 @input="onSearchKeyWordsChange"/>
     </div>
 
     <!-- 提示消息Label栏 -->
     <MessageLabel class="message-label">
-      {{ `已选择${stationTargetTable.selectedNum}项` }}
+      {{ `已选择 ${stationTargetTable.selectedNum} 项` }}
       <el-button type="text" @click="analyseTargets" :disabled="stationTargetTable.isAnalysing">开始分析</el-button>
     </MessageLabel>
 
@@ -185,9 +185,9 @@ export default {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    height: 7%;
-    width: 100%;
-    padding: 0 2% 0 2%;
+    height: 25px;
+    width: 96%;
+    padding: 10px;
 
     & > span {
       color: #515a6e;
@@ -196,18 +196,20 @@ export default {
     }
 
     .el-input {
-      width: 60%;
+      width: 80%;
     }
   }
 
   /* 消息提示框 */
   & > .message-label {
-    height: 5%;
+    font-size: 10px;
+    height: 35px;
     width: 96%;
-    margin: 1% 0 1% 0;
+    margin-bottom: 5px;
 
     & > .el-button {
       margin-left: 20px;
+      font-size: 10px;
     }
   }
 }

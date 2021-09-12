@@ -103,8 +103,8 @@ export default {
   display: flex;
   flex-shrink: 0;
   align-items: center;
-  box-shadow: 0 2px 12px 0 rgba(0, 0, 0, 0.1);
-  border: 1px solid #EBEEF5;
+  //box-shadow: 0 2px 12px 0 rgba(0, 0, 0, 0.1);
+  border: 1px solid #ebeef5;
   background-color: #FFF;
 
   .task-management-condition-bar__label-container {

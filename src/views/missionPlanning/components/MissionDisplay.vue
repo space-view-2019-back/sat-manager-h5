@@ -3,7 +3,6 @@
     <div class="title">
       <p>已规划任务列表</p>
     </div>
-
     <u-table ref="missionTable" :height="getTableHeight"
              row-key="id" use-virtual :big-data-checkbox="true"
              show-body-overflow="tooltip" :border="false" fit stripe
@@ -25,7 +24,7 @@
       <u-table-column align="center" label="预计开始时间" prop="scheduledStartTime" min-width="133"/>
       <u-table-column align="center" label="预计结束时间" prop="scheduledEndTime" min-width="133"/>
       <u-table-column align="center" label="操作" min-width="91">
-        <template slot-scope="{row}">
+        <template>
           <el-button type="text" :disabled="true">取消</el-button>
           <el-button type="text" :disabled="true">详情</el-button>
         </template>
@@ -100,21 +99,13 @@ export default {
 .mission-planning-mission-display__main-container {
   width: 100%;
   height: 100%;
-  display: flex;
-  flex-shrink: 0;
-  flex-direction: column;
-  justify-items: center;
-  align-items: center;
-
-  /* 仿真分析结果标题 */
+  margin-top: 5px;
+  background-color: white;
+  /* 已排任务列表标题 */
   & > .title {
-    width: 100%;
-    height: 10%;
-    padding: 1% 2% 1% 2%;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-
+    width: 96%;
+    height: 6%;
+    padding: 10px;
     > p {
       color: #515a6e;
       font-weight: bold;

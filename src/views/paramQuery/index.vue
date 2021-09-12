@@ -53,7 +53,7 @@ export default {
     margin-top: 0.2%;
     padding: 0 10px 0 10px;
     //box-shadow: 0 2px 1px 0 rgba(0, 0, 0, .1);
-    border: 1px solid #EBEEF5;
+    border: 1px solid #ebeef5;
     background-color: #FFF;
   }
 }

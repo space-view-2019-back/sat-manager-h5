@@ -7,7 +7,7 @@
                 class="task-management-constellation-header__popover"
                 popper-class="task-management-constellation-header__popover-content">
       <el-button slot="reference">
-        <el-breadcrumb separator=">>">
+        <el-breadcrumb separator=">">
           <el-breadcrumb-item>{{ satellite && satellite.constellation }}</el-breadcrumb-item>
           <el-breadcrumb-item>{{ satellite && satellite.cnName }}</el-breadcrumb-item>
         </el-breadcrumb>
@@ -39,7 +39,7 @@ export default {
       store.commit('taskManagement/SET_SATELLITE', satellite)
     },
     getConstellationContainerWidth () {
-      this.constellationContainerWidth = document.getElementsByClassName('constellation-container')[0].offsetWidth
+      this.constellationContainerWidth = document.getElementsByClassName('constellation-container')[0].offsetWidth - 10
     }
   },
   computed: {
@@ -57,7 +57,7 @@ export default {
     button {
       width: 100%;
       background: #f8f8f8;
-      border: 1px solid #EBEEF5;
+      border: 1px solid #ebeef5;
     }
 
     /* popover header的内容框 */
