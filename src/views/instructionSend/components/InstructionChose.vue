@@ -551,7 +551,7 @@ export default {
       return document.body.offsetHeight * 0.595 - 95
     },
     getInsSelectedTableHeight () {
-      return document.body.offsetHeight * 0.595 - 110
+      return document.body.offsetHeight * 0.54 - 110
     }
   },
   watch: {
@@ -671,12 +671,12 @@ export default {
   .ins-selected-container {
     width: 50%;
     height: 100%;
-    margin-left: 3px;
+    margin-left: 5px;
 
-    /* 已选指令容器 */
-    .el-card {
-      height: 80%;
-    }
+    ///* 已选指令容器 */
+    //.el-card {
+    //  height: 70%;
+    //}
 
     /* 快速序列 */
     .fast-sequence-container {
@@ -707,7 +707,7 @@ export default {
     .insert-method-container {
       display: flex;
       align-items: center;
-      margin-top: 2%;
+      margin-top: 5px;
     }
 
     /* 保存快速序列和发送 */
@@ -719,7 +719,7 @@ export default {
 
       & > .el-button {
         height: 35px;
-        margin-bottom: 3%;
+        margin-top: 5%;
       }
     }
 

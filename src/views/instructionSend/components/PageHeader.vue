@@ -96,7 +96,7 @@ export default {
 
     /* popover header的内容框 */
     .el-popover__reference {
-      width: 88%;
+      width: 86%;
     }
 
     .el-breadcrumb__inner {

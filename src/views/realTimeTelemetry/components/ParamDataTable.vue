@@ -224,7 +224,7 @@ export default {
     initParamTableHeight () {
       this.$nextTick(() => {
         const searchContainerHeight = 60
-        this.table.height = document.getElementsByClassName('param-data-table__main-container')[0].clientHeight - searchContainerHeight
+        this.table.height = document.getElementsByClassName('param-data-table__main-container')[0].clientHeight - searchContainerHeight - 35 // 需要减去表头高度
       })
     },
     /**
@@ -256,7 +256,7 @@ export default {
         this.websocket.obj.close()
         this.websocket.obj = undefined
       }
-      const url = `${this.$var.config.enableSecureWS ? 'wss' : 'ws'}://${this.$var.baseUrl.webSocket}/infoWebSocket/${this.$fun.getUUID()}`
+      const url = `${this.$var.config.enableSecureWSS ? 'wss' : 'ws'}://${this.$var.baseUrl.webSocket}/infoWebSocket/${this.$fun.getUUID()}`
       this.websocket.obj = new WebSocket(url)
       this.websocket.obj.onmessage = this.onWSMessage
       this.websocket.obj.onopen = this.onWSOpen

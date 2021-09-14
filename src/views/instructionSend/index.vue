@@ -72,7 +72,7 @@ export default {
 .instruction-send__main-container {
   /* 星座头 */
   .constellation-container {
-    background: #f8f8f8;
+    background: white;
   }
 
   /* 遥测信息container */
@@ -124,7 +124,7 @@ export default {
           height: 15%;
 
           .task-progress {
-            width: 99.5%;
+            width: 99.9%;
 
             .el-progress {
               width: 100%;
@@ -138,7 +138,7 @@ export default {
   /* 指令发送container */
   .instruction-container {
     display: flex;
-    height: 62.5%;
+    height: 60%;
     width: 100%;
     margin-top: 3px;
 

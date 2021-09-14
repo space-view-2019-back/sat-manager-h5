@@ -99,7 +99,7 @@ export default {
 .mission-planning-mission-display__main-container {
   width: 100%;
   height: 100%;
-  margin-top: 3px;
+  margin-top: 5px;
   background-color: white;
   /* 已排任务列表标题 */
   & > .title {
