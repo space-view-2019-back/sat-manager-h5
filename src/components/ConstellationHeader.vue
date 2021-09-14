@@ -1,6 +1,6 @@
 <template>
   <div>
-    <el-card shadow="never" :body-style="{padding:'0px'}">
+    <el-card :body-style="{padding:'0px'}" shadow="never">
       <div class="chose-container">
         <div class="left-label">
           <p>星座:</p>
@@ -18,7 +18,7 @@
       </div>
     </el-card>
 
-    <el-card shadow="never" :body-style="{padding:'0px'}">
+    <el-card :body-style="{padding:'0px'}" shadow="never">
       <div class="chose-container">
         <div class="left-label">
           <p>卫星:</p>
@@ -112,6 +112,7 @@ export default {
       /* 卫星选择对象赋值 */
       let satellites = this.constellationNameSatellitesMap[this.constellationSelect.selected]
       satellite = satellite || satellites[0]
+      console.log(satellite)
       this.satelliteSelect = {
         options: satellites,
         selected: `${satellite.cnName}(${satellite.alias})`,
@@ -128,7 +129,7 @@ export default {
 }
 </script>
 
-<style rel="stylesheet/scss" lang="scss" scoped>
+<style lang="scss" rel="stylesheet/scss" scoped>
 .chose-container {
   display: flex;
 

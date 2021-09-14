@@ -1,6 +1,8 @@
 import axios from 'utils/http'
 import globalVariable from 'utils/globalVariable'
+
 const urlPath = globalVariable.baseUrl.satManager
+
 // const urlPath = globalVariable.baseUrl.mockUrl1
 
 class UserProfileModel {
@@ -37,9 +39,9 @@ class UserProfileModel {
    * @param size 条数
    * */
   getUserMessage ({
-                    current = 1,
-                    size = 10
-                  }) {
+    current = 1,
+    size = 10
+  }) {
     return axios.post(`${urlPath}/sat-user/subscribe/userUnreadMessage`, {
       current,
       size
@@ -52,9 +54,9 @@ class UserProfileModel {
    * @param newPassword 新密码
    * */
   resetPassword ({
-                   oldPassword,
-                   newPassword
-                 }) {
+    oldPassword,
+    newPassword
+  }) {
     return axios.post(`${urlPath}/sat-user/user/resetPassword`, {
       oldPassword,
       newPassword
@@ -95,9 +97,9 @@ class UserProfileModel {
    * 用户可订阅的参数
    * */
   subscribableParamList ({
-                           size,
-                           current
-                         }) {
+    size,
+    current
+  }) {
     return axios.post(`${urlPath}/sat-user/subscribe/parasWithPermission`, {
       size,
       current
@@ -143,10 +145,10 @@ class UserProfileModel {
    * @param isParamAlarm  false参数
    * */
   satSubscribeConfig ({
-                        isSatelliteInfo = null,
-                        satelliteIds,
-                        isParamAlarm = null
-                      }) {
+    isSatelliteInfo = null,
+    satelliteIds,
+    isParamAlarm = null
+  }) {
     return axios.post(`${urlPath}/sat-user/subscribe/satSubscribeConfig`, {
       isSatelliteInfo,
       satelliteIds,
@@ -161,10 +163,10 @@ class UserProfileModel {
    *  @param isPushParamRule  是否推送参数规则更动
    * */
   paramSubscribeConfig ({
-                          isPushPara = null,
-                          paraIds,
-                          isPushParamRule = null
-                        }) {
+    isPushPara = null,
+    paraIds,
+    isPushParamRule = null
+  }) {
     return axios.post(`${urlPath}/sat-user/subscribe/paramSubscribeConfig`, {
       isPushPara,
       paraIds,
@@ -177,11 +179,21 @@ class UserProfileModel {
    *  @param params  需要修改的参数id集合
    *  @param groupId  分组ID
    * */
-  saveUserSubscribe ({ params, groupId }) {
+  saveUserSubscribe ({
+    params,
+    groupId
+  }) {
     return axios.post(`${urlPath}/sat-user/subscribe/saveSubscribe`, {
       subscribeCondition: JSON.stringify(params),
       groupId
     })
+  }
+
+  /**
+   * 首页查询卫星过境实时遥测参数列表
+   * */
+  queryLatestAndSubscribe () {
+    return axios.post(`${urlPath}/sat-user/subscribe/queryLatestAndSubscribe`, {})
   }
 }
 

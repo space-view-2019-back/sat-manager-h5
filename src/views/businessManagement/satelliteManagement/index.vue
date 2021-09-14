@@ -283,5 +283,6 @@ export default {
 <style>
 .satellite-main {
   padding: 20px;
+  background-color: #FFFFFF;
 }
 </style>

@@ -100,7 +100,8 @@
           </el-tab-pane>
           <el-tab-pane label="参数判读规则" name="second">
             <div class="demand-put">
-              <el-input placeholder="请输入搜索内容" v-model="queryCondition.name" style="width: 200px"/>
+              <el-input v-model="queryCondition.name" placeholder="请输入参数名" style="width: 200px"/>
+              <el-input v-model="queryCondition.code" placeholder="请输入参数代号" style="width: 200px"/>
               <el-button type="primary" @click="searchCondition">搜索</el-button>
               <el-button @click="resetTable">重置</el-button>
             </div>
@@ -113,7 +114,7 @@
                      show-overflow>
               <ux-table-column type="index" width="80"></ux-table-column>
               <ux-table-column field="paraName" min-width="140" title="参数名"/>
-              <ux-table-column field="paraCode" min-width="60" title="参数code"/>
+              <ux-table-column field="paraCode" min-width="60" title="参数代号"/>
               <ux-table-column edit-render field="ruleType" title="判读规则" width="120">
                 <template v-slot:edit="scope">
                   <el-select v-model="scope.row.ruleType" @change="$refs.plxTable.updateStatus(scope)">
@@ -159,11 +160,11 @@
             </ux-grid>
             <div class="load-more">
               <el-pagination
-                background
-                @current-change="handleCurrentChange"
-                layout="total, prev, pager, next"
                 :current-page.sync="query.current"
-                :total="total">
+                :total="total"
+                background
+                layout="total, prev, pager, next"
+                @current-change="handleCurrentChange">
               </el-pagination>
               <!--              <el-button :disabled="isOver" class="add-person-apply" @click="loadMore">-->
               <!--                <span v-if="isSuccess">{{ isOver ? '加载完毕' : '加载更多' }}</span>-->
@@ -304,7 +305,7 @@ export default {
       }
     }
   },
-  data() {
+  data () {
     return {
       rules: {
         cnName: [{
@@ -394,16 +395,21 @@ export default {
         current: 1
       },
       queryCondition: {
-        name: null
+        name: null,
+        size: 10,
+        current: 1,
+        code: null
       },
-      total: 0
+      total: 0,
+      // 自动获取所有数据还是手动搜索
+      useOption: true
     }
   },
   watch: {
-    form(newData) {
+    form (newData) {
       this.formData = newData
     },
-    robotData(newData) {
+    robotData (newData) {
       this.robotList = newData
       this.$nextTick(() => {
         this.setCheckSelection()
@@ -411,7 +417,7 @@ export default {
     }
   },
   computed: {
-    getLabel() {
+    getLabel () {
       return function (val) {
         const item = this.typeList.filter(item => item.value === val)[0]
         return item ? item.label : '无'
@@ -419,7 +425,7 @@ export default {
     }
   },
   methods: {
-    handleClose(done) {
+    handleClose (done) {
       this.$refs.plxTable?.reloadData([])
       this.isOver = false
       this.activeName = 'first'
@@ -434,7 +440,7 @@ export default {
         this.$emit('update:isVisible', false)
       }
     }, // 点击保存
-    async saveEvent(row) {
+    async saveEvent (row) {
       // 判断是否发生改变
       if (this.$refs.plxTable.isUpdateByRow(row)) {
         // 局部保存，并将行数据恢复到初始状态（如果 第二个参数record 为空则不改动行数据，只恢复状态）
@@ -442,7 +448,7 @@ export default {
         this.$refs.plxTable.reloadRow(row, null, null)
         // ...保存逻辑相关（后端呀，或者前端呀）
         const res = await satelliteModel.saveOrUpdateParamRule(row)
-        const {data: {status}} = res
+        const { data: { status } } = res
         if (status) {
           this.$message({
             message: '修改成功',
@@ -461,17 +467,17 @@ export default {
         })
       }
     },
-    saveChange() {
+    saveChange () {
       this.$refs.formData.validate(valid => {
         if (valid) {
           this.$emit('sonEvent', 'save', this.satelliteAsRobot)
         }
       })
     }, // 多选
-    handleSelectionChange(e) {
+    handleSelectionChange (e) {
       const arr = []
       e.forEach(v => {
-        const {id: dingRobotId} = v
+        const { id: dingRobotId } = v
         const data = {
           dingRobotId
         }
@@ -480,7 +486,7 @@ export default {
       this.satelliteAsRobot = arr
       this.$emit('sonEvent', 'satelliteAsRobot', arr)
     }, // 设置机器人多选框
-    setCheckSelection() {
+    setCheckSelection () {
       this.robotList.forEach(v => {
         if (v.isBindSatellite) {
           this.$nextTick(() => {
@@ -489,21 +495,24 @@ export default {
         }
       })
     }, // 新增机器人
-    async addRobotFun() {
+    async addRobotFun () {
       const res = await satelliteModel.addOrUpdateRobot(this.robotForm)
-      const {data} = res
+      const { data } = res
       if (data.status) {
         this.visible = false
         this.$emit('sonEvent', 'getRobot', null)
       }
     },
-    async getData() {
+    async getData () {
       this.query.satelliteId = this.satelliteId
       const res = await satelliteModel.queryAllRule(this.query)
       const {
         data: {
           status = false,
-          info: {records = [], total = 0}
+          info: {
+            records = [],
+            total = 0
+          }
         }
       } = res
       if (status) {
@@ -513,9 +522,9 @@ export default {
         this.isSuccess = false
       }
     }, // tab切换 切查看配置参数
-    beforeLeave(active, old) {
+    beforeLeave (active, old) {
       if (active === 'second') {
-        const {fullData = []} = this.$refs.plxTable.getTableData()
+        const { fullData = [] } = this.$refs.plxTable.getTableData()
         if (fullData.length < 1) {
           // 数据未加载
           this.getData()
@@ -523,30 +532,39 @@ export default {
       }
     },
     // 搜索判读规则
-    async searchCondition() {
+    async searchCondition () {
+      this.useOption = false
       this.queryCondition.satelliteId = this.satelliteId
       const res = await satelliteModel.queryParamRuleByCondition(this.queryCondition)
+      console.log(res)
       const {
         data: {
-          status = false,
-          info = [],
-          total = 0
+          info: {
+            records = [],
+            total = 0
+          },
+          status = false
         }
       } = res
       if (status) {
         this.total = total
-        this.$refs.plxTable.reloadData(info)
+        this.$refs.plxTable.reloadData(records)
       } else {
         this.isSuccess = false
       }
     },
-    handleCurrentChange(e) {
+    handleCurrentChange (e) {
       this.query.current = e
-      this.getData()
+      this.queryCondition.current = e
+      if (this.useOption) this.getData()
+      else this.searchCondition()
     },
     // 重置搜索
-    resetTable() {
+    resetTable () {
+      this.useOption = true
       this.queryCondition.name = null
+      this.queryCondition.code = null
+      this.queryCondition.current = 1
       this.getData()
     }
   }

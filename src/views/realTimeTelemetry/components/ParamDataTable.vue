@@ -97,10 +97,6 @@ export default {
       openNum: 0
     }
   },
-  created () {
-    // 查询用户订阅组
-    this.queryGroupList()
-  },
   mounted () {
     this.getData()
     this.initParamTableHeight()
@@ -123,44 +119,50 @@ export default {
         }
       } = res
       if (status) {
+        const { satelliteId } = await this.$storageUtil.getSessionStorage('selectedPackageNames')
         let cloneSubscribedParamIds = cloneDeep(this.subscribedParamIds)
         let cloneSubscribedParamsMap = cloneDeep(this.subscribedParamsMap)
         const obj = {}
         Object.keys(info).forEach(v => {
-          if (info[v][0].params && info[v][0].params.length > 0) {
-            info[v][0].params.forEach(v => {
-              let cloneParam = this.$objectUtil.deepClone(v)
-              cloneSubscribedParamIds.push(v.id)
-              cloneSubscribedParamsMap[v.id] = cloneParam
-            })
-          }
-          obj[v] = info[v][0].params
+          info[v].forEach(b => {
+            if (b.params && b.params.length > 0) {
+              if (v === satelliteId) {
+                obj[b.groupName] = b.params
+              }
+              b.params.forEach(s => {
+                if (v === satelliteId) {
+                  let cloneParam = cloneDeep(s)
+                  cloneSubscribedParamIds.push(s.id)
+                  cloneSubscribedParamsMap[s.id] = cloneParam
+                }
+              })
+            } else {
+              obj[b.groupName] = []
+            }
+          })
         })
+        // if (info[v] && info[v].length > 0) {
+        //   info[v].params.forEach(s => {
+        //     if (v === satelliteId) {
+        //       let cloneParam = cloneDeep(s)
+        //       cloneSubscribedParamIds.push(s.id)
+        //       cloneSubscribedParamsMap[s.id] = cloneParam
+        //       obj[v] = s.params
+        //     }
+        //   })
+        // } else {
+        //   obj[v] = []
+        // }
         // uniq去重
         store.commit('realTimeDisplay/SET_SUBSCRIBED_PARAM_IDS', uniq(cloneSubscribedParamIds))
         store.commit('realTimeDisplay/SET_SUBSCRIBED_PARAMS_MAP', cloneSubscribedParamsMap)
         await store.dispatch('realTimeDisplay/setSubMerge', obj)
-        // 判断对象是否相等
-        // const arr = []
-        // Object.keys(info).forEach(v => {
-        //   arr.push(v)
-        // })
-        // if (this.defaultGroup.length < 1) {
-        //   this.defaultGroup = arr
-        // }
-        // if (!isEqual(this.defaultGroup, arr) && this.openNum !== 0) {
-        //   this.defaultGroup = arr
-        //   let packageInfo = this.$storageUtil.getSessionStorage('selectedPackageNames')
-        //   const newArr = pullAll(arr, this.defaultGroup)
-        //   packageInfo.selectedPackageNames = unionWith(packageInfo.selectedPackageNames, newArr, isEqual)
-        //   this.$storageUtil.setSessionStorage('selectedPackageNames', packageInfo)
-        //   // this.$EventBus.$emit('setSelectedPackages', arr)
-        // }
-        // this.openNum++
       }
     },
     async queryGroupList () {
-      const res = await UserModel.queryGroupMsg()
+      const { satelliteId } = await this.$storageUtil.getSessionStorage('selectedPackageNames')
+      const subscribeGroup = { satelliteId }
+      const res = await UserModel.queryGroupMsg(subscribeGroup)
       const {
         data: {
           status,
@@ -168,13 +170,17 @@ export default {
         }
       } = res
       if (status) {
-        this.groupList = info
+        let arr = []
+        Object.keys(info).forEach(v => {
+          arr = [...arr, ...info[v]]
+        })
+        this.groupList = arr
       }
     },
     recoverySelectedPackages () {
       let satellite = this.$storageUtil.getSessionStorage('satellite')
       let packageInfo = this.$storageUtil.getSessionStorage('selectedPackageNames')
-      if (packageInfo && packageInfo.satelliteId === satellite.id) {
+      if (packageInfo && packageInfo.satelliteId === satellite?.id) {
         this.$EventBus.$emit('setSelectedPackages', packageInfo.selectedPackageNames || [])
       } else {
         this.$EventBus.$emit('setSelectedPackages', [])
@@ -223,7 +229,7 @@ export default {
      */
     initParamTableHeight () {
       this.$nextTick(() => {
-        const searchContainerHeight = 60
+        const searchContainerHeight = 80
         this.table.height = document.getElementsByClassName('param-data-table__main-container')[0].clientHeight - searchContainerHeight
       })
     },
@@ -414,16 +420,18 @@ export default {
       let cloneParam = this.$objectUtil.deepClone(param)
       cloneSubscribedParamIds.push(param.id)
       cloneSubscribedParamsMap[param.id] = cloneParam
-      store.commit('realTimeDisplay/SET_SUBSCRIBED_PARAM_IDS', cloneSubscribedParamIds)
+      store.commit('realTimeDisplay/SET_SUBSCRIBED_PARAM_IDS', uniq(cloneSubscribedParamIds))
       store.commit('realTimeDisplay/SET_SUBSCRIBED_PARAMS_MAP', cloneSubscribedParamsMap)
+      const { satelliteId } = this.$storageUtil.getSessionStorage('selectedPackageNames')
       this.configForm.paramIds = [param.id]
+      this.configForm.satelliteId = satelliteId
       const res = await UserModel.saveOrUpdateGroup(this.configForm)
       const { data: { status } } = res
       if (status) {
         this.$set(this.params, 'isSubscribed', true)
         this.$message.success('新增成功')
+        await this.changeStatus(this.params, true)
         this.dialogVisible = false
-        await this.getData()
         const name = this.groupList.find(v => v.id === this.configForm.id)?.groupName
         let packageInfo = this.$storageUtil.getSessionStorage('selectedPackageNames')
         if (name) {
@@ -434,13 +442,16 @@ export default {
             this.$EventBus.$emit('setSelectedPackages', packageInfo.selectedPackageNames)
           }
         }
+        await this.getData()
       } else {
         this.$message.error('新增失败')
       }
     }, // 保存分组
     async saveGroup () {
+      const { satelliteId } = await this.$storageUtil.getSessionStorage('selectedPackageNames')
       const form = {
-        groupName: this.groupName
+        groupName: this.groupName,
+        satelliteId
       }
       const res = await UserModel.saveOrUpdateGroup(form)
       const { data: { status } } = res
@@ -456,6 +467,7 @@ export default {
      * 订阅单个遥测参数
      */
     subscribeSingleParam (param) {
+      this.queryGroupList()
       this.params = param
       this.configForm = {}
       this.dialogVisible = true
@@ -464,10 +476,10 @@ export default {
      * 取消订阅单个遥测参数
      */
     async unsubscribeSingleParam (param) {
+      console.log(param)
       let cloneSubscribedParamIds = this.$objectUtil.deepClone(this.subscribedParamIds)
       let cloneSubscribedParamsMap = this.$objectUtil.deepClone(this.subscribedParamsMap)
       this.$set(param, 'isSubscribed', false)
-
       let index = cloneSubscribedParamIds.findIndex(item => {
         return item === param.id
       })
@@ -483,7 +495,25 @@ export default {
       delete cloneSubscribedParamsMap[param.id]
       store.commit('realTimeDisplay/SET_SUBSCRIBED_PARAM_IDS', cloneSubscribedParamIds)
       store.commit('realTimeDisplay/SET_SUBSCRIBED_PARAMS_MAP', cloneSubscribedParamsMap)
+      await this.changeStatus(param, false)
       await this.getData()
+    },
+    // 修改订阅后本地状态
+    changeStatus (param, status) {
+      const obj = this.packageNameBParamsMap
+      const {
+        packageName,
+        id
+      } = param
+      Object.keys(obj).forEach(v => {
+        if (v === packageName) {
+          obj[v].forEach(v => {
+            if (v.id === id) {
+              v.isSubscribed = status
+            }
+          })
+        }
+      })
     },
     /**
      * 页面显示参数变更时，恢复已订阅参数状态（将其 订阅->取消订阅）

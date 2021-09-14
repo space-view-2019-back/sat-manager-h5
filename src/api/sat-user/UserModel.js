@@ -1,6 +1,7 @@
 import axios from 'utils/http'
 import globalVariable from 'utils/globalVariable'
 
+const BaseUrl = globalVariable.baseUrl.satManager
 export default {
   /**
    * 用户登录
@@ -87,8 +88,8 @@ export default {
    * @param satelliteId 卫星id,可为空
    */
   queryAuthedParamGroup (satelliteId) {
-    return axios.post(`${globalVariable.baseUrl.satManager}/sat-user/user/queryAuthedParamGroup`, {
-      satelliteId: satelliteId
+    return axios.post(`${BaseUrl}/sat-user/user/queryAuthedParamGroup`, {
+      satelliteId
     })
   },
   /**
@@ -97,7 +98,7 @@ export default {
    */
   queryAuthedParamIdByUserId (userId) {
     return axios.post(`${globalVariable.baseUrl.satManager}/sat-user/user/queryAuthedParamIdByUserId`, {
-      userId: userId
+      userId
     })
   },
   /**
@@ -108,11 +109,11 @@ export default {
   },
   /**
    * 修改用户启用状态
-   * @param userId 用户id
+   * @param id 用户id
    */
-  toggleUserStatus (userId) {
+  toggleUserStatus (id) {
     return axios.post(`${globalVariable.baseUrl.satManager}/sat-user/user/toggleUserStatus`, {
-      id: userId
+      id
     })
   },
   /**
@@ -128,7 +129,7 @@ export default {
    */
   getUsersByRoleName (roleName) {
     return axios.post(`${globalVariable.baseUrl.satManager}/sat-user/user/getUsersByRoleName`, {
-      roleName: roleName
+      roleName
     })
   },
   /**
@@ -136,7 +137,7 @@ export default {
    * @param subscribeGroup
   * */
   saveOrUpdateGroup (subscribeGroup) {
-    return axios.post(`${globalVariable.baseUrl.satManager}/sat-user/subscribe/saveOrUpdateGroup`, {
+    return axios.post(`${BaseUrl}/sat-user/subscribe/saveOrUpdateGroup`, {
       subscribeGroup: JSON.stringify(subscribeGroup)
     })
   },
@@ -145,27 +146,27 @@ export default {
    * /sat-user/subscribe/queryAllGroup
    * */
   queryAllGroup () {
-    return axios.post(`${globalVariable.baseUrl.satManager}/sat-user/subscribe/queryAllGroup`, {})
+    return axios.post(`${BaseUrl}/sat-user/subscribe/queryAllGroup`, {})
   },
   /**
    * 查询订阅组信息
    * /sat-user/subscribe/queryGroupMsg
    * */
-  queryGroupMsg () {
-    return axios.post(`${globalVariable.baseUrl.satManager}/sat-user/subscribe/queryGroupMsg`, {})
+  queryGroupMsg (subscribeGroup) {
+    return axios.post(`${BaseUrl}/sat-user/subscribe/queryGroupMsg`, subscribeGroup)
   },
   /**
    * 删除订阅信息
    * /sat-user/subscribe/queryGroupMsg
    * */
   unSubParam (ids) {
-    return axios.post(`${globalVariable.baseUrl.satManager}/sat-user/subscribe/unSubParam`, { ids })
+    return axios.post(`${BaseUrl}/sat-user/subscribe/unSubParam`, { ids })
   },
   /**
    * 删除订阅组
    * /sat-user/subscribe/deleteAllGroup
    * */
   deleteAllGroup (ids) {
-    return axios.post(`${globalVariable.baseUrl.satManager}/sat-user/subscribe/deleteAllGroup`, { ids })
+    return axios.post(`${BaseUrl}/sat-user/subscribe/deleteAllGroup`, { ids })
   }
 }

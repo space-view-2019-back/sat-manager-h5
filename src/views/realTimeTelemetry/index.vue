@@ -11,38 +11,38 @@
       <div class="real-time-telemetry__param-data-chart-container">
         <div v-if="subscribedParamIds.length===0" class="real-time-telemetry__param-data-chart-container__no-subscribe">
           <!--          TODO 更新无订阅参数时的样式 -->
-          <el-image fit="scale-down" width="40%"
-                    src="https://iconfont.alicdn.com/t/d45617c1-ff54-4614-9af5-00640f517561.png"></el-image>
-          <span>暂无订阅参数</span>
+          <el-image :src="url" fit="scale-down"
+                    width="40%"></el-image>
+          <span class="no-image">暂无订阅参数</span>
         </div>
         <GridLayout
-          :layout.sync="paramChartGridOpts"
           :col-num="layoutColNum"
-          :row-height="layoutRowHeight"
           :is-draggable="isCustomising"
-          :is-resizable="isCustomising"
           :is-mirrored="false"
-          :vertical-compact="true"
+          :is-resizable="isCustomising"
+          :layout.sync="paramChartGridOpts"
           :margin="[5, 5]"
           :responsive="true"
+          :row-height="layoutRowHeight"
           :use-css-transforms="true"
+          :vertical-compact="true"
           @layout-ready="setChartSize"
         >
           <GridItem
-            class="real-time-telemetry__param-data-chart-container__grid-chart-item"
             v-for="(paramId, index) in subscribedParamIds"
             :key="paramId"
-            :x="paramChartGridOpts[index].x"
-            :y="paramChartGridOpts[index].y"
-            :w="paramChartGridOpts[index].w"
             :h="paramChartGridOpts[index].h"
             :i="paramChartGridOpts[index].i"
+            :w="paramChartGridOpts[index].w"
+            :x="paramChartGridOpts[index].x"
+            :y="paramChartGridOpts[index].y"
+            class="real-time-telemetry__param-data-chart-container__grid-chart-item"
             @resized="updateChartSize"
           >
             <SingleParamChart
               :ref="`${index}_ParamChart`"
-              :param="subscribedParamsMap[paramId]"
               :chartSize="chartSize[index]"
+              :param="subscribedParamsMap[paramId]"
             />
           </GridItem>
         </GridLayout>
@@ -68,33 +68,18 @@ export default {
   },
   data () {
     return {
-      paramChartGridOpts: [
-        {
-          x: 0,
-          y: 0,
-          w: 12,
-          h: 10,
-          i: 0
-        },
-        {
-          x: 0,
-          y: 1,
-          w: 12,
-          h: 10,
-          i: 1
-        },
-        {
-          x: 0,
-          y: 2,
-          w: 12,
-          h: 10,
-          i: 2
-        }
-      ],
+      paramChartGridOpts: Array.from({ length: 200 }, (_, index) => ({
+        x: 0,
+        y: index,
+        w: 12,
+        h: 10,
+        i: index
+      })),
       layoutColNum: 12,
       layoutRowHeight: 40,
       isCustomising: true,
-      chartSize: []
+      chartSize: [],
+      url: require('../../assets/images/logo/chart.png')
     }
   },
   beforeMount () {
@@ -149,7 +134,7 @@ export default {
 }
 </script>
 
-<style rel="stylesheet/scss" lang="scss">
+<style lang="scss" rel="stylesheet/scss">
 .real-time-telemetry {
   &__constellation-container {
     width: 100%;
@@ -163,6 +148,11 @@ export default {
     flex-direction: row;
     flex-wrap: nowrap;
     //justify-content: space-between;
+    .no-image {
+      display: block;
+      text-align: center;
+      font-size: 14px;
+    }
 
     .real-time-telemetry {
 
@@ -184,7 +174,8 @@ export default {
         width: 38%;
         height: 100%;
         overflow-y: scroll;
-        background: transparent;
+        margin: 0 5px;
+        background-color: #FFFFFF;
 
         &__grid-chart-item {
           touch-action: none;

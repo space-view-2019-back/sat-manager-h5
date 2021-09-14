@@ -1,22 +1,22 @@
 <template>
   <el-table
     :data="tableData"
-    stripe
-    height="100%"
     header-cell-class-name="table-header-style"
+    height="100%"
+    stripe
     style="width: 100%">
     <el-table-column
-      prop="title"
-      label="标题">
+      label="标题"
+      prop="title">
     </el-table-column>
     <el-table-column
-      prop="message"
       label="详细信息"
+      prop="message"
       width="180">
     </el-table-column>
     <el-table-column
-      prop="insertTime"
       label="时间"
+      prop="insertTime"
       width="160">
     </el-table-column>
   </el-table>
@@ -47,7 +47,7 @@ export default {
         const res = await userProfileModel.getUserMessage(this.msgQuery)
         const {
           data,
-          data: {info}
+          data: { info }
         } = res
         if (data.status) {
           const {
