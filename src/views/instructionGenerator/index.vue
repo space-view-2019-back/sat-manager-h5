@@ -61,6 +61,7 @@ export default {
       width: 61.8%;
       height: 100%;
       padding: 20px;
+      overflow: scroll;
     }
 
     & > .instruction-display {

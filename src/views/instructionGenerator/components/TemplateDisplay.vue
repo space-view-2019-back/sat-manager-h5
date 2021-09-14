@@ -1,6 +1,9 @@
 <template>
-  <el-collapse accordion @change="onCollapseChange()">
-    <el-collapse-item v-for="blockCategory in templateDetail.blockCategoryList" :key="blockCategory.id">
+  <el-collapse v-model="activeItems" @change="onCollapseChange()">
+    <el-collapse-item
+      v-for="blockCategory in templateDetail.blockCategoryList"
+      :key="blockCategory.id"
+      :name="blockCategory.id">
       <template slot="title">
         <span style="font-weight: bold;font-size: 14px">
           {{ (enums.blockCategory.getLabelByValue(blockCategory.type)) + '_' + blockCategory.name }}
@@ -151,19 +154,21 @@
 
 <script>
 import enums from '../enums/enums'
+import store from 'store/store'
 import { mapState } from 'vuex'
 import InstructionTemplateModel from 'api/sat-instruction/InstructionTemplateModel'
-import store from 'store/store'
 
 export default {
   data () {
     return {
       userOption: {},
       uuid: '',
-      enums: enums
+      enums: enums,
+      activeItems: []
     }
   },
   mounted () {
+    this.activeAllCollapseItem()
     this.$EventBus.$on('generateInstruction', () => {
       this.generateInstruction()
     })
@@ -199,7 +204,8 @@ export default {
       let instructionContent = ''
       promise.data.info.forEach((templateInstruction, index) => {
         let blockCategory = this.templateDetail.blockCategoryList[index]
-        instructionContent += (enums.blockCategory.getLabelByValue(blockCategory.type) + '_' + blockCategory.name + '\r\n')
+        let blockName = `${enums.blockCategory.getLabelByValue(blockCategory.type)}_${blockCategory.name} ${this.condition.startTime}`
+        instructionContent += (blockName + '\r\n')
         instructionContent += (templateInstruction + '\r\n\r\n')
       })
       store.commit('instructionGenerator/SET_TEMPLATE_INSTRUCTION', instructionContent)
@@ -214,18 +220,27 @@ export default {
         return false
       }
       return true
+    },
+    /**
+     * 默认展开所有的CollapseItem
+     */
+    activeAllCollapseItem () {
+      if (this.templateDetail && this.templateDetail.blockCategoryList) {
+        this.activeItems = this.templateDetail.blockCategoryList.map((e) => e.id)
+      }
     }
   },
   computed: {
     ...mapState({
       satellite: state => state.instructionGenerator.satellite,
-      templateDetail: state => state.instructionGenerator.templateDetail,
-      condition: state => state.instructionGenerator.condition
+      condition: state => state.instructionGenerator.condition,
+      templateDetail: state => state.instructionGenerator.templateDetail
     })
   },
   watch: {
     templateDetail (newVal, oldVal) {
       this.userOption = {}
+      this.activeAllCollapseItem()
     }
   }
 }
