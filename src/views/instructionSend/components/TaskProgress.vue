@@ -93,12 +93,15 @@ export default {
 .instruction-send-task-progress {
   &__main-controller{
     background: white;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
   }
   &__info {
-    width: 99%;
+    width: 98%;
     display: flex;
     justify-content: space-between;
-    padding: 5px;
+    padding: 10px;
     font-size: 12.5px;
     color: #909399;
   }

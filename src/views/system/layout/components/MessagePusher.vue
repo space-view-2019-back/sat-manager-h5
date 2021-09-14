@@ -32,7 +32,7 @@ export default {
         this.websocket.obj.close()
         this.websocket.obj = undefined
       }
-      const url = `${this.$var.config.enableSecureWS ? 'wss' : 'ws'}://${this.$var.baseUrl.webSocket}/infoWebSocket/${this.$fun.getUUID()}`
+      const url = `${this.$var.config.enableSecureWSS ? 'wss' : 'ws'}://${this.$var.baseUrl.webSocket}/infoWebSocket/${this.$fun.getUUID()}`
       this.websocket.obj = new WebSocket(url)
       this.websocket.obj.onmessage = this.onWSMessage
       this.websocket.obj.onopen = this.onWSOpen

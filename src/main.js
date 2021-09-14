@@ -35,6 +35,8 @@ import SlideVerify from 'vue-monoplasty-slide-verify'
 import animated from 'animate.css'
 /* VueCesium */
 import VueCesium from 'vue-cesium'
+/* VueClipboard */
+import VueClipboard from 'vue-clipboard2'
 
 import listen23Promise from 'utils/listen23Promise'
 Vue.use(directives)
@@ -47,6 +49,8 @@ Vue.use(VueCesium, {
   cesiumPath: './Cesium/Cesium.js',
   accessToken: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJqdGkiOiIzNjhhZGYyMi05NzVjLTQ4MTktYjcwMS02NDVlNDBiMTYyZDAiLCJpZCI6MjU0MzEsInNjb3BlcyI6WyJhc3IiLCJnYyJdLCJpYXQiOjE1ODU5MDM3MTV9.EwAoTZtUEnBIAg49S1wuNpB6ZQ72rmPTqIEE9Ld_ugw'
 })
+Vue.use(VueClipboard)
+
 Vue.prototype.$axios = axiosInstance
 Vue.prototype.$var = globalVariable
 Vue.prototype.$fun = globalFunction

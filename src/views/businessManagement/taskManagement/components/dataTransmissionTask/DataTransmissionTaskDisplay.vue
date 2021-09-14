@@ -177,5 +177,9 @@ export default {
   display: flex;
   flex-direction: column;
   align-items: center;
+
+  .telemetry-plan__pagination-container {
+    padding-top: 10px;
+  }
 }
 </style>

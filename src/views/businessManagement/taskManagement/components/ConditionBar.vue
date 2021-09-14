@@ -7,7 +7,7 @@
       <el-form :inline="true">
         <!-- 任务类型选择 -->
         <el-form-item label="任务类型:">
-          <el-select v-model="condition.taskType" placeholder="请选择"
+          <el-select size="small" v-model="condition.taskType" placeholder="请选择"
                      style="width: 150px">
             <el-option-group v-for="group in taskTypeGroup" :key="group.label" :label="group.label">
               <el-option v-for="item in group.options" :key="item.value"
@@ -19,19 +19,21 @@
 
         <!-- 时间选择器 -->
         <el-form-item label="任务时间:">
-          <el-date-picker v-model="condition.timeRange" type="datetimerange" :picker-options="timePickerOptions"
+          <el-date-picker size="small" v-model="condition.timeRange" type="datetimerange" :picker-options="timePickerOptions"
                           range-separator="至" start-placeholder="开始时间" end-placeholder="结束时间"
                           class="param-query__time-condition" value-format="yyyy-MM-dd HH:mm:ss">
           </el-date-picker>
         </el-form-item>
       </el-form>
     </div>
+    <el-button style="margin-right: 40px" size="small" type="primary" @click="showCreateDialog">添加任务</el-button>
   </div>
 </template>
 
 <script>
 import store from 'store/store'
 import { mapState } from 'vuex'
+import enums from 'views/businessManagement/taskManagement/enums/enums'
 
 export default {
   data () {
@@ -73,6 +75,14 @@ export default {
   methods: {
     updateVuexCondition () {
       store.commit('taskManagement/SET_CONDITION', this.condition)
+    },
+    showCreateDialog () {
+      const taskType = this.condition.taskType
+      if (taskType === enums.taskType.TELEMETRY_PLAN.value) {
+        this.$EventBus.$emit('showTelemetryPlanDialog')
+      } else if (taskType === enums.taskType.DATA_TRANSMISSION_TASK.value) {
+        this.$EventBus.$emit('showDataTransmissionTaskEditDialog')
+      }
     }
   },
   computed: {
@@ -103,9 +113,10 @@ export default {
   display: flex;
   flex-shrink: 0;
   align-items: center;
-  box-shadow: 0 2px 12px 0 rgba(0, 0, 0, 0.1);
-  border: 1px solid #EBEEF5;
+  //box-shadow: 0 2px 12px 0 rgba(0, 0, 0, 0.1);
+  border: 1px solid #ebeef5;
   background-color: #FFF;
+  margin-top: 3px;
 
   .task-management-condition-bar__label-container {
     background-color: #f8f8f8;
@@ -124,11 +135,11 @@ export default {
   }
 
   .task-management-condition__condition-container {
-    width: 95%;
-    margin-left: 2%;
+    width: 98%;
+    //margin-left: 2%;
 
     .el-form-item {
-      margin-left: 2% !important;
+      margin-left: 1% !important;
       margin-bottom: 0 !important;
     }
   }

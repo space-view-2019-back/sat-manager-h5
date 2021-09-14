@@ -303,7 +303,7 @@ export default {
   & > div:nth-of-type(2) {
     width: 40% !important;
     border-left: 3px solid #E4E7ED;
-    margin-left: 5px;
+    margin-left: 3px;
     padding-left: 5px;
 
     .el-tree {

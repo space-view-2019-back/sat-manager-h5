@@ -1,7 +1,9 @@
 <template>
   <div id="satellite-state-card">
     <v-card ref="cardComponent" :card="cardOptions">
-      <div class="table-container">
+      <div class="table-container" :style="{
+        width: cardOptions.width - 2 * cardOptions.padding + 'px'
+        }">
         <!-- 卫星选择 -->
         <div class="satellite-select-container">
           <el-select v-model="satelliteSelect.currentSelected"
@@ -18,7 +20,7 @@
         <div class="key-telemetry">
           <div class="item" v-for="item in satelliteSelect.currentSelectedObj.svgParamDetails" :key="item.id">
             <svg class="icon" aria-hidden="true">
-              <use :xlink:href='item.icon'/>
+              <use :xlink:href="item.icon"/>
             </svg>
             <span>{{ item.desc }}</span>
           </div>
@@ -54,7 +56,7 @@ export default {
         title: '卫星状态',
         desc: 'Satellite State',
         width: 300,
-        height: 300,
+        height: 800,
         padding: 10
       },
       time: 0,
@@ -174,7 +176,7 @@ export default {
               1: '#iconshadow'
             }
           }],
-          watchedParams: ['XS001', 'XS003', 'XS006', 'XS007']
+          watchedParams: ['XS056', 'XS100', 'NS125']
         }
       },
       watchedParamDetails: []
@@ -182,18 +184,18 @@ export default {
   },
   mounted () {
     this.getScreenSize()
+    // 获取默认监视参数的最新状态
+    this.getWatchedParamDetails()
     // 需要等待Iconfont图标渲染完成
     this.$nextTick(() => {
       setTimeout(() => {
         // this.initDataStorage()
         // this.initBattery()
         this.updateSvgParamDetails()
+        // 等待调用card子组件的方法绘制背景框svg
+        this.$refs.cardComponent.generateSvg()
       }, 1000)
     })
-    // 调用card子组件的方法绘制背景框svg
-    this.$refs.cardComponent.generateSvg()
-    // 获取默认监视参数的最新状态
-    this.getWatchedParamDetails()
   },
   methods: {
     onSatelliteChange (currentVal) {
@@ -212,7 +214,7 @@ export default {
     },
     getScreenSize () {
       this.cardOptions.width = document.body.clientWidth * 0.25
-      this.cardOptions.height = document.body.clientHeight * 0.4
+      this.cardOptions.height = document.body.clientHeight * 0.8
     },
     updateSvgParamDetails () {
       const satelliteId = this.satelliteSelect.currentSelectedObj.id
@@ -235,6 +237,7 @@ export default {
             })
             // eslint-disable-next-line no-eval
             let value = eval(tempExpression)
+            console.log(value)
             // 强制重新渲染
             item.id = this.$fun.getUUID()
           }
@@ -289,7 +292,6 @@ export default {
 <style rel="stylesheet/scss" lang="scss" scoped>
 #satellite-state-card {
   position: relative;
-  top: 80px;
 }
 
 .satellite-select-container {
@@ -342,7 +344,6 @@ export default {
   .content {
     display: flex;
     flex-wrap: wrap;
-
     .item {
       width: 50%;
     }

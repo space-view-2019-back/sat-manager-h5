@@ -263,7 +263,7 @@ export default {
     button {
       width: 100%;
       //background: #f8f8f8;
-      border: 1px solid #EBEEF5;
+      border: 1px solid #ebeef5;
     }
 
     .el-breadcrumb {

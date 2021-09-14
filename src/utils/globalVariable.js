@@ -9,7 +9,7 @@ const baseUrl = {
   // satManager: 'http://192.168.10.106:7000gateway',
   // satManager: 'http://backend.satmanager.qxsjcloud.com',
   webSocket: 'websocket.satmanager.qxsjcloud.com',
-  satManager: 'https://gateway.satmanager.qxsjcloud.com',
+  satManager: 'https://backend.satmanager.qxsjcloud.com',
   /**
    * 短连接服务URL
    */
@@ -38,7 +38,7 @@ const key = {
  * 系统全局Config
  */
 const config = {
-  enableSecureWS: true
+  enableSecureWSS: true
 }
 
 export default {

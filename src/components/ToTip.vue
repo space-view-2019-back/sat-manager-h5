@@ -89,8 +89,8 @@ export default {
 .to-tip {
   .yuntucao-link {
     position: fixed;
-    bottom: 50px;
-    right: 30px;
+    bottom: 30px;
+    left: 30px;
     z-index: 9999;
 
     .tips-wrap {
@@ -106,7 +106,7 @@ export default {
       background: #4e4e4e;
       border-radius: 4px;
       position: absolute;
-      left: -98px;
+      right: -98px;
       top: -44px;
 
       &::after {
@@ -116,9 +116,9 @@ export default {
         height: 0;
         border-top: 6px solid transparent;
         border-bottom: 6px solid transparent;
-        border-left: 6px solid #4e4e4e;
+        border-right: 6px solid #4e4e4e;
         position: absolute;
-        right: -6px;
+        left: -6px;
         top: 10px;
       }
 

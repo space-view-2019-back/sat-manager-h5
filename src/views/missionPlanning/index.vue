@@ -5,7 +5,7 @@
 
     <!-- 任务规划条件 -->
     <ConditionBar class="condition-bar"/>
-    <!--    成像规划-->
+    <!-- 成像规划 -->
     <template v-if="taskType === '成像'">
       <imaging-planning/>
     </template>
@@ -22,7 +22,6 @@
 
       <!-- <InstructionChoseDialog v-if="satellite" /> -->
     </template>
-    <ResultDisplay class="result-display"/>
     <!-- 测控圈次设置 -->
     <TelemetryPlanSetting v-if="satellite" :key="key.TelemetryPlanSetting"/>
 
@@ -91,11 +90,9 @@ export default {
 .mission-planning__main-container {
   width: 100%;
   height: 100%;
-
   /* 星座 */
   & > .constellation-container {
     width: 100%;
-    height: 5%;
   }
 
   /* 可见性分析条件 */
@@ -106,45 +103,41 @@ export default {
 
   /* 可见性分析区 */
   & > .planning-container {
-    margin-top: 0.1%;
+    margin-top: 3px;
     width: 100%;
-    height: 86.3%;
+    height: 100%;
     background-color: #f1f1f1;
     display: flex;
-    justify-content: space-between;
 
     & > .left {
       width: 35%;
-      height: 100%;
-      box-shadow: 0 2px 1px 0 rgba(0, 0, 0, 0.1);
+      //box-shadow: 0 2px 1px 0 rgba(0, 0, 0, 0.1);
       border: 1px solid #ebeef5;
-      background-color: #fff;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
 
       .target-select,
       .mission-display {
-        background-color: #fff;
         width: 100%;
       }
 
-      /* 仿真分析结果 */
+      /* 目标列表 */
       .target-select {
-        height: 55%;
+        background-color: white;
       }
 
       /* 已规划任务列表 */
       .mission-display {
-        height: 44.9%;
+        //height: calc(45% - 10px);
       }
     }
 
     /* 可见性分析结果 */
     & > .result-display {
-      width: 64.9%;
+      margin-left: 3px;
+      width: calc(65% - 10px);
       height: 100%;
-      box-shadow: 0 2px 1px 0 rgba(0, 0, 0, 0.1);
       border: 1px solid #ebeef5;
       background-color: #fff;
     }

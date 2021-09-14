@@ -126,7 +126,7 @@ export default {
         this.stepWS.obj.close()
         this.stepWS.obj = null
       }
-      const url = `${this.$var.config.enableSecureWS ? 'wss' : 'ws'}://${this.$var.baseUrl.webSocket}/infoWebSocket/${this.$fun.getUUID()}`
+      const url = `${this.$var.config.enableSecureWSS ? 'wss' : 'ws'}://${this.$var.baseUrl.webSocket}/infoWebSocket/${this.$fun.getUUID()}`
       this.stepWS.obj = new WebSocket(url)
       this.stepWS.obj.onopen = this.onStepWSOpen
       this.stepWS.obj.onclose = this.onStepWSClose
