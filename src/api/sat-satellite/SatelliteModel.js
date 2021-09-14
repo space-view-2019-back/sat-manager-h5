@@ -154,9 +154,7 @@ export default {
    * @param: satelliteId 卫星ID
    * @param: name 搜索name
    * */
-  queryParamRuleByCondition ({ satelliteId, name }) {
-    return axios.post(`${urlPath}/sat-satellite/paramRule/queryParamRuleByCondition`, {
-      satelliteId, name
-    })
+  queryParamRuleByCondition (parasm) {
+    return axios.post(`${urlPath}/sat-satellite/paramRule/queryParamRuleByCondition`, parasm)
   }
 }

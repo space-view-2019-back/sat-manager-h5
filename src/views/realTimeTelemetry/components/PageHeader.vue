@@ -46,7 +46,8 @@ import UserModel from 'api/sat-user/UserModel'
 import SatelliteModel from 'api/sat-satellite/SatelliteModel'
 import ConstellationHeader from 'components/ConstellationHeader'
 import pakoUtil from 'utils/pakoUtil'
-import { mapGetters } from 'vuex'
+import { mapGetters, mapState } from 'vuex'
+import { cloneDeep, uniq } from 'lodash'
 
 export default {
   components: {
@@ -67,7 +68,13 @@ export default {
     }
   },
   computed: {
-    ...mapGetters(['subscribedUserConfig'])
+    ...mapGetters(['subscribedUserConfig']),
+    ...mapState({
+      displayParams: state => state.realTimeDisplay.displayParams,
+      packageNameBParamsMap: state => state.realTimeDisplay.packageNameBParamsMap,
+      subscribedParamIds: state => state.realTimeDisplay.subscribedParamIds,
+      subscribedParamsMap: state => state.realTimeDisplay.subscribedParamsMap
+    })
   },
   mounted () {
     /* 获取ConstellationContainer宽度 */
@@ -117,6 +124,46 @@ export default {
       this.isSatelliteInfoInitialized = true
       // 清空图表
       store.commit('realTimeDisplay/SET_SUBSCRIBED_PARAM_IDS', [])
+      await this.getData(satellite.id)
+    },
+    // 查询用户订阅组信息及其下参数信息
+    async getData (id) {
+      if (id) {
+        const res = await UserModel.queryAllGroup()
+        const {
+          data: {
+            status,
+            info
+          }
+        } = res
+        if (status) {
+          let cloneSubscribedParamIds = cloneDeep(this.subscribedParamIds)
+          let cloneSubscribedParamsMap = cloneDeep(this.subscribedParamsMap)
+          const obj = {}
+          Object.keys(info).forEach(v => {
+            info[v].forEach(b => {
+              if (b.params && b.params.length > 0) {
+                if (v === id) {
+                  obj[b.groupName] = b.params
+                }
+                b.params.forEach(s => {
+                  if (v === id) {
+                    let cloneParam = cloneDeep(s)
+                    cloneSubscribedParamIds.push(s.id)
+                    cloneSubscribedParamsMap[s.id] = cloneParam
+                  }
+                })
+              } else {
+                obj[b.groupName] = []
+              }
+            })
+          })
+          // uniq去重
+          store.commit('realTimeDisplay/SET_SUBSCRIBED_PARAM_IDS', uniq(cloneSubscribedParamIds))
+          store.commit('realTimeDisplay/SET_SUBSCRIBED_PARAMS_MAP', cloneSubscribedParamsMap)
+          await store.dispatch('realTimeDisplay/setSubMerge', obj)
+        }
+      }
     },
     /**
      * 重新查询所有星包与参数
@@ -188,14 +235,21 @@ export default {
     },
     'packageCheckbox.checkedPackageNames': {
       handler (newVal, oldVal) {
-        if (newVal.toString() === oldVal.toString()) {
+        const data = cloneDeep(newVal)
+        newVal.forEach((v, index) => {
+          if (!this.packageNameBParamsMap[v]) {
+            data.splice(index, 1)
+          }
+        })
+        if (data.toString() === oldVal.toString()) {
           return
         }
         this.onCheckedPackageChange()
         this.$storageUtil.setSessionStorage('selectedPackageNames', {
           satelliteId: this.satellite.id,
-          selectedPackageNames: newVal
+          selectedPackageNames: data
         })
+        this.$EventBus.$emit('setSelectedPackages', data)
       }
     }
   }

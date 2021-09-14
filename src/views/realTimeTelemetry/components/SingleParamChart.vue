@@ -129,13 +129,13 @@ export default {
       subscribedParamsMap: state => state.realTimeDisplay.subscribedParamsMap
     }),
     currentParamSatelliteTime () {
-      return this.subscribedParamsMap[this.param.id].satelliteTime
+      return this.subscribedParamsMap[this.param.id]?.satelliteTime
     }
   },
   watch: {
     currentParamSatelliteTime: {
       handler (newVal, oldVal) {
-        this.appendDataToChart([[newVal, this.subscribedParamsMap[this.param.id].paramValue]])
+        this.appendDataToChart([[newVal, this.subscribedParamsMap[this.param.id]?.paramValue]])
       }
     }
   }

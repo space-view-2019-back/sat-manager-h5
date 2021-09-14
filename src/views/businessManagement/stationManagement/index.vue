@@ -285,5 +285,6 @@ export default {
 <style scoped lang="scss">
 .ground-main {
   padding: 20px 20px 0;
+  background-color: #FFFFFF;
 }
 </style>

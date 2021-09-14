@@ -3,27 +3,76 @@
     <!-- 指令搜索框 -->
     <div class="param-data-table__search-container">
       <p>参数查询</p>
-      <el-input v-model="table.queryCondition" placeholder="请输入参数名称" size="small" @input="debounceQueryParamByName"/>
+      <el-input
+        v-model="table.queryCondition"
+        placeholder="请输入参数名称"
+        size="small"
+        @input="debounceQueryParamByName"
+      />
     </div>
 
-    <u-table ref="paramTable" :border='false' :data-changes-scroll-top="false" :height="table.height"
-             :row-class-name="markErrorParam" :row-height="30" beautifyTable
-             class="param-data-table__table" show-body-overflow="tooltip"
-             size="mini" use-virtual>
-      <u-table-column align="center" label="序号" type="index" width="60"/>
-      <u-table-column align="center" label="参数代号" prop="paraCode" width="70"/>
-      <u-table-column align="center" label="参数名" min-width="100" prop="paraName"/>
-      <u-table-column align="center" label="源码值" prop="rawValue" width="80"/>
-      <u-table-column align="center" label="工程值" min-width="60" prop="paramValueDetail"/>
-      <u-table-column align="center" label="星上时间" prop="satelliteTime" width="135"/>
-      <u-table-column align="center" label="更新时间" prop="insertTime" width="135"/>
+    <u-table
+      ref="paramTable"
+      :border="false"
+      :data-changes-scroll-top="false"
+      :height="table.height"
+      :row-class-name="markErrorParam"
+      :row-height="30"
+      beautifyTable
+      class="param-data-table__table"
+      show-body-overflow="tooltip"
+      size="mini"
+      use-virtual
+    >
+      <u-table-column align="center" label="序号" type="index" width="60" />
+      <u-table-column
+        align="center"
+        label="参数代号"
+        prop="paraCode"
+        width="70"
+      />
+      <u-table-column
+        align="center"
+        label="参数名"
+        min-width="100"
+        prop="paraName"
+      />
+      <u-table-column
+        align="center"
+        label="源码值"
+        prop="rawValue"
+        width="80"
+      />
+      <u-table-column
+        align="center"
+        label="工程值"
+        min-width="60"
+        prop="paramValueDetail"
+      />
+      <u-table-column
+        align="center"
+        label="星上时间"
+        prop="satelliteTime"
+        width="135"
+      />
+      <u-table-column
+        align="center"
+        label="更新时间"
+        prop="insertTime"
+        width="135"
+      />
       <u-table-column align="center" label="操作" width="180">
-        <template slot-scope="{row}">
+        <template slot-scope="{ row }">
           <div style="height: 30px;">
-            <el-button v-if="!row.isSubscribed" type="text"
-                       @click="subscribeSingleParam(row)">订阅
+            <el-button
+              v-if="!row.isSubscribed"
+              type="text"
+              @click="subscribeSingleParam(row)"
+              >订阅
             </el-button>
-            <el-button v-else type="text" @click="unsubscribeSingleParam(row)">取消订阅</el-button>
+            <el-button v-else type="text" @click="unsubscribeSingleParam(row)"
+              >取消订阅</el-button
+            >
             <el-button :disabled="true" type="text">组订阅</el-button>
             <el-button :disabled="true" type="text">监控</el-button>
           </div>
@@ -31,18 +80,24 @@
       </u-table-column>
     </u-table>
 
-    <el-dialog
-      :visible.sync="dialogVisible"
-      title="订阅设置"
-      width="40%">
+    <el-dialog :visible.sync="dialogVisible" title="订阅设置" width="40%">
       <el-form :inline="true" :model="configForm">
         <el-form-item label="订阅组">
           <el-select v-model="configForm.id" placeholder="请选择订阅组">
             <template v-for="item in groupList">
-              <el-option :key="item.id" :label="item.groupName" :value="item.id"></el-option>
+              <el-option
+                :key="item.id"
+                :label="item.groupName"
+                :value="item.id"
+              ></el-option>
             </template>
           </el-select>
-          <el-button style="margin-left: 15px" type="primary" @click="groupVisible = true">新增分组</el-button>
+          <el-button
+            style="margin-left: 15px"
+            type="primary"
+            @click="groupVisible = true"
+            >新增分组</el-button
+          >
         </el-form-item>
       </el-form>
       <span slot="footer" class="dialog-footer">
@@ -51,10 +106,7 @@
       </span>
     </el-dialog>
 
-    <el-dialog
-      :visible.sync="groupVisible"
-      title="分组设置"
-      width="40%">
+    <el-dialog :visible.sync="groupVisible" title="分组设置" width="40%">
       <el-input v-model="groupName" placeholder="输入分组名"></el-input>
       <span slot="footer" class="dialog-footer">
         <el-button @click="groupVisible = false">取 消</el-button>
@@ -65,17 +117,17 @@
 </template>
 
 <script>
-import { mapState } from 'vuex'
-import store from 'store/store'
-import globalFunction from 'utils/globalFunction'
-import UserModel from 'api/sat-user/UserModel'
-import { cloneDeep, uniq } from 'lodash'
+import { mapState } from "vuex";
+import store from "store/store";
+import globalFunction from "utils/globalFunction";
+import UserModel from "api/sat-user/UserModel";
+import { cloneDeep, uniq } from "lodash";
 
 export default {
-  data () {
+  data() {
     return {
       table: {
-        queryCondition: '',
+        queryCondition: "",
         data: [],
         height: 300,
         paramIdParamMap: {}, // key-paramId,value-data中的数据，建立索引
@@ -95,423 +147,523 @@ export default {
       // 保存第一次进入页面时默认选中的用户自定义分组
       defaultGroup: [],
       openNum: 0
-    }
+    };
   },
-  created () {
-    // 查询用户订阅组
-    this.queryGroupList()
+  mounted() {
+    this.getData();
+    this.initParamTableHeight();
+    this.initWS();
+    this.updateTableData();
   },
-  mounted () {
-    this.getData()
-    this.initParamTableHeight()
-    this.initWS()
-    this.updateTableData()
-  },
-  beforeDestroy () {
-    this.stopWSHeartBeat()
-    this.stopWSReconnect()
-    this.stopUpdateTableData()
+  beforeDestroy() {
+    this.stopWSHeartBeat();
+    this.stopWSReconnect();
+    this.stopUpdateTableData();
   },
   methods: {
     // 查询用户订阅组信息及其下参数信息
-    async getData () {
-      const res = await UserModel.queryAllGroup()
+    async getData() {
+      const res = await UserModel.queryAllGroup();
       const {
-        data: {
-          status,
-          info
-        }
-      } = res
+        data: { status, info }
+      } = res;
       if (status) {
-        let cloneSubscribedParamIds = cloneDeep(this.subscribedParamIds)
-        let cloneSubscribedParamsMap = cloneDeep(this.subscribedParamsMap)
-        const obj = {}
+        const { satelliteId } = await this.$storageUtil.getSessionStorage(
+          "selectedPackageNames"
+        );
+        let cloneSubscribedParamIds = cloneDeep(this.subscribedParamIds);
+        let cloneSubscribedParamsMap = cloneDeep(this.subscribedParamsMap);
+        const obj = {};
         Object.keys(info).forEach(v => {
-          if (info[v][0].params && info[v][0].params.length > 0) {
-            info[v][0].params.forEach(v => {
-              let cloneParam = this.$objectUtil.deepClone(v)
-              cloneSubscribedParamIds.push(v.id)
-              cloneSubscribedParamsMap[v.id] = cloneParam
-            })
-          }
-          obj[v] = info[v][0].params
-        })
+          info[v].forEach(b => {
+            if (b.params && b.params.length > 0) {
+              if (v === satelliteId) {
+                obj[b.groupName] = b.params;
+              }
+              b.params.forEach(s => {
+                if (v === satelliteId) {
+                  let cloneParam = cloneDeep(s);
+                  cloneSubscribedParamIds.push(s.id);
+                  cloneSubscribedParamsMap[s.id] = cloneParam;
+                }
+              });
+            } else {
+              obj[b.groupName] = [];
+            }
+          });
+        });
+        // if (info[v] && info[v].length > 0) {
+        //   info[v].params.forEach(s => {
+        //     if (v === satelliteId) {
+        //       let cloneParam = cloneDeep(s)
+        //       cloneSubscribedParamIds.push(s.id)
+        //       cloneSubscribedParamsMap[s.id] = cloneParam
+        //       obj[v] = s.params
+        //     }
+        //   })
+        // } else {
+        //   obj[v] = []
+        // }
         // uniq去重
-        store.commit('realTimeDisplay/SET_SUBSCRIBED_PARAM_IDS', uniq(cloneSubscribedParamIds))
-        store.commit('realTimeDisplay/SET_SUBSCRIBED_PARAMS_MAP', cloneSubscribedParamsMap)
-        await store.dispatch('realTimeDisplay/setSubMerge', obj)
-        // 判断对象是否相等
-        // const arr = []
-        // Object.keys(info).forEach(v => {
-        //   arr.push(v)
-        // })
-        // if (this.defaultGroup.length < 1) {
-        //   this.defaultGroup = arr
-        // }
-        // if (!isEqual(this.defaultGroup, arr) && this.openNum !== 0) {
-        //   this.defaultGroup = arr
-        //   let packageInfo = this.$storageUtil.getSessionStorage('selectedPackageNames')
-        //   const newArr = pullAll(arr, this.defaultGroup)
-        //   packageInfo.selectedPackageNames = unionWith(packageInfo.selectedPackageNames, newArr, isEqual)
-        //   this.$storageUtil.setSessionStorage('selectedPackageNames', packageInfo)
-        //   // this.$EventBus.$emit('setSelectedPackages', arr)
-        // }
-        // this.openNum++
+        store.commit(
+          "realTimeDisplay/SET_SUBSCRIBED_PARAM_IDS",
+          uniq(cloneSubscribedParamIds)
+        );
+        store.commit(
+          "realTimeDisplay/SET_SUBSCRIBED_PARAMS_MAP",
+          cloneSubscribedParamsMap
+        );
+        await store.dispatch("realTimeDisplay/setSubMerge", obj);
       }
     },
-    async queryGroupList () {
-      const res = await UserModel.queryGroupMsg()
+    async queryGroupList() {
+      const { satelliteId } = await this.$storageUtil.getSessionStorage(
+        'selectedPackageNames'
+      )
+      const subscribeGroup = { satelliteId };
+      const res = await UserModel.queryGroupMsg(subscribeGroup);
       const {
-        data: {
-          status,
-          info
-        }
-      } = res
+        data: { status, info }
+      } = res;
       if (status) {
-        this.groupList = info
+        let arr = [];
+        Object.keys(info).forEach(v => {
+          arr = [...arr, ...info[v]];
+        });
+        this.groupList = arr;
       }
     },
-    recoverySelectedPackages () {
-      let satellite = this.$storageUtil.getSessionStorage('satellite')
-      let packageInfo = this.$storageUtil.getSessionStorage('selectedPackageNames')
-      if (packageInfo && packageInfo.satelliteId === satellite.id) {
-        this.$EventBus.$emit('setSelectedPackages', packageInfo.selectedPackageNames || [])
+    recoverySelectedPackages() {
+      let satellite = this.$storageUtil.getSessionStorage("satellite");
+      let packageInfo = this.$storageUtil.getSessionStorage(
+        "selectedPackageNames"
+      );
+      if (packageInfo && packageInfo.satelliteId === satellite?.id) {
+        this.$EventBus.$emit(
+          "setSelectedPackages",
+          packageInfo.selectedPackageNames || []
+        );
       } else {
-        this.$EventBus.$emit('setSelectedPackages', [])
+        this.$EventBus.$emit("setSelectedPackages", []);
       }
     },
     /**
      * 对参数名称查询遥测参数函数做防抖处理
      */
-    debounceQueryParamByName: globalFunction.debounce(function () {
-      this.queryParamByCondition()
+    debounceQueryParamByName: globalFunction.debounce(function() {
+      this.queryParamByCondition();
     }, 500),
     /**
      * 根据参数名称查询对应遥测参数
      */
-    queryParamByCondition () {
+    queryParamByCondition() {
       if (!this.table.queryCondition) {
-        this.setParamTableData(this.displayParams)
-        this.changeWSSubscribedParam()
-        this.buildParamIdParamMap()
-        return
+        this.setParamTableData(this.displayParams);
+        this.changeWSSubscribedParam();
+        this.buildParamIdParamMap();
+        return;
       }
 
-      let resultParams = []
+      let resultParams = [];
       Object.values(this.packageNameBParamsMap).forEach(params => {
-        let searchResult = params.filter((param) => {
-          return param.paraName.indexOf(this.table.queryCondition) !== -1 || param.paraCode.indexOf(this.table.queryCondition) !== -1
-        })
+        let searchResult = params.filter(param => {
+          return (
+            param.paraName.indexOf(this.table.queryCondition) !== -1 ||
+            param.paraCode.indexOf(this.table.queryCondition) !== -1
+          );
+        });
         if (searchResult) {
-          resultParams = resultParams.concat(searchResult)
+          resultParams = resultParams.concat(searchResult);
         }
-      })
-      this.setParamTableData(resultParams)
-      this.changeWSSubscribedParam()
-      this.buildParamIdParamMap()
+      });
+      this.setParamTableData(resultParams);
+      this.changeWSSubscribedParam();
+      this.buildParamIdParamMap();
     },
     /**
      * 标记paramTable中错误参数
      */
-    markErrorParam (row) {
+    markErrorParam(row) {
       if (this.table.data[row.rowIndex]?.errorFlag) {
-        return 'error-param-row'
+        return "error-param-row";
       }
     },
     /**
      * 初始化paramTable高度
      */
-    initParamTableHeight () {
+    initParamTableHeight() {
       this.$nextTick(() => {
-        const searchContainerHeight = 60
-        this.table.height = document.getElementsByClassName('param-data-table__main-container')[0].clientHeight - searchContainerHeight - 35 // 需要减去表头高度
-      })
+        const searchContainerHeight = 80;
+        this.table.height =
+          document.getElementsByClassName("param-data-table__main-container")[0]
+            .clientHeight -
+          searchContainerHeight -
+          35; // 需要减去表头高度
+      });
     },
     /**
      * 设置paramTable数据
      */
-    setParamTableData (tableData) {
-      this.table.data = tableData
-      this.$refs.paramTable.reloadData(tableData)
+    setParamTableData(tableData) {
+      this.table.data = tableData;
+      this.$refs.paramTable.reloadData(tableData);
     },
     /**
      * table中expand change事件
      */
-    onExpandChange (prop) {
-      store.commit('realTimeDisplay/SET_CURRENT_EXPAND_PARAM', prop.row)
+    onExpandChange(prop) {
+      store.commit("realTimeDisplay/SET_CURRENT_EXPAND_PARAM", prop.row);
     },
     /**
      * 建立key-paramId,value-param对象的索引
      */
-    buildParamIdParamMap () {
+    buildParamIdParamMap() {
       this.table.data.forEach(param => {
-        this.table.paramIdParamMap[param.id] = param
-      })
+        this.table.paramIdParamMap[param.id] = param;
+      });
     },
     /**
      * 初始化WebSocket
      */
-    initWS () {
+    initWS() {
       if (this.websocket.obj) {
-        this.websocket.obj.close()
-        this.websocket.obj = undefined
+        this.websocket.obj.close();
+        this.websocket.obj = undefined;
       }
-      const url = `${this.$var.config.enableSecureWSS ? 'wss' : 'ws'}://${this.$var.baseUrl.webSocket}/infoWebSocket/${this.$fun.getUUID()}`
-      this.websocket.obj = new WebSocket(url)
-      this.websocket.obj.onmessage = this.onWSMessage
-      this.websocket.obj.onopen = this.onWSOpen
-      this.websocket.obj.onerror = this.onWSError
-      this.websocket.obj.onclose = this.onWSClose
+      const url = `${this.$var.config.enableSecureWSS ? "wss" : "ws"}://${
+        this.$var.baseUrl.webSocket
+      }/infoWebSocket/${this.$fun.getUUID()}`;
+      this.websocket.obj = new WebSocket(url);
+      this.websocket.obj.onmessage = this.onWSMessage;
+      this.websocket.obj.onopen = this.onWSOpen;
+      this.websocket.obj.onerror = this.onWSError;
+      this.websocket.obj.onclose = this.onWSClose;
     },
     /**
      * 连接建立之后执行回调函数
      */
-    onWSOpen () {
-      this.recoverySelectedPackages()
-      this.$toastUtil.showNotification('提示', '与服务器连接成功，遥测数据显示正常！', 'success', 800)
-      this.changeWSSubscribedParam()
-      this.stopWSReconnect() // 断开重连
-      this.startWSHeartBeat() // 开启心跳
+    onWSOpen() {
+      this.recoverySelectedPackages();
+      this.$toastUtil.showNotification(
+        "提示",
+        "与服务器连接成功，遥测数据显示正常！",
+        "success",
+        800
+      );
+      this.changeWSSubscribedParam();
+      this.stopWSReconnect(); // 断开重连
+      this.startWSHeartBeat(); // 开启心跳
     },
     /**
      * 连接建立失败重连
      */
-    onWSError () {
-      this.$toastUtil.showNotification('错误', 'WebSocket断开连接，遥测数据显示异常！')
+    onWSError() {
+      this.$toastUtil.showNotification(
+        "错误",
+        "WebSocket断开连接，遥测数据显示异常！"
+      );
     },
     /**
      * 数据接收
      */
-    onWSMessage (e) {
-      this.handleWSMessage(e.data)
+    onWSMessage(e) {
+      this.handleWSMessage(e.data);
     },
     /**
      * 断开连接
      */
-    onWSClose () {
-      this.stopWSHeartBeat()
-      this.startReconnectWS()
+    onWSClose() {
+      this.stopWSHeartBeat();
+      this.startReconnectWS();
     },
     /**
      * 数据发送
      */
-    sendWSMessage (Data) {
-      this.websocket.obj.send(Data)
+    sendWSMessage(Data) {
+      this.websocket.obj.send(Data);
     },
     /**
      * 开始WebSocket与后端的长连接心跳
      */
-    startWSHeartBeat () {
+    startWSHeartBeat() {
       this.websocket.heartBeatIntervalId = setInterval(() => {
-        this.sendWSMessage(JSON.stringify({ type: 'heart' }))
-      }, 3000)
+        this.sendWSMessage(JSON.stringify({ type: "heart" }));
+      }, 3000);
     },
     /**
      * 停止WebSocket与后端的长连接心跳
      */
-    stopWSHeartBeat () {
+    stopWSHeartBeat() {
       if (this.websocket.heartBeatIntervalId) {
-        clearInterval(this.websocket.heartBeatIntervalId)
-        this.websocket.heartBeatIntervalId = null
+        clearInterval(this.websocket.heartBeatIntervalId);
+        this.websocket.heartBeatIntervalId = null;
       }
     },
     /**
      * 开始重连WebSocket
      */
-    startReconnectWS () {
-      this.stopWSReconnect()
+    startReconnectWS() {
+      this.stopWSReconnect();
       this.websocket.reconnectIntervalId = setInterval(() => {
-        this.initWS()
-      }, 3000)
+        this.initWS();
+      }, 3000);
     },
     /**
      * 停止WebSocket重连
      */
-    stopWSReconnect () {
+    stopWSReconnect() {
       if (this.websocket.reconnectIntervalId) {
-        clearInterval(this.websocket.reconnectIntervalId)
-        this.websocket.reconnectIntervalId = null
+        clearInterval(this.websocket.reconnectIntervalId);
+        this.websocket.reconnectIntervalId = null;
       }
     },
     /**
      * 处理WebSocket接收到的数据
      */
-    handleWSMessage (data) {
-      data = this.$objectUtil.isJsonString(data)
+    handleWSMessage(data) {
+      data = this.$objectUtil.isJsonString(data);
       if (!data) {
-        return
+        return;
       }
-      let paramIdParamMap = this.table.paramIdParamMap
-      let paramId = data.paramId
-      paramIdParamMap[paramId].rawValue = data.rawValue
-      paramIdParamMap[paramId].paramValueDetail = data.paramValueDetail
-      paramIdParamMap[paramId].satelliteTime = data.satelliteTime
-      paramIdParamMap[paramId].insertTime = data.insertTime
-      paramIdParamMap[paramId].paramValue = data.paramValue
+      let paramIdParamMap = this.table.paramIdParamMap;
+      let paramId = data.paramId;
+      paramIdParamMap[paramId].rawValue = data.rawValue;
+      paramIdParamMap[paramId].paramValueDetail = data.paramValueDetail;
+      paramIdParamMap[paramId].satelliteTime = data.satelliteTime;
+      paramIdParamMap[paramId].insertTime = data.insertTime;
+      paramIdParamMap[paramId].paramValue = data.paramValue;
 
       /* 判断当前参数是否被订阅 */
       if (this.subscribedParamIds.indexOf(paramId) !== -1) {
-        this.subscribedParamsMap[paramId] = paramIdParamMap[paramId]
-        store.commit('realTimeDisplay/SET_SUBSCRIBED_PARAMS_MAP', this.subscribedParamsMap)
+        this.subscribedParamsMap[paramId] = paramIdParamMap[paramId];
+        store.commit(
+          "realTimeDisplay/SET_SUBSCRIBED_PARAMS_MAP",
+          this.subscribedParamsMap
+        );
       }
     },
     /**
      * 修改通过WebSocket订阅的参数，此方法一定要放在setParamTableData之后
      */
-    changeWSSubscribedParam () {
-      let params = this.$objectUtil.deepClone(this.table.data)
+    changeWSSubscribedParam() {
+      let params = this.$objectUtil.deepClone(this.table.data);
       /* 清除原有订阅参数 */
       let clearKey = {
-        type: 'param',
-        params: '',
+        type: "param",
+        params: "",
         clearParams: true
-      }
-      this.sendWSMessage(JSON.stringify(clearKey))
+      };
+      this.sendWSMessage(JSON.stringify(clearKey));
 
       /* 参数拆分 */
-      let smallGroup = this.$arrayUtil.splitToFixedLength(params, 200)
+      let smallGroup = this.$arrayUtil.splitToFixedLength(params, 200);
       smallGroup.forEach(params => {
-        let paramIds = params.map(param => {
-          return param.id
-        }).join(',')
+        let paramIds = params
+          .map(param => {
+            return param.id;
+          })
+          .join(",");
 
         let subscribeKey = {
-          type: 'param',
+          type: "param",
           params: paramIds,
           clearParams: false
-        }
-        this.sendWSMessage(JSON.stringify(subscribeKey))
-      })
+        };
+        this.sendWSMessage(JSON.stringify(subscribeKey));
+      });
     },
     /**
      * 定时批量更新表格数据
      */
-    updateTableData () {
+    updateTableData() {
       this.table.updateTableDataIntervalId = setInterval(() => {
-        this.setParamTableData(this.table.data)
-      }, 330)
+        this.setParamTableData(this.table.data);
+      }, 330);
     },
     /**
      * 停止更新表格数据
      */
-    stopUpdateTableData () {
-      clearInterval(this.table.updateTableDataIntervalId)
-      this.table.updateTableDataIntervalId = null
+    stopUpdateTableData() {
+      clearInterval(this.table.updateTableDataIntervalId);
+      this.table.updateTableDataIntervalId = null;
     },
     /**
      * 订阅配置
      * */
-    async saveConfig () {
+    async saveConfig() {
       if (!this.configForm.id) {
-        this.$message.warning('必须选择分组')
-        return
+        this.$message.warning("必须选择分组");
+        return;
       }
-      const param = this.params
+      const param = this.params;
       /* 加入订阅队列中 */
-      let cloneSubscribedParamIds = this.$objectUtil.deepClone(this.subscribedParamIds)
-      let cloneSubscribedParamsMap = this.$objectUtil.deepClone(this.subscribedParamsMap)
+      let cloneSubscribedParamIds = this.$objectUtil.deepClone(
+        this.subscribedParamIds
+      );
+      let cloneSubscribedParamsMap = this.$objectUtil.deepClone(
+        this.subscribedParamsMap
+      );
 
-      let cloneParam = this.$objectUtil.deepClone(param)
-      cloneSubscribedParamIds.push(param.id)
-      cloneSubscribedParamsMap[param.id] = cloneParam
-      store.commit('realTimeDisplay/SET_SUBSCRIBED_PARAM_IDS', cloneSubscribedParamIds)
-      store.commit('realTimeDisplay/SET_SUBSCRIBED_PARAMS_MAP', cloneSubscribedParamsMap)
-      this.configForm.paramIds = [param.id]
-      const res = await UserModel.saveOrUpdateGroup(this.configForm)
-      const { data: { status } } = res
+      let cloneParam = this.$objectUtil.deepClone(param);
+      cloneSubscribedParamIds.push(param.id);
+      cloneSubscribedParamsMap[param.id] = cloneParam;
+      store.commit(
+        "realTimeDisplay/SET_SUBSCRIBED_PARAM_IDS",
+        uniq(cloneSubscribedParamIds)
+      );
+      store.commit(
+        "realTimeDisplay/SET_SUBSCRIBED_PARAMS_MAP",
+        cloneSubscribedParamsMap
+      );
+      const { satelliteId } = this.$storageUtil.getSessionStorage(
+        "selectedPackageNames"
+      );
+      this.configForm.paramIds = [param.id];
+      this.configForm.satelliteId = satelliteId;
+      const res = await UserModel.saveOrUpdateGroup(this.configForm);
+      const {
+        data: { status }
+      } = res;
       if (status) {
-        this.$set(this.params, 'isSubscribed', true)
-        this.$message.success('新增成功')
-        this.dialogVisible = false
-        await this.getData()
-        const name = this.groupList.find(v => v.id === this.configForm.id)?.groupName
-        let packageInfo = this.$storageUtil.getSessionStorage('selectedPackageNames')
+        this.$set(this.params, "isSubscribed", true);
+        this.$message.success("新增成功");
+        await this.changeStatus(this.params, true);
+        this.dialogVisible = false;
+        const name = this.groupList.find(v => v.id === this.configForm.id)
+          ?.groupName;
+        let packageInfo = this.$storageUtil.getSessionStorage(
+          "selectedPackageNames"
+        );
         if (name) {
-          const index = packageInfo.selectedPackageNames.findIndex(v => v === name)
+          const index = packageInfo.selectedPackageNames.findIndex(
+            v => v === name
+          );
           if (index === -1) {
-            packageInfo.selectedPackageNames.push(name)
-            this.$storageUtil.setSessionStorage('selectedPackageNames', packageInfo)
-            this.$EventBus.$emit('setSelectedPackages', packageInfo.selectedPackageNames)
+            packageInfo.selectedPackageNames.push(name);
+            this.$storageUtil.setSessionStorage(
+              "selectedPackageNames",
+              packageInfo
+            );
+            this.$EventBus.$emit(
+              "setSelectedPackages",
+              packageInfo.selectedPackageNames
+            );
           }
         }
+        await this.getData();
       } else {
-        this.$message.error('新增失败')
+        this.$message.error("新增失败");
       }
     }, // 保存分组
-    async saveGroup () {
+    async saveGroup() {
+      const { satelliteId } = await this.$storageUtil.getSessionStorage(
+        "selectedPackageNames"
+      );
       const form = {
-        groupName: this.groupName
-      }
-      const res = await UserModel.saveOrUpdateGroup(form)
-      const { data: { status } } = res
+        groupName: this.groupName,
+        satelliteId
+      };
+      const res = await UserModel.saveOrUpdateGroup(form);
+      const {
+        data: { status }
+      } = res;
       if (status) {
-        this.$message.success('新增成功')
-        await this.queryGroupList()
-        this.groupVisible = false
+        this.$message.success("新增成功");
+        await this.queryGroupList();
+        this.groupVisible = false;
       } else {
-        this.$message.error('新增失败')
+        this.$message.error("新增失败");
       }
     },
     /**
      * 订阅单个遥测参数
      */
-    subscribeSingleParam (param) {
-      this.params = param
-      this.configForm = {}
-      this.dialogVisible = true
+    subscribeSingleParam(param) {
+      this.queryGroupList();
+      this.params = param;
+      this.configForm = {};
+      this.dialogVisible = true;
     },
     /**
      * 取消订阅单个遥测参数
      */
-    async unsubscribeSingleParam (param) {
-      let cloneSubscribedParamIds = this.$objectUtil.deepClone(this.subscribedParamIds)
-      let cloneSubscribedParamsMap = this.$objectUtil.deepClone(this.subscribedParamsMap)
-      this.$set(param, 'isSubscribed', false)
-
+    async unsubscribeSingleParam(param) {
+      console.log(param);
+      let cloneSubscribedParamIds = this.$objectUtil.deepClone(
+        this.subscribedParamIds
+      );
+      let cloneSubscribedParamsMap = this.$objectUtil.deepClone(
+        this.subscribedParamsMap
+      );
+      this.$set(param, "isSubscribed", false);
       let index = cloneSubscribedParamIds.findIndex(item => {
-        return item === param.id
-      })
-      cloneSubscribedParamIds.splice(index, 1)
+        return item === param.id;
+      });
+      cloneSubscribedParamIds.splice(index, 1);
       // 删除订阅
-      const res = await UserModel.unSubParam(param.id)
-      const { data: { status } } = res
+      const res = await UserModel.unSubParam(param.id);
+      const {
+        data: { status }
+      } = res;
       if (status) {
-        this.$message.success('删除成功')
+        this.$message.success("删除成功");
       } else {
-        this.$message.error('删除失败')
+        this.$message.error("删除失败");
       }
-      delete cloneSubscribedParamsMap[param.id]
-      store.commit('realTimeDisplay/SET_SUBSCRIBED_PARAM_IDS', cloneSubscribedParamIds)
-      store.commit('realTimeDisplay/SET_SUBSCRIBED_PARAMS_MAP', cloneSubscribedParamsMap)
-      await this.getData()
+      delete cloneSubscribedParamsMap[param.id];
+      store.commit(
+        "realTimeDisplay/SET_SUBSCRIBED_PARAM_IDS",
+        cloneSubscribedParamIds
+      );
+      store.commit(
+        "realTimeDisplay/SET_SUBSCRIBED_PARAMS_MAP",
+        cloneSubscribedParamsMap
+      );
+      await this.changeStatus(param, false);
+      await this.getData();
+    },
+    // 修改订阅后本地状态
+    changeStatus(param, status) {
+      const obj = this.packageNameBParamsMap;
+      const { packageName, id } = param;
+      Object.keys(obj).forEach(v => {
+        if (v === packageName) {
+          obj[v].forEach(v => {
+            if (v.id === id) {
+              v.isSubscribed = status;
+            }
+          });
+        }
+      });
     },
     /**
      * 页面显示参数变更时，恢复已订阅参数状态（将其 订阅->取消订阅）
      */
-    resumeSubscribedSingleParam () {
+    resumeSubscribedSingleParam() {
       Object.keys(this.table.paramIdParamMap).forEach(item => {
-        this.table.paramIdParamMap[item].isSubscribed = true
-      })
+        this.table.paramIdParamMap[item].isSubscribed = true;
+      });
     }
   },
   computed: {
     ...mapState({
       displayParams: state => state.realTimeDisplay.displayParams,
-      packageNameBParamsMap: state => state.realTimeDisplay.packageNameBParamsMap,
+      packageNameBParamsMap: state =>
+        state.realTimeDisplay.packageNameBParamsMap,
       subscribedParamIds: state => state.realTimeDisplay.subscribedParamIds,
       subscribedParamsMap: state => state.realTimeDisplay.subscribedParamsMap
     })
   },
   watch: {
-    displayParams (newValue, oldValue) {
-      let newParams = this.$objectUtil.deepClone(newValue)
-      this.setParamTableData(newParams)
-      this.changeWSSubscribedParam()
-      this.buildParamIdParamMap()
+    displayParams(newValue, oldValue) {
+      let newParams = this.$objectUtil.deepClone(newValue);
+      this.setParamTableData(newParams);
+      this.changeWSSubscribedParam();
+      this.buildParamIdParamMap();
       // this.resumeSubscribedSingleParam()
     }
   }
-}
+};
 </script>
 
 <style lang="scss" rel="stylesheet/scss">
@@ -549,7 +701,7 @@ export default {
 
       /* row warning样式 */
       .el-table .error-param-row td {
-        background: #ffb2b2 !important
+        background: #ffb2b2 !important;
       }
     }
   }

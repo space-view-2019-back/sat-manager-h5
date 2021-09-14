@@ -1,48 +1,48 @@
 <template>
   <div>
     <!-- 星座遥测包选择头 -->
-    <PageHeader class="real-time-telemetry__constellation-container"/>
+    <PageHeader class="real-time-telemetry__constellation-container" />
 
     <div v-if="satellite" class="real-time-telemetry__param-data-container">
       <!-- 遥测数据Table -->
-      <ParamDataTable class="real-time-telemetry__param-data-table-container"/>
+      <ParamDataTable class="real-time-telemetry__param-data-table-container" />
 
       <!-- 遥测数据charts -->
       <div class="real-time-telemetry__param-data-chart-container">
-        <div v-if="subscribedParamIds.length===0" class="real-time-telemetry__param-data-chart-container__no-subscribe">
+        <div
+          v-if="subscribedParamIds.length === 0"
+          class="real-time-telemetry__param-data-chart-container__no-subscribe"
+        >
           <!--          TODO 更新无订阅参数时的样式 -->
-          <el-image fit="scale-down" width="40%"
-                    src="https://iconfont.alicdn.com/t/d45617c1-ff54-4614-9af5-00640f517561.png"></el-image>
-          <span>暂无订阅参数</span>
+          <el-image :src="url" fit="scale-down" width="40%"></el-image>
+          <span class="no-image">暂无订阅参数</span>
         </div>
         <GridLayout
-          :layout.sync="paramChartGridOpts"
           :col-num="layoutColNum"
-          :row-height="layoutRowHeight"
           :is-draggable="isCustomising"
-          :is-resizable="isCustomising"
           :is-mirrored="false"
           :vertical-compact="true"
           :margin="[3, 5]"
           :responsive="true"
+          :row-height="layoutRowHeight"
           :use-css-transforms="true"
           @layout-ready="setChartSize"
         >
           <GridItem
-            class="real-time-telemetry__param-data-chart-container__grid-chart-item"
             v-for="(paramId, index) in subscribedParamIds"
             :key="paramId"
-            :x="paramChartGridOpts[index].x"
-            :y="paramChartGridOpts[index].y"
-            :w="paramChartGridOpts[index].w"
             :h="paramChartGridOpts[index].h"
             :i="paramChartGridOpts[index].i"
+            :w="paramChartGridOpts[index].w"
+            :x="paramChartGridOpts[index].x"
+            :y="paramChartGridOpts[index].y"
+            class="real-time-telemetry__param-data-chart-container__grid-chart-item"
             @resized="updateChartSize"
           >
             <SingleParamChart
               :ref="`${index}_ParamChart`"
-              :param="subscribedParamsMap[paramId]"
               :chartSize="chartSize[index]"
+              :param="subscribedParamsMap[paramId]"
             />
           </GridItem>
         </GridLayout>
@@ -52,11 +52,11 @@
 </template>
 
 <script>
-import VueGridLayout from 'vue-grid-layout'
-import PageHeader from './components/PageHeader'
-import ParamDataTable from './components/ParamDataTable'
-import SingleParamChart from './components/SingleParamChart'
-import { mapState } from 'vuex'
+import VueGridLayout from "vue-grid-layout";
+import PageHeader from "./components/PageHeader";
+import ParamDataTable from "./components/ParamDataTable";
+import SingleParamChart from "./components/SingleParamChart";
+import { mapState } from "vuex";
 
 export default {
   components: {
@@ -66,38 +66,23 @@ export default {
     ParamDataTable,
     SingleParamChart
   },
-  data () {
+  data() {
     return {
-      paramChartGridOpts: [
-        {
-          x: 0,
-          y: 0,
-          w: 12,
-          h: 10,
-          i: 0
-        },
-        {
-          x: 0,
-          y: 1,
-          w: 12,
-          h: 10,
-          i: 1
-        },
-        {
-          x: 0,
-          y: 2,
-          w: 12,
-          h: 10,
-          i: 2
-        }
-      ],
+      paramChartGridOpts: Array.from({ length: 200 }, (_, index) => ({
+        x: 0,
+        y: index,
+        w: 12,
+        h: 10,
+        i: index
+      })),
       layoutColNum: 12,
       layoutRowHeight: 40,
       isCustomising: true,
-      chartSize: []
-    }
+      chartSize: [],
+      url: require("../../assets/images/logo/chart.png")
+    };
   },
-  beforeMount () {
+  beforeMount() {
     // if (localStorage.getItem('paramChartGridOpts')) {
     //   try {
     //     this.paramChartGridOpts = JSON.parse(localStorage.getItem('paramChartGridOpts'))
@@ -116,27 +101,26 @@ export default {
     //   })
     // }
   },
-  mounted () {
-  },
+  mounted() {},
   methods: {
-    customiseGrid () {
-      this.isCustomising = !this.isCustomising
-      const parsedGridLayout = JSON.stringify(this.paramChartGridOpts)
-      localStorage.setItem('paramChartGridOpts', parsedGridLayout)
+    customiseGrid() {
+      this.isCustomising = !this.isCustomising;
+      const parsedGridLayout = JSON.stringify(this.paramChartGridOpts);
+      localStorage.setItem("paramChartGridOpts", parsedGridLayout);
     },
-    setChartSize (chartLayout) {
-      chartLayout.forEach((chart) => {
-        let height = chart.h * this.layoutRowHeight
-        let width = chart.w / this.layoutColNum * document.body.offsetWidth
+    setChartSize(chartLayout) {
+      chartLayout.forEach(chart => {
+        let height = chart.h * this.layoutRowHeight;
+        let width = (chart.w / this.layoutColNum) * document.body.offsetWidth;
         this.chartSize.push({
           height: height,
           width: width
-        })
-      })
+        });
+      });
     },
-    updateChartSize (i, newH, newW, newHPx, newWPx) {
-      let refName = i + '_ParamChart'
-      this.$refs[refName][0].resizeChart(newHPx, newWPx)
+    updateChartSize(i, newH, newW, newHPx, newWPx) {
+      let refName = i + "_ParamChart";
+      this.$refs[refName][0].resizeChart(newHPx, newWPx);
     }
   },
   computed: {
@@ -146,10 +130,10 @@ export default {
       subscribedParamsMap: state => state.realTimeDisplay.subscribedParamsMap
     })
   }
-}
+};
 </script>
 
-<style rel="stylesheet/scss" lang="scss">
+<style lang="scss" rel="stylesheet/scss">
 .real-time-telemetry {
   &__constellation-container {
     width: 100%;
@@ -163,13 +147,18 @@ export default {
     flex-direction: row;
     flex-wrap: nowrap;
     //justify-content: space-between;
+    .no-image {
+      display: block;
+      text-align: center;
+      font-size: 14px;
+    }
 
     .real-time-telemetry {
-
-      &__param-data-table-container, &__param-data-chart-container {
+      &__param-data-table-container,
+      &__param-data-chart-container {
         //box-shadow: 0 2px 12px 0 rgba(0, 0, 0, .1);
         border: 1px solid #ebeef5;
-        background-color: #FFF;
+        background-color: #fff;
         color: #303133;
       }
 
@@ -186,7 +175,8 @@ export default {
         margin-top: -2px;
         border: none;
         overflow-y: scroll;
-        background: transparent;
+        margin: 0 5px;
+        background-color: #ffffff;
 
         &__grid-chart-item {
           touch-action: none;
