@@ -48,7 +48,6 @@ export default {
             }
           })
         })
-        console.log(arr)
         this.tableData = arr.slice(1, 20)
       }
     },
