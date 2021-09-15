@@ -1,11 +1,11 @@
 <template>
   <div>
     <!-- 星座遥测包选择头 -->
-    <PageHeader class="real-time-telemetry__constellation-container" />
+    <PageHeader class="real-time-telemetry__constellation-container"/>
 
     <div v-if="satellite" class="real-time-telemetry__param-data-container">
       <!-- 遥测数据Table -->
-      <ParamDataTable class="real-time-telemetry__param-data-table-container" />
+      <ParamDataTable class="real-time-telemetry__param-data-table-container"/>
 
       <!-- 遥测数据charts -->
       <div class="real-time-telemetry__param-data-chart-container">
@@ -18,14 +18,15 @@
           <span class="no-image">暂无订阅参数</span>
         </div>
         <GridLayout
+          :layout.sync = "paramChartGridOpts"
           :col-num="layoutColNum"
           :is-draggable="isCustomising"
           :is-mirrored="false"
-          :vertical-compact="true"
           :margin="[3, 5]"
           :responsive="true"
           :row-height="layoutRowHeight"
           :use-css-transforms="true"
+          :vertical-compact="true"
           @layout-ready="setChartSize"
         >
           <GridItem
@@ -52,11 +53,11 @@
 </template>
 
 <script>
-import VueGridLayout from "vue-grid-layout";
-import PageHeader from "./components/PageHeader";
-import ParamDataTable from "./components/ParamDataTable";
-import SingleParamChart from "./components/SingleParamChart";
-import { mapState } from "vuex";
+import VueGridLayout from 'vue-grid-layout'
+import PageHeader from './components/PageHeader'
+import ParamDataTable from './components/ParamDataTable'
+import SingleParamChart from './components/SingleParamChart'
+import { mapState } from 'vuex'
 
 export default {
   components: {
@@ -66,7 +67,7 @@ export default {
     ParamDataTable,
     SingleParamChart
   },
-  data() {
+  data () {
     return {
       paramChartGridOpts: Array.from({ length: 200 }, (_, index) => ({
         x: 0,
@@ -79,10 +80,10 @@ export default {
       layoutRowHeight: 40,
       isCustomising: true,
       chartSize: [],
-      url: require("../../assets/images/logo/chart.png")
-    };
+      url: require('../../assets/images/logo/chart.png')
+    }
   },
-  beforeMount() {
+  beforeMount () {
     // if (localStorage.getItem('paramChartGridOpts')) {
     //   try {
     //     this.paramChartGridOpts = JSON.parse(localStorage.getItem('paramChartGridOpts'))
@@ -101,26 +102,26 @@ export default {
     //   })
     // }
   },
-  mounted() {},
+  mounted () {},
   methods: {
-    customiseGrid() {
-      this.isCustomising = !this.isCustomising;
-      const parsedGridLayout = JSON.stringify(this.paramChartGridOpts);
-      localStorage.setItem("paramChartGridOpts", parsedGridLayout);
+    customiseGrid () {
+      this.isCustomising = !this.isCustomising
+      const parsedGridLayout = JSON.stringify(this.paramChartGridOpts)
+      localStorage.setItem('paramChartGridOpts', parsedGridLayout)
     },
-    setChartSize(chartLayout) {
+    setChartSize (chartLayout) {
       chartLayout.forEach(chart => {
-        let height = chart.h * this.layoutRowHeight;
-        let width = (chart.w / this.layoutColNum) * document.body.offsetWidth;
+        let height = chart.h * this.layoutRowHeight
+        let width = (chart.w / this.layoutColNum) * document.body.offsetWidth
         this.chartSize.push({
           height: height,
           width: width
-        });
-      });
+        })
+      })
     },
-    updateChartSize(i, newH, newW, newHPx, newWPx) {
-      let refName = i + "_ParamChart";
-      this.$refs[refName][0].resizeChart(newHPx, newWPx);
+    updateChartSize (i, newH, newW, newHPx, newWPx) {
+      let refName = i + '_ParamChart'
+      this.$refs[refName][0].resizeChart(newHPx, newWPx)
     }
   },
   computed: {
@@ -130,7 +131,7 @@ export default {
       subscribedParamsMap: state => state.realTimeDisplay.subscribedParamsMap
     })
   }
-};
+}
 </script>
 
 <style lang="scss" rel="stylesheet/scss">
