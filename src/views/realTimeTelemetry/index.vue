@@ -69,7 +69,7 @@ export default {
   },
   data () {
     return {
-      paramChartGridOpts: Array.from({ length: 200 }, (_, index) => ({
+      paramChartGridOpts: Array.from({ length: 300 }, (_, index) => ({
         x: 0,
         y: index,
         w: 12,

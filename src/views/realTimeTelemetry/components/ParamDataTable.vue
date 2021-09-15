@@ -634,7 +634,7 @@ export default {
     changeStatus (param, status) {
       const obj = this.packageNameBParamsMap
       const {
-        packageName,
+        packageName = null,
         id
       } = param
       Object.keys(obj).forEach(v => {
