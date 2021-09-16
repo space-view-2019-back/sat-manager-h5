@@ -1,17 +1,20 @@
 <template>
+
   <el-table
+    ref="relatable"
     :data="tableData"
+    :row-class-name="rowClass"
+    class="real-dash-table"
     header-cell-class-name="table-header-style"
     height="100%"
     stripe
-    ref="relatable"
     style="width: 100%">
-    <el-table-column label="参数代号" prop="paraCode" />
+    <el-table-column label="参数代号" prop="paraCode" width="120"/>
     <el-table-column label="参数名" prop="paraName"/>
-    <el-table-column label="源码值" prop="rawValue"/>
-    <el-table-column label="工程值" prop="paramValueDetail"/>
-    <el-table-column label="星上时间" prop="satelliteTime" width="135"/>
-    <el-table-column label="更新时间" prop="insertTime" width="135"/>
+    <el-table-column label="源码值" prop="rawValue" width="150"/>
+    <el-table-column label="工程值" prop="paramValueDetail" width="320"/>
+    <el-table-column label="星上时间" prop="satelliteTime" width="180"/>
+    <el-table-column label="更新时间" prop="insertTime" width="180"/>
   </el-table>
 </template>
 
@@ -23,13 +26,17 @@ export default {
   data () {
     return {
       tableData: [],
-      total: 0
+      total: 0,
+      rowIndex: -1
     }
   },
   created () {
     this.getData()
   },
+  mounted () {
+  },
   methods: {
+    // 请求数据
     async getData () {
       this.loading = true
       try {
@@ -47,17 +54,36 @@ export default {
     // 跳转到表格对应位置
     setCurrent (row) {
       const { id } = row
-      const data = this.tableData.filter(v => {
+      const data = this.tableData.findIndex(v => {
         return v.paramId === id
       })
-      if (data) {
-        this.$refs.relatable.setCurrentRow(data[0])
+      this.rowIndex = data
+      if (data >= 0) {
+        // 设置table滚动位置
+        this.$refs.relatable.bodyWrapper.scrollTop = data * 48
       }
+    },
+    // 高亮用户选择行
+    rowClass ({ rowIndex }) {
+      if (this.rowIndex === rowIndex) return 'bg-row'
+      return ''
     }
   }
 }
 </script>
 
-<style scoped>
-
+<style lang="scss">
+.real-dash-table {
+  tr, td {
+    padding: 0 5px !important;
+    height: 48px;
+    line-height: 48px;
+  }
+  .bg-row {
+     background-color: #BFBFBF!important;
+    td {
+      background-color: #BFBFBF!important;
+    }
+  }
+}
 </style>

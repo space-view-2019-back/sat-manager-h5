@@ -790,7 +790,7 @@ export default {
 
         .user-info-list-box {
           .user-info-list {
-            line-height: 20px;
+            line-height: 15px;
             white-space: pre-wrap;
             font-size: 14px;
           }
@@ -804,7 +804,7 @@ export default {
         .user-info-title {
           .title-trim {
             display: block;
-            font-size: 20px;
+            font-size: 16px;
             color: #000000;
             font-weight: bold;
           }

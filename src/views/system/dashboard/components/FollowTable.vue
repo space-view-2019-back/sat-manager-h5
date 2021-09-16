@@ -5,7 +5,6 @@
     header-cell-class-name="table-header-style"
     height="100%"
     style="width: 100%">
-    <el-table-column label="参数代号" prop="paraCode" width="90"/>
     <el-table-column label="参数名" width="150">
       <template slot-scope="{row}">
         <span v-text="row.paraName" class="active-name" @click="getItem(row)"></span>
