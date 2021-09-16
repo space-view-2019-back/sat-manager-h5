@@ -28,7 +28,8 @@
              beautifyTable size="mini" :row-height="50"
              :row-class-name="markConfiguredTask"
              :data="resultTable.data"
-             @selection-change="onResultTableSelectChange">
+             @selection-change="onResultTableSelectChange"
+             :data-changes-scroll-top="false">
       <u-table-column type="selection" width="35"/>
       <u-table-column align="center" label="序号" type="index" min-width="45"/>
       <u-table-column align="center" label="任务类型" min-width="70">
