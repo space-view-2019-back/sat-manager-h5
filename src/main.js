@@ -37,8 +37,11 @@ import animated from 'animate.css'
 import VueCesium from 'vue-cesium'
 /* VueClipboard */
 import VueClipboard from 'vue-clipboard2'
+/* VueRouter */
+import Router from 'vue-router'
 
 import listen23Promise from 'utils/listen23Promise'
+
 Vue.use(directives)
 Vue.use(ElementUI)
 Vue.use(UmyUi)
@@ -66,6 +69,11 @@ Vue.prototype.$threadUtil = threadUtil
 Vue.prototype.$EventBus = new Vue()
 
 Vue.config.productionTip = false
+
+const originalPush = Router.prototype.push
+Router.prototype.push = function push (location) {
+  return originalPush.call(this, location).catch(err => err)
+}
 
 listen23Promise().then(() => {
   new Vue({
