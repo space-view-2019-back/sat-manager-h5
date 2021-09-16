@@ -23,7 +23,7 @@
         >
         </common-table>
         <div class="imaging-btn-list">
-          <el-button class="tab-active-button" @click="dialogVisible = true">开始分析</el-button>
+          <el-button class="tab-active-button" @click="startAnaly">开始分析</el-button>
           <el-button @click="clearAllTarget">清空所有</el-button>
         </div>
       </el-tab-pane>
@@ -84,13 +84,34 @@
         :data="setData"
         header-cell-class-name="table-header-style"
         stripe
-        style="width: 100%">
-        <el-table-column label="目标区域" prop="selection"></el-table-column>
-        <el-table-column label="侧仰角(°)" prop="selection"></el-table-column>
-        <el-table-column label="俯仰角(°)" prop="selection"></el-table-column>
-        <el-table-column label="偏转角(°)" prop="selection"></el-table-column>
-        <el-table-column label="分析时间" prop="selection"></el-table-column>
-        <el-table-column label="选择轨道" prop="selection"></el-table-column>
+        style="width: 100%"
+        @selectionChangeFun="startSelectChange">
+        <el-table-column label="目标区域" prop="targetArea"></el-table-column>
+        <el-table-column label="侧仰角(°)" prop="selection">
+          <template>
+            <span>默认</span>
+          </template>
+        </el-table-column>
+        <el-table-column label="俯仰角(°)" prop="selection">
+          <template>
+            <span>默认</span>
+          </template>
+        </el-table-column>
+        <el-table-column label="偏转角(°)" prop="selection">
+          <template>
+            <span>默认</span>
+          </template>
+        </el-table-column>
+        <el-table-column label="分析时间" prop="selection">
+          <template>
+            <span>默认</span>
+          </template>
+        </el-table-column>
+        <el-table-column label="选择轨道" prop="selection">
+          <template>
+            <span>默认</span>
+          </template>
+        </el-table-column>
         <el-table-column label="操作">
           <template>
             <el-button type="text">编辑</el-button>
@@ -100,7 +121,7 @@
       </el-table>
       <div slot="footer" class="imaging-btn-list">
         <el-button @click="dialogVisible = false">取 消</el-button>
-        <el-button class="tab-active-button" @click="dialogVisible = false">确 定</el-button>
+        <el-button class="tab-active-button" @click="saveStart">确 定</el-button>
       </div>
     </el-dialog>
     <el-dialog
@@ -157,8 +178,9 @@
 import CommonHeader from './CommonHeader'
 import CommonTable from './CommonTable'
 import TargetModel from '@/api/sat-task/targetModel'
-import { mapGetters } from 'vuex'
+import { mapGetters, mapState } from 'vuex'
 import store from 'store/store'
+import moment from 'moment'
 // 引入防抖函数
 // import { debounce } from 'lodash'
 
@@ -174,35 +196,38 @@ export default {
       setData: [], // 新建目标表格数据
       // 新建目标表格选中数量
       addTargetLength: 0,
-      targetConfig: [{
-        label: '删除目标',
-        type: 'text',
-        event: 'delTargetFun'
-      }, {
-        label: '添加需求',
-        type: 'text',
-        event: 'addTargetFun'
-      }],
-      targetColumn: [{
-        label: '目标区域',
-        prop: 'targetArea',
-        width: 110
-      }, {
-        label: '创建时间',
-        prop: 'createTime',
-        width: 160,
-        sortable: true
-      }],
-      demandColumn: [{
-        label: '目标名称',
-        prop: ''
-      }, {
-        label: '需求类型',
-        prop: ''
-      }, {
-        label: '创建时间',
-        prop: ''
-      }],
+      targetConfig: [
+        {
+          label: '删除目标',
+          type: 'text',
+          event: 'delTargetFun'
+        }, {
+          label: '添加需求',
+          type: 'text',
+          event: 'addTargetFun'
+        }],
+      targetColumn: [
+        {
+          label: '目标区域',
+          prop: 'targetArea',
+          width: 110
+        }, {
+          label: '创建时间',
+          prop: 'createTime',
+          width: 160,
+          sortable: true
+        }],
+      demandColumn: [
+        {
+          label: '目标名称',
+          prop: ''
+        }, {
+          label: '需求类型',
+          prop: ''
+        }, {
+          label: '创建时间',
+          prop: ''
+        }],
       demandConfig: [{
         label: '删除目标',
         type: 'text'
@@ -218,7 +243,12 @@ export default {
     CommonTable
   },
   computed: {
-    ...mapGetters(['targetTable', 'manualList'])
+    ...mapGetters(['targetTable', 'manualList']),
+    ...mapState({
+      orbit: state => state.missionPlanning.orbit,
+      satellite: state => state.missionPlanning.satellite,
+      taskTime: state => state.missionPlanning.taskTime
+    })
   },
   created () {
     // this.getNewTargetData()
@@ -227,8 +257,54 @@ export default {
     // 切换tab
     handleClick (e) {
     },
+    // 开始分析
+    startAnaly () {
+      if (this.setData.length < 1) {
+        this.$message.warning('请先选择目标')
+        return
+      }
+      if (!this.orbit.data) {
+        this.$message.warning('请先选择轨道')
+        return
+      }
+      this.dialogVisible = true
+    },
+    // 保存开始分析
+    async saveStart () {
+      const { id } = this.satellite
+      const satelliteIdTleMap = {}
+      satelliteIdTleMap[id] = this.orbit.data
+      const satelliteIdYawAngleMap = {}
+      satelliteIdYawAngleMap[id] = 50
+      const features = []
+      this.setData.forEach(v => {
+        features.push(v.geoJson)
+      })
+      // 取前后12小时
+      const date1 = moment().subtract(12, 'hours').format('YYYY-MM-DD HH:mm:ss')
+      const date2 = moment().subtract(-12, 'hours').format('YYYY-MM-DD HH:mm:ss')
+      const data = {
+        satelliteIds: [id],
+        satelliteIdTleMap,
+        satelliteIdYawAngleMap,
+        target: {
+          type: 'FeatureCollection',
+          features
+        },
+        scheduledStartTime: this.taskTime[0] || date1,
+        scheduledEndTime: this.taskTime[1] || date2
+      }
+      console.log(123)
+      const res = await TargetModel.analyseAreaVisibility(data)
+      console.log(res)
+    },
+    // 开始分析多选
+    startSelectChange (e) {
+      console.log(e)
+    },
     // 需求列表多选事件
     targetSelectChange (e) {
+      this.setData = e
       this.addTargetLength = e.length
     },
     // 添加需求按钮事件
@@ -247,9 +323,9 @@ export default {
     },
     // 删除需求按钮事件
     delTargetFun ({
-                    row,
-                    index
-                  }) {
+      row,
+      index
+    }) {
       // 删除图形
       this.manualList[index]?.remove()
       this.targetTable.splice(index, 1)
@@ -261,10 +337,10 @@ export default {
     },
     // 需求列表操作时事件 row当前行数据 index 当前行index列
     optionEvent ({
-                   event,
-                   row,
-                   index
-                 }) {
+      event,
+      row,
+      index
+    }) {
       this[event]({
         row,
         index

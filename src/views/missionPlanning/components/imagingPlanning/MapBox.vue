@@ -117,7 +117,8 @@ export default {
       marker.addTo(this.map)
       // 跳转到指定坐标
       this.map.flyTo(latLng, maxZoom, {})
-    }, // 地图搜索
+    },
+    // 地图搜索
     querySearchAsync (queryString) {
       const params = {
         key: 'cafb6f8ddc1be4639341d42f6d85adbe',
@@ -172,12 +173,18 @@ export default {
       data.forEach(v => {
         if (v.layerType === 'polygon') {
           // 绘制多边形
-          const node = L.polygon([v.list], { color: '#ff0000', weight: 1 }).addTo(vm.map).bindPopup(v.targetArea)
+          const node = L.polygon([v.list], {
+            color: '#ff0000',
+            weight: 1
+          }).addTo(vm.map).bindPopup(v.targetArea)
           vm.manualList.push(node)
         }
         if (v.layerType === 'rectangle') {
           // 绘制正方形
-          const node = L.rectangle(v.list, { color: '#ff0000', weight: 1 }).addTo(vm.map).bindPopup(v.targetArea)
+          const node = L.rectangle(v.list, {
+            color: '#ff0000',
+            weight: 1
+          }).addTo(vm.map).bindPopup(v.targetArea)
           vm.manualList.push(node)
         }
       })
@@ -200,6 +207,8 @@ export default {
             _latlngs: latlngs
           }
         } = e
+        const geoJson = layer.toGeoJSON()
+        console.log(geoJson)
         let item = {}
         // 取当前时间 第三方库
         const createTime = moment().format('YYYY-MM-DD HH:mm:ss')
@@ -215,10 +224,10 @@ export default {
             targetArea: '临时目标' + leafletId,
             createTime,
             list: arr,
-            layerType
+            layerType,
+            geoJson
           }
         }
-
         vm.manualList.push(layer)
         store.dispatch('imagingPlanning/setManual', vm.manualList)
         const data = JSON.parse(localStorage.getItem('targetTable')) || []
