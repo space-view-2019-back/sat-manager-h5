@@ -14,7 +14,7 @@
       <u-table-column align="center" label="所属卫星" prop="satellite.cnName" min-width="80"/>
       <u-table-column align="center" label="地面站" min-width="80">
         <template slot-scope="{row}">
-          <el-tag size="small">{{ row.station.name }}</el-tag>
+          <el-tag size="small">{{ row.station ? row.station.name : '未设置' }}</el-tag>
         </template>
       </u-table-column>
       <u-table-column align="center" label="计划上注圈次" width="150">
