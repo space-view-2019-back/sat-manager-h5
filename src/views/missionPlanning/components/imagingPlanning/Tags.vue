@@ -243,7 +243,7 @@ export default {
     CommonTable
   },
   computed: {
-    ...mapGetters(['targetTable', 'manualList']),
+    ...mapGetters(['targetTable', 'manualList', 'geoJsonList']),
     ...mapState({
       orbit: state => state.missionPlanning.orbit,
       satellite: state => state.missionPlanning.satellite,
@@ -275,7 +275,7 @@ export default {
       const satelliteIdTleMap = {}
       satelliteIdTleMap[id] = this.orbit.data
       const satelliteIdYawAngleMap = {}
-      satelliteIdYawAngleMap[id] = 50
+      satelliteIdYawAngleMap[id] = 0
       const features = []
       this.setData.forEach(v => {
         features.push(v.geoJson)
@@ -294,9 +294,22 @@ export default {
         scheduledStartTime: this.taskTime[0] || date1,
         scheduledEndTime: this.taskTime[1] || date2
       }
-      console.log(123)
-      const res = await TargetModel.analyseAreaVisibility(data)
-      console.log(res)
+      this.$message.info('分析中,分析完成后将在地图上显示')
+      this.dialogVisible = false
+      try {
+        const res = await TargetModel.analyseAreaVisibility(data)
+        const { data: { info } } = res
+        if (info[0].length > 0) {
+          this.$message.success('分析成功')
+          const geoJsonList = this.geoJsonList
+          await store.dispatch('imagingPlanning/setGeoJson', [...geoJsonList, ...info[0]])
+        } else {
+          this.$message.info('当前区域不可见')
+        }
+      } catch (err) {
+        console.log(err)
+        this.$message.error('分析失败')
+      }
     },
     // 开始分析多选
     startSelectChange (e) {
@@ -323,17 +336,20 @@ export default {
     },
     // 删除需求按钮事件
     delTargetFun ({
-      row,
-      index
+      row
     }) {
+      const { _leaflet_id: id = null } = row
+      const index = this.manualList.map(v => v._leaflet_id).indexOf(id)
       // 删除图形
-      this.manualList[index]?.remove()
-      this.targetTable.splice(index, 1)
-      const data = this.manualList
-      data.splice(index, 1)
-      store.dispatch('imagingPlanning/setManual', data)
+      if (index > -1) {
+        this.manualList[index]?.remove()
+        this.targetTable.splice(index, 1)
+        const data = this.manualList
+        data.splice(index, 1)
+        store.dispatch('imagingPlanning/setManual', data)
 
-      localStorage.setItem('targetTable', JSON.stringify(this.targetTable))
+        localStorage.setItem('targetTable', JSON.stringify(this.targetTable))
+      }
     },
     // 需求列表操作时事件 row当前行数据 index 当前行index列
     optionEvent ({

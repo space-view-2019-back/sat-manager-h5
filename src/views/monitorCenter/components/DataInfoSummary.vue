@@ -8,7 +8,7 @@
               数传数据接收进度
             </el-col>
             <el-col :span="16">
-              <el-progress :text-inside="true" :stroke-width="14" :percentage="0" color="#409eff"></el-progress>
+              <el-progress :percentage="showLength" :stroke-width="14" :text-inside="true" color="#409eff"></el-progress>
             </el-col>
           </el-row>
         </div>
@@ -18,19 +18,19 @@
               数传数据推送进度
             </el-col>
             <el-col :span="16">
-              <el-progress :text-inside="true" :stroke-width="14" :percentage="0" color="#409eff"></el-progress>
+              <el-progress :percentage="showLength" :stroke-width="14" :text-inside="true" color="#409eff"></el-progress>
             </el-col>
           </el-row>
         </div>
         <div class="data-accumulate-size">
-          <el-row type="flex" align="middle">
+          <el-row align="middle" type="flex">
             <el-col :span="8">
               累计接收数据
             </el-col>
-            <el-col class="data-size-number" :span="6">
+            <el-col :span="6" class="data-size-number">
               0
             </el-col>
-            <el-col class="data-size-unit" :span="6">
+            <el-col :span="6" class="data-size-unit">
               GB
             </el-col>
           </el-row>
@@ -42,11 +42,29 @@
 
 <script>
 import Card from './common/Card'
+import DataTransmissionTaskModel from 'api/sat-task/DataTransmissionTaskModel'
+import moment from 'moment'
 
 export default {
   name: 'DataInfoSummary',
   components: {
     'v-card': Card
+  },
+  props: {
+    subscribeSatelliteIds: {
+      type: Array,
+      default: () => {
+        return []
+      }
+    }
+  },
+  watch: {
+    subscribeSatelliteIds (newData = []) {
+      console.log(newData)
+      if (newData.length > 0) {
+        this.getData(newData)
+      }
+    }
   },
   data () {
     return {
@@ -56,7 +74,8 @@ export default {
         width: 300,
         height: 300,
         padding: 10
-      }
+      },
+      showLength: 0
     }
   },
   mounted () {
@@ -68,6 +87,43 @@ export default {
     getScreenSize () {
       this.cardOptions.width = document.body.clientWidth * 0.25
       this.cardOptions.height = document.body.clientHeight * 0.2
+    },
+    async getData (ids) {
+      let arr = []
+      // 取当前时间和后12小时
+      const date1 = moment().format('YYYY-MM-DD HH:mm:ss')
+      const date2 = moment().subtract(-12, 'hours').format('YYYY-MM-DD HH:mm:ss')
+      for (let i = 0; i < ids.length; i++) {
+        const data = {
+          satelliteId: ids[i],
+          scheduledStartTime: date1,
+          scheduledEndTime: date2,
+          page: {
+            size: 100,
+            current: 1
+          }
+        }
+        const res = await DataTransmissionTaskModel.listPaging(data)
+        const { data: { info: { records = [] } } } = res
+        console.log(records)
+        if (records.length > 0) {
+          arr = [...arr, ...records]
+        }
+      }
+      const length = arr.length
+      let num = 0
+      if (length > 0) {
+        arr.forEach(v => {
+          if (v?.datFileQualityDetail) {
+            num += 1
+          }
+        })
+      }
+      if (length > 0 && num > 0) {
+        this.showLength = Math.round(num / length * 10000) / 100.00
+        console.log(this.showLength)
+      }
+      // 获取当前已经推送的数量
     }
   }
 }
