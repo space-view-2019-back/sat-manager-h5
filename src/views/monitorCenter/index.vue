@@ -26,7 +26,7 @@
       <div class="left-col">
         <MissionPlanCard v-bind:subscribeSatelliteIds="subscribeSatelliteIds"></MissionPlanCard>
         <ImportantMsgCard v-if="userInfo.id !== targetUserId.xmu"></ImportantMsgCard>
-        <DataInfoSummary v-if="userInfo.id !== targetUserId.xmu"></DataInfoSummary>
+        <DataInfoSummary v-if="userInfo.id !== targetUserId.xmu" :subscribeSatelliteIds="subscribeSatelliteIds"></DataInfoSummary>
         <ImgSlider v-if="userInfo.id === targetUserId.xmu" :image-list="imageListLeft" :height-rate="0.55"></ImgSlider>
       </div>
       <div class="right-col">
@@ -181,19 +181,27 @@ export default {
     await this.getUserInfo()
   },
   methods: {
+    // 查询用户订阅的卫星
     async getUserSubscribeList () {
-      let subscribeInfoList = []
       let subscribeSatelliteIds = []
-      let queryType = 2
-      let promise = await SubscribeModel.querySubscribeInfo(queryType)
-      let res = promise.data.info
-      for (let i in res) {
-        subscribeInfoList = res[i]
+      // let queryType = 2
+      // let promise = await SubscribeModel.querySubscribeInfo(queryType)]
+      let res = await SubscribeModel.subscribableSatList()
+      const { data: { info, status } } = res
+      if (status && info) {
+        if (info.length > 0) {
+          info.forEach(v => {
+            subscribeSatelliteIds.push(v.id)
+          })
+        }
       }
-      subscribeInfoList.forEach(function (item) {
-        subscribeSatelliteIds.push(item.id)
-      })
-      this.subscribeInfoList = subscribeInfoList
+      // for (let i in res) {
+      //   if (Object.prototype.hasOwnProperty.call(res, i)) {
+      //     subscribeInfoList = res[i]
+      //   }
+      // }
+      // 卫星ID
+      this.subscribeInfoList = info
       this.subscribeSatelliteIds = subscribeSatelliteIds
     },
     async getUserInfo () {

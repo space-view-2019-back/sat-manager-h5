@@ -126,6 +126,7 @@ export default {
     subscribeSatelliteIds: {
       deep: true,
       handler: function (satelliteIds) {
+        console.log(satelliteIds)
         let _this = this
         satelliteIds.forEach(function (satelliteId) {
           _this.getMissionList(satelliteId)

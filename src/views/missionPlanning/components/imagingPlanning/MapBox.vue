@@ -32,6 +32,7 @@ import moment from 'moment'
 // 高德经纬度转化
 import gcoord from 'gcoord'
 import L from 'leaflet'
+import { mapGetters } from 'vuex'
 // import * as Maps from '@/utils/map'
 // 深拷贝
 // import { cloneDeep } from 'lodash'
@@ -44,7 +45,7 @@ export default {
     return {
       map: null, // leaflet挂载对象
       mapOpt: {
-        zoom: 9,
+        zoom: 7,
         // + -放大缩小图标是否显示
         // zoomControl: false,
         // 默认显示区域
@@ -72,6 +73,7 @@ export default {
     vm.initMap()
   },
   computed: {
+    ...mapGetters(['geoJsonList']),
     concatLocationDetail () {
       return function (location) {
         const {
@@ -85,6 +87,11 @@ export default {
         }
         return `${pname}-${cityname}-${adname}-${address}`
       }
+    }
+  },
+  watch: {
+    geoJsonList (newData) {
+      this.scribeGeoJson(newData)
     }
   },
   methods: {
@@ -208,7 +215,7 @@ export default {
           }
         } = e
         const geoJson = layer.toGeoJSON()
-        console.log(geoJson)
+        geoJson.geometry.coordinates[0].reverse()
         let item = {}
         // 取当前时间 第三方库
         const createTime = moment().format('YYYY-MM-DD HH:mm:ss')
@@ -239,24 +246,29 @@ export default {
       })
       // 删除地图片事件
       vm.map.on('draw:deleted', function (e) {
+        console.log(e)
         const { layers: { _layers = null } } = e
-        let key = ''
+        let key = []
         if (_layers) {
           for (const keyId in _layers) {
-            key += keyId
+            if (Object.prototype.hasOwnProperty.call(_layers, keyId)) {
+              key.push(keyId)
+            }
           }
           const data = JSON.parse(localStorage.getItem('targetTable')) || []
           const manual = vm.manualList
-          for (let i = 0; i <= data.length; i++) {
-            if (data[i]._leaflet_id === +key) {
-              data.splice(i, 1)
-              manual.splice(i, 1)
-              store.dispatch('imagingPlanning/setManual', manual)
-              store.dispatch('imagingPlanning/setTarget', data)
-              localStorage.setItem('targetTable', JSON.stringify(data))
-              break
+          key.forEach(v => {
+            for (let i = 0; i <= data.length; i++) {
+              if (data[i]._leaflet_id === +v) {
+                data.splice(i, 1)
+                manual.splice(i, 1)
+                store.dispatch('imagingPlanning/setManual', manual)
+                store.dispatch('imagingPlanning/setTarget', data)
+                localStorage.setItem('targetTable', JSON.stringify(data))
+                break
+              }
             }
-          }
+          })
         }
       })
       // 图形已编辑并保存
@@ -290,6 +302,33 @@ export default {
           }
         }
       })
+    },
+    scribeGeoJson (data = []) {
+      const obj = {
+        startAreaGeoJson: '开始可见',
+        endAreaGeoJson: '结束可见',
+        visibleAreaGeoJson: '可见区域'
+      }
+      if (data.length > 0) {
+        data.forEach(v => {
+          for (const key in v) {
+            if (Object.prototype.hasOwnProperty.call(v, key)) {
+              if (key.indexOf('Json') !== -1) {
+                L.geoJSON(v[key], {
+                  style: function (feature) {
+                    console.log(feature)
+                    return { color: '#7C5B78' }
+                  }
+                }).bindPopup(function (layer) {
+                  return obj[key]
+                  // return layer.feature.properties.description
+                }).addTo(vm.map)
+              }
+              console.log(key)
+            }
+          }
+        })
+      }
     }
   }
 }
