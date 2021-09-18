@@ -534,7 +534,6 @@ export default {
       this.useOption = false
       this.queryCondition.satelliteId = this.satelliteId
       const res = await satelliteModel.queryParamRuleByCondition(this.queryCondition)
-      console.log(res)
       const {
         data: {
           info: {

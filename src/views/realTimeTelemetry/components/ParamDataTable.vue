@@ -596,7 +596,6 @@ export default {
      * 取消订阅单个遥测参数
      */
     async unsubscribeSingleParam (param) {
-      console.log(param)
       let cloneSubscribedParamIds = this.$objectUtil.deepClone(
         this.subscribedParamIds
       )

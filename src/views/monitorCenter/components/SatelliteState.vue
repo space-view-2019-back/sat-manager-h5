@@ -237,7 +237,6 @@ export default {
             })
             // eslint-disable-next-line no-eval
             let value = eval(tempExpression)
-            console.log(value)
             // 强制重新渲染
             item.id = this.$fun.getUUID()
           }
