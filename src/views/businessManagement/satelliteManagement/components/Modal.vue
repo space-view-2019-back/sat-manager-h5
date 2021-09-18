@@ -68,21 +68,19 @@
                     </el-select>
                   </el-form-item>
                 </el-col>
-                <el-col :span="8">
-                  <el-form-item label="可用地面站：" required>
-                    <el-select v-model="formData.stationIdList" clearable collapse-tags multiple placeholder="请选择地面站">
-                      <el-option
-                        v-for="item in stationOptions"
-                        :key="item.id"
-                        :disabled="item.disabled"
-                        :label="item.name"
-                        :value="item.id"
-                      >
-                      </el-option>
-                    </el-select>
-                  </el-form-item>
-                </el-col>
               </el-row>
+              <el-form-item label="可用地面站：" required>
+                <el-select style="width: 100%" v-model="formData.stationIdList" clearable multiple placeholder="请选择地面站">
+                  <el-option
+                    v-for="item in stationOptions"
+                    :key="item.id"
+                    :disabled="item.disabled"
+                    :label="item.name"
+                    :value="item.id"
+                  >
+                  </el-option>
+                </el-select>
+              </el-form-item>
               <el-form-item><h3>机器人配置</h3></el-form-item>
               <el-form-item>
                 <el-table ref="robotTable" :data="robotList" :loading="loading"
