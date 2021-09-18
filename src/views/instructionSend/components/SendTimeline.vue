@@ -111,7 +111,7 @@ import store from 'store/store'
 import { mapState } from 'vuex'
 import enums from '../enums/enums'
 import InstructionModel from 'api/sat-instruction/InstructionModel'
-import $ from '_jquery@3.6.0@jquery'
+import $ from 'jquery'
 
 export default {
   props: {

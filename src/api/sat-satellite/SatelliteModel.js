@@ -156,5 +156,13 @@ export default {
    * */
   queryParamRuleByCondition (parasm) {
     return axios.post(`${urlPath}/sat-satellite/paramRule/queryParamRuleByCondition`, parasm)
+  },
+  /**
+   * 删除卫星与机器人关联
+   * @param id 卫星id
+   * @param robotIds 机器人id
+   * */
+  removeRobot ({ id, robotIds }) {
+    return axios.post(`${urlPath}/sat-satellite/satelliteDingRobot/remove`, { id, robotIds })
   }
 }
