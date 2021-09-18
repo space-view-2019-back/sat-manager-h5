@@ -207,10 +207,17 @@ export default {
         } = res
         if (status) {
           const list = vm.robotIdList
+          const arr = []
           list.forEach(v => {
+            arr.push(v.dingRobotId)
             v.satelliteId = satelliteId
           })
-          return satelliteModel.addRelation(list)
+          const data = {
+            id: satelliteId,
+            robotIds: arr
+          }
+          if (list.length > 0) return satelliteModel.addRelation(list)
+          return satelliteModel.removeRobot(data)
         }
       }).then(res => {
         if (res.data.status) {
