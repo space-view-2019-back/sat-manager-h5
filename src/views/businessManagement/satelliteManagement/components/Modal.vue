@@ -91,8 +91,8 @@
                   <el-table-column label="选择" type="selection" width="55"/>
                 </el-table>
                 <span class="add-robot" @click="visible = true">
-              ＋新增机器人
-            </span>
+                  ＋新增机器人
+                </span>
               </el-form-item>
             </el-form>
           </el-tab-pane>

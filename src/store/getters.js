@@ -3,7 +3,8 @@ const getters = {
   manualList: state => state.imagingPlanning.manualList,
   subscribedUserConfig: state => state.realTimeDisplay.subscribedUserConfig,
   showGroup: state => state.paramQuery.showGroup,
-  geoJsonList: state => state.imagingPlanning.geoJsonList
+  geoJsonList: state => state.imagingPlanning.geoJsonList,
+  resultList: state => state.imagingPlanning.resultList
 }
 
 export default getters

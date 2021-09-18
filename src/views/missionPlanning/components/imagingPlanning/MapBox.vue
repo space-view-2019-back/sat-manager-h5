@@ -32,12 +32,27 @@ import moment from 'moment'
 // 高德经纬度转化
 import gcoord from 'gcoord'
 import L from 'leaflet'
+// 解决JSON转化的对象里的子项存在循环引用问题
+import circularJSON from 'circular-json'
+import { nanoid } from 'nanoid'
 import { mapGetters } from 'vuex'
 // import * as Maps from '@/utils/map'
 // 深拷贝
 // import { cloneDeep } from 'lodash'
 
 require('leaflet-draw')
+
+const obj = {
+  startAreaGeoJson: '开始可见',
+  endAreaGeoJson: '结束可见',
+  visibleAreaGeoJson: '可见区域'
+}
+const colors = {
+  startAreaGeoJson: '#20c997',
+  endAreaGeoJson: '#bac8ff',
+  visibleAreaGeoJson: '#99e9f2'
+}
+
 let vm
 export default {
   name: 'mapBox',
@@ -73,7 +88,7 @@ export default {
     vm.initMap()
   },
   computed: {
-    ...mapGetters(['geoJsonList']),
+    ...mapGetters(['geoJsonList', 'resultList']),
     concatLocationDetail () {
       return function (location) {
         const {
@@ -302,32 +317,70 @@ export default {
           }
         }
       })
+      console.log(vm.map)
+      store.dispatch('imagingPlanning/setMap', vm.map)
+      this.initJson()
+    },
+    initJson () {
+      const data = circularJSON.parse(localStorage.getItem('resultList')) || []
+      if (data.length > 0) {
+        const resultList = []
+        for (let i = 0; i < data.length; i++) {
+            const arr = []
+          console.log(data)
+            for (const key in data[i]) {
+              if (Object.prototype.hasOwnProperty.call(data[i], key)) {
+                if (key.indexOf('Json') !== -1) {
+                  const item = L.geoJSON(data[i][key], {
+                    style: function (feature) {
+                      const color = colors[key]
+                      return { color }
+                    }
+                  }).bindPopup(function (layer) {
+                    return obj[key]
+                    // return layer.feature.properties.description
+                  }).addTo(vm.map)
+                  arr.push(item)
+                }
+              }
+            }
+            data[i].list = arr
+            resultList.push(data[i])
+        }
+        localStorage.setItem('resultList', circularJSON.stringify(resultList))
+        store.dispatch('imagingPlanning/setResultList', resultList)
+      }
     },
     scribeGeoJson (data = []) {
-      const obj = {
-        startAreaGeoJson: '开始可见',
-        endAreaGeoJson: '结束可见',
-        visibleAreaGeoJson: '可见区域'
-      }
       if (data.length > 0) {
-        data.forEach(v => {
-          for (const key in v) {
-            if (Object.prototype.hasOwnProperty.call(v, key)) {
+        // 获取当前分析结果
+        const resultList = circularJSON.parse(localStorage.getItem('resultList')) || []
+        for (let i = 0; i < data.length; i++) {
+          const arr = []
+          for (const key in data[i]) {
+            if (Object.prototype.hasOwnProperty.call(data[i], key)) {
               if (key.indexOf('Json') !== -1) {
-                L.geoJSON(v[key], {
+                const item = L.geoJSON(data[i][key], {
                   style: function (feature) {
-                    console.log(feature)
-                    return { color: '#7C5B78' }
+                    const color = colors[key]
+                    return { color }
                   }
                 }).bindPopup(function (layer) {
                   return obj[key]
                   // return layer.feature.properties.description
                 }).addTo(vm.map)
+                arr.push(item)
               }
-              console.log(key)
             }
           }
-        })
+          const createTime = moment().format('YYYY-MM-DD HH:mm:ss')
+          data[i].list = arr
+          data[i].createTime = createTime
+          data[i].id = nanoid()
+          resultList.push(data[i])
+        }
+        localStorage.setItem('resultList', circularJSON.stringify(resultList))
+        store.dispatch('imagingPlanning/setResultList', resultList)
       }
     }
   }
