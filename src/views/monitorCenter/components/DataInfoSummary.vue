@@ -105,7 +105,6 @@ export default {
         }
         const res = await DataTransmissionTaskModel.listPaging(data)
         const { data: { info: { records = [] } } } = res
-        console.log(records)
         if (records.length > 0) {
           arr = [...arr, ...records]
         }

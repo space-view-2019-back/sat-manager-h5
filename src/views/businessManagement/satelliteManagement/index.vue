@@ -56,6 +56,7 @@ import CommonHeader from 'components/CommonHeader'
 import satelliteModel from 'api/sat-satellite/SatelliteModel'
 // 获取地面站
 import stationModel from 'api/sat-station/stationModel'
+import { cloneDeep } from 'lodash'
 
 let vm
 export default {
@@ -173,7 +174,7 @@ export default {
       this.checkNum = index
     },
     getSatelliteDetail (params) {
-      vm.form = params
+      vm.form = cloneDeep(params)
       vm.robotData = []
       vm.option = false
       const { id } = params
@@ -199,10 +200,9 @@ export default {
       // 新增或修改
       satelliteModel.addOrUpdateSatellite(vm.form).then(res => {
         const {
-          data,
-          data: { info: satelliteId }
+          data: { info: satelliteId, status }
         } = res
-        if (data.status) {
+        if (status) {
           const list = vm.robotIdList
           list.forEach(v => {
             v.satelliteId = satelliteId
