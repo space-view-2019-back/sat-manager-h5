@@ -159,10 +159,9 @@ export default {
   },
   /**
    * 删除卫星与机器人关联
-   * @param id 卫星id
-   * @param robotIds 机器人id
+   * @param params 卫星
    * */
-  removeRobot ({ id, robotIds }) {
-    return axios.post(`${urlPath}/sat-satellite/satelliteDingRobot/remove`, { id, robotIds })
+  removeRobot (params) {
+    return axios.post(`${urlPath}/sat-satellite/satelliteDingRobot/remove`, { data: JSON.stringify(params) })
   }
 }

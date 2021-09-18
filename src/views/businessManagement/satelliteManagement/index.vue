@@ -210,13 +210,13 @@ export default {
           const arr = []
           list.forEach(v => {
             arr.push(v.dingRobotId)
+            v.satelliteId = satelliteId
           })
-          console.log(list)
           const data = {
             id: satelliteId,
             robotIds: arr
           }
-          console.log(arr)
+          if (list.length > 0) return satelliteModel.addRelation(list)
           return satelliteModel.removeRobot(data)
         }
       }).then(res => {
