@@ -34,7 +34,6 @@ import gcoord from 'gcoord'
 import L from 'leaflet'
 // 解决JSON转化的对象里的子项存在循环引用问题
 import circularJSON from 'circular-json'
-import { nanoid } from 'nanoid'
 import { mapGetters } from 'vuex'
 // import * as Maps from '@/utils/map'
 // 深拷贝
@@ -376,7 +375,7 @@ export default {
           const createTime = moment().format('YYYY-MM-DD HH:mm:ss')
           data[i].list = arr
           data[i].createTime = createTime
-          data[i].id = nanoid()
+          data[i].id = this.$fun.getUUID()
           resultList.push(data[i])
         }
         localStorage.setItem('resultList', circularJSON.stringify(resultList))

@@ -48,7 +48,7 @@
 </template>
 
 <script>
-import { mapState } from '_vuex@3.6.2@vuex'
+import { mapState } from 'vuex'
 import StationModel from 'api/sat-station/StationModel'
 import InstructionModel from 'api/sat-instruction/InstructionModel'
 import SatelliteStationModel from 'api/sat-satellite/SatelliteStationModel'
