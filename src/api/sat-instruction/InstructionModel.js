@@ -63,22 +63,29 @@ export default {
    * @param telemetryPlanId 测控圈次id
    * @param insertType 节点插入位置
    * @param insList 指令id列表
+   * @param stationId 地面站id
    */
-  insertIns (telemetryPlanId, insertType, insList) {
+  insertIns (telemetryPlanId, insertType, insList, stationId) {
     return axios.post(`${globalVariable.baseUrl.satManager}/sat-instruction/instruction/insertIns`, {
       telemetryPlanId: telemetryPlanId,
       insertType: insertType,
-      insList: JSON.stringify(insList)
+      insList: JSON.stringify(insList),
+      stationId: stationId
     })
   },
   /**
    * 添加盲发指令
    * @param telemetryPlanId 测控圈次id
+   * @param insId 指令id
+   * @param stationId 地面站id
+   * @param satelliteId 卫星id
    */
-  insertBlindIns (telemetryPlanId, insId) {
+  insertBlindIns (telemetryPlanId, insId, stationId, satelliteId) {
     return axios.post(`${globalVariable.baseUrl.satManager}/sat-instruction/instruction/insertBlindIns`, {
       telemetryPlanId: telemetryPlanId,
-      insId: insId
+      insId: insId,
+      stationId: stationId,
+      satelliteId: satelliteId
     })
   },
   /**

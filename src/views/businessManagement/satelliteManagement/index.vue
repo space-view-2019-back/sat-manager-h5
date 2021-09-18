@@ -55,7 +55,7 @@ import SatelliteTable from './components/Table'
 import CommonHeader from 'components/CommonHeader'
 import satelliteModel from 'api/sat-satellite/SatelliteModel'
 // 获取地面站
-import stationModel from 'api/sat-station/stationModel'
+import StationModel from 'api/sat-station/StationModel'
 import { cloneDeep } from 'lodash'
 
 let vm
@@ -122,7 +122,7 @@ export default {
       Promise.all([
         satelliteModel.getSatelliteList(vm.query),
         satelliteModel.getConstellationList(),
-        stationModel.getStationList({})
+        StationModel.getStationList({})
       ]).then(res => {
         if (res[0].data.status) {
           const { data: { info } } = res[0]

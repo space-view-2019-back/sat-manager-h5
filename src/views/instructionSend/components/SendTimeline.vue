@@ -39,12 +39,12 @@
             :key="item.id"
             :timestamp="item.updateTime?item.updateTime:'...'"
             :color="getColorByStatus(item.sendStatus)"
-            :id="getInstructionSendStatusId(item.sendStatus)">
+            :id="getInstructionSendStatusId(item.processing)">
 
             <!-- 圈次未中止&&指令未开始发送则可以删除 -->
             <i
               v-if="queueStatus!==enums.queueStatus.INTERRUPTED.value &&
-              item.sendStatus===enums.queueStatus.HANDLE_WAITING.value"
+              item.sendStatus===enums.sendStatus.HANDLE_WAITING.value"
               class="el-icon-circle-close"
               @click="onRemoveIns(item.id)"/>
             <i
@@ -361,8 +361,8 @@ export default {
      * 获取各指令发送状态对应的类名
      */
     getInstructionSendStatusId () {
-      return function (sendStatus) {
-        if (sendStatus === 12) {
+      return function (processing) {
+        if (processing) {
           return 'currentSendingInstruction'
         }
         return ''
