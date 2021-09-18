@@ -1,10 +1,10 @@
 <template>
   <div class="satellite-main">
     <common-header
-      :isVisible="isVisible"
-      @sonEvent="sonEvent"
-      :loading="isLoading"
       :checkNum="checkNum"
+      :isVisible="isVisible"
+      :loading="isLoading"
+      @sonEvent="sonEvent"
     >
       <template slot="put-box">
         <div class="put-item">
@@ -22,29 +22,29 @@
         <div class="put-item">
           <span class="put-title">卫星查找：</span>
           <el-input
-            placeholder="请输入地面站"
-            v-model="query.cnName">
+            v-model="query.cnName"
+            placeholder="请输入地面站">
           </el-input>
         </div>
       </template>
     </common-header>
     <SatelliteTable
       ref="satelliteTable"
-      :table-data="tableData"
       :loading="isLoading"
       :options="options"
+      :table-data="tableData"
       @sonEvent="sonEvent"
     />
     <SatelliteModal
       :form="form"
-      :options="options"
       :is-visible.sync="isVisible"
       :option="option"
-      :station-options="stationOptions"
+      :options="options"
       :robot-data="robotData"
-      @sonEvent="sonEvent"
+      :satellite-id="satelliteId"
+      :station-options="stationOptions"
       @getRobotDetail="getRobotDetail"
-      :satellite-id = "satelliteId"
+      @sonEvent="sonEvent"
     />
   </div>
 </template>
@@ -167,9 +167,9 @@ export default {
     },
     // 同步选项
     changeNumericFun ({
-                        index,
-                        ids
-                      }) {
+      index,
+      ids
+    }) {
       vm.satelliteIds = ids
       this.checkNum = index
     },
@@ -200,7 +200,10 @@ export default {
       // 新增或修改
       satelliteModel.addOrUpdateSatellite(vm.form).then(res => {
         const {
-          data: { info: satelliteId, status }
+          data: {
+            info: satelliteId,
+            status
+          }
         } = res
         if (status) {
           const list = vm.robotIdList

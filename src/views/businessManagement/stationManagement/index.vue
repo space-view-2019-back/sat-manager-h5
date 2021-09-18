@@ -252,7 +252,7 @@ export default {
     },
     // 编辑一行数据
     editFun (row) {
-      vm.form = row
+      vm.form = cloneDeep(row)
       vm.option = false
       vm.isVisible = true
     },

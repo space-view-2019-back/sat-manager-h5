@@ -20,14 +20,9 @@ export default {
   },
   methods: {
     async getUserSubscribeList () {
-      let subscribeSatList = []
-      let queryType = 2
-      let promise = await SubscribeModel.querySubscribeInfo(queryType)
-      let res = promise.data.info
-      for (let i in res) {
-        subscribeSatList = subscribeSatList.concat(res[i])
-      }
-      this.$store.commit('subscribeInfo/SET_SUBSCRIBED_SATELLITES', subscribeSatList)
+      let res = await SubscribeModel.subscribableSatList()
+      const { data: { info } } = res
+      this.$store.commit('subscribeInfo/SET_SUBSCRIBED_SATELLITES', info)
     }
   }
 }

@@ -59,19 +59,28 @@
       </el-tab-pane>
       <el-tab-pane label="分析结果" name="third">
         <el-table
-          :data="addData"
+          :data="resultList"
           header-cell-class-name="table-header-style"
           stripe
+          @selection-change="resultSelectChange"
           style="width: 100%">
           <el-table-column type="selection" width="55"></el-table-column>
           <el-table-column label="序号" type="index" width="55"></el-table-column>
-          <el-table-column label="目标名称" prop="selection"></el-table-column>
-          <el-table-column label="需求类型" prop="selection"></el-table-column>
-          <el-table-column label="创建时间" prop="selection"></el-table-column>
+          <el-table-column label="目标名称" prop="selection">
+            <template slot-scope="scope">
+              <span> 目标 {{scope.$index}} </span>
+            </template>
+          </el-table-column>
+          <el-table-column label="需求类型">
+            <template>
+              <span> 可见范围需求 </span>
+            </template>
+          </el-table-column>
+          <el-table-column label="创建时间" prop="createTime"></el-table-column>
         </el-table>
         <div class="imaging-btn-list">
           <el-button class="tab-active-button">添加任务</el-button>
-          <el-button>删除结果</el-button>
+          <el-button @click="deleteResult">删除结果</el-button>
         </div>
       </el-tab-pane>
     </el-tabs>
@@ -134,35 +143,41 @@
           <el-input v-model="targetFrom.name" placeholder="请输入自定义任务名称"></el-input>
         </el-form-item>
         <el-form-item label="所选卫星">
-          <el-select v-model="targetFrom.region" placeholder="请选择活动区域">
-            <el-option label="区域一" value="shanghai"></el-option>
-            <el-option label="区域二" value="beijing"></el-option>
+          <el-select v-model="targetFrom.selectedSatIds" placeholder="请选择卫星">
+            <el-option
+              v-for="(item, index) in satellitesList"
+              :key="index"
+              :label="item.cnName"
+              :value="item.id">
+            </el-option>
           </el-select>
         </el-form-item>
         <el-form-item label="云量限制">
-          <el-input v-model="targetFrom.name" placeholder="云量百分百,0-100,默认25"></el-input>
+          <el-input v-model.number="targetFrom.cloudPercent" placeholder="云量百分百,0-100,默认25"></el-input>
         </el-form-item>
         <el-form-item label="需求时间">
           <el-date-picker
-            v-model="targetFrom.value"
-            end-placeholder="结束日期"
+            style="width: 100%"
+            v-model="targetFrom.timeRange"
+            type="daterange"
+            align="center"
             range-separator="至"
             start-placeholder="开始日期"
-            type="daterange">
+            end-placeholder="结束日期">
           </el-date-picker>
         </el-form-item>
 
         <el-form-item label="拍摄频次">
-          <el-input v-model="targetFrom.name" placeholder="云量百分百,0-100,默认25">
+          <el-input v-model="targetFrom.frequency" placeholder="云量百分百,0-100,默认25">
             <template slot="append">小时一次</template>
           </el-input>
         </el-form-item>
         <el-form-item label="任务优先级">
-          <el-input v-model="targetFrom.name" placeholder="0-100,数值越小优先级越高,默认为100">
+          <el-input v-model="targetFrom.priority" placeholder="0-100,数值越小优先级越高,默认为100">
           </el-input>
         </el-form-item>
         <el-form-item label="任务描述">
-          <el-input v-model="targetFrom.name" type="textarea">
+          <el-input v-model="targetFrom.demandDesc" type="textarea">
           </el-input>
         </el-form-item>
       </el-form>
@@ -181,6 +196,7 @@ import TargetModel from '@/api/sat-task/targetModel'
 import { mapGetters, mapState } from 'vuex'
 import store from 'store/store'
 import moment from 'moment'
+import SubscribeModel from 'api/sat-user/SubscribeModel'
 // 引入防抖函数
 // import { debounce } from 'lodash'
 
@@ -235,7 +251,9 @@ export default {
         label: '添加需求',
         type: 'text'
       }],
-      demandTable: []
+      demandTable: [],
+      satellitesList: [],
+      resultIds: []
     }
   },
   components: {
@@ -243,7 +261,7 @@ export default {
     CommonTable
   },
   computed: {
-    ...mapGetters(['targetTable', 'manualList', 'geoJsonList']),
+    ...mapGetters(['targetTable', 'manualList', 'geoJsonList', 'resultList']),
     ...mapState({
       orbit: state => state.missionPlanning.orbit,
       satellite: state => state.missionPlanning.satellite,
@@ -251,9 +269,17 @@ export default {
     })
   },
   created () {
-    // this.getNewTargetData()
+    this.getUserSubscribeList()
   },
   methods: {
+    // 获取订阅的卫星
+    async getUserSubscribeList () {
+      let res = await SubscribeModel.subscribableSatList()
+      const { data: { info, status } } = res
+      if (status) {
+        this.satellitesList = info
+      }
+    },
     // 切换tab
     handleClick (e) {
     },
@@ -301,8 +327,7 @@ export default {
         const { data: { info } } = res
         if (info[0].length > 0) {
           this.$message.success('分析成功')
-          const geoJsonList = this.geoJsonList
-          await store.dispatch('imagingPlanning/setGeoJson', [...geoJsonList, ...info[0]])
+          await store.dispatch('imagingPlanning/setGeoJson', [...info[0]])
         } else {
           this.$message.info('当前区域不可见')
         }
@@ -328,6 +353,7 @@ export default {
     clearAllTarget () {
       // this.targetTable = []
       this.manualList.forEach(v => {
+        console.log(v)
         v?.remove()
       })
       store.dispatch('imagingPlanning/setManual', [])
@@ -339,7 +365,7 @@ export default {
       row
     }) {
       const { _leaflet_id: id = null } = row
-      const index = this.manualList.map(v => v._leaflet_id).indexOf(id)
+      const index = this.targetTable.map(v => v._leaflet_id).indexOf(id)
       // 删除图形
       if (index > -1) {
         this.manualList[index]?.remove()
@@ -379,6 +405,20 @@ export default {
     clearTableSelection (ref) {
       this.$refs[ref]?.setCurrent(ref)
       // targetRef
+    },
+    resultSelectChange (e) {
+      console.log(e)
+      const arr = []
+      e.forEach(v => {
+        arr.push(v.id)
+      })
+      this.resultIds = arr
+    },
+    deleteResult () {
+      if (this.resultIds.length > 0) {
+        store.dispatch('imagingPlanning/delResultItem', this.resultIds)
+        this.resultIds = []
+      }
     }
   }
 }

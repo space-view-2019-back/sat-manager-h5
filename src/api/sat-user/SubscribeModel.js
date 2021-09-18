@@ -107,14 +107,14 @@ class UserProfileModel {
   }
 
   /**
-   * 用户可订阅的卫星
+   * 用户已订阅的卫星
    * */
   subscribableSatList () {
     return axios.post(`${urlPath}/sat-user/subscribe/subscribableSat`, {})
   }
 
   /**
-   * 用户已订阅的卫星
+   * 用户已订阅的卫星参数
    * */
   subscribableParam () {
     return axios.post(`${urlPath}/sat-user/subscribe/subscribableParam`, {})
