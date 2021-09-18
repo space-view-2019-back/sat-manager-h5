@@ -5,59 +5,97 @@
       <div class="send-time-line__operation-container">
         <p>指令队列进度</p>
         <div v-if="permissions.includes(`${menu.id}:manage`)">
-          <el-button v-if="queueStatus===1" type="plain" size="mini" @click="onSendStart">继续</el-button>
-          <el-button v-if="queueStatus===2" type="plain" size="mini" @click="onSendPause">暂停</el-button>
-          <!--<el-button  :disabled="queueStatus===0||queueStatus===3" type="plain" size="mini" @click="onSendFinish">停止</el-button>-->
+          <el-button
+            v-if="queueStatus===enums.queueStatus.STOPPED.value"
+            size="mini"
+            type="plain"
+            @click="onSendStart">
+            继续
+          </el-button>
+          <el-button
+            v-if="queueStatus===enums.queueStatus.STARTED.value"
+            size="mini"
+            type="plain"
+            @click="onSendPause">
+            暂停
+          </el-button>
+          <!--
+          <el-button
+            :disabled="[enums.queueStatus.INTERRUPTED.value,enums.queueStatus.NOT_START.value].indexOf(queueStatus)!==-1"
+            size="mini"
+            type="plain"
+            @click="onSendFinish">
+            停止
+          </el-button>
+          -->
         </div>
       </div>
 
       <div class="send-time-line__time-line-container">
         <el-timeline>
-          <el-timeline-item v-for="item in insTimeline.data" :key="item.id"
-                            :timestamp="item.updateTime?item.updateTime:'...'" placement="top"
-                            :color="getColorByStatus(item.sendStatus)">
-            <i v-if="item.sendStatus===0 && queueStatus!==0" class="el-icon-circle-close"
-               @click="onRemoveIns(item.id)"/>
-            <i v-else class="el-icon-remove-outline" style="cursor: default"/>
+          <el-timeline-item
+            placement="top"
+            v-for="item in insTimeline.data"
+            :key="item.id"
+            :timestamp="item.updateTime?item.updateTime:'...'"
+            :color="getColorByStatus(item.sendStatus)"
+            :id="getInstructionSendStatusId(item.sendStatus)">
+
+            <!-- 圈次未中止&&指令未开始发送则可以删除 -->
+            <i
+              v-if="queueStatus!==enums.queueStatus.INTERRUPTED.value &&
+              item.sendStatus===enums.queueStatus.HANDLE_WAITING.value"
+              class="el-icon-circle-close"
+              @click="onRemoveIns(item.id)"/>
+            <i
+              v-else
+              class="el-icon-remove-outline"
+              style="cursor: default"/>
+
+            <!-- 指令发送次数 -->
             <p v-html="`${item.description}<span style='color:green'>(发送次数${item.resendCount})</span>`"/>
-            <div v-if="[0,43].indexOf(item.sendStatus)===-1">
+
+            <!-- 指令参数判读显示 -->
+            <div v-if="item.sendStatus!==enums.sendStatus.HANDLE_WAITING.value">
               <!-- 指令前判 -->
               <div v-if="item.judgeLog && item.judgeLog.beforJudge"
                    class="send-time-line__judge-container">
                 <p>指令前判：</p>
                 <div>
                   <span v-for="(judgeItem,index) in item.judgeLog.beforJudge" :key="index">
-                    <span :style="{color:judgeItem.judgeStatus===2?'#e60000':'unset'}" v-html="judgeItem.description"/>
-                    <!-- 0"处理中" 1"处理成功" 2"处理失败" -->
-                      <i :class="{ 'el-icon-loading': judgeItem.judgeStatus===0
-                        ,'el-icon-circle-check': judgeItem.judgeStatus===1
-                        ,'el-icon-circle-close': judgeItem.judgeStatus===2}"/>
+                    <span
+                      :style="{color:judgeItem.judgeStatus===enums.judgeStatus.FAIL.value?'#e60000':'unset'}"
+                      v-html="judgeItem.description"/>
+                      <i :class="getInstructionJudgeStatusClass(judgeItem.judgeStatus)"/>
                   </span>
                 </div>
               </div>
+
               <!--  指令发送 -->
               <div v-if="item.judgeLog && item.judgeLog.sendStation"
                    class="send-time-line__judge-container">
                 <p>指令发送：</p>
                 <div>
                   <span v-for="(judgeItem,index) in item.judgeLog.sendStation" :key="index">
-                    <span :style="{color:judgeItem.judgeStatus===2?'#e60000':'unset'}" v-html="judgeItem.description"/>
-                      <i :class="{ 'el-icon-loading': judgeItem.judgeStatus===0
-                        ,'el-icon-circle-check': judgeItem.judgeStatus===1
-                        ,'el-icon-circle-close': judgeItem.judgeStatus===2}"/>
+                    <span
+                      :style="{color:judgeItem.judgeStatus===enums.judgeStatus.FAIL.value?'#e60000':'unset'}"
+                      v-html="judgeItem.description"/>
+                      <i :class="getInstructionJudgeStatusClass(judgeItem.judgeStatus)"/>
                   </span>
                 </div>
               </div>
+
+              <!-- 指令后判 -->
               <div v-if="item.judgeLog && item.judgeLog.afterJudge"
                    class="send-time-line__judge-container">
                 <p>指令后判：</p>
                 <div>
                   <span v-for="(judgeItem,index) in item.judgeLog.afterJudge" :key="index">
-                    <span :style="{color:judgeItem.judgeStatus===2?'#e60000':'unset'}" v-html="judgeItem.description"/>
-                      <i :class="{ 'el-icon-loading': judgeItem.judgeStatus===0
-                        ,'el-icon-circle-check': judgeItem.judgeStatus===1
-                        ,'el-icon-circle-close': judgeItem.judgeStatus===2}"/>
-                  </span>
+                    <span
+                      :style="{color:judgeItem.judgeStatus===enums.judgeStatus.FAIL.value?'#e60000':'unset'}"
+                      v-html="judgeItem.description"/>
+                      <i :class="getInstructionJudgeStatusClass(judgeItem.judgeStatus)"/>
+                    </span>
                 </div>
               </div>
             </div>
@@ -69,10 +107,11 @@
 </template>
 
 <script>
-
-import { mapState } from 'vuex'
 import store from 'store/store'
+import { mapState } from 'vuex'
+import enums from '../enums/enums'
 import InstructionModel from 'api/sat-instruction/InstructionModel'
+import $ from '_jquery@3.6.0@jquery'
 
 export default {
   props: {
@@ -85,6 +124,9 @@ export default {
   },
   data () {
     return {
+      enums: enums,
+      isAutoFocus: true, // 否是自动聚焦到当前正发送指令
+      autoFocusTimeoutId: null, // 自动启用聚焦功能的定时器
       /**
        * 圈次状态
        * 0-中止 1-暂停 2-正常 3-未过境
@@ -107,6 +149,10 @@ export default {
   },
   created () {
     this.initStepWS()
+  },
+  async mounted () {
+    this.startAutoFocusOnCurrentIns()
+    this.smartSuspendAutoFocus()
   },
   methods: {
     /**
@@ -249,6 +295,54 @@ export default {
         })
         this.insTimeline.data.splice(index, 1)
       }
+    },
+    /**
+     * 获取指令前判、发送地面站、后判状态显示的样式
+     */
+    getInstructionJudgeStatusClass (judgeStatus) {
+      let classMap = {}
+      classMap[this.enums.judgeStatus.JUDGING.value] = 'el-icon-loading'
+      classMap[this.enums.judgeStatus.SUCCESS.value] = 'el-icon-circle-check'
+      classMap[this.enums.judgeStatus.FAIL.value] = 'el-icon-circle-close'
+      return classMap[judgeStatus]
+    },
+    /**
+     * 自动聚焦到当前正发送指令
+     */
+    startAutoFocusOnCurrentIns () {
+      setInterval(() => {
+        if (!this.isAutoFocus) {
+          return
+        }
+        const timeLineContainer = $($('.send-time-line__time-line-container')[0])
+        let scrollToContainer = timeLineContainer.find('#currentSendingInstruction')
+        if (!scrollToContainer.length) {
+          return
+        }
+        /* 自动聚焦 */
+        timeLineContainer.animate({
+          scrollTop: $(scrollToContainer).offset().top - $(timeLineContainer).offset().top + $(timeLineContainer).scrollTop()
+        }, 200)
+      }, 1000)
+    },
+    /**
+     * 鼠标滚动发送进度栏时自动暂停
+     */
+    smartSuspendAutoFocus () {
+      document.getElementsByClassName('el-timeline')[0]
+        .addEventListener('wheel', () => {
+          this.isAutoFocus = false
+          if (this.autoFocusTimeoutId) {
+            /* 暂停自动聚焦 */
+            clearInterval(this.autoFocusTimeoutId)
+            this.autoFocusTimeoutId = null
+          }
+          /* 开始自动聚焦启用计时器 */
+          this.autoFocusTimeoutId = setTimeout(() => {
+            /* 启用自动聚焦 */
+            this.isAutoFocus = true
+          }, 3000)
+        })
     }
   },
   computed: {
@@ -261,6 +355,17 @@ export default {
           return 'rgb(56,160,255)'
         }
         return 'rgb(255,255,255)'
+      }
+    },
+    /**
+     * 获取各指令发送状态对应的类名
+     */
+    getInstructionSendStatusId () {
+      return function (sendStatus) {
+        if (sendStatus === 12) {
+          return 'currentSendingInstruction'
+        }
+        return ''
       }
     }
   },
@@ -282,8 +387,10 @@ export default {
       this.sendStepWSMessage(JSON.stringify(connectKey))
 
       /* !!!!!!!!!!!!!测试数据 */
-      // let testData = '[{"id":"1","description":"256 程控指令块（顺序回放数传-精河站-1,起始时间：2021-04-28 00:23:07）","sendStatus":12,"updateTime":"2021-05-20 16:04:29","queueStatus":2,"judgeLog":{"beforJudge":[{"id":"1352055691396911104","description":"YY005 >>B7：测控A载波锁定状态(锁定)","sendStatus":2,"updateTime":"2021-05-20 16:04:14","queueStatus":2,"judgeLog":null,"paramData":null},{"id":"1352055729363750912","description":"YY006 >>B6：测控A遥控副载波锁定状态(锁定)","sendStatus":2,"updateTime":"2021-05-20 16:04:21","queueStatus":2,"judgeLog":null,"paramData":null},{"id":"1352055684765716480","description":"YY013 >>B7：测控A接收本振锁定状态(锁定)","sendStatus":2,"updateTime":"2021-05-20 16:04:29","queueStatus":2,"judgeLog":null,"paramData":null},{"id":"1352055722996797440","description":"YY014 >>B6：测控A发射本振锁定状态","sendStatus":0,"updateTime":null,"queueStatus":2,"judgeLog":null,"paramData":null},{"id":"1352055938353336320","description":"YY021 >>B7：测控B载波锁定状态","sendStatus":0,"updateTime":null,"queueStatus":2,"judgeLog":null,"paramData":null},{"id":"1352055711537958912","description":"YY022 >>B6：测控B遥控副载波锁定状态","sendStatus":0,"updateTime":null,"queueStatus":2,"judgeLog":null,"paramData":null},{"id":"1352055668416319488","description":"YY029 >>B7：测控B接收本振锁定状态","sendStatus":0,"updateTime":null,"queueStatus":2,"judgeLog":null,"paramData":null},{"id":"1352055707226214400","description":"YY030 >>B6：测控B发射本振锁定状态","sendStatus":0,"updateTime":null,"queueStatus":2,"judgeLog":null,"paramData":null}],"sendStation":[{"id":"1","description":"指令发往地面站","sendStatus":0,"updateTime":null,"queueStatus":2,"judgeLog":null,"paramData":null}],"afterJudge":[{"id":"1352055668617646080","description":"XS014 B7~B5:上注指令结果","sendStatus":0,"updateTime":null,"queueStatus":2,"judgeLog":null,"paramData":null},{"id":"1352055708635500544","description":"XS012 上注指令接收计数","sendStatus":0,"updateTime":null,"queueStatus":2,"judgeLog":null,"paramData":null},{"id":"1352055729044983808","description":"XS022 B14~B12：程控上注标志","sendStatus":0,"updateTime":null,"queueStatus":2,"judgeLog":null,"paramData":null}]},"paramData":[{"paraCode":"YY005","paraName":">>B7：测控A载波锁定状态","rawValue":"01","paramValue":1,"paramValueDetail":"1-锁定","satelliteTime":"2021-04-27 22:43:18","insertTime":"2021-05-20 16:02:02","paramId":"1352055691396911104"},{"paraCode":"YY006","paraName":">>B6：测控A遥控副载波锁定状态","rawValue":"01","paramValue":1,"paramValueDetail":"1-锁定","satelliteTime":"2021-04-27 22:43:18","insertTime":"2021-05-20 16:02:02","paramId":"1352055729363750912"},{"paraCode":"YY013","paraName":">>B7：测控A接收本振锁定状态","rawValue":"01","paramValue":1,"paramValueDetail":"1-锁定","satelliteTime":"2021-04-27 22:41:10","insertTime":"2021-05-20 16:04:20","paramId":"1352055684765716480"},{"paraCode":"YY005","paraName":">>B7：测控A载波锁定状态","rawValue":"01","paramValue":1,"paramValueDetail":"1-锁定","satelliteTime":"2021-04-27 22:43:18","insertTime":"2021-05-20 16:02:02","paramId":"1352055691396911104"},{"paraCode":"YY006","paraName":">>B6：测控A遥控副载波锁定状态","rawValue":"01","paramValue":1,"paramValueDetail":"1-锁定","satelliteTime":"2021-04-27 22:43:18","insertTime":"2021-05-20 16:02:02","paramId":"1352055729363750912"},{"paraCode":"YY013","paraName":">>B7：测控A接收本振锁定状态","rawValue":"01","paramValue":1,"paramValueDetail":"1-锁定","satelliteTime":"2021-04-27 22:41:10","insertTime":"2021-05-20 16:04:20","paramId":"1352055684765716480"},{"paraCode":"YY005","paraName":">>B7：测控A载波锁定状态","rawValue":"01","paramValue":1,"paramValueDetail":"1-锁定","satelliteTime":"2021-04-27 22:43:18","insertTime":"2021-05-20 16:02:02","paramId":"1352055691396911104"},{"paraCode":"YY006","paraName":">>B6：测控A遥控副载波锁定状态","rawValue":"01","paramValue":1,"paramValueDetail":"1-锁定","satelliteTime":"2021-04-27 22:43:18","insertTime":"2021-05-20 16:02:02","paramId":"1352055729363750912"},{"paraCode":"YY013","paraName":">>B7：测控A接收本振锁定状态","rawValue":"01","paramValue":1,"paramValueDetail":"1-锁定","satelliteTime":"2021-04-27 22:41:10","insertTime":"2021-05-20 16:04:20","paramId":"1352055684765716480"}]},{"id":"2","description":"256 数据块1--程控指令块1(起始时间：2021/04/28 02:26:14）","sendStatus":0,"updateTime":null,"queueStatus":2,"judgeLog":null,"paramData":null},{"id":"3","description":"256 数据块2--程控数据块2(凝视成像存储不下传（图像）指令模板，起始时间：2021/04/28 02:26:14）","sendStatus":0,"updateTime":null,"queueStatus":2,"judgeLog":null,"paramData":null},{"id":"4","description":"256 数据块1--程控指令块3(起始时间：2021/04/28 03:55:54）","sendStatus":0,"updateTime":null,"queueStatus":2,"judgeLog":null,"paramData":null},{"id":"5","description":"256 数据块2--程控数据块4(凝视成像存储不下传（图像）指令模板，起始时间：2021/04/28 03:55:54）","sendStatus":0,"updateTime":null,"queueStatus":2,"judgeLog":null,"paramData":null},{"id":"6","description":"256 数据块1--程控指令块5(起始时间：2021/04/28 05:37:53）","sendStatus":0,"updateTime":null,"queueStatus":2,"judgeLog":null,"paramData":null},{"id":"7","description":"256 数据块2--程控数据块6(凝视成像存储不下传（图像）指令模板，起始时间：2021/04/28 05:37:53）","sendStatus":0,"updateTime":null,"queueStatus":2,"judgeLog":null,"paramData":null},{"id":"8","description":"256 数据块1--程控指令块7(起始时间：2021/04/28 07:04:03）","sendStatus":0,"updateTime":null,"queueStatus":2,"judgeLog":null,"paramData":null},{"id":"9","description":"256 数据块2--程控数据块8(视频成像指令模板，起始时间：2021/04/28 07:04:03）","sendStatus":0,"updateTime":null,"queueStatus":2,"judgeLog":null,"paramData":null},{"id":"10","description":"256 数据块1--程控指令块9(起始时间：2021/04/28 08:37:46）","sendStatus":0,"updateTime":null,"queueStatus":2,"judgeLog":null,"paramData":null},{"id":"11","description":"256 数据块2--程控数据块10(凝视成像存储不下传（图像）指令模板，起始时间：2021/04/28 08:37:46）","sendStatus":0,"updateTime":null,"queueStatus":2,"judgeLog":null,"paramData":null},{"id":"12","description":"256 程控指令块（顺序回放数传-七台河站-1,起始时间：2021-04-28 10:12:12）","sendStatus":0,"updateTime":null,"queueStatus":2,"judgeLog":null,"paramData":null},{"id":"13","description":"256 数据块1--程控指令块11(起始时间：2021/04/28 11:57:33）","sendStatus":0,"updateTime":null,"queueStatus":2,"judgeLog":null,"paramData":null},{"id":"14","description":"256 数据块2--程控数据块12(凝视成像存储不下传（图像）指令模板，起始时间：2021/04/28 11:57:33）","sendStatus":0,"updateTime":null,"queueStatus":2,"judgeLog":null,"paramData":null},{"id":"15","description":"256 程控指令块（视频回放数传-精河站-1,起始时间：2021-04-28 13:22:31）","sendStatus":0,"updateTime":null,"queueStatus":2,"judgeLog":null,"paramData":null},{"id":"16","description":"256 数据块1--程控指令块13(起始时间：2021/04/28 14:55:25）","sendStatus":0,"updateTime":null,"queueStatus":2,"judgeLog":null,"paramData":null},{"id":"17","description":"256 数据块2--程控数据块14(凝视成像存储不下传（图像）指令模板，起始时间：2021/04/28 14:55:25）","sendStatus":0,"updateTime":null,"queueStatus":2,"judgeLog":null,"paramData":null},{"id":"18","description":"256 数据块1--程控指令块15(起始时间：2021/04/28 16:41:52）","sendStatus":0,"updateTime":null,"queueStatus":2,"judgeLog":null,"paramData":null},{"id":"19","description":"256 数据块2--程控数据块16(凝视成像存储不下传（图像）指令模板，起始时间：2021/04/28 16:41:52）","sendStatus":0,"updateTime":null,"queueStatus":2,"judgeLog":null,"paramData":null},{"id":"20","description":"256 数据块1--程控指令块17(起始时间：2021/04/28 18:18:13）","sendStatus":0,"updateTime":null,"queueStatus":2,"judgeLog":null,"paramData":null},{"id":"21","description":"256 数据块2--程控数据块18(凝视成像存储不下传（图像）指令模板，起始时间：2021/04/28 18:18:13）","sendStatus":0,"updateTime":null,"queueStatus":2,"judgeLog":null,"paramData":null},{"id":"22","description":"256 数据块1--程控指令块19(起始时间：2021/04/28 19:44:13）","sendStatus":0,"updateTime":null,"queueStatus":2,"judgeLog":null,"paramData":null},{"id":"23","description":"256 数据块2--程控数据块20(凝视成像存储不下传（图像）指令模板，起始时间：2021/04/28 19:44:13）","sendStatus":0,"updateTime":null,"queueStatus":2,"judgeLog":null,"paramData":null},{"id":"24","description":"256 数据块1--程控指令块21(起始时间：2021/04/28 21:32:02）","sendStatus":0,"updateTime":null,"queueStatus":2,"judgeLog":null,"paramData":null},{"id":"25","description":"256 数据块2--程控数据块22(凝视成像存储不下传（图像）指令模板，起始时间：2021/04/28 21:32:02）","sendStatus":0,"updateTime":null,"queueStatus":2,"judgeLog":null,"paramData":null},{"id":"26","description":"256 程控指令块（顺序回放数传-郑州站,起始时间：2021-04-28 22:23:12）","sendStatus":0,"updateTime":null,"queueStatus":2,"judgeLog":null,"paramData":null}]'
-      // this.handleStepWSMessage(testData)
+      // setTimeout(() => {
+      //   let testData = '{"queueStatus":0,"queueStatusDesc":"卫星出境，指令队列中止..","messageList":[{"id":"1437704318114181121","description":" 17103020指令块_在轨测控模块测控弧段内重启指令块","judgeStatus":null,"updateTime":"2021-09-16 09:17:32","instructionSendType":1,"judgeLog":{"beforJudge":[{"id":"902","description":"待计算表达式：<br/>B15:程控指令允许执行标志 == 使能 <br/>【并且】((B7:遥控通道载波和伪码同步锁定 ==锁定 <br/>【并且】 B6:遥控通道位同步锁定 ==锁定 <br/>【并且】 X频段测控单元A电流 > 0.2 ) <br/>【或者】 (>>B7:遥控通道载波和伪码同步锁定 ==锁定 <br/>【并且】 >>B6:遥控通道位同步锁定 ==锁定  <br/>【并且】 X频段测控单元B电流 > 0.70)) <br/>预期计算结果：true","judgeStatus":1}],"sendStation":[{"id":"1437704318114181121","description":"指令发往地面站","judgeStatus":1}],"afterJudge":[{"id":"1401213402960887808","description":"XS013 上注指令接收计数+1","judgeStatus":1},{"id":"903","description":"待计算表达式：<br/>B7~B5:上注指令结果 == 上注帧正确 <br/>【并且】 B14~B12：程控数据块上注标志 == 成功 <br/>预期计算结果：true","judgeStatus":1}]},"paramData":[],"sendStatus":41,"resendCount":1},{"id":"1437704318118375426","description":"1700数据块_按文件号回放模式数据块","judgeStatus":null,"updateTime":"2021-09-16 09:17:38","instructionSendType":1,"judgeLog":{"beforJudge":[{"id":"902","description":"待计算表达式：<br/>B15:程控指令允许执行标志 == 使能 <br/>【并且】((B7:遥控通道载波和伪码同步锁定 ==锁定 <br/>【并且】 B6:遥控通道位同步锁定 ==锁定 <br/>【并且】 X频段测控单元A电流 > 0.2 ) <br/>【或者】 (>>B7:遥控通道载波和伪码同步锁定 ==锁定 <br/>【并且】 >>B6:遥控通道位同步锁定 ==锁定  <br/>【并且】 X频段测控单元B电流 > 0.70)) <br/>预期计算结果：true","judgeStatus":1}],"sendStation":[{"id":"1437704318118375426","description":"指令发往地面站","judgeStatus":1}],"afterJudge":[{"id":"1401213402960887808","description":"XS013 上注指令接收计数+1","judgeStatus":1},{"id":"903","description":"待计算表达式：<br/>B7~B5:上注指令结果 == 上注帧正确 <br/>【并且】 B14~B12：程控数据块上注标志 == 成功 <br/>预期计算结果：true","judgeStatus":1}]},"paramData":[],"sendStatus":41,"resendCount":1},{"id":"1437704318118375427","description":"1700指令块_按文件号回放模式指令块","judgeStatus":null,"updateTime":"2021-09-16 09:17:43","instructionSendType":1,"judgeLog":{"beforJudge":[{"id":"902","description":"待计算表达式：<br/>B15:程控指令允许执行标志 == 使能 <br/>【并且】((B7:遥控通道载波和伪码同步锁定 ==锁定 <br/>【并且】 B6:遥控通道位同步锁定 ==锁定 <br/>【并且】 X频段测控单元A电流 > 0.2 ) <br/>【或者】 (>>B7:遥控通道载波和伪码同步锁定 ==锁定 <br/>【并且】 >>B6:遥控通道位同步锁定 ==锁定  <br/>【并且】 X频段测控单元B电流 > 0.70)) <br/>预期计算结果：true","judgeStatus":1}],"sendStation":[{"id":"1437704318118375427","description":"指令发往地面站","judgeStatus":1}],"afterJudge":[{"id":"1401213402960887808","description":"XS013 上注指令接收计数+1","judgeStatus":1},{"id":"903","description":"待计算表达式：<br/>B7~B5:上注指令结果 == 上注帧正确 <br/>【并且】 B14~B12：程控数据块上注标志 == 成功 <br/>预期计算结果：true","judgeStatus":1}]},"paramData":[],"sendStatus":41,"resendCount":1},{"id":"1437704318118375428","description":"1702数据块_目标侧摆角和俯仰角设置数据块","judgeStatus":null,"updateTime":"2021-09-16 09:17:48","instructionSendType":1,"judgeLog":{"beforJudge":[{"id":"902","description":"待计算表达式：<br/>B15:程控指令允许执行标志 == 使能 <br/>【并且】((B7:遥控通道载波和伪码同步锁定 ==锁定 <br/>【并且】 B6:遥控通道位同步锁定 ==锁定 <br/>【并且】 X频段测控单元A电流 > 0.2 ) <br/>【或者】 (>>B7:遥控通道载波和伪码同步锁定 ==锁定 <br/>【并且】 >>B6:遥控通道位同步锁定 ==锁定  <br/>【并且】 X频段测控单元B电流 > 0.70)) <br/>预期计算结果：true","judgeStatus":1}],"sendStation":[{"id":"1437704318118375428","description":"指令发往地面站","judgeStatus":1}],"afterJudge":[{"id":"1401213402960887808","description":"XS013 上注指令接收计数+1","judgeStatus":1},{"id":"903","description":"待计算表达式：<br/>B7~B5:上注指令结果 == 上注帧正确 <br/>【并且】 B14~B12：程控数据块上注标志 == 成功 <br/>预期计算结果：true","judgeStatus":1}]},"paramData":[],"sendStatus":41,"resendCount":1},{"id":"1437704318118375429","description":"1702指令块_记录模式指令块","judgeStatus":null,"updateTime":"2021-09-16 09:17:53","instructionSendType":1,"judgeLog":{"beforJudge":[{"id":"902","description":"待计算表达式：<br/>B15:程控指令允许执行标志 == 使能 <br/>【并且】((B7:遥控通道载波和伪码同步锁定 ==锁定 <br/>【并且】 B6:遥控通道位同步锁定 ==锁定 <br/>【并且】 X频段测控单元A电流 > 0.2 ) <br/>【或者】 (>>B7:遥控通道载波和伪码同步锁定 ==锁定 <br/>【并且】 >>B6:遥控通道位同步锁定 ==锁定  <br/>【并且】 X频段测控单元B电流 > 0.70)) <br/>预期计算结果：true","judgeStatus":1}],"sendStation":[{"id":"1437704318118375429","description":"指令发往地面站","judgeStatus":1}],"afterJudge":[{"id":"1401213402960887808","description":"XS013 上注指令接收计数+1","judgeStatus":1},{"id":"903","description":"待计算表达式：<br/>B7~B5:上注指令结果 == 上注帧正确 <br/>【并且】 B14~B12：程控数据块上注标志 == 成功 <br/>预期计算结果：true","judgeStatus":1}]},"paramData":[],"sendStatus":41,"resendCount":1},{"id":"1437704318118375430","description":"1707数据块_目标侧摆角和俯仰角设置数据块","judgeStatus":null,"updateTime":"2021-09-16 09:17:59","instructionSendType":1,"judgeLog":{"beforJudge":[{"id":"902","description":"待计算表达式：<br/>B15:程控指令允许执行标志 == 使能 <br/>【并且】((B7:遥控通道载波和伪码同步锁定 ==锁定 <br/>【并且】 B6:遥控通道位同步锁定 ==锁定 <br/>【并且】 X频段测控单元A电流 > 0.2 ) <br/>【或者】 (>>B7:遥控通道载波和伪码同步锁定 ==锁定 <br/>【并且】 >>B6:遥控通道位同步锁定 ==锁定  <br/>【并且】 X频段测控单元B电流 > 0.70)) <br/>预期计算结果：true","judgeStatus":1}],"sendStation":[{"id":"1437704318118375430","description":"指令发往地面站","judgeStatus":1}],"afterJudge":[{"id":"1401213402960887808","description":"XS013 上注指令接收计数+1","judgeStatus":1},{"id":"903","description":"待计算表达式：<br/>B7~B5:上注指令结果 == 上注帧正确 <br/>【并且】 B14~B12：程控数据块上注标志 == 成功 <br/>预期计算结果：true","judgeStatus":1}]},"paramData":[],"sendStatus":41,"resendCount":1},{"id":"1437704318118375431","description":"1707指令块_记录模式指令块","judgeStatus":null,"updateTime":"2021-09-16 09:18:04","instructionSendType":1,"judgeLog":{"beforJudge":[{"id":"902","description":"待计算表达式：<br/>B15:程控指令允许执行标志 == 使能 <br/>【并且】((B7:遥控通道载波和伪码同步锁定 ==锁定 <br/>【并且】 B6:遥控通道位同步锁定 ==锁定 <br/>【并且】 X频段测控单元A电流 > 0.2 ) <br/>【或者】 (>>B7:遥控通道载波和伪码同步锁定 ==锁定 <br/>【并且】 >>B6:遥控通道位同步锁定 ==锁定  <br/>【并且】 X频段测控单元B电流 > 0.70)) <br/>预期计算结果：true","judgeStatus":1}],"sendStation":[{"id":"1437704318118375431","description":"指令发往地面站","judgeStatus":1}],"afterJudge":[{"id":"1401213402960887808","description":"XS013 上注指令接收计数+1","judgeStatus":1},{"id":"903","description":"待计算表达式：<br/>B7~B5:上注指令结果 == 上注帧正确 <br/>【并且】 B14~B12：程控数据块上注标志 == 成功 <br/>预期计算结果：true","judgeStatus":1}]},"paramData":[],"sendStatus":41,"resendCount":1},{"id":"1437704318122569729","description":"1710数据块_目标侧摆角和俯仰角设置数据块","judgeStatus":null,"updateTime":"2021-09-16 09:18:09","instructionSendType":1,"judgeLog":{"beforJudge":[{"id":"902","description":"待计算表达式：<br/>B15:程控指令允许执行标志 == 使能 <br/>【并且】((B7:遥控通道载波和伪码同步锁定 ==锁定 <br/>【并且】 B6:遥控通道位同步锁定 ==锁定 <br/>【并且】 X频段测控单元A电流 > 0.2 ) <br/>【或者】 (>>B7:遥控通道载波和伪码同步锁定 ==锁定 <br/>【并且】 >>B6:遥控通道位同步锁定 ==锁定  <br/>【并且】 X频段测控单元B电流 > 0.70)) <br/>预期计算结果：true","judgeStatus":1}],"sendStation":[{"id":"1437704318122569729","description":"指令发往地面站","judgeStatus":1}],"afterJudge":[{"id":"1401213402960887808","description":"XS013 上注指令接收计数+1","judgeStatus":1},{"id":"903","description":"待计算表达式：<br/>B7~B5:上注指令结果 == 上注帧正确 <br/>【并且】 B14~B12：程控数据块上注标志 == 成功 <br/>预期计算结果：true","judgeStatus":1}]},"paramData":[],"sendStatus":41,"resendCount":1},{"id":"1437704318122569730","description":"1710指令块_记录模式指令块","judgeStatus":null,"updateTime":"2021-09-16 09:18:15","instructionSendType":1,"judgeLog":{"beforJudge":[{"id":"902","description":"待计算表达式：<br/>B15:程控指令允许执行标志 == 使能 <br/>【并且】((B7:遥控通道载波和伪码同步锁定 ==锁定 <br/>【并且】 B6:遥控通道位同步锁定 ==锁定 <br/>【并且】 X频段测控单元A电流 > 0.2 ) <br/>【或者】 (>>B7:遥控通道载波和伪码同步锁定 ==锁定 <br/>【并且】 >>B6:遥控通道位同步锁定 ==锁定  <br/>【并且】 X频段测控单元B电流 > 0.70)) <br/>预期计算结果：true","judgeStatus":1}],"sendStation":[{"id":"1437704318122569730","description":"指令发往地面站","judgeStatus":1}],"afterJudge":[{"id":"1401213402960887808","description":"XS013 上注指令接收计数+1","judgeStatus":1},{"id":"903","description":"待计算表达式：<br/>B7~B5:上注指令结果 == 上注帧正确 <br/>【并且】 B14~B12：程控数据块上注标志 == 成功 <br/>预期计算结果：true","judgeStatus":1}]},"paramData":[],"sendStatus":41,"resendCount":1},{"id":"1437704318122569731","description":"我是发送中测试指令","judgeStatus":null,"updateTime":"2021-09-16 09:18:21","instructionSendType":1,"judgeLog":{"beforJudge":[{"id":"902","description":"待计算表达式：<br/>B15:程控指令允许执行标志 == 使能 <br/>【并且】((B7:遥控通道载波和伪码同步锁定 ==锁定 <br/>【并且】 B6:遥控通道位同步锁定 ==锁定 <br/>【并且】 X频段测控单元A电流 > 0.2 ) <br/>【或者】 (>>B7:遥控通道载波和伪码同步锁定 ==锁定 <br/>【并且】 >>B6:遥控通道位同步锁定 ==锁定  <br/>【并且】 X频段测控单元B电流 > 0.70)) <br/>预期计算结果：true","judgeStatus":1}],"sendStation":[{"id":"1437704318122569731","description":"指令发往地面站","judgeStatus":1}],"afterJudge":[{"id":"1401213402960887808","description":"XS013 上注指令接收计数+1","judgeStatus":1},{"id":"903","description":"待计算表达式：<br/>B7~B5:上注指令结果 == 上注帧正确 <br/>【并且】 B14~B12：程控数据块上注标志 == 成功 <br/>预期计算结果：true","judgeStatus":1}]},"paramData":[],"sendStatus":12,"resendCount":1},{"id":"1437704318122569732","description":"1712数据块_按文件号回放模式数据块","judgeStatus":null,"updateTime":"2021-09-16 09:18:27","instructionSendType":1,"judgeLog":{"beforJudge":[{"id":"902","description":"待计算表达式：<br/>B15:程控指令允许执行标志 == 使能 <br/>【并且】((B7:遥控通道载波和伪码同步锁定 ==锁定 <br/>【并且】 B6:遥控通道位同步锁定 ==锁定 <br/>【并且】 X频段测控单元A电流 > 0.2 ) <br/>【或者】 (>>B7:遥控通道载波和伪码同步锁定 ==锁定 <br/>【并且】 >>B6:遥控通道位同步锁定 ==锁定  <br/>【并且】 X频段测控单元B电流 > 0.70)) <br/>预期计算结果：true","judgeStatus":1}],"sendStation":[{"id":"1437704318122569732","description":"指令发往地面站","judgeStatus":1}],"afterJudge":[{"id":"1401213402960887808","description":"XS013 上注指令接收计数+1","judgeStatus":1},{"id":"903","description":"待计算表达式：<br/>B7~B5:上注指令结果 == 上注帧正确 <br/>【并且】 B14~B12：程控数据块上注标志 == 成功 <br/>预期计算结果：true","judgeStatus":1}]},"paramData":[],"sendStatus":41,"resendCount":1},{"id":"1437704318122569733","description":"1712指令块_按文件号回放模式指令块","judgeStatus":null,"updateTime":"2021-09-16 09:18:33","instructionSendType":1,"judgeLog":{"beforJudge":[{"id":"902","description":"待计算表达式：<br/>B15:程控指令允许执行标志 == 使能 <br/>【并且】((B7:遥控通道载波和伪码同步锁定 ==锁定 <br/>【并且】 B6:遥控通道位同步锁定 ==锁定 <br/>【并且】 X频段测控单元A电流 > 0.2 ) <br/>【或者】 (>>B7:遥控通道载波和伪码同步锁定 ==锁定 <br/>【并且】 >>B6:遥控通道位同步锁定 ==锁定  <br/>【并且】 X频段测控单元B电流 > 0.70)) <br/>预期计算结果：true","judgeStatus":1}],"sendStation":[{"id":"1437704318122569733","description":"指令发往地面站","judgeStatus":1}],"afterJudge":[{"id":"1401213402960887808","description":"XS013 上注指令接收计数+1","judgeStatus":1},{"id":"903","description":"待计算表达式：<br/>B7~B5:上注指令结果 == 上注帧正确 <br/>【并且】 B14~B12：程控数据块上注标志 == 成功 <br/>预期计算结果：true","judgeStatus":1}]},"paramData":[],"sendStatus":41,"resendCount":1},{"id":"1437704318122569734","description":"1713指令块_记录模式指令块","judgeStatus":null,"updateTime":"2021-09-16 09:18:39","instructionSendType":1,"judgeLog":{"beforJudge":[{"id":"902","description":"待计算表达式：<br/>B15:程控指令允许执行标志 == 使能 <br/>【并且】((B7:遥控通道载波和伪码同步锁定 ==锁定 <br/>【并且】 B6:遥控通道位同步锁定 ==锁定 <br/>【并且】 X频段测控单元A电流 > 0.2 ) <br/>【或者】 (>>B7:遥控通道载波和伪码同步锁定 ==锁定 <br/>【并且】 >>B6:遥控通道位同步锁定 ==锁定  <br/>【并且】 X频段测控单元B电流 > 0.70)) <br/>预期计算结果：true","judgeStatus":1}],"sendStation":[{"id":"1437704318122569734","description":"指令发往地面站","judgeStatus":1}],"afterJudge":[{"id":"1401213402960887808","description":"XS013 上注指令接收计数+1","judgeStatus":1},{"id":"903","description":"待计算表达式：<br/>B7~B5:上注指令结果 == 上注帧正确 <br/>【并且】 B14~B12：程控数据块上注标志 == 成功 <br/>预期计算结果：true","judgeStatus":1}]},"paramData":[],"sendStatus":41,"resendCount":1},{"id":"1437704318122569735","description":"1716数据块_目标侧摆角和俯仰角设置数据块","judgeStatus":null,"updateTime":"2021-09-16 09:18:45","instructionSendType":1,"judgeLog":{"beforJudge":[{"id":"902","description":"待计算表达式：<br/>B15:程控指令允许执行标志 == 使能 <br/>【并且】((B7:遥控通道载波和伪码同步锁定 ==锁定 <br/>【并且】 B6:遥控通道位同步锁定 ==锁定 <br/>【并且】 X频段测控单元A电流 > 0.2 ) <br/>【或者】 (>>B7:遥控通道载波和伪码同步锁定 ==锁定 <br/>【并且】 >>B6:遥控通道位同步锁定 ==锁定  <br/>【并且】 X频段测控单元B电流 > 0.70)) <br/>预期计算结果：true","judgeStatus":1}],"sendStation":[{"id":"1437704318122569735","description":"指令发往地面站","judgeStatus":1}],"afterJudge":[{"id":"1401213402960887808","description":"XS013 上注指令接收计数+1","judgeStatus":1},{"id":"903","description":"待计算表达式：<br/>B7~B5:上注指令结果 == 上注帧正确 <br/>【并且】 B14~B12：程控数据块上注标志 == 成功 <br/>预期计算结果：true","judgeStatus":1}]},"paramData":[],"sendStatus":41,"resendCount":1},{"id":"1437704318126764033","description":"1716指令块_记录模式指令块","judgeStatus":null,"updateTime":"2021-09-16 09:18:51","instructionSendType":1,"judgeLog":{"beforJudge":[{"id":"902","description":"待计算表达式：<br/>B15:程控指令允许执行标志 == 使能 <br/>【并且】((B7:遥控通道载波和伪码同步锁定 ==锁定 <br/>【并且】 B6:遥控通道位同步锁定 ==锁定 <br/>【并且】 X频段测控单元A电流 > 0.2 ) <br/>【或者】 (>>B7:遥控通道载波和伪码同步锁定 ==锁定 <br/>【并且】 >>B6:遥控通道位同步锁定 ==锁定  <br/>【并且】 X频段测控单元B电流 > 0.70)) <br/>预期计算结果：true","judgeStatus":1}],"sendStation":[{"id":"1437704318126764033","description":"指令发往地面站","judgeStatus":1}],"afterJudge":[{"id":"1401213402960887808","description":"XS013 上注指令接收计数+1","judgeStatus":1},{"id":"903","description":"待计算表达式：<br/>B7~B5:上注指令结果 == 上注帧正确 <br/>【并且】 B14~B12：程控数据块上注标志 == 成功 <br/>预期计算结果：true","judgeStatus":1}]},"paramData":[],"sendStatus":41,"resendCount":1},{"id":"1437704318126764034","description":"1722数据块_按文件号回放模式数据块","judgeStatus":null,"updateTime":"2021-09-16 09:18:58","instructionSendType":1,"judgeLog":{"beforJudge":[{"id":"902","description":"待计算表达式：<br/>B15:程控指令允许执行标志 == 使能 <br/>【并且】((B7:遥控通道载波和伪码同步锁定 ==锁定 <br/>【并且】 B6:遥控通道位同步锁定 ==锁定 <br/>【并且】 X频段测控单元A电流 > 0.2 ) <br/>【或者】 (>>B7:遥控通道载波和伪码同步锁定 ==锁定 <br/>【并且】 >>B6:遥控通道位同步锁定 ==锁定  <br/>【并且】 X频段测控单元B电流 > 0.70)) <br/>预期计算结果：true","judgeStatus":1}],"sendStation":[{"id":"1437704318126764034","description":"指令发往地面站","judgeStatus":1}],"afterJudge":[{"id":"1401213402960887808","description":"XS013 上注指令接收计数+1","judgeStatus":1},{"id":"903","description":"待计算表达式：<br/>B7~B5:上注指令结果 == 上注帧正确 <br/>【并且】 B14~B12：程控数据块上注标志 == 成功 <br/>预期计算结果：true","judgeStatus":1}]},"paramData":[],"sendStatus":41,"resendCount":1},{"id":"1437704318126764035","description":"1722指令块_按文件号回放模式指令块","judgeStatus":null,"updateTime":"2021-09-16 09:20:21","instructionSendType":1,"judgeLog":{"beforJudge":[{"id":"902","description":"待计算表达式：<br/>B15:程控指令允许执行标志 == 使能 <br/>【并且】((B7:遥控通道载波和伪码同步锁定 ==锁定 <br/>【并且】 B6:遥控通道位同步锁定 ==锁定 <br/>【并且】 X频段测控单元A电流 > 0.2 ) <br/>【或者】 (>>B7:遥控通道载波和伪码同步锁定 ==锁定 <br/>【并且】 >>B6:遥控通道位同步锁定 ==锁定  <br/>【并且】 X频段测控单元B电流 > 0.70)) <br/>预期计算结果：true","judgeStatus":1}],"sendStation":[{"id":"1437704318126764035","description":"指令发往地面站","judgeStatus":1}],"afterJudge":[{"id":"1401213402960887808","description":"XS013 上注指令接收计数","judgeStatus":2},{"id":"903","description":"待计算表达式：<br/>B7~B5:上注指令结果 == 上注帧正确 <br/>【并且】 B14~B12：程控数据块上注标志 == 成功 <br/>预期计算结果：true","judgeStatus":2}]},"paramData":[],"sendStatus":32,"resendCount":6},{"id":"1437704318126764036","description":"1723数据块_目标侧摆角和俯仰角设置数据块","judgeStatus":null,"updateTime":"2021-09-16 09:21:47","instructionSendType":1,"judgeLog":{"beforJudge":[{"id":"902","description":"待计算表达式：<br/>B15:程控指令允许执行标志 == 使能 <br/>【并且】((B7:遥控通道载波和伪码同步锁定 ==锁定 <br/>【并且】 B6:遥控通道位同步锁定 ==锁定 <br/>【并且】 X频段测控单元A电流 > 0.2 ) <br/>【或者】 (>>B7:遥控通道载波和伪码同步锁定 ==锁定 <br/>【并且】 >>B6:遥控通道位同步锁定 ==锁定  <br/>【并且】 X频段测控单元B电流 > 0.70)) <br/>预期计算结果：true","judgeStatus":1}],"sendStation":[{"id":"1437704318126764036","description":"指令发往地面站","judgeStatus":1}],"afterJudge":[{"id":"1401213402960887808","description":"XS013 上注指令接收计数","judgeStatus":2},{"id":"903","description":"待计算表达式：<br/>B7~B5:上注指令结果 == 上注帧正确 <br/>【并且】 B14~B12：程控数据块上注标志 == 成功 <br/>预期计算结果：true","judgeStatus":2}]},"paramData":[],"sendStatus":32,"resendCount":6},{"id":"1437704318126764037","description":"1723指令块_记录模式指令块","judgeStatus":null,"updateTime":"2021-09-16 09:22:01","instructionSendType":1,"judgeLog":{"beforJudge":[{"id":"902","description":"待计算表达式：<br/>B15:程控指令允许执行标志 == 使能 <br/>【并且】((B7:遥控通道载波和伪码同步锁定 ==锁定 <br/>【并且】 B6:遥控通道位同步锁定 ==锁定 <br/>【并且】 X频段测控单元A电流 > 0.2 ) <br/>【或者】 (>>B7:遥控通道载波和伪码同步锁定 ==锁定 <br/>【并且】 >>B6:遥控通道位同步锁定 ==锁定  <br/>【并且】 X频段测控单元B电流 > 0.70)) <br/>预期计算结果：true","judgeStatus":1}],"sendStation":[{"id":"1437704318126764037","description":"指令发往地面站","judgeStatus":1}],"afterJudge":[{"id":"1401213402960887808","description":"XS013 上注指令接收计数+1","judgeStatus":1},{"id":"903","description":"待计算表达式：<br/>B7~B5:上注指令结果 == 上注帧正确 <br/>【并且】 B14~B12：程控数据块上注标志 == 成功 <br/>预期计算结果：true","judgeStatus":1}]},"paramData":[{"paraCode":"XS023","paraName":"B15:程控指令允许执行标志","rawValue":"01","paramValue":1.0,"paramValueDetail":"1-使能","satelliteTime":"2021-09-16 09:21:58","insertTime":"2021-09-16 09:22:01","paramId":"1401213432430067712"},{"paraCode":"YY005","paraName":"B7:遥控通道载波和伪码同步锁定","rawValue":"00","paramValue":0.0,"paramValueDetail":"0-失锁","satelliteTime":"2021-09-16 09:21:58","insertTime":"2021-09-16 09:22:01","paramId":"1401213387643289600"},{"paraCode":"YY006","paraName":"B6:遥控通道位同步锁定","rawValue":"00","paramValue":0.0,"paramValueDetail":"0-失锁","satelliteTime":"2021-09-16 09:21:58","insertTime":"2021-09-16 09:22:01","paramId":"1401213496879742976"},{"paraCode":"NS056","paraName":"X频段测控单元A电流","rawValue":"0F","paramValue":0.31045882754466114,"paramValueDetail":"0.3105A","satelliteTime":"2021-09-16 09:21:57","insertTime":"2021-09-16 09:22:00","paramId":"1401213506405007360"},{"paraCode":"YY017","paraName":">>B7:遥控通道载波和伪码同步锁定","rawValue":"01","paramValue":1.0,"paramValueDetail":"1-锁定","satelliteTime":"2021-09-16 09:21:58","insertTime":"2021-09-16 09:22:01","paramId":"1401213500717531136"},{"paraCode":"YY018","paraName":">>B6:遥控通道位同步锁定","rawValue":"01","paramValue":1.0,"paramValueDetail":"1-锁定","satelliteTime":"2021-09-16 09:21:58","insertTime":"2021-09-16 09:22:01","paramId":"1401213395780239360"},{"paraCode":"NS057","paraName":"X频段测控单元B电流","rawValue":"25","paramValue":0.7469627196955331,"paramValueDetail":"0.7470A","satelliteTime":"2021-09-16 09:21:57","insertTime":"2021-09-16 09:22:00","paramId":"1401213488277225472"},{"paraCode":"XS013","paraName":"上注指令接收计数","rawValue":"06","paramValue":6.0,"paramValueDetail":"6","satelliteTime":"2021-09-16 09:21:58","insertTime":"2021-09-16 09:22:01","paramId":"1401213402960887808"},{"paraCode":"XS015","paraName":"B7~B5:上注指令结果","rawValue":"00","paramValue":0.0,"paramValueDetail":"0-上注帧正确","satelliteTime":"2021-09-16 09:21:58","insertTime":"2021-09-16 09:22:01","paramId":"1401213486310096896"},{"paraCode":"XS031","paraName":"B14~B12：程控数据块上注标志","rawValue":"00","paramValue":0.0,"paramValueDetail":"0-成功","satelliteTime":"2021-09-16 09:21:58","insertTime":"2021-09-16 09:22:01","paramId":"1401213502210703360"}],"sendStatus":41,"resendCount":1},{"id":"1438312556853571586","description":"下传程控数据块","judgeStatus":null,"updateTime":"2021-09-16 09:23:31","instructionSendType":5,"judgeLog":{"beforJudge":[],"sendStation":[{"id":"1438312556853571586","description":"发送至地面站","judgeStatus":1}],"afterJudge":[]},"paramData":[],"sendStatus":41,"resendCount":1},{"id":"1438312590340894721","description":"下传程控指令","judgeStatus":null,"updateTime":"2021-09-16 09:23:39","instructionSendType":5,"judgeLog":{"beforJudge":[],"sendStation":[{"id":"1438312590340894721","description":"发送至地面站","judgeStatus":1}],"afterJudge":[]},"paramData":[],"sendStatus":41,"resendCount":1}]}'
+      //   this.handleStepWSMessage(testData)
+      // }, 800)
 
       /* 获取页面指令进度与实时判读遥测数据 */
       this.getInsList()
@@ -323,6 +430,14 @@ export default {
         padding: 0 4% 2% 4%;
         height: 88%;
         overflow-y: scroll;
+
+        #currentSendingInstruction {
+          .el-timeline-item__wrapper > .el-timeline-item__content {
+            & > p, & > div {
+              background: #ffd4bf;
+            }
+          }
+        }
 
         .el-timeline-item {
           padding: 0 0 2% 0;
@@ -376,7 +491,6 @@ export default {
           }
         }
       }
-
     }
   }
 }

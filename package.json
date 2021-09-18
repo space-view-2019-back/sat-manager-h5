@@ -17,6 +17,7 @@
     "echarts": "^5.2.0",
     "element-ui": "^2.15.6",
     "gcoord": "^0.3.2",
+    "jquery": "^3.6.0",
     "js-base64": "^3.6.1",
     "js-cookie": "^3.0.1",
     "leaflet": "^1.7.1",
