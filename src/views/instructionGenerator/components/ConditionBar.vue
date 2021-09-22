@@ -127,7 +127,7 @@ export default {
     background-color: #f8f8f8;
     height: 100%;
     width: 5%;
-    min-width: 60px;
+    min-width: 85px;
     display: flex;
     align-items: center;
 
