@@ -2,14 +2,21 @@
   <div class="map-box">
     <div id="imaging-map"></div>
     <div class="map-input-view">
-      <el-input v-model="address" placeholder="地点搜索关键词" prefix-icon="el-icon-search" @input="querySearchAsync"/>
+      <el-input
+        v-model="address"
+        placeholder="地点搜索关键词"
+        prefix-icon="el-icon-search"
+        @input="querySearchAsync"
+      />
       <div class="map-input-list">
         <template v-for="(item, index) in tips">
           <div :key="index" class="map-item" @click="changeAddress(item)">
             <i class="el-icon-location"></i>
             <div class="map-item-text">
               <span class="map-item-info map-item-name">{{ item.name }}</span>
-              <span class="map-item-last-info map-item-name"> {{ concatLocationDetail(item) }}</span>
+              <span class="map-item-last-info map-item-name">
+                {{ concatLocationDetail(item) }}</span
+              >
             </div>
           </div>
         </template>
@@ -33,7 +40,9 @@ import moment from 'moment'
 import gcoord from 'gcoord'
 import L from 'leaflet'
 // 解决JSON转化的对象里的子项存在循环引用问题
-import circularJSON from 'circular-json'
+// import circularJSON from 'circular-json'
+import { parse, stringify } from 'flatted'
+import { nanoid } from 'nanoid'
 import { mapGetters } from 'vuex'
 // import * as Maps from '@/utils/map'
 // 深拷贝
@@ -70,9 +79,9 @@ export default {
         crs: L.CRS.EPSG3857
       },
       address: null, // 搜索地点
-      apiInfoMap: new Map(), /* key-高德接口返回的错误码 value-错误码对应的错误信息 */
-      tips: [], /* 地点输入提示返回的结果 */
-      timeout: null, /* 搜索框延时防抖定时器 */
+      apiInfoMap: new Map() /* key-高德接口返回的错误码 value-错误码对应的错误信息 */,
+      tips: [] /* 地点输入提示返回的结果 */,
+      timeout: null /* 搜索框延时防抖定时器 */,
       markerDomObjArr: [], // 地图定位地点
       manualList: [] // 手动绘制的图形
     }
@@ -122,7 +131,8 @@ export default {
       let splitArr = location.split(',')
       let latitude = splitArr[1]
       let longitude = splitArr[0]
-      let result = gcoord.transform([longitude, latitude], // 经纬度坐标
+      let result = gcoord.transform(
+        [longitude, latitude], // 经纬度坐标
         gcoord.GCJ02, // 当前坐标系
         gcoord.WGS84 // 目标坐标系
       )
@@ -152,7 +162,9 @@ export default {
       clearTimeout(this.timeout)
       this.timeout = setTimeout(async () => {
         const data = await TargetModel.getAddressSearch(params)
-        const { data: { pois = [] } } = data
+        const {
+          data: { pois = [] }
+        } = data
         if (pois.length < 1) {
           this.$message.warning('要搜索的地址不存在')
           this.tips = []
@@ -171,13 +183,18 @@ export default {
         }
       }
       // 加载地图 第一层为底图，第二层为地点说明
-      L.tileLayer('https://t4.tianditu.gov.cn/DataServer?T=vec_w&x={x}&y={y}&l={z}&tk=d5bfee021b7bd548a4c24cd3fe22031c').addTo(vm.map)
-      L.tileLayer('https://t4.tianditu.gov.cn/DataServer?T=cva_w&x={x}&y={y}&l={z}&tk=d5bfee021b7bd548a4c24cd3fe22031c').addTo(vm.map)
+      L.tileLayer(
+        'https://t4.tianditu.gov.cn/DataServer?T=vec_w&x={x}&y={y}&l={z}&tk=d5bfee021b7bd548a4c24cd3fe22031c'
+      ).addTo(vm.map)
+      L.tileLayer(
+        'https://t4.tianditu.gov.cn/DataServer?T=cva_w&x={x}&y={y}&l={z}&tk=d5bfee021b7bd548a4c24cd3fe22031c'
+      ).addTo(vm.map)
       let drawnItems = new L.FeatureGroup()
       vm.map.addLayer(drawnItems)
       // 插件配置
       let drawControl = new L.Control.Draw({
-        draw: { // 禁用直线 圆形 定位 圆圈
+        draw: {
+          // 禁用直线 圆形 定位 圆圈
           polyline: false,
           marker: false,
           circle: false,
@@ -197,7 +214,9 @@ export default {
           const node = L.polygon([v.list], {
             color: '#ff0000',
             weight: 1
-          }).addTo(vm.map).bindPopup(v.targetArea)
+          })
+            .addTo(vm.map)
+            .bindPopup(v.targetArea)
           vm.manualList.push(node)
         }
         if (v.layerType === 'rectangle') {
@@ -205,7 +224,9 @@ export default {
           const node = L.rectangle(v.list, {
             color: '#ff0000',
             weight: 1
-          }).addTo(vm.map).bindPopup(v.targetArea)
+          })
+            .addTo(vm.map)
+            .bindPopup(v.targetArea)
           vm.manualList.push(node)
         }
       })
@@ -261,7 +282,9 @@ export default {
       // 删除地图片事件
       vm.map.on('draw:deleted', function (e) {
         console.log(e)
-        const { layers: { _layers = null } } = e
+        const {
+          layers: { _layers = null }
+        } = e
         let key = []
         if (_layers) {
           for (const keyId in _layers) {
@@ -288,7 +311,9 @@ export default {
       // 图形已编辑并保存
       vm.map.on('draw:edited', function (e) {
         // 图形移动或者形状改变时对数组里的对应图形数据进行替换
-        const { layers: { _layers = null } } = e
+        const {
+          layers: { _layers = null }
+        } = e
         let key = ''
         if (_layers) {
           for (const keyId in _layers) {
@@ -321,39 +346,41 @@ export default {
       this.initJson()
     },
     initJson () {
-      const data = circularJSON.parse(localStorage.getItem('resultList')) || []
+      const data = parse(localStorage.getItem('resultList')) || []
       if (data.length > 0) {
         const resultList = []
         for (let i = 0; i < data.length; i++) {
-            const arr = []
+          const arr = []
           console.log(data)
-            for (const key in data[i]) {
-              if (Object.prototype.hasOwnProperty.call(data[i], key)) {
-                if (key.indexOf('Json') !== -1) {
-                  const item = L.geoJSON(data[i][key], {
-                    style: function (feature) {
-                      const color = colors[key]
-                      return { color }
-                    }
-                  }).bindPopup(function (layer) {
+          for (const key in data[i]) {
+            if (Object.prototype.hasOwnProperty.call(data[i], key)) {
+              if (key.indexOf('Json') !== -1) {
+                const item = L.geoJSON(data[i][key], {
+                  style: function (feature) {
+                    const color = colors[key]
+                    return { color }
+                  }
+                })
+                  .bindPopup(function (layer) {
                     return obj[key]
                     // return layer.feature.properties.description
-                  }).addTo(vm.map)
-                  arr.push(item)
-                }
+                  })
+                  .addTo(vm.map)
+                arr.push(item)
               }
             }
-            data[i].list = arr
-            resultList.push(data[i])
+          }
+          data[i].list = arr
+          resultList.push(data[i])
         }
-        localStorage.setItem('resultList', circularJSON.stringify(resultList))
+        localStorage.setItem('resultList', stringify(resultList))
         store.dispatch('imagingPlanning/setResultList', resultList)
       }
     },
     scribeGeoJson (data = []) {
       if (data.length > 0) {
         // 获取当前分析结果
-        const resultList = circularJSON.parse(localStorage.getItem('resultList')) || []
+        const resultList = parse(localStorage.getItem('resultList')) || []
         for (let i = 0; i < data.length; i++) {
           const arr = []
           for (const key in data[i]) {
@@ -364,10 +391,12 @@ export default {
                     const color = colors[key]
                     return { color }
                   }
-                }).bindPopup(function (layer) {
-                  return obj[key]
-                  // return layer.feature.properties.description
-                }).addTo(vm.map)
+                })
+                  .bindPopup(function (layer) {
+                    return obj[key]
+                    // return layer.feature.properties.description
+                  })
+                  .addTo(vm.map)
                 arr.push(item)
               }
             }
@@ -378,7 +407,7 @@ export default {
           data[i].id = this.$fun.getUUID()
           resultList.push(data[i])
         }
-        localStorage.setItem('resultList', circularJSON.stringify(resultList))
+        localStorage.setItem('resultList', stringify(resultList))
         store.dispatch('imagingPlanning/setResultList', resultList)
       }
     }
@@ -411,7 +440,7 @@ export default {
   .map-input-list {
     padding: 0 10px;
     width: 300px;
-    background-color: #FFFFFF;
+    background-color: #ffffff;
     border-bottom-right-radius: 14px;
     border-bottom-left-radius: 14px;
 
@@ -439,7 +468,7 @@ export default {
 
         .map-item-last-info {
           font-size: 12px;
-          opacity: .8;
+          opacity: 0.8;
           font-weight: 400;
         }
       }
@@ -451,7 +480,7 @@ export default {
     top: 20px;
     right: 60px;
     z-index: 999;
-    background-color: rgba(255, 255, 255, .9);
+    background-color: rgba(255, 255, 255, 0.9);
     box-shadow: 0 0 50px 2px rgba(0, 0, 0, 0.3);
     padding: 20px;
     width: 520px;

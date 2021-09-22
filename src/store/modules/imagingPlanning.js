@@ -1,5 +1,4 @@
-import circularJSON from 'circular-json'
-
+import { parse, stringify } from 'flatted'
 export default {
   namespaced: true,
   state: {
@@ -10,7 +9,7 @@ export default {
     // 用户分析完成后返回的geoJson
     geoJsonList: [],
     // 用户分析完成后返回列表展示
-    resultList: circularJSON.parse(localStorage.getItem('resultList')) || [],
+    resultList: parse(localStorage.getItem('resultList')) || [],
     // 保存当前地图
     map: null
   },
@@ -59,7 +58,7 @@ export default {
             state.resultList.splice(index, 1)
           }
         })
-        localStorage.setItem('resultList', circularJSON.stringify(state.resultList))
+        localStorage.setItem('resultList', stringify(state.resultList))
       }
     }
   },
