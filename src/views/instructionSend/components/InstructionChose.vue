@@ -137,6 +137,7 @@
             <u-table-column align="center" label="操作" width="130">
               <template slot-scope="{row}">
                 <el-button
+                  v-if="permissions.includes(`${menu.id}:sendDirectly`)"
                   class="operation-button" type="warning" size="mini"
                   :disabled="queueStatus===2||(row.type===3||row.type===4)"
                   @click="showSendConfirmDialog(1,[row])">
