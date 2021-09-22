@@ -1,4 +1,6 @@
-// 地面站资源请求文件
+/**
+ * 地面站资源相关接口
+ */
 import axios from 'utils/http'
 import globalVariable from 'utils/globalVariable'
 
@@ -12,7 +14,11 @@ export default {
    * @param name 地面站名称
    * @param providerId 运营商ID
    */
-  getStationList ({ status, name, providerId }) {
+  getStationList ({
+                    status,
+                    name,
+                    providerId
+                  }) {
     return axios.post(`${urlPath}/sat-station/station/listStationsByCondition`, {
       queryCondition: JSON.stringify({
         status,
@@ -26,14 +32,21 @@ export default {
    * @param ids 地面站状态IDs
    * @param isEnabled 地面站状态
    */
-  setStationStatus ({ ids, isEnabled }) {
+  setStationStatus ({
+                      ids,
+                      isEnabled
+                    }) {
     return axios.post(`${urlPath}/sat-station/station/changeDetailStatus`, {
-        ids,
-        isEnabled
+      ids,
+      isEnabled
     })
   },
 
-  stationChangeStatus ({ ids, status, description }) {
+  stationChangeStatus ({
+                         ids,
+                         status,
+                         description
+                       }) {
     /**
      * 更改地面站可用状态
      * @param ids 地面站id
@@ -52,10 +65,9 @@ export default {
    * @param status 地面站状态
    */
   saveOrUpdateStation (params) {
-    return axios.post(`${urlPath}/sat-station/station/saveOrUpdateStation`,
-      {
-        condition: JSON.stringify(params)
-      })
+    return axios.post(`${urlPath}/sat-station/station/saveOrUpdateStation`, {
+      condition: JSON.stringify(params)
+    })
   },
   /**
    * 删除站点
@@ -69,5 +81,14 @@ export default {
    */
   getProviderList () {
     return axios.post(`${urlPath}/sat-station/provider/list`, {})
+  },
+  /**
+   * 获取当前遥测圈次地面站详情,计划地面站、当前遥测接收地面站、当前指令发送地面站
+   */
+  getPlanStationInfo (satelliteId, telemetryPlanId) {
+    return axios.post(`${urlPath}/sat-station/station/receiveInfo`, {
+      satelliteId: satelliteId,
+      telemetryPlanId: telemetryPlanId
+    })
   }
 }

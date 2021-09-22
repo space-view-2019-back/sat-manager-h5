@@ -2,10 +2,15 @@
 <template>
   <div class="instruction-chose__main-container">
     <!-- 指令挑选框 -->
-    <el-card shadow="never" :body-style="{padding:'0px'}"
-             class="ins-container">
-      <el-tabs tab-position="left" v-model="insChose.activeInsType" style="height: 100%!important;"
-               @tab-click="onActiveInsTypeChange">
+    <el-card
+      shadow="never"
+      :body-style="{padding:'0px'}"
+      class="ins-container">
+      <el-tabs
+        style="height: 100%!important;"
+        tab-position="left"
+        v-model="insChose.activeInsType"
+        @tab-click="onActiveInsTypeChange">
         <el-tab-pane :name="type" :label="type" v-for="type in insChose.insTypes" :key="type">
           <el-card shadow="never" :body-style="{padding:'0px'}">
             <!-- 指令搜索框 -->
@@ -59,18 +64,29 @@
     </el-card>
 
     <!-- 已选指令框 -->
-    <el-card shadow="never" :body-style="{padding:'0 2% 0 2%',height:'100%'}"
-             class="ins-selected-container">
+    <el-card
+      shadow="never"
+      class="ins-selected-container"
+      :body-style="{padding:'0 2% 0 2%',height:'100%'}">
       <!-- 选择快速序列 -->
       <div class="fast-sequence-container">
         <p>快速指令序列</p>
-        <el-select v-model="insSelected.insSequence.selectedInsSequenceId"
-                   filterable placeholder="请选择快速序列" clearable
-                   @change="onInsSequenceChange" @clear="onInsSequenceChange"
-                   >
-          <el-option v-for="item in insSelected.insSequence.sequenceList"
-                     :key="item.id" :label="item.label" :value="item.id">
-            <el-tooltip class="item" effect="dark" :content="item.description||'无序列描述'" placement="top">
+        <el-select
+          v-model="insSelected.insSequence.selectedInsSequenceId"
+          filterable clearable
+          placeholder="请选择快速序列"
+          @change="onInsSequenceChange"
+          @clear="onInsSequenceChange">
+          <el-option
+            v-for="item in insSelected.insSequence.sequenceList"
+            :key="item.id"
+            :label="item.label"
+            :value="item.id">
+            <el-tooltip
+              class="item"
+              effect="dark"
+              placement="top"
+              :content="item.description||'无序列描述'">
               <span>{{ item.label }}</span>
             </el-tooltip>
           </el-option>
@@ -123,7 +139,7 @@
                 <el-button
                   class="operation-button" type="warning" size="mini"
                   :disabled="queueStatus===2||(row.type===3||row.type===4)"
-                  @click="showInstructionSendConfirmDialog(row)">
+                  @click="showSendConfirmDialog(1,[row])">
                   发送
                 </el-button>
                 <el-button
@@ -151,7 +167,7 @@
         <el-button size="mini" @click="onInsSequenceDialogOpen"
                    :disabled="!insSelected.table.data.length">保存为快速序列
         </el-button>
-        <el-button type="primary" size="mini" @click="insertInsList"
+        <el-button type="primary" size="mini" @click="showSendConfirmDialog(2,insSelected.table.data)"
                    :disabled="!queueStatus||!insSelected.table.data.length">发送序列
         </el-button>
       </div>
@@ -185,16 +201,17 @@
     </el-dialog>
 
     <!-- 直接发送Dialog -->
-    <InstructionSendConfirmDialog ref="instructionSendConfirmDialog"/>
+    <SendConfirmDialog ref="SendConfirmDialog"/>
   </div>
 </template>
 
 <script>
+import store from 'store/store'
 import { mapState } from 'vuex'
 import Sortable from 'sortablejs/modular/sortable.core.esm.js'
-import InstructionModel from 'api/sat-instruction/InstructionModel'
 import UserModel from 'api/sat-user/UserModel'
-import InstructionSendConfirmDialog from './InstructionSendConfirmDialog'
+import InstructionModel from 'api/sat-instruction/InstructionModel'
+import SendConfirmDialog from './SendConfirmDialog'
 
 export default {
   props: {
@@ -206,7 +223,7 @@ export default {
     }
   },
   components: {
-    InstructionSendConfirmDialog
+    SendConfirmDialog
   },
   data () {
     return {
@@ -380,7 +397,7 @@ export default {
     /**
      * 插入指令到待发送队列
      */
-    async insertInsList () {
+    async insertInsList (stationId) {
       if (!this.insSelected.table.data.length) {
         this.$toastUtil.showMessage('指令队列为空！', 'error')
         return
@@ -412,8 +429,9 @@ export default {
         }
       })
 
-      let promise = await InstructionModel.insertIns(this.currentPlan.id, this.insSelected.insertMethod, insList)
+      let promise = await InstructionModel.insertIns(this.currentPlan.id, this.insSelected.insertMethod, insList, stationId)
       if (promise.data.status) {
+        store.commit('instructionSend/SET_CURRENT_PLAN', promise.data.info)
         this.$toastUtil.showSuccessMessage('序列发送成功！')
         let fixedIns = this.insSelected.table.data.filter(item => item.isFixed)
         this.setSelectedInsTableData(fixedIns)
@@ -485,17 +503,22 @@ export default {
       this.$toastUtil.showMessage(`快速序列保存失败！原因：${promise.data.desc}`, 'error')
     },
     /**
-     * 显示指令直接发送Dialog
+     * 显示指令发送确认Dialog
      */
-    showInstructionSendConfirmDialog (row) {
-      this.$refs.instructionSendConfirmDialog.showDialog(row)
+    showSendConfirmDialog (type, insList) {
+      if (this.$arrayUtil.isEmpty(insList)) {
+        this.$toastUtil.showErrorMessage('未选择待发送指令！')
+        return
+      }
+      this.$refs.SendConfirmDialog.showDialog(type, insList)
     },
     /**
      * 指令直接发送
      */
-    async sendInsDirectly (row) {
-      let promise = await InstructionModel.insertBlindIns(this.currentPlan.id, row.id)
+    async sendInsDirectly (stationId, row) {
+      let promise = await InstructionModel.insertBlindIns(this.currentPlan.id, row.id, stationId, this.satellite.id)
       if (promise.data.status) {
+        store.commit('instructionSend/SET_CURRENT_PLAN', promise.data.info)
         this.$toastUtil.showMessage(`${row.name} 指令,直接发送成功！`, 'success')
         /* 非固定指令才进行移除 */
         if (!row.isFixed) {
@@ -575,9 +598,11 @@ export default {
 .instruction-chose__main-container {
   display: flex;
   flex-wrap: nowrap;
+
   .el-card {
     border: none;
   }
+
   .el-card__body {
     height: 100%;
   }
@@ -696,6 +721,7 @@ export default {
 
       .el-select {
         width: 80%;
+
         input {
           height: 36px;
           line-height: 36px;
