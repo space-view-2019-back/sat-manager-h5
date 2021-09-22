@@ -1,12 +1,13 @@
 <template>
-  <div>
+  <div class="main-container">
     <!-- 星座卫星选择头 -->
     <el-popover
+      trigger="hover"
+      class="popover"
+      :visible-arrow="false"
       placement="bottom-start"
-      :width="constellationContainerWidth"
-      trigger="hover" :visible-arrow="false"
-      class="instruction-send-constellation-header__popover"
-      popper-class="instruction-send-constellation-header__popover-content">
+      popper-class="popover-content"
+      :width="constellationContainerWidth">
       <el-button slot="reference">
         <!-- 星座/卫星信息面包屑 -->
         <el-breadcrumb separator=">">
@@ -18,7 +19,9 @@
     </el-popover>
 
     <!-- 圈次选择 -->
-    <span class="instruction-send-constellation-header__plan-select" @click.stop="openPlanSelectPage">
+    <span
+      class="plan-select-text"
+      @click.stop="openPlanSelectPage">
       {{ `${currentPlan ? currentPlan.code + ' ' + currentPlan.station : '圈次选择'}` }}
     </span>
     <PlanSelectPage
@@ -83,20 +86,24 @@ export default {
   }
 }
 </script>
-
 <style rel="stylesheet/scss" lang="scss">
-.instruction-send-constellation-header {
-  /* popover对应的触发按钮与按钮内容 */
-  &__popover {
+.el-popper {
+  padding: 0 !important;
+}
+</style>
+
+<style rel="stylesheet/scss" lang="scss" scoped>
+.main-container {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+
+  /deep/ .popover {
+    width: 80%;
+
     button {
       width: 100%;
-      //background: #f8f8f8;
       border: none;
-    }
-
-    /* popover header的内容框 */
-    .el-popover__reference {
-      width: 86%;
     }
 
     .el-breadcrumb__inner {
@@ -104,13 +111,15 @@ export default {
       font-weight: bold !important;
     }
   }
+
   /* 圈次选择按钮 */
-  &__plan-select {
+  .plan-select-text {
     cursor: pointer;
     color: #2b9ad2;
   }
+
   /* popover对应内容container */
-  &__popover-content {
+  .popover-content {
     margin-top: 3px !important;
     padding: 0 !important;
   }
