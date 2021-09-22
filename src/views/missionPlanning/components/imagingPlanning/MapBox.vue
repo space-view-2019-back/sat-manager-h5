@@ -33,7 +33,8 @@ import moment from 'moment'
 import gcoord from 'gcoord'
 import L from 'leaflet'
 // 解决JSON转化的对象里的子项存在循环引用问题
-import circularJSON from 'circular-json'
+// import circularJSON from 'circular-json'
+import { parse, stringify } from 'flatted'
 import { nanoid } from 'nanoid'
 import { mapGetters } from 'vuex'
 // import * as Maps from '@/utils/map'
@@ -322,7 +323,7 @@ export default {
       this.initJson()
     },
     initJson () {
-      const data = circularJSON.parse(localStorage.getItem('resultList')) || []
+      const data = parse(localStorage.getItem('resultList')) || []
       if (data.length > 0) {
         const resultList = []
         for (let i = 0; i < data.length; i++) {
@@ -347,14 +348,14 @@ export default {
             data[i].list = arr
             resultList.push(data[i])
         }
-        localStorage.setItem('resultList', circularJSON.stringify(resultList))
+        localStorage.setItem('resultList', stringify(resultList))
         store.dispatch('imagingPlanning/setResultList', resultList)
       }
     },
     scribeGeoJson (data = []) {
       if (data.length > 0) {
         // 获取当前分析结果
-        const resultList = circularJSON.parse(localStorage.getItem('resultList')) || []
+        const resultList = parse(localStorage.getItem('resultList')) || []
         for (let i = 0; i < data.length; i++) {
           const arr = []
           for (const key in data[i]) {
@@ -379,7 +380,7 @@ export default {
           data[i].id = nanoid()
           resultList.push(data[i])
         }
-        localStorage.setItem('resultList', circularJSON.stringify(resultList))
+        localStorage.setItem('resultList', stringify(resultList))
         store.dispatch('imagingPlanning/setResultList', resultList)
       }
     }
