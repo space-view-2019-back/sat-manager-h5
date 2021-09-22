@@ -41,8 +41,7 @@ import gcoord from 'gcoord'
 import L from 'leaflet'
 // 解决JSON转化的对象里的子项存在循环引用问题
 // import circularJSON from 'circular-json'
-import { parse, stringify } from 'flatted'
-import { nanoid } from 'nanoid'
+// import { parse, stringify } from 'flatted'
 import { mapGetters } from 'vuex'
 // import * as Maps from '@/utils/map'
 // 深拷贝
@@ -91,6 +90,10 @@ export default {
   },
   created () {
     vm = this
+    // let data = localStorage.getItem('resultList')
+    // if (!data) {
+    //   localStorage.setItem('resultList', stringify([]))
+    // }
   },
   mounted () {
     vm.initMap()
@@ -209,6 +212,7 @@ export default {
       // 加载后显示保存到本地的图形，一般为用户上次操作留下的图形，用户可进行删除
       const data = JSON.parse(localStorage.getItem('targetTable')) || []
       data.forEach(v => {
+        console.log(v)
         if (v.layerType === 'polygon') {
           // 绘制多边形
           const node = L.polygon([v.list], {
@@ -231,6 +235,8 @@ export default {
         }
       })
       store.dispatch('imagingPlanning/setManual', vm.manualList)
+
+      this.initJson()
       // var polygon = L.polygon(latlngs, {color: 'red'}).addTo(vm.map)
       // // manualList
       // vm.map.fitBounds(polygon.getBounds())
@@ -343,46 +349,53 @@ export default {
       })
       console.log(vm.map)
       store.dispatch('imagingPlanning/setMap', vm.map)
-      this.initJson()
     },
     initJson () {
-      const data = parse(localStorage.getItem('resultList')) || []
+      const data = JSON.parse(localStorage.getItem('resultList')) || []
+      const arr = []
+      const resultList = []
       if (data.length > 0) {
-        const resultList = []
         for (let i = 0; i < data.length; i++) {
-          const arr = []
-          console.log(data)
-          for (const key in data[i]) {
-            if (Object.prototype.hasOwnProperty.call(data[i], key)) {
-              if (key.indexOf('Json') !== -1) {
-                const item = L.geoJSON(data[i][key], {
-                  style: function (feature) {
-                    const color = colors[key]
-                    return { color }
-                  }
-                })
-                  .bindPopup(function (layer) {
-                    return obj[key]
-                    // return layer.feature.properties.description
-                  })
-                  .addTo(vm.map)
-                arr.push(item)
+          const ids = []
+          const itemObj = {}
+          const itemArr = []
+          for (let j = 0; j < data[i].list.length; j++) {
+            console.log(data[i].list[j])
+            const item = L.geoJSON(data[i].list[j], {
+              style: function (feature) {
+                const color = colors[data[i].key]
+                return { color }
               }
-            }
+            })
+              .bindPopup(function (layer) {
+                return obj[data[i].key]
+              })
+              .addTo(vm.map)
+            const { _leaflet_id: leafletId } = item
+            itemArr.push(item)
+            ids.push(leafletId)
           }
-          data[i].list = arr
+          data[i].ids = ids
           resultList.push(data[i])
+          itemObj.id = this.$fun.getUUID()
+          itemObj.list = itemArr
+          arr.push(itemArr)
         }
-        localStorage.setItem('resultList', stringify(resultList))
+        store.dispatch('imagingPlanning/setAuto', arr)
+        localStorage.setItem('resultList', JSON.stringify(resultList))
         store.dispatch('imagingPlanning/setResultList', resultList)
       }
     },
     scribeGeoJson (data = []) {
       if (data.length > 0) {
         // 获取当前分析结果
-        const resultList = parse(localStorage.getItem('resultList')) || []
+        const resultList = JSON.parse(localStorage.getItem('resultList')) || []
+        const arr = []
         for (let i = 0; i < data.length; i++) {
-          const arr = []
+          const itemObj = {}
+          const objArr = []
+          const itemArr = []
+          const ids = []
           for (const key in data[i]) {
             if (Object.prototype.hasOwnProperty.call(data[i], key)) {
               if (key.indexOf('Json') !== -1) {
@@ -394,21 +407,31 @@ export default {
                 })
                   .bindPopup(function (layer) {
                     return obj[key]
-                    // return layer.feature.properties.description
                   })
                   .addTo(vm.map)
-                arr.push(item)
+                const { _leaflet_id: leafletId } = item
+                itemArr.push(item)
+                objArr.push(data[i][key])
+                data[i].key = key
+                ids.push(leafletId)
               }
             }
           }
+
+          itemObj.id = this.$fun.getUUID()
+          itemObj.list = itemArr
+          arr.push(itemObj)
           const createTime = moment().format('YYYY-MM-DD HH:mm:ss')
-          data[i].list = arr
+          data[i].list = objArr
           data[i].createTime = createTime
           data[i].id = this.$fun.getUUID()
+          data[i].ids = ids
           resultList.push(data[i])
         }
-        localStorage.setItem('resultList', stringify(resultList))
+        console.log(resultList, arr)
+        localStorage.setItem('resultList', JSON.stringify(resultList))
         store.dispatch('imagingPlanning/setResultList', resultList)
+        store.dispatch('imagingPlanning/setAuto', arr)
       }
     }
   }

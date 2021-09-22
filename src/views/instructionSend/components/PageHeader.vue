@@ -1,29 +1,31 @@
 <template>
-  <div class="main-container">
-    <!-- 星座卫星选择头 -->
-    <el-popover
-      trigger="hover"
-      class="popover"
-      :visible-arrow="false"
-      placement="bottom-start"
-      popper-class="popover-content"
-      :width="constellationContainerWidth">
-      <el-button slot="reference">
-        <!-- 星座/卫星信息面包屑 -->
-        <el-breadcrumb separator=">">
-          <el-breadcrumb-item>{{ satellite && satellite.constellation }}</el-breadcrumb-item>
-          <el-breadcrumb-item>{{ satellite && satellite.cnName }}</el-breadcrumb-item>
-        </el-breadcrumb>
-      </el-button>
-      <ConstellationHeader @onSatelliteChange="onSatelliteChange"/>
-    </el-popover>
+  <div>
+    <div class="main-container">
+      <!-- 星座卫星选择头 -->
+      <el-popover
+        :visible-arrow="false"
+        :width="constellationContainerWidth"
+        class="popover"
+        placement="bottom-start"
+        popper-class="popover-content"
+        trigger="hover">
+        <el-button slot="reference">
+          <!-- 星座/卫星信息面包屑 -->
+          <el-breadcrumb separator=">">
+            <el-breadcrumb-item>{{ satellite && satellite.constellation }}</el-breadcrumb-item>
+            <el-breadcrumb-item>{{ satellite && satellite.cnName }}</el-breadcrumb-item>
+          </el-breadcrumb>
+        </el-button>
+        <ConstellationHeader @onSatelliteChange="onSatelliteChange"/>
+      </el-popover>
 
-    <!-- 圈次选择 -->
-    <span
-      class="plan-select-text"
-      @click.stop="openPlanSelectPage">
+      <!-- 圈次选择 -->
+      <span
+        class="plan-select-text"
+        @click.stop="openPlanSelectPage">
       {{ `${currentPlan ? currentPlan.code + ' ' + currentPlan.station : '圈次选择'}` }}
     </span>
+    </div>
     <PlanSelectPage
       ref="PlanSelectPage"
       :missionType="1"
@@ -86,17 +88,18 @@ export default {
   }
 }
 </script>
-<style rel="stylesheet/scss" lang="scss">
+<style lang="scss" rel="stylesheet/scss">
 .el-popper {
   padding: 0 !important;
 }
 </style>
 
-<style rel="stylesheet/scss" lang="scss" scoped>
+<style lang="scss" rel="stylesheet/scss" scoped>
 .main-container {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  padding-right: 20px;
 
   /deep/ .popover {
     width: 80%;

@@ -37,7 +37,8 @@ export default {
 .sidebar {
   /* 菜单栏 */
   &__main-menu {
-    height: 100%;
+    height: calc(100vh - 54px);
+    overflow-y: scroll;
     border: none !important;
 
     /* 菜单栏（展开态） */

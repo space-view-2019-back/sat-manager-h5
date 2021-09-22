@@ -1,4 +1,3 @@
-import { parse, stringify } from 'flatted'
 export default {
   namespaced: true,
   state: {
@@ -9,9 +8,11 @@ export default {
     // 用户分析完成后返回的geoJson
     geoJsonList: [],
     // 用户分析完成后返回列表展示
-    resultList: parse(localStorage.getItem('resultList')) || [],
+    resultList: JSON.parse(localStorage.getItem('resultList')) || [],
     // 保存当前地图
-    map: null
+    map: null,
+    // 返回回显图形原型
+    resultListAuto: []
   },
   mutations: {
     SET_TARGET (state, data) {
@@ -28,6 +29,9 @@ export default {
     },
     SET_MAP (state, map) {
       state.map = map
+    },
+    SET_AUTO (state, auto) {
+      state.resultListAuto = auto
     }
   },
   actions: {
@@ -46,19 +50,24 @@ export default {
     setMap ({ commit }, map) {
       commit('SET_MAP', map)
     },
+    setAuto ({ commit }, auto) {
+      commit('SET_AUTO', auto)
+    },
     delResultItem ({ state }, ids = []) {
-      console.log(ids, state)
+      console.log(state.resultListAuto)
+      const { _layers: layer } = state.map
       if (ids.length > 0) {
         ids.forEach(s => {
+          // getLayer
           const index = state.resultList.findIndex(v => v.id === s)
           if (index > -1) {
-            state.resultList[index].list.forEach(k => {
-              state.map?.removeLayer(k)
+            state.resultList[index].ids.forEach(k => {
+              state.map?.removeLayer(layer[k])
             })
             state.resultList.splice(index, 1)
           }
         })
-        localStorage.setItem('resultList', stringify(state.resultList))
+        localStorage.setItem('resultList', JSON.stringify(state.resultList))
       }
     }
   },

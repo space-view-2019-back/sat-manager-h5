@@ -62,13 +62,13 @@
           :data="resultList"
           header-cell-class-name="table-header-style"
           stripe
-          @selection-change="resultSelectChange"
-          style="width: 100%">
+          style="width: 100%"
+          @selection-change="resultSelectChange">
           <el-table-column type="selection" width="55"></el-table-column>
           <el-table-column label="序号" type="index" width="55"></el-table-column>
           <el-table-column label="目标名称" prop="selection">
             <template slot-scope="scope">
-              <span> 目标 {{scope.$index}} </span>
+              <span> 目标 {{ scope.$index }} </span>
             </template>
           </el-table-column>
           <el-table-column label="需求类型">
@@ -117,14 +117,24 @@
           </template>
         </el-table-column>
         <el-table-column label="选择轨道" prop="selection">
-          <template>
-            <span>默认</span>
+          <template slot-scope="{row}">
+            <template v-if="row.set">
+              <el-button @click="changeTrack">选择轨道</el-button>
+            </template>
+            <template v-else>
+              <span>默认</span>
+            </template>
           </template>
         </el-table-column>
         <el-table-column label="操作">
-          <template>
-            <el-button type="text">编辑</el-button>
-            <el-button type="text">取消</el-button>
+          <template slot-scope="{row}">
+            <template v-if="row.set">
+              <el-button type="text">保存</el-button>
+              <el-button type="text" @click="setChange(row, false)">取消</el-button>
+            </template>
+            <template v-else>
+              <el-button type="text" @click="setChange(row, true)">编辑</el-button>
+            </template>
           </template>
         </el-table-column>
       </el-table>
@@ -157,13 +167,13 @@
         </el-form-item>
         <el-form-item label="需求时间">
           <el-date-picker
-            style="width: 100%"
             v-model="targetFrom.timeRange"
-            type="daterange"
             align="center"
+            end-placeholder="结束日期"
             range-separator="至"
             start-placeholder="开始日期"
-            end-placeholder="结束日期">
+            style="width: 100%"
+            type="daterange">
           </el-date-picker>
         </el-form-item>
 
@@ -261,7 +271,7 @@ export default {
     CommonTable
   },
   computed: {
-    ...mapGetters(['targetTable', 'manualList', 'geoJsonList', 'resultList']),
+    ...mapGetters(['targetTable', 'manualList', 'geoJsonList', 'resultList', 'resultListAuto']),
     ...mapState({
       orbit: state => state.missionPlanning.orbit,
       satellite: state => state.missionPlanning.satellite,
@@ -275,7 +285,12 @@ export default {
     // 获取订阅的卫星
     async getUserSubscribeList () {
       let res = await SubscribeModel.subscribableSatList()
-      const { data: { info, status } } = res
+      const {
+        data: {
+          info,
+          status
+        }
+      } = res
       if (status) {
         this.satellitesList = info
       }
@@ -289,14 +304,19 @@ export default {
         this.$message.warning('请先选择目标')
         return
       }
-      if (!this.orbit.data) {
-        this.$message.warning('请先选择轨道')
-        return
-      }
+      // if (!this.orbit.data) {
+      //   this.$message.warning('请先选择轨道')
+      //   return
+      // }
       this.dialogVisible = true
     },
     // 保存开始分析
     async saveStart () {
+      // this.$EventBus.$emit('showOrbitSelectPage')
+      if (!this.orbit.data) {
+        this.$message.warning('请先选择轨道')
+        return
+      }
       const { id } = this.satellite
       const satelliteIdTleMap = {}
       satelliteIdTleMap[id] = this.orbit.data
@@ -353,7 +373,6 @@ export default {
     clearAllTarget () {
       // this.targetTable = []
       this.manualList.forEach(v => {
-        console.log(v)
         v?.remove()
       })
       store.dispatch('imagingPlanning/setManual', [])
@@ -361,9 +380,7 @@ export default {
       localStorage.setItem('targetTable', JSON.stringify(this.targetTable))
     },
     // 删除需求按钮事件
-    delTargetFun ({
-      row
-    }) {
+    delTargetFun ({ row }) {
       const { _leaflet_id: id = null } = row
       const index = this.targetTable.map(v => v._leaflet_id).indexOf(id)
       // 删除图形
@@ -378,28 +395,8 @@ export default {
       }
     },
     // 需求列表操作时事件 row当前行数据 index 当前行index列
-    optionEvent ({
-      event,
-      row,
-      index
-    }) {
-      this[event]({
-        row,
-        index
-      })
-    },
-    // 获取新建目标数据
-    async getNewTargetData () {
-      const res = await TargetModel.getNewTargetList()
-      const {
-        data: {
-          status,
-          info
-        }
-      } = res
-      if (status) {
-        localStorage.setItem('targetTable', JSON.stringify(info))
-      }
+    optionEvent ({ event, row, index }) {
+      this[event]({ row, index })
     },
     // 清除表格选择
     clearTableSelection (ref) {
@@ -407,7 +404,6 @@ export default {
       // targetRef
     },
     resultSelectChange (e) {
-      console.log(e)
       const arr = []
       e.forEach(v => {
         arr.push(v.id)
@@ -419,6 +415,18 @@ export default {
         store.dispatch('imagingPlanning/delResultItem', this.resultIds)
         this.resultIds = []
       }
+    },
+    // 设置行编辑
+    setChange (row, status) {
+      this.$set(row, 'set', status)
+    },
+    // 选择轨道
+    changeTrack () {
+      if (this.taskTime.length < 1) {
+        this.$message.warning('请先选择规划时间')
+        return
+      }
+      this.$EventBus.$emit('showOrbitSelectPage')
     }
   }
 }
