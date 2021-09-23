@@ -81,11 +81,13 @@ import arrayUtil from 'utils/arrayUtil'
 import MessageLabel from 'components/MessageLabel'
 import TelemetryPlanModel from 'api/sat-task/TelemetryPlanModel'
 import DataTransmissionTaskModel from 'api/sat-task/DataTransmissionTaskModel'
+import heightMinix from 'utils/heightMinix'
 
 export default {
   components: {
     MessageLabel
   },
+  mixins: [heightMinix],
   data () {
     return {
       resultTable: {
@@ -261,8 +263,9 @@ export default {
       orbit: state => state.missionPlanning.orbit
     }),
     getTableHeight () {
-      let containerDom = document.getElementsByClassName('app__main')[0]
-      return containerDom.offsetHeight * 0.863 * 0.84
+      // let containerDom = document.getElementsByClassName('app__main')[0]
+      // return containerDom.offsetHeight * 0.863 * 0.84
+      return this.innerHeight - 310
     }
   },
   watch: {

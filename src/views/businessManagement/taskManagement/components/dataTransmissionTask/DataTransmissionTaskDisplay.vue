@@ -91,12 +91,13 @@ import arrayUtil from 'utils/arrayUtil'
 import TaskEditDialog from './TaskEditDialog'
 import TableExpandBlock from './TableExpandBlock'
 import DataTransmissionTaskModel from 'api/sat-task/DataTransmissionTaskModel'
-
+import heightMinix from 'utils/heightMinix'
 export default {
   components: {
     TaskEditDialog,
     TableExpandBlock
   },
+  mixins: [heightMinix],
   data () {
     return {
       enums: enums,
@@ -158,7 +159,7 @@ export default {
       condition: state => state.taskManagement.condition
     }),
     getTableHeight () {
-      return 750
+      return this.innerHeight - 215
     }
   },
   watch: {

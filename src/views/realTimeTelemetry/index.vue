@@ -1,5 +1,5 @@
 <template>
-  <div>
+  <div class="real-time-main">
     <!-- 星座遥测包选择头 -->
     <PageHeader class="real-time-telemetry__constellation-container"/>
 
@@ -135,6 +135,11 @@ export default {
 </script>
 
 <style lang="scss" rel="stylesheet/scss">
+.real-time-main {
+  .el-image__inner {
+    width: 25rem;
+  }
+}
 .real-time-telemetry {
   &__constellation-container {
     width: 100%;
@@ -169,14 +174,19 @@ export default {
         width: 61.8%;
         height: 100%;
       }
-
+      &__param-data-chart-container__no-subscribe {
+        background-color: #F2F2F2;
+        height: 100%;
+        display: flex;
+        align-items: center;
+        flex-direction: column;
+      }
       &__param-data-chart-container {
         width: 38%;
         height: 100%;
-        margin-top: -2px;
         border: none;
         overflow-y: scroll;
-        margin: 0 5px;
+        margin: 2px 5px 0;
         background-color: #ffffff;
 
         &__grid-chart-item {

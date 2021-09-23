@@ -69,6 +69,7 @@ export default {
   &__popover-content {
     margin-top: 0 !important;
     padding: 0 !important;
+    width: calc(100vw - 220px) !important;
   }
 }
 </style>

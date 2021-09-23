@@ -56,9 +56,11 @@
 import { mapState } from 'vuex'
 import PlanEditDialog from './PlanEditDialog'
 import TaskPlanModel from 'api/sat-task/TaskPlanModel'
+import heightMinix from 'utils/heightMinix'
 
 export default {
   components: { PlanEditDialog },
+  mixins: [heightMinix],
   data () {
     return {
       table: {
@@ -119,8 +121,9 @@ export default {
       condition: state => state.taskManagement.condition
     }),
     getTableHeight () {
-      let routerViewHeight = document.getElementsByClassName('el-main')[0].offsetHeight
-      return routerViewHeight * 0.86 - 40
+      // let routerViewHeight = document.getElementsByClassName('el-main')[0].offsetHeight
+      // return routerViewHeight * 0.86 - 40
+      return this.innerHeight - 215
     }
   },
   watch: {

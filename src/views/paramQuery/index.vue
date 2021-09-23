@@ -40,16 +40,17 @@ export default {
   &__constellation-container {
     width: 100%;
     margin-bottom: 3px;
+    height: 40px;
   }
 
   &__search-bar-container {
     width: 100%;
-    height: 8%;
+    height: 72px;
   }
 
   &__param-display-container {
     width: 99%;
-    height: 86.7% !important;
+    height: calc(100vh - 167px) !important;
     margin-top: 3px;
     padding: 0 10px 0 10px;
     //box-shadow: 0 2px 1px 0 rgba(0, 0, 0, .1);
