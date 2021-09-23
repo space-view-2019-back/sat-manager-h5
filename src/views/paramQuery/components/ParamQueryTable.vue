@@ -20,7 +20,7 @@
     </div>
     <ux-grid
       ref="paramDataTable" v-loading.body="table.isLoading"
-      :border='false' :height="getTableHeight"
+      :height="getTableHeight"
       beautifyTable class="param-query-param-data-table__param-data-table"
       element-loading-background="rgba(255, 255, 255, 0.8)"
       element-loading-spinner="el-icon-loading"
@@ -96,8 +96,9 @@ import { mapState } from 'vuex'
 import pakoUtil from 'utils/pakoUtil'
 import exportUtil from 'utils/exportUtil'
 import ParamDataModel from 'api/sat-telemetry/ParamDataModel'
-
+import heightMinix from 'utils/heightMinix'
 export default {
+  mixins: [heightMinix],
   data () {
     return {
       table: {
@@ -314,11 +315,13 @@ export default {
       }
     },
     getTableHeight () {
-      let routerViewContainer = document.getElementsByClassName('el-main')[0]
-      const operationContainerHeight = 50
-      const paginationContainerHeight = 32
-      // ParamQueryTable组件占router-view的86.7%，10为预留的余量
-      return routerViewContainer.offsetHeight * 0.867 - operationContainerHeight - paginationContainerHeight - 10
+      // let routerViewContainer = document.getElementsByClassName('el-main')[0]
+        let routerViewContainer = this.innerHeight
+        // const operationContainerHeight = 50
+        // const paginationContainerHeight = 32
+        // ParamQueryTable组件占router-view的86.7%，10为预留的余量
+      // return routerViewContainer.offsetHeight * 0.867 - operationContainerHeight - paginationContainerHeight - 10
+      return routerViewContainer - 265
     }
   }
 }
@@ -327,11 +330,11 @@ export default {
 <style lang="scss" rel="stylesheet/scss">
 .param-query-param-data-table {
   &__operation-container {
-    padding: 0.5% 0 0.5% 0;
+    padding: 2px 0;
     display: flex;
     align-items: center;
     justify-content: space-between;
-
+    height: 42px;
     > span {
       color: #A6A6A6;
       padding-right: 2%;
@@ -344,6 +347,7 @@ export default {
   }
 
   &__param-data-table {
+    max-height: calc(100vh - 255px) !important;
     /* 取消设置table中td最高高度 */
     .elx-cell {
       max-height: unset !important;

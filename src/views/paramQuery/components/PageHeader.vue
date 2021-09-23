@@ -28,7 +28,8 @@ export default {
   },
   data () {
     return {
-      constellationContainerWidth: 0
+      constellationContainerWidth: 0,
+      screenWidth: 0
     }
   },
   mounted () {
@@ -78,6 +79,7 @@ export default {
   &__popover-content {
     margin-top: 3px !important;
     padding: 0 !important;
+    width: calc(100vw - 220px) !important;
   }
 }
 </style>

@@ -24,7 +24,7 @@
         </el-form-item>
         <!-- 时间选择器 -->
         <el-form-item label="">
-          <el-date-picker v-model="search.timeRange" type="datetimerange" :picker-options="timePickerOptions"
+          <el-date-picker style="width: 340px" v-model="search.timeRange" type="datetimerange" :picker-options="timePickerOptions"
                           range-separator="至" start-placeholder="开始时间" end-placeholder="结束时间"
                           class="param-query__time-condition" value-format="yyyy-MM-dd HH:mm:ss"/>
         </el-form-item>
@@ -41,11 +41,15 @@
           <el-checkbox v-model="search.isShowRawValue">源码值</el-checkbox>
           <el-checkbox v-model="search.isShowInstructionInfo">关联指令信息</el-checkbox>
         </el-form-item>
+        <el-form-item label="">
+          <el-button size="small" type="primary" @click="paramTableQuery">参数查询</el-button>
+          <el-button size="small" type="primary" @click="paramChartQuery">曲线查询</el-button>
+        </el-form-item>
       </el-form>
-      <div>
-        <el-button size="small" type="primary" @click="paramTableQuery">参数查询</el-button>
-        <el-button size="small" type="primary" @click="paramChartQuery">曲线查询</el-button>
-      </div>
+<!--      <div>-->
+<!--        <el-button size="small" type="primary" @click="paramTableQuery">参数查询</el-button>-->
+<!--        <el-button size="small" type="primary" @click="paramChartQuery">曲线查询</el-button>-->
+<!--      </div>-->
     </div>
   </div>
 </template>
@@ -157,8 +161,7 @@ export default {
     & > div:nth-of-type(1) {
       background-color: #f8f8f8;
       height: 100%;
-      width: 5%;
-      min-width: 60px;
+      width: 85px;
       display: flex;
       align-items: center;
 
@@ -173,10 +176,10 @@ export default {
     & > .param-query-search-bar__search-container {
       display: flex;
       flex-shrink: 0;
-      flex-wrap: nowrap;
+      flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      width: 93%;
+      width: calc(100% - 85px);
 
       & > form {
         .el-form-item {

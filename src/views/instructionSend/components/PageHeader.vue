@@ -89,6 +89,12 @@ export default {
 }
 </script>
 <style lang="scss" rel="stylesheet/scss">
+   .popover-content {
+    margin-top: 3px !important;
+    padding: 0 !important;
+    width: calc(100vw - 220px) !important;
+  }
+
 .el-popper {
   padding: 0 !important;
 }
@@ -121,10 +127,5 @@ export default {
     color: #2b9ad2;
   }
 
-  /* popover对应内容container */
-  .popover-content {
-    margin-top: 3px !important;
-    padding: 0 !important;
-  }
 }
 </style>
