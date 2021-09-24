@@ -139,6 +139,9 @@ export default {
   .last-home-item {
     margin-top: 6px;
   }
+  .cesium-viewer-bottom {
+    display: none!important;
+  }
 
   .home-item {
     height: calc(((100vh - 64px) / 2) - 2px);
