@@ -71,13 +71,13 @@ export const constantRouterMap = [
       {
         /* 卫星管理 */
         path: '/satelliteManagement',
-        name: 'satelliteManagement',
+        name: '卫星管理',
         component: _import('businessManagement/satelliteManagement/index')
       },
       {
         /* 地面站管理 */
         path: '/stationManagement',
-        name: 'stationManagement',
+        name: '地面站管理',
         component: _import('businessManagement/stationManagement/index')
       },
       {
@@ -94,8 +94,14 @@ export const constantRouterMap = [
       {
         /* 用户中心 */
         path: '/userProfile',
-        name: 'userProfile',
+        name: '用户中心',
         component: _import('systemManagement/userProfile/index')
+      },
+      {
+        /* 数据管理 */
+        path: '/dataManager',
+        name: '数据管理',
+        component: _import('systemManagement/dataManage/index')
       }
     ]
   }

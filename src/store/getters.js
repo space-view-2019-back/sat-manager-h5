@@ -5,7 +5,9 @@ const getters = {
   showGroup: state => state.paramQuery.showGroup,
   geoJsonList: state => state.imagingPlanning.geoJsonList,
   resultList: state => state.imagingPlanning.resultList,
-  resultListAuto: state => state.imagingPlanning.resultListAuto
+  resultListAuto: state => state.imagingPlanning.resultListAuto,
+  satellite: state => state.commonState.satellite,
+  satelliteInfo: state => state.commonState.satelliteInfo
 }
 
 export default getters

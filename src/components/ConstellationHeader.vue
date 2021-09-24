@@ -35,6 +35,7 @@
         </div>
       </div>
     </el-card>
+    <slot name="extend"></slot>
   </div>
 </template>
 <script>

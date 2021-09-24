@@ -1,7 +1,7 @@
 <template>
   <div class="home-container">
     <div class="home-item">
-      <el-row :gutter="10">
+      <el-row :gutter="5">
         <el-col :span="9">
           <div class="chart-main">
             <vc-viewer :shouldAnimate="true" @ready="ready">
@@ -28,13 +28,13 @@
           </div>
         </el-col>
         <el-col :span="5">
-          <span class="home-col-title">订阅卫星的圈次计划</span>
+          <span class="home-col-title">订阅卫星的关键信息列表</span>
           <div class="info-col-main">
             <information></information>
           </div>
         </el-col>
         <el-col :span="5">
-          <span class="home-col-title">订阅卫星的圈次计划</span>
+          <span class="home-col-title">订阅卫星的特别关注参数状态</span>
           <div class="info-col-main">
             <follow-table @getItem="getItem"></follow-table>
           </div>
@@ -154,6 +154,8 @@ export default {
     }
 
     .info-col-main {
+      padding: 0 10px;
+      background-color: #FFFFFF;
       height: calc(100% - 28px);
     }
 

@@ -5,8 +5,10 @@
 </template>
 
 <script>
+import documentTitleMinix from 'utils/documentTitleMinix'
 export default {
   name: 'app',
+  mixins: [documentTitleMinix],
   mounted () {
     /* 判断是否支持localStorage */
     this.$fun.isSupportLocalStorage()
