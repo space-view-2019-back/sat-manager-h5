@@ -116,6 +116,7 @@ export default {
 
       /* 更改Vuex当前卫星 */
       store.commit('realTimeDisplay/SET_SATELLITE', satellite)
+      await store.dispatch('commonState/setSatelliteInfo', satellite)
 
       /* 获取当前过境圈次 */
       let promise = await SatelliteModel.preTelemetryPlan(satellite.id)

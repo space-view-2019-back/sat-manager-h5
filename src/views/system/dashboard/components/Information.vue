@@ -77,8 +77,8 @@ export default {
 
 <style lang="scss" scoped>
 .user-info-container {
-  background-color: #FFFFFF;
-  padding: 2px 10px;
+  //background-color: #FFFFFF;
+  padding: 2px 0;
   overflow-y: scroll;
   height: 100%;
 
@@ -118,7 +118,7 @@ export default {
 
     .user-info-list-box {
       .user-info-list {
-        line-height: 11px;
+        line-height: 12px;
         white-space: pre-wrap;
         font-size: 13px;
       }

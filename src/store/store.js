@@ -13,6 +13,7 @@ import leafletMap from 'store/modules/leafletMap'
 import instructionGenerator from 'store/modules/instructionGenerator'
 import monitorCenter from 'store/modules/monitorCenter'
 import imagingPlanning from 'store/modules/imagingPlanning'
+import commonState from 'store/modules/commonState'
 import getters from 'store/getters'
 
 Vue.use(Vuex)
@@ -31,7 +32,8 @@ export default new Vuex.Store({
     leafletMap,
     instructionGenerator,
     monitorCenter,
-    imagingPlanning
+    imagingPlanning,
+    commonState
   },
   getters
 })

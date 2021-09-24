@@ -36,6 +36,7 @@ export default {
   },
   methods: {
     onSatelliteChange (satellite) {
+      store.dispatch('commonState/setSatelliteInfo', satellite)
       store.commit('instructionGenerator/SET_SATELLITE', satellite)
     },
     getConstellationContainerWidth () {

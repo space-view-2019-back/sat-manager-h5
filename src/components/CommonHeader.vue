@@ -1,7 +1,7 @@
 <template>
   <div class="common-header-component">
     <div>
-      <div class="put-box">
+      <div class="put-box"  v-if="isShowButton">
         <slot name="put-box"></slot>
         <div class="put-item">
           <el-button type="primary" @click="eventTrigger('query')" :loading="loading">
@@ -40,6 +40,12 @@ export default {
       type: Number,
       default: () => {
         return 0
+      }
+    },
+    isShowButton: {
+      type: Boolean,
+      default: () => {
+        return true
       }
     }
   },
