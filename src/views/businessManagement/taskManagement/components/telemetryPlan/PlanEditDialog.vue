@@ -77,8 +77,6 @@ import SatelliteStationModel from 'api/sat-satellite/SatelliteStationModel'
 import { mapState } from 'vuex'
 
 export default {
-
-  components: {},
   data () {
     return {
       visible: false,

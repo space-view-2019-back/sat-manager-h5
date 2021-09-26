@@ -24,10 +24,6 @@ export default {
       let chartDom = document.getElementById('qualityChart')
       let myChart = echarts.init(chartDom)
       let option = {
-        // title: {
-        //   text: '数传数据质量图',
-        //   left: 'center'
-        // },
         tooltip: {
           trigger: 'item'
         },
@@ -38,7 +34,7 @@ export default {
         },
         series: [
           {
-            name: '数传数据质量',
+            name: '数据质量',
             type: 'pie',
             radius: '50%',
             label: {

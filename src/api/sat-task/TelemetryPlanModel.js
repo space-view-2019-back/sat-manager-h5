@@ -72,7 +72,17 @@ export default {
    */
   getTelemetryPlanIns (telemetryPlanId) {
     return axios.post(`${globalVariable.baseUrl.satManager}/sat-task/telemetryPlan/getTelemetryPlanIns`, {
-      telemetryPlanId: telemetryPlanId
+      id: telemetryPlanId
+    })
+  },
+  /**
+   * 获取对应测控圈次的遥测帧质量
+   *
+   * @param telemetryPlanId 测控圈次id
+   */
+  getFrameQuality (telemetryPlanId) {
+    return axios.post(`${globalVariable.baseUrl.satManager}/sat-task/telemetryPlan/getFrameQuality`, {
+      id: telemetryPlanId
     })
   }
 }

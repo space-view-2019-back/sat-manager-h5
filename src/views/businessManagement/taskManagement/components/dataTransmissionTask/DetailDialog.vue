@@ -1,7 +1,7 @@
 <template>
   <el-dialog
     v-if="task"
-    width="80%"
+    width="90%"
     title="任务详情"
     :visible.sync="isVisible">
 
@@ -28,7 +28,7 @@
       <!-- line2 -->
       <el-descriptions-item :span="4" label="任务指令">
         <u-table :data="task.planInstructions" stripe empty-text="暂无数据..." size="small" beautifyTable
-                 :border="false" show-body-overflow="tooltip" style="width: 62vw;">
+                 :border="false" show-body-overflow="tooltip" style="width: 70vw;">
           <u-table-column label="序号" type="index" align="center" width="50"/>
           <u-table-column label="参数代号" align="center" width="220" prop="description"/>
           <u-table-column label="参数名" align="center" min-width="200" prop="content"/>
@@ -160,7 +160,7 @@
 
 <script>
 import enums from '../../enums/enums'
-import QualityChart from './QualityChart'
+import QualityChart from '../common/QualityChart'
 
 export default {
   components: {

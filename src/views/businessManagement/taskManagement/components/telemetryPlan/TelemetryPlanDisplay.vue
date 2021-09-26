@@ -32,34 +32,53 @@
           <span v-else style="color: gray" v-text="'暂未设定'"/>
         </template>
       </u-table-column>
+      <u-table-column
+        label="任务详情"
+        align="center"
+        min-width="80">
+        <template slot-scope="{row}">
+          <el-link
+            type="primary"
+            @click="showDetailDialog(row)">
+            查看详情
+          </el-link>
+        </template>
+      </u-table-column>
       <u-table-column align="center" label="操作" min-width="95">
         <template slot-scope="scope">
           <el-button type="primary" @click="editTelemetryPlan(scope.row)">管理</el-button>
         </template>
       </u-table-column>
     </u-table>
-    <!-- Plan Pagination -->
+
+    <!-- Pagination -->
     <div class="telemetry-plan__pagination-container">
-      <el-pagination background
-                     layout="total,prev, pager, next,jumper"
-                     :page-size="table.page.size"
-                     :total="table.page.total"
-                     :current-page.sync="table.page.current"
-                     @current-change="getPlansByConditionPaging(table.page.current)"/>
+      <el-pagination
+        background
+        layout="total,prev, pager, next,jumper"
+        :page-size="table.page.size"
+        :total="table.page.total"
+        :current-page.sync="table.page.current"
+        @current-change="getPlansByConditionPaging(table.page.current)"/>
     </div>
 
     <PlanEditDialog/>
+    <DetailDialog ref="detailDialog"/>
   </div>
 </template>
 
 <script>
 import { mapState } from 'vuex'
+import DetailDialog from './DetailDialog'
 import PlanEditDialog from './PlanEditDialog'
 import TaskPlanModel from 'api/sat-task/TaskPlanModel'
 import heightMinix from 'utils/heightMinix'
 
 export default {
-  components: { PlanEditDialog },
+  components: {
+    PlanEditDialog,
+    DetailDialog
+  },
   mixins: [heightMinix],
   data () {
     return {
@@ -113,6 +132,9 @@ export default {
     },
     editTelemetryPlan (row) {
       this.$EventBus.$emit('showTelemetryPlanDialog', row)
+    },
+    showDetailDialog (plan) {
+      this.$refs.detailDialog.showDialog(plan)
     }
   },
   computed: {
@@ -121,9 +143,8 @@ export default {
       condition: state => state.taskManagement.condition
     }),
     getTableHeight () {
-      // let routerViewHeight = document.getElementsByClassName('el-main')[0].offsetHeight
-      // return routerViewHeight * 0.86 - 40
-      return this.innerHeight - 215
+      let routerViewHeight = document.getElementsByClassName('el-main')[0].offsetHeight
+      return routerViewHeight * 0.86 - 40
     }
   },
   watch: {

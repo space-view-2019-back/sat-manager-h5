@@ -17,12 +17,13 @@ export default {
   },
   /**
    * 查询遥测帧质量信息
-   * @param telemetryPlanId:所选卫星id
+   * @param satelliteId 所选卫星id
+   * @param planId 测控圈次id
    */
-  queryFrameQualityData (satelliteId, telemetryPlanId) {
+  queryFrameQualityData (satelliteId, planId) {
     return axios.post(`${globalVariable.baseUrl.satManager}/sat-telemetry/telemetryFrame/queryFrameQualityData`, {
       satelliteId: satelliteId,
-      telemetryPlanId: telemetryPlanId
+      planId: planId
     })
   }
 }

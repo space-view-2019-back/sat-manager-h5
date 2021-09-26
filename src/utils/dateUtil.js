@@ -98,5 +98,32 @@ export default {
    */
   minusDay (date, dayToMinus) {
     return this.plusDay(date, dayToMinus * -1)
+  },
+  /**
+   * 获取两时间的差值
+   * @param date1 时间1
+   * @param date2 时间2
+   * @param type 差值类型
+   *             millis - 毫秒值
+   *             seconds- 秒值
+   *             minutes- 分钟
+   *             hours  - 小时
+   *             days   - 天
+   */
+  duration (date1, date2, type = 'seconds') {
+    date1 = new Date(date1)
+    date2 = new Date(date2)
+    let durationMap = {
+      millis: 1,
+      seconds: 1000,
+      minutes: 60 * 1000,
+      hours: 60 * 60 * 1000,
+      days: 24 * 60 * 60 * 1000
+    }
+    let typeTag = durationMap[type]
+    if (!typeTag) {
+      throw new Error('传入差值类型错误！')
+    }
+    return Math.floor((date2.getTime() - date1.getTime()) / typeTag)
   }
 }
