@@ -25,8 +25,8 @@ export default {
    * 任务类型，与后端接口对应
    */
   datFileParseFlag: new Enum()
-    .add('NOT_HANDLE', '未解析', 0)
-    .add('HANDLING', '解析中', 1)
-    .add('HANDLING_SUCCESS', '解析成功', 2)
-    .add('HANDLING_ERROR', '解析失败', 3)
+    .add('NOT_HANDLE', '未处理', 0)
+    .add('HANDLING', '分包中', 1)
+    .add('HANDLING_SUCCESS', '分包成功', 2)
+    .add('HANDLING_ERROR', '分包失败', 3)
 }

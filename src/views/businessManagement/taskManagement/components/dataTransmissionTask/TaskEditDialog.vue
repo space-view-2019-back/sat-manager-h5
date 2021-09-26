@@ -183,7 +183,7 @@ export default {
     }
   },
   mounted () {
-    this.$EventBus.$on('showDataTransmissionTaskEditDialog', (task) => {
+    this.$EventBus.$on('showDataTransmissionTaskEditDialog', async (task) => {
       this.mode = 'create'
       this.currentTask = {
         satelliteId: this.satellite.id
@@ -211,11 +211,11 @@ export default {
           }
         }
       }
+      await this.getSatelliteOptions()
+      await this.getInstructionTemplates()
+      await this.getStationOptions()
       this.visible = true
     })
-    this.getSatelliteOptions()
-    this.getInstructionTemplates()
-    this.getStationOptions()
   },
   beforeDestroy () {
     this.$EventBus.$off('showDataTransmissionTaskEditDialog')

@@ -2,17 +2,14 @@
   <div class="main-container">
     <u-table
       ref="taskTable"
-      :height="getTableHeight" show-body-overflow="tooltip"
-      :border="false" fit stripe beautifyTable size="small"
-      :data-changes-scroll-top="false">
-      <el-table-column type="expand">
-        <template slot-scope="{row}">
-          <TableExpandBlock :task="row" :key="row.id"/>
-        </template>
-      </el-table-column>
+      size="small"
+      :height="getTableHeight"
+      :border="false"
+      fit stripe beautifyTable
+      show-body-overflow="tooltip">
       <u-table-column align="center" type="index" label="序号" width="55"/>
-      <u-table-column align="center" label="所属卫星" prop="satellite.cnName" min-width="80"/>
-      <u-table-column align="center" label="地面站" min-width="80">
+      <u-table-column align="center" label="所属卫星" prop="satellite.cnName" min-width="105"/>
+      <u-table-column align="center" label="地面站" min-width="100">
         <template slot-scope="{row}">
           <el-tag size="small">{{ row.station ? row.station.name : '未设置' }}</el-tag>
         </template>
@@ -60,11 +57,36 @@
           </span>
         </template>
       </u-table-column>
-      <u-table-column align="center" label="指令模板" prop="instructionTemplateName" min-width="120"/>
+      <u-table-column align="center" label="指令模板" min-width="120">
+        <template slot-scope="{row}">
+          {{ row.instructionTemplateName || '无' }}
+        </template>
+      </u-table-column>
       <u-table-column align="center" label="描述" prop="description" min-width="210"/>
-      <u-table-column align="center" label="操作" min-width="90">
+
+      <u-table-column
+        label="任务详情"
+        align="center"
+        min-width="80">
+        <template slot-scope="{row}">
+          <el-link
+            type="primary"
+            @click="showDetailDialog(row)">
+            查看详情
+          </el-link>
+        </template>
+      </u-table-column>
+
+      <u-table-column
+        label="操作"
+        align="center"
+        min-width="90">
         <template slot-scope="scope">
-          <el-button type="primary" @click="editDataTransmissionTask(scope.row)">管理</el-button>
+          <el-button
+            type="primary"
+            @click="editDataTransmissionTask(scope.row)">
+            管理
+          </el-button>
         </template>
       </u-table-column>
     </u-table>
@@ -80,6 +102,7 @@
         @current-change="getDataTransmissionTasksPaging(table.page.current)"/>
     </div>
 
+    <DetailDialog ref="detailDialog"/>
     <TaskEditDialog/>
   </div>
 </template>
@@ -88,14 +111,15 @@
 import { mapState } from 'vuex'
 import enums from '../../enums/enums'
 import arrayUtil from 'utils/arrayUtil'
+import DetailDialog from './DetailDialog'
 import TaskEditDialog from './TaskEditDialog'
-import TableExpandBlock from './TableExpandBlock'
 import DataTransmissionTaskModel from 'api/sat-task/DataTransmissionTaskModel'
 import heightMinix from 'utils/heightMinix'
+
 export default {
   components: {
-    TaskEditDialog,
-    TableExpandBlock
+    DetailDialog,
+    TaskEditDialog
   },
   mixins: [heightMinix],
   data () {
@@ -151,6 +175,9 @@ export default {
         rightCount
       } = JSON.parse(datFileQualityDetail)
       return (rightCount / totalCount).toFixed(2) * 100
+    },
+    showDetailDialog (task) {
+      this.$refs.detailDialog.showDialog(task)
     }
   },
   computed: {

@@ -1,0 +1,236 @@
+<template>
+  <el-dialog
+    v-if="task"
+    width="80%"
+    title="任务详情"
+    :visible.sync="isVisible">
+
+    <!-- 数传任务详情 -->
+    <el-descriptions
+      class="description"
+      title="数传任务详情"
+      :column="4">
+
+      <!-- line1 -->
+      <el-descriptions-item label="最低仰角">
+        {{ task.minElevation }}
+      </el-descriptions-item>
+      <el-descriptions-item label="最高仰角">
+        {{ task.maxElevation }}
+      </el-descriptions-item>
+      <el-descriptions-item label="实际开始时间">
+        {{ task.actualStartTime || '无' }}
+      </el-descriptions-item>
+      <el-descriptions-item label="实际结束时间">
+        {{ task.actualEndTime || '无' }}
+      </el-descriptions-item>
+
+      <!-- line2 -->
+      <el-descriptions-item :span="4" label="任务指令">
+        <u-table :data="task.planInstructions" stripe empty-text="暂无数据..." size="small" beautifyTable
+                 :border="false" show-body-overflow="tooltip" style="width: 62vw;">
+          <u-table-column label="序号" type="index" align="center" width="50"/>
+          <u-table-column label="参数代号" align="center" width="220" prop="description"/>
+          <u-table-column label="参数名" align="center" min-width="200" prop="content"/>
+        </u-table>
+      </el-descriptions-item>
+
+    </el-descriptions>
+
+    <!-- 数传数据详情 -->
+    <div class="data-detail">
+      <el-descriptions
+        class="description"
+        title="数传数据详情"
+        :column="3">
+        <el-descriptions-item v-if="task.datFilePath" :span="3" label="文件名">
+          {{ task.datFilePath.substr(task.datFilePath.lastIndexOf('/') + 1) }}
+        </el-descriptions-item>
+
+        <el-descriptions-item v-if="task.datFilePath" :span="3" label="数传文件路径">
+          {{ task.datFilePath }}
+        </el-descriptions-item>
+
+        <el-descriptions-item label="文件大小">
+          {{ (task.datFileSize / 1024 / 1024).toFixed(2) }}MB
+        </el-descriptions-item>
+        <el-descriptions-item label="处理情况">
+          <span v-if="task.datFileParseFlag===enums.datFileParseFlag.NOT_HANDLE.value" style="color: darkred">
+             {{ enums.datFileParseFlag.getLabelByValue(task.datFileParseFlag) }}
+          </span>
+          <span v-if="task.datFileParseFlag===enums.datFileParseFlag.HANDLING.value" style="color:dodgerblue">
+             {{ enums.datFileParseFlag.getLabelByValue(task.datFileParseFlag) }}
+          </span>
+          <span v-if="task.datFileParseFlag===enums.datFileParseFlag.HANDLING_SUCCESS.value" style="color: green">
+             {{ enums.datFileParseFlag.getLabelByValue(task.datFileParseFlag) }}
+          </span>
+          <span v-if="task.datFileParseFlag===enums.datFileParseFlag.HANDLING_ERROR.value" style="color: red">
+            {{ enums.datFileParseFlag.getLabelByValue(task.datFileParseFlag) }}
+          </span>
+        </el-descriptions-item>
+        <el-descriptions-item label="总帧数量">
+          {{ task.datFileQualityDetail ? JSON.parse(task.datFileQualityDetail).totalCount : '暂无' }}
+        </el-descriptions-item>
+
+        <el-descriptions-item label="正确帧数量">
+          {{ task.datFileQualityDetail ? JSON.parse(task.datFileQualityDetail).rightCount : '暂无' }}
+        </el-descriptions-item>
+        <el-descriptions-item label="错误帧数量">
+          {{ task.datFileQualityDetail ? JSON.parse(task.datFileQualityDetail).errorCount : '暂无' }}
+        </el-descriptions-item>
+        <el-descriptions-item label="数传帧质量">
+          {{ task.datFileQualityDetail ? getDatFileQualityDetail(task.datFileQualityDetail) : '暂无' }}
+        </el-descriptions-item>
+      </el-descriptions>
+      <QualityChart
+        class="quality-chart"
+        v-if="isVisible && task.datFileQualityDetail"
+        :right-count="Number(JSON.parse(task.datFileQualityDetail).rightCount)"
+        :error-count="Number(JSON.parse(task.datFileQualityDetail).errorCount)"/>
+    </div>
+
+    <!-- 地面站详情 -->
+    <el-descriptions
+      v-if="task.station"
+      :column="4"
+      title="地面站详情"
+      class="margin-top"
+      style="margin-top: 8px">
+
+      <el-descriptions-item label="名称">
+        {{ task.station.name }}
+      </el-descriptions-item>
+      <el-descriptions-item label="运营商">
+        <el-tag size="small">{{ task.provider.name }}</el-tag>
+      </el-descriptions-item>
+      <el-descriptions-item label="负责人">
+        {{ task.station.manager }}
+      </el-descriptions-item>
+      <el-descriptions-item label="负责人电话">
+        {{ task.station.managerMobile }}
+      </el-descriptions-item>
+      <el-descriptions-item label="经度">
+        {{ task.station.longitude }}°
+      </el-descriptions-item>
+      <el-descriptions-item label="纬度">
+        {{ task.station.latitude }}°
+      </el-descriptions-item>
+      <el-descriptions-item label="高程">
+        {{ task.station.altitude }}m
+      </el-descriptions-item>
+      <el-descriptions-item label="天线口径">
+        {{ task.station.antennaAperture }}°
+      </el-descriptions-item>
+    </el-descriptions>
+
+    <!-- 测控圈次详情 -->
+    <el-descriptions
+      v-if="task.telemetryPlan"
+      :column="4"
+      title="测控圈次详情"
+      class="margin-top"
+      style="margin-top: 8px">
+      <el-descriptions-item label="圈次代号">
+        {{ task.telemetryPlan.code }}
+      </el-descriptions-item>
+      <el-descriptions-item label="最高仰角">
+        {{ task.telemetryPlan.maxElevation }}°
+      </el-descriptions-item>
+      <el-descriptions-item label="最低仰角">
+        {{ task.telemetryPlan.minElevation }}°
+      </el-descriptions-item>
+      <el-descriptions-item label="值班人员">
+        {{ task.telemetryPlan.caretakerUserName || '未设定' }}
+      </el-descriptions-item>
+      <el-descriptions-item label="预计开始时间">
+        {{ task.telemetryPlan.scheduledStartTime }}
+      </el-descriptions-item>
+      <el-descriptions-item label="预计结束时间">
+        {{ task.telemetryPlan.scheduledEndTime }}
+      </el-descriptions-item>
+      <el-descriptions-item label="实际开始时间">
+        {{ task.telemetryPlan.actualStartTime || '无' }}
+      </el-descriptions-item>
+      <el-descriptions-item label="实际结束时间">
+        {{ task.telemetryPlan.actualEndTime || '无' }}
+      </el-descriptions-item>
+    </el-descriptions>
+  </el-dialog>
+</template>
+
+<script>
+import enums from '../../enums/enums'
+import QualityChart from './QualityChart'
+
+export default {
+  components: {
+    QualityChart
+  },
+  data () {
+    return {
+      enums: enums,
+      task: null,
+      isVisible: false
+    }
+  },
+  methods: {
+    showDialog (task) {
+      this.task = task
+      this.isVisible = true
+    },
+    getDatFileQualityDetail (datFileQualityDetail) {
+      const {
+        totalCount,
+        rightCount
+      } = JSON.parse(datFileQualityDetail)
+      return (rightCount / totalCount).toFixed(4) * 100 + '%'
+    }
+  }
+}
+</script>
+
+<style rel="stylesheet/scss" lang="scss" scoped>
+/deep/ .el-dialog {
+  margin-top: 9vh !important;
+}
+
+/deep/ .el-dialog__body {
+  height: 70vh;
+  padding: 30px 50px;
+  overflow-y: scroll;
+}
+
+.el-descriptions {
+  margin-bottom: 25px;
+
+  /deep/ .el-descriptions__table td {
+    border-bottom: unset !important;
+  }
+
+  /deep/ .el-descriptions-row {
+    height: 50px;
+
+    /deep/ .el-descriptions-item__label {
+      font-weight: bold;
+    }
+  }
+}
+
+/* 数传数据详情 */
+.data-detail {
+  position: relative;
+  display: flex;
+  width: 100%;
+
+  .description {
+    width: 75%;
+  }
+
+  .quality-chart {
+    position: absolute;
+    top: -40%;
+    right: 5%;
+    width: 30%;
+  }
+}
+</style>
