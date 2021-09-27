@@ -283,7 +283,7 @@ export default {
         // 关于sortable的配置https://www.cnblogs.com/xiangsj/p/6628003.html
         this.sortable = Sortable.create(insSelectedTable.$el.querySelector('.el-table__body-wrapper tbody'), {
           handle: '.el-table__row', // Drag handle selector within list items
-          animation: 300,
+          animation: 400,
           // 拖拽结束
           onEnd: ({
                     item,
@@ -292,12 +292,15 @@ export default {
                   }) => {
             let currRow = this.insSelected.table.data.splice(oldIndex, 1)[0]
             this.insSelected.table.data.splice(newIndex, 0, currRow)
-            this.setSelectedInsTableData(this.insSelected.table.data)
 
             /* 变更key强制table重绘 */
             this.insSelected.table.key = this.$fun.getUUID()
-            /* 重绘dom后sortable失效，重新初始化 */
-            this.initInsSelectedTableDrag()
+            this.$nextTick(() => {
+              /* 重新赋值 */
+              this.setSelectedInsTableData(this.insSelected.table.data)
+              /* 重绘dom后sortable失效，重新初始化 */
+              this.initInsSelectedTableDrag()
+            })
           }
         })
       })
