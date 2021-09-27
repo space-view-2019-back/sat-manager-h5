@@ -18,22 +18,37 @@
         :error-count="frameQuality.summary.errorCount"/>
     </div>
 
+    <p class="title">指令详情</p>
+    <u-table :data="insList" stripe empty-text="暂无数据..." beautifyTable
+             :border="false" show-body-overflow="tooltip">
+      <u-table-column label="序号" type="index" align="center" width="50"/>
+      <u-table-column label="指令名称" align="center" min-width="220" prop="description"/>
+      <u-table-column label="指令内容" align="center" min-width="220" prop="content"/>
+      <u-table-column label="发送进度" align="center" min-width="800">
+        <template slot-scope="{row}">
+          <InstructionSteps :instruction="row"/>
+        </template>
+      </u-table-column>
+    </u-table>
+
   </el-dialog>
 </template>
 
 <script>
 import enums from '../../enums/enums'
 
-import RealTimeFrame from './RealTimeFrame'
 import QualityChart from '../common/QualityChart'
+import RealTimeFrame from './RealTimeFrame'
+import InstructionSteps from './InstructionSteps'
 
 import TelemetryPlanModel from 'api/sat-task/TelemetryPlanModel'
 import { mapState } from 'vuex'
 
 export default {
   components: {
+    QualityChart,
     RealTimeFrame,
-    QualityChart
+    InstructionSteps
   },
   data () {
     return {
@@ -43,6 +58,7 @@ export default {
         summary: [],
         detail: []
       },
+      insList: [],
       isVisible: false
     }
   },
@@ -50,11 +66,16 @@ export default {
     async showDialog (plan) {
       this.plan = plan
       await this.getFrameQuality()
+      await this.getPlanInstructions()
       this.isVisible = true
     },
     async getFrameQuality () {
       let promise = await TelemetryPlanModel.getFrameQuality(this.plan.id)
       this.frameQuality.summary = promise.data.info
+    },
+    async getPlanInstructions () {
+      let promise = await TelemetryPlanModel.getTelemetryPlanIns(this.plan.id)
+      this.insList = promise.data.info
     }
   },
   computed: {
@@ -67,12 +88,12 @@ export default {
 
 <style rel="stylesheet/scss" lang="scss" scoped>
 /deep/ .el-dialog {
-  margin-top: 9vh !important;
+  margin-top: 5vh !important;
 }
 
 /deep/ .el-dialog__body {
-  height: 70vh;
-  padding: 30px 50px;
+  height: 80vh;
+  padding: 20px 50px;
   overflow-y: scroll;
 }
 

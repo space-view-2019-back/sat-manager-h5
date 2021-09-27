@@ -30,8 +30,8 @@
         <u-table :data="task.planInstructions" stripe empty-text="暂无数据..." size="small" beautifyTable
                  :border="false" show-body-overflow="tooltip" style="width: 70vw;">
           <u-table-column label="序号" type="index" align="center" width="50"/>
-          <u-table-column label="参数代号" align="center" width="220" prop="description"/>
-          <u-table-column label="参数名" align="center" min-width="200" prop="content"/>
+          <u-table-column label="指令名称" align="center" width="220" prop="description"/>
+          <u-table-column label="指令内容" align="center" min-width="200" prop="content"/>
         </u-table>
       </el-descriptions-item>
 
@@ -191,12 +191,12 @@ export default {
 
 <style rel="stylesheet/scss" lang="scss" scoped>
 /deep/ .el-dialog {
-  margin-top: 9vh !important;
+  margin-top: 5vh !important;
 }
 
 /deep/ .el-dialog__body {
-  height: 70vh;
-  padding: 30px 50px;
+  height: 80vh;
+  padding: 20px 50px;
   overflow-y: scroll;
 }
 
@@ -220,6 +220,7 @@ export default {
 .data-detail {
   position: relative;
   display: flex;
+  align-items: center;
   width: 100%;
 
   .description {
@@ -228,7 +229,6 @@ export default {
 
   .quality-chart {
     position: absolute;
-    top: -40%;
     right: 5%;
     width: 30%;
   }

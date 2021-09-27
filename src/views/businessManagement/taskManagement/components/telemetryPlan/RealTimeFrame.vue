@@ -177,20 +177,20 @@ export default {
         ]
       }
       frameChartObj.setOption(options)
+    },
+    autoUpdateChart () {
+      /* 如果 已有实际结束时间 && 当前时间-预计结束时间>10分钟不再更新 */
+      let {
+        scheduledEndTime,
+        actualEndTime
+      } = this.plan
+      if (actualEndTime && this.$dateUtil.duration(scheduledEndTime, new Date(), 'minutes') > 10) {
+        return
+      }
+      this.frameChart.updateIntervalId = setInterval(() => {
+        this.updateChart()
+      }, 1000)
     }
-  },
-  autoUpdateChart () {
-    /* 如果 已有实际结束时间 && 当前时间-预计结束时间>10分钟不再更新 */
-    let {
-      scheduledEndTime,
-      actualEndTime
-    } = this.plan
-    if (actualEndTime && this.$dateUtil.duration(scheduledEndTime, new Date(), 'minutes') > 10) {
-      return
-    }
-    this.frameChart.updateIntervalId = setInterval(() => {
-      this.updateChart()
-    }, 1000)
   }
 }
 </script>
