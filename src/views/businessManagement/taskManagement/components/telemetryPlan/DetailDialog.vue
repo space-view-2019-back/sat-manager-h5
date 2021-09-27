@@ -69,11 +69,11 @@ export default {
     }
   },
   methods: {
-    async showDialog (plan) {
+    showDialog (plan) {
       this.plan = plan
-      await this.getFrameQuality()
-      await this.getPlanInstructions()
       this.isVisible = true
+      this.getFrameQuality()
+      this.getPlanInstructions()
     },
     async getFrameQuality () {
       let promise = await TelemetryPlanModel.getFrameQuality(this.plan.id)
