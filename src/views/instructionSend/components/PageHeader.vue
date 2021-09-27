@@ -19,15 +19,27 @@
         <ConstellationHeader @onSatelliteChange="onSatelliteChange"/>
       </el-popover>
 
-      <!-- 圈次选择 -->
-      <span
-        class="plan-select-text"
-        @click.stop="openPlanSelectPage">
-      {{ `${currentPlan ? currentPlan.code + ' ' + currentPlan.station : '圈次选择'}` }}
-    </span>
+      <div>
+        <!-- 地面站切换 -->
+        <PlanStationSelect
+          ref="planStationSelect"
+          v-if="satellite && currentPlan"
+          class="plan-station-select"
+          :satellite-id="satellite.id"
+          :plan-id="currentPlan.id"/>
+
+        <!-- 圈次选择 -->
+        <span
+          class="plan-select-text"
+          @click.stop="openPlanSelectPage">
+          {{ `${currentPlan ? currentPlan.code : '圈次选择'}` }}
+        </span>
+      </div>
     </div>
+
+    <!-- 测控圈次选择页面 -->
     <PlanSelectPage
-      ref="PlanSelectPage"
+      ref="planSelectPage"
       :missionType="1"
       :satelliteId="satellite && Number(satellite.id)"
       @onPlanSelected="onPlanSelected"/>
@@ -39,12 +51,15 @@ import store from 'store/store'
 import { mapState } from 'vuex'
 import PlanSelectPage from 'components/PlanSelectPage'
 import ConstellationHeader from 'components/ConstellationHeader'
+import PlanStationSelect from './PlanStationSelect'
+import StationModel from 'api/sat-station/StationModel'
 import SatelliteModel from 'api/sat-satellite/SatelliteModel'
 
 export default {
   components: {
     PlanSelectPage,
-    ConstellationHeader
+    ConstellationHeader,
+    PlanStationSelect
   },
   data () {
     return {
@@ -73,11 +88,23 @@ export default {
       this.constellationContainerWidth = document.getElementsByClassName('constellation-container')[0].offsetWidth - 10
     },
     openPlanSelectPage () {
-      this.$refs.PlanSelectPage.openPlanSelectPage()
+      this.$refs.planSelectPage.openPlanSelectPage()
     },
     onPlanSelected (plan) {
       this.$toastUtil.showMessage('测控圈次变更成功！', 'success')
       store.commit('instructionSend/SET_CURRENT_PLAN', plan)
+      this.$refs.planStationSelect.getStationDetail()
+    },
+    /**
+     * 地面站切换时调用，由PlanStationSelect组件触发
+     */
+    async onStationChange (newStationId) {
+      /* 地面站切换 */
+      let promise = await StationModel.changeTelemetryPlanStation(this.currentPlan.id, newStationId)
+      /* 切换后更新当前圈次信息 */
+      store.commit('instructionSend/SET_CURRENT_PLAN', promise.data.info)
+      /* 刷新地面站状态 */
+      this.$refs.planStationSelect.getStationDetail()
     }
   },
   computed: {
@@ -89,11 +116,11 @@ export default {
 }
 </script>
 <style lang="scss" rel="stylesheet/scss">
-   .popover-content {
-    margin-top: 3px !important;
-    padding: 0 !important;
-    width: calc(100vw - 220px) !important;
-  }
+.popover-content {
+  margin-top: 3px !important;
+  padding: 0 !important;
+  width: calc(100vw - 220px) !important;
+}
 
 .el-popper {
   padding: 0 !important;
@@ -108,7 +135,7 @@ export default {
   padding-right: 20px;
 
   /deep/ .popover {
-    width: 80%;
+    width: 70%;
 
     button {
       width: 100%;
@@ -118,6 +145,21 @@ export default {
     .el-breadcrumb__inner {
       font-size: 13px;
       font-weight: bold !important;
+    }
+  }
+
+  /* 地面站选择 */
+  /deep/ .plan-station-select {
+    .el-input__inner {
+      width: 200px;
+      border: unset;
+      color: #2b9ad2;
+      padding: unset;
+      text-align: center;
+    }
+
+    .el-input__suffix {
+      display: none;
     }
   }
 

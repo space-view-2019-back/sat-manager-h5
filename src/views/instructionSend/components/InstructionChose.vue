@@ -6,6 +6,7 @@
       shadow="never"
       :body-style="{padding:'0px'}"
       class="ins-container">
+
       <el-tabs
         style="height: 100%!important;"
         tab-position="left"
@@ -16,23 +17,35 @@
             <!-- 指令搜索框 -->
             <div class="ins-search-container">
               <p>指令查询</p>
-              <el-input v-model="insSelected.queryInsName" @input="queryInsByName" placeholder="请输入指令名称"/>
+              <el-input
+                v-model="insSelected.queryInsName"
+                @input="queryInsByName"
+                placeholder="请输入指令名称"/>
             </div>
-            <u-table :data="insChose.insList" use-virtual beautifyTable stripe size="small" empty-text="暂无数据..."
-                     :excess-rows="0" :row-height="40" :border="false" :height="getInsChoseTableHeight"
-                     show-body-overflow="tooltip" class="ins-table">
+
+            <!--  指令选择Table -->
+            <u-table
+              :data="insChose.insList"
+              use-virtual beautifyTable stripe
+              size="small" empty-text="暂无数据..."
+              :excess-rows="0" :row-height="40"
+              :border="false" :height="getInsChoseTableHeight"
+              show-body-overflow="tooltip" class="ins-table">
               <u-table-column label="指令代号" align="center" width="70">
                 <template slot-scope="scope">
                   <div v-text="scope.row.code" @dblclick="onSelectIns(scope.row)"/>
                 </template>
               </u-table-column>
+
               <u-table-column label="指令名称" align="center" min-width="200">
                 <template slot-scope="scope">
                   <div v-text="scope.row.name" :class="{instructionDisabled:scope.row.isDisable}"
                        @dblclick="onSelectIns(scope.row)"/>
                 </template>
               </u-table-column>
-              <u-table-column label="指令数据 " align="center" min-width="100">
+
+              <u-table-column v-if="permissions.includes(`${menu.id}:manage`)"
+                              label="指令数据 " align="center" min-width="100">
                 <template slot-scope="scope">
                   <div v-text="scope.row.content" @dblclick="onSelectIns(scope.row)"/>
                 </template>
@@ -40,6 +53,7 @@
             </u-table>
           </el-card>
         </el-tab-pane>
+
         <el-tab-pane style="padding: 15px;" name="自定义注入数据" label="自定义注入数据" key="自定义注入数据">
           <el-form label-width="75px" size="medium">
             <el-form-item label="数据类型:">
@@ -92,14 +106,18 @@
           </el-option>
         </el-select>
       </div>
+
       <!-- 已选指令 -->
       <el-card shadow="never" :body-style="{padding:'0px'}">
         <div>
           <u-table
+            empty-text="暂无数据..."
             ref="insSelectedTable"
-            beautifyTable size="small" empty-text="暂无数据..." :border="false"
-            :row-height="40" :height="getInsSelectedTableHeight"
-            show-body-overflow="tooltip" :key="insSelected.table.key"
+            beautifyTable size="small"
+            show-body-overflow="tooltip"
+            :border="false" :row-height="40"
+            :height="getInsSelectedTableHeight"
+            :key="insSelected.table.key"
             :row-class-name="markFixedInstruction">
             <u-table-column label="序号" type="index" align="center" width="45"/>
             <u-table-column label="固定" align="center" width="45">
@@ -128,7 +146,8 @@
             </u-table-column>
             <u-table-column label="代号" prop="code" align="center" width="50"/>
             <u-table-column label="指令名称" prop="name" align="center" min-width="140"/>
-            <u-table-column label="指令数据" prop="content" align="center" min-width="90"/>
+            <u-table-column label="指令数据" v-if="permissions.includes(`${menu.id}:manage`)"
+                            prop="content" align="center" min-width="90"/>
             <u-table-column align="center" label="前后判" width="65">
               <template slot-scope="{row}">
                 <el-switch v-model="row.instructionSendType"/>
@@ -165,11 +184,18 @@
       <!-- 发送与保存为快速序列 -->
       <div class="send-operation-container"
            v-if="permissions.includes(`${menu.id}:manage`)">
-        <el-button size="mini" @click="onInsSequenceDialogOpen"
-                   :disabled="!insSelected.table.data.length">保存为快速序列
+        <el-button
+          size="mini"
+          @click="onInsSequenceDialogOpen"
+          :disabled="!insSelected.table.data.length">
+          保存为快速序列
         </el-button>
-        <el-button type="primary" size="mini" @click="showSendConfirmDialog(2,insSelected.table.data)"
-                   :disabled="!queueStatus||!insSelected.table.data.length">发送序列
+        <el-button
+          size="mini"
+          type="primary"
+          @click="showSendConfirmDialog(2,insSelected.table.data)"
+          :disabled="!queueStatus||!insSelected.table.data.length">
+          发送序列
         </el-button>
       </div>
     </el-card>
@@ -578,7 +604,7 @@ export default {
       return document.body.offsetHeight * 0.595 - 95
     },
     getInsSelectedTableHeight () {
-      return document.body.offsetHeight * 0.54 - 110
+      return document.body.offsetHeight * 0.54 - 100
     }
   },
   watch: {
@@ -702,11 +728,6 @@ export default {
     height: 100%;
     margin-left: 5px;
 
-    ///* 已选指令容器 */
-    //.el-card {
-    //  height: 70%;
-    //}
-
     /* 快速序列 */
     .fast-sequence-container {
       display: flex;
@@ -756,6 +777,10 @@ export default {
     /* 已选指令Table */
     .plTableBox th, .plTableBox tr, .plTableBox td, .el-table__body-wrapper {
       background: #FAFAFA;
+    }
+
+    .el-table__body-wrapper {
+      height: 100% !important;
     }
 
     .operation-button {

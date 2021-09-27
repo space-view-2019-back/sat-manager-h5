@@ -90,5 +90,14 @@ export default {
       satelliteId: satelliteId,
       telemetryPlanId: telemetryPlanId
     })
+  },
+  /**
+   * 测控圈次切换地面站
+   */
+  changeTelemetryPlanStation (planId, stationId) {
+    return axios.post(`${urlPath}/sat-station/station/change`, {
+      telemetryPlanId: planId,
+      stationId: stationId
+    })
   }
 }
