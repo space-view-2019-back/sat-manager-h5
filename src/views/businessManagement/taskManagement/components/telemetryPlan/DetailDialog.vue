@@ -5,18 +5,28 @@
     title="圈次详情"
     :visible.sync="isVisible">
 
-    <p class="title">遥测帧详情</p>
-    <div class="frame-quality" v-if="isVisible">
-      <RealTimeFrame
-        class="real-time-frame"
-        :plan="plan"
-        :satellite-id="this.satellite.id"/>
-      <QualityChart
-        class="quality-chart"
-        v-if="frameQuality.summary"
-        :right-count="frameQuality.summary.rightCount"
-        :error-count="frameQuality.summary.errorCount"/>
-    </div>
+    <el-descriptions
+      title="遥测帧详情"
+      class="frame-quality"
+      :column="4">
+      <el-descriptions-item label="总帧数">
+        {{ frameQuality.summary.totalCount }}
+      </el-descriptions-item>
+      <el-descriptions-item label="正确帧">
+        {{ frameQuality.summary.rightCount }}
+      </el-descriptions-item>
+      <el-descriptions-item label="异常帧">
+        {{ frameQuality.summary.errorCount }}
+      </el-descriptions-item>
+      <el-descriptions-item label="帧质量">
+        {{ (frameQuality.summary.rightCount / frameQuality.summary.totalCount).toFixed(4) * 100 }}%
+      </el-descriptions-item>
+    </el-descriptions>
+    <RealTimeFrame
+      v-if="isVisible"
+      class="frame-quality-chart"
+      :plan="plan"
+      :satellite-id="this.satellite.id"/>
 
     <p class="title">指令详情</p>
     <u-table :data="insList" stripe empty-text="暂无数据..." beautifyTable
@@ -36,17 +46,13 @@
 
 <script>
 import enums from '../../enums/enums'
-
-import QualityChart from '../common/QualityChart'
 import RealTimeFrame from './RealTimeFrame'
 import InstructionSteps from './InstructionSteps'
-
 import TelemetryPlanModel from 'api/sat-task/TelemetryPlanModel'
 import { mapState } from 'vuex'
 
 export default {
   components: {
-    QualityChart,
     RealTimeFrame,
     InstructionSteps
   },
@@ -120,18 +126,12 @@ export default {
 }
 
 .frame-quality {
-  display: flex;
+  margin-bottom: unset;
+}
+
+.frame-quality-chart {
   width: 100%;
-  height: 200px;
+  height: 240px !important;
   margin-bottom: 25px;
-
-  .real-time-frame {
-    width: 75%;
-  }
-
-  .quality-chart {
-    margin-top: -40px;
-    width: 25%;
-  }
 }
 </style>
