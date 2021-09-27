@@ -245,11 +245,8 @@ export default {
       /* 给指令队列进度Table赋值 */
       this.insTimeline.data = data.messageList
       /* 实时判读遥测速览Table赋值 */
-      let currentData = this.insTimeline.data.find(item => {
-        return !!item.paramData && item.paramData.length
-      })
-      if (currentData) {
-        store.commit('instructionSend/SET_JUDGE_PARAM_DATA', currentData.paramData)
+      if (data.paramData) {
+        store.commit('instructionSend/SET_JUDGE_PARAM_DATA', data.paramData)
       }
     },
     /**
