@@ -1,8 +1,13 @@
 <template>
   <div class="task-management-telemetry-plan-display__main_container">
-    <u-table ref="planTable" :height="getTableHeight" show-body-overflow="tooltip"
-             :border="false" fit stripe beautifyTable size="small"
-             :row-class-name="markPassingTask" :data-changes-scroll-top="false">
+    <u-table
+      :border="false"
+      :data="table.data"
+      :height="getTableHeight"
+      show-body-overflow="tooltip"
+      fit stripe beautifyTable size="small"
+      :row-class-name="markPassingTask"
+      :data-changes-scroll-top="false">
       <u-table-column align="center" type="index" label="序号" width="55"/>
       <u-table-column align="center" label="代号" prop="code" min-width="150"/>
       <u-table-column align="center" label="所属卫星" prop="satellite.cnName" min-width="80"/>
@@ -117,9 +122,8 @@ export default {
         , this.condition.timeRange ? this.condition.timeRange[1] : null
         , null, null, this.table.page)
       let page = promise.data.info
-      this.table.data = page.records
       this.table.page.total = page.total
-      this.$refs.planTable.reloadData(this.table.data)
+      this.$set(this.table, 'data', page.records)
     },
     /**
      * 标明正过境圈次

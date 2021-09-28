@@ -2,13 +2,14 @@
   <div class="main-container">
     <u-table
       ref="taskTable"
-      :border="false"
+      size="small"
       :height="getTableHeight"
-      beautifyTable
-      fit show-body-overflow="tooltip" size="small"
-      stripe>
-      <u-table-column align="center" label="序号" type="index" width="55"/>
-      <u-table-column align="center" label="所属卫星" min-width="105" prop="satellite.cnName"/>
+      :border="false"
+      :data="table.data"
+      fit stripe beautifyTable
+      show-body-overflow="tooltip">
+      <u-table-column align="center" type="index" label="序号" width="55"/>
+      <u-table-column align="center" label="所属卫星" prop="satellite.cnName" min-width="105"/>
       <u-table-column align="center" label="地面站" min-width="100">
         <template slot-scope="{row}">
           <el-tag size="small">{{ row.station ? row.station.name : '未设置' }}</el-tag>
@@ -20,10 +21,10 @@
           <span v-else v-text="'未设定'"/>
         </template>
       </u-table-column>
-      <u-table-column align="center" label="计划开始时间" min-width="135" prop="scheduledStartTime"/>
-      <u-table-column align="center" label="计划结束时间" min-width="135" prop="scheduledEndTime"/>
-      <u-table-column align="center" label="计划时长（秒）" min-width="105" prop="scheduledDuration"/>
-      <u-table-column align="center" label="数传帧质量" min-width="90" prop="datFileQuality ">
+      <u-table-column align="center" label="计划开始时间" prop="scheduledStartTime" min-width="135"/>
+      <u-table-column align="center" label="计划结束时间" prop="scheduledEndTime" min-width="135"/>
+      <u-table-column align="center" label="计划时长（秒）" prop="scheduledDuration" min-width="105"/>
+      <u-table-column align="center" label="数传帧质量" prop="datFileQuality " min-width="90">
         <template slot-scope="{row}">
           {{ row.datFileQualityDetail ? getDatFileQualityDetail(row.datFileQualityDetail) : '暂无' }}
         </template>
@@ -62,11 +63,11 @@
           {{ row.instructionTemplateName || '无' }}
         </template>
       </u-table-column>
-      <u-table-column align="center" label="描述" min-width="210" prop="description"/>
+      <u-table-column align="center" label="描述" prop="description" min-width="210"/>
 
       <u-table-column
-        align="center"
         label="任务详情"
+        align="center"
         min-width="80">
         <template slot-scope="{row}">
           <el-link
@@ -78,8 +79,8 @@
       </u-table-column>
 
       <u-table-column
-        align="center"
         label="操作"
+        align="center"
         min-width="90">
         <template slot-scope="scope">
           <el-button
@@ -94,11 +95,11 @@
     <!-- Plan Pagination -->
     <div class="telemetry-plan__pagination-container">
       <el-pagination
-        :current-page.sync="table.page.current"
-        :page-size="table.page.size"
-        :total="table.page.total"
         background
         layout="total,prev, pager, next,jumper"
+        :page-size="table.page.size"
+        :total="table.page.total"
+        :current-page.sync="table.page.current"
         @current-change="getDataTransmissionTasksPaging(table.page.current)"/>
     </div>
 
@@ -160,14 +161,10 @@ export default {
       })
       let pageInfo = promise.data.info
       this.table.page.total = pageInfo.total
-      this.setTaskTableData(pageInfo.records)
+      this.$set(this.table, 'data', pageInfo.records)
     },
     editDataTransmissionTask (task) {
       this.$EventBus.$emit('showDataTransmissionTaskEditDialog', task)
-    },
-    setTaskTableData (data) {
-      this.table.data = data
-      this.$refs.taskTable.reloadData(this.table.data)
     },
     getDatFileQualityDetail (datFileQualityDetail) {
       const {
@@ -201,7 +198,7 @@ export default {
 }
 </script>
 
-<style lang="scss" rel="stylesheet/scss" scoped>
+<style rel="stylesheet/scss" lang="scss" scoped>
 .main-container {
   display: flex;
   flex-direction: column;

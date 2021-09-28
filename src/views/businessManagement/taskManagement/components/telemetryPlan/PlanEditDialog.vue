@@ -1,114 +1,67 @@
 <template>
   <el-dialog
-    :title="modeMap[mode]"
-    :visible.sync="visible"
     class="task-management-telemetry-plan__edit-dialog"
-  >
+    :title="modeMap[mode]"
+    :visible.sync="visible">
     <el-tabs v-model="activeTabName" @tab-click="onTabChange">
       <el-tab-pane label="圈次管理" name="1">
-        <el-form
-          label-position="right"
-          label-width="120px"
-          style="width: 300px; margin-left:50px;"
-        >
-          <el-form-item v-if="mode === 'edit'" label="圈次代号" required>
-            <el-input v-model="currentPlan.code" disabled type="text"/>
+        <el-form label-position="right" label-width="120px" style='width: 300px; margin-left:50px;'>
+          <el-form-item v-if="mode==='edit'" label="圈次代号" required>
+            <el-input type="text" v-model="currentPlan.code" disabled/>
           </el-form-item>
 
           <el-form-item label="站点" required>
-            <el-select
-              v-model="currentPlan.stationInfo.id"
-              placeholder="测控圈次地面站"
-            >
-              <el-option
-                v-for="item in option.stations"
-                :key="item.id"
-                :label="item.name"
-                :value="item.id"
-              />
+            <el-select v-model="currentPlan.stationInfo.id" placeholder="测控圈次地面站">
+              <el-option v-for="item in option.stations" :key="item.id"
+                         :label="item.name" :value="item.id"/>
             </el-select>
           </el-form-item>
 
           <el-form-item label="预计开始时间" required>
-            <el-date-picker
-              v-model="currentPlan.scheduledStartTime"
-              placeholder="选择日期时间"
-              type="datetime"
-              value-format="yyyy-MM-dd HH:mm:ss"
-              @input="onScheduledTimeChange"
-            />
+            <el-date-picker v-model="currentPlan.scheduledStartTime" type="datetime"
+                            placeholder="选择日期时间" value-format="yyyy-MM-dd HH:mm:ss"
+                            @input="onScheduledTimeChange"/>
           </el-form-item>
 
           <el-form-item label="预计结束时间" required>
-            <el-date-picker
-              v-model="currentPlan.scheduledEndTime"
-              placeholder="选择日期时间"
-              type="datetime"
-              value-format="yyyy-MM-dd HH:mm:ss"
-              @input="onScheduledTimeChange"
-            />
+            <el-date-picker v-model="currentPlan.scheduledEndTime" type="datetime"
+                            placeholder="选择日期时间" value-format="yyyy-MM-dd HH:mm:ss"
+                            @input="onScheduledTimeChange"/>
           </el-form-item>
 
           <el-form-item label="时长(min)" required>
-            <el-input
-              v-model="currentPlan.scheduledDuration"
-              disabled
-              type="text"
-            />
+            <el-input type="text" v-model="currentPlan.scheduledDuration" disabled/>
           </el-form-item>
 
-          <el-form-item v-if="mode === 'edit'" label="实际开始时间" required>
-            <el-date-picker
-              v-model="currentPlan.actualStartTime"
-              placeholder="选择日期时间"
-              type="datetime"
-              value-format="yyyy-MM-dd HH:mm:ss"
-            />
+          <el-form-item v-if="mode==='edit'" label="实际开始时间" required>
+            <el-date-picker v-model="currentPlan.actualStartTime" type="datetime" placeholder="选择日期时间"
+                            value-format="yyyy-MM-dd HH:mm:ss"/>
           </el-form-item>
 
-          <el-form-item v-if="mode === 'edit'" label="实际结束时间" required>
-            <el-date-picker
-              v-model="currentPlan.actualEndTime"
-              placeholder="选择日期时间"
-              type="datetime"
-              value-format="yyyy-MM-dd HH:mm:ss"
-            />
+          <el-form-item v-if="mode==='edit'" label="实际结束时间" required>
+            <el-date-picker v-model="currentPlan.actualEndTime" type="datetime" placeholder="选择日期时间"
+                            value-format="yyyy-MM-dd HH:mm:ss"/>
           </el-form-item>
 
           <el-form-item label="最低仰角(°)" required>
-            <el-input v-model="currentPlan.minElevation" type="text"/>
+            <el-input type="text" v-model="currentPlan.minElevation"/>
           </el-form-item>
 
           <el-form-item label="最高仰角(°)" required>
-            <el-input v-model="currentPlan.maxElevation" type="text"/>
+            <el-input type="text" v-model="currentPlan.maxElevation"/>
           </el-form-item>
 
           <el-form-item label="卫星型号" required>
-            <el-select
-              v-model="currentPlan.satelliteId"
-              :disabled="mode === 'edit'"
-              placeholder="请选择卫星型号"
-            >
-              <el-option
-                v-for="item in option.satellites"
-                :key="item.id"
-                :label="item.cnName"
-                :value="item.id"
-              />
+            <el-select v-model="currentPlan.satelliteId" placeholder="请选择卫星型号" :disabled="mode==='edit'">
+              <el-option v-for="item in option.satellites" :key="item.id"
+                         :label="item.cnName" :value="item.id"/>
             </el-select>
           </el-form-item>
 
           <el-form-item label="值班人员" required>
-            <el-select
-              v-model="currentPlan.caretakerUserId"
-              placeholder="值班人员"
-            >
-              <el-option
-                v-for="item in option.caretakers"
-                :key="item.id"
-                :label="item.nickname"
-                :value="item.id"
-              />
+            <el-select v-model="currentPlan.caretakerUserId" placeholder="值班人员">
+              <el-option v-for="item in option.caretakers" :key="item.id"
+                         :label="item.nickname" :value="item.id"/>
             </el-select>
           </el-form-item>
         </el-form>
@@ -117,29 +70,32 @@
 
     <span slot="footer" class="dialog-footer">
       <el-popconfirm
-        cancel-button-text="取消"
-        confirm-button-text="确认"
+        v-if="mode=== 'update'"
+        confirm-button-text='确认'
+        cancel-button-text='取消'
         icon="el-icon-info"
         icon-color="red"
         title="是否确认删除当前圈次？"
-        @confirm="removeCurrentPlan"
-      >
+        @confirm="removeCurrentPlan">
         <el-button
-          v-if="isShowButton"
-          slot="reference"
-          style="float: left"
           type="danger"
-        >删除圈次</el-button>
+          style="float: left"
+          slot="reference">
+          删除圈次
+        </el-button>
       </el-popconfirm>
 
-      <el-button @click="visible = false">
+      <el-button
+        @click="visible = false">
         取消
       </el-button>
 
-      <el-button type="primary" @click="onConfirm">
+      <el-button
+        type="primary"
+        @click="onConfirm">
         确定
       </el-button>
-    </span>
+  </span>
   </el-dialog>
 </template>
 
@@ -165,20 +121,16 @@ export default {
         caretakers: [],
         stations: []
       },
-      currentPlan: { stationInfo: {} },
-      isShowButton: true
+      currentPlan: { stationInfo: {} }
     }
   },
   mounted () {
-    this.$EventBus.$on('showTelemetryPlanDialog', plan => {
+    this.$EventBus.$on('showTelemetryPlanDialog', (plan) => {
       this.mode = 'create'
       this.currentPlan = { stationInfo: {} }
       if (plan) {
-        this.mode = 'edit'
-        this.isShowButton = true
+        this.mode = 'update'
         this.currentPlan = this.$objectUtil.deepClone(plan)
-      } else {
-        this.isShowButton = false
       }
       this.visible = true
     })
@@ -195,9 +147,7 @@ export default {
       let constellationData = promise.data.info
       let satelliteOptions = []
       Object.keys(constellationData).forEach(constellation => {
-        satelliteOptions = satelliteOptions.concat(
-          constellationData[constellation]
-        )
+        satelliteOptions = satelliteOptions.concat(constellationData[constellation])
       })
       this.option.satellites = satelliteOptions
     },
@@ -206,13 +156,12 @@ export default {
       this.option.caretakers = promise.data.info
     },
     async getStationOptions () {
-      let promise = await SatelliteStationModel.getStationBySatelliteIdAndFunction(
-        this.satellite.id,
-        '测控'
-      )
+      let promise = await SatelliteStationModel.getStationBySatelliteIdAndFunction(this.satellite.id, '测控')
       this.option.stations = promise.data.info
     },
-    onTabChange () {},
+    onTabChange () {
+
+    },
     async removeCurrentPlan () {
       let ids = []
       ids.push(this.currentPlan.id)
@@ -255,10 +204,7 @@ export default {
         }
       }
       if (scheduledDuration <= 0) {
-        this.$toastUtil.showMessage(
-          '圈次预计结束时间早于圈次预计开始时间',
-          'error'
-        )
+        this.$toastUtil.showMessage('圈次预计结束时间早于圈次预计开始时间', 'error')
         return
       }
       /* 创建圈次 */
@@ -312,10 +258,7 @@ export default {
         }
       }
       if (scheduledDuration <= 0) {
-        this.$toastUtil.showMessage(
-          '圈次预计结束时间早于圈次预计开始时间',
-          'error'
-        )
+        this.$toastUtil.showMessage('圈次预计结束时间早于圈次预计开始时间', 'error')
         return
       }
       /* 圈次更新 */
@@ -344,19 +287,13 @@ export default {
       this.$EventBus.$emit('refreshTelemetryPlanTable')
     },
     onScheduledTimeChange () {
-      if (
-        !this.currentPlan.scheduledStartTime ||
-        !this.currentPlan.scheduledEndTime
-      ) {
+      if (!this.currentPlan.scheduledStartTime || !this.currentPlan.scheduledEndTime) {
         this.currentPlan.scheduledDuration = 0
         return
       }
       let timeEnd = new Date(this.currentPlan.scheduledEndTime).getTime()
       let timeStart = new Date(this.currentPlan.scheduledStartTime).getTime()
-      this.currentPlan.scheduledDuration = (
-        (timeEnd - timeStart) /
-        60000
-      ).toFixed(2)
+      this.currentPlan.scheduledDuration = ((timeEnd - timeStart) / 60000).toFixed(2)
     }
   },
   computed: {
@@ -367,7 +304,7 @@ export default {
 }
 </script>
 
-<style lang="scss" rel="stylesheet/scss">
+<style rel="stylesheet/scss" lang="scss">
 .task-management-telemetry-plan__edit-dialog {
   .el-dialog__body {
     height: 60vh;
