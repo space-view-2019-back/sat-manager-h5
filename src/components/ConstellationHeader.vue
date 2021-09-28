@@ -120,11 +120,8 @@ export default {
       }
       satellite.constellationName = this.constellationSelect.selected
       this.$emit('onSatelliteChange', satellite)
+      this.$storageUtil.setSessionStorage('satellite', this.satelliteSelect.selectedSatellite)
     }
-  },
-  beforeDestroy () {
-    /* 离开页面时缓存下当前所选卫星 */
-    this.$storageUtil.setSessionStorage('satellite', this.satelliteSelect.selectedSatellite)
   }
 }
 </script>
