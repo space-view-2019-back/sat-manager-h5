@@ -143,8 +143,9 @@ export default {
       condition: state => state.taskManagement.condition
     }),
     getTableHeight () {
-      let routerViewHeight = document.getElementsByClassName('el-main')[0].offsetHeight
-      return routerViewHeight * 0.86 - 40
+      // let routerViewHeight = document.getElementsByClassName('el-main')[0].offsetHeight
+      // return routerViewHeight * 0.86 - 40
+      return this.innerHeight - 215
     }
   },
   watch: {

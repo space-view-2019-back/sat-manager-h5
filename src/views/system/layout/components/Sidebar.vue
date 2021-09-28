@@ -49,6 +49,9 @@ export default {
     /* 菜单栏（折叠态） */
     &.el-menu--collapse {
       width: 37px;
+      .el-submenu__title i {
+        display: none!important;
+      }
     }
   }
 }

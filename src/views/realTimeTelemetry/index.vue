@@ -6,9 +6,9 @@
       <!-- 遥测数据Table -->
       <div class="real-time-telemetry__param-data-tabs-container">
         <template v-if="pageNameTabs.length > 0">
-          <el-button class="change-width" size="mini" @click="isOpen = !isOpen">
-            {{ isOpen ? '收缩' : '展开' }}
-          </el-button>
+          <el-tooltip effect="dark" :content="isOpen ? '收缩' : '展开'" placement="top-end">
+            <el-button type="text" class="change-width" :icon="isOpen ? 'el-icon-d-arrow-left' : 'el-icon-d-arrow-right'" @click="isOpen = !isOpen" />
+          </el-tooltip>
           <real-tabs :value="'0'" :page-name-tabs="pageNameTabs" @beforeLeave="beforeLeave" @removeTab="removeTab">
             <template slot-scope="{title, index}">
               <tableReal :index="index" :table-data="title" class="real-time-telemetry__param-data-table-container"/>
@@ -243,23 +243,24 @@ export default {
         width: calc(75vw - 215px);
         transition: width .5s;
         position: relative;
-        margin-top: 2px;
+        margin-top: 3px;
         background-color: #FFFFFF;
+        height: calc(100vh - 100px);
 
         .change-width {
           position: absolute;
           right: 20px;
-          top: 70px;
+          top: 50px;
+          font-size: 32px;
           z-index: 999;
         }
       }
 
       &__param-data-table-container {
         border-radius: 3px;
-        margin-top: 3px;
         width: calc(75vw - 215px);
         transition: width .5s;
-        height: 100%;
+        height: calc(100vh - 150px);
       }
 
       &__param-data-chart-container__no-subscribe {
@@ -276,7 +277,7 @@ export default {
         height: 100%;
         border: none;
         overflow-y: scroll;
-        margin: 2px 5px 0;
+        margin: 3px 5px 0;
         background-color: #ffffff;
 
         &__grid-chart-item {

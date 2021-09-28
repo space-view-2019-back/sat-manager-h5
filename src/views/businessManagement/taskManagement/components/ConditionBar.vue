@@ -51,8 +51,7 @@ export default {
         label: '载荷任务',
         options: [{
           value: 3,
-          label: '成像任务',
-          disabled: true
+          label: '成像任务'
         }]
       }],
       timePickerOptions: {
@@ -82,6 +81,8 @@ export default {
         this.$EventBus.$emit('showTelemetryPlanDialog')
       } else if (taskType === enums.taskType.DATA_TRANSMISSION_TASK.value) {
         this.$EventBus.$emit('showDataTransmissionTaskEditDialog')
+      } else if (taskType === enums.taskType.IMAGING_TASK.value) {
+        this.$EventBus.$emit('imagingTaskEditDialog')
       }
     }
   },

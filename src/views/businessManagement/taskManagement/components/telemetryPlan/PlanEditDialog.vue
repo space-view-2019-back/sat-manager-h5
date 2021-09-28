@@ -61,7 +61,7 @@
     <span slot="footer" class="dialog-footer">
       <el-popconfirm confirm-button-text='确认' cancel-button-text='取消' icon="el-icon-info"
                      icon-color="red" title="是否确认删除当前圈次？" @confirm="removeCurrentPlan">
-        <el-button type="danger" style="float: left" slot="reference">删除圈次</el-button>
+        <el-button type="danger" v-if="isShowButton" style="float: left" slot="reference">删除圈次</el-button>
       </el-popconfirm>
       <el-button @click="visible = false">取消</el-button>
       <el-button type="primary" @click="onConfirm">确定</el-button>
@@ -91,7 +91,8 @@ export default {
         caretakers: [],
         stations: []
       },
-      currentPlan: { stationInfo: {} }
+      currentPlan: { stationInfo: {} },
+      isShowButton: true
     }
   },
   mounted () {
@@ -100,7 +101,10 @@ export default {
       this.currentPlan = { stationInfo: {} }
       if (plan) {
         this.mode = 'edit'
+        this.isShowButton = true
         this.currentPlan = this.$objectUtil.deepClone(plan)
+      } else {
+        this.isShowButton = false
       }
       this.visible = true
     })

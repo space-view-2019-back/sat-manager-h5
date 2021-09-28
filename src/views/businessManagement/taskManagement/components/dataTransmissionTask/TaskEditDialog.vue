@@ -132,6 +132,7 @@
         <el-button
           type="danger"
           style="float: left"
+          v-if="isShowButton"
           slot="reference">
           删除任务
         </el-button>
@@ -179,7 +180,8 @@ export default {
         templates: [],
         stations: []
       },
-      currentTask: {}
+      currentTask: {},
+      isShowButton: true
     }
   },
   mounted () {
@@ -210,6 +212,9 @@ export default {
             })
           }
         }
+        this.isShowButton = true
+      } else {
+        this.isShowButton = false
       }
       await this.getSatelliteOptions()
       await this.getInstructionTemplates()
@@ -347,7 +352,7 @@ export default {
   /deep/ .el-dialog__body {
     height: 60vh;
 
-    /deep/ .el-tabs__content {
+    .el-tabs__content {
       height: 52vh;
       overflow-y: scroll;
 

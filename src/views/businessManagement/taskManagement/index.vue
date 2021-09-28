@@ -17,7 +17,10 @@
     <DataTransmissionTaskDisplay
       v-if="condition.taskType===enums.taskType.DATA_TRANSMISSION_TASK.value"
       class="display-container"/>
-
+    <!-- 成像任务展示 -->
+    <imaging-task-display
+      v-if="condition.taskType===enums.taskType.IMAGING_TASK.value"
+      class="display-container"/>
     <!-- 添加测控圈次/数传任务 -->
 <!--    <CornerButton-->
 <!--      :icons="['/png/save.png']"-->
@@ -33,14 +36,15 @@ import ConditionBar from './components/ConditionBar'
 // import CornerButton from 'components/CornerButton'
 import TelemetryPlanDisplay from './components/telemetryPlan/TelemetryPlanDisplay'
 import DataTransmissionTaskDisplay from './components/dataTransmissionTask/DataTransmissionTaskDisplay'
-
+import ImagingTaskDisplay from './components/ImagingTaskDisplay'
 export default {
   components: {
     PageHeader,
     ConditionBar,
     // CornerButton,
     TelemetryPlanDisplay,
-    DataTransmissionTaskDisplay
+    DataTransmissionTaskDisplay,
+    ImagingTaskDisplay
   },
   data () {
     return {

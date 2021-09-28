@@ -91,6 +91,7 @@ export default {
 }
 
 /deep/ .el-tabs__header {
-  margin: 5px 0;
+  margin: 5px 0 0;
+  border-bottom: none!important;
 }
 </style>
