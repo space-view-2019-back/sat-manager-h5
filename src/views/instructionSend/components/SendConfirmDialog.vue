@@ -26,6 +26,7 @@
 
       <el-form-item v-if="isChangeStation" label="地面站:">
         <PlanStationSelect
+          ref="planStationSelect"
           :plan-id="this.currentPlan.id"
           :satellite-id="this.satellite.id"/>
       </el-form-item>
@@ -50,8 +51,7 @@ export default {
       visible: false,
       type: null, // 1-盲发 2-添加序列
       insList: [],
-      isChangeStation: false,
-      newStationId: null
+      isChangeStation: false
     }
   },
   methods: {
@@ -88,7 +88,7 @@ export default {
       }
     },
     onSendConfirm () {
-      let newStationId = this.newStationId
+      let newStationId = this.$refs.planStationSelect.getNewStationId()
       switch (this.type) {
         case 1:
           /* 指令盲发 */
@@ -101,9 +101,6 @@ export default {
         default:
       }
       this.visible = false
-    },
-    onStationChange (newStationId) {
-      this.newStationId = newStationId
     }
   },
   computed: {

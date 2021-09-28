@@ -97,6 +97,9 @@ export default {
         return
       }
       store.commit('instructionSend/SET_CURRENT_PLAN', planInfo)
+      this.$nextTick(() => {
+        this.$refs.planStationSelect.getStationDetail()
+      })
     },
     getConstellationContainerWidth () {
       this.constellationContainerWidth = document.getElementsByClassName('constellation-container')[0].offsetWidth - 10

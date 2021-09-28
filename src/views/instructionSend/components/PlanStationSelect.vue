@@ -89,7 +89,13 @@ export default {
       this.markPlanStationInfo()
     },
     onStationChange () {
-      this.$parent.onStationChange(this.newStationId)
+      try {
+        this.$parent.onStationChange(this.newStationId)
+      } catch (e) {
+      }
+    },
+    getNewStationId () {
+      return this.newStationId
     }
   }
 }
