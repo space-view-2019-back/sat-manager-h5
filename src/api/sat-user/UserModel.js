@@ -146,7 +146,7 @@ export default {
    * /sat-user/subscribe/queryAllGroup
    * */
   queryAllGroup () {
-    return axios.post(`${BaseUrl}/sat-user/subscribe/queryAllGroup`, {})
+    return axios.post(`${globalVariable.baseUrl.satManager}/sat-user/subscribe/queryAllGroup`, {})
   },
   /**
    * 查询订阅组信息

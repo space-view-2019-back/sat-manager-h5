@@ -1,5 +1,5 @@
 <template>
-  <div class="singleParamChart" ref="chartContainer">
+  <div ref="chartContainer" class="singleParamChart">
     <div :class="`${param.id}_ParamChart`"></div>
   </div>
 </template>
@@ -29,22 +29,26 @@ export default {
     }
   },
   mounted () {
-    let height = this.chartSize.height
-    let width = this.chartSize.width
-    Object.defineProperty(document.getElementsByClassName(`${this.param.id}_ParamChart`)[0], 'clientWidth', {
-      get: function () {
-        return width
-      }
-    })
-    Object.defineProperty(document.getElementsByClassName(`${this.param.id}_ParamChart`)[0], 'clientHeight', {
-      get: function () {
-        return height
-      }
-    })
     this.initSingleParamChart()
     this.getHistoryData()
   },
   methods: {
+    initHeight () {
+      let height = this.chartSize.height
+      let width = this.chartSize.width
+      Object.defineProperty(document.getElementsByClassName(`${this.param.id}_ParamChart`)[0], 'clientWidth', {
+        get: function () {
+          return width
+        }
+      })
+      Object.defineProperty(document.getElementsByClassName(`${this.param.id}_ParamChart`)[0], 'clientHeight', {
+        get: function () {
+          return height
+        }
+      })
+      this.initSingleParamChart()
+      this.getHistoryData()
+    },
     initSingleParamChart () {
       let option = {
         tooltip: {
@@ -66,6 +70,9 @@ export default {
             restore: {},
             saveAsImage: {}
           }
+        },
+        legend: {
+          data: [`${this.param.paraName}(${this.param.paraCode})`]
         },
         xAxis: {
           type: 'time',
@@ -137,20 +144,29 @@ export default {
       handler (newVal, oldVal) {
         this.appendDataToChart([[newVal, this.subscribedParamsMap[this.param.id]?.paramValue]])
       }
+    },
+    chartSize (newData) {
+      if (newData.height) {
+        // this.$nextTick(() => this.initHeight())
+      }
     }
   }
 }
 </script>
 
-<style rel="stylesheet/scss" lang="scss">
+<style lang="scss" rel="stylesheet/scss">
 .singleParamChart {
   width: 100%;
-  height: 100%;
+  height: 300px;
   border-radius: 3px;
   //box-shadow: 0 2px 1px 0 rgba(0, 0, 0, .1);
   border: 1px solid #ebeef5;
   background-color: #FFF;
   color: #303133;
   flex-shrink: 0;
+  div {
+    width: 100%;
+    height: 300px;
+  }
 }
 </style>

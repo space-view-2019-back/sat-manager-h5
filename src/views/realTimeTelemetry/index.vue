@@ -2,70 +2,100 @@
   <div class="real-time-main">
     <!-- 星座遥测包选择头 -->
     <PageHeader class="real-time-telemetry__constellation-container"/>
-
-    <div v-if="satellite" class="real-time-telemetry__param-data-container">
+    <div v-if="satellite" :class="{'is-open': isOpen}" class="real-time-telemetry__param-data-container">
       <!-- 遥测数据Table -->
-      <ParamDataTable class="real-time-telemetry__param-data-table-container"/>
-
+      <div class="real-time-telemetry__param-data-tabs-container">
+        <template v-if="pageNameTabs.length > 0">
+          <el-button class="change-width" size="mini" @click="isOpen = !isOpen">
+            {{ isOpen ? '收缩' : '展开' }}
+          </el-button>
+          <real-tabs :value="'0'" :page-name-tabs="pageNameTabs" @beforeLeave="beforeLeave" @removeTab="removeTab">
+            <template slot-scope="{title, index}">
+              <tableReal :index="index" :table-data="title" class="real-time-telemetry__param-data-table-container"/>
+            </template>
+          </real-tabs>
+        </template>
+        <template v-else>
+          <div class="real-time-telemetry__param-data-tabs-container">
+            <tableReal class="real-time-telemetry__param-data-table-container"/></div>
+        </template>
+      </div>
       <!-- 遥测数据charts -->
       <div class="real-time-telemetry__param-data-chart-container">
         <div
-          v-if="subscribedParamIds.length === 0"
+          v-if="Object.keys(pageNameChartTabs).length === 0"
           class="real-time-telemetry__param-data-chart-container__no-subscribe"
         >
           <!--          TODO 更新无订阅参数时的样式 -->
           <el-image :src="url" fit="scale-down" width="40%"></el-image>
           <span class="no-image">暂无订阅参数</span>
         </div>
-        <GridLayout
-          :layout.sync = "paramChartGridOpts"
-          :col-num="layoutColNum"
-          :is-draggable="isCustomising"
-          :is-mirrored="false"
-          :margin="[3, 5]"
-          :responsive="true"
-          :row-height="layoutRowHeight"
-          :use-css-transforms="true"
-          :vertical-compact="true"
-          @layout-ready="setChartSize"
-        >
-          <GridItem
-            v-for="(paramId, index) in subscribedParamIds"
-            :key="paramId"
-            :h="paramChartGridOpts[index].h"
-            :i="paramChartGridOpts[index].i"
-            :w="paramChartGridOpts[index].w"
-            :x="paramChartGridOpts[index].x"
-            :y="paramChartGridOpts[index].y"
-            class="real-time-telemetry__param-data-chart-container__grid-chart-item"
-            @resized="updateChartSize"
-          >
-            <SingleParamChart
-              :ref="`${index}_ParamChart`"
-              :chartSize="chartSize[index]"
-              :param="subscribedParamsMap[paramId]"
-            />
-          </GridItem>
-        </GridLayout>
+        <real-tabs v-else :value="chartValue" :page-name-tabs="pageNameChartTabs" @removeTab="removeChartTab">
+          <template slot-scope="{ title }">
+            <div v-for="(item, index) in subscribedUserConfig[title]" :key="item.name"
+                 style="width: 100%; height: 300px">
+              <SingleParamChart
+                :ref="`${index}_ParamChart`"
+                :param="subscribedParamsMap[item.id]"
+              />
+            </div>
+          </template>
+        </real-tabs>
+        <!--        <GridLayout-->
+        <!--          :layout.sync = "paramChartGridOpts"-->
+        <!--          :col-num="layoutColNum"-->
+        <!--          :is-draggable="isCustomising"-->
+        <!--          :is-mirrored="false"-->
+        <!--          :margin="[3, 5]"-->
+        <!--          :responsive="true"-->
+        <!--          :row-height="layoutRowHeight"-->
+        <!--          :use-css-transforms="true"-->
+        <!--          :vertical-compact="true"-->
+        <!--          @layout-ready="setChartSize"-->
+        <!--        >-->
+        <!--          <GridItem-->
+        <!--            v-for="(paramId, index) in subscribedParamIds"-->
+        <!--            :key="paramId"-->
+        <!--            :h="paramChartGridOpts[index].h"-->
+        <!--            :i="paramChartGridOpts[index].i"-->
+        <!--            :w="paramChartGridOpts[index].w"-->
+        <!--            :x="paramChartGridOpts[index].x"-->
+        <!--            :y="paramChartGridOpts[index].y"-->
+        <!--            class="real-time-telemetry__param-data-chart-container__grid-chart-item"-->
+        <!--            @resized="updateChartSize"-->
+        <!--          >-->
+        <!--            <SingleParamChart-->
+        <!--              :ref="`${index}_ParamChart`"-->
+        <!--              :chartSize="chartSize[index]"-->
+        <!--              :param="subscribedParamsMap[paramId]"-->
+        <!--            />-->
+        <!--          </GridItem>-->
+        <!--        </GridLayout>-->
       </div>
     </div>
   </div>
 </template>
 
 <script>
-import VueGridLayout from 'vue-grid-layout'
+// import VueGridLayout from 'vue-grid-layout'
 import PageHeader from './components/PageHeader'
-import ParamDataTable from './components/ParamDataTable'
+// import ParamDataTable from './components/ParamDataTable'
 import SingleParamChart from './components/SingleParamChart'
-import { mapState } from 'vuex'
+import realTabs from './components/RealTabs'
+import tableReal from './components/tableReal'
+import { mapGetters, mapState } from 'vuex'
+import store from 'store/store'
+import { cloneDeep } from 'lodash'
 
 export default {
   components: {
-    GridLayout: VueGridLayout.GridLayout,
-    GridItem: VueGridLayout.GridItem,
+    // GridLayout: VueGridLayout.GridLayout,
+    // GridItem: VueGridLayout.GridItem,
     PageHeader,
-    ParamDataTable,
-    SingleParamChart
+    // ParamDataTable,
+    tableReal,
+    SingleParamChart,
+    realTabs
   },
   data () {
     return {
@@ -80,7 +110,15 @@ export default {
       layoutRowHeight: 40,
       isCustomising: true,
       chartSize: [],
-      url: require('../../assets/images/logo/chart.png')
+      url: require('../../assets/images/logo/chart.png'),
+      isOpen: false,
+      chartValue: '0'
+    }
+  },
+  watch: {
+    pageNameChartTabs (newData) {
+      console.log(newData)
+      if (newData.length === 1) this.chartValue = newData[0]?.name.toString()
     }
   },
   beforeMount () {
@@ -114,14 +152,31 @@ export default {
         let height = chart.h * this.layoutRowHeight
         let width = (chart.w / this.layoutColNum) * document.body.offsetWidth
         this.chartSize.push({
-          height: height,
-          width: width
+          height,
+          width
         })
       })
     },
     updateChartSize (i, newH, newW, newHPx, newWPx) {
       let refName = i + '_ParamChart'
       this.$refs[refName][0].resizeChart(newHPx, newWPx)
+    },
+    removeTab (tabs) {
+      store.commit('realTimeDisplay/SET_PAGE_NAME_TABS', tabs)
+      const arr = []
+      tabs.forEach(v => {
+        arr.push(v.title)
+      })
+      this.$EventBus.$emit('setSelectedPackages', arr)
+    },
+    removeChartTab (tabs, title) {
+      const data = cloneDeep(this.subscribedUserConfig)
+      delete data[title]
+      store.commit('realTimeDisplay/SET_CHART_CONFIG', data)
+      store.commit('realTimeDisplay/SET_PAGE_CHART_TABS', tabs)
+    },
+    beforeLeave (tab) {
+      store.commit('realTimeDisplay/SET_ACTIVE_TAB', tab)
     }
   },
   computed: {
@@ -129,7 +184,8 @@ export default {
       satellite: state => state.realTimeDisplay.satellite,
       subscribedParamIds: state => state.realTimeDisplay.subscribedParamIds,
       subscribedParamsMap: state => state.realTimeDisplay.subscribedParamsMap
-    })
+    }),
+    ...mapGetters(['pageNameTabs', 'pageNameChartTabs', 'subscribedUserConfig'])
   }
 }
 </script>
@@ -140,10 +196,25 @@ export default {
     width: 25rem;
   }
 }
+
 .real-time-telemetry {
   &__constellation-container {
     width: 100%;
     height: 5%;
+  }
+
+  &__param-data-container.is-open {
+    .real-time-telemetry__param-data-tabs-container {
+      width: calc(100vw - 215px) !important;
+    }
+
+    .real-time-telemetry__param-data-table-container {
+      width: calc(100vw - 215px) !important;
+    }
+
+    .real-time-telemetry__param-data-chart-container {
+      width: 0 !important;
+    }
   }
 
   &__param-data-container {
@@ -168,12 +239,29 @@ export default {
         color: #303133;
       }
 
+      &__param-data-tabs-container {
+        width: calc(75vw - 215px);
+        transition: width .5s;
+        position: relative;
+        margin-top: 2px;
+        background-color: #FFFFFF;
+
+        .change-width {
+          position: absolute;
+          right: 20px;
+          top: 70px;
+          z-index: 999;
+        }
+      }
+
       &__param-data-table-container {
         border-radius: 3px;
         margin-top: 3px;
-        width: 61.8%;
+        width: calc(75vw - 215px);
+        transition: width .5s;
         height: 100%;
       }
+
       &__param-data-chart-container__no-subscribe {
         background-color: #F2F2F2;
         height: 100%;
@@ -181,8 +269,10 @@ export default {
         align-items: center;
         flex-direction: column;
       }
+
       &__param-data-chart-container {
-        width: 38%;
+        width: 25vw;
+        transition: width .5s;
         height: 100%;
         border: none;
         overflow-y: scroll;

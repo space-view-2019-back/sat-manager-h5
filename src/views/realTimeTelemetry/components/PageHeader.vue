@@ -86,7 +86,17 @@ export default {
         await this.$threadUtil.sleep(200)
       }
       /* 卫星数据初始化完成 */
+      const arr = []
+      checkedPackageNames.forEach((v, index) => {
+        const obj = {
+          title: v,
+          name: index
+        }
+        arr.push(obj)
+      })
+      store.commit('realTimeDisplay/SET_PAGE_NAME_TABS', arr)
       this.packageCheckbox.checkedPackageNames = checkedPackageNames
+      this.onCheckedPackageChange()
     })
   },
   beforeDestroy () {
@@ -99,7 +109,12 @@ export default {
     async onSatelliteChange (satellite) {
       /* 清空当前已选包和已显示参数 */
       this.packageCheckbox.checkedPackageNames = []
-
+      this.$storageUtil.setSessionStorage('selectedPackageNames', {
+        satelliteId: this.satellite.id,
+        selectedPackageNames: []
+      })
+      store.commit('realTimeDisplay/SET_PAGE_NAME_TABS', [])
+      await store.dispatch('realTimeDisplay/setPageChartTabs', [])
       /* 若没有获取过遥测包与参数数据则查询 */
       if (!this.packageCheckbox.satIdPackageNameBParamsMaps) {
         await this.queryAuthedParamGroup()
@@ -155,11 +170,14 @@ export default {
                   }
                 })
               } else {
-                obj[b.groupName] = []
+                if (v === id) {
+                  obj[b.groupName] = []
+                }
               }
             })
           })
           // uniq去重
+          // await store.dispatch('realTimeDisplay/setPageChartTabs', [])
           store.commit('realTimeDisplay/SET_SUBSCRIBED_PARAM_IDS', uniq(cloneSubscribedParamIds))
           store.commit('realTimeDisplay/SET_SUBSCRIBED_PARAMS_MAP', cloneSubscribedParamsMap)
           await store.dispatch('realTimeDisplay/setSubMerge', obj)
@@ -178,6 +196,15 @@ export default {
      */
     onPackageCheckAllChange (isCheckAll) {
       this.packageCheckbox.checkedPackageNames = isCheckAll ? Object.keys(this.packageCheckbox.packageNameBParamsMap) : []
+      const arr = []
+      this.packageCheckbox.checkedPackageNames.forEach((v, index) => {
+        const obj = {
+          title: v,
+          name: index
+        }
+        arr.push(obj)
+      })
+      store.commit('realTimeDisplay/SET_PAGE_NAME_TABS', arr)
       this.onCheckedPackageChange()
     },
     /**
@@ -200,13 +227,13 @@ export default {
           this.packageCheckbox.isIndeterminate = true
         }
         /* 变更paramTable中展示参数 */
-        let displayParams = []
-        this.packageCheckbox.checkedPackageNames.forEach(checkedPackageName => {
-          if (this.packageCheckbox.packageNameBParamsMap[checkedPackageName]) {
-            displayParams = displayParams.concat(this.packageCheckbox.packageNameBParamsMap[checkedPackageName])
-          }
-        })
-        store.commit('realTimeDisplay/SET_DISPLAY_PARAMS', displayParams)
+        // let displayParams = []
+        // this.packageCheckbox.checkedPackageNames.forEach(checkedPackageName => {
+        //   if (this.packageCheckbox.packageNameBParamsMap[checkedPackageName]) {
+        //     displayParams = displayParams.concat(this.packageCheckbox.packageNameBParamsMap[checkedPackageName])
+        //   }
+        // })
+        // store.commit('realTimeDisplay/SET_DISPLAY_PARAMS', displayParams)
       }
     },
     /**
@@ -232,20 +259,29 @@ export default {
         } else {
           this.$EventBus.$emit('setSelectedPackages', packageInfo.selectedPackageNames)
         }
+      } else {
+        const arr = []
+        Object.keys(data).forEach(v => {
+          arr.push(v)
+        })
+        if (arr.length > 0) this.$EventBus.$emit('setSelectedPackages', arr)
       }
+    },
+    packageNameBParamsMap (newData) {
+      this.packageCheckbox.packageNameBParamsMap = newData
     },
     'packageCheckbox.checkedPackageNames': {
       handler (newVal, oldVal) {
         const data = cloneDeep(newVal)
+
+        if (data.toString() === oldVal.toString()) {
+          return
+        }
         newVal.forEach((v, index) => {
           if (!this.packageNameBParamsMap[v]) {
             data.splice(index, 1)
           }
         })
-        if (data.toString() === oldVal.toString()) {
-          return
-        }
-        this.onCheckedPackageChange()
         this.$storageUtil.setSessionStorage('selectedPackageNames', {
           satelliteId: this.satellite.id,
           selectedPackageNames: data

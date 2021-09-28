@@ -159,9 +159,9 @@ export default {
   }
 
   .data-manage-container {
-    margin-top: 10px;
+    margin-top: 5px;
     padding: 0 20px;
-    height: calc(100vh - 103px);
+    height: calc(100vh - 98px);
     background-color: #ffffff;
   }
 }
