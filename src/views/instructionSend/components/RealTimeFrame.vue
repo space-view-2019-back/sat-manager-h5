@@ -177,6 +177,12 @@ export default {
       frameChartObj.setOption(options)
 
       if (this.currentPlan && this.currentPlan.id === telemetryPlanId) {
+        /* 如果 当前时间-预计结束时间>10分钟不再更新 */
+        let { scheduledEndTime } = this.currentPlan
+        if (this.$dateUtil.duration(scheduledEndTime, new Date(), 'minutes') > 10) {
+          return
+        }
+
         setTimeout(() => {
           this.frameChart.updateTimeOutId = this.updateFrameQualityChart(telemetryPlanId)
         }, 700)
