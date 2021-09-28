@@ -179,12 +179,11 @@ export default {
       frameChartObj.setOption(options)
     },
     autoUpdateChart () {
-      /* 如果 已有实际结束时间 && 当前时间-预计结束时间>10分钟不再更新 */
+      /* 如果 当前时间-预计结束时间>10分钟不再更新 */
       let {
-        scheduledEndTime,
-        actualEndTime
+        scheduledEndTime
       } = this.plan
-      if (actualEndTime && this.$dateUtil.duration(scheduledEndTime, new Date(), 'minutes') > 10) {
+      if (this.$dateUtil.duration(scheduledEndTime, new Date(), 'minutes') > 10) {
         return
       }
       this.frameChart.updateIntervalId = setInterval(() => {
@@ -195,7 +194,7 @@ export default {
 }
 </script>
 
-<style rel="stylesheet/scss" lang="scss" scoped>
+<style lang="scss" rel="stylesheet/scss" scoped>
 #frameEcharts {
   height: 100%;
   width: 100%;

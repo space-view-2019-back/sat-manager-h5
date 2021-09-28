@@ -20,6 +20,14 @@
       </el-popover>
 
       <div>
+        <!-- Tcp管理  -->
+        <el-link
+          v-if="satellite && currentPlan"
+          type="primary"
+          @click="showTcpManageDialog">
+          Tcp管理
+        </el-link>
+
         <!-- 地面站切换 -->
         <PlanStationSelect
           ref="planStationSelect"
@@ -39,10 +47,14 @@
 
     <!-- 测控圈次选择页面 -->
     <PlanSelectPage
+      v-if="satellite"
       ref="planSelectPage"
       :missionType="1"
       :satelliteId="satellite && Number(satellite.id)"
       @onPlanSelected="onPlanSelected"/>
+
+    <!-- Tcp管理Dialog -->
+    <TcpManageDialog ref="tcpManageDialog"/>
   </div>
 </template>
 
@@ -52,6 +64,7 @@ import { mapState } from 'vuex'
 import PlanSelectPage from 'components/PlanSelectPage'
 import ConstellationHeader from 'components/ConstellationHeader'
 import PlanStationSelect from './PlanStationSelect'
+import TcpManageDialog from './TcpManageDialog'
 import StationModel from 'api/sat-station/StationModel'
 import SatelliteModel from 'api/sat-satellite/SatelliteModel'
 
@@ -59,7 +72,8 @@ export default {
   components: {
     PlanSelectPage,
     ConstellationHeader,
-    PlanStationSelect
+    PlanStationSelect,
+    TcpManageDialog
   },
   data () {
     return {
@@ -104,7 +118,10 @@ export default {
       /* 切换后更新当前圈次信息 */
       store.commit('instructionSend/SET_CURRENT_PLAN', promise.data.info)
       /* 刷新地面站状态 */
-      this.$refs.planStationSelect.getStationDetail()
+      await this.$refs.planStationSelect.getStationDetail()
+    },
+    showTcpManageDialog () {
+      this.$refs.tcpManageDialog.showDialog(this.satellite.id)
     }
   },
   computed: {
