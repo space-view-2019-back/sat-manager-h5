@@ -4,19 +4,28 @@
     <PageHeader class="constellation-container"/>
 
     <!-- 任务规划条件 -->
-    <ConditionBar
-      v-if="satellite"
-      class="condition-bar"/>
+    <ConditionBar v-if="satellite" class="condition-bar"/>
 
     <!-- 测控圈次Table展示 -->
     <TelemetryPlanDisplay
-      v-if="condition.taskType===enums.taskType.TELEMETRY_PLAN.value"
-      class="display-container"/>
+      v-if="condition.taskType === enums.taskType.TELEMETRY_PLAN.value"
+      class="display-container"
+    />
 
     <!-- 数传任务展示 -->
     <DataTransmissionTaskDisplay
-      v-if="condition.taskType===enums.taskType.DATA_TRANSMISSION_TASK.value"
-      class="display-container"/>
+      v-if="condition.taskType === enums.taskType.DATA_TRANSMISSION_TASK.value"
+      class="display-container"
+    />
+    <!-- 成像任务展示 -->
+    <imaging-task-display
+      v-if="condition.taskType === enums.taskType.IMAGING_TASK.value"
+      class="display-container"
+    />
+    <!-- 添加测控圈次/数传任务 -->
+    <!--    <CornerButton-->
+    <!--      :icons="['/png/save.png']"-->
+    <!--      :click-event-names="['showCreateDialog']"/>-->
   </div>
 </template>
 
@@ -27,13 +36,15 @@ import PageHeader from './components/PageHeader'
 import ConditionBar from './components/ConditionBar'
 import TelemetryPlanDisplay from './components/telemetryPlan/TelemetryPlanDisplay'
 import DataTransmissionTaskDisplay from './components/dataTransmissionTask/DataTransmissionTaskDisplay'
+import ImagingTaskDisplay from './components/ImagingTaskDisplay'
 
 export default {
   components: {
     PageHeader,
     ConditionBar,
     TelemetryPlanDisplay,
-    DataTransmissionTaskDisplay
+    DataTransmissionTaskDisplay,
+    ImagingTaskDisplay
   },
   data () {
     return {
@@ -50,7 +61,7 @@ export default {
 }
 </script>
 
-<style rel="stylesheet/scss" lang="scss">
+<style lang="scss" rel="stylesheet/scss">
 .constellation-container {
   width: 100%;
 }
@@ -65,6 +76,6 @@ export default {
   height: 86.1%;
   margin-top: 3px;
   border: 1px solid #ebeef5;
-  background-color: #FFF;
+  background-color: #fff;
 }
 </style>

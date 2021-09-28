@@ -181,7 +181,7 @@ export default {
     autoUpdateChart () {
       /* 如果 当前时间-预计结束时间>10分钟不再更新 */
       let {
-        scheduledEndTime,
+        scheduledEndTime
       } = this.plan
       if (this.$dateUtil.duration(scheduledEndTime, new Date(), 'minutes') > 10) {
         return
@@ -194,7 +194,7 @@ export default {
 }
 </script>
 
-<style rel="stylesheet/scss" lang="scss" scoped>
+<style lang="scss" rel="stylesheet/scss" scoped>
 #frameEcharts {
   height: 100%;
   width: 100%;

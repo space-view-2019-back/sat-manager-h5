@@ -157,14 +157,14 @@ export default {
 <style lang="scss" rel="stylesheet/scss">
 .singleParamChart {
   width: 100%;
-  height: 300px;
+  height: 320px;
   border-radius: 3px;
   //box-shadow: 0 2px 1px 0 rgba(0, 0, 0, .1);
   border: 1px solid #ebeef5;
   background-color: #FFF;
   color: #303133;
   flex-shrink: 0;
-  div {
+  &>div {
     width: 100%;
     height: 300px;
   }
