@@ -27,7 +27,7 @@ export default {
     },
     satelliteInfo (newData) {
       if (path.includes(this.documentPath) && newData) {
-        window.document.title = this.documentName + '|' + newData.cnName
+        window.document.title = this.documentName + ' | ' + newData.cnName
       }
     }
   }

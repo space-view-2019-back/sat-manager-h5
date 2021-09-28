@@ -7,7 +7,10 @@ const getters = {
   resultList: state => state.imagingPlanning.resultList,
   resultListAuto: state => state.imagingPlanning.resultListAuto,
   satellite: state => state.commonState.satellite,
-  satelliteInfo: state => state.commonState.satelliteInfo
+  satelliteInfo: state => state.commonState.satelliteInfo,
+  pageNameTabs: state => state.realTimeDisplay.pageNameTabs,
+  pageNameChartTabs: state => state.realTimeDisplay.pageNameChartTabs,
+  activeTab: state => state.realTimeDisplay.activeTab
 }
 
 export default getters

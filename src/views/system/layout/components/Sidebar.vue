@@ -60,7 +60,7 @@ export default {
 
 /* 菜单栏（折叠态）点击Icon弹出的Popup */
 .el-menu--popup {
-  height: 100vh;
+  //height: 100vh;
   overflow-y: scroll;
 }
 </style>
