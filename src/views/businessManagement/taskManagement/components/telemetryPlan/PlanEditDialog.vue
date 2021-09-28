@@ -2,8 +2,7 @@
   <el-dialog
     class="task-management-telemetry-plan__edit-dialog"
     :title="modeMap[mode]"
-    :visible.sync="visible"
-    :close-on-click-modal="false">
+    :visible.sync="visible">
     <el-tabs v-model="activeTabName" @tab-click="onTabChange">
       <el-tab-pane label="圈次管理" name="1">
         <el-form label-position="right" label-width="120px" style='width: 300px; margin-left:50px;'>
@@ -71,6 +70,7 @@
 
     <span slot="footer" class="dialog-footer">
       <el-popconfirm
+        v-if="mode=== 'update'"
         confirm-button-text='确认'
         cancel-button-text='取消'
         icon="el-icon-info"
@@ -78,7 +78,6 @@
         title="是否确认删除当前圈次？"
         @confirm="removeCurrentPlan">
         <el-button
-          v-if="mode=== 'update'"
           type="danger"
           style="float: left"
           slot="reference">

@@ -12,12 +12,13 @@
       </template>
       <!-- 指令块内容显示 -->
       <div v-if="blockCategory.type===enums.blockCategory.INSTRUCTION_BLOCK.value">
-        <ux-grid border show-overflow keep-source
-                 :data="blockCategory.instructionBlockCategoryDetailList"
-                 :highlightCurrentRow="false"
-                 :edit-config="{trigger: 'click', mode: 'cell'}"
-                 style="width: 100%"
-                 :key="uuid">
+        <ux-grid
+          border show-overflow keep-source
+          :data="blockCategory.instructionBlockCategoryDetailList"
+          :highlightCurrentRow="false"
+          :edit-config="{trigger: 'click', mode: 'cell'}"
+          style="width: 100%"
+          :key="uuid">
           <ux-table-column type="index" title="序号" width="50" align="center"/>
           <ux-table-column type="index" title="星时偏移基准" width="110" align="center">
             <template v-slot="scope">
@@ -44,18 +45,16 @@
               </div>
               <!-- 可选指令 -->
               <div v-if="scope.row.instructionType===enums.userOptionType.SELECTABLE_VALUE.value">
-                <el-select
-                  :placeholder="scope.row.instructionDefault?`选填，默认值：${scope.row.instructionDefault}`:'必填'"
+                <el-input
+                  suffix-icon="el-icon-arrow-down"
                   :disabled="true"
                   :value="userOptions[scope.row.id]"
-                  style="width: 100%;">
-                  <el-option
-                    v-for="item in Object.keys(JSON.parse(scope.row.instructionOption))"
-                    :label="item" :value="item" :key="item.id">
-                  </el-option>
-                </el-select>
+                  style="width: 100%;"
+                  :placeholder="scope.row.instructionDefault?`选填，默认值：${scope.row.instructionDefault}`:'必填'"
+                />
               </div>
             </template>
+
             <!-- 编辑模式 -->
             <template v-slot:edit="scope">
               <!-- 固定指令 -->
@@ -70,7 +69,9 @@
                   style="width: 100%;">
                   <el-option
                     v-for="item in Object.keys(JSON.parse(scope.row.instructionOption))"
-                    :label="item" :value="item" :key="item.id">
+                    :label="item"
+                    :value="item"
+                    :key="item.id">
                   </el-option>
                 </el-select>
               </div>
@@ -99,28 +100,30 @@
                              :edit-render="{autofocus: '.el-input__inner'}">
               <!-- 非编辑模式 -->
               <template v-slot="scope">
-                <!-- 可选数据块 -->
+                <!-- 固定数据块 -->
                 <div v-if="scope.row.valueType===enums.userOptionType.FIXED_VALUE.value">
                   <span>{{ scope.row.valueOption }}</span>
                 </div>
                 <!-- 可选数据块 -->
                 <div v-if="scope.row.valueType===enums.userOptionType.SELECTABLE_VALUE.value">
-                  <el-select
-                    :placeholder="scope.row.valueDefault?`选填，默认值：${scope.row.valueDefault}`:'必填'"
+                  <el-input
+                    suffix-icon="el-icon-arrow-down"
                     :disabled="true"
                     :value="userOptions[scope.row.id]"
-                    style="width: 100%;">
-                    <el-option
-                      v-for="item in Object.keys(JSON.parse(scope.row.valueOption))"
-                      :label="item" :value="item" :key="item.id"/>
-                  </el-select>
+                    style="width: 100%;"
+                    :placeholder="scope.row.valueDefault?`选填，默认值：${scope.row.valueDefault}`:'必填'"
+                  />
                 </div>
                 <!-- 用户自定义输入 -->
                 <div v-if="scope.row.valueType===enums.userOptionType.INPUT_VALUE.value">
-                  <el-input :placeholder="(scope.row.valueDefault?`选填，默认值${scope.row.valueDefault}`:'必填')+'，十六进制'"
-                            :disabled="true" :value="userOptions[scope.row.id]"/>
+                  <el-input
+                    :disabled="true"
+                    :value="userOptions[scope.row.id]"
+                    :placeholder="(scope.row.valueDefault?`选填，默认值${scope.row.valueDefault}`:'必填')+'，十六进制'"
+                  />
                 </div>
               </template>
+
               <!-- 编辑模式 -->
               <template v-slot:edit="scope">
                 <!-- 固定数据块 -->
@@ -135,13 +138,18 @@
                     style="width: 100%;">
                     <el-option
                       v-for="item in Object.keys(JSON.parse(scope.row.valueOption))"
-                      :label="item" :value="item" :key="item.id"/>
+                      :label="item"
+                      :value="item"
+                      :key="item.id"/>
                   </el-select>
                 </div>
                 <!-- 用户自定义输入 -->
                 <div v-if="scope.row.valueType===enums.userOptionType.INPUT_VALUE.value">
-                  <el-input :placeholder="scope.row.description" v-model="userOptions[scope.row.id]"
-                            @input="onUserOptionsChange($event,scope.row)"/>
+                  <el-input
+                    :placeholder="scope.row.description"
+                    v-model="userOptions[scope.row.id]"
+                    @input="onUserOptionsChange($event,scope.row)"
+                  />
                 </div>
               </template>
             </ux-table-column>

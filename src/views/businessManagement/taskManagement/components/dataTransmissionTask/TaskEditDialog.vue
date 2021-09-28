@@ -2,8 +2,7 @@
   <el-dialog
     class="edit-dialog"
     :title="`${modeMap[mode]}任务`"
-    :visible.sync="visible"
-    :close-on-click-modal="false">
+    :visible.sync="visible">
     <el-tabs v-model="activeTabName">
       <el-tab-pane label="任务管理" name="1">
         <el-form label-position="right" label-width="120px" style='width: 100%; margin-left:50px;'>
@@ -123,6 +122,7 @@
       slot="footer"
       class="dialog-footer">
       <el-popconfirm
+        v-if="mode=== 'update'"
         title="是否确认删除当前任务？"
         confirm-button-text='确认'
         cancel-button-text='取消'
@@ -183,13 +183,13 @@ export default {
     }
   },
   mounted () {
-    this.$EventBus.$on('showDataTransmissionTaskEditDialog', async (task) => {
+    this.$EventBus.$on('showDataTransmissionTaskEditDialog', (task) => {
       this.mode = 'create'
       this.currentTask = {
         satelliteId: this.satellite.id
       }
       if (task) {
-        this.mode = 'edit'
+        this.mode = 'update'
         let tempTask = this.$objectUtil.deepClone(task)
         this.$set(this, 'currentTask', tempTask)
         /* 恢复设置 */
@@ -211,9 +211,9 @@ export default {
           }
         }
       }
-      await this.getSatelliteOptions()
-      await this.getInstructionTemplates()
-      await this.getStationOptions()
+      this.getSatelliteOptions()
+      this.getInstructionTemplates()
+      this.getStationOptions()
       this.visible = true
     })
   },
@@ -348,7 +348,7 @@ export default {
     height: 60vh;
 
     /deep/ .el-tabs__content {
-      height: 52vh;
+      height: 52vh !important;
       overflow-y: scroll;
 
       &::-webkit-scrollbar {
@@ -356,7 +356,7 @@ export default {
       }
 
       input, textarea {
-        width: 250px !important;;
+        width: 250px;
       }
 
       .el-form {
@@ -365,7 +365,7 @@ export default {
 
       .el-collapse {
         input {
-          width: 97% !important;
+          width: 97%;
         }
       }
     }
