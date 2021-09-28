@@ -17,11 +17,6 @@
     <DataTransmissionTaskDisplay
       v-if="condition.taskType===enums.taskType.DATA_TRANSMISSION_TASK.value"
       class="display-container"/>
-
-    <!-- 添加测控圈次/数传任务 -->
-<!--    <CornerButton-->
-<!--      :icons="['/png/save.png']"-->
-<!--      :click-event-names="['showCreateDialog']"/>-->
   </div>
 </template>
 
@@ -30,7 +25,6 @@ import { mapState } from 'vuex'
 import enums from './enums/enums'
 import PageHeader from './components/PageHeader'
 import ConditionBar from './components/ConditionBar'
-// import CornerButton from 'components/CornerButton'
 import TelemetryPlanDisplay from './components/telemetryPlan/TelemetryPlanDisplay'
 import DataTransmissionTaskDisplay from './components/dataTransmissionTask/DataTransmissionTaskDisplay'
 
@@ -38,7 +32,6 @@ export default {
   components: {
     PageHeader,
     ConditionBar,
-    // CornerButton,
     TelemetryPlanDisplay,
     DataTransmissionTaskDisplay
   },
@@ -47,8 +40,7 @@ export default {
       enums: enums
     }
   },
-  methods: {
-  },
+  methods: {},
   computed: {
     ...mapState({
       satellite: state => state.taskManagement.satellite,
@@ -70,7 +62,7 @@ export default {
 
 .display-container {
   width: 100%;
-  height: 100% !important;
+  height: 86.1%;
   margin-top: 3px;
   border: 1px solid #ebeef5;
   background-color: #FFF;

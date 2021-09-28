@@ -10,45 +10,55 @@
           <el-form-item v-if="mode==='edit'" label="圈次代号" required>
             <el-input type="text" v-model="currentPlan.code" disabled/>
           </el-form-item>
+
           <el-form-item label="站点" required>
             <el-select v-model="currentPlan.stationInfo.id" placeholder="测控圈次地面站">
               <el-option v-for="item in option.stations" :key="item.id"
                          :label="item.name" :value="item.id"/>
             </el-select>
           </el-form-item>
+
           <el-form-item label="预计开始时间" required>
             <el-date-picker v-model="currentPlan.scheduledStartTime" type="datetime"
                             placeholder="选择日期时间" value-format="yyyy-MM-dd HH:mm:ss"
                             @input="onScheduledTimeChange"/>
           </el-form-item>
+
           <el-form-item label="预计结束时间" required>
             <el-date-picker v-model="currentPlan.scheduledEndTime" type="datetime"
                             placeholder="选择日期时间" value-format="yyyy-MM-dd HH:mm:ss"
                             @input="onScheduledTimeChange"/>
           </el-form-item>
+
           <el-form-item label="时长(min)" required>
             <el-input type="text" v-model="currentPlan.scheduledDuration" disabled/>
           </el-form-item>
+
           <el-form-item v-if="mode==='edit'" label="实际开始时间" required>
             <el-date-picker v-model="currentPlan.actualStartTime" type="datetime" placeholder="选择日期时间"
                             value-format="yyyy-MM-dd HH:mm:ss"/>
           </el-form-item>
+
           <el-form-item v-if="mode==='edit'" label="实际结束时间" required>
             <el-date-picker v-model="currentPlan.actualEndTime" type="datetime" placeholder="选择日期时间"
                             value-format="yyyy-MM-dd HH:mm:ss"/>
           </el-form-item>
+
           <el-form-item label="最低仰角(°)" required>
             <el-input type="text" v-model="currentPlan.minElevation"/>
           </el-form-item>
+
           <el-form-item label="最高仰角(°)" required>
             <el-input type="text" v-model="currentPlan.maxElevation"/>
           </el-form-item>
+
           <el-form-item label="卫星型号" required>
             <el-select v-model="currentPlan.satelliteId" placeholder="请选择卫星型号" :disabled="mode==='edit'">
               <el-option v-for="item in option.satellites" :key="item.id"
                          :label="item.cnName" :value="item.id"/>
             </el-select>
           </el-form-item>
+
           <el-form-item label="值班人员" required>
             <el-select v-model="currentPlan.caretakerUserId" placeholder="值班人员">
               <el-option v-for="item in option.caretakers" :key="item.id"
@@ -58,13 +68,34 @@
         </el-form>
       </el-tab-pane>
     </el-tabs>
+
     <span slot="footer" class="dialog-footer">
-      <el-popconfirm confirm-button-text='确认' cancel-button-text='取消' icon="el-icon-info"
-                     icon-color="red" title="是否确认删除当前圈次？" @confirm="removeCurrentPlan">
-        <el-button type="danger" style="float: left" slot="reference">删除圈次</el-button>
+      <el-popconfirm
+        confirm-button-text='确认'
+        cancel-button-text='取消'
+        icon="el-icon-info"
+        icon-color="red"
+        title="是否确认删除当前圈次？"
+        @confirm="removeCurrentPlan">
+        <el-button
+          v-if="mode=== 'update'"
+          type="danger"
+          style="float: left"
+          slot="reference">
+          删除圈次
+        </el-button>
       </el-popconfirm>
-      <el-button @click="visible = false">取消</el-button>
-      <el-button type="primary" @click="onConfirm">确定</el-button>
+
+      <el-button
+        @click="visible = false">
+        取消
+      </el-button>
+
+      <el-button
+        type="primary"
+        @click="onConfirm">
+        确定
+      </el-button>
   </span>
   </el-dialog>
 </template>
