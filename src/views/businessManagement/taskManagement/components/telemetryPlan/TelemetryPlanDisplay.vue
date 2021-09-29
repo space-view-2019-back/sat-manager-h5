@@ -1,54 +1,75 @@
 <template>
   <div class="task-management-telemetry-plan-display__main_container">
     <u-table
+      ref="telemetryPlanTable"
+      class="telemetry-plan-table"
       :border="false"
       :data="table.data"
-      :height="getTableHeight"
       show-body-overflow="tooltip"
       fit stripe beautifyTable size="small"
       :row-class-name="markPassingTask"
-      :data-changes-scroll-top="false">
+      :data-changes-scroll-top="false"
+      :key="table.key">
+      <u-table-column v-if="isMergeMode" type="selection" width="55"/>
+
       <u-table-column align="center" type="index" label="序号" width="55"/>
-      <u-table-column align="center" label="代号" prop="code" min-width="150"/>
+
+      <u-table-column align="center" label="圈次类型" width="90">
+        <template slot-scope="{row}">
+          <el-tag type="warning" v-if="row.mergeDetail">合并圈次</el-tag>
+          <el-tag v-else>普通圈次</el-tag>
+        </template>
+      </u-table-column>
+
+      <u-table-column align="center" label="代号" prop="code" width="140"/>
+
       <u-table-column align="center" label="所属卫星" prop="satellite.cnName" min-width="80"/>
-      <u-table-column align="center" label="站点" prop="stationInfo.name" min-width="70"/>
-      <u-table-column align="center" label="计划开始时间" prop="scheduledStartTime" min-width="145"/>
-      <u-table-column align="center" label="计划结束时间" prop="scheduledEndTime" min-width="145"/>
-      <u-table-column align="center" label="实际开始时间" min-width="145">
+
+      <u-table-column align="center" label="接收站点" prop="receiveStation.name" min-width="105"/>
+
+      <u-table-column align="center" label="发送站点" prop="sendStation.name" min-width="105"/>
+
+      <u-table-column align="center" label="计划开始时间" prop="scheduledStartTime" min-width="135"/>
+
+      <u-table-column align="center" label="计划结束时间" prop="scheduledEndTime" min-width="135"/>
+
+      <u-table-column align="center" label="实际开始时间" min-width="135">
         <template slot-scope="scope">
           <span v-if="scope.row.actualStartTime">{{ scope.row.actualStartTime }}</span>
           <span v-else style="color: gray">无</span>
         </template>
       </u-table-column>
-      <u-table-column align="center" label="实际结束时间" min-width="145">
+      <u-table-column align="center" label="实际结束时间" min-width="135">
         <template slot-scope="scope">
           <span v-if="scope.row.actualEndTime">{{ scope.row.actualEndTime }}</span>
           <span v-else style="color: gray">无</span>
         </template>
       </u-table-column>
-      <u-table-column align="center" label="计划时长(min)" prop="scheduledDuration" min-width="100"/>
-      <u-table-column align="center" label="最高仰角(°)" prop="maxElevation" min-width="85"/>
+
       <u-table-column align="center" label="值班人员" min-width="95">
         <template slot-scope="scope">
-          <el-tooltip v-if="scope.row.caretakerUser" :content="'手机号:'+scope.row.caretakerUser.mobile"
-                      placement="bottom">
+          <el-tooltip
+            v-if="scope.row.caretakerUser"
+            :content="'手机号:'+scope.row.caretakerUser.mobile"
+            placement="bottom">
             <el-tag v-text="scope.row.caretakerUser.nickname"/>
           </el-tooltip>
           <span v-else style="color: gray" v-text="'暂未设定'"/>
         </template>
       </u-table-column>
-      <u-table-column
-        label="任务详情"
-        align="center"
-        min-width="80">
+
+      <u-table-column align="center" label="圈次描述" min-width="120">
         <template slot-scope="{row}">
-          <el-link
-            type="primary"
-            @click="showDetailDialog(row)">
-            查看详情
-          </el-link>
+          <span style="color: darkred">{{ row.description }}</span>
         </template>
       </u-table-column>
+
+      <u-table-column label="任务详情" align="center" min-width="80">
+        <template slot-scope="{row}">
+          <el-link type="primary" @click="showDetailDialog(row)">查看详情</el-link>
+        </template>
+      </u-table-column>
+
       <u-table-column align="center" label="操作" min-width="95">
         <template slot-scope="scope">
           <el-button type="primary" @click="editTelemetryPlan(scope.row)">管理</el-button>
@@ -69,6 +90,7 @@
 
     <PlanEditDialog/>
     <DetailDialog ref="detailDialog"/>
+    <PlanMergeDialog v-if="isMergeMode" ref="planMergeDialog"/>
   </div>
 </template>
 
@@ -76,18 +98,22 @@
 import { mapState } from 'vuex'
 import DetailDialog from './DetailDialog'
 import PlanEditDialog from './PlanEditDialog'
+import PlanMergeDialog from './PlanMergeDialog'
 import TaskPlanModel from 'api/sat-task/TaskPlanModel'
 import heightMinix from 'utils/heightMinix'
 
 export default {
   components: {
     PlanEditDialog,
-    DetailDialog
+    DetailDialog,
+    PlanMergeDialog
   },
   mixins: [heightMinix],
   data () {
     return {
+      isMergeMode: false,
       table: {
+        key: 1,
         updateIntervalId: null,
         data: [],
         page: {
@@ -101,20 +127,49 @@ export default {
   mounted () {
     this.getPlansByConditionPaging(1)
     /* 开启个定时器更新页面圈次数据,否则卫星过境/出境页面不更新标记 */
-    this.table.updateIntervalId = setInterval(() => {
-      this.getPlansByConditionPaging(this.table.page.current)
-    }, 3000)
-    this.$EventBus.$on('refreshTelemetryPlanTable', () => {
-      this.getPlansByConditionPaging(1)
-    })
+    this.startAutoUpdate()
+    /* 注册事件到EventBus */
+    this.registerOnEventBus()
   },
   beforeDestroy () {
-    this.$EventBus.$off('refreshTelemetryPlanTable')
-    if (this.table.updateIntervalId) {
-      clearInterval(this.table.updateIntervalId)
-    }
+    /* 关闭测控圈次自动刷新 */
+    this.stopAutoUpdate()
+    /* 从EventBus销毁事件 */
+    this.destroyFromEventBus()
   },
   methods: {
+    registerOnEventBus () {
+      /* 刷新表格数据 */
+      this.$EventBus.$on('refreshTelemetryPlanTable', () => {
+        this.getPlansByConditionPaging(this.table.page.current)
+      })
+      /* 启用圈次合并模式 */
+      this.$EventBus.$on('enableMergeMode', () => {
+        this.stopAutoUpdate()
+        this.isMergeMode = true
+        /* 强刷Table，否则Table样式错乱 */
+        this.table.key = this.$fun.getUUID()
+      })
+      /* 点击确认圈次合并，弹出圈次合并框 */
+      this.$EventBus.$on('showConfirmMergeDialog', () => {
+        let checkboxRecords = this.$refs.telemetryPlanTable.getCheckboxRecords()
+        this.$refs.planMergeDialog.showDialog(checkboxRecords)
+      })
+      /* 确认圈次合并 */
+      this.$EventBus.$on('confirmMerge', () => {
+        this.isMergeMode = false
+        /* 强刷Table，否则Table样式错乱 */
+        this.table.key = this.$fun.getUUID()
+        /* 立即更新页面数据 */
+        this.getPlansByConditionPaging(this.table.page.current)
+        this.startAutoUpdate()
+      })
+    },
+    destroyFromEventBus () {
+      this.$EventBus.$off('refreshTelemetryPlanTable')
+      this.$EventBus.$off('enableMergeMode')
+      this.$EventBus.$off('showConfirmMergeDialog')
+    },
     async getPlansByConditionPaging (current) {
       this.table.page.current = current
       let promise = await TaskPlanModel.getPlansByConditionPaging(this.satellite.id, this.condition.taskType
@@ -139,6 +194,23 @@ export default {
     },
     showDetailDialog (plan) {
       this.$refs.detailDialog.showDialog(plan)
+    },
+    startAutoUpdate () {
+      this.stopAutoUpdate()
+      this.table.updateIntervalId = setInterval(() => {
+        this.getPlansByConditionPaging(this.table.page.current)
+      }, 3000)
+    },
+    stopAutoUpdate () {
+      if (this.table.updateIntervalId) {
+        clearInterval(this.table.updateIntervalId)
+        this.table.updateIntervalId = null
+      }
+    },
+    reinitializeTableData () {
+      this.stopAutoUpdate()
+      this.getPlansByConditionPaging(1)
+      this.startAutoUpdate()
     }
   },
   computed: {
@@ -147,15 +219,19 @@ export default {
       condition: state => state.taskManagement.condition
     }),
     getTableHeight () {
-      // let routerViewHeight = document.getElementsByClassName('el-main')[0].offsetHeight
-      // return routerViewHeight * 0.86 - 40
-      return this.innerHeight - 215
+      let routerViewHeight = document.getElementsByClassName('el-main')[0].offsetHeight
+      return routerViewHeight * 0.86 - 40
     }
   },
   watch: {
+    'satellite.id': {
+      handler (newVal, oldVal) {
+        this.reinitializeTableData()
+      }
+    },
     condition: {
       handler (newVal, oldVal) {
-        this.getPlansByConditionPaging(1)
+        this.reinitializeTableData()
       },
       deep: true
     }
@@ -168,6 +244,11 @@ export default {
   display: flex;
   flex-direction: column;
   align-items: center;
+
+  .telemetry-plan-table {
+    height: calc(100% - 38px);
+    overflow-y: scroll;
+  }
 
   /* 标明正过境圈次 */
   .passing-task {

@@ -3,15 +3,26 @@
     <div class="task-management-condition-bar__label-container">
       <p>任务条件：</p>
     </div>
+
     <div class="task-management-condition__condition-container">
       <el-form :inline="true">
         <!-- 任务类型选择 -->
         <el-form-item label="任务类型:">
-          <el-select size="small" v-model="condition.taskType" placeholder="请选择"
-                     style="width: 150px">
-            <el-option-group v-for="group in taskTypeGroup" :key="group.label" :label="group.label">
-              <el-option v-for="item in group.options" :key="item.value"
-                         :label="item.label" :value="item.value" :disabled="item.disabled">
+          <el-select
+            size="small"
+            v-model="condition.taskType"
+            placeholder="请选择"
+            style="width: 150px">
+            <el-option-group
+              v-for="group in taskTypeGroup"
+              :key="group.label"
+              :label="group.label">
+              <el-option
+                v-for="item in group.options"
+                :key="item.value"
+                :label="item.label"
+                :value="item.value"
+                :disabled="item.disabled">
               </el-option>
             </el-option-group>
           </el-select>
@@ -19,14 +30,44 @@
 
         <!-- 时间选择器 -->
         <el-form-item label="任务时间:">
-          <el-date-picker size="small" v-model="condition.timeRange" type="datetimerange" :picker-options="timePickerOptions"
-                          range-separator="至" start-placeholder="开始时间" end-placeholder="结束时间"
-                          class="param-query__time-condition" value-format="yyyy-MM-dd HH:mm:ss">
+          <el-date-picker
+            size="small"
+            type="datetimerange"
+            v-model="condition.timeRange"
+            :picker-options="timePickerOptions"
+            range-separator="至"
+            class="param-query__time-condition"
+            value-format="yyyy-MM-dd HH:mm:ss"
+            start-placeholder="开始时间" end-placeholder="结束时间">
           </el-date-picker>
         </el-form-item>
       </el-form>
     </div>
-    <el-button style="margin-right: 40px" size="small" type="primary" @click="showCreateDialog">添加任务</el-button>
+
+    <el-button
+      v-if="condition.taskType === enums.taskType.TELEMETRY_PLAN.value && !isMergeMode"
+      size="small"
+      type="primary"
+      style="margin-right: 10px"
+      @click="enableTelemetryPlanMergeMode">
+      圈次合并
+    </el-button>
+    <el-button
+      v-if="condition.taskType === enums.taskType.TELEMETRY_PLAN.value && isMergeMode"
+      size="small"
+      type="success"
+      style="margin-right: 10px"
+      @click="confirmTelemetryPlanMerge">
+      确认合并
+    </el-button>
+
+    <el-button
+      size="small"
+      type="primary"
+      style="margin-right: 40px"
+      @click="showCreateDialog">
+      添加任务
+    </el-button>
   </div>
 </template>
 
@@ -38,6 +79,7 @@ import enums from 'views/businessManagement/taskManagement/enums/enums'
 export default {
   data () {
     return {
+      enums: enums,
       taskTypeGroup: [{
         label: '测控/数传',
         options: [{
@@ -65,7 +107,8 @@ export default {
       condition: {
         taskType: 1,
         timeRange: []
-      }
+      },
+      isMergeMode: false
     }
   },
   mounted () {
@@ -84,6 +127,14 @@ export default {
       } else if (taskType === enums.taskType.IMAGING_TASK.value) {
         this.$EventBus.$emit('imagingTaskEditDialog')
       }
+    },
+    enableTelemetryPlanMergeMode () {
+      this.isMergeMode = true
+      this.$EventBus.$emit('enableMergeMode')
+    },
+    confirmTelemetryPlanMerge () {
+      this.$EventBus.$emit('showConfirmMergeDialog')
+      this.isMergeMode = false
     }
   },
   computed: {

@@ -3,15 +3,22 @@
     class="task-management-telemetry-plan__edit-dialog"
     :title="modeMap[mode]"
     :visible.sync="visible">
-    <el-tabs v-model="activeTabName" @tab-click="onTabChange">
+    <el-tabs v-model="activeTabName">
       <el-tab-pane label="圈次管理" name="1">
         <el-form label-position="right" label-width="120px" style='width: 300px; margin-left:50px;'>
           <el-form-item v-if="mode==='edit'" label="圈次代号" required>
             <el-input type="text" v-model="currentPlan.code" disabled/>
           </el-form-item>
 
-          <el-form-item label="站点" required>
-            <el-select v-model="currentPlan.stationInfo.id" placeholder="测控圈次地面站">
+          <el-form-item label="遥测接收地面站" required>
+            <el-select v-model="currentPlan.receiveStationId" placeholder="遥测接收地面站">
+              <el-option v-for="item in option.stations" :key="item.id"
+                         :label="item.name" :value="item.id"/>
+            </el-select>
+          </el-form-item>
+
+          <el-form-item label="指令发送地面站" required>
+            <el-select v-model="currentPlan.sendStationId" placeholder="指令发送地面站">
               <el-option v-for="item in option.stations" :key="item.id"
                          :label="item.name" :value="item.id"/>
             </el-select>
@@ -121,16 +128,17 @@ export default {
         caretakers: [],
         stations: []
       },
-      currentPlan: { stationInfo: {} }
+      currentPlan: {}
     }
   },
   mounted () {
     this.$EventBus.$on('showTelemetryPlanDialog', (plan) => {
       this.mode = 'create'
-      this.currentPlan = { stationInfo: {} }
+      this.currentPlan = {}
       if (plan) {
         this.mode = 'update'
         this.currentPlan = this.$objectUtil.deepClone(plan)
+        this.onScheduledTimeChange()
       }
       this.visible = true
     })
@@ -159,9 +167,6 @@ export default {
       let promise = await SatelliteStationModel.getStationBySatelliteIdAndFunction(this.satellite.id, '测控')
       this.option.stations = promise.data.info
     },
-    onTabChange () {
-
-    },
     async removeCurrentPlan () {
       let ids = []
       ids.push(this.currentPlan.id)
@@ -175,7 +180,8 @@ export default {
     async createTelemetryPlan () {
       let {
         satelliteId,
-        stationInfo,
+        receiveStationId,
+        sendStationId,
         maxElevation,
         minElevation,
         scheduledStartTime,
@@ -185,12 +191,12 @@ export default {
       } = this.currentPlan
       let plan = {
         satelliteId: satelliteId,
-        stationId: stationInfo.id,
+        receiveStationId: receiveStationId,
+        sendStationId: sendStationId,
         maxElevation: maxElevation,
         minElevation: minElevation,
         scheduledStartTime: scheduledStartTime,
         scheduledEndTime: scheduledEndTime,
-        scheduledDuration: scheduledDuration,
         taskType: 1,
         caretakerUserId: caretakerUserId
       }
@@ -219,7 +225,8 @@ export default {
       let {
         id,
         satelliteId,
-        stationInfo,
+        receiveStationId,
+        sendStationId,
         maxElevation,
         minElevation,
         scheduledStartTime,
@@ -232,7 +239,8 @@ export default {
       let plan = {
         id: id,
         satelliteId: satelliteId,
-        stationId: stationInfo.id,
+        receiveStationId: receiveStationId,
+        sendStationId: sendStationId,
         maxElevation: maxElevation,
         minElevation: minElevation,
         scheduledStartTime: scheduledStartTime,
