@@ -40,12 +40,12 @@
             <el-input type="text" v-model="currentPlan.scheduledDuration" disabled/>
           </el-form-item>
 
-          <el-form-item v-if="mode==='edit'" label="实际开始时间" required>
+          <el-form-item v-if="mode==='update'" label="实际开始时间" required>
             <el-date-picker v-model="currentPlan.actualStartTime" type="datetime" placeholder="选择日期时间"
                             value-format="yyyy-MM-dd HH:mm:ss"/>
           </el-form-item>
 
-          <el-form-item v-if="mode==='edit'" label="实际结束时间" required>
+          <el-form-item v-if="mode==='update'" label="实际结束时间" required>
             <el-date-picker v-model="currentPlan.actualEndTime" type="datetime" placeholder="选择日期时间"
                             value-format="yyyy-MM-dd HH:mm:ss"/>
           </el-form-item>
