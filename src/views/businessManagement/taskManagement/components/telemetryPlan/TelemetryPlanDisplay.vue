@@ -9,8 +9,21 @@
       fit stripe beautifyTable size="small"
       :row-class-name="markPassingTask"
       :data-changes-scroll-top="false"
+      :row-key="getRowKey"
       :key="table.key">
       <u-table-column v-if="isMergeMode" type="selection" width="55"/>
+
+      <u-table-column type="expand">
+        <template slot-scope="{row}">
+          <TableExpandBlock
+            v-if="row.mergeDetail"
+            :plans="JSON.parse(row.mergeDetail)"
+            :key="row.id"/>
+          <TableExpandBlock
+            v-else :plans="[row]"
+            :key="row.id"/>
+        </template>
+      </u-table-column>
 
       <u-table-column align="center" type="index" label="序号" width="55"/>
 
@@ -96,6 +109,8 @@
 
 <script>
 import { mapState } from 'vuex'
+import objectUtil from 'utils/objectUtil'
+import TableExpandBlock from './TableExpandBlock'
 import DetailDialog from './DetailDialog'
 import PlanEditDialog from './PlanEditDialog'
 import PlanMergeDialog from './PlanMergeDialog'
@@ -103,6 +118,7 @@ import TaskPlanModel from 'api/sat-task/TaskPlanModel'
 
 export default {
   components: {
+    TableExpandBlock,
     PlanEditDialog,
     DetailDialog,
     PlanMergeDialog
@@ -219,6 +235,14 @@ export default {
     getTableHeight () {
       let routerViewHeight = document.getElementsByClassName('el-main')[0].offsetHeight
       return routerViewHeight * 0.86 - 40
+    },
+    /**
+     * 计算row内容的hash值作为row-key，防止row数据刷新影响row expand
+     */
+    getRowKey () {
+      return function (row) {
+        return objectUtil.getHashCode(row)
+      }
     }
   },
   watch: {

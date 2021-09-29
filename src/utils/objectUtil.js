@@ -34,5 +34,26 @@ export default {
     } catch (e) {
     }
     return false
+  },
+  /**
+   * 计算对象的Hash值
+   */
+  getHashCode (e) {
+    if (e instanceof Object) {
+      e = JSON.stringify(e)
+    }
+    let hash = 0
+    if (e.length === 0) {
+      return hash
+    }
+
+    let chr
+    for (let i = 0, len = e.length; i < len; i++) {
+      chr = e.charCodeAt(i)
+      hash = ((hash << 5) - hash) + chr
+      /* 转为4字节整型 */
+      hash |= 0
+    }
+    return hash
   }
 }
