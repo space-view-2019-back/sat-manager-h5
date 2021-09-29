@@ -31,8 +31,12 @@
         label="地面站名称"
         min-width="90">
         <template slot-scope="{row}">
-          <span v-if="row.taskType===1">{{ receiveStation.name }}</span>
-          <span v-else>{{ stationInfo.name }}</span>
+          <span v-if="row.taskType===1">
+            {{ row.receiveStation && row.receiveStation.name }}
+          </span>
+          <span v-else-if="row.taskType===2">
+            {{ row.station && row.station.name }}
+          </span>
         </template>
       </u-table-column>
 

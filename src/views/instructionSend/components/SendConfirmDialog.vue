@@ -88,7 +88,7 @@ export default {
       }
     },
     onSendConfirm () {
-      let newStationId = this.$refs.planStationSelect.getNewStationId()
+      let newStationId = this.$refs.planStationSelect ? this.$refs.planStationSelect.getNewStationId() : null
       switch (this.type) {
         case 1:
           /* 指令盲发 */
