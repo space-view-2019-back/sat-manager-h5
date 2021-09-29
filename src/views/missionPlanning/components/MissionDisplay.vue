@@ -3,11 +3,13 @@
     <div class="title">
       <p>已规划任务列表</p>
     </div>
+
     <u-table ref="missionTable" :height="getTableHeight"
              row-key="id" use-virtual :big-data-checkbox="true"
              show-body-overflow="tooltip" :border="false" fit stripe
              beautifyTable size="mini" :row-height="50">
       <u-table-column align="center" label="序号" type="index" width="45"/>
+
       <u-table-column align="center" label="任务类型" min-width="68">
         <template slot-scope="{row}">
           <el-tag effect="dark" type="primary" v-if="row.taskType===1">测控</el-tag>
@@ -15,14 +17,37 @@
           <el-tag effect="dark" type="primary" v-if="row.taskType===3">成像</el-tag>
         </template>
       </u-table-column>
+
       <u-table-column align="center" label="运营商" min-width="60">
         <template slot-scope="{row}">
-          <el-tag type="success">{{ (row.provider && row.provider.name)||'未知' }}</el-tag>
+          <el-tag type="success">
+            {{ (row.provider && row.provider.name) || '未知' }}
+          </el-tag>
         </template>
       </u-table-column>
-      <u-table-column align="center" label="地面站名称" prop="stationInfo.name" min-width="90"/>
-      <u-table-column align="center" label="预计开始时间" prop="scheduledStartTime" min-width="133"/>
-      <u-table-column align="center" label="预计结束时间" prop="scheduledEndTime" min-width="133"/>
+
+      <u-table-column
+        align="center"
+        label="地面站名称"
+        min-width="90">
+        <template slot-scope="{row}">
+          <span v-if="row.taskType===1">{{ receiveStation.name }}</span>
+          <span v-else>{{ stationInfo.name }}</span>
+        </template>
+      </u-table-column>
+
+      <u-table-column
+        align="center"
+        label="预计开始时间"
+        prop="scheduledStartTime"
+        min-width="133"/>
+
+      <u-table-column
+        align="center"
+        label="预计结束时间"
+        prop="scheduledEndTime"
+        min-width="133"/>
+
       <u-table-column align="center" label="操作" min-width="91">
         <template>
           <el-button type="text" :disabled="true">取消</el-button>
@@ -106,6 +131,7 @@ export default {
     width: 96%;
     height: 6%;
     padding: 10px;
+
     > p {
       color: #515a6e;
       font-weight: bold;

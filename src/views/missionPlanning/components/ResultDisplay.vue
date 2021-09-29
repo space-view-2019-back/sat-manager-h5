@@ -189,7 +189,8 @@ export default {
       telemetryPlans.forEach(telemetryPlan => {
         let temp = {
           satelliteId: this.satellite.id,
-          stationId: telemetryPlan.targetId,
+          receiveStationId: telemetryPlan.targetId,
+          sendStationId: telemetryPlan.targetId,
           maxElevation: telemetryPlan.maxElevation,
           minElevation: telemetryPlan.minElevation,
           scheduledStartTime: telemetryPlan.startTime,

@@ -3,12 +3,18 @@
     <u-table ref="planTable" :height="getTableHeight"
              :border="false" fit highlight-current-row beautifyTable>
       <u-table-column align="center" type="index" label="序号" width="70"/>
+      <u-table-column align="center" label="圈次类型" width="90">
+        <template slot-scope="{row}">
+          <el-tag type="warning" v-if="row.mergeDetail">合并圈次</el-tag>
+          <el-tag v-else>普通圈次</el-tag>
+        </template>
+      </u-table-column>
       <u-table-column align="center" label="代号" prop="code" min-width="100"/>
       <u-table-column align="center" label="所属卫星" prop="satellite.cnName" width="80"/>
-      <u-table-column align="center" label="站点" prop="stationInfo.name" min-width="70"/>
+      <u-table-column align="center" label="遥测接收地面站" prop="receiveStation.name" min-width="80"/>
+      <u-table-column align="center" label="指令发送地面站" prop="sendStation.name" min-width="80"/>
       <u-table-column align="center" label="计划开始时间" prop="scheduledStartTime" min-width="105"/>
       <u-table-column align="center" label="计划结束时间" prop="scheduledEndTime" min-width="105"/>
-      <u-table-column align="center" label="计划时长(min)" prop="scheduledDuration" min-width="110"/>
       <u-table-column align="center" label="值班人员" width="80">
         <template slot-scope="scope">
           <el-tooltip v-if="scope.row.caretakerUser" :content="'手机号:'+scope.row.caretakerUser.mobile"

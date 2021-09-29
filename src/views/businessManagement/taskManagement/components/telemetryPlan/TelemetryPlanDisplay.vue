@@ -25,9 +25,9 @@
 
       <u-table-column align="center" label="所属卫星" prop="satellite.cnName" min-width="80"/>
 
-      <u-table-column align="center" label="接收站点" prop="receiveStation.name" min-width="105"/>
+      <u-table-column align="center" label="遥测接收地面站" prop="receiveStation.name" min-width="105"/>
 
-      <u-table-column align="center" label="发送站点" prop="sendStation.name" min-width="105"/>
+      <u-table-column align="center" label="指令发送地面站" prop="sendStation.name" min-width="105"/>
 
       <u-table-column align="center" label="计划开始时间" prop="scheduledStartTime" min-width="135"/>
 
@@ -100,7 +100,6 @@ import DetailDialog from './DetailDialog'
 import PlanEditDialog from './PlanEditDialog'
 import PlanMergeDialog from './PlanMergeDialog'
 import TaskPlanModel from 'api/sat-task/TaskPlanModel'
-import heightMinix from 'utils/heightMinix'
 
 export default {
   components: {
@@ -108,7 +107,6 @@ export default {
     DetailDialog,
     PlanMergeDialog
   },
-  mixins: [heightMinix],
   data () {
     return {
       isMergeMode: false,
