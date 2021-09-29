@@ -84,5 +84,15 @@ export default {
     return axios.post(`${globalVariable.baseUrl.satManager}/sat-task/telemetryPlan/getFrameQuality`, {
       id: telemetryPlanId
     })
+  },
+  /**
+   * 测控圈次合并
+   */
+  merge (mergeIds, receiveStationId, sendStationId) {
+    return axios.post(`${globalVariable.baseUrl.satManager}/sat-task/telemetryPlan/merge`, {
+      mergeIds: mergeIds,
+      receiveStationId: receiveStationId,
+      sendStationId: sendStationId
+    })
   }
 }

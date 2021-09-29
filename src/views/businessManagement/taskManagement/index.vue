@@ -22,10 +22,6 @@
       v-if="condition.taskType === enums.taskType.IMAGING_TASK.value"
       class="display-container"
     />
-    <!-- 添加测控圈次/数传任务 -->
-    <!--    <CornerButton-->
-    <!--      :icons="['/png/save.png']"-->
-    <!--      :click-event-names="['showCreateDialog']"/>-->
   </div>
 </template>
 
@@ -36,7 +32,7 @@ import PageHeader from './components/PageHeader'
 import ConditionBar from './components/ConditionBar'
 import TelemetryPlanDisplay from './components/telemetryPlan/TelemetryPlanDisplay'
 import DataTransmissionTaskDisplay from './components/dataTransmissionTask/DataTransmissionTaskDisplay'
-import ImagingTaskDisplay from './components/ImagingTaskDisplay'
+import ImagingTaskDisplay from './components/imagingTask'
 
 export default {
   components: {
