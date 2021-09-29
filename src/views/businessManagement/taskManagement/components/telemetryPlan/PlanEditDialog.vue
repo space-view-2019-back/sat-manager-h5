@@ -6,7 +6,7 @@
     <el-tabs v-model="activeTabName">
       <el-tab-pane label="圈次管理" name="1">
         <el-form label-position="right" label-width="120px" style='width: 300px; margin-left:50px;'>
-          <el-form-item v-if="mode==='edit'" label="圈次代号" required>
+          <el-form-item v-if="mode==='update'" label="圈次代号" required>
             <el-input type="text" v-model="currentPlan.code" disabled/>
           </el-form-item>
 
@@ -59,7 +59,7 @@
           </el-form-item>
 
           <el-form-item label="卫星型号" required>
-            <el-select v-model="currentPlan.satelliteId" placeholder="请选择卫星型号" :disabled="mode==='edit'">
+            <el-select v-model="currentPlan.satelliteId" placeholder="请选择卫星型号" :disabled="mode==='update'">
               <el-option v-for="item in option.satellites" :key="item.id"
                          :label="item.cnName" :value="item.id"/>
             </el-select>

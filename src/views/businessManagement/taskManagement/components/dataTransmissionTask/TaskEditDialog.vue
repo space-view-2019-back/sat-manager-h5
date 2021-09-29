@@ -55,7 +55,7 @@
             />
           </el-form-item>
 
-          <el-form-item v-if="mode === 'edit'" label="实际开始时间" required>
+          <el-form-item v-if="mode === 'update'" label="实际开始时间" required>
             <el-date-picker
               type="datetime"
               v-model="currentTask.actualStartTime"
@@ -64,7 +64,7 @@
             />
           </el-form-item>
 
-          <el-form-item v-if="mode === 'edit'" label="实际结束时间" required>
+          <el-form-item v-if="mode === 'update'" label="实际结束时间" required>
             <el-date-picker
               type="datetime"
               v-model="currentTask.actualEndTime"
@@ -182,30 +182,30 @@
 </template>
 
 <script>
-import { mapState } from "vuex";
-import enums from "../../enums/enums";
+import { mapState } from 'vuex'
+import enums from '../../enums/enums'
 
-import PlanSelectPage from "components/PlanSelectPage";
-import TemplateDisplay from "views/missionPlanning/components/settingDialog/TemplateDisplay";
+import PlanSelectPage from 'components/PlanSelectPage'
+import TemplateDisplay from 'views/missionPlanning/components/settingDialog/TemplateDisplay'
 
-import SatelliteModel from "api/sat-satellite/SatelliteModel";
-import SatelliteStationModel from "api/sat-satellite/SatelliteStationModel";
-import DataTransmissionTaskModel from "api/sat-task/DataTransmissionTaskModel";
-import InstructionTemplateModel from "api/sat-instruction/InstructionTemplateModel";
+import SatelliteModel from 'api/sat-satellite/SatelliteModel'
+import SatelliteStationModel from 'api/sat-satellite/SatelliteStationModel'
+import DataTransmissionTaskModel from 'api/sat-task/DataTransmissionTaskModel'
+import InstructionTemplateModel from 'api/sat-instruction/InstructionTemplateModel'
 
 export default {
   components: {
     PlanSelectPage,
     TemplateDisplay
   },
-  data() {
+  data () {
     return {
       visible: false,
-      mode: "create",
-      activeTabName: "1",
+      mode: 'create',
+      activeTabName: '1',
       modeMap: {
-        create: "创建",
-        update: "编辑"
+        create: '创建',
+        update: '编辑'
       },
       option: {
         satellites: [],
@@ -214,110 +214,110 @@ export default {
       },
       currentTask: {},
       isShowButton: true
-    };
+    }
   },
-  mounted() {
-    this.$EventBus.$on("showDataTransmissionTaskEditDialog", task => {
-      this.mode = "create";
+  mounted () {
+    this.$EventBus.$on('showDataTransmissionTaskEditDialog', task => {
+      this.mode = 'create'
       this.currentTask = {
         satelliteId: this.satellite.id
-      };
+      }
       if (task) {
-        this.mode = "update";
-        let tempTask = this.$objectUtil.deepClone(task);
-        this.$set(this, "currentTask", tempTask);
+        this.mode = 'update'
+        let tempTask = this.$objectUtil.deepClone(task)
+        this.$set(this, 'currentTask', tempTask)
         /* 恢复设置 */
         if (tempTask.stationId) {
-          this.currentTask.targetId = tempTask.stationId;
+          this.currentTask.targetId = tempTask.stationId
         }
         if (tempTask.telemetryPlan) {
-          this.currentTask.isNeedTelemetryPlan = true;
-          this.$set(this.currentTask, "telemetryPlan", tempTask.telemetryPlan);
+          this.currentTask.isNeedTelemetryPlan = true
+          this.$set(this.currentTask, 'telemetryPlan', tempTask.telemetryPlan)
           if (tempTask.telemetryPlanId) {
-            this.currentTask.isNeedInstruction = true;
-            this.currentTask.templateId = tempTask.instructionTemplateId;
-            this.onTemplateChange();
+            this.currentTask.isNeedInstruction = true
+            this.currentTask.templateId = tempTask.instructionTemplateId
+            this.onTemplateChange()
             this.$nextTick(() => {
               let templateOptions = JSON.parse(
                 this.currentTask.instructionConfig
-              );
-              this.currentTask.templateOptions = templateOptions;
-              this.$refs.templateDisplay.setUserOptions(templateOptions);
-            });
+              )
+              this.currentTask.templateOptions = templateOptions
+              this.$refs.templateDisplay.setUserOptions(templateOptions)
+            })
           }
         }
-        this.isShowButton = true;
+        this.isShowButton = true
       } else {
-        this.isShowButton = false;
+        this.isShowButton = false
       }
-      this.getSatelliteOptions();
-      this.getInstructionTemplates();
-      this.getStationOptions();
-      this.visible = true;
-    });
+      this.getSatelliteOptions()
+      this.getInstructionTemplates()
+      this.getStationOptions()
+      this.visible = true
+    })
   },
-  beforeDestroy() {
-    this.$EventBus.$off("showDataTransmissionTaskEditDialog");
+  beforeDestroy () {
+    this.$EventBus.$off('showDataTransmissionTaskEditDialog')
   },
   methods: {
     /**
      * 获取所有卫星
      */
-    async getSatelliteOptions() {
-      let promise = await SatelliteModel.querySatelliteGroup();
-      let constellationData = promise.data.info;
-      let satelliteOptions = [];
+    async getSatelliteOptions () {
+      let promise = await SatelliteModel.querySatelliteGroup()
+      let constellationData = promise.data.info
+      let satelliteOptions = []
       Object.keys(constellationData).forEach(constellation => {
         satelliteOptions = satelliteOptions.concat(
           constellationData[constellation]
-        );
-      });
-      this.option.satellites = satelliteOptions;
+        )
+      })
+      this.option.satellites = satelliteOptions
     },
     /**
      * 获取指令模板
      */
-    async getInstructionTemplates() {
+    async getInstructionTemplates () {
       let promise = await InstructionTemplateModel.getInstructionTemplateDetails(
         this.satellite.id,
         enums.templateType.DATA_TRANSMISSION_TEMPLATE.value
-      );
-      this.option.templates = promise.data.info;
+      )
+      this.option.templates = promise.data.info
     },
     /**
      * 获取数传可用地面站
      */
-    async getStationOptions() {
+    async getStationOptions () {
       let promise = await SatelliteStationModel.getStationBySatelliteIdAndFunction(
         this.satellite.id,
-        "数传"
-      );
-      this.option.stations = promise.data.info;
+        '数传'
+      )
+      this.option.stations = promise.data.info
     },
     /**
      * 指令模板切换时触发
      */
-    onTemplateChange() {
-      let templateId = this.currentTask.templateId;
+    onTemplateChange () {
+      let templateId = this.currentTask.templateId
       if (!templateId) {
-        return;
+        return
       }
       this.currentTask.templateDetail = this.option.templates.find(
         item => item.id === templateId
-      );
+      )
     },
     /**
      * 删除数传任务
      */
-    async removeCurrentTask() {
-      let promise = await DataTransmissionTaskModel.delete(this.currentTask.id);
+    async removeCurrentTask () {
+      let promise = await DataTransmissionTaskModel.delete(this.currentTask.id)
       if (promise.data.status) {
-        this.$toastUtil.showMessage("数传任务删除成功！", "success");
-        this.visible = false;
-        this.refreshDataTransmissionTaskTable();
+        this.$toastUtil.showMessage('数传任务删除成功！', 'success')
+        this.visible = false
+        this.refreshDataTransmissionTaskTable()
       }
     },
-    async createTask() {
+    async createTask () {
       let {
         id,
         scheduledStartTime,
@@ -331,7 +331,7 @@ export default {
         description,
         actualStartTime,
         actualEndTime
-      } = this.currentTask;
+      } = this.currentTask
       let params = [
         {
           id: id,
@@ -351,43 +351,43 @@ export default {
           actualStartTime: actualStartTime,
           actualEndTime: actualEndTime
         }
-      ];
-      let promise = await DataTransmissionTaskModel.saveBatch(params);
+      ]
+      let promise = await DataTransmissionTaskModel.saveBatch(params)
       if (promise.data.status) {
         this.$toastUtil.showSuccessMessage(
           `数传任务${this.modeMap[this.mode]}成功`
-        );
-        this.refreshDataTransmissionTaskTable();
-        this.visible = false;
+        )
+        this.refreshDataTransmissionTaskTable()
+        this.visible = false
       }
     },
-    onConfirm() {
-      this.createTask();
+    onConfirm () {
+      this.createTask()
     },
-    refreshDataTransmissionTaskTable() {
-      this.$EventBus.$emit("refreshDataTransmissionTaskTable");
+    refreshDataTransmissionTaskTable () {
+      this.$EventBus.$emit('refreshDataTransmissionTaskTable')
     },
-    onScheduledTimeChange() {
+    onScheduledTimeChange () {
       if (
         !this.currentPlan.scheduledStartTime ||
         !this.currentPlan.scheduledEndTime
       ) {
-        this.currentPlan.scheduledDuration = 0;
-        return;
+        this.currentPlan.scheduledDuration = 0
+        return
       }
-      let timeEnd = new Date(this.currentPlan.scheduledEndTime).getTime();
-      let timeStart = new Date(this.currentPlan.scheduledStartTime).getTime();
+      let timeEnd = new Date(this.currentPlan.scheduledEndTime).getTime()
+      let timeStart = new Date(this.currentPlan.scheduledStartTime).getTime()
       this.currentPlan.scheduledDuration = (
         (timeEnd - timeStart) /
         60000
-      ).toFixed(2);
+      ).toFixed(2)
     },
-    openPlanSelectPage() {
-      this.$refs.PlanSelectPage.openPlanSelectPage();
+    openPlanSelectPage () {
+      this.$refs.PlanSelectPage.openPlanSelectPage()
     },
-    onPlanSelected(plan) {
-      this.currentTask.telemetryPlan = plan;
-      this.$toastUtil.showMessage("测控圈次变更成功！", "success");
+    onPlanSelected (plan) {
+      this.currentTask.telemetryPlan = plan
+      this.$toastUtil.showMessage('测控圈次变更成功！', 'success')
     }
   },
   computed: {
@@ -395,7 +395,7 @@ export default {
       satellite: state => state.taskManagement.satellite
     })
   }
-};
+}
 </script>
 
 <style rel="stylesheet/scss" lang="scss" scoped>
