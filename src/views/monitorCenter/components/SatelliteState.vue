@@ -139,7 +139,7 @@ export default {
           }],
           watchedParams: ['XS001', 'XS003', 'XS006', 'XS007']
         }],
-        currentSelected: '9',
+        currentSelected: '8',
         currentSelectedObj: {
           id: '9',
           cnName: '海丝二号',
@@ -236,7 +236,7 @@ export default {
               tempExpression = tempExpression.replaceAll(paramCode, paramCodeBParamMap[paramCode].paramValue)
             })
             // eslint-disable-next-line no-eval
-            let value = eval(tempExpression)
+            // let value = eval(tempExpression)
             // 强制重新渲染
             item.id = this.$fun.getUUID()
           }

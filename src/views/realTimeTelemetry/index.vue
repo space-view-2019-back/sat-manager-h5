@@ -6,7 +6,7 @@
       <!-- 遥测数据Table -->
       <div class="real-time-telemetry__param-data-tabs-container">
         <template v-if="pageNameTabs.length > 0">
-          <el-tooltip effect="dark" :content="isOpen ? '收缩' : '展开'" placement="top-end">
+          <el-tooltip effect="dark" :content="isOpen ? '展开曲线栏' : '关闭曲线栏'" placement="top-end">
             <el-button type="text" class="change-width" :icon="isOpen ? 'el-icon-d-arrow-left' : 'el-icon-d-arrow-right'" @click="isOpen = !isOpen" />
           </el-tooltip>
           <real-tabs :value="'0'" :page-name-tabs="pageNameTabs" @beforeLeave="beforeLeave" @removeTab="removeTab">
@@ -16,8 +16,7 @@
           </real-tabs>
         </template>
         <template v-else>
-          <div class="real-time-telemetry__param-data-tabs-container">
-            <tableReal class="real-time-telemetry__param-data-table-container"/></div>
+            <tableReal class="real-time-telemetry__param-data-table-container"/>
         </template>
       </div>
       <!-- 遥测数据charts -->
@@ -235,7 +234,6 @@ export default {
       &__param-data-chart-container {
         //box-shadow: 0 2px 12px 0 rgba(0, 0, 0, .1);
         border: 1px solid #ebeef5;
-        background-color: #fff;
         color: #303133;
       }
 
@@ -244,14 +242,15 @@ export default {
         transition: width .5s;
         position: relative;
         margin-top: 3px;
-        background-color: #FFFFFF;
+        //background-color: #FFFFFF;
         height: calc(100vh - 100px);
 
         .change-width {
           position: absolute;
-          right: 20px;
-          top: 50px;
-          font-size: 32px;
+          right: 0;
+          top: 0;
+          font-size: 20px;
+          color: #C0C4CC;
           z-index: 999;
         }
       }
@@ -278,7 +277,7 @@ export default {
         border: none;
         overflow-y: scroll;
         margin: 3px 5px 0;
-        background-color: #ffffff;
+        //background-color: #ffffff;
 
         &__grid-chart-item {
           touch-action: none;

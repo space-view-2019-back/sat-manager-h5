@@ -91,7 +91,10 @@ export default {
 }
 
 /deep/ .el-tabs__header {
-  margin: 5px 0 0;
+  margin: 0;
   border-bottom: none!important;
+}
+/deep/ .el-tabs__item.is-active.is-closable {
+  border-radius: 4px!important;
 }
 </style>

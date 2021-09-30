@@ -751,6 +751,7 @@ export default {
 
 <style lang="scss" rel="stylesheet/scss">
 .param-data-table__main-container {
+  background: #FFFFFF;
   .param-data-table {
     /* 搜索框 */
     &__search-container {
