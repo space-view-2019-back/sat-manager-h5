@@ -70,7 +70,6 @@ export default {
   computed: {
     ...mapGetters(['subscribedUserConfig']),
     ...mapState({
-      displayParams: state => state.realTimeDisplay.displayParams,
       packageNameBParamsMap: state => state.realTimeDisplay.packageNameBParamsMap,
       subscribedParamIds: state => state.realTimeDisplay.subscribedParamIds,
       subscribedParamsMap: state => state.realTimeDisplay.subscribedParamsMap
@@ -80,7 +79,7 @@ export default {
     /* 获取ConstellationContainer宽度 */
     this.getConstellationContainerWidth()
 
-    this.$EventBus.$on('setSelectedPackages', async (checkedPackageNames) => {
+    this.$EventBus.$on('setSelectedPkgNames', async (checkedPackageNames) => {
       /* 等待卫星数据初始化 */
       while (!this.isSatelliteInfoInitialized) {
         await this.$threadUtil.sleep(200)
@@ -94,13 +93,13 @@ export default {
         }
         arr.push(obj)
       })
-      store.commit('realTimeDisplay/SET_PAGE_NAME_TABS', arr)
+      store.commit('realTimeDisplay/SET_SELECTED_PKG_NAMES_IN_TAB', arr)
       this.packageCheckbox.checkedPackageNames = checkedPackageNames
       this.onCheckedPackageChange()
     })
   },
   beforeDestroy () {
-    this.$EventBus.$off('setSelectedPackages')
+    this.$EventBus.$off('setSelectedPkgNames')
   },
   methods: {
     /**
@@ -113,7 +112,7 @@ export default {
         satelliteId: this.satellite.id,
         selectedPackageNames: []
       })
-      store.commit('realTimeDisplay/SET_PAGE_NAME_TABS', [])
+      store.commit('realTimeDisplay/SET_SELECTED_PKG_NAMES_IN_TAB', [])
       await store.dispatch('realTimeDisplay/setPageChartTabs', [])
       /* 若没有获取过遥测包与参数数据则查询 */
       if (!this.packageCheckbox.satIdPackageNameBParamsMaps) {
@@ -204,7 +203,7 @@ export default {
         }
         arr.push(obj)
       })
-      store.commit('realTimeDisplay/SET_PAGE_NAME_TABS', arr)
+      store.commit('realTimeDisplay/SET_SELECTED_PKG_NAMES_IN_TAB', arr)
       this.onCheckedPackageChange()
     },
     /**
@@ -217,7 +216,6 @@ export default {
       if (!checkedPackageNum) { // 已选遥测包数量为0
         this.packageCheckbox.isCheckAll = false
         this.packageCheckbox.isIndeterminate = false
-        store.commit('realTimeDisplay/SET_DISPLAY_PARAMS', [])
       } else {
         if (allPackageNum === checkedPackageNum) { // 全选
           this.packageCheckbox.isCheckAll = true
@@ -226,14 +224,6 @@ export default {
           this.packageCheckbox.isCheckAll = false
           this.packageCheckbox.isIndeterminate = true
         }
-        /* 变更paramTable中展示参数 */
-        // let displayParams = []
-        // this.packageCheckbox.checkedPackageNames.forEach(checkedPackageName => {
-        //   if (this.packageCheckbox.packageNameBParamsMap[checkedPackageName]) {
-        //     displayParams = displayParams.concat(this.packageCheckbox.packageNameBParamsMap[checkedPackageName])
-        //   }
-        // })
-        // store.commit('realTimeDisplay/SET_DISPLAY_PARAMS', displayParams)
       }
     },
     /**
@@ -255,16 +245,16 @@ export default {
           Object.keys(data).forEach(v => {
             arr.push(v)
           })
-          this.$EventBus.$emit('setSelectedPackages', arr)
+          this.$EventBus.$emit('setSelectedPkgNames', arr)
         } else {
-          this.$EventBus.$emit('setSelectedPackages', packageInfo.selectedPackageNames)
+          this.$EventBus.$emit('setSelectedPkgNames', packageInfo.selectedPackageNames)
         }
       } else {
         const arr = []
         Object.keys(data).forEach(v => {
           arr.push(v)
         })
-        if (arr.length > 0) this.$EventBus.$emit('setSelectedPackages', arr)
+        if (arr.length > 0) this.$EventBus.$emit('setSelectedPkgNames', arr)
       }
     },
     packageNameBParamsMap (newData) {
@@ -286,7 +276,7 @@ export default {
           satelliteId: this.satellite.id,
           selectedPackageNames: data
         })
-        this.$EventBus.$emit('setSelectedPackages', data)
+        this.$EventBus.$emit('setSelectedPkgNames', data)
       }
     }
   }

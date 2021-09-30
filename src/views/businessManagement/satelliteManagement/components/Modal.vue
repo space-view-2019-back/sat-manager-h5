@@ -437,7 +437,10 @@ export default {
       } else {
         this.$emit('update:isVisible', false)
       }
-    }, // 点击保存
+    },
+    /**
+     * 点击保存
+     */
     async saveEvent (row) {
       // 判断是否发生改变
       if (this.$refs.plxTable.isUpdateByRow(row)) {
@@ -519,7 +522,10 @@ export default {
       } else {
         this.isSuccess = false
       }
-    }, // tab切换 切查看配置参数
+    },
+    /**
+     * tab切换 切查看配置参数
+     */
     beforeLeave (active, old) {
       if (active === 'second') {
         const { fullData = [] } = this.$refs.plxTable.getTableData()
@@ -553,8 +559,11 @@ export default {
     handleCurrentChange (e) {
       this.query.current = e
       this.queryCondition.current = e
-      if (this.useOption) this.getData()
-      else this.searchCondition()
+      if (this.useOption) {
+        this.getData()
+      } else {
+        this.searchCondition()
+      }
     },
     // 重置搜索
     resetTable () {

@@ -5,20 +5,37 @@
     <div v-if="satellite" :class="{'is-open': isOpen}" class="real-time-telemetry__param-data-container">
       <!-- 遥测数据Table -->
       <div class="real-time-telemetry__param-data-tabs-container">
-        <template v-if="pageNameTabs.length > 0">
+        <template>
           <el-tooltip effect="dark" :content="isOpen ? '展开曲线栏' : '关闭曲线栏'" placement="top-end">
-            <el-button type="text" class="change-width" :icon="isOpen ? 'el-icon-d-arrow-left' : 'el-icon-d-arrow-right'" @click="isOpen = !isOpen" />
+            <el-button
+              type="text"
+              class="change-width"
+              @click="isOpen = !isOpen"
+              :icon="isOpen ? 'el-icon-d-arrow-left' : 'el-icon-d-arrow-right'"
+            />
           </el-tooltip>
-          <real-tabs :value="'0'" :page-name-tabs="pageNameTabs" @beforeLeave="beforeLeave" @removeTab="removeTab">
-            <template slot-scope="{title, index}">
-              <tableReal :index="index" :table-data="title" class="real-time-telemetry__param-data-table-container"/>
+
+          <package-tabs
+            v-if="selectedPkgNamesInTab.length > 0"
+            @onTabChange="onTabChange"
+            @removeTab="removeTab"
+            :selected-pkg-names-in-tab="selectedPkgNamesInTab">
+            <template slot-scope="{packageName}">
+              <param-data-table
+                v-if="isShowParamDataTable(packageName)"
+                :current-package-name="packageName"
+                class="real-time-telemetry__param-data-table-container"
+              />
             </template>
-          </real-tabs>
-        </template>
-        <template v-else>
-            <tableReal class="real-time-telemetry__param-data-table-container"/>
+          </package-tabs>
+
+          <param-data-table
+            v-else
+            class="real-time-telemetry__param-data-table-container"
+          />
         </template>
       </div>
+
       <!-- 遥测数据charts -->
       <div class="real-time-telemetry__param-data-chart-container">
         <div
@@ -29,7 +46,7 @@
           <el-image :src="url" fit="scale-down" width="40%"></el-image>
           <span class="no-image">暂无订阅参数</span>
         </div>
-        <real-tabs v-else :value="chartValue" :page-name-tabs="pageNameChartTabs" @removeTab="removeChartTab">
+        <package-tabs v-else :value="chartValue" :page-name-tabs="pageNameChartTabs" @removeTab="removeChartTab">
           <template slot-scope="{ title }">
             <div v-for="(item, index) in subscribedUserConfig[title]" :key="item.name"
                  style="width: 100%; height: 300px">
@@ -39,7 +56,7 @@
               />
             </div>
           </template>
-        </real-tabs>
+        </package-tabs>
         <!--        <GridLayout-->
         <!--          :layout.sync = "paramChartGridOpts"-->
         <!--          :col-num="layoutColNum"-->
@@ -76,25 +93,23 @@
 </template>
 
 <script>
+import store from 'store/store'
+import { mapGetters, mapState } from 'vuex'
+import { cloneDeep } from 'lodash'
 // import VueGridLayout from 'vue-grid-layout'
 import PageHeader from './components/PageHeader'
-// import ParamDataTable from './components/ParamDataTable'
 import SingleParamChart from './components/SingleParamChart'
-import realTabs from './components/RealTabs'
-import tableReal from './components/tableReal'
-import { mapGetters, mapState } from 'vuex'
-import store from 'store/store'
-import { cloneDeep } from 'lodash'
+import PackageTabs from './components/PackageTabs'
+import ParamDataTable from './components/ParamDataTable'
 
 export default {
   components: {
     // GridLayout: VueGridLayout.GridLayout,
     // GridItem: VueGridLayout.GridItem,
     PageHeader,
-    // ParamDataTable,
-    tableReal,
+    ParamDataTable,
     SingleParamChart,
-    realTabs
+    PackageTabs
   },
   data () {
     return {
@@ -139,7 +154,8 @@ export default {
     //   })
     // }
   },
-  mounted () {},
+  mounted () {
+  },
   methods: {
     customiseGrid () {
       this.isCustomising = !this.isCustomising
@@ -161,12 +177,8 @@ export default {
       this.$refs[refName][0].resizeChart(newHPx, newWPx)
     },
     removeTab (tabs) {
-      store.commit('realTimeDisplay/SET_PAGE_NAME_TABS', tabs)
-      const arr = []
-      tabs.forEach(v => {
-        arr.push(v.title)
-      })
-      this.$EventBus.$emit('setSelectedPackages', arr)
+      store.commit('realTimeDisplay/SET_SELECTED_PKG_NAMES_IN_TAB', tabs)
+      this.$EventBus.$emit('setSelectedPkgNames', tabs.map(e => e.title))
     },
     removeChartTab (tabs, title) {
       const data = cloneDeep(this.subscribedUserConfig)
@@ -174,17 +186,24 @@ export default {
       store.commit('realTimeDisplay/SET_CHART_CONFIG', data)
       store.commit('realTimeDisplay/SET_PAGE_CHART_TABS', tabs)
     },
-    beforeLeave (tab) {
-      store.commit('realTimeDisplay/SET_ACTIVE_TAB', tab)
+    onTabChange (tab) {
+      store.commit('realTimeDisplay/SET_ACTIVE_TAB', tab.name)
     }
   },
   computed: {
     ...mapState({
       satellite: state => state.realTimeDisplay.satellite,
       subscribedParamIds: state => state.realTimeDisplay.subscribedParamIds,
-      subscribedParamsMap: state => state.realTimeDisplay.subscribedParamsMap
+      subscribedParamsMap: state => state.realTimeDisplay.subscribedParamsMap,
+      activeTab: state => state.realTimeDisplay.activeTab
     }),
-    ...mapGetters(['pageNameTabs', 'pageNameChartTabs', 'subscribedUserConfig'])
+    ...mapGetters(['selectedPkgNamesInTab', 'pageNameChartTabs', 'subscribedUserConfig']),
+    isShowParamDataTable () {
+      return (packageName) => {
+        let needPackageName = this.selectedPkgNamesInTab[Number(this.activeTab)].title
+        return needPackageName === packageName
+      }
+    }
   }
 }
 </script>
@@ -222,7 +241,7 @@ export default {
     display: flex;
     flex-direction: row;
     flex-wrap: nowrap;
-    //justify-content: space-between;
+
     .no-image {
       display: block;
       text-align: center;
@@ -232,7 +251,6 @@ export default {
     .real-time-telemetry {
       &__param-data-table-container,
       &__param-data-chart-container {
-        //box-shadow: 0 2px 12px 0 rgba(0, 0, 0, .1);
         border: 1px solid #ebeef5;
         color: #303133;
       }
@@ -242,7 +260,6 @@ export default {
         transition: width .5s;
         position: relative;
         margin-top: 3px;
-        //background-color: #FFFFFF;
         height: calc(100vh - 100px);
 
         .change-width {
@@ -277,7 +294,6 @@ export default {
         border: none;
         overflow-y: scroll;
         margin: 3px 5px 0;
-        //background-color: #ffffff;
 
         &__grid-chart-item {
           touch-action: none;

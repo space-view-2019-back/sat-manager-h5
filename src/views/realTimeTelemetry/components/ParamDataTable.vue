@@ -12,18 +12,17 @@
     </div>
 
     <u-table
-      ref="paramTable"
+      :ref="'paramDataTable'"
       :border="false"
       :data-changes-scroll-top="false"
-      :height="table.height"
+      :height="getTableHeight"
       :row-class-name="markErrorParam"
       :row-height="30"
       beautifyTable
       class="param-data-table__table"
       show-body-overflow="tooltip"
       size="mini"
-      use-virtual
-    >
+      use-virtual>
       <u-table-column align="center" label="序号" type="index" width="60"/>
       <u-table-column
         align="center"
@@ -68,14 +67,13 @@
               v-if="!row.isSubscribed"
               type="text"
               @click="subscribeSingleParam(row)"
-            >订阅
+            >组订阅
             </el-button>
             <el-button v-else type="text" @click="unsubscribeSingleParam(row)"
             >取消订阅
             </el-button
             >
-            <el-button :disabled="true" type="text">组订阅</el-button>
-            <el-button :disabled="true" type="text">监控</el-button>
+            <el-button type="text" @click="realCurve(row)">实时曲线</el-button>
           </div>
         </template>
       </u-table-column>
@@ -119,19 +117,21 @@
 </template>
 
 <script>
-import { mapState } from 'vuex'
+import { mapGetters, mapState } from 'vuex'
 import store from 'store/store'
 import globalFunction from 'utils/globalFunction'
 import UserModel from 'api/sat-user/UserModel'
 import { cloneDeep, uniq } from 'lodash'
+import heightMinix from 'utils/heightMinix'
 
 export default {
+  props: ['currentPackageName'],
+  mixins: [heightMinix],
   data () {
     return {
       table: {
         queryCondition: '',
         data: [],
-        height: 300,
         paramIdParamMap: {}, // key-paramId,value-data中的数据，建立索引
         updateTableDataIntervalId: null
       },
@@ -139,7 +139,8 @@ export default {
         obj: null,
         heartBeatIntervalId: null,
         reconnectIntervalId: null
-      }, // 订阅设置
+      },
+      // 订阅设置
       dialogVisible: false,
       params: null,
       configForm: {},
@@ -148,12 +149,13 @@ export default {
       groupList: [],
       // 保存第一次进入页面时默认选中的用户自定义分组
       defaultGroup: [],
-      openNum: 0
+      openNum: 0,
+      deepData: []
     }
   },
   mounted () {
-    this.getData()
-    this.initParamTableHeight()
+    this.setData()
+    this.buildParamIdParamMap()
     this.initWS()
     this.updateTableData()
   },
@@ -192,9 +194,10 @@ export default {
                   cloneSubscribedParamsMap[s.id] = cloneParam
                 }
               })
-            } else {
-              obj[b.groupName] = []
             }
+            // else {
+            //   obj[b.groupName] = []
+            // }
           })
         })
         // if (info[v] && info[v].length > 0) {
@@ -248,11 +251,11 @@ export default {
       )
       if (packageInfo && packageInfo.satelliteId === satellite?.id) {
         this.$EventBus.$emit(
-          'setSelectedPackages',
+          'setSelectedPkgNames',
           packageInfo.selectedPackageNames || []
         )
       } else {
-        this.$EventBus.$emit('setSelectedPackages', [])
+        this.$EventBus.$emit('setSelectedPkgNames', [])
       }
     },
     /**
@@ -266,24 +269,22 @@ export default {
      */
     queryParamByCondition () {
       if (!this.table.queryCondition) {
-        this.setParamTableData(this.displayParams)
+        this.setParamTableData(this.deepData)
         this.changeWSSubscribedParam()
         this.buildParamIdParamMap()
         return
       }
 
       let resultParams = []
-      Object.values(this.packageNameBParamsMap).forEach(params => {
-        let searchResult = params.filter(param => {
-          return (
-            param.paraName.indexOf(this.table.queryCondition) !== -1 ||
-            param.paraCode.indexOf(this.table.queryCondition) !== -1
-          )
-        })
-        if (searchResult) {
-          resultParams = resultParams.concat(searchResult)
-        }
+      let searchResult = this.packageNameBParamsMap[this.currentPackageName].filter(param => {
+        return (
+          param.paraName.indexOf(this.table.queryCondition) !== -1 ||
+          param.paraCode.indexOf(this.table.queryCondition) !== -1
+        )
       })
+      if (searchResult) {
+        resultParams = resultParams.concat(searchResult)
+      }
       this.setParamTableData(resultParams)
       this.changeWSSubscribedParam()
       this.buildParamIdParamMap()
@@ -297,30 +298,13 @@ export default {
       }
     },
     /**
-     * 初始化paramTable高度
-     */
-    initParamTableHeight () {
-      this.$nextTick(() => {
-        const searchContainerHeight = 80
-        this.table.height =
-          document.getElementsByClassName('param-data-table__main-container')[0]
-            .clientHeight -
-          searchContainerHeight -
-          35 // 需要减去表头高度
-      })
-    },
-    /**
      * 设置paramTable数据
      */
     setParamTableData (tableData) {
-      this.table.data = tableData
-      this.$refs.paramTable.reloadData(tableData)
-    },
-    /**
-     * table中expand change事件
-     */
-    onExpandChange (prop) {
-      store.commit('realTimeDisplay/SET_CURRENT_EXPAND_PARAM', prop.row)
+      if (tableData) {
+        this.table.data = tableData
+        this.$refs.paramDataTable?.reloadData(tableData)
+      }
     },
     /**
      * 建立key-paramId,value-param对象的索引
@@ -338,9 +322,7 @@ export default {
         this.websocket.obj.close()
         this.websocket.obj = undefined
       }
-      const url = `${this.$var.config.enableSecureWSS ? 'wss' : 'ws'}://${
-        this.$var.baseUrl.webSocket
-      }/infoWebSocket/${this.$fun.getUUID()}`
+      const url = `${this.$var.config.enableSecureWSS ? 'wss' : 'ws'}://${this.$var.baseUrl.webSocket}/infoWebSocket/${this.$fun.getUUID()}`
       this.websocket.obj = new WebSocket(url)
       this.websocket.obj.onmessage = this.onWSMessage
       this.websocket.obj.onopen = this.onWSOpen
@@ -351,7 +333,7 @@ export default {
      * 连接建立之后执行回调函数
      */
     onWSOpen () {
-      this.recoverySelectedPackages()
+      // this.recoverySelectedPackages()
       this.$toastUtil.showNotification(
         '提示',
         '与服务器连接成功，遥测数据显示正常！',
@@ -454,6 +436,7 @@ export default {
      * 修改通过WebSocket订阅的参数，此方法一定要放在setParamTableData之后
      */
     changeWSSubscribedParam () {
+      if (!this.table.data) return
       let params = this.$objectUtil.deepClone(this.table.data)
       /* 清除原有订阅参数 */
       let clearKey = {
@@ -497,7 +480,7 @@ export default {
     },
     /**
      * 订阅配置
-     * */
+     */
     async saveConfig () {
       if (!this.configForm.id) {
         this.$message.warning('必须选择分组')
@@ -553,7 +536,7 @@ export default {
               packageInfo
             )
             this.$EventBus.$emit(
-              'setSelectedPackages',
+              'setSelectedPkgNames',
               packageInfo.selectedPackageNames
             )
           }
@@ -653,24 +636,57 @@ export default {
       Object.keys(this.table.paramIdParamMap).forEach(item => {
         this.table.paramIdParamMap[item].isSubscribed = true
       })
+    },
+    setData () {
+      const data = this.packageNameBParamsMap[this.currentPackageName]
+      if (this.currentPackageName?.length >= 1 && data) {
+        this.table.data = data
+        this.deepData = cloneDeep(data)
+        this.setParamTableData(data)
+      }
+    },
+    // 实时曲线
+    realCurve (row) {
+      let cloneSubscribedParamsMap = cloneDeep(this.subscribedParamsMap)
+      const {
+        packageName,
+        id
+      } = row
+      const arr = [
+        {
+          name: id,
+          title: packageName
+        }
+      ]
+      cloneSubscribedParamsMap[id] = row
+      store.commit(
+        'realTimeDisplay/SET_SUBSCRIBED_PARAMS_MAP',
+        cloneSubscribedParamsMap
+      )
+      const obj = {}
+      obj[packageName] = [row]
+      store.commit(
+        'realTimeDisplay/SET_SUBSCRIBED',
+        obj
+      )
+      let cloneSubscribedParamIds = cloneDeep(this.subscribedParamIds)
+      cloneSubscribedParamIds.push(id)
+      store.commit(
+        'realTimeDisplay/SET_SUBSCRIBED_PARAM_IDS',
+        uniq(cloneSubscribedParamIds)
+      )
+      store.dispatch('realTimeDisplay/setPageChartTabs', arr)
     }
   },
   computed: {
     ...mapState({
-      displayParams: state => state.realTimeDisplay.displayParams,
-      packageNameBParamsMap: state =>
-        state.realTimeDisplay.packageNameBParamsMap,
+      packageNameBParamsMap: state => state.realTimeDisplay.packageNameBParamsMap,
       subscribedParamIds: state => state.realTimeDisplay.subscribedParamIds,
       subscribedParamsMap: state => state.realTimeDisplay.subscribedParamsMap
-    })
-  },
-  watch: {
-    displayParams (newValue, oldValue) {
-      let newParams = this.$objectUtil.deepClone(newValue)
-      this.setParamTableData(newParams)
-      this.changeWSSubscribedParam()
-      this.buildParamIdParamMap()
-      // this.resumeSubscribedSingleParam()
+    }),
+    ...mapGetters(['activeTab']),
+    getTableHeight () {
+      return this.innerHeight - 215
     }
   }
 }
@@ -678,6 +694,8 @@ export default {
 
 <style lang="scss" rel="stylesheet/scss">
 .param-data-table__main-container {
+  background: #FFFFFF;
+
   .param-data-table {
     /* 搜索框 */
     &__search-container {

@@ -1,25 +1,21 @@
-import { cloneDeep, uniqBy, uniq } from 'lodash'
+import { cloneDeep, uniq, uniqBy } from 'lodash'
 
 export default {
   namespaced: true,
   state: {
     satellite: null, // 当前选择的卫星
-    displayParams: [], // 当前选择的遥测参数,
     packageNameBParamsMap: [], // 当前卫星的全部遥测包
     currentTelemetryPlan: {}, // 当前遥测圈次
     subscribedParamIds: [], // 所有的订阅参数的id
     subscribedParamsMap: {}, // 订阅的遥测参数，key-paramId value-param
     subscribedUserConfig: {}, // 用户订阅的分组
-    pageNameTabs: [], // 当前已选中卫星包
+    selectedPkgNamesInTab: [], // 当前已选中卫星包
     pageNameChartTabs: [], // 当前在chart上显示的卫星包
     activeTab: null // 当前激活的卫星分类的tab页
   },
   mutations: {
     SET_SATELLITE: (state, satellite) => {
       state.satellite = satellite
-    },
-    SET_DISPLAY_PARAMS: (state, displayParams) => {
-      state.displayParams = displayParams
     },
     SET_PACKAGE_NAME_BPARAMS_MAP: (state, packageNameBParamsMap) => {
       state.packageNameBParamsMap = packageNameBParamsMap
@@ -65,8 +61,8 @@ export default {
       }
       state.subscribedUserConfig = obj
     },
-    SET_PAGE_NAME_TABS (state, data) {
-      state.pageNameTabs = data
+    SET_SELECTED_PKG_NAMES_IN_TAB (state, data) {
+      state.selectedPkgNamesInTab = data
     },
     SET_PAGE_CHART_TABS (state, data) {
       state.pageNameChartTabs = data

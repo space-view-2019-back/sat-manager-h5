@@ -8,7 +8,7 @@ const getters = {
   resultListAuto: state => state.imagingPlanning.resultListAuto,
   satellite: state => state.commonState.satellite,
   satelliteInfo: state => state.commonState.satelliteInfo,
-  pageNameTabs: state => state.realTimeDisplay.pageNameTabs,
+  selectedPkgNamesInTab: state => state.realTimeDisplay.selectedPkgNamesInTab,
   pageNameChartTabs: state => state.realTimeDisplay.pageNameChartTabs,
   activeTab: state => state.realTimeDisplay.activeTab
 }
