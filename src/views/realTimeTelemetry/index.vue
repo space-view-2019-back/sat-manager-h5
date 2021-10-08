@@ -21,7 +21,8 @@
             @removeTab="removeTab"
             :value="tableValue"
             :is-fixed="false"
-            :selected-pkg-names-in-tab="selectedPkgNamesInTab">
+            :selected-pkg-names-in-tab="pkgArr">
+            <!--            :selected-pkg-names-in-tab="selectedPkgNamesInTab">-->
             <template slot-scope="{packageName}">
               <param-data-table
                 v-if="isShowParamDataTable(packageName)"
@@ -145,11 +146,18 @@ export default {
       url: require('../../assets/images/logo/chart.png'),
       isOpen: false,
       chartValue: '0',
-      tableValue: '0'
+      tableValue: '1'
     }
   },
   watch: {
+    pkgArr (newData) {
+      if (newData.length === 1) {
+        this.tableValue = newData[0]?.name.toString()
+        store.commit('realTimeDisplay/SET_ACTIVE_TAB', newData[0]?.name.toString())
+      }
+    },
     pageNameChartTabs (newData) {
+      console.log(newData)
       if (newData.length === 1) this.chartValue = newData[0]?.name.toString()
     }
   },
@@ -194,8 +202,9 @@ export default {
       let refName = i + '_ParamChart'
       this.$refs[refName][0].resizeChart(newHPx, newWPx)
     },
-    removeTab (tabs) {
+    removeTab (tabs, title, active) {
       store.commit('realTimeDisplay/SET_SELECTED_PKG_NAMES_IN_TAB', tabs)
+      store.commit('realTimeDisplay/SET_ACTIVE_TAB', active)
       this.$EventBus.$emit('setSelectedPkgNames', tabs.map(e => e.title))
     },
     removeChartTab (tabs, title) {
@@ -215,10 +224,12 @@ export default {
       subscribedParamsMap: state => state.realTimeDisplay.subscribedParamsMap,
       activeTab: state => state.realTimeDisplay.activeTab
     }),
-    ...mapGetters(['selectedPkgNamesInTab', 'pageNameChartTabs', 'subscribedUserConfig']),
+    ...mapGetters(['selectedPkgNamesInTab', 'pageNameChartTabs', 'subscribedUserConfig', 'pkgArr']),
     isShowParamDataTable () {
       return (packageName) => {
-        let needPackageName = this.selectedPkgNamesInTab[Number(this.activeTab)]?.title
+        // let needPackageName = this.selectedPkgNamesInTab[this.activeTab]?.title
+        // let needPackageName = this.pkgArr[this.activeTab]?.title
+        let needPackageName = this.pkgArr.filter(v => v.name === this.activeTab)[0]?.title
         return needPackageName === packageName
       }
     }
