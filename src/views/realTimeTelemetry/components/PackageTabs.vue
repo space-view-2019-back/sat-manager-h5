@@ -4,15 +4,15 @@
       <el-col :span="24">
         <el-tabs
           v-model="currentActive"
+          :class="{'is-fixed': isFixed}"
           type="card"
           @tab-remove="removeTab"
-          :class="{'is-fixed': isFixed}"
           @tab-click="onTabChange">
           <el-tab-pane
             v-for="item in getTabs()"
             :key="item.name"
             :label="item.title"
-            :name="item.name.toString()"
+            :name="item.name + ''"
             closable
             lazy>
             <slot :packageName="item.title"></slot>
@@ -24,14 +24,14 @@
 </template>
 
 <script>
-import { cloneDeep, isInteger } from 'lodash'
+import { cloneDeep } from 'lodash'
 
 export default {
   name: 'PackageTabs',
   props: ['selectedPkgNamesInTab', 'value', 'isFixed'],
   data () {
     return {
-      currentActive: this.value || 0,
+      currentActive: this.value || '0',
       editableTabs: []
     }
   },
@@ -44,47 +44,17 @@ export default {
     removeTab (targetName) {
       let currentActive = cloneDeep(this.currentActive)
       const data = cloneDeep(this.selectedPkgNamesInTab)
+      // const data1 = cloneDeep(this.selectedPkgNamesInTab)
       if (currentActive === targetName) {
-        this.selectedPkgNamesInTab.forEach((tab, index) => {
+        data.forEach((tab, index) => {
           if (tab.name.toString() === targetName) {
-            let nextTab = this.selectedPkgNamesInTab[index + 1] || this.selectedPkgNamesInTab[index - 1]
+            let nextTab = data[index - 1] || data[index + 1]
             if (nextTab) {
               this.currentActive = nextTab.name.toString()
             }
           }
         })
-      } else {
-        let index = 0
-        let activeIndex = 0
-        for (let i = 0; i < data.length; i++) {
-          if (data[i].name.toString() === targetName) {
-            index = i
-            break
-          }
-        }
-        for (let i = 0; i < data.length; i++) {
-          if (data[i].name.toString() === currentActive) {
-            activeIndex = i
-            break
-          }
-        }
-        if (index < activeIndex) {
-          // 删除当前选项卡后面项
-          if (isInteger(data[activeIndex].name)) {
-            this.currentActive = (activeIndex - 1).toString()
-          } else {
-            this.currentActive = data[activeIndex].name.toString()
-          }
-        }
-        // if (index >= data.length && data.length > 0) {
-        //   this.currentActive = (data.length - 1).name.toString()
-        // }
-        // if (targetName < this.currentActive && this.currentActive !== '0') {
-        //   console.log(targetName)
-        //   this.currentActive = (+this.currentActive - 1).name.toString()
-        // }
       }
-
       let index = 0
       let title
       for (let i = 0; i <= data.length; i++) {
@@ -95,7 +65,7 @@ export default {
         }
       }
       data.splice(index, 1)
-      this.$emit('removeTab', data, title)
+      this.$emit('removeTab', data, title, this.currentActive)
     },
     onTabChange (newTab) {
       this.$emit('onTabChange', newTab)
@@ -117,16 +87,20 @@ export default {
 /deep/ .el-tabs__item.is-active.is-closable {
   border-radius: 4px !important;
 }
+
 .el-tabs.is-fixed {
   position: relative;
+
   /deep/ .el-tabs__header {
     position: fixed;
     width: calc(25vw - 20px);
     z-index: 999;
   }
+
   /deep/ .el-tab-pane {
     margin-top: 40px;
   }
+
   /deep/ .el-tabs__nav-scroll {
     background-color: #f2f2f2;
   }

@@ -1,13 +1,13 @@
 <template>
   <el-popover
-    trigger="hover"
     :visible-arrow="false"
-    placement="bottom-start"
     :width="constellationContainerWidth"
     class="real-time-telemetry-header__popover"
-    popper-class="real-time-telemetry-header__popover-content">
+    placement="bottom-start"
+    popper-class="real-time-telemetry-header__popover-content"
+    trigger="hover">
     <el-button slot="reference">
-      <el-breadcrumb separator=">" v-if="satellite">
+      <el-breadcrumb v-if="satellite" separator=">">
         <el-breadcrumb-item>{{ satellite.constellation }}</el-breadcrumb-item>
         <el-breadcrumb-item>{{ satellite.cnName }}</el-breadcrumb-item>
         <el-breadcrumb-item v-if="packageCheckbox.checkedPackageNames&&packageCheckbox.checkedPackageNames.length">
@@ -26,12 +26,12 @@
       </div>
       <div>
         <el-checkbox
-          :indeterminate="packageCheckbox.isIndeterminate"
           v-model="packageCheckbox.isCheckAll"
+          :indeterminate="packageCheckbox.isIndeterminate"
           @change="onPackageCheckAllChange">全选按钮
         </el-checkbox>
         <el-checkbox-group v-model="packageCheckbox.checkedPackageNames" @change="onCheckedPackageChange">
-          <el-checkbox v-for="pkg in Object.keys(packageCheckbox.packageNameBParamsMap)" :label="pkg" :key="pkg">
+          <el-checkbox v-for="pkg in Object.keys(packageCheckbox.packageNameBParamsMap)" :key="pkg" :label="pkg">
             {{ pkg }}
           </el-checkbox>
         </el-checkbox-group>
@@ -47,7 +47,7 @@ import SatelliteModel from 'api/sat-satellite/SatelliteModel'
 import ConstellationHeader from 'components/ConstellationHeader'
 import pakoUtil from 'utils/pakoUtil'
 import { mapGetters, mapState } from 'vuex'
-import { cloneDeep, uniq } from 'lodash'
+import { cloneDeep, find, uniq } from 'lodash'
 
 export default {
   components: {
@@ -68,7 +68,7 @@ export default {
     }
   },
   computed: {
-    ...mapGetters(['subscribedUserConfig']),
+    ...mapGetters(['subscribedUserConfig', 'pkgArr']),
     ...mapState({
       packageNameBParamsMap: state => state.realTimeDisplay.packageNameBParamsMap,
       subscribedParamIds: state => state.realTimeDisplay.subscribedParamIds,
@@ -86,6 +86,22 @@ export default {
       }
       /* 卫星数据初始化完成 */
       const arr = []
+      const arr1 = []
+      const pkgArr = this.pkgArr
+      // 给选中卫星分组生成固定ID
+      checkedPackageNames.forEach((v, index) => {
+        const res = find(pkgArr, { title: v })
+        if (res) {
+          arr1.push(res)
+        } else {
+          let obj = {
+            title: v,
+            name: this.$fun.getUUID()
+          }
+          arr1.push(obj)
+        }
+      })
+      store.commit('realTimeDisplay/SET_PKG_ARR', arr1)
       checkedPackageNames.forEach((v, index) => {
         const obj = {
           title: v,
@@ -237,7 +253,7 @@ export default {
     /**
      * 监视当前选中的packages
      */
-     subscribedUserConfig (data) {
+    subscribedUserConfig (data) {
       let packageInfo = this.$storageUtil.getSessionStorage('selectedPackageNames')
       if (packageInfo) {
         if (packageInfo.selectedPackageNames && packageInfo.selectedPackageNames.length < 1) {
@@ -283,7 +299,7 @@ export default {
 }
 </script>
 
-<style rel="stylesheet/scss" lang="scss">
+<style lang="scss" rel="stylesheet/scss">
 .real-time-telemetry-header {
   /* popover对应的触发按钮与按钮内容 */
   &__popover {

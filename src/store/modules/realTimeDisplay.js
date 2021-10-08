@@ -11,7 +11,8 @@ export default {
     subscribedUserConfig: {}, // 用户订阅的分组
     selectedPkgNamesInTab: [], // 当前已选中卫星包
     pageNameChartTabs: [], // 当前在chart上显示的卫星包
-    activeTab: null // 当前激活的卫星分类的tab页
+    activeTab: null, // 当前激活的卫星分类的tab页
+    pkgArr: []
   },
   mutations: {
     SET_SATELLITE: (state, satellite) => {
@@ -37,7 +38,7 @@ export default {
       Object.keys(data).forEach((v, index) => {
         const obj = {
           title: v,
-          name: index
+          name: index + ''
         }
         arr.push(obj)
       })
@@ -72,6 +73,9 @@ export default {
     },
     SET_ACTIVE_TAB (state, data) {
       state.activeTab = data
+    },
+    SET_PKG_ARR (state, data) {
+      state.pkgArr = data
     }
   },
   actions: {

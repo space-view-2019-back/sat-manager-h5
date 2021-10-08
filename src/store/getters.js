@@ -10,7 +10,8 @@ const getters = {
   satelliteInfo: state => state.commonState.satelliteInfo,
   selectedPkgNamesInTab: state => state.realTimeDisplay.selectedPkgNamesInTab,
   pageNameChartTabs: state => state.realTimeDisplay.pageNameChartTabs,
-  activeTab: state => state.realTimeDisplay.activeTab
+  activeTab: state => state.realTimeDisplay.activeTab,
+  pkgArr: state => state.realTimeDisplay.pkgArr
 }
 
 export default getters
