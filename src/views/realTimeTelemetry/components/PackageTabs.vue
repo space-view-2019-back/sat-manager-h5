@@ -6,8 +6,8 @@
           v-model="currentActive"
           type="card"
           @tab-remove="removeTab"
+          :class="{'is-fixed': isFixed}"
           @tab-click="onTabChange">
-
           <el-tab-pane
             v-for="item in getTabs()"
             :key="item.name"
@@ -17,7 +17,6 @@
             lazy>
             <slot :packageName="item.title"></slot>
           </el-tab-pane>
-
         </el-tabs>
       </el-col>
     </el-row>
@@ -25,14 +24,14 @@
 </template>
 
 <script>
-import { cloneDeep } from 'lodash'
+import { cloneDeep, isInteger } from 'lodash'
 
 export default {
   name: 'PackageTabs',
-  props: ['selectedPkgNamesInTab'],
+  props: ['selectedPkgNamesInTab', 'value', 'isFixed'],
   data () {
     return {
-      currentActive: 0,
+      currentActive: this.value || 0,
       editableTabs: []
     }
   },
@@ -41,28 +40,54 @@ export default {
       return () => this.selectedPkgNamesInTab
     }
   },
-  watch: {
-    value (newData) {
-      this.currentActive = newData
-    }
-  },
   methods: {
     removeTab (targetName) {
       let currentActive = cloneDeep(this.currentActive)
+      const data = cloneDeep(this.selectedPkgNamesInTab)
       if (currentActive === targetName) {
         this.selectedPkgNamesInTab.forEach((tab, index) => {
-          if (tab.name === targetName) {
+          if (tab.name.toString() === targetName) {
             let nextTab = this.selectedPkgNamesInTab[index + 1] || this.selectedPkgNamesInTab[index - 1]
             if (nextTab) {
-              this.currentActive = nextTab.name
+              this.currentActive = nextTab.name.toString()
             }
           }
         })
+      } else {
+        let index = 0
+        let activeIndex = 0
+        for (let i = 0; i < data.length; i++) {
+          if (data[i].name.toString() === targetName) {
+            index = i
+            break
+          }
+        }
+        for (let i = 0; i < data.length; i++) {
+          if (data[i].name.toString() === currentActive) {
+            activeIndex = i
+            break
+          }
+        }
+        if (index < activeIndex) {
+          // 删除当前选项卡后面项
+          if (isInteger(data[activeIndex].name)) {
+            this.currentActive = (activeIndex - 1).toString()
+          } else {
+            this.currentActive = data[activeIndex].name.toString()
+          }
+        }
+        // if (index >= data.length && data.length > 0) {
+        //   this.currentActive = (data.length - 1).name.toString()
+        // }
+        // if (targetName < this.currentActive && this.currentActive !== '0') {
+        //   console.log(targetName)
+        //   this.currentActive = (+this.currentActive - 1).name.toString()
+        // }
       }
-      const data = cloneDeep(this.selectedPkgNamesInTab)
+
       let index = 0
       let title
-      for (let i = 0; i < data.length; i++) {
+      for (let i = 0; i <= data.length; i++) {
         if (data[i].name.toString() === targetName) {
           index = i
           title = data[i].title
@@ -70,12 +95,6 @@ export default {
         }
       }
       data.splice(index, 1)
-      if (this.currentActive >= data.length && data.length > 0) {
-        this.currentActive = (data.length - 1) + ''
-      }
-      if (targetName < this.currentActive && this.currentActive !== '0') {
-        this.currentActive = (+this.currentActive - 1) + ''
-      }
       this.$emit('removeTab', data, title)
     },
     onTabChange (newTab) {
@@ -97,5 +116,19 @@ export default {
 
 /deep/ .el-tabs__item.is-active.is-closable {
   border-radius: 4px !important;
+}
+.el-tabs.is-fixed {
+  position: relative;
+  /deep/ .el-tabs__header {
+    position: fixed;
+    width: calc(25vw - 20px);
+    z-index: 999;
+  }
+  /deep/ .el-tab-pane {
+    margin-top: 40px;
+  }
+  /deep/ .el-tabs__nav-scroll {
+    background-color: #f2f2f2;
+  }
 }
 </style>
