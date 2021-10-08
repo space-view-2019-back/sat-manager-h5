@@ -19,6 +19,8 @@
             v-if="selectedPkgNamesInTab.length > 0"
             @onTabChange="onTabChange"
             @removeTab="removeTab"
+            :value="tableValue"
+            :is-fixed="false"
             :selected-pkg-names-in-tab="selectedPkgNamesInTab">
             <template slot-scope="{packageName}">
               <param-data-table
@@ -46,10 +48,15 @@
           <el-image :src="url" fit="scale-down" width="40%"></el-image>
           <span class="no-image">暂无订阅参数</span>
         </div>
-        <package-tabs v-else :value="chartValue" :page-name-tabs="pageNameChartTabs" @removeTab="removeChartTab">
-          <template slot-scope="{ title }">
-            <div v-for="(item, index) in subscribedUserConfig[title]" :key="item.name"
-                 style="width: 100%; height: 300px">
+        <package-tabs
+          v-else
+          @removeTab="removeChartTab"
+          :value="chartValue"
+          :is-fixed="true"
+          :selected-pkg-names-in-tab="pageNameChartTabs">
+          <template slot-scope="{packageName}">
+            <div v-for="(item, index) in subscribedUserConfig[packageName]" :key="item.name"
+                 style="width: 100%; height: 320px">
               <SingleParamChart
                 :ref="`${index}_ParamChart`"
                 :param="subscribedParamsMap[item.id]"
@@ -57,6 +64,17 @@
             </div>
           </template>
         </package-tabs>
+<!--        <package-tabs :value="chartValue" :page-name-tabs="pageNameChartTabs" @removeTab="removeChartTab">-->
+<!--          <template slot-scope="{ title }">-->
+<!--            <div v-for="(item, index) in subscribedUserConfig[title]" :key="item.name"-->
+<!--                 style="width: 100%; height: 300px">-->
+<!--              <SingleParamChart-->
+<!--                :ref="`${index}_ParamChart`"-->
+<!--                :param="subscribedParamsMap[item.id]"-->
+<!--              />-->
+<!--            </div>-->
+<!--          </template>-->
+<!--        </package-tabs>-->
         <!--        <GridLayout-->
         <!--          :layout.sync = "paramChartGridOpts"-->
         <!--          :col-num="layoutColNum"-->
@@ -126,12 +144,12 @@ export default {
       chartSize: [],
       url: require('../../assets/images/logo/chart.png'),
       isOpen: false,
-      chartValue: '0'
+      chartValue: '0',
+      tableValue: '0'
     }
   },
   watch: {
     pageNameChartTabs (newData) {
-      console.log(newData)
       if (newData.length === 1) this.chartValue = newData[0]?.name.toString()
     }
   },
@@ -200,7 +218,7 @@ export default {
     ...mapGetters(['selectedPkgNamesInTab', 'pageNameChartTabs', 'subscribedUserConfig']),
     isShowParamDataTable () {
       return (packageName) => {
-        let needPackageName = this.selectedPkgNamesInTab[Number(this.activeTab)].title
+        let needPackageName = this.selectedPkgNamesInTab[Number(this.activeTab)]?.title
         return needPackageName === packageName
       }
     }
@@ -294,6 +312,7 @@ export default {
         border: none;
         overflow-y: scroll;
         margin: 3px 5px 0;
+        position: relative;
 
         &__grid-chart-item {
           touch-action: none;
