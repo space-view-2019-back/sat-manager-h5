@@ -34,7 +34,6 @@ export default {
     }, // 设置用户订阅的分组与原数据合并
     MERGE_SUBSCRIBED: (state, data = {}) => {
       state.subscribedUserConfig = Object.assign(cloneDeep(state.subscribedUserConfig), data)
-      console.log(state.subscribedUserConfig, data)
       const arr = []
       Object.keys(data).forEach((v, index) => {
         const obj = {
@@ -71,7 +70,6 @@ export default {
       } else {
         obj[Object.keys(data)[0]] = data[Object.keys(data)[0]]
       }
-      console.log(obj)
       state.subscribedUserConfig = obj
     },
     SET_SELECTED_PKG_NAMES_IN_TAB (state, data) {
