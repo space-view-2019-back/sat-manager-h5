@@ -157,7 +157,6 @@ export default {
       }
     },
     pageNameChartTabs (newData) {
-      console.log(newData)
       if (newData.length === 1) this.chartValue = newData[0]?.name.toString()
     }
   },

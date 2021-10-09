@@ -93,7 +93,7 @@ export default {
 
   /deep/ .el-tabs__header {
     position: fixed;
-    width: calc(25vw - 20px);
+    width: calc(25vw - 10px);
     z-index: 999;
   }
 

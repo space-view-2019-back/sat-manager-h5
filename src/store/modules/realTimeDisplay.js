@@ -12,7 +12,7 @@ export default {
     selectedPkgNamesInTab: [], // 当前已选中卫星包
     pageNameChartTabs: [], // 当前在chart上显示的卫星包
     activeTab: null, // 当前激活的卫星分类的tab页
-    pkgArr: []
+    pkgArr: [] // table 的tab页保存显示
   },
   mutations: {
     SET_SATELLITE: (state, satellite) => {
@@ -33,7 +33,7 @@ export default {
       state.subscribedParamsMap = cloneDeep(subscribedParamsMap)
     }, // 设置用户订阅的分组与原数据合并
     MERGE_SUBSCRIBED: (state, data = {}) => {
-      state.subscribedUserConfig = cloneDeep(data)
+      state.subscribedUserConfig = Object.assign(cloneDeep(state.subscribedUserConfig), data)
       const arr = []
       Object.keys(data).forEach((v, index) => {
         const obj = {
@@ -42,7 +42,8 @@ export default {
         }
         arr.push(obj)
       })
-      state.pageNameChartTabs = arr
+      // 合并去重
+      state.pageNameChartTabs = uniqBy([...state.pageNameChartTabs, ...arr], 'title')
       const newArr = Object.assign(cloneDeep(state.packageNameBParamsMap), data)
       Object.keys(newArr).forEach(v => {
         if (newArr[v].length < 1) {
