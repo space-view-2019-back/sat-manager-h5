@@ -129,6 +129,7 @@ export default {
         selectedPackageNames: []
       })
       store.commit('realTimeDisplay/SET_SELECTED_PKG_NAMES_IN_TAB', [])
+      store.commit('realTimeDisplay/SET_CHART_CONFIG', {})
       await store.dispatch('realTimeDisplay/setPageChartTabs', [])
       /* 若没有获取过遥测包与参数数据则查询 */
       if (!this.packageCheckbox.satIdPackageNameBParamsMaps) {
