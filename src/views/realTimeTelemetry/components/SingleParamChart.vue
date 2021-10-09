@@ -6,7 +6,7 @@
 
 <script>
 
-import { mapState } from 'vuex'
+import { mapGetters, mapState } from 'vuex'
 import ParamDataModel from 'api/sat-telemetry/ParamDataModel'
 import pakoUtil from 'utils/pakoUtil'
 import globalFunction from 'utils/globalFunction'
@@ -50,6 +50,10 @@ export default {
       this.getHistoryData()
     },
     initSingleParamChart () {
+      if (!this.param.id) {
+        this.chart.obj?.dispose()
+        return
+      }
       let option = {
         tooltip: {
           trigger: 'axis'
@@ -135,7 +139,9 @@ export default {
       currentTelemetryPlan: state => state.realTimeDisplay.currentTelemetryPlan,
       subscribedParamsMap: state => state.realTimeDisplay.subscribedParamsMap
     }),
+    ...mapGetters(['subscribedUserConfig']),
     currentParamSatelliteTime () {
+      if (!this.param.id) return
       return this.subscribedParamsMap[this.param.id]?.satelliteTime
     }
   },
@@ -149,6 +155,9 @@ export default {
       if (newData.height) {
         // this.$nextTick(() => this.initHeight())
       }
+    },
+    subscribedUserConfig (data) {
+      this.$nextTick(() => this.initSingleParamChart())
     }
   }
 }

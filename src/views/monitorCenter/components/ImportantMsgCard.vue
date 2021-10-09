@@ -28,8 +28,10 @@
 
 <script>
 import Card from './common/Card'
+import heightMinix from 'utils/heightMinix'
 
 export default {
+  mixins: [heightMinix],
   name: 'ImportantMsgCard',
   components: {
     'v-card': Card
@@ -53,8 +55,8 @@ export default {
   },
   methods: {
     getScreenSize () {
-      this.cardOptions.width = document.body.clientWidth * 0.25
-      this.cardOptions.height = document.body.clientHeight * 0.2
+      this.cardOptions.width = this.innerWidth * 0.25
+      this.cardOptions.height = this.innerHeight * 0.2
     },
     getKeyLogMessage () {
     }

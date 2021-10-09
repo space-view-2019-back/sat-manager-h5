@@ -239,7 +239,7 @@ export default {
 }
 
 #earth-view, #monitor-center {
-  height: 100%;
+  height: 100vh;
   width: 100%;
   position: absolute;
   z-index: 2;

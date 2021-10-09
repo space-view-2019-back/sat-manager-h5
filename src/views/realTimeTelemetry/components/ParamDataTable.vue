@@ -194,10 +194,9 @@ export default {
                   cloneSubscribedParamsMap[s.id] = cloneParam
                 }
               })
+            } else {
+              obj[b.groupName] = []
             }
-            // else {
-            //   obj[b.groupName] = []
-            // }
           })
         })
         // if (info[v] && info[v].length > 0) {

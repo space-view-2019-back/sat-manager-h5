@@ -44,8 +44,10 @@
 import Snap from 'snapsvg-cjs'
 import Card from './common/Card'
 import ParamDataModel from 'api/sat-telemetry/ParamDataModel'
+import heightMinix from 'utils/heightMinix'
 
 export default {
+  mixins: [heightMinix],
   name: 'SatelliteState',
   components: {
     'v-card': Card
@@ -213,8 +215,8 @@ export default {
       this.watchedParamDetails = promise.data.info
     },
     getScreenSize () {
-      this.cardOptions.width = document.body.clientWidth * 0.25
-      this.cardOptions.height = document.body.clientHeight * 0.8
+      this.cardOptions.width = this.innerWidth * 0.25
+      this.cardOptions.height = this.innerHeight * 0.8
     },
     updateSvgParamDetails () {
       const satelliteId = this.satelliteSelect.currentSelectedObj.id

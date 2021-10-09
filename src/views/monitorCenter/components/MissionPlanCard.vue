@@ -35,8 +35,10 @@
 import dateUtil from '../../../utils/dateUtil'
 import TaskPlanModel from '../../../api/sat-task/TaskPlanModel'
 import Card from './common/Card'
+import heightMinix from 'utils/heightMinix'
 
 export default {
+  mixins: [heightMinix],
   name: 'MissionPlanCard',
   props: {
     subscribeSatelliteIds: {
@@ -51,7 +53,7 @@ export default {
       cardOptions: {
         title: '任务计划',
         desc: 'Recent Mission Plan',
-        width: 300,
+        width: 400,
         padding: 10
       },
       missionList: [],
@@ -64,8 +66,8 @@ export default {
   },
   methods: {
     getScreenSize () {
-      this.cardOptions.width = document.body.clientWidth * 0.25
-      this.cardOptions.height = document.body.clientHeight * 0.2
+      this.cardOptions.width = this.innerWidth * 0.25
+      this.cardOptions.height = this.innerHeight * 0.2
     },
     async getMissionList (satelliteId) {
       let startTime = dateUtil.getCurrentTime()
