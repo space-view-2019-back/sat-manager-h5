@@ -50,6 +50,15 @@ export default {
           delete newArr[v]
         }
       })
+      const newConfig = cloneDeep(state.subscribedUserConfig)
+      Object.keys(newConfig).forEach(v => {
+        console.log(v)
+        if (newConfig[v].length < 1) {
+          delete newConfig[v]
+        }
+      })
+      console.log(newConfig)
+      // state.subscribedUserConfig = newConfig
       state.packageNameBParamsMap = newArr
     },
     SET_SUBSCRIBED (state, data) {
@@ -57,7 +66,7 @@ export default {
       const arr = []
       Object.keys(obj).forEach(v => arr.push(v))
       if (arr.includes(Object.keys(data)[0])) {
-        obj[Object.keys(data)[0]] = uniq([...obj[Object.keys(data)[0]], ...data[Object.keys(data)[0]]])
+        obj[Object.keys(data)[0]] = uniqBy([...obj[Object.keys(data)[0]], ...data[Object.keys(data)[0]]], 'id')
       } else {
         obj[Object.keys(data)[0]] = data[Object.keys(data)[0]]
       }

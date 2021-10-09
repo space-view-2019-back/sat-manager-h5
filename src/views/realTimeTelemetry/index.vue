@@ -56,13 +56,24 @@
           :is-fixed="true"
           :selected-pkg-names-in-tab="pageNameChartTabs">
           <template slot-scope="{packageName}">
-            <div v-for="(item, index) in subscribedUserConfig[packageName]" :key="item.name"
-                 style="width: 100%; height: 320px">
-              <SingleParamChart
-                :ref="`${index}_ParamChart`"
-                :param="subscribedParamsMap[item.id]"
-              />
-            </div>
+            <template v-if="subscribedUserConfig[packageName].length > 0">
+              <div v-for="(item, index) in subscribedUserConfig[packageName]" :key="item.name"
+                   style="width: 100%; height: 320px">
+                <SingleParamChart
+                  :ref="`${index}_ParamChart`"
+                  :param="subscribedParamsMap[item.id]"
+                />
+              </div>
+            </template>
+            <template v-else>
+              <div
+                class="real-time-telemetry__param-data-chart-container__no-subscribe"
+              >
+                <!--          TODO 更新无订阅参数时的样式 -->
+                <el-image :src="url" fit="scale-down" width="40%"></el-image>
+                <span class="no-image">暂无订阅参数</span>
+              </div>
+            </template>
           </template>
         </package-tabs>
 <!--        <package-tabs :value="chartValue" :page-name-tabs="pageNameChartTabs" @removeTab="removeChartTab">-->

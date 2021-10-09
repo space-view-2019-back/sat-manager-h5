@@ -43,9 +43,11 @@
 <script>
 import Card from './common/Card'
 import DataTransmissionTaskModel from 'api/sat-task/DataTransmissionTaskModel'
+import heightMinix from 'utils/heightMinix'
 import moment from 'moment'
 
 export default {
+  mixins: [heightMinix],
   name: 'DataInfoSummary',
   components: {
     'v-card': Card
@@ -71,7 +73,7 @@ export default {
       cardOptions: {
         title: '数据接收统计',
         desc: 'Data Transmission Info Summary',
-        width: 300,
+        width: 400,
         height: 300,
         padding: 10
       },
@@ -85,8 +87,8 @@ export default {
   },
   methods: {
     getScreenSize () {
-      this.cardOptions.width = document.body.clientWidth * 0.25
-      this.cardOptions.height = document.body.clientHeight * 0.2
+      this.cardOptions.width = this.innerWidth * 0.25
+      this.cardOptions.height = this.innerHeight * 0.2
     },
     async getData (ids) {
       let arr = []
@@ -128,14 +130,16 @@ export default {
 }
 </script>
 
-<style scoped>
+<style scoped lang="scss">
 #data-info-summary-card {
   position: relative;
-  top: 80px;
+  top: 50px;
 }
-
+/deep/ .el-progress {
+  width: calc(100% - 35px);
+}
 .table-container {
-  width: 400px;
+  width: 100%;
   height: 20vh;
   padding: 10px;
   font-size: 10px;
