@@ -52,12 +52,10 @@ export default {
       })
       const newConfig = cloneDeep(state.subscribedUserConfig)
       Object.keys(newConfig).forEach(v => {
-        console.log(v)
         if (newConfig[v].length < 1) {
           delete newConfig[v]
         }
       })
-      console.log(newConfig)
       // state.subscribedUserConfig = newConfig
       state.packageNameBParamsMap = newArr
     },

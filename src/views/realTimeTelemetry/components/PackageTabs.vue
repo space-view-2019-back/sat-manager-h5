@@ -40,6 +40,11 @@ export default {
       return () => this.selectedPkgNamesInTab
     }
   },
+  watch: {
+    selectedPkgNamesInTab (newData) {
+      if (newData.length === 1) this.currentActive = newData[0]?.name.toString()
+    }
+  },
   methods: {
     removeTab (targetName) {
       let currentActive = cloneDeep(this.currentActive)
