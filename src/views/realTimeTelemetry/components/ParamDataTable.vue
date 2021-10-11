@@ -155,13 +155,10 @@ export default {
   mounted () {
     this.setData()
     this.buildParamIdParamMap()
-    // this.initWS()
     this.updateTableData()
     this.$EventBus.$emit('changeWssData')
   },
   beforeDestroy () {
-    // this.stopWSHeartBeat()
-    // this.stopWSReconnect()
     this.stopUpdateTableData()
   },
   methods: {
@@ -314,98 +311,12 @@ export default {
       })
     },
     /**
-     * 初始化WebSocket
-     */
-    initWS () {
-      if (this.websocket.obj) {
-        this.websocket.obj.close()
-        this.websocket.obj = undefined
-      }
-      const url = `${this.$var.config.enableSecureWSS ? 'wss' : 'ws'}://${this.$var.baseUrl.webSocket}/infoWebSocket/${this.$fun.getUUID()}`
-      this.websocket.obj = new WebSocket(url)
-      this.websocket.obj.onmessage = this.onWSMessage
-      this.websocket.obj.onopen = this.onWSOpen
-      this.websocket.obj.onerror = this.onWSError
-      this.websocket.obj.onclose = this.onWSClose
-    },
-    /**
-     * 连接建立之后执行回调函数
-     */
-    onWSOpen () {
-      // this.recoverySelectedPackages()
-      this.$toastUtil.showNotification(
-        '提示',
-        '与服务器连接成功，遥测数据显示正常！',
-        'success',
-        800
-      )
-      this.changeWSSubscribedParam()
-      this.stopWSReconnect() // 断开重连
-      this.startWSHeartBeat() // 开启心跳
-    },
-    /**
-     * 连接建立失败重连
-     */
-    onWSError () {
-      this.$toastUtil.showNotification(
-        '错误',
-        'WebSocket断开连接，遥测数据显示异常！'
-      )
-    },
-    /**
-     * 数据接收
-     */
-    onWSMessage (e) {
-      this.handleWSMessage(e.data)
-    },
-    /**
-     * 断开连接
-     */
-    onWSClose () {
-      this.stopWSHeartBeat()
-      this.startReconnectWS()
-    },
-    /**
-     * 数据发送
-     */
-    sendWSMessage (Data) {
-      this.websocket.obj.send(Data)
-    },
-    /**
      * 开始WebSocket与后端的长连接心跳
      */
     startWSHeartBeat () {
       this.websocket.heartBeatIntervalId = setInterval(() => {
-        // this.sendWSMessage(JSON.stringify({ type: 'heart' }))
         this.$emit('sendWSMessage', JSON.stringify({ type: 'heart' }))
       }, 3000)
-    },
-    /**
-     * 停止WebSocket与后端的长连接心跳
-     */
-    stopWSHeartBeat () {
-      if (this.websocket.heartBeatIntervalId) {
-        clearInterval(this.websocket.heartBeatIntervalId)
-        this.websocket.heartBeatIntervalId = null
-      }
-    },
-    /**
-     * 开始重连WebSocket
-     */
-    startReconnectWS () {
-      this.stopWSReconnect()
-      this.websocket.reconnectIntervalId = setInterval(() => {
-        this.initWS()
-      }, 3000)
-    },
-    /**
-     * 停止WebSocket重连
-     */
-    stopWSReconnect () {
-      if (this.websocket.reconnectIntervalId) {
-        clearInterval(this.websocket.reconnectIntervalId)
-        this.websocket.reconnectIntervalId = null
-      }
     },
     /**
      * 处理WebSocket接收到的数据
@@ -444,7 +355,6 @@ export default {
         params: '',
         clearParams: true
       }
-      // this.sendWSMessage(JSON.stringify(clearKey))
       this.$emit('sendWSMessage', JSON.stringify(clearKey))
 
       /* 参数拆分 */
