@@ -15,7 +15,7 @@
             :name="item.name + ''"
             closable
             lazy>
-            <slot :packageName="item.title"></slot>
+            <slot :packageName="item.title" :id="item.name"></slot>
           </el-tab-pane>
         </el-tabs>
       </el-col>

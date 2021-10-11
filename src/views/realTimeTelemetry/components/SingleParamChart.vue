@@ -14,7 +14,12 @@ import globalFunction from 'utils/globalFunction'
 export default {
   props: {
     param: {
-      type: Object
+      type: Object,
+      default: () => {
+        return {
+          id: null
+        }
+      }
     },
     chartSize: {
       type: Object
@@ -50,7 +55,7 @@ export default {
       this.getHistoryData()
     },
     initSingleParamChart () {
-      if (!this.param.id) {
+      if (!this.param?.id) {
         this.chart.obj?.dispose()
         return
       }
@@ -111,7 +116,6 @@ export default {
       if (!this.currentTelemetryPlan) {
         return
       }
-
       let promise = await ParamDataModel.query(this.param.satelliteId, [this.param.id], 2, 2
         , [this.currentTelemetryPlan.actualStartTime, this.$dateUtil.getCurrentTime()])
       let allData = JSON.parse(pakoUtil.unzip(promise.data.info))
@@ -141,14 +145,14 @@ export default {
     }),
     ...mapGetters(['subscribedUserConfig']),
     currentParamSatelliteTime () {
-      if (!this.param.id) return
+      if (!this.param?.id) return
       return this.subscribedParamsMap[this.param.id]?.satelliteTime
     }
   },
   watch: {
     currentParamSatelliteTime: {
       handler (newVal, oldVal) {
-        this.appendDataToChart([[newVal, this.subscribedParamsMap[this.param.id]?.paramValue]])
+        if (newVal) this.appendDataToChart([[newVal, this.subscribedParamsMap[this.param.id]?.paramValue]])
       }
     },
     chartSize (newData) {

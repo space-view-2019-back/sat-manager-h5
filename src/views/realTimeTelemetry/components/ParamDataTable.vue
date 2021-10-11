@@ -10,7 +10,6 @@
         @input="debounceQueryParamByName"
       />
     </div>
-
     <u-table
       :ref="'paramDataTable'"
       :border="false"
@@ -125,7 +124,7 @@ import { cloneDeep, uniq } from 'lodash'
 import heightMinix from 'utils/heightMinix'
 
 export default {
-  props: ['currentPackageName'],
+  props: ['currentPackageName', 'tableId'],
   mixins: [heightMinix],
   data () {
     return {
@@ -156,12 +155,13 @@ export default {
   mounted () {
     this.setData()
     this.buildParamIdParamMap()
-    this.initWS()
+    // this.initWS()
     this.updateTableData()
+    this.$EventBus.$emit('changeWssData')
   },
   beforeDestroy () {
-    this.stopWSHeartBeat()
-    this.stopWSReconnect()
+    // this.stopWSHeartBeat()
+    // this.stopWSReconnect()
     this.stopUpdateTableData()
   },
   methods: {
@@ -376,7 +376,8 @@ export default {
      */
     startWSHeartBeat () {
       this.websocket.heartBeatIntervalId = setInterval(() => {
-        this.sendWSMessage(JSON.stringify({ type: 'heart' }))
+        // this.sendWSMessage(JSON.stringify({ type: 'heart' }))
+        this.$emit('sendWSMessage', JSON.stringify({ type: 'heart' }))
       }, 3000)
     },
     /**
@@ -443,7 +444,8 @@ export default {
         params: '',
         clearParams: true
       }
-      this.sendWSMessage(JSON.stringify(clearKey))
+      // this.sendWSMessage(JSON.stringify(clearKey))
+      this.$emit('sendWSMessage', JSON.stringify(clearKey))
 
       /* 参数拆分 */
       let smallGroup = this.$arrayUtil.splitToFixedLength(params, 200)
@@ -459,14 +461,17 @@ export default {
           params: paramIds,
           clearParams: false
         }
-        this.sendWSMessage(JSON.stringify(subscribeKey))
+        // this.sendWSMessage(JSON.stringify(subscribeKey))
+        this.$emit('sendWSMessage', JSON.stringify(subscribeKey))
       })
     },
     /**
      * 定时批量更新表格数据
      */
     updateTableData () {
+      if (!this.currentPackageName) return
       this.table.updateTableDataIntervalId = setInterval(() => {
+        // console.log(`更新${this.currentPackageName}中`)
         this.setParamTableData(this.table.data)
       }, 330)
     },
@@ -626,14 +631,6 @@ export default {
             }
           })
         }
-      })
-    },
-    /**
-     * 页面显示参数变更时，恢复已订阅参数状态（将其 订阅->取消订阅）
-     */
-    resumeSubscribedSingleParam () {
-      Object.keys(this.table.paramIdParamMap).forEach(item => {
-        this.table.paramIdParamMap[item].isSubscribed = true
       })
     },
     setData () {
