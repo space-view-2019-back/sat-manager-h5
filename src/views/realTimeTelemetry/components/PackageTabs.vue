@@ -41,15 +41,14 @@ export default {
     }
   },
   watch: {
-    selectedPkgNamesInTab (newData) {
-      if (newData.length === 1) this.currentActive = newData[0]?.name.toString()
+    value (newData) {
+      this.currentActive = newData
     }
   },
   methods: {
     removeTab (targetName) {
       let currentActive = cloneDeep(this.currentActive)
       const data = cloneDeep(this.selectedPkgNamesInTab)
-      // const data1 = cloneDeep(this.selectedPkgNamesInTab)
       if (currentActive === targetName) {
         data.forEach((tab, index) => {
           if (tab.name.toString() === targetName) {

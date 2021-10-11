@@ -173,32 +173,20 @@ export default {
     pkgArr (newData) {
       if (newData.length === 1) {
         this.tableValue = newData[0]?.name.toString()
-        // if (this.isFirst) this.$nextTick(() => this.initWS())
         store.commit('realTimeDisplay/SET_ACTIVE_TAB', newData[0]?.name.toString())
+      }
+      // 全选反选时正常显示table
+      if (newData.length > 1 && !this.activeTab) {
+        this.tableValue = newData[0]?.name.toString()
+        store.commit('realTimeDisplay/SET_ACTIVE_TAB', newData[0]?.name.toString())
+      }
+      if (newData.length < 1) {
+        store.commit('realTimeDisplay/SET_ACTIVE_TAB', null)
       }
     },
     pageNameChartTabs (newData) {
       if (newData.length === 1) this.chartValue = newData[0]?.name.toString()
     }
-  },
-  beforeMount () {
-    // if (localStorage.getItem('paramChartGridOpts')) {
-    //   try {
-    //     this.paramChartGridOpts = JSON.parse(localStorage.getItem('paramChartGridOpts'))
-    //   } catch (e) {
-    //     localStorage.removeItem('paramChartGridOpts')
-    //   }
-    // } else {
-    //   this.subscribedParamIds.forEach((paramId, index) => {
-    //     this.paramChartGridOpts[paramId] = {
-    //       x: 0,
-    //       y: index,
-    //       w: 12,
-    //       h: 40,
-    //       i: paramId
-    //     }
-    //   })
-    // }
   },
   mounted () {
     this.initWS()
@@ -207,10 +195,23 @@ export default {
         this.$refs['paramDataTable' + this.tableId]?.changeWSSubscribedParam()
       }
     })
+    // 通过直接修改卫星分类修改tab显示问题
+    this.$EventBus.$on('changeTab', async (newData = []) => {
+      if (newData.length > 0) {
+        const ids = newData.map(item => item.name)
+        // 判断关闭的是否当前显示页面
+        const isNowShow = ids.includes(this.activeTab)
+        if (!isNowShow) {
+          store.commit('realTimeDisplay/SET_ACTIVE_TAB', newData[0]?.name)
+          this.tableValue = newData[0]?.name
+        }
+      }
+    })
   },
   beforeDestroy () {
     store.commit('realTimeDisplay/SET_ACTIVE_TAB', null)
     this.$EventBus.$off('changeWssData')
+    this.$EventBus.$off('changeTab')
     this.stopWSHeartBeat()
     this.stopWSReconnect()
   },
@@ -247,10 +248,9 @@ export default {
     },
     onTabChange (tab) {
       if (this.tableId === tab.name) return
-      // this.$refs['paramDataTable' + this.tableId]?.stopUpdateTableData()
       this.tableId = tab.name
+      this.tableValue = tab.name
       store.commit('realTimeDisplay/SET_ACTIVE_TAB', tab.name)
-      // this.$refs['paramDataTable' + this.tableId]?.updateData()
     },
     /**
      * 初始化WebSocket
@@ -278,7 +278,6 @@ export default {
         'success',
         800
       )
-      // this.$refs['paramDataTable' + this.tableId]?.changeWSSubscribedParam()
       this.stopWSReconnect() // 断开重连
       this.startWSHeartBeat() // 开启心跳
     },
@@ -353,11 +352,9 @@ export default {
       subscribedParamsMap: state => state.realTimeDisplay.subscribedParamsMap,
       activeTab: state => state.realTimeDisplay.activeTab
     }),
-    ...mapGetters(['selectedPkgNamesInTab', 'pageNameChartTabs', 'subscribedUserConfig', 'pkgArr']),
+    ...mapGetters(['selectedPkgNamesInTab', 'pageNameChartTabs', 'subscribedUserConfig', 'pkgArr', 'activeTab']),
     isShowParamDataTable () {
       return (packageName) => {
-        // let needPackageName = this.selectedPkgNamesInTab[this.activeTab]?.title
-        // let needPackageName = this.pkgArr[this.activeTab]?.title
         let needPackageName = this.pkgArr.filter(v => v.name === this.activeTab)[0]?.title
         return needPackageName === packageName
       }
@@ -422,7 +419,7 @@ export default {
 
         .change-width {
           position: absolute;
-          right: 0;
+          right: 10px;
           top: 0;
           font-size: 20px;
           color: #C0C4CC;

@@ -102,6 +102,7 @@ export default {
         }
       })
       store.commit('realTimeDisplay/SET_PKG_ARR', arr1)
+      this.$EventBus.$emit('changeTab', arr1)
       checkedPackageNames.forEach((v, index) => {
         const obj = {
           title: v,
