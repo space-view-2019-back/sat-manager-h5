@@ -23,10 +23,13 @@
             :is-fixed="false"
             :selected-pkg-names-in-tab="pkgArr">
             <!--            :selected-pkg-names-in-tab="selectedPkgNamesInTab">-->
-            <template slot-scope="{packageName}">
+            <template slot-scope="{packageName, id}">
               <param-data-table
                 v-if="isShowParamDataTable(packageName)"
                 :current-package-name="packageName"
+                :table-id="id"
+                :ref="'paramDataTable' + tableId"
+                @sendWSMessage="sendWSMessage"
                 class="real-time-telemetry__param-data-table-container"
               />
             </template>
@@ -157,13 +160,20 @@ export default {
       url: require('../../assets/images/logo/chart.png'),
       isOpen: false,
       chartValue: '0',
-      tableValue: '1'
+      tableValue: '1',
+      websocket: {
+        obj: null,
+        heartBeatIntervalId: null,
+        reconnectIntervalId: null
+      },
+      tableId: ''
     }
   },
   watch: {
     pkgArr (newData) {
       if (newData.length === 1) {
         this.tableValue = newData[0]?.name.toString()
+        // if (this.isFirst) this.$nextTick(() => this.initWS())
         store.commit('realTimeDisplay/SET_ACTIVE_TAB', newData[0]?.name.toString())
       }
     },
@@ -191,6 +201,18 @@ export default {
     // }
   },
   mounted () {
+    this.initWS()
+    this.$EventBus.$on('changeWssData', async () => {
+      if (this.websocket.obj) {
+        this.$refs['paramDataTable' + this.tableId]?.changeWSSubscribedParam()
+      }
+    })
+  },
+  beforeDestroy () {
+    store.commit('realTimeDisplay/SET_ACTIVE_TAB', null)
+    this.$EventBus.$off('changeWssData')
+    this.stopWSHeartBeat()
+    this.stopWSReconnect()
   },
   methods: {
     customiseGrid () {
@@ -224,7 +246,104 @@ export default {
       store.commit('realTimeDisplay/SET_PAGE_CHART_TABS', tabs)
     },
     onTabChange (tab) {
+      if (this.tableId === tab.name) return
+      // this.$refs['paramDataTable' + this.tableId]?.stopUpdateTableData()
+      this.tableId = tab.name
       store.commit('realTimeDisplay/SET_ACTIVE_TAB', tab.name)
+      // this.$refs['paramDataTable' + this.tableId]?.updateData()
+    },
+    /**
+     * 初始化WebSocket
+     */
+    initWS () {
+      if (this.websocket.obj) {
+        this.websocket.obj.close()
+        this.websocket.obj = undefined
+      }
+      const url = `${this.$var.config.enableSecureWSS ? 'wss' : 'ws'}://${this.$var.baseUrl.webSocket}/infoWebSocket/${this.$fun.getUUID()}`
+      this.websocket.obj = new WebSocket(url)
+      this.websocket.obj.onmessage = this.onWSMessage
+      this.websocket.obj.onopen = this.onWSOpen
+      this.websocket.obj.onerror = this.onWSError
+      this.websocket.obj.onclose = this.onWSClose
+    },
+    /**
+     * 连接建立之后执行回调函数
+     */
+    onWSOpen () {
+      // this.recoverySelectedPackages()
+      this.$toastUtil.showNotification(
+        '提示',
+        '与服务器连接成功，遥测数据显示正常！',
+        'success',
+        800
+      )
+      // this.$refs['paramDataTable' + this.tableId]?.changeWSSubscribedParam()
+      this.stopWSReconnect() // 断开重连
+      this.startWSHeartBeat() // 开启心跳
+    },
+    /**
+     * 数据接收
+     */
+    onWSMessage (e) {
+      this.$refs['paramDataTable' + this.tableId]?.handleWSMessage(e.data)
+    },
+    /**
+     * 数据发送
+     */
+    sendWSMessage (Data) {
+      this.websocket.obj.send(Data)
+    },
+    /**
+     * 开始WebSocket与后端的长连接心跳
+     */
+    startWSHeartBeat () {
+      this.websocket.heartBeatIntervalId = setInterval(() => {
+        this.sendWSMessage(JSON.stringify({ type: 'heart' }))
+      }, 3000)
+    },
+    /**
+     * 连接建立失败重连
+     */
+    onWSError () {
+      this.$toastUtil.showNotification(
+        '错误',
+        'WebSocket断开连接，遥测数据显示异常！'
+      )
+    },
+    /**
+     * 断开连接
+     */
+    onWSClose () {
+      this.stopWSHeartBeat()
+      this.startReconnectWS()
+    },
+    /**
+     * 停止WebSocket与后端的长连接心跳
+     */
+    stopWSHeartBeat () {
+      if (this.websocket.heartBeatIntervalId) {
+        clearInterval(this.websocket.heartBeatIntervalId)
+        this.websocket.heartBeatIntervalId = null
+      }
+    },
+    /**
+     * 开始重连WebSocket
+     */
+    startReconnectWS () {
+      this.stopWSReconnect()
+      this.websocket.reconnectIntervalId = setInterval(() => {
+        this.initWS()
+      }, 3000)
+    },
+    /**
+     * 停止WebSocket重连
+     */
+    stopWSReconnect () {
+      if (this.websocket.reconnectIntervalId) {
+        clearInterval(this.websocket.reconnectIntervalId)
+        this.websocket.reconnectIntervalId = null
+      }
     }
   },
   computed: {
