@@ -171,12 +171,8 @@ export default {
   },
   watch: {
     pkgArr (newData) {
-      if (newData.length === 1) {
-        this.tableValue = newData[0]?.name.toString()
-        store.commit('realTimeDisplay/SET_ACTIVE_TAB', newData[0]?.name.toString())
-      }
       // 全选反选时正常显示table
-      if (newData.length > 1 && !this.activeTab) {
+      if (newData.length === 1 || (newData.length > 1 && !this.activeTab)) {
         this.tableValue = newData[0]?.name.toString()
         store.commit('realTimeDisplay/SET_ACTIVE_TAB', newData[0]?.name.toString())
       }
