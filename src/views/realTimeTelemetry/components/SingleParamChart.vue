@@ -59,6 +59,7 @@ export default {
         this.chart.obj?.dispose()
         return
       }
+      if (this.chart.obj) return
       let option = {
         tooltip: {
           trigger: 'axis'
