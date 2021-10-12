@@ -16,13 +16,11 @@
 <script>
 import StationModel from 'api/sat-station/StationModel'
 import SatelliteStationModel from 'api/sat-satellite/SatelliteStationModel'
+import { mapState } from 'vuex'
 
 export default {
   props: {
     satelliteId: {
-      type: String
-    },
-    planId: {
       type: String
     }
   },
@@ -41,7 +39,7 @@ export default {
      * 获取当前遥测圈次地面站详情,计划地面站、当前遥测接收地面站、当前指令发送地面站
      */
     async getPlanStationInfo () {
-      let promise = await StationModel.getPlanStationInfo(this.satelliteId, this.planId)
+      let promise = await StationModel.getPlanStationInfo(this.satelliteId, this.currentPlan.id)
       this.planStationInfo = promise.data.info
     },
     /**
@@ -97,6 +95,11 @@ export default {
     getNewStationId () {
       return this.newStationId
     }
+  },
+  computed: {
+    ...mapState({
+      currentPlan: state => state.instructionSend.currentPlan
+    })
   }
 }
 </script>

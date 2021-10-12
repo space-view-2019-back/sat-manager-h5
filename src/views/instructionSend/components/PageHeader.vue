@@ -34,7 +34,7 @@
           v-if="satellite && currentPlan"
           class="plan-station-select"
           :satellite-id="satellite.id"
-          :plan-id="currentPlan.id"/>
+        />
 
         <!-- 圈次选择 -->
         <span
