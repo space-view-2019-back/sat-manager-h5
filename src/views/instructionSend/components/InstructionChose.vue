@@ -66,7 +66,7 @@
               <el-input size="medium" v-model="insChose.dataBlock.description"></el-input>
             </el-form-item>
             <el-form-item label="数据内容:">
-              <el-input type="textarea" :rows="20" v-model="insChose.dataBlock.content"
+              <el-input type="textarea" :rows="15" v-model="insChose.dataBlock.content"
                         placeholder="请输入遥测注入数据，例如：03A240FF00B00004111099B69C90033FAD202FBE0511ADEF68191099B775F002000000010C02AAAAAAAA191099B779F00501030303AAAAAAAAAAAA191099B77DF0060101090AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA447B"/>
             </el-form-item>
           </el-form>
@@ -158,7 +158,7 @@
                 <el-button
                   v-if="permissions.includes(`${menu.id}:sendDirectly`)"
                   class="operation-button" type="warning" size="mini"
-                  :disabled="queueStatus===2||(row.type===3||row.type===4)"
+                  :disabled="queueStatus===2"
                   @click="showSendConfirmDialog(1,[row])">
                   发送
                 </el-button>
