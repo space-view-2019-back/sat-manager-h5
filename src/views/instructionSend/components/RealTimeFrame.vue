@@ -196,11 +196,13 @@ export default {
     })
   },
   watch: {
-    currentPlan (newValue, oldValue) {
-      if (!newValue) {
-        return
+    'currentPlan.id': {
+      handler (newValue, oldValue) {
+        if (!newValue) {
+          return
+        }
+        this.updateFrameQualityChart(newValue)
       }
-      this.updateFrameQualityChart(newValue.id)
     }
   }
 }
