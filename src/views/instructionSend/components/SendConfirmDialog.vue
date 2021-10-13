@@ -90,9 +90,16 @@ export default {
     onSendConfirm () {
       let newStationId = this.$refs.planStationSelect ? this.$refs.planStationSelect.getNewStationId() : null
       switch (this.type) {
-        case 1:
+        case 1: {
           /* 指令盲发 */
-          this.$parent.sendInsDirectly(newStationId, this.insList[0])
+          const current = this.insList[0]
+          const type = current.type
+          if ([1, 2].includes(type)) {
+            this.$parent.sendInsDirectly(newStationId, current)
+          } else if ([3, 4].includes(type)) {
+            this.$parent.sendBlockDirectly(newStationId, current)
+          }
+        }
           break
         case 2:
           /* 添加序列 */

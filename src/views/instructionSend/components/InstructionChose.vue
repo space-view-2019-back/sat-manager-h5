@@ -543,10 +543,29 @@ export default {
       this.$refs.SendConfirmDialog.showDialog(type, insList)
     },
     /**
-     * 指令直接发送
+     * 直接/间接指令直接发送
      */
     async sendInsDirectly (stationId, row) {
       let promise = await InstructionModel.insertBlindIns(this.currentPlan.id, row.id, stationId, this.satellite.id)
+      if (promise.data.status) {
+        store.commit('instructionSend/SET_CURRENT_PLAN', promise.data.info)
+        this.$toastUtil.showMessage(`${row.name} 指令,直接发送成功！`, 'success')
+        /* 非固定指令才进行移除 */
+        if (!row.isFixed) {
+          this.onRemoveIns(row.uuid)
+        }
+      }
+    },
+    /**
+     * 数据块/指令块直接发送
+     */
+    async sendBlockDirectly (stationId, row) {
+      let insInfo = {
+        content: row.content,
+        description: row.name,
+        insType: row.type
+      }
+      let promise = await InstructionModel.insertBlindBlockIns(this.currentPlan.id, insInfo, stationId, this.satellite.id)
       if (promise.data.status) {
         store.commit('instructionSend/SET_CURRENT_PLAN', promise.data.info)
         this.$toastUtil.showMessage(`${row.name} 指令,直接发送成功！`, 'success')

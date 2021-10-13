@@ -89,6 +89,21 @@ export default {
     })
   },
   /**
+   * 添加盲发数据块/指令块
+   * @param telemetryPlanId 测控圈次id
+   * @param insInfo 数据块/指令块信息
+   * @param stationId 地面站id
+   * @param satelliteId 卫星id
+   */
+  insertBlindBlockIns (telemetryPlanId, insInfo, stationId, satelliteId) {
+    return axios.post(`${globalVariable.baseUrl.satManager}/sat-instruction/instruction/insertBlindBlockIns`, {
+      telemetryPlanId: telemetryPlanId,
+      insInfo: JSON.stringify(insInfo),
+      stationId: stationId,
+      satelliteId: satelliteId
+    })
+  },
+  /**
    * 查看指令包装后发送内容
    * @param insIds 指令id数组
    */
