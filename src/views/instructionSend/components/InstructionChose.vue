@@ -392,7 +392,7 @@ export default {
         this.$toastUtil.showMessage('自定义上注数据格式错误，不以03开头,', 'error')
         return
       }
-      if (this.insChose.dataBlock.content.length % 64 !== 0) {
+      if (this.insChose.dataBlock.content.length % 32 !== 0) {
         this.$toastUtil.showMessage('自定义上注数据长度不正确，请检查长度,', 'error')
         return
       }
