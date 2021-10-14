@@ -35,7 +35,7 @@ export default {
   },
   mounted () {
     this.initSingleParamChart()
-    this.getHistoryData()
+    // this.getHistoryData()
   },
   methods: {
     initHeight () {
@@ -52,7 +52,7 @@ export default {
         }
       })
       this.initSingleParamChart()
-      this.getHistoryData()
+      // this.getHistoryData()
     },
     initSingleParamChart () {
       if (!this.param?.id) {
