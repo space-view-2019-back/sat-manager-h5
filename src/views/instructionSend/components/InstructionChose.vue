@@ -66,7 +66,7 @@
               <el-input size="medium" v-model="insChose.dataBlock.description"></el-input>
             </el-form-item>
             <el-form-item label="数据内容:">
-              <el-input type="textarea" :rows="20" v-model="insChose.dataBlock.content"
+              <el-input type="textarea" :rows="15" v-model="insChose.dataBlock.content"
                         placeholder="请输入遥测注入数据，例如：03A240FF00B00004111099B69C90033FAD202FBE0511ADEF68191099B775F002000000010C02AAAAAAAA191099B779F00501030303AAAAAAAAAAAA191099B77DF0060101090AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA447B"/>
             </el-form-item>
           </el-form>
@@ -158,7 +158,7 @@
                 <el-button
                   v-if="permissions.includes(`${menu.id}:sendDirectly`)"
                   class="operation-button" type="warning" size="mini"
-                  :disabled="queueStatus===2||(row.type===3||row.type===4)"
+                  :disabled="queueStatus===2"
                   @click="showSendConfirmDialog(1,[row])">
                   发送
                 </el-button>
@@ -392,7 +392,7 @@ export default {
         this.$toastUtil.showMessage('自定义上注数据格式错误，不以03开头,', 'error')
         return
       }
-      if (this.insChose.dataBlock.content.length % 64 !== 0) {
+      if (this.insChose.dataBlock.content.length % 32 !== 0) {
         this.$toastUtil.showMessage('自定义上注数据长度不正确，请检查长度,', 'error')
         return
       }
@@ -543,10 +543,29 @@ export default {
       this.$refs.SendConfirmDialog.showDialog(type, insList)
     },
     /**
-     * 指令直接发送
+     * 直接/间接指令直接发送
      */
     async sendInsDirectly (stationId, row) {
       let promise = await InstructionModel.insertBlindIns(this.currentPlan.id, row.id, stationId, this.satellite.id)
+      if (promise.data.status) {
+        store.commit('instructionSend/SET_CURRENT_PLAN', promise.data.info)
+        this.$toastUtil.showMessage(`${row.name} 指令,直接发送成功！`, 'success')
+        /* 非固定指令才进行移除 */
+        if (!row.isFixed) {
+          this.onRemoveIns(row.uuid)
+        }
+      }
+    },
+    /**
+     * 数据块/指令块直接发送
+     */
+    async sendBlockDirectly (stationId, row) {
+      let insInfo = {
+        content: row.content,
+        description: row.name,
+        insType: row.type
+      }
+      let promise = await InstructionModel.insertBlindBlockIns(this.currentPlan.id, insInfo, stationId, this.satellite.id)
       if (promise.data.status) {
         store.commit('instructionSend/SET_CURRENT_PLAN', promise.data.info)
         this.$toastUtil.showMessage(`${row.name} 指令,直接发送成功！`, 'success')

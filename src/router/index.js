@@ -18,12 +18,12 @@ export const constantRouterMap = [
     component: _import('system/404/404'),
     hidden: true
   },
-  {
-    name: '运管大屏',
-    path: '/monitorCenter',
-    component: _import('monitorCenter/index'),
-    hidden: true
-  },
+  // {
+  //   name: '运管大屏',
+  //   path: '/monitorCenter',
+  //   component: _import('monitorCenter/index'),
+  //   hidden: true
+  // },
   {
     name: '首页',
     path: '/',

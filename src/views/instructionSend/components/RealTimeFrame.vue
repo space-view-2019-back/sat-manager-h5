@@ -185,7 +185,7 @@ export default {
 
         setTimeout(() => {
           this.frameChart.updateTimeOutId = this.updateFrameQualityChart(telemetryPlanId)
-        }, 700)
+        }, 1500)
       }
     }
   },
@@ -196,11 +196,13 @@ export default {
     })
   },
   watch: {
-    currentPlan (newValue, oldValue) {
-      if (!newValue) {
-        return
+    'currentPlan.id': {
+      handler (newValue, oldValue) {
+        if (!newValue) {
+          return
+        }
+        this.updateFrameQualityChart(newValue)
       }
-      this.updateFrameQualityChart(newValue.id)
     }
   }
 }
