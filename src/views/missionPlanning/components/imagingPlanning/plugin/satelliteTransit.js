@@ -1,0 +1,257 @@
+import CVTools from './cvTool'
+import MouseManager from './mouseManager'
+import Entitys from './entitys.js'
+import EntityFactory from './entityFactory'
+import Handler from './handler'
+import Primitives from './primitives'
+import SatelliteCoverageSimulation from './SatelliteCoverageSimulation'
+import SubscribeModel from 'api/sat-user/SubscribeModel'
+import TleModel from 'api/sat-satellite/TleModel'
+import store from 'store/store'
+
+/**
+ *封装卫星过境及扫描效果
+ * */
+export default class SatelliteTransit {
+  constructor (v) {
+    /**
+     * 核心类
+     */
+    this.CoreV = v
+    /**
+     * 时钟
+     */
+    this.STClock = v.clock
+    /**
+     * 时间速率
+     */
+    this.STSpeed = 20
+    /**
+     * 卫星实体
+     */
+    this.satelliteAll = []
+    /**
+     * 通信
+     */
+    this.Transits = []
+    /**
+     * 工具
+     */
+    this.Tools = new CVTools()
+    /**
+     * mouseManager
+     * 坐标转换
+     */
+    this.mouseManager = new MouseManager(v)
+    // 实体对象
+    this.entitys = new Entitys(v)
+    // 图形
+    this.Primitives = new Primitives(v)
+    // 格式数据存储
+    // 查看方式区分开 以免冲突
+    this.passTime = []
+    this.passTime_old = []
+    // 刷新的时间
+    this.renderTime = null
+    // 拾取的对象
+    this.pickedFeature = null
+    // 标识符
+    this.iden = true
+    // 实体
+    this.EntityObj = []
+    // 线实体
+    this.lineEntity = []
+    this.angle1 = 20
+    this.angle2 = 20
+    this.angle3 = 2
+    this.satelliteCoverageSimulationMap = {}
+  }
+
+  /**
+   * 初始化卫星过境
+   */
+  initST () {
+    let _self = this
+    _self.handlerAction = new Handler(_self.CoreV)
+    // 单击事件
+    _self.handlerAction.Action(function (e) {
+      try {
+        if (!e.position) {
+          return false
+        }
+        _self.pickedFeature = _self.mouseManager.piObj(e.position)
+
+        if (_self.pickedFeature && _self.pickedFeature.id._id) {
+          store.commit('imagingPlanning/SET_TIP_SHOW', {
+            show: true,
+            satellite: _self.pickedFeature.id._id
+          })
+        } else {
+          store.commit('imagingPlanning/SET_TIP_SHOW', {
+            show: false,
+            satellite: null
+          })
+        }
+
+        if (!Cesium.defined(_self.pickedFeature)) {
+          return false
+        }
+        _self.iden = false // 点击事件改变标识符
+      } catch (error) {
+        console.log(error)
+      }
+    }, _self.handlerAction.LEFT_CLICK)
+    Cesium.SatelliteCoverageSimulation = SatelliteCoverageSimulation
+    // 单击
+    _self.removeST()
+    _self.loadCZML().then(() => {
+      _self.viewImage()
+    })
+  }
+
+  async loadCZML () {
+    // load数据
+    let _self = this
+    const res = await SubscribeModel.subscribableSatList()
+    const { data: { info } } = res
+    const satelliteIds = []
+    const satelliteNames = []
+    info.forEach(v => {
+      satelliteNames.push(v.cnName)
+      satelliteIds.push(v.id)
+    })
+
+    let res1 = await TleModel.getCzmlByCondition(satelliteIds)
+    const { data } = res1
+    _self.CoreV.dataSources
+      .add(Cesium.CzmlDataSource.load(data))
+      .then(function (dataSource) {
+        _self.dataSource = dataSource
+        for (let i = 0; i < satelliteNames.length; i++) {
+          _self.satelliteAll.push(dataSource.entities.getById(satelliteNames[i]))
+          _self.Transits.push(dataSource.entities.getById(satelliteNames[i]))
+        }
+        try {
+          _self.scan()
+          // _self.satelliteInfo()
+          // _self.communication()
+        } catch (e) {
+          console.log(e)
+        }
+      })
+  }
+
+  /**
+   * 回显图形
+   * */
+  viewImage () {
+    const _self = this
+    let redRectangle = _self.CoreV.entities.add({
+      name: '18号过境地点',
+      rectangle: {
+        coordinates: Cesium.Rectangle.fromDegrees(
+          110.0,
+          20.0,
+          130.0,
+          25.0
+        ),
+        material: Cesium.Color.RED.withAlpha(0.5)
+      }
+    })
+  }
+
+  /**
+   * 添加扫描物
+   */
+
+  scan () {
+    let _self = this
+    if (_self.satelliteAll.length === 0) {
+      return false
+    }
+    console.log(_self.satelliteAll)
+    for (let i = 0; i < _self.satelliteAll.length; i++) {
+      let cartesian = _self.satelliteAll[i].position.getValue(
+        _self.STClock.currentTime
+      )
+      let positions = _self.mouseManager.worldToLonlat(cartesian)
+      // _self.bindScan(positions, _self.satelliteAll[i])
+      let _update = function () {
+        let positions1 = _self.satelliteAll[i].position.getValue(
+          _self.CoreV.clock.currentTime
+        )
+        let cartographic = _self.CoreV.scene.globe.ellipsoid.cartesianToCartographic(
+          positions1
+        )
+        let lat = Cesium.Math.toDegrees(cartographic.latitude),
+          lng = Cesium.Math.toDegrees(cartographic.longitude),
+          hei = parseFloat(cartographic.height)
+        return Cesium.Cartesian3.fromDegrees(lng, lat, hei)
+      }
+      _self.satelliteCoverageSimulationMap[
+        _self.satelliteAll[i]?._id
+        ] = new Cesium.SatelliteCoverageSimulation(_self.CoreV, {
+        position: new Cesium.CallbackProperty(_update, false),
+        angle1: _self.angle1,
+        angle2: _self.angle2,
+        areaType: _self.angle3,
+        rotation: {
+          heading: Cesium.Math.toRadians(0),
+          pitch: Cesium.Math.toRadians(0),
+          roll: Cesium.Math.toRadians(0)
+        },
+        color: {
+          red: 0.43137254901960786,
+          green: 0.9607843137254902,
+          blue: 0,
+          alpha: 0.8
+        }
+      })
+      // satelliteCoverageSimulationMap[i].angle1 = 99
+    }
+  }
+
+  /**
+   * 绑定扫描物
+   */
+  bindScan (positions, entityObj) {
+    this.scanEntity = new EntityFactory({
+      type: 'dynamicCylinder',
+      data: {
+        positions: positions,
+        entity: entityObj,
+        v: this.CoreV,
+        // slices 多边形边数 当前为四边形
+        cylinder: {
+          legnth: 600000,
+          slices: 4,
+          bottomRadius: 600000 / 2
+        }
+      }
+    })
+    try {
+      this.entitys.add(this.scanEntity)
+    } catch (error) {
+      console.log(error)
+    }
+    console.log('完毕')
+  }
+
+  /**
+   * 清除飞行
+   */
+  removeST () {
+    let _self = this
+    if (_self.EntityObj.length === 0) {
+      return false
+    }
+    _self.Tools.arrForEach(_self.EntityObj, function (entity, index) {
+      _self.entitys.remove(entity)
+    })
+    _self.CoreV.dataSources.remove(_self.dataSource)
+    _self.CoreV.clock.shouldAnimate = false
+    _self.handlerAction.destroy()
+    _self.handlerAction = null
+    _self.EntityObj = []
+  }
+}

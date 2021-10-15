@@ -100,7 +100,6 @@ export default {
         arr.push(v.id)
       })
       this.satelliteIds = arr
-      console.log(arr)
       await this.getCzmlData()
     },
     getItem (row) {

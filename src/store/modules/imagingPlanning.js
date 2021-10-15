@@ -12,7 +12,9 @@ export default {
     // 保存当前地图
     map: null,
     // 返回回显图形原型
-    resultListAuto: []
+    resultListAuto: [],
+    // cesium 微信参数调整进度条是否显示
+    tipShow: {}
   },
   mutations: {
     SET_TARGET (state, data) {
@@ -32,6 +34,9 @@ export default {
     },
     SET_AUTO (state, auto) {
       state.resultListAuto = auto
+    },
+    SET_TIP_SHOW (state, data) {
+      state.tipShow = data
     }
   },
   actions: {
