@@ -95,8 +95,10 @@
 import { mapState } from 'vuex'
 import pakoUtil from 'utils/pakoUtil'
 import exportUtil from 'utils/exportUtil'
+import dateUtil from 'utils/dateUtil'
 import ParamDataModel from 'api/sat-telemetry/ParamDataModel'
 import heightMinix from 'utils/heightMinix'
+
 export default {
   mixins: [heightMinix],
   data () {
@@ -209,7 +211,8 @@ export default {
       let searchStartDate = new Date(timeRange[0])
       let searchEndDate = new Date(timeRange[1])
       /* 获取数据总页数 */
-      this.table.page.total = Math.ceil((searchEndDate.getTime() - searchStartDate.getTime()) / (size * 86400000))
+      this.table.page.total = Math.ceil(
+        (dateUtil.getEndOfDay(searchEndDate).getTime() - dateUtil.getStartOfDay(searchStartDate).getTime()) / (size * 86400000))
 
       /* 根据当前页数计算时间 */
       let startDate = null
