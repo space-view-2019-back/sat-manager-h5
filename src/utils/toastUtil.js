@@ -43,7 +43,7 @@ export default {
    * @param position 通知位置，top-left/top-right/bottom-left/bottom-right
    */
   showNotification (title, msg, type = 'error', duration = 5000, position = 'bottom-right') {
-    Notification({
+    return Notification({
       title: title,
       message: msg,
       type: type,
