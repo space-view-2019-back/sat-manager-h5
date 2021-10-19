@@ -74,11 +74,11 @@
           </el-form-item>
 
           <el-form-item label="最低仰角(°)" required>
-            <el-input type="text" v-model="currentTask.minElevation" />
+            <el-input type="text" v-model="currentTask.minElevation"/>
           </el-form-item>
 
           <el-form-item label="最高仰角(°)" required>
-            <el-input type="text" v-model="currentTask.maxElevation" />
+            <el-input type="text" v-model="currentTask.maxElevation"/>
           </el-form-item>
 
           <el-form-item label="任务描述" required>
@@ -91,7 +91,7 @@
           </el-form-item>
 
           <el-form-item label="指定测控圈次" required>
-            <el-switch v-model="currentTask.isNeedTelemetryPlan" />
+            <el-switch v-model="currentTask.isNeedTelemetryPlan"/>
           </el-form-item>
 
           <el-form-item
@@ -104,9 +104,9 @@
                 `${
                   currentTask.telemetryPlan
                     ? currentTask.telemetryPlan.code +
-                      " " +
-                      currentTask.telemetryPlan.station
-                    : "圈次选择"
+                    ' ' +
+                    currentTask.telemetryPlan.station
+                    : '圈次选择'
                 }`
               }}
             </el-link>
@@ -117,7 +117,7 @@
             label="指定指令模板"
             required
           >
-            <el-switch v-model="currentTask.isNeedInstruction" />
+            <el-switch v-model="currentTask.isNeedInstruction"/>
           </el-form-item>
 
           <el-form-item
@@ -317,7 +317,7 @@ export default {
         this.refreshDataTransmissionTaskTable()
       }
     },
-    async createTask () {
+    async saveOrUpdateTask () {
       let {
         id,
         scheduledStartTime,
@@ -332,27 +332,30 @@ export default {
         actualStartTime,
         actualEndTime
       } = this.currentTask
-      let params = [
-        {
-          id: id,
-          satelliteId: this.satellite.id,
-          scheduledStartTime: scheduledStartTime,
-          scheduledEndTime: scheduledEndTime,
-          maxElevation: minElevation,
-          minElevation: maxElevation,
-          telemetryPlanId: telemetryPlan ? telemetryPlan.id : null,
-          isNeedInstruction: isNeedInstruction,
-          templateId: templateId,
-          templateOptions: templateId
-            ? this.$refs.templateDisplay.getUserOptions()
-            : null,
-          stationId: targetId,
-          description: description,
-          actualStartTime: actualStartTime,
-          actualEndTime: actualEndTime
-        }
-      ]
-      let promise = await DataTransmissionTaskModel.saveBatch(params)
+      let task = {
+        id: id,
+        satelliteId: this.satellite.id,
+        scheduledStartTime: scheduledStartTime,
+        scheduledEndTime: scheduledEndTime,
+        maxElevation: minElevation,
+        minElevation: maxElevation,
+        telemetryPlanId: telemetryPlan ? telemetryPlan.id : null,
+        isNeedInstruction: isNeedInstruction,
+        templateId: templateId,
+        templateOptions: templateId
+          ? this.$refs.templateDisplay.getUserOptions()
+          : null,
+        stationId: targetId,
+        description: description,
+        actualStartTime: actualStartTime,
+        actualEndTime: actualEndTime
+      }
+      let promise
+      if (this.mode === 'create') {
+        promise = await DataTransmissionTaskModel.saveBatch([task])
+      } else {
+        promise = await DataTransmissionTaskModel.update(task)
+      }
       if (promise.data.status) {
         this.$toastUtil.showSuccessMessage(
           `数传任务${this.modeMap[this.mode]}成功`
@@ -362,7 +365,7 @@ export default {
       }
     },
     onConfirm () {
-      this.createTask()
+      this.saveOrUpdateTask()
     },
     refreshDataTransmissionTaskTable () {
       this.$EventBus.$emit('refreshDataTransmissionTaskTable')

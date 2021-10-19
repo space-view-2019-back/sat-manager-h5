@@ -10,6 +10,13 @@ export default {
     return axios.postJson(`${globalVariable.baseUrl.satManager}/sat-task/dataTransmissionTask/saveBatch`, tasks)
   },
   /**
+   * 编辑数传任务
+   * @param task 数传任务
+   */
+  update (task) {
+    return axios.postJson(`${globalVariable.baseUrl.satManager}/sat-task/dataTransmissionTask/update`, task)
+  },
+  /**
    * 展示数传任务圈次（分页）
    */
   listPaging (condition) {
