@@ -14,8 +14,6 @@
  * */
 import HTML from './html.js'
 import Tools from './cvTool.js'
-
-var self
 export default class Read {
   constructor () {
     /**
@@ -23,14 +21,13 @@ export default class Read {
      */
     this.Tools = new Tools()
     this.Html = new HTML()
-    self = this
   }
 
   /**
    * 加载
    */
   load (use, call) {
-    if (use == 'A') {
+    if (use === 'A') {
       return this.onUseA(call)
     } else {
       return this.onUseB(call)
@@ -43,7 +40,6 @@ export default class Read {
    * 不包含jq + bootstap
    */
   onUseA (call) {
-    console.log(456)
     let pro1 = new Promise((resolve, reject) => {
       this.Html.loadCSS('/Build/Cesium/Widgets/widgets.css')
       // this.Html.loadJS('/jquery/jquery-1.9.1.min.js')
@@ -70,22 +66,5 @@ export default class Read {
    * 包含jq + bootstap
    */
   onUseB (call) {
-    let pro1 = new Promise((resolve, reject) => {
-      this.Html.loadCSS(config.APPDIR + '/Build/Cesium/Widgets/widgets.css')
-      this.Html.loadJS(config.LIBSDIR + '/jquery/jquery-1.9.1.min.js')
-
-      let cesium = this.Html.loadJS(config.APPDIR + '/Build/Cesium/Cesium.js')
-      cesium.onload = function () {
-        resolve('-- loadCesium --')
-      }
-    })
-    pro1.then((res) => {
-      setTimeout(() => {
-        let pro2 = new Promise(this.loadUse)
-        pro2.then((res) => {
-          call(res)
-        })
-      }, 100)
-    })
   }
 }

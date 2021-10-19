@@ -42,6 +42,7 @@ export default {
   actions: {
     setTarget ({ commit }, data) {
       commit('SET_TARGET', data)
+      localStorage.setItem('targetTable', JSON.stringify(data))
     },
     setManual ({ commit }, data) {
       commit('SET_MANUAL_LIST', data)
@@ -50,6 +51,7 @@ export default {
       commit('SET_GET_JSON_LIST', data)
     },
     setResultList ({ commit }, data) {
+      localStorage.setItem('resultList', JSON.stringify(data))
       commit('SET_RESULT_LIST', data)
     },
     setMap ({ commit }, map) {
@@ -58,8 +60,18 @@ export default {
     setAuto ({ commit }, auto) {
       commit('SET_AUTO', auto)
     },
+    delOneTarget ({ state, commit }, id) {
+      const targetList = state.targetList
+      console.log(targetList)
+      const index = targetList.map(v => v.id).indexOf(id)
+      if (index > -1) {
+        targetList.splice(index, 1)
+        commit('SET_TARGET', targetList)
+        localStorage.setItem('targetTable', JSON.stringify(targetList))
+      }
+    },
+    // left图形用
     delResultItem ({ state }, ids = []) {
-      console.log(state.resultListAuto)
       const { _layers: layer } = state.map
       if (ids.length > 0) {
         ids.forEach(s => {

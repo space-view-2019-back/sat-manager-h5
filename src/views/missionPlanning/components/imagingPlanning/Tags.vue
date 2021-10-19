@@ -236,11 +236,14 @@ export default {
         {
           label: '目标区域',
           prop: 'targetArea',
-          width: 110
+          width: 80
+        }, {
+          label: '区域类型',
+          prop: 'type'
         }, {
           label: '创建时间',
           prop: 'createTime',
-          width: 160,
+          width: 155,
           sortable: true
         }],
       demandColumn: [
@@ -312,7 +315,6 @@ export default {
     },
     // 保存开始分析
     async saveStart () {
-      // this.$EventBus.$emit('showOrbitSelectPage')
       if (!this.orbit.data) {
         this.$message.warning('请先选择轨道')
         return
@@ -323,9 +325,15 @@ export default {
       const satelliteIdYawAngleMap = {}
       satelliteIdYawAngleMap[id] = 0
       const features = []
+      console.log(this.setData)
       this.setData.forEach(v => {
-        features.push(v.geoJson)
+        console.log(v)
+        features.push(v?.data)
       })
+      console.log(features)
+      // this.setData.forEach(v => {
+      //   features.push(v.geoJson)
+      // })
       // 取前后12小时
       const date1 = moment().subtract(12, 'hours').format('YYYY-MM-DD HH:mm:ss')
       const date2 = moment().subtract(-12, 'hours').format('YYYY-MM-DD HH:mm:ss')
@@ -340,12 +348,13 @@ export default {
         scheduledStartTime: this.taskTime[0] || date1,
         scheduledEndTime: this.taskTime[1] || date2
       }
+      console.log(data)
       this.$message.info('分析中,分析完成后将在地图上显示')
       this.dialogVisible = false
       try {
         const res = await TargetModel.analyseAreaVisibility(data)
-        const { data: { info } } = res
-        if (info[0].length > 0) {
+        const { data: { info = [] } } = res
+        if (info.length > 0 && info[0].length > 0) {
           this.$message.success('分析成功')
           await store.dispatch('imagingPlanning/setGeoJson', [...info[0]])
         } else {
@@ -371,16 +380,30 @@ export default {
     },
     // 清空所有新增的需求
     clearAllTarget () {
-      // this.targetTable = []
-      this.manualList.forEach(v => {
-        v?.remove()
-      })
-      store.dispatch('imagingPlanning/setManual', [])
+      this.$emit('remove')
       store.dispatch('imagingPlanning/setTarget', [])
-      localStorage.setItem('targetTable', JSON.stringify(this.targetTable))
+      // this.targetTable = []
+      /**
+       *  二维专用
+         * this.manualList.forEach(v => {
+       * v?.remove()
+       * })
+       * store.dispatch('imagingPlanning/setManual', [])
+       * store.dispatch('imagingPlanning/setTarget', [])
+       * localStorage.setItem('targetTable', JSON.stringify(this.targetTable))
+       * */
     },
     // 删除需求按钮事件
     delTargetFun ({ row }) {
+      this.$emit('removeOne', row)
+
+      const { id = null } = row
+      const index = this.targetTable.map(v => v.id).indexOf(id)
+      if (index > -1) {
+        this.targetTable.splice(index, 1)
+        localStorage.setItem('targetTable', JSON.stringify(this.targetTable))
+      }
+      /*
       const { _leaflet_id: id = null } = row
       const index = this.targetTable.map(v => v._leaflet_id).indexOf(id)
       // 删除图形
@@ -392,7 +415,7 @@ export default {
         store.dispatch('imagingPlanning/setManual', data)
 
         localStorage.setItem('targetTable', JSON.stringify(this.targetTable))
-      }
+      } **/
     },
     // 需求列表操作时事件 row当前行数据 index 当前行index列
     optionEvent ({ event, row, index }) {
@@ -412,7 +435,8 @@ export default {
     },
     deleteResult () {
       if (this.resultIds.length > 0) {
-        store.dispatch('imagingPlanning/delResultItem', this.resultIds)
+        this.$emit('deleteResult', this.resultIds)
+        // store.dispatch('imagingPlanning/delResultItem', this.resultIds)
         this.resultIds = []
       }
     },

@@ -41,6 +41,7 @@ import VueClipboard from 'vue-clipboard2'
 import Router from 'vue-router'
 
 import listen23Promise from 'utils/listen23Promise'
+import '@/assets/css/iconfont.css'
 
 Vue.use(directives)
 Vue.use(ElementUI)

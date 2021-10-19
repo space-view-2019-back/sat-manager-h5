@@ -8,6 +8,7 @@ import SatelliteCoverageSimulation from './SatelliteCoverageSimulation'
 import SubscribeModel from 'api/sat-user/SubscribeModel'
 import TleModel from 'api/sat-satellite/TleModel'
 import store from 'store/store'
+import { CesiumBillboard } from './Graphic'
 
 /**
  *封装卫星过境及扫描效果
@@ -65,6 +66,8 @@ export default class SatelliteTransit {
     this.angle2 = 20
     this.angle3 = 2
     this.satelliteCoverageSimulationMap = {}
+    // 是否绘制图形
+    this.noEdit = true
   }
 
   /**
@@ -75,38 +78,62 @@ export default class SatelliteTransit {
     _self.handlerAction = new Handler(_self.CoreV)
     // 单击事件
     _self.handlerAction.Action(function (e) {
-      try {
-        if (!e.position) {
-          return false
-        }
-        _self.pickedFeature = _self.mouseManager.piObj(e.position)
+      if (_self.noEdit) {
+        try {
+          if (!e.position) {
+            return false
+          }
+          _self.pickedFeature = _self.mouseManager.piObj(e.position)
+          console.log(_self.pickedFeature)
+          if (_self.pickedFeature && _self.pickedFeature.id._id) {
+            store.commit('imagingPlanning/SET_TIP_SHOW', {
+              show: true,
+              satellite: _self.pickedFeature.id._id
+            })
+          } else {
+            store.commit('imagingPlanning/SET_TIP_SHOW', {
+              show: false,
+              satellite: null
+            })
+          }
 
-        if (_self.pickedFeature && _self.pickedFeature.id._id) {
-          store.commit('imagingPlanning/SET_TIP_SHOW', {
-            show: true,
-            satellite: _self.pickedFeature.id._id
-          })
-        } else {
-          store.commit('imagingPlanning/SET_TIP_SHOW', {
-            show: false,
-            satellite: null
-          })
+          if (!Cesium.defined(_self.pickedFeature)) {
+            return false
+          }
+          _self.iden = false // 点击事件改变标识符
+        } catch (error) {
+          console.log(error)
         }
-
-        if (!Cesium.defined(_self.pickedFeature)) {
-          return false
-        }
-        _self.iden = false // 点击事件改变标识符
-      } catch (error) {
-        console.log(error)
       }
     }, _self.handlerAction.LEFT_CLICK)
+    _self.handlerAction.Action(function (e) {
+      _self.noEdit = true
+    }, _self.handlerAction.RIGHT_CLICK)
+
     Cesium.SatelliteCoverageSimulation = SatelliteCoverageSimulation
     // 单击
     _self.removeST()
     _self.loadCZML().then(() => {
-      _self.viewImage()
+      // _self.viewImage()
     })
+  }
+
+  drawShape (positionData) {
+    let shape
+    // 当positionData为数组时绘制最终图，如果为function则绘制动态图
+    let arr = typeof positionData.getValue === 'function' ? positionData.getValue(0) : positionData
+    shape = this.CoreV.entities.add({
+      name: 'Blue translucent, rotated, and extruded ellipse with outline',
+      rectangle: {
+        coordinates: new Cesium.CallbackProperty(function () {
+          let obj = Cesium.Rectangle.fromCartesianArray(arr)
+          return obj
+        }, false),
+        material: Cesium.Color.RED.withAlpha(0.5)
+      }
+    })
+
+    return shape
   }
 
   async loadCZML () {
@@ -114,6 +141,7 @@ export default class SatelliteTransit {
     let _self = this
     const res = await SubscribeModel.subscribableSatList()
     const { data: { info } } = res
+    console.log(info)
     const satelliteIds = []
     const satelliteNames = []
     info.forEach(v => {
@@ -144,20 +172,26 @@ export default class SatelliteTransit {
   /**
    * 回显图形
    * */
-  viewImage () {
-    const _self = this
-    let redRectangle = _self.CoreV.entities.add({
-      name: '18号过境地点',
-      rectangle: {
-        coordinates: Cesium.Rectangle.fromDegrees(
-          110.0,
-          20.0,
-          130.0,
-          25.0
-        ),
-        material: Cesium.Color.RED.withAlpha(0.5)
-      }
-    })
+  viewImage (feat) {
+    console.log(feat)
+    const coord = {
+      lon: feat.geometry.coordinates[0],
+      lat: feat.geometry.coordinates[1],
+      height: feat.geometry.coordinates[2]
+    }
+    CesiumBillboard.fromDegrees(this.CoreV, coord)
+    // let redRectangle = _self.CoreV.entities.add({
+    //   name: '18号过境地点',
+    //   rectangle: {
+    //     coordinates: Cesium.Rectangle.fromDegrees(
+    //       110.0,
+    //       20.0,
+    //       130.0,
+    //       25.0
+    //     ),
+    //     material: Cesium.Color.RED.withAlpha(0.5)
+    //   }
+    // })
   }
 
   /**
@@ -253,5 +287,34 @@ export default class SatelliteTransit {
     _self.handlerAction.destroy()
     _self.handlerAction = null
     _self.EntityObj = []
+  }
+
+  // cesium 笛卡尔坐标系转WGS84坐标系
+  getLolat (position) {
+    if (position) {
+      let gonPoints = []
+      position.forEach((point, index) => {
+        let cartesian = new Cesium.Cartesian3(
+          point.x,
+          point.y,
+          point.z
+        )
+        let cartographic = Cesium.Cartographic.fromCartesian(
+          cartesian
+        )
+        let lat = Cesium.Math.toDegrees(
+          cartographic.latitude
+        ).toFixed(6)
+        let lng = Cesium.Math.toDegrees(
+          cartographic.longitude
+        ).toFixed(6)
+        let alt = cartographic.height
+        gonPoints.push(lng)
+        gonPoints.push(lat)
+      })
+      return gonPoints
+    } else {
+      return []
+    }
   }
 }

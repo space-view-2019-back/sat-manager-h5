@@ -1,15 +1,9 @@
 <template>
   <div class="map-cesium">
     <!--    <div class="btn">-->
-    <!--      <button class="btn_01">初始化</button>-->
-    <!--      <button class="btn_02">开始飞行</button>-->
-    <!--      <button class="btn_03">暂停飞行</button>-->
-    <!--      <button class="btn_04">向前飞行</button>-->
-    <!--      <button class="btn_05">向后飞行</button>-->
-    <!--      <button class="btn_06">加速</button>-->
     <!--      <button class="btn_07">清除</button>-->
     <!--    </div>-->
-    <div id="formContainer" class="form-container" v-if="show">
+    <div v-if="show" id="formContainer" class="form-container">
       <el-form
         :model="form"
         label-position="left"
@@ -63,28 +57,35 @@
         </el-form-item>
       </el-form>
     </div>
+    <cesiumDrawViewer ref='marker'></cesiumDrawViewer>
     <div id="cesiumContainer" class="fullSize"></div>
-    <el-tooltip effect="dark" :content="isOpen ? '收缩表格' : '展开表格'" class="map-table-view-open" placement="top-end">
+    <el-tooltip :content="isOpen ? '收缩表格' : '展开表格'" class="map-table-view-open" effect="dark" placement="top-end">
       <el-button
-        type="text"
-        class="change-width"
-        @click="isOpen = !isOpen"
         :icon="isOpen ? 'el-icon-caret-top' : 'el-icon-caret-bottom'"
+        class="change-width"
+        type="text"
+        @click="isOpen = !isOpen"
       />
     </el-tooltip>
-    <div class="map-table-view" :class="{'is-open': isOpen}">
-      <tags></tags>
+    <div :class="{'is-open': isOpen}" class="map-table-view">
+      <tags @remove="remove" @removeOne="removeOne" @deleteResult="deleteResult"></tags>
     </div>
   </div>
 </template>
 
 <script>
-// import * as Cesium from 'cesium/Source/Cesium.js'
 import Ready from './plugin/ready'
 import SatelliteTransit from './plugin/satelliteTransit'
 import Tags from './Tags'
 import { mapGetters } from 'vuex'
+import GraphicManager from './plugin/GraphicManager'
+import { CesiumPolygon } from './plugin/Graphic'
+import cesiumDrawViewer from './cesiumDrawViewer'
+import moment from 'moment'
+import store from 'store/store'
+import { cloneDeep } from 'lodash'
 
+let graphicManager = null
 export default {
   name: 'mapCesium',
   mounted () {
@@ -98,6 +99,7 @@ export default {
         140.0, // 西
         60.0 // 北
       )
+      // 加载高德地图
       let url =
         'https://webst02.is.autonavi.com/appmaptile?style=6&x={x}&y={y}&z={z}'
       const viewer = new Cesium.Viewer('cesiumContainer', {
@@ -108,19 +110,34 @@ export default {
           url
         })
       })
+      window.viewer = viewer
+      that.$refs.marker.init(viewer)
+      viewer.imageryLayers.addImageryProvider(new Cesium.UrlTemplateImageryProvider({
+        url: 'http://webst02.is.autonavi.com/appmaptile?x={x}&y={y}&z={z}&lang=zh_cn&size=1&scale=1&style=8',
+        layer: 'tdtAnnoLayer',
+        style: 'default',
+        format: 'image/jpeg',
+        tileMatrixSetID: 'GoogleMapsCompatible'
+      }))
+      // 禁止双击zoom
+      viewer.cesiumWidget.screenSpaceEventHandler.removeInputAction(
+        Cesium.ScreenSpaceEventType.LEFT_DOUBLE_CLICK
+      )
+      viewer.scene.postProcessStages.fxaa.enabled = false
+      graphicManager = new GraphicManager(viewer)
+      // 几何图形要依附于模型必须开启depthTestAgainstTerrain
+      viewer.scene.globe.depthTestAgainstTerrain = true
       const sat = new SatelliteTransit(viewer)
       that.sat = sat
       sat.initST()
-      // 手动点击
-      // const d1 = document.getElementsByClassName('btn_01')[0]
-      // d1.addEventListener('click', function () {
-      //   sat.initST()
-      // })
+      that.viewLocalCesium()
+      that.viewLocalResult()
+      window.viewer.camera.flyHome(0)
     })
-    // window.viewer.camera.flyHome(0)
   },
   components: {
-    Tags
+    Tags,
+    cesiumDrawViewer
   },
   data () {
     return {
@@ -130,16 +147,28 @@ export default {
       },
       show: this.tipShow,
       satellite: null,
-      isOpen: true
+      isOpen: true,
+      winPos: {
+        x: 0,
+        y: 0
+      },
+      markerManager: null
     }
   },
   computed: {
-    ...mapGetters(['tipShow'])
+    ...mapGetters(['tipShow', 'geoJsonList', 'resultList'])
   },
   watch: {
     tipShow (newData) {
-      if (newData.show) {
-        const { heading = 0, roll = 0, pitch = 0, angle1 = 0, angle2 = 0 } = this.sat.satelliteCoverageSimulationMap[newData.satellite]
+      const satelliteInfo = this.sat.satelliteCoverageSimulationMap[newData.satellite] || null
+      if (newData.show && satelliteInfo) {
+        const {
+          heading = 0,
+          roll = 0,
+          pitch = 0,
+          angle1 = 0,
+          angle2 = 0
+        } = satelliteInfo
         this.form = {
           heading,
           roll,
@@ -149,14 +178,132 @@ export default {
         }
         this.satellite = newData.satellite
       }
-      this.show = newData.show
+      if (newData.show && !satelliteInfo) {
+        this.show = false
+      } else {
+        this.show = newData.show
+      }
+    },
+    // 分享完成返回的数据
+    geoJsonList (newData = []) {
+      if (newData.length > 0) {
+        console.log(newData)
+        // const { startArea, visibleArea, endArea } = newData[0]
+        // const obj = {
+        //   name: '开始可视',
+        //   data: startArea
+        // }
+        // const obj1 = {
+        //   name: '结束可视',
+        //   data: endArea
+        // }
+        // const obj2 = {
+        //   name: '可视范围',
+        //   data: visibleArea
+        // }
+        // const arr = [obj, obj1, obj2]
+        // arr.forEach(v => {})
+        const features1 = newData[0].startAreaGeoJson.features[0]
+        const features2 = newData[0].visibleAreaGeoJson.features[0]
+        const features3 = newData[0].endAreaGeoJson.features[0]
+        const features = [features1, features2, features3]
+        // this.$refs.marker.viewLocalCesium(features)
+        // viewImport
+        this.$refs.marker.viewImport(features)
+        this.getResult()
+      }
     }
   },
   methods: {
+    // 获取结果
+    getResult () {
+      const managers = this.$refs.marker.getResult()
+      const arr = []
+      const createTime = moment().format('YYYY-MM-DD HH:mm:ss')
+      // for (let m of managers) {
+      //   arr.push(m.toGeoJson())
+      // }
+      managers.forEach((value, key) => {
+        const index = this.resultList.map(v => v.id).indexOf(key)
+        if (index < 0) {
+          const data = []
+          value.forEach(v => {
+            data.push(v?.toGeoJson())
+          })
+          const obj = {
+            id: key,
+            data,
+            createTime
+          }
+          arr.push(obj)
+        }
+      })
+      const newDarr = [...this.resultList, ...arr]
+      console.log(newDarr)
+      store.dispatch('imagingPlanning/setResultList', newDarr)
+    },
+    // 删除结果
+    deleteResult (ids = []) {
+      ids.forEach(id => {
+        const index = this.resultList.map(v => v.id).indexOf(id)
+        if (index > -1) {
+          this.resultList.splice(index, 1)
+        }
+      })
+      this.$refs.marker.deleteResult(ids)
+      store.dispatch('imagingPlanning/setResultList', this.resultList)
+    },
+    // 回显分析结果
+    viewLocalResult () {
+      const data = cloneDeep(this.resultList)
+      const features = data.map(item => item.data)
+      features.forEach((item, index) => {
+        const id = data[index]?.id
+        this.$refs.marker.viewImport(item, id)
+      })
+    },
+    // 回显目标
+    viewLocalCesium () {
+      // 回显目标
+      const data = JSON.parse(localStorage.getItem('targetTable')) || []
+      const features = []
+      data.forEach(v => {
+        const { id, createTime, data = [] } = v
+        const obj = {
+          id,
+          createTime,
+          data
+        }
+        features.push(obj)
+      })
+      this.$refs.marker.viewLocalCesium(features)
+    },
     setData (value, title) {
       if (this.sat && this.satellite !== null) {
         this.sat.satelliteCoverageSimulationMap[this.satellite][title] = value
       }
+    },
+    remove () {
+      this.$refs.marker.removeAll()
+    },
+    removeOne (data) {
+      this.$refs.marker.removeOne(data)
+    },
+    edit () {
+      this.sat.noEdit = false
+      // graphicManager.heightReference = this.graphicHeight
+      const option = CesiumPolygon.defaultStyle
+      option.outline = true
+      option.outlineColor = Cesium.Color.fromCssColorString(
+        'rgba(247,224,32,1)'
+      )
+      // option.outlineWidth = parseInt(this.outlineWidth)
+      // option.color = Cesium.Color.fromCssColorString(this.polygonColor);
+      graphicManager.material = Cesium.Color.fromCssColorString(
+        'rgba(247,224,32,0.5)'
+      )
+      graphicManager.style = option
+      graphicManager.createPolygon()
     }
   }
 }
@@ -194,10 +341,12 @@ export default {
       color: #ffffff;
     }
   }
+
   .is-open {
-    height: auto!important;
-    padding: 20px!important;
+    height: auto !important;
+    padding: 20px !important;
   }
+
   .map-table-view-open {
     position: absolute;
     top: 0;
@@ -205,6 +354,7 @@ export default {
     font-size: 48px;
     z-index: 9989;
   }
+
   .map-table-view {
     height: 0;
     overflow: hidden;
