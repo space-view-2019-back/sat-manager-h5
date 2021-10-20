@@ -9,7 +9,7 @@
       style="width: 100%"
       @selection-change="handleSelectionChange"
     >
-      <el-table-column v-if="isShowSelection" type="selection" width="55"></el-table-column>
+      <el-table-column v-if="isShowSelection" type="selection" width="45"></el-table-column>
       <el-table-column v-if="isShowIndex" label="序号" type="index" width="55"></el-table-column>
       <template v-for="(item, index) in tableColumn">
         <el-table-column
@@ -61,7 +61,7 @@ export default {
     configWidth: {
       type: Number,
       default: () => {
-        return 120
+        return 160
       }
     },
     tableData: {

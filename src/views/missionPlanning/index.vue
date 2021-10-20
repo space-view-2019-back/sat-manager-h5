@@ -6,11 +6,11 @@
     <!-- 任务规划条件 -->
     <ConditionBar class="condition-bar"/>
     <!-- 成像规划 -->
-    <template v-if="taskType === '成像'">
-      <imaging-planning/>
+    <template>
+      <imaging-planning v-show="taskType === '成像'"/>
     </template>
     <!-- 任务规划区 -->
-    <template v-else>
+    <template v-if="taskType !== '成像'">
       <div v-if="satellite" class="planning-container">
         <div class="left">
           <TargetSelect class="target-select"/>

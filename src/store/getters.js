@@ -11,7 +11,8 @@ const getters = {
   selectedPkgNamesInTab: state => state.realTimeDisplay.selectedPkgNamesInTab,
   pageNameChartTabs: state => state.realTimeDisplay.pageNameChartTabs,
   activeTab: state => state.realTimeDisplay.activeTab,
-  pkgArr: state => state.realTimeDisplay.pkgArr
+  pkgArr: state => state.realTimeDisplay.pkgArr,
+  tipShow: state => state.imagingPlanning.tipShow
 }
 
 export default getters

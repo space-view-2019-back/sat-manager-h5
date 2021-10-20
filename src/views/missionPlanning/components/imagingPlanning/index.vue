@@ -1,14 +1,15 @@
 <template>
   <div class="imaging-main">
-    <map-box></map-box>
+    <map-cesium></map-cesium>
   </div>
 </template>
 <script>
-import mapBox from './MapBox.vue'
+// import mapBox from './MapBox.vue'
+import mapCesium from './mapCesium'
 export default {
   name: 'ImagingPlanning',
   components: {
-    mapBox
+    mapCesium
   }
 }
 </script>

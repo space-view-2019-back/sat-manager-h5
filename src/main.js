@@ -41,8 +41,9 @@ import VueClipboard from 'vue-clipboard2'
 import Router from 'vue-router'
 /* 23所密钥监听 */
 import listen23Promise from 'utils/listen23Promise'
+import '@/assets/css/iconfont.css'
 /* 前端更新提示 femessage/update-popup */
-import '@femessage/update-popup/app/main'
+// import '@femessage/update-popup/app/main'
 
 Vue.use(directives)
 Vue.use(ElementUI)
@@ -52,7 +53,8 @@ Vue.use(SlideVerify)
 Vue.use(animated)
 Vue.use(VueCesium, {
   cesiumPath: './Cesium/Cesium.js',
-  accessToken: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJqdGkiOiIzNjhhZGYyMi05NzVjLTQ4MTktYjcwMS02NDVlNDBiMTYyZDAiLCJpZCI6MjU0MzEsInNjb3BlcyI6WyJhc3IiLCJnYyJdLCJpYXQiOjE1ODU5MDM3MTV9.EwAoTZtUEnBIAg49S1wuNpB6ZQ72rmPTqIEE9Ld_ugw'
+  accessToken:
+    'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJqdGkiOiIzNjhhZGYyMi05NzVjLTQ4MTktYjcwMS02NDVlNDBiMTYyZDAiLCJpZCI6MjU0MzEsInNjb3BlcyI6WyJhc3IiLCJnYyJdLCJpYXQiOjE1ODU5MDM3MTV9.EwAoTZtUEnBIAg49S1wuNpB6ZQ72rmPTqIEE9Ld_ugw'
 })
 Vue.use(VueClipboard)
 

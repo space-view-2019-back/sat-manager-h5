@@ -503,7 +503,7 @@ export default {
     top: 20px;
     right: 60px;
     z-index: 999;
-    background-color: rgba(255, 255, 255, 0.9);
+    background-color: rgba(255, 255, 255, 0.6);
     box-shadow: 0 0 50px 2px rgba(0, 0, 0, 0.3);
     padding: 20px;
     width: 520px;
