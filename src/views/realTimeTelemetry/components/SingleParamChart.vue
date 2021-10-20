@@ -98,6 +98,7 @@ export default {
           {
             name: `${this.param.paraName}(${this.param.paraCode})`,
             type: 'line',
+            step: 'start',
             sampling: 'lttb',
             showSymbol: false,
             data: []

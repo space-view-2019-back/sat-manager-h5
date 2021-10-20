@@ -81,7 +81,7 @@ export default {
         let obj = {
           startTime: item.scheduledStartTime,
           endTime: item.scheduledEndTime,
-          station: item.station.name,
+          station: item.receiveStation.name,
           satellite: item.satellite.enName,
           type: item.taskType === 2 ? '数传' : '测控',
           state: '未过境'
