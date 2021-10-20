@@ -84,7 +84,6 @@ export default class SatelliteTransit {
             return false
           }
           _self.pickedFeature = _self.mouseManager.piObj(e.position)
-          console.log(_self.pickedFeature)
           if (_self.pickedFeature && _self.pickedFeature.id._id) {
             store.commit('imagingPlanning/SET_TIP_SHOW', {
               show: true,
@@ -141,7 +140,6 @@ export default class SatelliteTransit {
     let _self = this
     const res = await SubscribeModel.subscribableSatList()
     const { data: { info } } = res
-    console.log(info)
     const satelliteIds = []
     const satelliteNames = []
     info.forEach(v => {
@@ -173,7 +171,6 @@ export default class SatelliteTransit {
    * 回显图形
    * */
   viewImage (feat) {
-    console.log(feat)
     const coord = {
       lon: feat.geometry.coordinates[0],
       lat: feat.geometry.coordinates[1],
@@ -203,7 +200,6 @@ export default class SatelliteTransit {
     if (_self.satelliteAll.length === 0) {
       return false
     }
-    console.log(_self.satelliteAll)
     for (let i = 0; i < _self.satelliteAll.length; i++) {
       let cartesian = _self.satelliteAll[i].position.getValue(
         _self.STClock.currentTime
@@ -268,7 +264,6 @@ export default class SatelliteTransit {
     } catch (error) {
       console.log(error)
     }
-    console.log('完毕')
   }
 
   /**

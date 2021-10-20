@@ -984,7 +984,7 @@ class CesiumPolygon extends BaseGraphic {
    * 多边形默认样式
    */
   static defaultStyle = {
-    material: new Cesium.Color.fromCssColorString('rgba(247,224,32,0.5)'),
+    material: new Cesium.Color.fromCssColorString('rgba(247,224,32,0.2)'),
     outline: true,
     outlineColor: new Cesium.Color.fromCssColorString('rgba(255,247,145,1)'),
     outlineWidth: 2,

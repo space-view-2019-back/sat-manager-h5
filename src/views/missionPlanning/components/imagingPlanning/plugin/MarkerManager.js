@@ -63,7 +63,7 @@ export default class MarkerManager {
   }
 
   init (viewer) {
-    if (viewer instanceof Cesium.Viewer === false) {
+    if (!(viewer instanceof Cesium.Viewer)) {
       throw new Error('viewer不是一个有效的Cesium Viewer对象.')
     }
     this.viewer = viewer
@@ -433,14 +433,12 @@ export default class MarkerManager {
   }
 
   import (feat) {
-    console.log('不支持')
     if (feat.geometry.type.toUpperCase() !== 'POINT') {
       throw new Error('无效的数据类型.')
     }
     const id = this.generateId()
     let marker
     if (feat.properties.mtype === GraphicType.LABEL) {
-      console.log(1)
       const lopts = CesiumLabel.defaultStyle
       lopts.position = Cesium.Cartesian3.fromDegrees(
         ...feat.geometry.coordinates
@@ -448,7 +446,6 @@ export default class MarkerManager {
       lopts.text = feat.properties.name
       marker = new CesiumLabel(this._viewer, lopts)
     } else {
-      console.log(2)
       const coord = {
         lon: feat.geometry.coordinates[0],
         lat: feat.geometry.coordinates[1],

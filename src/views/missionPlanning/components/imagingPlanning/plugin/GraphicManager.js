@@ -554,7 +554,8 @@ class GraphicManager {
     saveAs(blob, type + parseInt(Cesium.getTimestamp()) + '.geojson')
   }
 
-  import (feat, oldId, time) {
+  import (feat, oldId, time, position = CesiumPolygon.defaultStyle) {
+    const color = Cesium.Color.fromCssColorString('rgba(198,111,53,0.7)')
     const id = oldId || this.generateId()
     let graphic
     let coordinates
@@ -574,6 +575,8 @@ class GraphicManager {
         console.log(e)
       }
     } else if (feat.geometry.type.toUpperCase() === 'POLYGON') {
+
+      position.material = position.outlineColor = color
       coordinates = feat.geometry.coordinates[0]
       for (let c of coordinates) {
         positions.push({
@@ -603,15 +606,26 @@ class GraphicManager {
     return graphic
   }
 
-  viewImport (feats = [], oldId) {
+  viewImport (feats = [], oldId, options = CesiumPolygon.defaultStyle) {
     let id = oldId || this.generateId()
-    console.log(id, oldId)
     let graphic
     let coordinates
     let positions = []
     // 当前数组处理结果集合
     const arr = []
-    feats.forEach(feat => {
+    // options.positions = this.positions
+    const colorArr = [
+      Cesium.Color.fromCssColorString('rgba(32,201,151,0.5)'),
+      Cesium.Color.fromCssColorString('rgba(153,233,242,0.5)'),
+      Cesium.Color.fromCssColorString('rgba(126,22,151,0.5)'),
+      Cesium.Color.fromCssColorString('rgba(195,74,154,0.5)'),
+      Cesium.Color.fromCssColorString('rgba(186,200,255,0.5)')
+    ]
+    // options.material = options.material
+    // options.outlineWidth = this.style.outlineWidth || options.outlineWidth
+    // options.outlineColor = this.style.outlineColor || options.outlineColor
+    feats.forEach((feat, index) => {
+      options.material = options.outlineColor = colorArr[index]
       if (feat.geometry.type.toUpperCase() === 'LineString'.toUpperCase()) {
         coordinates = feat.geometry.coordinates
         for (let c of coordinates) {
@@ -663,7 +677,6 @@ class GraphicManager {
       this.result.forEach((value, key) => {
         if (id === key) {
           for (let v of value) {
-            console.log(v)
             v.remove()
             v.destroy()
           }
@@ -684,7 +697,6 @@ class GraphicManager {
   removeAll () {
     const values = this.manager.values()
     for (let v of values) {
-      console.log(v)
       v.remove()
       v.destroy()
     }

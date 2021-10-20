@@ -600,7 +600,6 @@ export default {
       this.cesiumViewer = viewer
       this._viewer = viewer
       document.addEventListener('addEvent', function (e) {
-        console.log(e)
         if (
           graphicManager.has(e.detail.mid) ||
           self.$refs.markerManager.has(e.detail.mid)
@@ -638,8 +637,6 @@ export default {
         self.cesiumViewer.scene.globe.depthTestAgainstTerrain =
           self._depthTestAgainstTerrain
       })
-
-      this.initStyle()
     },
     syncColor (parent, color) {
       const parents = [parent]
@@ -801,7 +798,6 @@ export default {
           }
           try {
             const features = JSON.parse(this.result).features
-            console.log(features)
             for (let feat of features) {
               if (feat.geometry.type.toUpperCase() === 'POINT') {
                 self.$refs.markerManager.import(feat)
@@ -839,7 +835,6 @@ export default {
     viewLocalCesium (features, id = null) {
       try {
         for (let feat of features) {
-          console.log(feat)
           if (feat.data.geometry.type.toUpperCase() === 'POINT') {
             self.$refs.markerManager.import(feat.data)
           } else {
@@ -851,8 +846,8 @@ export default {
       }
     },
     // 回显保存在本地的目标
-    viewImport (feature, id = null) {
-      graphicManager.viewImport(feature, id)
+    viewImport (feature, id = null, option = null) {
+      graphicManager.viewImport(feature, id, option)
     },
     // 删除结果
     deleteResult (ids) {
@@ -1053,7 +1048,6 @@ export default {
       graphicManager.material = Cesium.Color.fromCssColorString(
         this.polygonColor
       )
-      console.log(option)
       graphicManager.style = option
     },
     setLineMaterial (material, color) {

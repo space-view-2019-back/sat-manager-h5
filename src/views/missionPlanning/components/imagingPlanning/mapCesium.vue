@@ -86,6 +86,7 @@ import store from 'store/store'
 import { cloneDeep } from 'lodash'
 
 let graphicManager = null
+const colorArr = ['32,201,151,0.5', '186,200,255,0.5', '153,233,242,0.5', '126,22,151,0.5', '195,74,154,0.5']
 export default {
   name: 'mapCesium',
   mounted () {
@@ -130,8 +131,15 @@ export default {
       const sat = new SatelliteTransit(viewer)
       that.sat = sat
       sat.initST()
-      that.viewLocalCesium()
-      that.viewLocalResult()
+      try {
+        // 做个延时，不然在下午5点后回显图形会出现蜜汁错误
+        setTimeout(() => {
+          that.viewLocalCesium()
+          that.viewLocalResult()
+        }, 1500)
+      } catch (e) {
+        console.log(e)
+      }
       window.viewer.camera.flyHome(0)
     })
   },
@@ -187,7 +195,6 @@ export default {
     // 分享完成返回的数据
     geoJsonList (newData = []) {
       if (newData.length > 0) {
-        console.log(newData)
         // const { startArea, visibleArea, endArea } = newData[0]
         // const obj = {
         //   name: '开始可视',
@@ -239,7 +246,6 @@ export default {
         }
       })
       const newDarr = [...this.resultList, ...arr]
-      console.log(newDarr)
       store.dispatch('imagingPlanning/setResultList', newDarr)
     },
     // 删除结果
@@ -267,7 +273,7 @@ export default {
       // 回显目标
       const data = JSON.parse(localStorage.getItem('targetTable')) || []
       const features = []
-      data.forEach(v => {
+      data.forEach((v, index) => {
         const { id, createTime, data = [] } = v
         const obj = {
           id,
