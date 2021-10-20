@@ -39,8 +39,10 @@ import VueCesium from 'vue-cesium'
 import VueClipboard from 'vue-clipboard2'
 /* VueRouter */
 import Router from 'vue-router'
-
+/* 23所密钥监听 */
 import listen23Promise from 'utils/listen23Promise'
+/* 前端更新提示 femessage/update-popup */
+import '@femessage/update-popup/app/main'
 
 Vue.use(directives)
 Vue.use(ElementUI)

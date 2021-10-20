@@ -416,7 +416,7 @@ export default {
         .change-width {
           position: absolute;
           right: 10px;
-          top: 0;
+          top: 50%;
           font-size: 20px;
           color: #C0C4CC;
           z-index: 999;

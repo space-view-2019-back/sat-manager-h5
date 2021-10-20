@@ -1,5 +1,6 @@
 const path = require('path')
-
+const UpdatePopup = require('@femessage/update-popup')
+const Timestamp = new Date().getTime()
 function resolve (dir) {
   // path.join(String[]) 用于将字符串拼接成路径，字符串中间加上'\'用于分割父子目录
   return path.join(__dirname, dir)
@@ -20,6 +21,8 @@ module.exports = {
   lintOnSave: false,
   /* webpack 配置进行更细粒度的修改  https://cli.vuejs.org/zh/config/#chainwebpack */
   chainWebpack: (config) => {
+    // 通过 femessage-update-popup 实现版本更新提示
+    config.plugin('femessage-update-popup').use(UpdatePopup, [{ auto: true }])
     // 修改文件引入自定义路径
     config.resolve.alias
       // .set('@', resolve('src')) // vue-cli3默认设置就是@对应src
@@ -46,6 +49,12 @@ module.exports = {
     https: false,
     hotOnly: false
   },
+  configureWebpack: { // webpack 配置
+    output: { // 输出重构  打包编译后的 文件名称  【模块名称.版本号.时间戳】
+      filename: `assets/js/[name].${Timestamp}.js`,
+      chunkFilename: `assets/js/[name].${Timestamp}.js`
+    }
+  },
   /* pwa配置 */
   pwa: {
     iconPaths: {
@@ -55,5 +64,5 @@ module.exports = {
       maskIcon: 'favicon.ico',
       msTileImage: 'favicon.ico'
     }
-  },
+  }
 }
