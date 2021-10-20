@@ -34,7 +34,8 @@
       <ux-table-column v-if="searchCondition.timeType===2"
                        align="center" field="insertTime" min-width="150" title="插入时间"/>
       <template v-for="param in searchCondition.selectedParams">
-        <ux-table-column :key="param.id" :min-width="getColumnWidth(param.paraName)" :title="param.paraName" align="center"
+        <ux-table-column :key="param.id" :min-width="getColumnWidth(param.paraName)" :title="param.paraName"
+                         align="center"
                          resizable>
           <template slot-scope="{ row }">
             <div :style="{'text-align':param.paraName==='指令上注信息'?'left':'center',...getParaValueStyle(row,param.id)}"
@@ -79,7 +80,7 @@
       width="40%">
       <el-checkbox-group v-model="checkList">
         <template v-for="item in searchCondition.selectedParams">
-            <el-checkbox :key="item.id" :label="item.id"> {{item.paraName}} </el-checkbox>
+          <el-checkbox :key="item.id" :label="item.id"> {{ item.paraName }}</el-checkbox>
         </template>
       </el-checkbox-group>
       <span slot="footer" class="dialog-footer">
@@ -172,6 +173,7 @@ export default {
       } else {
         paramIds = this.checkList
       }
+      paramIds = paramIds.filter(e => Number(e) > 0)
       let promise = ParamDataModel.exportToExcel(this.satellite.id, paramIds, dataType, timeType
         , [timeRange[0], timeRange[1]], isShowInstructionInfo)
       promise.then(response => exportUtil.exportExcel(response.data, response))
@@ -319,10 +321,10 @@ export default {
     },
     getTableHeight () {
       // let routerViewContainer = document.getElementsByClassName('el-main')[0]
-        let routerViewContainer = this.innerHeight
-        // const operationContainerHeight = 50
-        // const paginationContainerHeight = 32
-        // ParamQueryTable组件占router-view的86.7%，10为预留的余量
+      let routerViewContainer = this.innerHeight
+      // const operationContainerHeight = 50
+      // const paginationContainerHeight = 32
+      // ParamQueryTable组件占router-view的86.7%，10为预留的余量
       // return routerViewContainer.offsetHeight * 0.867 - operationContainerHeight - paginationContainerHeight - 10
       return routerViewContainer - 265
     }
@@ -338,6 +340,7 @@ export default {
     align-items: center;
     justify-content: space-between;
     height: 42px;
+
     > span {
       color: #A6A6A6;
       padding-right: 2%;
