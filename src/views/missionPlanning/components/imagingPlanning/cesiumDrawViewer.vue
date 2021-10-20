@@ -2,7 +2,7 @@
   <div v-show="visible" id="drawtoolPanel">
     <el-container>
       <el-header id="drawtoolHead">
-        <span>基础标绘</span>
+        <span>基础标绘(点击鼠标右键完成绘制)</span>
         <span
           class="closebtn iconfont icondelete"
           @click="$emit('closeEvent')"
