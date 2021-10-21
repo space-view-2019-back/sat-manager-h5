@@ -11,7 +11,7 @@ export default {
    * @param tleLine2 两行数行2
    */
   analyseStationVisibility (stations, startTime, endTime, tleLine1, tleLine2) {
-    return axios.post(`${globalVariable.baseUrl.satManager}/sat-task/orekit/analyseStationVisibility`, {
+    return axios.post(`${globalVariable.baseUrl.satManager}/sat-orekit/orekit/analyseStationVisibility`, {
       stations: JSON.stringify(stations),
       startTime: startTime,
       endTime: endTime,
@@ -25,6 +25,6 @@ export default {
    * 区域目标可见性分析接口
    */
   analyseAreaVisibility (params) {
-    return axios.postJson(`${globalVariable.baseUrl.satManager}/sat-task/orekit/analyseAreaVisibility`, JSON.stringify(params))
+    return axios.postJson(`${globalVariable.baseUrl.satManager}/sat-orekit/orekit/analyseAreaVisibility`, JSON.stringify(params))
   }
 }
