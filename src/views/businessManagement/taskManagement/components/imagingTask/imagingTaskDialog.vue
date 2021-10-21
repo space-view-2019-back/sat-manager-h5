@@ -151,9 +151,10 @@ import TemplateDisplay from 'views/missionPlanning/components/settingDialog/Temp
 
 import SatelliteModel from 'api/sat-satellite/SatelliteModel'
 import SatelliteStationModel from 'api/sat-satellite/SatelliteStationModel'
-import apiModel from 'api/sat-task/imagingTaskModel'
+import ImagingTaskModel from 'api/sat-task/ImagingTaskModel'
 import InstructionTemplateModel from 'api/sat-instruction/InstructionTemplateModel'
 import { cloneDeep } from 'lodash'
+
 export default {
   name: 'imagingTaskDialog',
   components: {
@@ -267,7 +268,7 @@ export default {
      * 删除数传任务
      */
     async removeCurrentTask () {
-      let promise = await apiModel.delImagingTask(this.currentTask.id)
+      let promise = await ImagingTaskModel.delImagingTask(this.currentTask.id)
       if (promise.data.status) {
         this.$toastUtil.showMessage('数传任务删除成功！', 'success')
         this.visible = false
@@ -301,7 +302,7 @@ export default {
         actualEndTime,
         type: type.join(',')
       }]
-      let promise = await apiModel.addImagingTask(params)
+      let promise = await ImagingTaskModel.addImagingTask(params)
       if (promise.data.status) {
         this.$toastUtil.showSuccessMessage(`成像任务${this.modeMap[this.mode]}成功`)
         this.refreshDataTransmissionTaskTable()

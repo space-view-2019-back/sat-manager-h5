@@ -3,7 +3,7 @@ import globalVariable from 'utils/globalVariable'
 
 export default {
   /**
-   * 不分页查询数传,测控任务列表
+   * 地面站可见性分析接口
    * @param stations 地面站List
    * @param startTime 可见性分析开始时间
    * @param endTime 可见性分析结束时间
@@ -20,5 +20,11 @@ export default {
         tleLine2: tleLine2
       })
     })
+  },
+  /**
+   * 区域目标可见性分析接口
+   */
+  analyseAreaVisibility (params) {
+    return axios.postJson(`${globalVariable.baseUrl.satManager}/sat-task/orekit/analyseAreaVisibility`, JSON.stringify(params))
   }
 }

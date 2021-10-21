@@ -52,7 +52,7 @@
 </template>
 
 <script>
-import apiModel from 'api/sat-task/imagingTaskModel'
+import ImagingTaskModel from 'api/sat-task/ImagingTaskModel'
 import imagingTaskDialog from './imagingTaskDialog'
 import heightMinix from 'utils/heightMinix'
 import { mapState } from 'vuex'
@@ -109,7 +109,7 @@ export default {
         scheduledEndTime,
         page: this.page
       }
-      const res = await apiModel.imagingTasklistPaging(query)
+      const res = await ImagingTaskModel.imagingTasklistPaging(query)
       const {
         data: {
           info: {

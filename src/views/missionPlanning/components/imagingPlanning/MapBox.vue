@@ -32,7 +32,7 @@
 import 'leaflet/dist/leaflet.css'
 import 'leaflet-draw/dist/leaflet.draw.css'
 import Tags from './Tags'
-import TargetModel from '@/api/sat-task/targetModel'
+import TargetModel from '@/api/sat-task/TargetModel'
 import store from 'store/store'
 // 取当前时间
 import moment from 'moment'

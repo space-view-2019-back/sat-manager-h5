@@ -202,13 +202,11 @@
 <script>
 import CommonHeader from './CommonHeader'
 import CommonTable from './CommonTable'
-import TargetModel from '@/api/sat-task/targetModel'
+import OrekitModel from 'api/sat-orekit/OrekitModel'
 import { mapGetters, mapState } from 'vuex'
 import store from 'store/store'
 import moment from 'moment'
 import SubscribeModel from 'api/sat-user/SubscribeModel'
-// 引入防抖函数
-// import { debounce } from 'lodash'
 
 export default {
   name: 'Tags',
@@ -352,7 +350,7 @@ export default {
       this.$message.info('分析中,分析完成后将在地图上显示')
       this.dialogVisible = false
       try {
-        const res = await TargetModel.analyseAreaVisibility(data)
+        const res = await OrekitModel.analyseAreaVisibility(data)
         const { data: { info = [] } } = res
         if (info.length > 0 && info[0].length > 0) {
           this.$message.success('分析成功')
@@ -385,7 +383,7 @@ export default {
       // this.targetTable = []
       /**
        *  二维专用
-         * this.manualList.forEach(v => {
+       * this.manualList.forEach(v => {
        * v?.remove()
        * })
        * store.dispatch('imagingPlanning/setManual', [])
@@ -418,8 +416,15 @@ export default {
       } **/
     },
     // 需求列表操作时事件 row当前行数据 index 当前行index列
-    optionEvent ({ event, row, index }) {
-      this[event]({ row, index })
+    optionEvent ({
+                   event,
+                   row,
+                   index
+                 }) {
+      this[event]({
+        row,
+        index
+      })
     },
     // 清除表格选择
     clearTableSelection (ref) {
