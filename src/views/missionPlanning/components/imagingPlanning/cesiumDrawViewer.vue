@@ -1,6 +1,6 @@
 <template>
   <div v-show="visible" id="drawtoolPanel">
-    <el-container>
+    <el-container v-show="false">
       <el-header id="drawtoolHead">
         <span>基础标绘(点击鼠标右键完成绘制)</span>
         <span
@@ -410,6 +410,26 @@
       type="file"
       @change="importfp"
     />
+    <div class="custom-toolbar">
+      <ul>
+        <li>
+          <i
+            :class="{ 'selected-graphic': menuSelected['MARKER'] }"
+            class="iconfont iconmarker icon-class"
+            title="添加标记"
+            @click="menuAction('MARKER')"
+          ></i>
+        </li>
+        <li>
+          <i
+            :class="{ 'selected-graphic': menuSelected['POLYGON'] }"
+            class="iconfont iconpolygon icon-class"
+            title="添加多边形(单击右键完成绘制)"
+            @click="menuAction('POLYGON')"
+          ></i>
+        </li>
+      </ul>
+    </div>
   </div>
 </template>
 <script>
@@ -536,7 +556,12 @@ export default {
       modelColor: '#FFFFFF',
       modelMixed: 0.5,
       modelSelectPanelvisible: false,
-      selectedModel: undefined
+      selectedModel: undefined,
+      addEvent: null,
+      stopEdit: null,
+      startEdit: null,
+      destroyEvent: null,
+      deleteEvent: null
     }
   },
   computed: {
@@ -573,11 +598,11 @@ export default {
       moveDiv('drawtoolPanel', 'drawtoolHead')
       $('#drawtoolPanel .el-color-picker__icon').addClass('iconfont iconcolor')
     })
-    if (this.viewer instanceof Cesium.Viewer) {
-      this.init(this.viewer)
-    } else if (window.viewer instanceof Cesium.Viewer) {
-      this.init(window.viewer)
-    }
+    // if (this.viewer instanceof Cesium.Viewer) {
+    //   this.init(this.viewer)
+    // } else if (window.viewer instanceof Cesium.Viewer) {
+    //   this.init(window.viewer)
+    // }
     this.$nextTick(() => {
       self.syncColor('markerColor', self.markerColor)
       self.syncColor('lineColor', self.lineColor)
@@ -591,31 +616,23 @@ export default {
         return
       }
       const self = this
-      this._depthTestAgainstTerrain = viewer.scene.globe.depthTestAgainstTerrain
-      this.$refs.markerManager.init(viewer)
-      graphicManager = new GraphicManager(viewer)
-      this.selectedModel = this.extendMarkerModel.length
-        ? this.extendMarkerModel[0].url
-        : undefined
-      this.cesiumViewer = viewer
-      this._viewer = viewer
-      document.addEventListener('addEvent', function (e) {
+
+      this.addEvent = function (e) {
         if (
           graphicManager.has(e.detail.mid) ||
           self.$refs.markerManager.has(e.detail.mid)
         ) {
           self.pushLayerManaer(e.detail.mtype, e.detail.mid, e.detail.mname)
         }
-      })
-      // 线段、多边形绘制完成
-      document.addEventListener('stopEdit', function () {
+      }
+      this.stopEdit = function () {
         self.menuSelected = {}
         self.editMode = false
         self.cesiumViewer.scene.globe.depthTestAgainstTerrain =
           self._depthTestAgainstTerrain
         self.$EventBus.$emit('stopEditSuccess')
-      })
-      document.addEventListener('startEdit', function (e) {
+      }
+      this.startEdit = function (e) {
         self.menuSelected = {}
         self.menuSelected[e.detail.graphicType] = true
         self.setControlByEvent(e)
@@ -624,19 +641,33 @@ export default {
         if (/.*MODEL.*/.test(self.graphicHeight)) {
           self.cesiumViewer.scene.globe.depthTestAgainstTerrain = true
         }
-      })
-      document.addEventListener('destroyEvent', function (e) {
+      }
+      this.destroyEvent = function (e) {
         self.$refs.layerManager.drop({ id: e.detail.mid })
         self.cesiumViewer.scene.globe.depthTestAgainstTerrain =
           self._depthTestAgainstTerrain
-      })
-      document.addEventListener('deleteEvent', function (e) {
+      }
+      this.deleteEvent = function (e) {
         self.menuSelected = {}
         self.editMode = false
         self.$refs.layerManager.drop({ id: e.detail.mid })
         self.cesiumViewer.scene.globe.depthTestAgainstTerrain =
           self._depthTestAgainstTerrain
-      })
+      }
+      this._depthTestAgainstTerrain = viewer.scene.globe.depthTestAgainstTerrain
+      this.$refs.markerManager.init(viewer)
+      graphicManager = new GraphicManager(viewer)
+      this.selectedModel = this.extendMarkerModel.length
+        ? this.extendMarkerModel[0].url
+        : undefined
+      this.cesiumViewer = viewer
+      this._viewer = viewer
+      document.addEventListener('addEvent', this.addEvent)
+      // 线段、多边形绘制完成
+      document.addEventListener('stopEdit', this.stopEdit)
+      document.addEventListener('startEdit', this.startEdit)
+      document.addEventListener('destroyEvent', this.destroyEvent)
+      document.addEventListener('deleteEvent', this.deleteEvent)
     },
     syncColor (parent, color) {
       const parents = [parent]
@@ -661,7 +692,7 @@ export default {
 
     pushLayerManaer (type, id, name) {
       checkComponent(this)
-      this.$refs.layerManager.insertLayer(type, id, name)
+     this.$refs.layerManager?.insertLayer(type, id, name)
     },
     modelThumb (item) {
       if (item.thumb) {
@@ -1206,6 +1237,14 @@ export default {
     modelMixed (n) {
       this.$refs.markerManager.setModel({ mixed: n })
     }
+  },
+  beforeDestroy () {
+    document.removeEventListener('addEvent', this.addEvent)
+    document.removeEventListener('stopEdit', this.stopEdit)
+    document.removeEventListener('startEdit', this.startEdit)
+    document.removeEventListener('destroyEvent', this.destroyEvent)
+    document.removeEventListener('deleteEvent', this.deleteEvent)
+    // window.viewer = null
   }
 }
 </script>
@@ -1228,8 +1267,8 @@ $font-size: 12px;
 #drawtoolPanel {
   position: absolute;
   width: $draw-panel-width;
-  top: 10px;
-  left: 10px;
+  top: 60px;
+  right: 680px;
   height: 85px;
   border-radius: $b-radius;
   /* border: 1px solid #01c5fd;
@@ -1321,6 +1360,7 @@ $font-size: 12px;
       height: 100%;
       box-sizing: border-box;
       list-style: none;
+      overflow: hidden;
 
       &:hover {
         i {
@@ -1560,5 +1600,30 @@ $font-size: 12px;
 
 .el-popover {
   display: inline-table;
+}
+
+.custom-toolbar {
+  position: fixed;
+  right: 625px;
+  top: 265px;
+  z-index: 99999;
+  ul {
+    li {
+      width: 30px;
+      height: 30px;
+      background-color: #2c2f32;
+      margin-bottom: 3px;
+      text-align: center;
+      cursor: pointer;
+      border-radius: 5px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+  }
+  .icon-class {
+    color: #FFFFFF;
+    font-size: 22px;
+  }
 }
 </style>

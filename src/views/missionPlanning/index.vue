@@ -6,8 +6,8 @@
     <!-- 任务规划条件 -->
     <ConditionBar class="condition-bar"/>
     <!-- 成像规划 -->
-    <template>
-      <imaging-planning v-show="taskType === '成像'"/>
+    <template v-if="taskType === '成像'">
+      <imaging-planning />
     </template>
     <!-- 任务规划区 -->
     <template v-if="taskType !== '成像'">

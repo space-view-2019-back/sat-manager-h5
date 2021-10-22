@@ -21,6 +21,14 @@ export default class Read {
      */
     this.Tools = new Tools()
     this.Html = new HTML()
+    this.instance = null
+    this.loader = false
+    // 使用单例模式实现全局可用
+    const self = this
+    if (!Read.instance) {
+      Read.instance = self
+    }
+    return Read.instance
   }
 
   /**
@@ -40,6 +48,10 @@ export default class Read {
    * 不包含jq + bootstap
    */
   onUseA (call) {
+    // if (this.loader) {
+    //   return call()
+    // }
+    // this.loader = true
     let pro1 = new Promise((resolve, reject) => {
       this.Html.loadCSS('/Build/Cesium/Widgets/widgets.css')
       // this.Html.loadJS('/jquery/jquery-1.9.1.min.js')

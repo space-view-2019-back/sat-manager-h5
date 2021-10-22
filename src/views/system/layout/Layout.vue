@@ -126,7 +126,7 @@ body,
     //background: white;
     margin-left: 5px;
     padding: 0 !important;
-    height: calc(100vh - 59px);
+    height: calc(100vh - 54px);
   }
 }
 </style>
