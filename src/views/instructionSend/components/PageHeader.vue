@@ -22,7 +22,7 @@
       <div>
         <!-- Tcp管理  -->
         <el-link
-          v-if="satellite && currentPlan"
+          v-if="permissions.includes(`${menu.id}:tcpManage`) && satellite && currentPlan"
           type="primary"
           @click="showTcpManageDialog">
           Tcp管理
@@ -30,8 +30,8 @@
 
         <!-- 地面站切换 -->
         <PlanStationSelect
+          v-if="permissions.includes(`${menu.id}:stationManage`) && satellite && currentPlan"
           ref="planStationSelect"
-          v-if="satellite && currentPlan"
           class="plan-station-select"
           :satellite-id="satellite.id"
         />
@@ -69,6 +69,14 @@ import StationModel from 'api/sat-station/StationModel'
 import SatelliteModel from 'api/sat-satellite/SatelliteModel'
 
 export default {
+  props: {
+    menu: {
+      type: Object
+    },
+    permissions: {
+      type: Array
+    }
+  },
   components: {
     PlanSelectPage,
     ConstellationHeader,

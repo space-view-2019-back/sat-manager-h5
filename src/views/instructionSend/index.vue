@@ -1,7 +1,11 @@
 <template>
   <div class="instruction-send__main-container">
     <!-- 星座选择头 -->
-    <PageHeader class="constellation-container"/>
+    <PageHeader
+      class="constellation-container"
+      :menu="menu"
+      :permissions="permissions"
+    />
 
     <!-- 遥测内容container -->
     <div class="telemetry-container">
@@ -23,10 +27,18 @@
     <!-- 指令内容container -->
     <div class="instruction-container">
       <!-- 指令选择框 -->
-      <InstructionChose class="instruction-chose" :menu="menu" :permissions="permissions"/>
+      <InstructionChose
+        class="instruction-chose"
+        :menu="menu"
+        :permissions="permissions"
+      />
 
       <!-- 指令进度队列 -->
-      <SendTimeLine class="send-time-line" :menu="menu" :permissions="permissions"/>
+      <SendTimeLine
+        class="send-time-line"
+        :menu="menu"
+        :permissions="permissions"
+      />
     </div>
   </div>
 </template>
@@ -85,6 +97,7 @@ export default {
     .label {
       background-color: rgb(248, 248, 248);
       min-width: 60px;
+
       p {
         color: #515a6e;
         margin: 0 auto;
@@ -115,10 +128,12 @@ export default {
         /* 遥测帧质量图 */
         &:nth-of-type(2) {
           height: 85%;
+
           .real-time-frame {
             width: 100%;
           }
         }
+
         /* 过境进度 */
         &:nth-of-type(1) {
           height: 15%;
