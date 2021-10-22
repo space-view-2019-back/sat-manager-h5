@@ -14,19 +14,18 @@ const RIGHT_CLICK = Cesium.ScreenSpaceEventType.RIGHT_CLICK
 const MOUSE_MOVE = Cesium.ScreenSpaceEventType.MOUSE_MOVE
 const MOUSE_DOWN = Cesium.ScreenSpaceEventType.LEFT_DOWN
 const MOUSE_UP = Cesium.ScreenSpaceEventType.LEFT_UP
-
 class GraphicManager {
   /**
    * 鼠标交互绘制线和多边形
-   * @param {Viewer}} viewer Cesium Viewer
+   * @param viewer
    * @param {*} options 预留参数，目前不需要关注
    */
   constructor (viewer, options = {}) {
-    if (viewer instanceof Cesium.Viewer === false) {
+    if (!(viewer instanceof Cesium.Viewer) && !(window.viewer instanceof Cesium.Viewer)) {
       throw new Error('viewer不是一个有效的Cesium Viewer')
     }
 
-    this.viewer = viewer
+    this.viewer = viewer || window.viewer
     this.options = options
     /* heightReference 定义几何图形的高程基准
      * CLAMP_TO_GROUND:依附地形
@@ -88,6 +87,10 @@ class GraphicManager {
     }
     return GraphicManager.instance
     // this.tip.style.display='none'
+  }
+
+  destroyClass () {
+    GraphicManager.instance = undefined
   }
 
   get heightReference () {
@@ -606,7 +609,7 @@ class GraphicManager {
     return graphic
   }
 
-  viewImport (feats = [], oldId, options = CesiumPolygon.defaultStyle) {
+  viewImport (feats = [], oldId, option) {
     let id = oldId || this.generateId()
     let graphic
     let coordinates
@@ -624,6 +627,7 @@ class GraphicManager {
     // options.material = options.material
     // options.outlineWidth = this.style.outlineWidth || options.outlineWidth
     // options.outlineColor = this.style.outlineColor || options.outlineColor
+    const options = option || CesiumPolygon.defaultStyle
     feats.forEach((feat, index) => {
       options.material = options.outlineColor = colorArr[index]
       if (feat.geometry.type.toUpperCase() === 'LineString'.toUpperCase()) {

@@ -9,34 +9,34 @@
       ></span>
     </div>
     <div class="layer-manager-tools">
-			<span class="el-dropdown-link" @click="importHandler">
-				<i class="iconfont iconimport action-icon-class">
-					<span>导入</span>
-				</i>
-			</span>
+<!--      <div class="el-dropdown-link" @click="importHandler">-->
+<!--        <i class="iconfont iconimport action-icon-class">-->
+<!--          <span>导入</span>-->
+<!--        </i>-->
+<!--      </div>-->
       <el-dropdown trigger="click" @command="exportHandler">
-				<span class="el-dropdown-link">
-					<i class="iconfont iconexport action-icon-class">
-						<span>导出</span>
-					</i>
-				</span>
+        <div class="el-dropdown-link">
+          <i class="iconfont iconexport action-icon-class">
+            <span>导出</span>
+          </i>
+        </div>
         <el-dropdown-menu slot="dropdown">
           <el-dropdown-item class="iconfont iconmarker" command="MARKER"
           >标记
           </el-dropdown-item
           >
-<!--          <el-dropdown-item class="iconfont iconpolyline" command="POLYLINE"-->
-<!--          >线-->
-<!--          </el-dropdown-item-->
-<!--          >-->
+          <!--          <el-dropdown-item class="iconfont iconpolyline" command="POLYLINE"-->
+          <!--          >线-->
+          <!--          </el-dropdown-item-->
+          <!--          >-->
           <el-dropdown-item class="iconfont iconpolygon" command="POLYGON"
           >多边形
           </el-dropdown-item
           >
-<!--          <el-dropdown-item class="iconfont iconlabel" command="LABEL"-->
-<!--          >书签-->
-<!--          </el-dropdown-item-->
-<!--          >-->
+          <!--          <el-dropdown-item class="iconfont iconlabel" command="LABEL"-->
+          <!--          >书签-->
+          <!--          </el-dropdown-item-->
+          <!--          >-->
         </el-dropdown-menu>
       </el-dropdown>
       <i class="iconfont iconremove action-icon-last-class" @click="removeAll">
@@ -52,7 +52,7 @@
         show-checkbox
         @check="checkAction"
       >
-        <template slot-scope="{ node, data }">
+        <template slot-scope="{ data }">
           <span class="custom-tree-node">
             <i :class="data.icon" class="action-item"></i>
             <el-input
@@ -80,8 +80,8 @@
 <script>
 import store from 'store/store'
 import moment from 'moment'
-import { throttle } from 'lodash'
-import GraphicManager from 'views/missionPlanning/components/imagingPlanning/plugin/GraphicManager'
+import GraphicManager from './plugin/GraphicManager'
+
 export default {
   data () {
     return {
@@ -183,7 +183,10 @@ export default {
         for (let i = 0; i < this.json.length; i++) {
           if (this.json[i].children && this.json[i].children.length > 0) {
             this.json[i].children.forEach(item => {
-              const { text, id } = item
+              const {
+                text,
+                id
+              } = item
               if (m?._gvid === id) {
                 const res = m?.toGeoJson()
                 res.geometry.coordinates[0].reverse().forEach(v => {
@@ -312,12 +315,12 @@ $item-margin: 0 5px;
 $item-height: 40px;
 $padding: 0 5px;
 $font-size: 12px;
+
 .layer-manager-box {
   width: $draw-panel-width;
   background-color: $bg-color;
   color: $color;
   height: 400px;
-
   ::v-deep span {
     font-size: $font-size;
     display: inline-block;

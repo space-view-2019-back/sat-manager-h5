@@ -109,6 +109,37 @@ export default class SatelliteTransit {
       _self.noEdit = true
     }, _self.handlerAction.RIGHT_CLICK)
 
+    let entity = _self.CoreV.entities.add({
+      label: {
+        show: false,
+        showBackground: true,
+        font: '14px monospace',
+        horizontalOrigin: Cesium.HorizontalOrigin.LEFT,
+        verticalOrigin: Cesium.VerticalOrigin.TOP,
+        pixelOffset: new Cesium.Cartesian2(15, 0)
+      }
+    })
+    _self.handlerAction.Action(function (event) {
+      // 获取位置的弧度表示
+      if (_self.noEdit) {
+        let pRadians = _self.CoreV.scene.pickPosition(event.position)
+        if (!pRadians) return
+        let cartographic = Cesium.Cartographic.fromCartesian(pRadians)
+        let longitude = Cesium.Math.toDegrees(cartographic.longitude)
+        let latitude = Cesium.Math.toDegrees(cartographic.latitude)
+        // let hightitude = Cesium.Math.toDegrees(cartographic.height)
+        // 转化笛卡尔坐标 为经纬度
+        if (longitude) {
+          entity.position = pRadians
+          entity.label.show = true
+          entity.label.text =
+            'Lon: ' + (longitude + '').substr(0, 6) +
+            '\nLat: ' + (latitude + '').substr(0, 6)
+        } else {
+          entity.label.show = false
+        }
+      }
+    }, _self.handlerAction.LEFT_DOUBLE_CLICK)
     Cesium.SatelliteCoverageSimulation = SatelliteCoverageSimulation
     // 单击
     _self.removeST()

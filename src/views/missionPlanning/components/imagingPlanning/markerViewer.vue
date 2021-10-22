@@ -174,7 +174,6 @@ export default {
   mounted () {
     const self = this
     window.addEventListener('marker-edit', (e) => {
-      console.log(e)
       const type = e.detail.type
       self.visible = true
       self.markName = e.detail.name
@@ -196,7 +195,6 @@ export default {
       self.markRemark = ''
     })
     window.addEventListener('marker-update', (e) => {
-      console.log(e)
       self.$emit('updateEvent', e.detail.id, e.detail.name)
       self.markName = ''
       self.markRemark = ''

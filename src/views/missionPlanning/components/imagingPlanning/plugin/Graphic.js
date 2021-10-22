@@ -5,10 +5,10 @@ import {
 
 class BaseGraphic {
   constructor (viewer) {
-    if (viewer instanceof Cesium.Viewer === false) {
+    if (!(viewer instanceof Cesium.Viewer) && !(window.viewer instanceof Cesium.Viewer)) {
       throw new Error('viewer不是一个有效的Cesium Viewer对象.')
     }
-    this.viewer = viewer
+    this.viewer = viewer || window.viewer
     this._type = undefined
     this._gvtype = undefined
     this._gvid = undefined
