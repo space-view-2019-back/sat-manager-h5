@@ -6,9 +6,9 @@ const baseUrl = {
    * 后端微服务URL
    */
   // webSocket: '127.0.0.1:30000',
-  satManager: 'http://192.168.10.106:7000',
+  // satManager: 'http://192.168.10.106:7000',
   webSocket: 'websocket.satmanager.qxsjcloud.com',
-  // satManager: 'https://backend.satmanager.qxsjcloud.com',
+  satManager: 'https://backend.satmanager.qxsjcloud.com',
   /**
    * 短连接服务URL
    */
