@@ -1,9 +1,9 @@
 <template>
-  <div class="map-cesium">
+  <div :class="isOpen ? 'close-table' : 'open-table'" class="map-cesium">
     <!--    <div class="btn">-->
     <!--      <button class="btn_07">清除</button>-->
     <!--    </div>-->
-    <div v-if="show" id="formContainer" class="form-container">
+    <div v-if="show" id="formContainer" class="form-container" :class="isShrink ? '' : 'form-item-box-close'">
       <el-form
         :model="form"
         label-position="left"
@@ -57,18 +57,48 @@
         </el-form-item>
       </el-form>
     </div>
-    <cesiumDrawViewer ref='marker'></cesiumDrawViewer>
-    <div id="cesiumContainer" class="fullSize" :key="componentsKey"></div>
-    <el-tooltip :content="isOpen ? '收缩表格' : '展开表格'" class="map-table-view-open" effect="dark" placement="top-end">
-      <el-button
-        :icon="isOpen ? 'el-icon-caret-top' : 'el-icon-caret-bottom'"
-        class="change-width"
-        type="text"
-        @click="isOpen = !isOpen"
-      />
-    </el-tooltip>
-    <div :class="{'is-open': isOpen}" class="map-table-view">
+    <cesiumDrawViewer ref='marker' :is-open="isOpen" @setOPen="setOPen"></cesiumDrawViewer>
+    <div id="cesiumContainer" :key="componentsKey" class="fullSize"></div>
+    <div class="map-item">
+      <div class="map-item-box" :class="isShrink ? 'map-item-box-close' : ''">
+        <div class="div-item item-header">
+          显示设置
+        </div>
+        <div class="div-item">
+          <div class="div-item-title">底图</div>
+          <div class="div-item-content">
+            <el-radio-group v-model="map" @change="changMap">
+              <el-radio label="TDL_YX">天地图影像</el-radio>
+              <el-radio label="TDT_SL">天地图矢量</el-radio>
+            </el-radio-group>
+          </div>
+        </div>
+        <div class="div-item">
+          <div class="div-item-title">晨昏</div>
+          <div class="div-item-content">
+            <el-checkbox v-model="night" @change="setNight">晨昏</el-checkbox>
+          </div>
+        </div>
+        <div class="div-item">
+          <div class="div-item-title">中国行政区域</div>
+          <div class="div-item-content">
+            <el-checkbox v-model="division" @change="setDivision">行政区域</el-checkbox>
+          </div>
+        </div>
+      </div>
+      <div class="item-shrink" @click="isShrink=!isShrink"> {{isShrink ? '展开配置栏' : '收缩配置栏'}} </div>
+    </div>
+    <div class="map-table-view">
       <tags @deleteResult="deleteResult" @remove="remove" @removeOne="removeOne"></tags>
+    </div>
+    <!-- 比例尺面板 -->
+    <div class="scale-container">
+      <div class="scale-label">{{ distanceLabel || '范围过大' }}</div>
+      <div
+        v-if="barWidth"
+        :style="{ width: barWidth + 'px' }"
+        class="scale-bar"
+      ></div>
     </div>
   </div>
 </template>
@@ -82,18 +112,19 @@ import { mapGetters } from 'vuex'
 import GraphicManager from './plugin/GraphicManager'
 import { CesiumPolygon } from './plugin/Graphic'
 import cesiumDrawViewer from './cesiumDrawViewer'
-import moment from 'moment'
+// import moment from 'moment'
 import store from 'store/store'
 import { cloneDeep } from 'lodash'
 
 let graphicManager = null
+let Cesium = null
 export default {
   name: 'mapCesium',
   mounted () {
-    console.log(this.$router)
     const that = this
     const read = new Ready()
     read.load('A', () => {
+      Cesium = window.Cesium
       // 定位到中国上方
       Cesium.Camera.DEFAULT_VIEW_RECTANGLE = Cesium.Rectangle.fromDegrees(
         75.0, // 东
@@ -101,21 +132,45 @@ export default {
         140.0, // 西
         60.0 // 北
       )
-      // 加载高德地图
-      let url =
-        'https://webst02.is.autonavi.com/appmaptile?style=6&x={x}&y={y}&z={z}'
+      this.TDL_YX = new Cesium.WebMapTileServiceImageryProvider({
+        url: 'http://{s}.tianditu.gov.cn/img_w/wmts?service=wmts&request=GetTile&version=1.0.0&LAYER=img&tileMatrixSet=w&TileMatrix={TileMatrix}&TileRow={TileRow}&TileCol={TileCol}&style=default&format=tiles&tk=' + this.tk,
+        layer: 'img',
+        style: 'default',
+        format: 'tiles',
+        tileMatrixSetID: 'w',
+        subdomains: ['t0', 't1', 't2', 't3', 't4', 't5', 't6', 't7'],
+        credit: new Cesium.Credit('天地图影像'),
+        maximumLevel: 18
+      })
+      // 天地图矢量
+      this.TDT_SL = new Cesium.WebMapTileServiceImageryProvider({
+        url: 'http://{s}.tianditu.gov.cn/vec_w/wmts?service=wmts&request=GetTile&version=1.0.0&LAYER=vec&tileMatrixSet=w&TileMatrix={TileMatrix}&TileRow={TileRow}&TileCol={TileCol}&style=default&format=tiles&tk=' + this.tk,
+        layer: 'vec',
+        style: 'default',
+        format: 'tiles',
+        tileMatrixSetID: 'w',
+        subdomains: ['t0', 't1', 't2', 't3', 't4', 't5', 't6', 't7'],
+        credit: new Cesium.Credit('天地图矢量'),
+        maximumLevel: 18
+      })
+      // 加载高德地图 GD_TD
+      // this.GD_TD = new Cesium.UrlTemplateImageryProvider({
+      //   url: 'https://webst02.is.autonavi.com/appmaptile?style=6&x={x}&y={y}&z={z}'
+      // })
       const viewer = new Cesium.Viewer('cesiumContainer', {
         shouldAnimate: true,
         geocoder: false,
         navigationHelpButton: false,
         baseLayerPicker: false,
         // 设置地图
-        imageryProvider: new Cesium.UrlTemplateImageryProvider({
-          url
-        })
+        imageryProvider: this.TDL_YX
       })
-      window.viewer = viewer
       that.$nextTick(() => that.$refs.marker?.init(viewer))
+
+      // 添加地图
+      // viewer.imageryLayers.addImageryProvider(this.TDL_YX)
+      viewer.imageryLayers.addImageryProvider(this.TDT_SL)
+      // viewer.imageryLayers.addImageryProvider(this.GD_TD)
       viewer.imageryLayers.addImageryProvider(new Cesium.UrlTemplateImageryProvider({
         url: 'http://webst02.is.autonavi.com/appmaptile?x={x}&y={y}&z={z}&lang=zh_cn&size=1&scale=1&style=8',
         layer: 'tdtAnnoLayer',
@@ -147,6 +202,12 @@ export default {
       viewer.clock.clockRange = Cesium.ClockRange.LOOP_STOP
       // let utc = Cesium.JulianDate.fromDate(new Date('2019/10/04 09:00:00')) // UTC
       viewer.scene.globe.enableLighting = true
+      window.viewer = this.viewer = viewer
+      // 场景变化监听事件
+      viewer.scene.postRender.addEventListener(function () {
+        that.cesiumScale()
+      })
+      // viewer.scene.globe.depthTestAgainstTerrain = true
       // viewer.clockViewModel.currentTime = Cesium.JulianDate.addHours(utc, 8, new Cesium.JulianDate())//北京时间=UTC+8=GMT+8
       window.viewer.camera.flyHome(0)
     })
@@ -163,13 +224,28 @@ export default {
       },
       show: this.tipShow,
       satellite: null,
-      isOpen: true,
+      isOpen: false,
       winPos: {
         x: 0,
         y: 0
       },
       markerManager: null,
-      componentsKey: this.$fun.getUUID()
+      componentsKey: this.$fun.getUUID(),
+      tk: '436ce7e50d27eede2f2929307e6b33c0', // 天地图token
+      TDL_YX: null, // 天地图影响
+      GD_TD: null, // 高德地图
+      TDT_SL: null,
+      distanceLabel: null,
+      barWidth: null,
+      viewer: null,
+      startTime: null,
+      endTime: null,
+      duration: null,
+      night: true,
+      map: 'TDT_SL',
+      provinceData: null,
+      division: false,
+      isShrink: false
     }
   },
   computed: {
@@ -201,44 +277,67 @@ export default {
         this.show = newData.show
       }
     },
-    // 分享完成返回的数据
+    // 分析完成返回的数据
     geoJsonList (newData = []) {
       if (newData.length > 0) {
-        // const { startArea, visibleArea, endArea } = newData[0]
-        // const obj = {
-        //   name: '开始可视',
-        //   data: startArea
-        // }
-        // const obj1 = {
-        //   name: '结束可视',
-        //   data: endArea
-        // }
-        // const obj2 = {
-        //   name: '可视范围',
-        //   data: visibleArea
-        // }
-        // const arr = [obj, obj1, obj2]
-        // arr.forEach(v => {})
-        const features1 = newData[0].startAreaGeoJson.features[0]
-        const features2 = newData[0].visibleAreaGeoJson.features[0]
-        const features3 = newData[0].endAreaGeoJson.features[0]
-        const features = [features1, features2, features3]
+        const {
+          startTime,
+          endTime,
+          duration
+        } = newData[0][0]
+        // const data = newData[1]
+        this.startTime = startTime
+        this.endTime = endTime
+        this.duration = duration
+        newData[0].forEach(feature => {
+          let features = []
+          const features1 = feature.startAreaGeoJson.features[0]
+          const features2 = feature.visibleAreaGeoJson.features[0]
+          const features3 = feature.endAreaGeoJson.features[0]
+          features = [...features, features1, features2, features3]
+          this.$refs.marker.viewImport({ feature: features })
+        })
         // this.$refs.marker.viewLocalCesium(features)
         // viewImport
-        this.$refs.marker.viewImport(features)
-        this.getResult()
+        this.getResult(newData[1])
       }
     }
   },
   methods: {
+    // 设置晨昏
+    setNight (e) {
+      this.viewer.scene.globe.enableLighting = e
+    },
+    // 切换底图
+    changMap (e) {
+      if (e === 'TDL_YX') {
+        this.viewer.imageryLayers._layers[0].show = true
+        this.viewer.imageryLayers._layers[1].show = false
+        // this.viewer.imageryLayers._layers[2].show = false
+      } else if (e === 'TDT_SL') {
+        this.viewer.imageryLayers._layers[0].show = false
+        this.viewer.imageryLayers._layers[1].show = true
+        // this.viewer.imageryLayers._layers[2].show = false
+      } else {
+        this.viewer.imageryLayers._layers[0].show = false
+        this.viewer.imageryLayers._layers[1].show = false
+        // this.viewer.imageryLayers._layers[2].show = true
+      }
+    },
     // 获取结果
-    getResult () {
+    getResult (feature = {}) {
       const managers = this.$refs.marker.getResult()
       const arr = []
-      const createTime = moment().format('YYYY-MM-DD HH:mm:ss')
+      // const createTime = moment().format('YYYY-MM-DD HH:mm:ss')
       // for (let m of managers) {
       //   arr.push(m.toGeoJson())
       // }
+      const {
+        startTime,
+        endTime,
+        duration
+      } = this
+
       managers.forEach((value, key) => {
         const index = this.resultList.map(v => v.id).indexOf(key)
         if (index < 0) {
@@ -249,7 +348,10 @@ export default {
           const obj = {
             id: key,
             data,
-            createTime
+            startTime,
+            endTime,
+            duration,
+            feature
           }
           arr.push(obj)
         }
@@ -271,11 +373,17 @@ export default {
     // 回显分析结果
     viewLocalResult () {
       const data = cloneDeep(this.resultList)
-      const features = data.map(item => item.data)
-      features.forEach((item, index) => {
-        const id = data[index]?.id
-        this.$refs.marker?.viewImport(item, id)
+      data.forEach(item => {
+        const { data: feature, id } = item
+
+        this.$refs.marker?.viewImport({
+          feature, id
+        })
       })
+      // features.forEach((item, index) => {
+      //   const id = data[index]?.id
+      //   this.$refs.marker?.viewImport(item, id)
+      // })
     },
     // 回显目标
     viewLocalCesium () {
@@ -328,6 +436,116 @@ export default {
       )
       graphicManager.style = option
       graphicManager.createPolygon()
+    },
+    // 比例尺
+    cesiumScale () {
+      let geodesic = new Cesium.EllipsoidGeodesic()
+      let distances = [
+        1,
+        2,
+        3,
+        5,
+        10,
+        20,
+        30,
+        50,
+        100,
+        200,
+        300,
+        500,
+        1000,
+        2000,
+        3000,
+        5000,
+        10000,
+        20000,
+        30000,
+        50000,
+        100000,
+        200000,
+        300000,
+        500000,
+        1000000,
+        2000000,
+        3000000,
+        5000000,
+        10000000,
+        20000000,
+        30000000,
+        50000000
+      ]
+      // Find the distance between two pixels at the bottom center of the screen.
+      let scene = this.viewer.scene
+      let width = scene.canvas.clientWidth
+      let height = scene.canvas.clientHeight
+      let left = scene.camera.getPickRay(
+        new Cesium.Cartesian2((width / 2) | 0, height - 1)
+      )
+      let right = scene.camera.getPickRay(
+        new Cesium.Cartesian2((1 + width / 2) | 0, height - 1)
+      )
+      let globe = scene.globe
+      let leftPosition = globe.pick(left, scene)
+      let rightPosition = globe.pick(right, scene)
+      if (!Cesium.defined(leftPosition) || !Cesium.defined(rightPosition)) {
+        this.barWidth = undefined
+        this.distanceLabel = undefined
+        return
+      }
+      let leftCartographic = globe.ellipsoid.cartesianToCartographic(
+        leftPosition
+      )
+      let rightCartographic = globe.ellipsoid.cartesianToCartographic(
+        rightPosition
+      )
+      geodesic.setEndPoints(leftCartographic, rightCartographic)
+      let pixelDistance = geodesic.surfaceDistance
+      // Find the first distance that makes the scale bar less than 100 pixels.
+      let maxBarWidth = 100
+      let distance
+      for (
+        let i = distances.length - 1;
+        !Cesium.defined(distance) && i >= 0;
+        --i
+      ) {
+        if (distances[i] / pixelDistance < maxBarWidth) {
+          distance = distances[i]
+        }
+      }
+      if (Cesium.defined(distance)) {
+        let label =
+          distance >= 1000
+            ? (distance / 1000).toString() + ' km'
+            : distance.toString() + ' m'
+        this.barWidth = (distance / pixelDistance) | 0
+        this.distanceLabel = label
+      } else {
+        this.barWidth = undefined
+        this.distanceLabel = undefined
+      }
+    },
+    setOPen () {
+      this.isOpen = !this.isOpen
+    },
+    // 省份数据
+    createProvincesBorder () {
+      const that = this
+      let promise = that.viewer.dataSources.add(Cesium.GeoJsonDataSource.load('/plugin/china.json'))
+      promise.then(function (dataSource) {
+        that.provinceData = dataSource
+      }).otherwise(function (error) {
+        return new Error(error)
+      })
+    },
+    closeProvincesBorder () {
+      this.viewer.dataSources.remove(this.provinceData)
+    },
+    setDivision (e) {
+      if (e) {
+        this.createProvincesBorder()
+      } else {
+        this.closeProvincesBorder()
+      }
     }
   },
   beforeDestroy () {
@@ -343,20 +561,70 @@ export default {
   height: calc(100% - 110px);
   position: relative;
 
+  .map-item {
+    position: absolute;
+    z-index: 999;
+    top: 0;
+    background-color: rgba(255, 255, 255, .6);
+    .map-item-box {
+      transition:height .8s;
+      height: auto;
+    }
+    .map-item-box-close {
+      height: 0;
+      overflow: hidden;
+    }
+    .div-item {
+      display: flex;
+      color: white;
+      padding: 5px;
+      border-right: 3px solid #806787;
+      background: #1a1a1a;
+      border-bottom: 1px solid #2c2c2c;
+    }
+
+    .item-header {
+      line-height: 32px;
+      font-size: 18px;
+      background-color: #5b9bd5;
+    }
+
+    .div-item-content {
+      padding-left: 25px;
+    }
+    .item-shrink {
+      font-size: 12px;
+      text-align: center;
+      cursor: pointer;
+      width: 100%;
+      color: white;
+      background: #1a1a1a;
+      margin-top: 5px;
+    }
+
+    /deep/ .el-checkbox__input.is-checked + .el-checkbox__label, /deep/ .el-checkbox__label,
+    /deep/ .el-radio__input.is-checked + .el-radio__label, /deep/ .el-radio__label {
+      color: white !important;
+    }
+  }
+
   #cesiumContainer {
-    width: 100%;
+    width: calc(100% - 500px);
     height: 100%;
+    transition: width .5s;
   }
 
   .btn {
     position: absolute;
     z-index: 9999;
   }
-
+  .form-item-box-close {
+    top: 200px!important;
+  }
   .form-container {
     position: absolute;
     left: 10px;
-    top: 5px;
+    top: 50px;
     padding: 10px 15px;
     border-radius: 4px;
     border: 1px solid rgba(128, 128, 128, 0.5);
@@ -370,11 +638,6 @@ export default {
     }
   }
 
-  .is-open {
-    height: auto !important;
-    padding: 20px !important;
-  }
-
   .map-table-view-open {
     position: absolute;
     top: 0;
@@ -384,27 +647,81 @@ export default {
   }
 
   .map-table-view {
-    height: 0;
+    height: 100%;
     overflow: hidden;
     position: absolute;
-    top: 20px;
-    right: 60px;
-    padding: 0;
-    transition: .3s;
+    top: 0;
+    right: 0;
+    padding: 0 10px;
     z-index: 999;
     background-color: rgba(255, 255, 255, 1);
-    box-shadow: 0 0 50px 2px rgba(0, 0, 0, 0.3);
-    width: 520px;
+    //box-shadow: 0 0 50px 2px rgba(0, 0, 0, 0.3);
+    width: 490px;
+    transition: width .5s;
+  }
+}
+/deep/ .cesium-infoBox-visible {
+  display: none!important;
+}
+.close-table {
+  .map-table-view {
+    width: 0 !important;
+  }
+
+  #cesiumContainer {
+    width: 100% !important;
+  }
+  /deep/ #drawtoolPanel {
+    right: 200px!important;
+  }
+  .scale-container {
+    right: 20px!important;
   }
 }
 
 /deep/ .cesium-viewer-bottom {
   display: none !important;
 }
+
 /deep/ .cesium-viewer-toolbar {
-  right: 620px;
+  //flex-direction: column;
+  top: 10px;
+}
+
+.scale-container {
+  position: absolute;
+  z-index: 99;
+  right: 510px;
+  bottom: 30px;
+  width: 120px;
+  height: 70px;
   display: flex;
+  transition: .5s;
   flex-direction: column;
-  top: 20px;
+  align-items: center;
+  justify-content: center;
+  background: rgba(10, 31, 59, 0.7);
+}
+
+.scale-label {
+  font-size: 12px;
+  color: #fff;
+  text-align: center;
+}
+
+.scale-bar {
+  position: relative;
+  padding-top: 10px;
+}
+
+.scale-bar::after {
+  content: "";
+  position: absolute;
+  width: 100%;
+  height: 10px;
+  border: 1px solid #fff;
+  border-top: none;
+  left: 0;
+  bottom: 0;
 }
 </style>

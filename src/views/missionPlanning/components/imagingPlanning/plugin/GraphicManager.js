@@ -610,13 +610,13 @@ class GraphicManager {
   }
 
   viewImport (feats = [], oldId, option) {
+    // options.positions = this.positions
     let id = oldId || this.generateId()
     let graphic
     let coordinates
     let positions = []
     // 当前数组处理结果集合
     const arr = []
-    // options.positions = this.positions
     const colorArr = [
       Cesium.Color.fromCssColorString('rgba(32,201,151,0.5)'),
       Cesium.Color.fromCssColorString('rgba(153,233,242,0.5)'),
@@ -663,10 +663,10 @@ class GraphicManager {
         // this.manager.set(id, graphic)
         arr.push(graphic)
       }
+      if (arr.length > 0) {
+        this.result.set(id, arr)
+      }
     })
-    if (arr.length > 0) {
-      this.result.set(id, arr)
-    }
     return graphic
   }
 

@@ -8,8 +8,9 @@
       stripe
       style="width: 100%"
       @selection-change="handleSelectionChange"
+      :row-class-name="rowClass"
     >
-      <el-table-column v-if="isShowSelection" type="selection" width="45"></el-table-column>
+      <el-table-column v-if="isShowSelection" type="selection" :selectable="checkSelectable" width="45"></el-table-column>
       <el-table-column v-if="isShowIndex" label="序号" type="index" width="55"></el-table-column>
       <template v-for="(item, index) in tableColumn">
         <el-table-column
@@ -19,7 +20,7 @@
           :sortable="!!item.sortable"
           :width="item.width">
           <template slot-scope="scope">
-            <span v-if="item.render">{{ item.render(scope.row) }} </span>
+            <span v-if="item.render">{{ item.render(scope.row, scope.$index) }} </span>
             <span v-else>{{ scope.row[item.prop] }}
             </span>
           </template>
@@ -28,13 +29,24 @@
       <el-table-column :width="configWidth" label="操作">
         <template slot-scope="scope">
           <template v-for="(item, index) in tableConfig">
-            <el-button
-              :key="index"
-              :type="item.type"
-              size="mini"
-              @click="optionEvent(item.event, scope.row, scope.$index)"
-            >{{ item.label }}
-            </el-button>
+            <template v-if="item.render">
+              <el-button
+                :key="index"
+                :type="item.type"
+                size="mini"
+                @click="optionEvent(item.event, scope.row, scope.$index)"
+              >{{ item.render(scope.row, scope.$index) }}
+              </el-button>
+            </template>
+            <template v-else>
+              <el-button
+                :key="index"
+                :type="item.type"
+                size="mini"
+                @click="optionEvent(item.event, scope.row, scope.$index)"
+              >{{ item.label }}
+              </el-button>
+            </template>
           </template>
         </template>
       </el-table-column>
@@ -49,7 +61,7 @@ export default {
     height: {
       type: Number,
       default: () => {
-        return 240
+        return 500
       }
     },
     refs: {
@@ -120,15 +132,20 @@ export default {
     }, // 清空表格选中状态
     setCurrent (ref) {
       this.$refs[ref]?.clearSelection()
+    },
+    checkSelectable (row) {
+      return !row.disabled
+    },
+    rowClass ({ row }) {
+      if (row.disabled) return 'disabled'
+      return ''
     }
   }
 }
 </script>
 
-<style lang="scss">
-.imaging-common-table {
-  .el-table__body-wrapper::-webkit-scrollbar {
-    display: none !important;
+<style lang="scss" scoped>
+  /deep/.el-table__row.disabled {
+    background-color: #dddddd;
   }
-}
 </style>

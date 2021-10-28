@@ -10,6 +10,9 @@
       <u-table-column align="center" label="序号" type="index" width="55"/>
       <u-table-column align="center" label="任务代号" min-width="105" prop="code"/>
       <u-table-column align="center" label="所属卫星" min-width="105" prop="satellite.cnName"/>
+      <u-table-column align="center" label="侧摆角" min-width="105" prop="rollAngle"/>
+      <u-table-column align="center" label="俯仰" min-width="105" prop="pitchAngle"/>
+      <u-table-column align="center" label="偏航" min-width="105" prop="headingAngle"/>
       <u-table-column align="center" label="预计开始时间" min-width="135" prop="scheduledStartTime"/>
       <u-table-column align="center" label="预计结束时间" min-width="135" prop="scheduledEndTime"/>
       <u-table-column align="center" label="实际开始时间" min-width="135">
@@ -90,6 +93,7 @@ export default {
     }
   },
   mounted () {
+    console.log(233)
     this.getData()
   },
   methods: {
@@ -99,7 +103,7 @@ export default {
       let scheduledStartTime = null
       let scheduledEndTime = null
       const { timeRange = [] } = this.condition
-      if (timeRange.length > 0) {
+      if (timeRange && timeRange.length > 0) {
         scheduledStartTime = timeRange[0]
         scheduledEndTime = timeRange[1]
       }
@@ -119,7 +123,7 @@ export default {
         }
       } = res
       this.total = total
-      this.$refs.taskTable.reloadData(records)
+      this.$refs.taskTable?.reloadData(records)
     },
     current (e) {
       this.page.current = e

@@ -188,10 +188,16 @@ export default {
                 id
               } = item
               if (m?._gvid === id) {
+                console.log(m)
                 const res = m?.toGeoJson()
-                res.geometry.coordinates[0].reverse().forEach(v => {
+                // res.geometry.coordinates[0].reverse().forEach(v => {
+                //   v.pop()
+                // })
+                res.geometry.coordinates[0].forEach(v => {
                   v.pop()
                 })
+                res.geometry.coordinates[0].push(res.geometry.coordinates[0][0])
+                console.log(res.geometry.coordinates[0])
                 const obj = {
                   targetArea: text,
                   id,

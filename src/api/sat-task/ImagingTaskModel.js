@@ -21,5 +21,11 @@ export default {
    */
   addImagingTask (data) {
     return axios.postJson(`${BaseUrl}/sat-task/imagingTask/saveBatch`, data)
+  },
+  /**
+   * 成像任务修改
+   */
+  updateImagingTask (data) {
+    return axios.postJson(`${BaseUrl}/sat-task/imagingTask/update`, data)
   }
 }
