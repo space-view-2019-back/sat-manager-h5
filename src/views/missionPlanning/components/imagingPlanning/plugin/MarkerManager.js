@@ -161,6 +161,7 @@ export default class MarkerManager {
           handler.removeInputAction(LEFT_CLICK)
           handler.removeInputAction(RIGHT_CLICK)
         }
+        console.log(7895)
         const evt = new CustomEvent('marker-add', {
           detail: {
             id: marker.mid,

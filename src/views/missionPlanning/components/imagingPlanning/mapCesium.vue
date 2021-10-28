@@ -279,6 +279,7 @@ export default {
     },
     // 分析完成返回的数据
     geoJsonList (newData = []) {
+      console.log(newData)
       if (newData.length > 0) {
         const {
           startTime,
@@ -289,13 +290,14 @@ export default {
         this.startTime = startTime
         this.endTime = endTime
         this.duration = duration
+        const { targetArea = '未命名' } = newData[2]
         newData[0].forEach(feature => {
           let features = []
           const features1 = feature.startAreaGeoJson.features[0]
           const features2 = feature.visibleAreaGeoJson.features[0]
           const features3 = feature.endAreaGeoJson.features[0]
           features = [...features, features1, features2, features3]
-          this.$refs.marker.viewImport({ feature: features })
+          this.$refs.marker.viewImport({ feature: features, name: targetArea })
         })
         // this.$refs.marker.viewLocalCesium(features)
         // viewImport
@@ -327,6 +329,7 @@ export default {
     // 获取结果
     getResult (feature = {}) {
       const managers = this.$refs.marker.getResult()
+      console.log(managers)
       const arr = []
       // const createTime = moment().format('YYYY-MM-DD HH:mm:ss')
       // for (let m of managers) {
@@ -666,13 +669,14 @@ export default {
 .close-table {
   .map-table-view {
     width: 0 !important;
+    padding: 0 !important;
   }
 
   #cesiumContainer {
     width: 100% !important;
   }
   /deep/ #drawtoolPanel {
-    right: 200px!important;
+    right: 180px!important;
   }
   .scale-container {
     right: 20px!important;

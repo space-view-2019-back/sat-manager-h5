@@ -83,8 +83,16 @@
                 {{ row.duration || 0 }}秒
               </template>
             </el-table-column>
-            <el-table-column label="云量" prop=""></el-table-column>
-            <el-table-column label="太阳高度角" prop=""></el-table-column>
+            <el-table-column label="云量" prop="">
+              <template>
+                <span>--</span>
+              </template>
+            </el-table-column>
+            <el-table-column label="太阳高度角" prop="">
+              <template>
+                <span>--</span>
+              </template>
+            </el-table-column>
           </el-table>
           <div class="imaging-btn-list">
             <el-button class="tab-active-button" @click="addResult">添加任务</el-button>
@@ -123,7 +131,16 @@
         stripe
         style="width: 100%"
         @selectionChangeFun="startSelectChange">
-        <el-table-column label="目标区域" prop="targetArea" width="120"></el-table-column>
+        <el-table-column label="目标区域" prop="targetArea" width="120">
+          <template slot-scope="{row}">
+            <template v-if="row.set">
+              <el-input v-model="row.targetArea" />
+            </template>
+            <template v-else>
+              <span>{{ row.targetArea || '未命名' }}</span>
+            </template>
+          </template>
+        </el-table-column>
         <el-table-column label="侧摆角范围(°)" prop="selection" width="150">
           <template slot-scope="{row}">
             <template v-if="row.set">
@@ -490,7 +507,7 @@ export default {
           if (info.length > 0 && info[0].length > 0) {
             this.$message.success('分析成功')
             this.activeName = 'third'
-            await store.dispatch('imagingPlanning/setGeoJson', [info[0], data])
+            await store.dispatch('imagingPlanning/setGeoJson', [info[0], data, v])
           } else {
             this.$message.info('当前区域不可见')
           }
@@ -805,7 +822,13 @@ export default {
         const res = await OrekitModel.analyseAreaVisibility(feature)
         const { data: { info = [] } } = res
         if (info.length > 0 && info[0].length > 0) {
+          const { startTime, endTime } = info[0][0]
           this.$message.success('分析成功')
+          this.$set(this.planTable[index], 'disabled', false)
+          this.$set(this.planTable[index], 'startTime', startTime)
+          this.$set(this.planTable[index], 'endTime', endTime)
+          this.$set(this.planTable)
+          this.savePlanToLocal(this.planTable)
         } else {
           this.$message.info('当前区域不可见')
           this.clearTableSelection('planRef')

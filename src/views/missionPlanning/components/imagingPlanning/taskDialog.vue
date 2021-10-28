@@ -7,7 +7,7 @@
     :close-on-click-modal="false">
     <el-tabs v-model="activeTabName">
       <el-tab-pane label="任务管理" name="1">
-        <el-form label-position="right" label-width="120px" style='width: 100%; margin-left:50px;'>
+        <el-form label-position="right" label-width="120px" :model="currentTask" style='width: 100%; margin-left:50px;'>
 
           <el-form-item label="卫星型号" required>
             <el-select
@@ -72,8 +72,8 @@
               placeholder="请输入任务描述"
               type="textarea"/>
           </el-form-item>
-          <el-form-item label="侧摆角">
-            <el-input v-model="currentTask.rollAngle" required=""/>
+          <el-form-item label="侧摆角" required>
+            <el-input v-model="currentTask.rollAngle"/>
           </el-form-item>
           <el-form-item label="俯仰" required>
             <el-input v-model="currentTask.pitchAngle"/>
@@ -178,13 +178,28 @@ export default {
       planRow: null
     }
   },
+  watch: {
+    currentTask: {
+      deep: true,
+      handler (newData) {
+        this.currentTask = newData
+      }
+    }
+  },
   mounted () {
     this.$EventBus.$on('imagingTaskEditDialog', async (row) => {
       this.mode = 'create'
+      console.log(row)
       const { startTime, endTime } = row
+      this.currentTask = {}
       this.planRow = row
       this.currentTask.scheduledStartTime = startTime
       this.currentTask.scheduledEndTime = endTime
+      if (row.params) {
+        const { params: { rollAngle = 0 } } = row
+        this.currentTask.rollAngle = rollAngle
+      }
+      // this.$set(this.currentTask)
       // this.currentTask.rollAngle = rollAngle , rollAngle, pitchAngle ,headingAngle
       // this.currentTask.pitchAngle = pitchAngle
       // this.currentTask.headingAngle = headingAngle

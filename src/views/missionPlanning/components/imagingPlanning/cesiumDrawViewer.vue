@@ -896,9 +896,10 @@ export default {
     viewImport ({
       feature,
       id = null,
-      option = null
+      option = null,
+      name
     }) {
-      graphicManager.viewImport(feature, id, option)
+      graphicManager.viewImport(feature, id, option, name)
     },
     // 删除结果
     deleteResult (ids) {
@@ -1288,7 +1289,7 @@ $font-size: 12px;
   position: absolute;
   transition: .5s;
   width: $draw-panel-width;
-  top: 60px;
+  top: 58px;
   right: 680px;
   height: 85px;
   border-radius: $b-radius;

@@ -593,6 +593,7 @@ class GraphicManager {
       throw new Error('不能识别的数据源.')
     }
     if (graphic) {
+      console.log(graphic)
       graphic.mid = id
       graphic.mname = feat.properties.name
       graphic.createTime = time
@@ -609,7 +610,7 @@ class GraphicManager {
     return graphic
   }
 
-  viewImport (feats = [], oldId, option) {
+  viewImport (feats = [], oldId, option, name) {
     // options.positions = this.positions
     let id = oldId || this.generateId()
     let graphic
@@ -659,7 +660,7 @@ class GraphicManager {
       }
       if (graphic) {
         graphic.mid = id
-        graphic.mname = feat.properties.name
+        graphic.mname = name || feat.properties.name
         // this.manager.set(id, graphic)
         arr.push(graphic)
       }
