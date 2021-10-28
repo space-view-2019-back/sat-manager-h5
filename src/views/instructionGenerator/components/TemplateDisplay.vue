@@ -53,6 +53,14 @@
                   :placeholder="scope.row.instructionDefault?`选填，默认值：${scope.row.instructionDefault}`:'必填'"
                 />
               </div>
+              <!-- 用户自定义输入 -->
+              <div v-if="scope.row.instructionType===enums.userOptionType.INPUT_VALUE.value">
+                <el-input
+                  :disabled="true"
+                  :value="userOptions[scope.row.id]"
+                  :placeholder="(scope.row.instructionDefault?`选填，默认值${scope.row.instructionDefault}`:'必填')+'，十六进制'"
+                />
+              </div>
             </template>
 
             <!-- 编辑模式 -->
@@ -74,6 +82,13 @@
                     :key="item.id"
                   />
                 </el-select>
+              </div>
+              <!-- 用户自定义输入 -->
+              <div v-if="scope.row.instructionType===enums.userOptionType.INPUT_VALUE.value">
+                <el-input
+                  v-model="userOptions[scope.row.id]"
+                  @input="onUserOptionChange($event,scope.row)"
+                />
               </div>
             </template>
           </ux-table-column>
