@@ -9,7 +9,7 @@
 import { mapGetters, mapState } from 'vuex'
 import ParamDataModel from 'api/sat-telemetry/ParamDataModel'
 import pakoUtil from 'utils/pakoUtil'
-import globalFunction from 'utils/globalFunction'
+// import globalFunction from 'utils/globalFunction'
 
 export default {
   props: {
@@ -106,14 +106,21 @@ export default {
         ]
       }
       this.chart.obj = this.$echartsUtil.initEChart(document.getElementsByClassName(`${this.param.id}_ParamChart`)[0], option)
+      // this.resizeChart(300, 320)
     },
-    resizeChart: globalFunction.debounce(function (newHPx, newWPx) {
-      debugger
+    resizeChart (newHPx, newWPx) {
       this.chart.obj.resize({
         height: newHPx,
         width: newWPx
       })
-    }, 500),
+    },
+    // resizeChart: globalFunction.debounce(function (newHPx, newWPx) {
+    //   // debugger
+    //   this.chart.obj.resize({
+    //     height: newHPx,
+    //     width: newWPx
+    //   })
+    // }, 500),
     async getHistoryData () {
       if (!this.currentTelemetryPlan) {
         return
@@ -172,7 +179,7 @@ export default {
 <style lang="scss" rel="stylesheet/scss">
 .singleParamChart {
   width: 100%;
-  height: 320px;
+  height: 100%;
   border-radius: 3px;
   //box-shadow: 0 2px 1px 0 rgba(0, 0, 0, .1);
   border: 1px solid #ebeef5;
@@ -181,7 +188,7 @@ export default {
   flex-shrink: 0;
   &>div {
     width: 100%;
-    height: 300px;
+    height: 310px;
   }
 }
 </style>

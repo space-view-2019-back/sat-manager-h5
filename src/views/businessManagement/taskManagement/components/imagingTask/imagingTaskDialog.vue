@@ -47,7 +47,15 @@
               type="datetime"
               value-format="yyyy-MM-dd HH:mm:ss"/>
           </el-form-item>
-
+          <el-form-item label="侧摆角" required>
+            <el-input v-model="currentTask.rollAngle"/>
+          </el-form-item>
+          <el-form-item label="俯仰">
+            <el-input v-model="currentTask.pitchAngle"/>
+          </el-form-item>
+          <el-form-item label="偏航">
+            <el-input v-model="currentTask.headingAngle"/>
+          </el-form-item>
           <el-form-item v-if="mode==='update'" label="实际开始时间" required>
             <el-date-picker
               v-model="currentTask.actualStartTime"
@@ -286,6 +294,9 @@ export default {
         description,
         actualStartTime,
         actualEndTime,
+        rollAngle,
+        headingAngle = 0,
+        pitchAngle = 0,
         type = []
       } = this.currentTask
       let params = [{
@@ -296,9 +307,12 @@ export default {
         telemetryPlanId: telemetryPlan ? telemetryPlan.id : null,
         isNeedInstruction,
         templateId,
-        templateOptions: templateId ? this.$refs.templateDisplay.getUserOptions() : null,
+        templateOptions: templateId ? this.$refs.templateDisplay?.getUserOptions() : null,
         description,
         actualStartTime,
+        rollAngle,
+        headingAngle,
+        pitchAngle,
         actualEndTime,
         type: type.join(',')
       }]
@@ -310,7 +324,52 @@ export default {
       }
     },
     onConfirm () {
-      this.createTask()
+      if (this.mode === 'create') {
+        this.createTask()
+      } else {
+        this.upDataImaging()
+      }
+    },
+    async upDataImaging () {
+      let {
+        id,
+        scheduledStartTime,
+        scheduledEndTime,
+        telemetryPlan,
+        isNeedInstruction,
+        templateId,
+        description,
+        actualStartTime,
+        actualEndTime,
+        rollAngle,
+        headingAngle = 0,
+        pitchAngle = 0,
+        type = []
+      } = this.currentTask
+      const templateOptions = templateId && this.templateDetail ? this.$refs.templateDisplay.getUserOptions() : null
+      let params = {
+        id,
+        satelliteId: this.satellite.id,
+        scheduledStartTime,
+        scheduledEndTime,
+        telemetryPlanId: telemetryPlan ? telemetryPlan.id : null,
+        isNeedInstruction,
+        templateId,
+        templateOptions,
+        description,
+        actualStartTime,
+        rollAngle,
+        headingAngle,
+        pitchAngle,
+        actualEndTime,
+        type: type.join(',')
+      }
+      let promise = await ImagingTaskModel.updateImagingTask(params)
+      if (promise.data.status) {
+        this.$toastUtil.showSuccessMessage(`成像任务${this.modeMap[this.mode]}成功`)
+        this.refreshDataTransmissionTaskTable()
+        this.visible = false
+      }
     },
     refreshDataTransmissionTaskTable () {
       this.$emit('getPageData')

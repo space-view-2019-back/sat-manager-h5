@@ -9,6 +9,8 @@ import SubscribeModel from 'api/sat-user/SubscribeModel'
 import TleModel from 'api/sat-satellite/TleModel'
 import store from 'store/store'
 import { CesiumBillboard } from './Graphic'
+// 查询地面站
+// import api from 'api/sat-station/StationModel'
 
 /**
  *封装卫星过境及扫描效果
@@ -226,7 +228,7 @@ export default class SatelliteTransit {
    * 添加扫描物
    */
 
-  scan () {
+  async scan () {
     let _self = this
     if (_self.satelliteAll.length === 0) {
       return false
@@ -270,6 +272,84 @@ export default class SatelliteTransit {
       })
       // satelliteCoverageSimulationMap[i].angle1 = 99
     }
+    // 显示地面站
+    // const res = await api.getStationList({})
+    // const {
+    //   data: {
+    //     info = [],
+    //     status
+    //   }
+    // } = res
+    // if (status) {
+    //   const czml = [
+    //     {
+    //       id: 'document',
+    //       name: 'Basic CZML billboard and label',
+    //       version: '1.0'
+    //     }
+    //   ]
+    //   info.forEach(item => {
+    //     const {
+    //       longitude,
+    //       latitude,
+    //       name,
+    //       id,
+    //       labelOffset = '{"x":0,"y":20}'
+    //     } = item
+    //     let position = Cesium.Cartesian3.fromDegrees(longitude, latitude)
+    //     const {
+    //       x,
+    //       y
+    //     } = JSON.parse(labelOffset)
+    //     const obj = {
+    //       id,
+    //       name,
+    //       description: `<p>${name}</p>`,
+    //       billboard: {
+    //         scale: 1.5,
+    //         show: true,
+    //         verticalOrigin: 'CENTER',
+    //         eyeOffset: {
+    //           cartesian: [
+    //             0, 0, 0
+    //           ]
+    //         },
+    //         horizontalOrigin: 'CENTER',
+    //         image: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAAJcEhZcwAADsMAAA7DAcdvqGQAAACvSURBVDhPrZDRDcMgDAU9GqN0lIzijw6SUbJJygUeNQgSqepJTyHG91LVVpwDdfxM3T9TSl1EXZvDwii471fivK73cBFFQNTT/d2KoGpfGOpSIkhUpgUMxq9DFEsWv4IXhlyCnhBFnZcFEEuYqbiUlNwWgMTdrZ3JbQFoEVG53rd8ztG9aPJMnBUQf/VFraBJeWnLS0RfjbKyLJA8FkT5seDYS1Qwyv8t0B/5C2ZmH2/eTGNNBgMmAAAAAElFTkSuQmCC',
+    //         pixelOffset: {
+    //           cartesian2: [
+    //             0, 0
+    //           ]
+    //         }
+    //       },
+    //       label: {
+    //         fillColor: {
+    //           rgba: [255, 255, 255, 255]
+    //         },
+    //         font: '12pt Lucida Console',
+    //         horizontalOrigin: 'LEFT',
+    //         pixelOffset: {
+    //           cartesian2: [x, y]
+    //         },
+    //         style: 'FILL',
+    //         text: name,
+    //         showBackground: true,
+    //         backgroundColor: {
+    //           rgba: [112, 89, 57, 200]
+    //         }
+    //       },
+    //       position: {
+    //         cartesian: [
+    //           position.x, position.y, position.z
+    //         ]
+    //       }
+    //     }
+    //     czml.push(obj)
+    //   })
+    //   console.log(czml)
+    //   _self.CoreV.dataSources.add(Cesium.CzmlDataSource.load(czml))
+    //   // console.log(position)
+    // }
   }
 
   /**

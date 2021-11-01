@@ -593,6 +593,7 @@ class GraphicManager {
       throw new Error('不能识别的数据源.')
     }
     if (graphic) {
+      console.log(graphic)
       graphic.mid = id
       graphic.mname = feat.properties.name
       graphic.createTime = time
@@ -609,14 +610,14 @@ class GraphicManager {
     return graphic
   }
 
-  viewImport (feats = [], oldId, option) {
+  viewImport (feats = [], oldId, option, name) {
+    // options.positions = this.positions
     let id = oldId || this.generateId()
     let graphic
     let coordinates
     let positions = []
     // 当前数组处理结果集合
     const arr = []
-    // options.positions = this.positions
     const colorArr = [
       Cesium.Color.fromCssColorString('rgba(32,201,151,0.5)'),
       Cesium.Color.fromCssColorString('rgba(153,233,242,0.5)'),
@@ -659,14 +660,14 @@ class GraphicManager {
       }
       if (graphic) {
         graphic.mid = id
-        graphic.mname = feat.properties.name
+        graphic.mname = name || feat.properties.name
         // this.manager.set(id, graphic)
         arr.push(graphic)
       }
+      if (arr.length > 0) {
+        this.result.set(id, arr)
+      }
     })
-    if (arr.length > 0) {
-      this.result.set(id, arr)
-    }
     return graphic
   }
 

@@ -6,7 +6,7 @@ const baseUrl = {
    * 后端微服务URL
    */
   // webSocket: '127.0.0.1:30000',
-  // satManager: 'http://127.0.0.1:7000',
+  // satManager: 'http://192.168.10.106:7000',
   webSocket: 'websocket.satmanager.qxsjcloud.com',
   satManager: 'https://backend.satmanager.qxsjcloud.com',
   /**
@@ -16,7 +16,8 @@ const baseUrl = {
   /**
    * 数据平台URL
    */
-  dataPlatform: 'http://183.238.25.134:7000',
+  // dataPlatform: 'http://183.238.25.134:7000',
+  dataPlatform: 'http://192.168.10.108:7000',
   /**
    * MockURL
    */

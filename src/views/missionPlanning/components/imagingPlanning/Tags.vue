@@ -6,7 +6,7 @@
           <template #title>
             当前选中了<span class="color">{{ addTargetLength }}</span>项
             <span class="color" @click="clearTableSelection('targetRef')">清除选择</span>
-            <span class="color">添加需求</span>
+            <span class="color" @click="addDemands">添加需求</span>
           </template>
         </common-header>
         <common-table
@@ -34,9 +34,9 @@
         </div>
         <common-header>
           <template #title>
-            当前选中了<span class="color">{{ addTargetLength }}</span>项
+            当前选中了<span class="color">{{ demandLength }}</span>项
             <span class="color" @click="clearTableSelection('demandRef')">清除选择</span>
-            <span class="color">添加需求</span>
+            <span class="color" @click="activeName = 'first'">添加需求</span>
           </template>
         </common-header>
         <common-table
@@ -49,88 +49,148 @@
           :table-data="demandTable"
           refs="demandRef"
           @optionEvent="optionEvent"
-          @selectionChangeFun="targetSelectChange"
+          @selectionChangeFun="demandSelectChange"
         >
         </common-table>
         <div class="imaging-btn-list">
           <el-button class="tab-active-button">开始分析</el-button>
-          <el-button>删除需求</el-button>
+          <el-button @click="delDemandsFun">删除需求</el-button>
         </div>
       </el-tab-pane>
       <el-tab-pane label="分析结果" name="third">
-        <el-table
-          :data="resultList"
-          header-cell-class-name="table-header-style"
-          stripe
-          style="width: 100%"
-          @selection-change="resultSelectChange">
-          <el-table-column type="selection" width="55"></el-table-column>
-          <el-table-column label="序号" type="index" width="55"></el-table-column>
-          <el-table-column label="目标名称" prop="selection">
-            <template slot-scope="scope">
-              <span> 目标 {{ scope.$index }} </span>
-            </template>
-          </el-table-column>
-          <el-table-column label="需求类型">
-            <template>
-              <span> 可见范围需求 </span>
-            </template>
-          </el-table-column>
-          <el-table-column label="创建时间" prop="createTime"></el-table-column>
-        </el-table>
+          <el-table
+            :data="resultList"
+            header-cell-class-name="table-header-style"
+            height="500"
+            stripe
+            @selection-change="resultSelectChange">
+            <el-table-column type="selection"></el-table-column>
+            <el-table-column label="序号" type="index"></el-table-column>
+            <el-table-column label="目标名称" prop="selection">
+              <template slot-scope="scope">
+                <span> 目标 {{ scope.$index }} </span>
+              </template>
+            </el-table-column>
+            <el-table-column label="需求类型">
+              <template>
+                <span> 可见范围需求 </span>
+              </template>
+            </el-table-column>
+            <el-table-column label="开始时间" prop="startTime"></el-table-column>
+            <el-table-column label="结束时间" prop="endTime"></el-table-column>
+            <el-table-column label="持续时长">
+              <template slot-scope="{row}">
+                {{ row.duration || 0 }}秒
+              </template>
+            </el-table-column>
+            <el-table-column label="云量" prop="">
+              <template>
+                <span>--</span>
+              </template>
+            </el-table-column>
+            <el-table-column label="太阳高度角" prop="">
+              <template>
+                <span>--</span>
+              </template>
+            </el-table-column>
+          </el-table>
+          <div class="imaging-btn-list">
+            <el-button class="tab-active-button" @click="addResult">添加任务</el-button>
+            <el-button @click="deleteResult">删除结果</el-button>
+          </div>
+      </el-tab-pane>
+      <el-tab-pane label="待规划任务" name="four">
+        <common-table
+          ref="planRef"
+          :config-width="160"
+          :is-show-index="true"
+          :is-show-selection="true"
+          :table-column="planColumn"
+          :table-config="planConfig"
+          :table-data="planTable"
+          refs="planRef"
+          @optionEvent="optionEvent"
+          @selectionChangeFun="planChange"
+        >
+        </common-table>
         <div class="imaging-btn-list">
-          <el-button class="tab-active-button">添加任务</el-button>
-          <el-button @click="deleteResult">删除结果</el-button>
+          <el-button class="tab-active-button" @click="submitPlain">提交到任务列表</el-button>
+          <el-button @click="clearPlan">清空不可见目标</el-button>
         </div>
       </el-tab-pane>
     </el-tabs>
     <el-dialog
-      :modal-append-to-body="false"
       :visible.sync="dialogVisible"
+      append-to-body
       title="分析条件设置"
-      width="60%">
+      width="70%"
+      @closed="closedDialog">
       <el-table
         :data="setData"
         header-cell-class-name="table-header-style"
         stripe
         style="width: 100%"
         @selectionChangeFun="startSelectChange">
-        <el-table-column label="目标区域" prop="targetArea"></el-table-column>
-        <el-table-column label="侧仰角(°)" prop="selection">
+        <el-table-column label="目标区域" prop="targetArea" width="120">
+          <template slot-scope="{row}">
+            <template v-if="row.set">
+              <el-input v-model="row.targetArea" />
+            </template>
+            <template v-else>
+              <span>{{ row.targetArea || '未命名' }}</span>
+            </template>
+          </template>
+        </el-table-column>
+        <el-table-column label="侧摆角范围(°)" prop="selection" width="150">
+          <template slot-scope="{row}">
+            <template v-if="row.set">
+              <el-input v-model.number="row.rollAngle"/>
+            </template>
+            <template v-else>
+              <span>{{ row.rollAngle || 0 }}</span>
+            </template>
+          </template>
+        </el-table-column>
+        <el-table-column label="俯仰角(°)" prop="selection" width="120">
           <template>
             <span>默认</span>
           </template>
         </el-table-column>
-        <el-table-column label="俯仰角(°)" prop="selection">
-          <template>
-            <span>默认</span>
-          </template>
-        </el-table-column>
-        <el-table-column label="偏转角(°)" prop="selection">
+        <el-table-column label="偏转角(°)" prop="selection" width="120">
           <template>
             <span>默认</span>
           </template>
         </el-table-column>
         <el-table-column label="分析时间" prop="selection">
-          <template>
-            <span>默认</span>
-          </template>
-        </el-table-column>
-        <el-table-column label="选择轨道" prop="selection">
           <template slot-scope="{row}">
             <template v-if="row.set">
-              <el-button @click="changeTrack">选择轨道</el-button>
+              <el-date-picker v-model="row.taskTime" class="param-query__time-condition" end-placeholder="结束时间"
+                              range-separator="至" size="small" start-placeholder="开始时间"
+                              type="datetimerange"
+                              value-format="yyyy-MM-dd HH:mm:ss">
+              </el-date-picker>
             </template>
             <template v-else>
-              <span>默认</span>
+              <span>{{ row.taskTime || '默认前后12小时' }}</span>
             </template>
           </template>
         </el-table-column>
-        <el-table-column label="操作">
+        <el-table-column label="选择轨道" prop="selection" width="150">
+          <template slot-scope="{row, $index}">
+            <template v-if="row.set">
+              <el-button @click="changeTrack(row, $index)">选择轨道</el-button>
+            </template>
+            <template v-else>
+              <span v-if="row.orbitData || orbit.data">默认已选中轨道</span>
+              <span v-else>未选择轨道</span>
+            </template>
+          </template>
+        </el-table-column>
+        <el-table-column label="操作" width="100">
           <template slot-scope="{row}">
             <template v-if="row.set">
-              <el-button type="text">保存</el-button>
-              <el-button type="text" @click="setChange(row, false)">取消</el-button>
+              <el-button type="text" @click="setChange(row, false)">保存</el-button>
+              <!--              <el-button type="text" @click="setChange(row, false)">取消</el-button>-->
             </template>
             <template v-else>
               <el-button type="text" @click="setChange(row, true)">编辑</el-button>
@@ -150,10 +210,10 @@
       width="50%">
       <el-form ref="targetFrom" :model="targetFrom" label-width="100px">
         <el-form-item label="任务命名">
-          <el-input v-model="targetFrom.name" placeholder="请输入自定义任务名称"></el-input>
+          <el-input v-model="targetFrom.demand.name" placeholder="请输入自定义任务名称"></el-input>
         </el-form-item>
         <el-form-item label="所选卫星">
-          <el-select v-model="targetFrom.selectedSatIds" placeholder="请选择卫星">
+          <el-select v-model="targetFrom.satelliteIds" multiple placeholder="请选择卫星">
             <el-option
               v-for="(item, index) in satellitesList"
               :key="index"
@@ -163,39 +223,44 @@
           </el-select>
         </el-form-item>
         <el-form-item label="云量限制">
-          <el-input v-model.number="targetFrom.cloudPercent" placeholder="云量百分百,0-100,默认25"></el-input>
+          <el-input v-model.number="targetFrom.demand.cloudPercent" placeholder="云量百分百,0-100,默认25"></el-input>
+        </el-form-item>
+        <el-form-item label="侧摆要求">
+          <el-input v-model="targetFrom.demand.sideSwing" placeholder="侧摆要求"></el-input>
         </el-form-item>
         <el-form-item label="需求时间">
           <el-date-picker
-            v-model="targetFrom.timeRange"
+            v-model="timeRange"
             align="center"
             end-placeholder="结束日期"
             range-separator="至"
             start-placeholder="开始日期"
             style="width: 100%"
-            type="daterange">
+            type="daterange"
+            value-format="yyyy-MM-dd HH:mm:ss">
           </el-date-picker>
         </el-form-item>
 
         <el-form-item label="拍摄频次">
-          <el-input v-model="targetFrom.frequency" placeholder="云量百分百,0-100,默认25">
-            <template slot="append">小时一次</template>
+          <el-input v-model="targetFrom.demand.frequency" placeholder="拍摄频次">
+            <template slot="append">分钟一次</template>
           </el-input>
         </el-form-item>
         <el-form-item label="任务优先级">
-          <el-input v-model="targetFrom.priority" placeholder="0-100,数值越小优先级越高,默认为100">
+          <el-input v-model="targetFrom.demand.priority" placeholder="0-100,数值越小优先级越高,默认为100">
           </el-input>
         </el-form-item>
         <el-form-item label="任务描述">
-          <el-input v-model="targetFrom.demandDesc" type="textarea">
+          <el-input v-model="targetFrom.demand.demandDesc" type="textarea">
           </el-input>
         </el-form-item>
       </el-form>
       <div slot="footer" class="dialog-footer">
         <el-button @click="submitVisible = false">取 消</el-button>
-        <el-button type="primary" @click="submitVisible = false">确 定</el-button>
+        <el-button type="primary" @click="saveTarget">确 定</el-button>
       </div>
     </el-dialog>
+    <taskDialog @setTaskInfo="setTaskInfo"/>
   </div>
 </template>
 
@@ -207,6 +272,10 @@ import { mapGetters, mapState } from 'vuex'
 import store from 'store/store'
 import moment from 'moment'
 import SubscribeModel from 'api/sat-user/SubscribeModel'
+import DemandModel from 'api/platform-demand/DemandModel'
+import taskDialog from './taskDialog'
+import { cloneDeep } from 'lodash'
+import ImagingTaskModel from 'api/sat-task/ImagingTaskModel'
 
 export default {
   name: 'Tags',
@@ -216,7 +285,9 @@ export default {
       addData: [],
       dialogVisible: false,
       submitVisible: false,
-      targetFrom: {},
+      targetFrom: {
+        demand: {}
+      },
       setData: [], // 新建目标表格数据
       // 新建目标表格选中数量
       addTargetLength: 0,
@@ -246,41 +317,125 @@ export default {
         }],
       demandColumn: [
         {
-          label: '目标名称',
-          prop: ''
+          label: '需求名称',
+          prop: 'name'
         }, {
-          label: '需求类型',
-          prop: ''
+          label: '需求描述',
+          prop: 'demandDesc'
         }, {
-          label: '创建时间',
+          label: '优先级',
+          prop: 'priority'
+        }, {
+          label: '频次要求',
+          prop: 'frequency'
+        }, {
+          label: '侧摆要求',
+          prop: 'sideSwing'
+        }, {
+          label: '用户',
+          prop: 'userName'
+        }, {
+          label: '备注',
           prop: ''
         }],
       demandConfig: [{
-        label: '删除目标',
-        type: 'text'
+        label: '删除需求',
+        type: 'text',
+        event: 'delDemandFun'
       }, {
-        label: '添加需求',
-        type: 'text'
+        label: '开始分析',
+        type: 'text',
+        event: 'startDemandFun'
       }],
       demandTable: [],
       satellitesList: [],
-      resultIds: []
+      resultIds: [],
+      demandLength: 0,
+      selectDemand: [],
+      // 动态在图像上显示的图形
+      showCesiumImage: [],
+      timeRange: null,
+      resultSelect: [],
+      planColumn: [
+        {
+          label: '类型',
+          prop: 'name',
+          render: () => {
+            return '成像'
+          }
+        }, {
+          label: '目标',
+          prop: 'demandDesc',
+          render: (row, index) => {
+            return '规划目标' + index
+          }
+        }, {
+          label: '开始时间',
+          prop: 'startTime'
+        }, {
+          label: '结束时间',
+          prop: 'endTime'
+        }],
+      planConfig: [
+        {
+          label: '设置详细信息',
+          type: 'text',
+          event: 'setPlanFun',
+          render: (row) => {
+            if (row?.isSet) {
+              return '已设置详细'
+            } else {
+              return '设置详细信息'
+            }
+          }
+        },
+        {
+          label: '删除任务',
+          type: 'text',
+          event: 'delPlanFun'
+        }
+        // isSet
+      ],
+      planTable: JSON.parse(localStorage.getItem('planLocal')) || [],
+      selectPlanTable: [],
+      trackIndex: 0
     }
   },
   components: {
     CommonHeader,
-    CommonTable
+    CommonTable,
+    taskDialog
+  },
+  watch: {
+    showCesiumImage: {
+      deep: true,
+      handler (newData) {
+        // this.$emit('remove')
+        console.log(newData)
+      }
+    }
   },
   computed: {
     ...mapGetters(['targetTable', 'manualList', 'geoJsonList', 'resultList', 'resultListAuto']),
     ...mapState({
       orbit: state => state.missionPlanning.orbit,
-      satellite: state => state.missionPlanning.satellite,
-      taskTime: state => state.missionPlanning.taskTime
+      satellite: state => state.missionPlanning.satellite
     })
+  },
+  mounted () {
+    this.$EventBus.$on('finishOrbit', () => {
+      // 设置轨道
+      if (this.setData.length > 0) {
+        this.setData[this.trackIndex].orbitData = this.orbit.data
+      }
+    })
+  },
+  beforeDestroy () {
+    this.$EventBus.$off('finishOrbit')
   },
   created () {
     this.getUserSubscribeList()
+    this.getTargetList()
   },
   methods: {
     // 获取订阅的卫星
@@ -318,49 +473,47 @@ export default {
         return
       }
       const { id } = this.satellite
-      const satelliteIdTleMap = {}
-      satelliteIdTleMap[id] = this.orbit.data
-      const satelliteIdYawAngleMap = {}
-      satelliteIdYawAngleMap[id] = 0
-      const features = []
-      console.log(this.setData)
-      this.setData.forEach(v => {
-        console.log(v)
-        features.push(v?.data)
-      })
-      console.log(features)
-      // this.setData.forEach(v => {
-      //   features.push(v.geoJson)
-      // })
-      // 取前后12小时
-      const date1 = moment().subtract(12, 'hours').format('YYYY-MM-DD HH:mm:ss')
-      const date2 = moment().subtract(-12, 'hours').format('YYYY-MM-DD HH:mm:ss')
-      const data = {
-        satelliteIds: [id],
-        satelliteIdTleMap,
-        satelliteIdYawAngleMap,
-        target: {
-          type: 'FeatureCollection',
-          features
-        },
-        scheduledStartTime: this.taskTime[0] || date1,
-        scheduledEndTime: this.taskTime[1] || date2
-      }
-      console.log(data)
-      this.$message.info('分析中,分析完成后将在地图上显示')
-      this.dialogVisible = false
-      try {
-        const res = await OrekitModel.analyseAreaVisibility(data)
-        const { data: { info = [] } } = res
-        if (info.length > 0 && info[0].length > 0) {
-          this.$message.success('分析成功')
-          await store.dispatch('imagingPlanning/setGeoJson', [...info[0]])
-        } else {
-          this.$message.info('当前区域不可见')
+      // const features = []
+      for (let i = 0; i < this.setData.length; i++) {
+        const v = this.setData[i]
+        if (!v.orbitData && !this.orbit.data) {
+          this.$message.warning('所有目标都需选择轨道')
+          return
         }
-      } catch (err) {
-        console.log(err)
-        this.$message.error('分析失败')
+        const features = [v?.data]
+        const satelliteIdTleMap = {}
+        satelliteIdTleMap[id] = v.orbitData || this.orbit.data
+        const satelliteIdYawAngleMap = {}
+        satelliteIdYawAngleMap[id] = v.rollAngle || 0
+        const date1 = moment().subtract(12, 'hours').format('YYYY-MM-DD HH:mm:ss')
+        const date2 = moment().subtract(-12, 'hours').format('YYYY-MM-DD HH:mm:ss')
+        const data = {
+          satelliteIds: [id],
+          satelliteIdTleMap,
+          satelliteIdYawAngleMap,
+          target: {
+            type: 'FeatureCollection',
+            features
+          },
+          scheduledStartTime: v.taskTime ? v.taskTime[0] : date1,
+          scheduledEndTime: v.taskTime ? v.taskTime[1] : date2
+        }
+        // return
+        this.$message.info('分析中,分析完成后将在地图上显示')
+        this.dialogVisible = false
+        try {
+          const res = await OrekitModel.analyseAreaVisibilityWidely(data)
+          const { data: { info = [] } } = res
+          if (info.length > 0 && info[0].length > 0) {
+            this.$message.success('分析成功')
+            this.activeName = 'third'
+            await store.dispatch('imagingPlanning/setGeoJson', [info[0], data, v])
+          } else {
+            this.$message.info('当前区域不可见')
+          }
+        } catch (err) {
+          this.$message.error('分析失败')
+        }
       }
     },
     // 开始分析多选
@@ -369,11 +522,25 @@ export default {
     },
     // 需求列表多选事件
     targetSelectChange (e) {
-      this.setData = e
+      this.showCesiumImage = cloneDeep(e)
+      this.setData = cloneDeep(e)
       this.addTargetLength = e.length
     },
+    // 需求多选
+    demandSelectChange (e) {
+      this.selectDemand = e
+      this.demandLength = e.length
+    },
     // 添加需求按钮事件
-    addTargetFun () {
+    addTargetFun ({
+      index,
+      row
+    }) {
+      const { data: { geometry = [] } } = row
+      this.targetFrom = {
+        demand: {}
+      }
+      this.targetFrom.demand.demandGeoms = [geometry]
       this.submitVisible = true
     },
     // 清空所有新增的需求
@@ -402,25 +569,25 @@ export default {
         localStorage.setItem('targetTable', JSON.stringify(this.targetTable))
       }
       /*
-      const { _leaflet_id: id = null } = row
-      const index = this.targetTable.map(v => v._leaflet_id).indexOf(id)
-      // 删除图形
-      if (index > -1) {
-        this.manualList[index]?.remove()
-        this.targetTable.splice(index, 1)
-        const data = this.manualList
-        data.splice(index, 1)
-        store.dispatch('imagingPlanning/setManual', data)
+       const { _leaflet_id: id = null } = row
+       const index = this.targetTable.map(v => v._leaflet_id).indexOf(id)
+       // 删除图形
+       if (index > -1) {
+       this.manualList[index]?.remove()
+       this.targetTable.splice(index, 1)
+       const data = this.manualList
+       data.splice(index, 1)
+       store.dispatch('imagingPlanning/setManual', data)
 
-        localStorage.setItem('targetTable', JSON.stringify(this.targetTable))
-      } **/
+       localStorage.setItem('targetTable', JSON.stringify(this.targetTable))
+       } **/
     },
     // 需求列表操作时事件 row当前行数据 index 当前行index列
     optionEvent ({
-                   event,
-                   row,
-                   index
-                 }) {
+      event,
+      row,
+      index
+    }) {
       this[event]({
         row,
         index
@@ -436,6 +603,7 @@ export default {
       e.forEach(v => {
         arr.push(v.id)
       })
+      this.resultSelect = e
       this.resultIds = arr
     },
     deleteResult () {
@@ -450,12 +618,254 @@ export default {
       this.$set(row, 'set', status)
     },
     // 选择轨道
-    changeTrack () {
-      if (this.taskTime.length < 1) {
+    changeTrack (row, index) {
+      if (!row.taskTime || row.taskTime.length < 1) {
         this.$message.warning('请先选择规划时间')
         return
       }
-      this.$EventBus.$emit('showOrbitSelectPage')
+      store.commit('missionPlanning/SET_TASK_TIME', row.taskTime)
+      const that = this
+      setTimeout(() => {
+        that.trackIndex = index
+        that.$EventBus.$emit('showOrbitSelectPage')
+      }, 100)
+    },
+    // 保存需求
+    async saveTarget () {
+      if (!this.timeRange) {
+        this.$message.warning('请选择时间')
+        return
+      }
+      this.targetFrom.demand.startTime = this.timeRange[0]
+      this.targetFrom.demand.endTime = this.timeRange[1]
+      const res = await DemandModel.saveOrUpdate(this.targetFrom)
+      const {
+        data: {
+          status = false,
+          info = ''
+        }
+      } = res
+      if (status) {
+        this.$message.success(info)
+        await this.getTargetList()
+        this.submitVisible = false
+      } else {
+        this.$message.success('需求提交失败,请检查参数是否正常！')
+      }
+    },
+    async getTargetList () {
+      const res = await DemandModel.queryDemandList({})
+      const {
+        data: {
+          status = false,
+          info = {}
+        }
+      } = res
+      const arr = []
+      if (status) {
+        Object.keys(info).forEach(v => {
+          Object.keys(info[v]).forEach(key => {
+            info[v][key].forEach(item => {
+              arr.push(item)
+            })
+          })
+        })
+      }
+      this.demandTable = arr
+    },
+    async delDemandFun ({
+      row,
+      index
+    }) {
+      const { id } = row
+      const res = await DemandModel.deleteDemandList([id])
+      const { data: { status = false } } = res
+      if (status) {
+        this.$message.info('删除成功')
+        this.demandTable.splice(index, 1)
+      }
+    },
+    startDemandFun ({ row }) {
+      const {
+        geom = {},
+        startTime: scheduledStartTime,
+        endTime: scheduledEndTime,
+        satelliteId = ''
+      } = row
+      const form = {
+        satelliteIds: [],
+        satelliteIdYawAngleMap: {},
+        satelliteIdTleMap: {},
+        target: {
+          type: 'FeatureCollection',
+          features: [JSON.parse(geom)]
+        },
+        scheduledStartTime,
+        scheduledEndTime
+      }
+      satelliteId.split(',').forEach(v => {
+        form.satelliteIds.push(v)
+        form.satelliteIdYawAngleMap[v] = 0
+      })
+      // form.satelliteIds
+    },
+    // 删除需求
+    async delDemandsFun () {
+      if (this.selectDemand.length < 1) {
+        this.$message.warning('请至少选择一个需求')
+        return
+      }
+      const ids = []
+      this.selectDemand.forEach(v => ids.push(v.id))
+      const res = await DemandModel.deleteDemandList(ids)
+      const { data: { status = false } } = res
+      if (status) {
+        await this.getTargetList()
+        this.$message.info('删除成功')
+      }
+    },
+    // 添加需求（包含多个目标）.
+    addDemands () {
+      if (this.setData.length < 1) {
+        this.$message.warning('请选择至少一个需求')
+        return
+      }
+      this.targetFrom = {
+        demand: {}
+      }
+      const arr = []
+      this.setData.forEach(row => {
+        const { data: { geometry = [] } } = row
+        arr.push(geometry)
+      })
+      this.targetFrom.demand.demandGeoms = arr
+      this.submitVisible = true
+    },
+    // 添加到任务
+    addResult () {
+      if (this.resultSelect.length < 1) {
+        this.$message.warning('请选择至少一个任务')
+        return
+      }
+      // this.resultSelect.
+      this.planTable = [...this.planTable, ...this.resultSelect]
+      const ids = []
+      this.resultSelect.forEach(v => {
+        ids.push(v.id)
+      })
+      ids.forEach(v => {
+        const index = this.resultList.findIndex(item => item.id === v)
+        this.resultList.splice(index, 1)
+      })
+      // resultList
+      store.dispatch('imagingPlanning/setResultList', this.resultList)
+      this.deleteResult()
+      this.savePlanToLocal(this.planTable)
+      this.activeName = 'four'
+    },
+    // 保存到本地 待规划任务
+    savePlanToLocal (data) {
+      localStorage.setItem('planLocal', JSON.stringify(data))
+    },
+    // 设置详细信息
+    setPlanFun ({ row }) {
+      // if (row?.isSet) return
+      this.$EventBus.$emit('imagingTaskEditDialog', row)
+    },
+    closedDialog () {
+      this.setData = cloneDeep(this.showCesiumImage)
+    },
+    // 清空不可见目标
+    clearPlan () {
+      const data = cloneDeep(this.planTable)
+      const ids = []
+      for (let i = 0; i < data.length; i++) {
+        if (data[i].disabled) {
+          ids.push(data[i].id)
+        }
+      }
+      const newData = data.filter(v => {
+        return ids.indexOf(v.id) < 0
+      })
+      this.planTable = newData
+      this.savePlanToLocal(this.planTable)
+    },
+    // 设置任务信息
+    async setTaskInfo ({
+      params,
+      planRow
+    }) {
+      const {
+        id,
+        startTime,
+        endTime
+      } = planRow
+      const start = moment(startTime)
+      const end = moment(endTime)
+      // 取时间前后十分钟
+      const scheduledStartTime = moment(start).subtract(10, 'm').format('YYYY-MM-DD HH:mm:ss')
+      const scheduledEndTime = moment(end).subtract(-10, 'm').format('YYYY-MM-DD HH:mm:ss')
+      const { rollAngle } = params
+      const index = this.planTable.findIndex(v => v.id === id)
+      this.planTable[index].isSet = true
+      this.planTable[index].params = params
+      this.$set(this.planTable[index])
+      this.savePlanToLocal(this.planTable)
+      const { feature } = cloneDeep(planRow)
+      feature.scheduledEndTime = scheduledEndTime
+      feature.scheduledStartTime = scheduledStartTime
+      Object.keys(feature.satelliteIdYawAngleMap).forEach(v => {
+        feature.satelliteIdYawAngleMap[v] = rollAngle
+      })
+      this.$message.info('分析中,分析完成后将在地图上显示')
+      try {
+        const res = await OrekitModel.analyseAreaVisibility(feature)
+        const { data: { info = [] } } = res
+        if (info.length > 0 && info[0].length > 0) {
+          const { startTime, endTime } = info[0][0]
+          this.$message.success('分析成功')
+          this.$set(this.planTable[index], 'disabled', false)
+          this.$set(this.planTable[index], 'startTime', startTime)
+          this.$set(this.planTable[index], 'endTime', endTime)
+          this.$set(this.planTable)
+          this.savePlanToLocal(this.planTable)
+        } else {
+          this.$message.info('当前区域不可见')
+          this.clearTableSelection('planRef')
+          this.planTable[index].disabled = true
+          this.$set(this.planTable[index], 'disabled', true)
+          this.$set(this.planTable)
+          this.savePlanToLocal(this.planTable)
+        }
+      } catch (err) {
+        this.$message.error('分析失败')
+      }
+    },
+    // 任务多选
+    planChange (row) {
+      this.selectPlanTable = row
+    },
+    // 提交到成像任务列表
+    async submitPlain () {
+      if (this.selectPlanTable.length < 1) return
+      const params = []
+      for (let i = 0; i < this.selectPlanTable.length; i++) {
+        params.push(this.selectPlanTable[i].params)
+        if (!this.selectPlanTable[i].isSet) {
+          this.$message.warning('选中任务中存在未设置详细信息项！')
+          return
+        }
+      }
+      let promise = await ImagingTaskModel.addImagingTask(params)
+      if (promise.data.status) {
+        this.$toastUtil.showSuccessMessage('成像任务新增成功')
+        await this.$router.push('/taskManagement')
+      }
+    },
+    // 删除任务
+    delPlanFun ({ index }) {
+      this.planTable.splice(index, 1)
+      this.savePlanToLocal(this.planTable)
     }
   }
 }
@@ -466,6 +876,7 @@ export default {
   .imaging-btn-list {
     margin-top: 10px;
     text-align: right;
+    padding-right: 20px;
 
     .tab-active-button {
       background-color: #2b9ad2;
@@ -491,6 +902,20 @@ export default {
       line-height: 28px;
       padding: 0 20px;
     }
+  }
+
+  .el-table__body-wrapper::-webkit-scrollbar {
+    display: block !important;
+    height: 8px;
+    width: 5px;
+    background: #F5F5F5;
+  }
+
+  .el-table__body-wrapper::-webkit-scrollbar-thumb {
+    background-color: #AAA;
+    border-radius: 10px;
+    background-image: -webkit-linear-gradient(
+        90deg, rgba(0, 0, 0, .2) 25%, transparent 25%, transparent 50%, rgba(0, 0, 0, .2) 50%, rgba(0, 0, 0, .2) 75%, transparent 75%, transparent);
   }
 }
 </style>

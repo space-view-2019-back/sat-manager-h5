@@ -112,6 +112,32 @@
         <el-button type="primary" @click="saveGroup">确 定</el-button>
       </span>
     </el-dialog>
+    <el-dialog :visible.sync="curveVisible" title="曲线分组显示" width="40%">
+      <el-form :inline="true" :model="curveForm">
+        <el-form-item label="分组">
+          <el-select v-model="curveForm" placeholder="请选择分组" value-key="label">
+            <template v-for="item in curveList">
+              <el-option
+                :key="item.id"
+                :label="item.label"
+                :value="item"
+              ></el-option>
+            </template>
+          </el-select>
+          <el-button
+            style="margin-left: 15px"
+            type="primary"
+            @click="groupVisible = true"
+          >新增分组
+          </el-button
+          >
+        </el-form-item>
+      </el-form>
+      <span slot="footer" class="dialog-footer">
+        <el-button @click="curveVisible = false">取 消</el-button>
+        <el-button type="primary" @click="saveCurve">确 定</el-button>
+      </span>
+    </el-dialog>
   </div>
 </template>
 
@@ -149,7 +175,17 @@ export default {
       // 保存第一次进入页面时默认选中的用户自定义分组
       defaultGroup: [],
       openNum: 0,
-      deepData: []
+      deepData: [],
+      curveVisible: false,
+      curveList: [{
+        id: 0,
+        label: '默认为当前分组'
+      }],
+      curveForm: {
+        id: 0,
+        label: '默认为当前分组'
+      },
+      curveRow: null
     }
   },
   mounted () {
@@ -196,18 +232,6 @@ export default {
             }
           })
         })
-        // if (info[v] && info[v].length > 0) {
-        //   info[v].params.forEach(s => {
-        //     if (v === satelliteId) {
-        //       let cloneParam = cloneDeep(s)
-        //       cloneSubscribedParamIds.push(s.id)
-        //       cloneSubscribedParamsMap[s.id] = cloneParam
-        //       obj[v] = s.params
-        //     }
-        //   })
-        // } else {
-        //   obj[v] = []
-        // }
         // uniq去重
         store.commit(
           'realTimeDisplay/SET_SUBSCRIBED_PARAM_IDS',
@@ -461,23 +485,41 @@ export default {
       }
     }, // 保存分组
     async saveGroup () {
-      const { satelliteId } = await this.$storageUtil.getSessionStorage(
-        'selectedPackageNames'
-      )
-      const form = {
-        groupName: this.groupName,
-        satelliteId
-      }
-      const res = await UserModel.saveOrUpdateGroup(form)
-      const {
-        data: { status }
-      } = res
-      if (status) {
+      if (this.curveVisible) {
+        if (!this.groupName) {
+          this.$message.warning('请输入分组名称！')
+          return
+        }
+        const obj = {
+          id: this.$fun.getUUID(),
+          label: this.groupName
+        }
+        const data = cloneDeep(this.curveList)
+        this.curveList = [...data, obj]
         this.$message.success('新增成功')
-        await this.queryGroupList()
+        const nameObj = {}
+        nameObj[this.groupName] = []
+        await store.dispatch('realTimeDisplay/setSubMerge', nameObj)
         this.groupVisible = false
       } else {
-        this.$message.error('新增失败')
+        const { satelliteId } = await this.$storageUtil.getSessionStorage(
+          'selectedPackageNames'
+        )
+        const form = {
+          groupName: this.groupName,
+          satelliteId
+        }
+        const res = await UserModel.saveOrUpdateGroup(form)
+        const {
+          data: { status }
+        } = res
+        if (status) {
+          this.$message.success('新增成功')
+          await this.queryGroupList()
+          this.groupVisible = false
+        } else {
+          this.$message.error('新增失败')
+        }
       }
     },
     /**
@@ -553,6 +595,23 @@ export default {
     },
     // 实时曲线
     realCurve (row) {
+      this.curveRow = row
+      this.groupName = null
+      this.curveVisible = true
+    },
+    // 分组显示曲线
+    async saveCurve () {
+      let row = cloneDeep(this.curveRow)
+      let name = null
+      // 是否默认分组
+      if (this.curveForm.id !== 0) {
+        const {
+          label
+        } = this.curveForm
+        row.packageName = name = label
+      } else {
+        name = this.curveRow.packageName
+      }
       let cloneSubscribedParamsMap = cloneDeep(this.subscribedParamsMap)
       const {
         packageName,
@@ -581,7 +640,11 @@ export default {
         'realTimeDisplay/SET_SUBSCRIBED_PARAM_IDS',
         uniq(cloneSubscribedParamIds)
       )
-      store.dispatch('realTimeDisplay/setPageChartTabs', arr)
+      await store.dispatch('realTimeDisplay/setPageChartTabs', arr)
+      const data = cloneDeep(this.pageNameChartTabs)
+      const viewItem = data.find(item => item.title === name)
+      this.$emit('viewChartTab', viewItem)
+      this.curveVisible = false
     }
   },
   computed: {
@@ -590,7 +653,7 @@ export default {
       subscribedParamIds: state => state.realTimeDisplay.subscribedParamIds,
       subscribedParamsMap: state => state.realTimeDisplay.subscribedParamsMap
     }),
-    ...mapGetters(['activeTab']),
+    ...mapGetters(['activeTab', 'pageNameChartTabs']),
     getTableHeight () {
       return this.innerHeight - 215
     }

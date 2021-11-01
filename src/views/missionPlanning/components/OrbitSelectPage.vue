@@ -1,5 +1,5 @@
 <template>
-  <el-dialog title="卫星轨道选择" :visible.sync="isVisible" width="60%">
+  <el-dialog title="卫星轨道选择" :visible.sync="isVisible" append-to-body width="60%">
     <el-tabs v-model="orbitType" @tab-click="onTabChange">
       <!-- 两行数选择 -->
       <el-tab-pane label="TLE选择" name="1">
@@ -144,6 +144,7 @@ export default {
       }
 
       this.isVisible = false
+      this.$EventBus.$emit('finishOrbit')
       this.$toastUtil.showMessage('轨道选择成功！', 'success')
     },
     markSelectedTle (data) {

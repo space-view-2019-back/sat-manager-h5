@@ -413,6 +413,16 @@
     <div class="custom-toolbar">
       <ul>
         <li>
+          <el-tooltip effect="dark" :content="isOpen ? '展开table' : '关闭table'" placement="top-end">
+            <el-button
+              type="text"
+              class="change-width"
+              @click="$emit('setOPen')"
+              :icon="isOpen ? 'el-icon-d-arrow-left' : 'el-icon-d-arrow-right'"
+            />
+          </el-tooltip>
+        </li>
+        <li>
           <i
             :class="{ 'selected-graphic': menuSelected['MARKER'] }"
             class="iconfont iconmarker icon-class"
@@ -571,6 +581,12 @@ export default {
   },
   props: {
     attachment: undefined,
+    isOpen: {
+      type: Boolean,
+      default: function () {
+        return false
+      }
+    },
     extendMarkerImage: {
       type: Array,
       default: function () {
@@ -877,8 +893,13 @@ export default {
       }
     },
     // 回显保存在本地的目标
-    viewImport (feature, id = null, option = null) {
-      graphicManager.viewImport(feature, id, option)
+    viewImport ({
+      feature,
+      id = null,
+      option = null,
+      name
+    }) {
+      graphicManager.viewImport(feature, id, option, name)
     },
     // 删除结果
     deleteResult (ids) {
@@ -1266,17 +1287,15 @@ $padding: 0 5px;
 $font-size: 12px;
 #drawtoolPanel {
   position: absolute;
+  transition: .5s;
   width: $draw-panel-width;
-  top: 60px;
+  top: 58px;
   right: 680px;
   height: 85px;
   border-radius: $b-radius;
   /* border: 1px solid #01c5fd;
   box-shadow: 0 0 5px rgba(1, 197, 253, 0.75); */
   z-index: 10;
-  border-radius: $b-radius;
-  -moz-user-select: none;
-  -khtml-user-select: none;
   user-select: none;
   font-size: $font-size;
 }
@@ -1603,16 +1622,17 @@ $font-size: 12px;
 }
 
 .custom-toolbar {
-  position: fixed;
-  right: 625px;
-  top: 265px;
+  position: absolute;
+  right: -100px;
+  top: -45px;
   z-index: 99999;
   ul {
+    display: flex;
     li {
       width: 30px;
       height: 30px;
       background-color: #2c2f32;
-      margin-bottom: 3px;
+      margin-right: 3px;
       text-align: center;
       cursor: pointer;
       border-radius: 5px;
@@ -1621,7 +1641,10 @@ $font-size: 12px;
       align-items: center;
     }
   }
-  .icon-class {
+  .el-button {
+    padding: 0;
+  }
+  .icon-class,.change-width {
     color: #FFFFFF;
     font-size: 22px;
   }
