@@ -603,6 +603,7 @@ export default {
     async saveCurve () {
       let row = cloneDeep(this.curveRow)
       let name = null
+      // 是否默认分组
       if (this.curveForm.id !== 0) {
         const {
           label
