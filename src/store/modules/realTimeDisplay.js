@@ -1,4 +1,5 @@
 import { cloneDeep, uniq, uniqBy } from 'lodash'
+import fun from 'utils/globalFunction'
 
 export default {
   namespaced: true,
@@ -38,7 +39,7 @@ export default {
       Object.keys(data).forEach((v, index) => {
         const obj = {
           title: v,
-          name: index + ''
+          name: fun.getUUID()
         }
         arr.push(obj)
       })
@@ -90,7 +91,10 @@ export default {
     setSubMerge ({ commit }, data) {
       commit('MERGE_SUBSCRIBED', data)
     },
-    setPageChartTabs ({ commit, state }, data = []) {
+    setPageChartTabs ({
+      commit,
+      state
+    }, data = []) {
       if (data.length > 0) {
         const tabs = state.pageNameChartTabs
         data = uniqBy([...tabs, ...data], 'title')

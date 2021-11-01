@@ -2,35 +2,37 @@
   <div class="real-time-main">
     <!-- 星座遥测包选择头 -->
     <PageHeader class="real-time-telemetry__constellation-container"/>
-    <div v-if="satellite" :class="{'is-open': isOpen}" class="real-time-telemetry__param-data-container">
+    <div v-if="satellite" :class="{'is-open': isOpen, 'table-close': tableIsOpen}"
+         class="real-time-telemetry__param-data-container">
       <!-- 遥测数据Table -->
       <div class="real-time-telemetry__param-data-tabs-container">
         <template>
-          <el-tooltip effect="dark" :content="isOpen ? '展开曲线栏' : '关闭曲线栏'" placement="top-end">
+          <el-tooltip :content="isOpen ? '展开曲线栏' : '关闭曲线栏'" effect="dark" placement="top-end">
             <el-button
-              type="text"
-              class="change-width"
-              @click="isOpen = !isOpen"
               :icon="isOpen ? 'el-icon-d-arrow-left' : 'el-icon-d-arrow-right'"
+              class="change-width"
+              type="text"
+              @click="isOpen = !isOpen"
             />
           </el-tooltip>
 
           <package-tabs
             v-if="selectedPkgNamesInTab.length > 0"
-            @onTabChange="onTabChange"
-            @removeTab="removeTab"
-            :value="tableValue"
             :is-fixed="false"
-            :selected-pkg-names-in-tab="pkgArr">
+            :selected-pkg-names-in-tab="pkgArr"
+            :value="tableValue"
+            @onTabChange="onTabChange"
+            @removeTab="removeTab">
             <!--            :selected-pkg-names-in-tab="selectedPkgNamesInTab">-->
             <template slot-scope="{packageName, id}">
               <param-data-table
                 v-if="isShowParamDataTable(packageName)"
+                :ref="'paramDataTable' + tableId"
                 :current-package-name="packageName"
                 :table-id="id"
-                :ref="'paramDataTable' + tableId"
-                @sendWSMessage="sendWSMessage"
                 class="real-time-telemetry__param-data-table-container"
+                @sendWSMessage="sendWSMessage"
+                @viewChartTab="viewChartTab"
               />
             </template>
           </package-tabs>
@@ -41,85 +43,47 @@
           />
         </template>
       </div>
-
       <!-- 遥测数据charts -->
-      <div class="real-time-telemetry__param-data-chart-container">
-        <div
-          v-if="Object.keys(pageNameChartTabs).length === 0"
-          class="real-time-telemetry__param-data-chart-container__no-subscribe"
-        >
-          <!--          TODO 更新无订阅参数时的样式 -->
-          <el-image :src="url" fit="scale-down" width="40%"></el-image>
-          <span class="no-image">暂无订阅参数</span>
+      <div class="real-time-telemetry__param-data-chart-container-box">
+        <el-tooltip :content="tableIsOpen ? '展开表格' : '关闭表格'" effect="dark" placement="top-end">
+          <el-button
+            :icon="tableIsOpen ? 'el-icon-d-arrow-right' : 'el-icon-d-arrow-left'"
+            class="change-width"
+            type="text"
+            @click="tableIsOpen = !tableIsOpen"
+          />
+        </el-tooltip>
+        <div class="real-time-telemetry__param-data-chart-container">
+          <div
+            v-if="Object.keys(pageNameChartTabs).length === 0"
+            class="real-time-telemetry__param-data-chart-container__no-subscribe"
+          >
+            <!--          TODO 更新无订阅参数时的样式 -->
+            <el-image :src="url" fit="scale-down" width="40%"></el-image>
+            <span class="no-image">暂无订阅参数</span>
+          </div>
+          <package-tabs
+            v-else
+            :is-fixed="true"
+            :selected-pkg-names-in-tab="pageNameChartTabs"
+            :value="chartValue"
+            @removeTab="removeChartTab">
+            <template slot-scope="{packageName}">
+              <template v-if="subscribedUserConfig[packageName].length > 0">
+                <grid-chart :layout-col-num="tableIsOpen ? 12 : 1" :packageName="packageName"></grid-chart>
+              </template>
+              <template v-else>
+                <div
+                  class="real-time-telemetry__param-data-chart-container__no-subscribe"
+                >
+                  <!--          TODO 更新无订阅参数时的样式 -->
+                  <el-image :src="url" fit="scale-down" width="40%"></el-image>
+                  <span class="no-image">暂无订阅参数</span>
+                </div>
+              </template>
+            </template>
+          </package-tabs>
         </div>
-        <package-tabs
-          v-else
-          @removeTab="removeChartTab"
-          :value="chartValue"
-          :is-fixed="true"
-          :selected-pkg-names-in-tab="pageNameChartTabs">
-          <template slot-scope="{packageName}">
-            <template v-if="subscribedUserConfig[packageName].length > 0">
-              <div v-for="(item, index) in subscribedUserConfig[packageName]" :key="item.name"
-                   style="width: 100%; height: 320px">
-                <SingleParamChart
-                  :ref="`${index}_ParamChart`"
-                  :param="subscribedParamsMap[item.id]"
-                />
-              </div>
-            </template>
-            <template v-else>
-              <div
-                class="real-time-telemetry__param-data-chart-container__no-subscribe"
-              >
-                <!--          TODO 更新无订阅参数时的样式 -->
-                <el-image :src="url" fit="scale-down" width="40%"></el-image>
-                <span class="no-image">暂无订阅参数</span>
-              </div>
-            </template>
-          </template>
-        </package-tabs>
-<!--        <package-tabs :value="chartValue" :page-name-tabs="pageNameChartTabs" @removeTab="removeChartTab">-->
-<!--          <template slot-scope="{ title }">-->
-<!--            <div v-for="(item, index) in subscribedUserConfig[title]" :key="item.name"-->
-<!--                 style="width: 100%; height: 300px">-->
-<!--              <SingleParamChart-->
-<!--                :ref="`${index}_ParamChart`"-->
-<!--                :param="subscribedParamsMap[item.id]"-->
-<!--              />-->
-<!--            </div>-->
-<!--          </template>-->
-<!--        </package-tabs>-->
-        <!--        <GridLayout-->
-        <!--          :layout.sync = "paramChartGridOpts"-->
-        <!--          :col-num="layoutColNum"-->
-        <!--          :is-draggable="isCustomising"-->
-        <!--          :is-mirrored="false"-->
-        <!--          :margin="[3, 5]"-->
-        <!--          :responsive="true"-->
-        <!--          :row-height="layoutRowHeight"-->
-        <!--          :use-css-transforms="true"-->
-        <!--          :vertical-compact="true"-->
-        <!--          @layout-ready="setChartSize"-->
-        <!--        >-->
-        <!--          <GridItem-->
-        <!--            v-for="(paramId, index) in subscribedParamIds"-->
-        <!--            :key="paramId"-->
-        <!--            :h="paramChartGridOpts[index].h"-->
-        <!--            :i="paramChartGridOpts[index].i"-->
-        <!--            :w="paramChartGridOpts[index].w"-->
-        <!--            :x="paramChartGridOpts[index].x"-->
-        <!--            :y="paramChartGridOpts[index].y"-->
-        <!--            class="real-time-telemetry__param-data-chart-container__grid-chart-item"-->
-        <!--            @resized="updateChartSize"-->
-        <!--          >-->
-        <!--            <SingleParamChart-->
-        <!--              :ref="`${index}_ParamChart`"-->
-        <!--              :chartSize="chartSize[index]"-->
-        <!--              :param="subscribedParamsMap[paramId]"-->
-        <!--            />-->
-        <!--          </GridItem>-->
-        <!--        </GridLayout>-->
       </div>
     </div>
   </div>
@@ -131,9 +95,9 @@ import { mapGetters, mapState } from 'vuex'
 import { cloneDeep } from 'lodash'
 // import VueGridLayout from 'vue-grid-layout'
 import PageHeader from './components/PageHeader'
-import SingleParamChart from './components/SingleParamChart'
 import PackageTabs from './components/PackageTabs'
 import ParamDataTable from './components/ParamDataTable'
+import GridChart from './components/GridChart'
 
 export default {
   components: {
@@ -141,24 +105,18 @@ export default {
     // GridItem: VueGridLayout.GridItem,
     PageHeader,
     ParamDataTable,
-    SingleParamChart,
-    PackageTabs
+    PackageTabs,
+    GridChart
   },
   data () {
     return {
-      paramChartGridOpts: Array.from({ length: 300 }, (_, index) => ({
-        x: 0,
-        y: index,
-        w: 12,
-        h: 10,
-        i: index
-      })),
-      layoutColNum: 12,
+      paramChartGridOpts: [],
       layoutRowHeight: 40,
       isCustomising: true,
       chartSize: [],
       url: require('../../assets/images/logo/chart.png'),
       isOpen: false,
+      tableIsOpen: false,
       chartValue: '0',
       tableValue: '1',
       websocket: {
@@ -339,6 +297,13 @@ export default {
         clearInterval(this.websocket.reconnectIntervalId)
         this.websocket.reconnectIntervalId = null
       }
+    },
+    // 显示曲线时切换对应到分组
+    viewChartTab (data) {
+      // console.log(data, this.chartValue)
+      if ((data && data.name) && (this.chartValue !== data.name)) {
+        this.chartValue = data.name
+      }
     }
   },
   computed: {
@@ -370,6 +335,24 @@ export default {
   &__constellation-container {
     width: 100%;
     height: 5%;
+  }
+
+  &__param-data-container.table-close {
+    .real-time-telemetry__param-data-tabs-container {
+      width: 0 !important;
+      overflow: hidden;
+    }
+
+    .real-time-telemetry__param-data-table-container {
+      width: 0 !important;
+    }
+
+    .real-time-telemetry__param-data-chart-container {
+      width: calc(100vw - 215px) !important;
+    }
+    .el-tabs__header {
+      width: calc(100vw - 240px)!important;
+    }
   }
 
   &__param-data-container.is-open {
@@ -438,14 +421,28 @@ export default {
         flex-direction: column;
       }
 
+      &__param-data-chart-container-box {
+        height: calc(100vh - 100px);
+        position: relative;
+
+        .change-width {
+          position: absolute;
+          top: 50%;
+          left: 10px;
+          font-size: 20px;
+          color: #C0C4CC;
+          z-index: 999;
+          background-color: #FFFFFF;
+        }
+      }
+
       &__param-data-chart-container {
         width: 25vw;
         transition: width .5s;
-        height: 100%;
+        height: calc(100vh - 100px);
         border: none;
         overflow-y: scroll;
         margin: 3px 5px 0;
-        position: relative;
 
         &__grid-chart-item {
           touch-action: none;
