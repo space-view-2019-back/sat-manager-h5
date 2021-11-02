@@ -1,6 +1,6 @@
 <!-- DataTransmissionSetting中的指令模板展示组件 -->
 <template>
-  <el-collapse v-model="activeCollapseItems" @change="onCollapseChange()">
+  <el-collapse v-model="activeCollapseItems" @change="onCollapseChange()" v-if="templateDetail">
     <el-collapse-item
       v-for="blockCategory in templateDetail.blockCategoryList"
       :key="blockCategory.id"

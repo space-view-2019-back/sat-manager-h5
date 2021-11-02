@@ -100,15 +100,7 @@
             required
           >
             <el-link type="primary" @click.stop="openPlanSelectPage">
-              {{
-                `${
-                  currentTask.telemetryPlan
-                    ? currentTask.telemetryPlan.code +
-                    ' ' +
-                    currentTask.telemetryPlan.station
-                    : '圈次选择'
-                }`
-              }}
+              {{ `${currentTask.telemetryPlan ? currentTask.telemetryPlan.code : '圈次选择'}` }}
             </el-link>
           </el-form-item>
 
@@ -140,7 +132,6 @@
           </el-form-item>
 
           <TemplateDisplay
-            v-if="currentTask.isNeedInstruction && currentTask.templateDetail"
             ref="templateDisplay"
             :template-detail="currentTask.templateDetail"
           />
@@ -216,7 +207,10 @@ export default {
       isShowButton: true
     }
   },
-  mounted () {
+  async mounted () {
+    this.getSatelliteOptions()
+    await this.getInstructionTemplates()
+    this.getStationOptions()
     this.$EventBus.$on('showDataTransmissionTaskEditDialog', task => {
       this.mode = 'create'
       this.currentTask = {
@@ -231,15 +225,15 @@ export default {
           this.currentTask.targetId = tempTask.stationId
         }
         if (tempTask.telemetryPlan) {
-          this.currentTask.isNeedTelemetryPlan = true
+          this.$set(this.currentTask, 'isNeedTelemetryPlan', true)
           this.$set(this.currentTask, 'telemetryPlan', tempTask.telemetryPlan)
           if (tempTask.telemetryPlanId) {
-            this.currentTask.isNeedInstruction = true
-            this.currentTask.templateId = tempTask.instructionTemplateId
+            this.$set(this.currentTask, 'isNeedInstruction', true)
+            this.$set(this.currentTask, 'templateId', tempTask.instructionTemplateId)
             this.onTemplateChange()
             this.$nextTick(() => {
               let templateOptions = JSON.parse(
-                this.currentTask.instructionConfig
+                this.currentTask.instructionConfig || '{}'
               )
               this.currentTask.templateOptions = templateOptions
               this.$refs.templateDisplay.setUserOptions(templateOptions)
@@ -250,9 +244,6 @@ export default {
       } else {
         this.isShowButton = false
       }
-      this.getSatelliteOptions()
-      this.getInstructionTemplates()
-      this.getStationOptions()
       this.visible = true
     })
   },
@@ -302,9 +293,8 @@ export default {
       if (!templateId) {
         return
       }
-      this.currentTask.templateDetail = this.option.templates.find(
-        item => item.id === templateId
-      )
+      let templateDetail = this.option.templates.find(item => item.id === templateId)
+      this.$set(this.currentTask, 'templateDetail', templateDetail)
     },
     /**
      * 删除数传任务
