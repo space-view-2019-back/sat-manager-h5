@@ -71,6 +71,14 @@ export default {
       default: () => {
         return []
       }
+    },
+    defaultPageHeight: {
+      total: {
+        type: Number,
+        default: () => {
+          return 0
+        }
+      }
     }
   },
   watch: {
@@ -88,7 +96,7 @@ export default {
   computed: {
     getTableHeight () {
       let routerViewContainer = this.innerHeight
-      return routerViewContainer - 281
+      return routerViewContainer - this.defaultPageHeight
     }
   },
   methods: {

@@ -5,6 +5,7 @@
       class="telemetry-plan-table"
       :border="false"
       :data="table.data"
+      :height="getTableHeight"
       show-body-overflow="tooltip"
       fit stripe beautifyTable size="small"
       :row-class-name="markPassingTask"
@@ -115,6 +116,7 @@ import DetailDialog from './DetailDialog'
 import PlanEditDialog from './PlanEditDialog'
 import PlanMergeDialog from './PlanMergeDialog'
 import TaskPlanModel from 'api/sat-task/TaskPlanModel'
+import heightMinix from 'utils/heightMinix'
 
 export default {
   components: {
@@ -122,6 +124,15 @@ export default {
     PlanEditDialog,
     DetailDialog,
     PlanMergeDialog
+  },
+  mixins: [heightMinix],
+  props: {
+    defaultPageHeight: {
+      type: Number,
+      default: () => {
+        return 0
+      }
+    }
   },
   data () {
     return {
@@ -233,8 +244,10 @@ export default {
       condition: state => state.taskManagement.condition
     }),
     getTableHeight () {
-      let routerViewHeight = document.getElementsByClassName('el-main')[0].offsetHeight
-      return routerViewHeight * 0.86 - 40
+      // let routerViewHeight = document.getElementsByClassName('el-main')[0].offsetHeight
+      // return routerViewHeight * 0.86 - 40
+      let routerViewContainer = this.innerHeight
+      return routerViewContainer - this.defaultPageHeight
     },
     /**
      * 计算row内容的hash值作为row-key，防止row数据刷新影响row expand

@@ -1,11 +1,11 @@
 <template>
   <div class="real-time-main">
     <!-- 星座遥测包选择头 -->
-    <PageHeader class="real-time-telemetry__constellation-container"/>
+    <PageHeader class="real-time-telemetry__constellation-container" @checkHeight="checkHeight"/>
     <div v-if="satellite" :class="{'is-open': isOpen, 'table-close': tableIsOpen}"
          class="real-time-telemetry__param-data-container">
       <!-- 遥测数据Table -->
-      <div class="real-time-telemetry__param-data-tabs-container">
+      <div class="real-time-telemetry__param-data-tabs-container" :style="checkStyle">
         <template>
           <el-tooltip :content="isOpen ? '展开曲线栏' : '关闭曲线栏'" effect="dark" placement="top-end">
             <el-button
@@ -30,9 +30,11 @@
                 :ref="'paramDataTable' + tableId"
                 :current-package-name="packageName"
                 :table-id="id"
+                :default-page-height="pageHeight"
                 class="real-time-telemetry__param-data-table-container"
                 @sendWSMessage="sendWSMessage"
                 @viewChartTab="viewChartTab"
+                :style="checkStyle"
               />
             </template>
           </package-tabs>
@@ -44,7 +46,7 @@
         </template>
       </div>
       <!-- 遥测数据charts -->
-      <div class="real-time-telemetry__param-data-chart-container-box">
+      <div class="real-time-telemetry__param-data-chart-container-box" :style="checkStyle">
         <el-tooltip :content="tableIsOpen ? '展开表格' : '关闭表格'" effect="dark" placement="top-end">
           <el-button
             :icon="tableIsOpen ? 'el-icon-d-arrow-right' : 'el-icon-d-arrow-left'"
@@ -53,7 +55,7 @@
             @click="tableIsOpen = !tableIsOpen"
           />
         </el-tooltip>
-        <div class="real-time-telemetry__param-data-chart-container">
+        <div class="real-time-telemetry__param-data-chart-container" :style="checkStyle">
           <div
             v-if="Object.keys(pageNameChartTabs).length === 0"
             class="real-time-telemetry__param-data-chart-container__no-subscribe"
@@ -124,7 +126,8 @@ export default {
         heartBeatIntervalId: null,
         reconnectIntervalId: null
       },
-      tableId: ''
+      tableId: '',
+      pageHeight: 0
     }
   },
   watch: {
@@ -304,6 +307,9 @@ export default {
       if ((data && data.name) && (this.chartValue !== data.name)) {
         this.chartValue = data.name
       }
+    },
+    checkHeight (height) {
+      this.pageHeight = height
     }
   },
   computed: {
@@ -318,6 +324,11 @@ export default {
       return (packageName) => {
         let needPackageName = this.pkgArr.filter(v => v.name === this.activeTab)[0]?.title
         return needPackageName === packageName
+      }
+    },
+    checkStyle () {
+      return {
+        '--check-height': this.pageHeight + 'px'
       }
     }
   }
@@ -334,7 +345,7 @@ export default {
 .real-time-telemetry {
   &__constellation-container {
     width: 100%;
-    height: 5%;
+    //height: 5%;
   }
 
   &__param-data-container.table-close {
@@ -394,7 +405,7 @@ export default {
         transition: width .5s;
         position: relative;
         margin-top: 3px;
-        height: calc(100vh - 100px);
+        height: calc(100vh - (100px + var(--check-height)));
 
         .change-width {
           position: absolute;
@@ -410,7 +421,7 @@ export default {
         border-radius: 3px;
         width: calc(75vw - 215px);
         transition: width .5s;
-        height: calc(100vh - 150px);
+        height: calc(100vh - (150px + var(--check-height)));
       }
 
       &__param-data-chart-container__no-subscribe {
@@ -439,7 +450,7 @@ export default {
       &__param-data-chart-container {
         width: 25vw;
         transition: width .5s;
-        height: calc(100vh - 100px);
+        height: calc(100vh - (100px + var(--check-height)));
         border: none;
         overflow-y: scroll;
         margin: 3px 5px 0;

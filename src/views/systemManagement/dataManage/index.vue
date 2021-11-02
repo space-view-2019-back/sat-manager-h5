@@ -1,54 +1,58 @@
 <template>
   <div class="data-manage-main">
-    <page-header>
-      <el-card :body-style="{padding:'0px'}" shadow="never">
-        <div class="data-chose-container">
-          <div class="left-label">
-            <p>查询条件:</p>
+    <page-header @checkHeight="checkHeight">
+      <template #extend>
+        <el-card :body-style="{padding:'0px'}" shadow="never">
+          <div class="data-chose-container">
+            <div class="left-label">
+              <p>查询条件:</p>
+            </div>
+            <div class="data-form">
+              <el-form ref="queryForm" :inline="true" :model="query" class="data-form-inline">
+                <el-form-item label="查询时间">
+                  <el-date-picker
+                    v-model="query.timeRange"
+                    :picker-options="pickerOptions"
+                    align="right"
+                    end-placeholder="结束日期"
+                    format="yyyy 年 MM 月 dd 日 HH 时 mm 分 ss 秒"
+                    range-separator="至"
+                    size="small"
+                    start-placeholder="开始日期"
+                    type="daterange"
+                    unlink-panels
+                    value-format="yyyy-MM-dd HH:mm:ss">
+                  </el-date-picker>
+                </el-form-item>
+                <el-form-item label="数据类型">
+                  <el-select v-model="query.taskType" clearable placeholder="数据类型" size="small">
+                    <el-option v-for="item in typeOpt" :key="item.value" :label="item.label"
+                               :value="item.value"></el-option>
+                  </el-select>
+                </el-form-item>
+                <el-form-item>
+                  <el-button :loading="loading" size="small" type="primary" @click="onSubmit">查询</el-button>
+                  <el-button size="small" @click="resetForm">重置</el-button>
+                </el-form-item>
+              </el-form>
+            </div>
           </div>
-          <div class="data-form">
-            <el-form :inline="true" :model="query" ref="queryForm" class="data-form-inline">
-              <el-form-item label="查询时间">
-                <el-date-picker
-                  v-model="query.timeRange"
-                  :picker-options="pickerOptions"
-                  align="right"
-                  end-placeholder="结束日期"
-                  range-separator="至"
-                  size="small"
-                  start-placeholder="开始日期"
-                  type="daterange"
-                  format="yyyy 年 MM 月 dd 日 HH 时 mm 分 ss 秒"
-                  value-format="yyyy-MM-dd HH:mm:ss"
-                  unlink-panels>
-                </el-date-picker>
-              </el-form-item>
-              <el-form-item label="数据类型">
-                <el-select v-model="query.taskType" clearable placeholder="数据类型" size="small">
-                  <el-option v-for="item in typeOpt" :key="item.value" :value="item.value" :label="item.label"></el-option>
-                </el-select>
-              </el-form-item>
-              <el-form-item>
-                <el-button type="primary" @click="onSubmit" :loading="loading" size="small">查询</el-button>
-                <el-button size="small" @click="resetForm">重置</el-button>
-              </el-form-item>
-            </el-form>
-          </div>
-        </div>
-      </el-card>
+        </el-card>
+      </template>
     </page-header>
-    <div class="data-manage-container">
+    <div class="data-manage-container" :style="checkStyle">
       <div class="data-manage-button">
         <common-header :checkNum="selectLength" :is-show-button="false" :loading="loading" @sonEvent="sonEvent">
           <template #button>
-            <el-button :loading="loading" @click="messageInfo" icon="el-icon-plus" type="primary">入库</el-button>
-            <el-button @click="messageInfo" icon="el-icon-circle-check">处理</el-button>
-            <el-button @click="messageInfo" icon="el-icon-delete">删除</el-button>
+            <el-button :loading="loading" icon="el-icon-plus" type="primary" @click="messageInfo">入库</el-button>
+            <el-button icon="el-icon-circle-check" @click="messageInfo">处理</el-button>
+            <el-button icon="el-icon-delete" @click="messageInfo">删除</el-button>
           </template>
         </common-header>
       </div>
-      <data-table ref="dataTable" :selectLength.sync="selectLength" :total="total" :table='tableData' @sonEvent="sonEvent"></data-table>
-    </div>
+      <data-table ref="dataTable" :default-page-height="defaultPageHeight" :selectLength.sync="selectLength" :table='tableData' :total="total"
+                  @sonEvent="sonEvent"></data-table>
+    </div >
     <data-dialog :form="form" :visible.sync="visible"/>
   </div>
 </template>
@@ -71,7 +75,12 @@ export default {
     dataDialog
   },
   computed: {
-    ...mapGetters(['satellite'])
+    ...mapGetters(['satellite']),
+    checkStyle () {
+      return {
+        '--check-height': this.pageHeight + 'px'
+      }
+    }
   },
   data () {
     return {
@@ -93,7 +102,9 @@ export default {
       form: {},
       visible: false,
       // 选中table长度
-      selectLength: 0
+      selectLength: 0,
+      pageHeight: 98,
+      defaultPageHeight: 280
     }
   },
   methods: {
@@ -104,7 +115,14 @@ export default {
         , this.query.timeRange ? this.query.timeRange[0] : null
         , this.query.timeRange ? this.query.timeRange[1] : null
         , null, null, this.page)
-      const { data: { info: { records = [], total = 0 } } } = res
+      const {
+        data: {
+          info: {
+            records = [],
+            total = 0
+          }
+        }
+      } = res
       this.tableData = records
       this.total = total
       this.loading = false
@@ -143,6 +161,15 @@ export default {
     },
     messageInfo () {
       this.$message.info('后续开发中')
+    },
+    // 获取pager-header的高度
+    checkHeight (height) {
+      this.defaultPageHeight = height + 280
+      if (height === 0) {
+        this.pageHeight = 98
+      } else {
+        this.pageHeight = 98 + height
+      }
     }
   }
 }
@@ -161,7 +188,7 @@ export default {
   .data-manage-container {
     margin-top: 5px;
     padding: 0 20px;
-    height: calc(100vh - 98px);
+    height: calc(100vh - var(--check-height));
     background-color: #ffffff;
   }
 }

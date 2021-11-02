@@ -10,7 +10,7 @@
         element-loading-text="参数查询中..."
       ></div>
       <div v-if="chartGroupList.length > 0 && !showGroup">
-        <div class="echarts-box-list">
+        <div class="echarts-box-list" :style="checkStyle">
           <div v-if="eChartList.length> 0" class="charts-item">
             <span class="query-chart-title">未分组</span>
             <echart-component :selected-params="eChartList" dkey="default"/>
@@ -92,6 +92,7 @@ import EchartComponent from 'views/paramQuery/components/EchartComponent'
 import { cloneDeep } from 'lodash'
 
 export default {
+  props: ['defaultPageHeight'],
   data () {
     return {
       chart: {
@@ -372,11 +373,19 @@ export default {
       searchCondition: state => state.paramQuery.searchCondition,
       displayType: state => state.paramQuery.displayType
     }),
-    ...mapGetters(['showGroup'])
+    ...mapGetters(['showGroup']),
+    checkStyle () {
+      return {
+        '--check-height': this.defaultPageHeight + 'px'
+      }
+    }
   },
   watch: {
     showGroup (newData) {
       if (newData) this.shortList = []
+    },
+    defaultPageHeight () {
+      this.chart.obj?.resize()
     }
   }
 }
@@ -403,7 +412,7 @@ export default {
 
   .echarts-box-list {
     width: 100%;
-    height: calc(100vh - 180px);
+    height: calc(100vh - (180px + var(--check-height)));
     overflow-y: scroll;
     display: flex;
     flex-wrap: wrap;

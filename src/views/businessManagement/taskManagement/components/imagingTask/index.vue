@@ -63,6 +63,14 @@ import { mapState } from 'vuex'
 export default {
   name: 'index',
   mixins: [heightMinix],
+  props: {
+    defaultPageHeight: {
+      type: Number,
+      default: () => {
+        return 0
+      }
+    }
+  },
   data () {
     return {
       page: {
@@ -78,7 +86,7 @@ export default {
       condition: state => state.taskManagement.condition
     }),
     getTableHeight () {
-      return this.innerHeight - 215
+      return this.innerHeight - this.defaultPageHeight
     }
   },
   components: {
@@ -93,7 +101,6 @@ export default {
     }
   },
   mounted () {
-    console.log(233)
     this.getData()
   },
   methods: {

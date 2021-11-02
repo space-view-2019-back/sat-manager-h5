@@ -61,7 +61,7 @@ export default {
     height: {
       type: Number,
       default: () => {
-        return 500
+        return 400
       }
     },
     refs: {

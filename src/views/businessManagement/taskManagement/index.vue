@@ -1,38 +1,42 @@
 <template>
   <div>
     <!-- 星座遥测包选择头 -->
-    <PageHeader class="constellation-container"/>
+    <PageHeader class="constellation-container" @onSatelliteChange="onSatelliteChange" @checkHeight="checkHeight"/>
 
     <!-- 任务规划条件 -->
-    <ConditionBar v-if="satellite" class="condition-bar"/>
+    <ConditionBar v-if="satellite[path]" class="condition-bar"/>
 
     <!-- 测控圈次Table展示 -->
     <TelemetryPlanDisplay
       v-if="condition.taskType === enums.taskType.TELEMETRY_PLAN.value"
+      :defaultPageHeight="defaultPageHeight"
       class="display-container"
     />
 
     <!-- 数传任务展示 -->
     <DataTransmissionTaskDisplay
       v-if="condition.taskType === enums.taskType.DATA_TRANSMISSION_TASK.value"
+      :defaultPageHeight="defaultPageHeight"
       class="display-container"
     />
     <!-- 成像任务展示 -->
     <imaging-task-display
       v-if="condition.taskType === enums.taskType.IMAGING_TASK.value"
+      :defaultPageHeight="defaultPageHeight"
       class="display-container"
     />
   </div>
 </template>
 
 <script>
-import { mapState } from 'vuex'
+import { mapGetters, mapState } from 'vuex'
 import enums from './enums/enums'
-import PageHeader from './components/PageHeader'
+import PageHeader from 'components/pageHeader'
 import ConditionBar from './components/ConditionBar'
 import TelemetryPlanDisplay from './components/telemetryPlan/TelemetryPlanDisplay'
 import DataTransmissionTaskDisplay from './components/dataTransmissionTask/DataTransmissionTaskDisplay'
 import ImagingTaskDisplay from './components/imagingTask'
+import store from 'store/store'
 
 export default {
   components: {
@@ -44,15 +48,34 @@ export default {
   },
   data () {
     return {
-      enums: enums
+      enums: enums,
+      defaultPageHeight: 215,
+      path: '/'
     }
   },
-  methods: {},
+  created () {
+    this.path = this.$route.path
+  },
+  methods: {
+    async onSatelliteChange (satellite) {
+      store.commit('taskManagement/SET_SATELLITE', satellite)
+    },
+
+    // 获取pager-header的高度
+    checkHeight (height) {
+      this.defaultPageHeight = height + 215
+    }
+  },
   computed: {
     ...mapState({
-      satellite: state => state.taskManagement.satellite,
       condition: state => state.taskManagement.condition
-    })
+    }),
+    ...mapGetters(['satellite']),
+    checkStyle () {
+      return {
+        '--check-height': this.pageHeight + 'px'
+      }
+    }
   }
 }
 </script>

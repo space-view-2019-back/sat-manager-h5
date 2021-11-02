@@ -1,13 +1,13 @@
 <template>
   <div class="mission-planning__main-container">
     <!-- 星座遥测包选择头 -->
-    <PageHeader class="constellation-container"/>
+    <PageHeader class="constellation-container" @onSatelliteChange="onSatelliteChange"  @checkHeight="checkHeight"/>
 
     <!-- 任务规划条件 -->
     <ConditionBar class="condition-bar"/>
     <!-- 成像规划 -->
     <template v-if="taskType === '成像'">
-      <imaging-planning />
+      <imaging-planning :default-page-height="defaultPageHeight"/>
     </template>
     <!-- 任务规划区 -->
     <template v-if="taskType !== '成像'">
@@ -17,7 +17,7 @@
           <MissionDisplay class="mission-display"/>
         </div>
 
-        <ResultDisplay class="result-display"/>
+        <ResultDisplay class="result-display" :default-page-height="defaultPageHeight"/>
       </div>
 
       <!-- <InstructionChoseDialog v-if="satellite" /> -->
@@ -35,7 +35,7 @@
 
 <script>
 import { mapState } from 'vuex'
-import PageHeader from './components/PageHeader'
+import PageHeader from 'components/pageHeader'
 import ConditionBar from './components/ConditionBar'
 import TargetSelect from './components/TargetSelect'
 import ResultDisplay from './components/ResultDisplay'
@@ -44,6 +44,7 @@ import MissionDisplay from './components/MissionDisplay'
 import ImagingPlanning from './components/imagingPlanning'
 import TelemetryPlanSetting from './components/settingDialog/TelemetryPlanSetting'
 import DataTransmissionSetting from './components/settingDialog/DataTransmissionSetting'
+import store from 'store/store'
 
 export default {
   components: {
@@ -61,7 +62,9 @@ export default {
       key: {
         telemetryPlanSetting: 'telemetryPlanSetting',
         dataTransmissionSetting: 'dataTransmissionSetting'
-      }
+      },
+      defaultPageHeight: 0,
+      path: '/'
     }
   },
   mounted () {
@@ -76,7 +79,14 @@ export default {
     this.$EventBus.$off('resetTelemetryPlanSetting')
     this.$EventBus.$off('resetDataTransmissionSetting')
   },
-  methods: {},
+  methods: {
+    onSatelliteChange (satellite) {
+      store.commit('missionPlanning/SET_SATELLITE', satellite)
+    },
+    checkHeight (height) {
+      this.defaultPageHeight = height
+    }
+  },
   computed: {
     ...mapState({
       satellite: (state) => state.missionPlanning.satellite,

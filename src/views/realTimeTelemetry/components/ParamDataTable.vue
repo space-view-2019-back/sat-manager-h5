@@ -150,7 +150,7 @@ import { cloneDeep, uniq } from 'lodash'
 import heightMinix from 'utils/heightMinix'
 
 export default {
-  props: ['currentPackageName', 'tableId'],
+  props: ['currentPackageName', 'tableId', 'defaultPageHeight'],
   mixins: [heightMinix],
   data () {
     return {
@@ -490,6 +490,11 @@ export default {
           this.$message.warning('请输入分组名称！')
           return
         }
+        const index = this.curveList.findIndex(v => v.label === this.groupName)
+        if (index > -1) {
+          this.$message.warning('该分组已存在，请重新输入分组名！')
+          return
+        }
         const obj = {
           id: this.$fun.getUUID(),
           label: this.groupName
@@ -655,7 +660,7 @@ export default {
     }),
     ...mapGetters(['activeTab', 'pageNameChartTabs']),
     getTableHeight () {
-      return this.innerHeight - 215
+      return this.innerHeight - (215 + this.defaultPageHeight)
     }
   }
 }
