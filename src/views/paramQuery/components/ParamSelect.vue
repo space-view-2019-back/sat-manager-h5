@@ -45,6 +45,7 @@
 import { mapState } from 'vuex'
 import pakoUtil from 'utils/pakoUtil'
 import UserModel from 'api/sat-user/UserModel'
+import { cloneDeep, merge } from 'lodash'
 
 export default {
   data () {
@@ -59,6 +60,30 @@ export default {
     }
   },
   methods: {
+    // 查询用户订阅组信息及其下参数信息
+    async getData (satelliteId) {
+      const res = await UserModel.queryAllGroup()
+      const {
+        data: {
+          status,
+          info
+        }
+      } = res
+      const data = cloneDeep(this.satIdPackageNameBParamsMaps)
+      const onj = {}
+      if (status) {
+        Object.keys(info).forEach(v => {
+          const obj = {}
+          info[v].forEach(b => {
+            if (b.params && b.params.length > 0) {
+              obj[b.groupName] = b.params
+            }
+          })
+          onj[v] = obj
+        })
+        this.satIdPackageNameBParamsMaps = merge(onj, data)
+      }
+    },
     /**
      * 组件显示时触发此事件
      */
@@ -237,8 +262,11 @@ export default {
       if (!this.satIdPackageNameBParamsMaps) {
         await this.queryAuthedParamGroup()
       }
+      await this.getData(satId)
+      console.log(this.satIdPackageNameBParamsMaps)
       /* 构造this.packageNameBParamsMap */
       this.packageNameBParamsMap = this.satIdPackageNameBParamsMaps[newSat.id]
+      console.log(this.packageNameBParamsMap)
 
       /* 构造this.pkgCodePkgNameMap */
       let pkgNameArr = Object.keys(this.packageNameBParamsMap)
@@ -268,7 +296,7 @@ export default {
 
 <style rel="stylesheet/scss" lang="scss">
 .param-select__main-container {
-  height: 100%;
+  height: 600px;
   width: 100%;
   display: flex;
   flex-wrap: nowrap;

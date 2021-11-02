@@ -101,6 +101,7 @@ import ParamDataModel from 'api/sat-telemetry/ParamDataModel'
 import heightMinix from 'utils/heightMinix'
 
 export default {
+  props: ['defaultPageHeight'],
   mixins: [heightMinix],
   data () {
     return {
@@ -326,7 +327,7 @@ export default {
       // const paginationContainerHeight = 32
       // ParamQueryTable组件占router-view的86.7%，10为预留的余量
       // return routerViewContainer.offsetHeight * 0.867 - operationContainerHeight - paginationContainerHeight - 10
-      return routerViewContainer - 265
+      return routerViewContainer - (265 + this.defaultPageHeight)
     }
   }
 }

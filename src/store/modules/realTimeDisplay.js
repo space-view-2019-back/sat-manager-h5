@@ -1,4 +1,4 @@
-import { cloneDeep, uniq, uniqBy } from 'lodash'
+import { cloneDeep, uniqBy } from 'lodash'
 import fun from 'utils/globalFunction'
 
 export default {

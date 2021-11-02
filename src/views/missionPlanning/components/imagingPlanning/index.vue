@@ -1,6 +1,6 @@
 <template>
   <div class="imaging-main">
-    <map-cesium></map-cesium>
+    <map-cesium :default-page-height="defaultPageHeight"></map-cesium>
   </div>
 </template>
 <script>
@@ -8,6 +8,7 @@
 import mapCesium from './mapCesium'
 export default {
   name: 'ImagingPlanning',
+  props: ['defaultPageHeight'],
   components: {
     mapCesium
   }

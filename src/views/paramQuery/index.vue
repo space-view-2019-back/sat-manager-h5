@@ -1,24 +1,27 @@
 <template>
   <div>
     <!-- 星座遥测包选择头 -->
-    <PageHeader class="param-query__constellation-container"/>
+    <PageHeader class="param-query__constellation-container" @checkHeight="checkHeight" @onSatelliteChange="onSatelliteChange"/>
 
     <!-- 搜索栏 -->
-    <SearchBar class="param-query__search-bar-container"/>
+   <div>
+     <SearchBar class="param-query__search-bar-container"/>
+   </div>
 
     <!-- 参数Table -->
-    <ParamQueryTable class="param-query__param-display-container"/>
+    <ParamQueryTable class="param-query__param-display-container" :default-page-height="pageHeight" :style="checkStyle"/>
 
     <!-- 参数Echarts -->
-    <ParamQueryChart class="param-query__param-display-container"/>
+    <ParamQueryChart class="param-query__param-display-container" :default-page-height="pageHeight" :style="checkStyle"/>
   </div>
 </template>
 
 <script>
-import PageHeader from './components/PageHeader'
+import PageHeader from 'components/pageHeader'
 import SearchBar from './components/SearchBar'
 import ParamQueryTable from './components/ParamQueryTable'
 import ParamQueryChart from './components/ParamQueryChart'
+import store from 'store/store'
 
 export default {
   components: {
@@ -28,10 +31,25 @@ export default {
     ParamQueryChart
   },
   data () {
-    return {}
+    return {
+      pageHeight: 0
+    }
   },
-  methods: {},
-  computed: {}
+  computed: {
+    checkStyle () {
+      return {
+        '--check-height': this.pageHeight + 'px'
+      }
+    }
+  },
+  methods: {
+    onSatelliteChange (satellite) {
+      store.commit('paramQuery/SET_SATELLITE', satellite)
+    },
+    checkHeight (height) {
+      this.pageHeight = height
+    }
+  }
 }
 </script>
 
@@ -40,7 +58,7 @@ export default {
   &__constellation-container {
     width: 100%;
     margin-bottom: 3px;
-    height: 40px;
+    //height: 40px;
   }
 
   &__search-bar-container {
@@ -50,7 +68,7 @@ export default {
 
   &__param-display-container {
     width: 99%;
-    height: calc(100vh - 167px) !important;
+    height: calc(100vh - (167px + var(--check-height))) !important;
     margin-top: 3px;
     padding: 0 10px 0 10px;
     //box-shadow: 0 2px 1px 0 rgba(0, 0, 0, .1);

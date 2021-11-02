@@ -8,7 +8,7 @@
         class="popover"
         placement="bottom-start"
         popper-class="popover-content"
-        trigger="hover">
+        trigger="click">
         <el-button slot="reference">
           <!-- 星座/卫星信息面包屑 -->
           <el-breadcrumb separator=">">

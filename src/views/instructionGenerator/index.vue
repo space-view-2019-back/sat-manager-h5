@@ -1,6 +1,6 @@
 <template>
   <div>
-    <ConstellationHeader class="instruction-generator__constellation-container"/>
+    <ConstellationHeader class="instruction-generator__constellation-container" @onSatelliteChange="onSatelliteChange"/>
 
     <ConditionBar v-if="satellite" class="instruction-generator__condition-bar"/>
 
@@ -12,11 +12,12 @@
 </template>
 
 <script>
-import ConstellationHeader from './components/PageHeader'
+import ConstellationHeader from 'components/pageHeader'
 import ConditionBar from './components/ConditionBar'
 import TemplateDisplay from './components/TemplateDisplay'
 import InstructionDisplay from './components/InstructionDisplay'
 import { mapState } from 'vuex'
+import store from 'store/store'
 
 export default {
   components: {
@@ -28,7 +29,11 @@ export default {
   data () {
     return {}
   },
-  methods: {},
+  methods: {
+    onSatelliteChange (satellite) {
+      store.commit('instructionGenerator/SET_SATELLITE', satellite)
+    }
+  },
   computed: {
     ...mapState({
       satellite: state => state.instructionGenerator.satellite

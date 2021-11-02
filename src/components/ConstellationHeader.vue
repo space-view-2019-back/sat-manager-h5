@@ -42,6 +42,7 @@
 import UserModel from 'api/sat-user/UserModel'
 
 export default {
+  props: ['satellite'],
   data () {
     return {
       /**
@@ -74,7 +75,8 @@ export default {
      * 从SessionStorage中恢复当前所选卫星
      */
     recoverySatellite () {
-      let satellite = this.$storageUtil.getSessionStorage('satellite')
+      // let satellite = this.$storageUtil.getSessionStorage('satellite')
+      let satellite = this.satellite
       this.onConstellationChange(satellite && satellite.constellationName)
       this.$nextTick(() => {
         this.onSatelliteChange(null, satellite)

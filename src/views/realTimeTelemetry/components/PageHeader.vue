@@ -1,57 +1,68 @@
 <template>
-  <el-popover
-    :visible-arrow="false"
-    :width="constellationContainerWidth"
-    class="real-time-telemetry-header__popover"
-    placement="bottom-start"
-    popper-class="real-time-telemetry-header__popover-content"
-    trigger="hover">
-    <el-button slot="reference">
-      <el-breadcrumb v-if="satellite" separator=">">
-        <el-breadcrumb-item>{{ satellite.constellation }}</el-breadcrumb-item>
-        <el-breadcrumb-item>{{ satellite.cnName }}</el-breadcrumb-item>
-        <el-breadcrumb-item v-if="packageCheckbox.checkedPackageNames&&packageCheckbox.checkedPackageNames.length">
-          {{ packageCheckbox.checkedPackageNames.join(' | ') }}
-        </el-breadcrumb-item>
-      </el-breadcrumb>
-    </el-button>
-
-    <!-- 星座卫星选择头 -->
-    <ConstellationHeader @onSatelliteChange="onSatelliteChange"/>
-
-    <!-- 遥测包选择 -->
-    <div class="real-time-telemetry-header__package-select-container">
-      <div>
-        <p>分类</p>
-      </div>
-      <div>
-        <el-checkbox
-          v-model="packageCheckbox.isCheckAll"
-          :indeterminate="packageCheckbox.isIndeterminate"
-          @change="onPackageCheckAllChange">全选按钮
-        </el-checkbox>
-        <el-checkbox-group v-model="packageCheckbox.checkedPackageNames" @change="onCheckedPackageChange">
-          <el-checkbox v-for="pkg in Object.keys(packageCheckbox.packageNameBParamsMap)" :key="pkg" :label="pkg">
-            {{ pkg }}
+  <div class="real-time-telemetry-header__popover">
+    <!--  <el-popover-->
+    <!--    :visible-arrow="false"-->
+    <!--    :width="constellationContainerWidth"-->
+    <!--    class="real-time-telemetry-header__popover"-->
+    <!--    placement="bottom-start"-->
+    <!--    popper-class="real-time-telemetry-header__popover-content"-->
+    <!--    trigger="hover">-->
+    <!--    <el-button slot="reference">-->
+    <!--      <el-breadcrumb v-if="satellite" separator=">">-->
+    <!--        <el-breadcrumb-item>{{ satellite.constellation }}</el-breadcrumb-item>-->
+    <!--        <el-breadcrumb-item>{{ satellite.cnName }}</el-breadcrumb-item>-->
+    <!--        <el-breadcrumb-item v-if="packageCheckbox.checkedPackageNames&&packageCheckbox.checkedPackageNames.length">-->
+    <!--          {{ packageCheckbox.checkedPackageNames.join(' | ') }}-->
+    <!--        </el-breadcrumb-item>-->
+    <!--      </el-breadcrumb>-->
+    <!--    </el-button>-->
+    <!--    pageHeader-->
+    <!--    &lt;!&ndash; 星座卫星选择头 &ndash;&gt;-->
+    <!--    <ConstellationHeader @onSatelliteChange="onSatelliteChange"/>-->
+    <page-header @onSatelliteChange="onSatelliteChange" @checkHeight="checkHeight">
+      <template #breadcrumb>
+        <el-breadcrumb v-if="satellite" separator=">">
+          <el-breadcrumb-item>{{ satellite.constellation }}</el-breadcrumb-item>
+          <el-breadcrumb-item>{{ satellite.cnName }}</el-breadcrumb-item>
+          <el-breadcrumb-item v-if="packageCheckbox.checkedPackageNames&&packageCheckbox.checkedPackageNames.length">
+            {{ packageCheckbox.checkedPackageNames.join(' | ') }}
+          </el-breadcrumb-item>
+        </el-breadcrumb>
+      </template>
+      <!-- 遥测包选择 -->
+      <div class="real-time-telemetry-header__package-select-container">
+        <div>
+          <p>分类</p>
+        </div>
+        <div>
+          <el-checkbox
+            v-model="packageCheckbox.isCheckAll"
+            :indeterminate="packageCheckbox.isIndeterminate"
+            @change="onPackageCheckAllChange">全选按钮
           </el-checkbox>
-        </el-checkbox-group>
+          <el-checkbox-group v-model="packageCheckbox.checkedPackageNames" @change="onCheckedPackageChange">
+            <el-checkbox v-for="pkg in Object.keys(packageCheckbox.packageNameBParamsMap)" :key="pkg" :label="pkg">
+              {{ pkg }}
+            </el-checkbox>
+          </el-checkbox-group>
+        </div>
       </div>
-    </div>
-  </el-popover>
+    </page-header>
+  </div>
 </template>
 
 <script>
 import store from 'store/store'
 import UserModel from 'api/sat-user/UserModel'
 import SatelliteModel from 'api/sat-satellite/SatelliteModel'
-import ConstellationHeader from 'components/ConstellationHeader'
 import pakoUtil from 'utils/pakoUtil'
+import pageHeader from 'components/pageHeader'
 import { mapGetters, mapState } from 'vuex'
 import { cloneDeep, find, uniq } from 'lodash'
 
 export default {
   components: {
-    ConstellationHeader
+    pageHeader
   },
   data () {
     return {
@@ -249,6 +260,9 @@ export default {
      */
     getConstellationContainerWidth () {
       this.constellationContainerWidth = document.getElementsByClassName('real-time-telemetry__constellation-container')[0].offsetWidth - 10
+    },
+    checkHeight (height) {
+      this.$emit('checkHeight', height)
     }
   },
   watch: {

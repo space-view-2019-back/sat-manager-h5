@@ -122,6 +122,14 @@ export default {
     DetailDialog,
     TaskEditDialog
   },
+  props: {
+    defaultPageHeight: {
+      type: Number,
+      default: () => {
+        return 0
+      }
+    }
+  },
   mixins: [heightMinix],
   data () {
     return {
@@ -183,8 +191,11 @@ export default {
       condition: state => state.taskManagement.condition
     }),
     getTableHeight () {
-      let routerViewHeight = document.getElementsByClassName('el-main')[0].offsetHeight
-      return routerViewHeight * 0.86 - 40
+      // let routerViewHeight = document.getElementsByClassName('el-main')[0].offsetHeight
+      // return routerViewHeight * 0.86 - 40
+
+      let routerViewContainer = this.innerHeight
+      return routerViewContainer - this.defaultPageHeight
     }
   },
   watch: {

@@ -87,6 +87,7 @@ export default {
   components: {
     MessageLabel
   },
+  props: ['defaultPageHeight'],
   mixins: [heightMinix],
   data () {
     return {
@@ -266,7 +267,7 @@ export default {
     getTableHeight () {
       // let containerDom = document.getElementsByClassName('app__main')[0]
       // return containerDom.offsetHeight * 0.863 * 0.84
-      return this.innerHeight - 310
+      return this.innerHeight - (this.defaultPageHeight + 310)
     }
   },
   watch: {

@@ -1,5 +1,5 @@
 <template>
-  <div :class="isOpen ? 'close-table' : 'open-table'" class="map-cesium">
+  <div :class="isOpen ? 'close-table' : 'open-table'" class="map-cesium" :style="checkStyle">
     <!--    <div class="btn">-->
     <!--      <button class="btn_07">清除</button>-->
     <!--    </div>-->
@@ -120,6 +120,7 @@ let graphicManager = null
 let Cesium = null
 export default {
   name: 'mapCesium',
+  props: ['defaultPageHeight'],
   mounted () {
     const that = this
     const read = new Ready()
@@ -249,7 +250,12 @@ export default {
     }
   },
   computed: {
-    ...mapGetters(['tipShow', 'geoJsonList', 'resultList'])
+    ...mapGetters(['tipShow', 'geoJsonList', 'resultList']),
+    checkStyle () {
+      return {
+        '--check-height': this.defaultPageHeight + 'px'
+      }
+    }
   },
   watch: {
     tipShow (newData) {
@@ -561,7 +567,7 @@ export default {
 <style lang="scss" scoped>
 .map-cesium {
   width: 100%;
-  height: calc(100% - 110px);
+  height: calc(100% - (110px + var(--check-height)));
   position: relative;
 
   .map-item {

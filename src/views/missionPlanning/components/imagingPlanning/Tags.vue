@@ -61,7 +61,7 @@
           <el-table
             :data="resultList"
             header-cell-class-name="table-header-style"
-            height="500"
+            height="400"
             stripe
             @selection-change="resultSelectChange">
             <el-table-column type="selection"></el-table-column>
