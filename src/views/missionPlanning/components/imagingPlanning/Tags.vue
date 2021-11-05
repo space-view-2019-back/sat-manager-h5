@@ -276,6 +276,7 @@ import DemandModel from 'api/platform-demand/DemandModel'
 import taskDialog from './taskDialog'
 import { cloneDeep } from 'lodash'
 import ImagingTaskModel from 'api/sat-task/ImagingTaskModel'
+const geojsonRewind = require('geojson-rewind')
 
 export default {
   name: 'Tags',
@@ -487,18 +488,23 @@ export default {
         satelliteIdYawAngleMap[id] = v.rollAngle || 0
         const date1 = moment().subtract(12, 'hours').format('YYYY-MM-DD HH:mm:ss')
         const date2 = moment().subtract(-12, 'hours').format('YYYY-MM-DD HH:mm:ss')
+        features.forEach(v => {
+          v.geometry.type = 'Polygon'
+        })
+        const target = {
+          type: 'FeatureCollection',
+          features
+        }
+        console.log(target)
         const data = {
           satelliteIds: [id],
           satelliteIdTleMap,
           satelliteIdYawAngleMap,
-          target: {
-            type: 'FeatureCollection',
-            features
-          },
+          // 返回正确的绘制点
+          target: geojsonRewind(target),
           scheduledStartTime: v.taskTime ? v.taskTime[0] : date1,
           scheduledEndTime: v.taskTime ? v.taskTime[1] : date2
         }
-        // return
         this.$message.info('分析中,分析完成后将在地图上显示')
         this.dialogVisible = false
         try {

@@ -725,6 +725,11 @@ class CesiumPolygon extends BaseGraphic {
     this.nodePositions = [...this.positions]
 
     const self = this
+    options.disableDepthTestDistance = 99000000
+    options.distanceDisplayCondition = new Cesium.DistanceDisplayCondition(
+      0,
+      4.8e10
+    )
     this.options = {
       mid: this.mid,
       mtype: this.mtype,

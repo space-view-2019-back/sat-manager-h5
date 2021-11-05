@@ -1,9 +1,9 @@
 <template>
-  <div :class="isOpen ? 'close-table' : 'open-table'" class="map-cesium" :style="checkStyle">
+  <div :class="isOpen ? 'close-table' : 'open-table'" :style="checkStyle" class="map-cesium">
     <!--    <div class="btn">-->
     <!--      <button class="btn_07">清除</button>-->
     <!--    </div>-->
-    <div v-if="show" id="formContainer" class="form-container" :class="isShrink ? '' : 'form-item-box-close'">
+    <div v-if="show" id="formContainer" :class="isShrink ? '' : 'form-item-box-close'" class="form-container">
       <el-form
         :model="form"
         label-position="left"
@@ -60,7 +60,7 @@
     <cesiumDrawViewer ref='marker' :is-open="isOpen" @setOPen="setOPen"></cesiumDrawViewer>
     <div id="cesiumContainer" :key="componentsKey" class="fullSize"></div>
     <div class="map-item">
-      <div class="map-item-box" :class="isShrink ? 'map-item-box-close' : ''">
+      <div :class="isShrink ? 'map-item-box-close' : ''" class="map-item-box">
         <div class="div-item item-header">
           显示设置
         </div>
@@ -86,7 +86,7 @@
           </div>
         </div>
       </div>
-      <div class="item-shrink" @click="isShrink=!isShrink"> {{isShrink ? '展开配置栏' : '收缩配置栏'}} </div>
+      <div class="item-shrink" @click="isShrink=!isShrink"> {{ isShrink ? '展开配置栏' : '收缩配置栏' }}</div>
     </div>
     <div class="map-table-view">
       <tags @deleteResult="deleteResult" @remove="remove" @removeOne="removeOne"></tags>
@@ -115,6 +115,7 @@ import cesiumDrawViewer from './cesiumDrawViewer'
 // import moment from 'moment'
 import store from 'store/store'
 import { cloneDeep } from 'lodash'
+// import moment from 'moment'
 
 let graphicManager = null
 let Cesium = null
@@ -303,7 +304,10 @@ export default {
           const features2 = feature.visibleAreaGeoJson.features[0]
           const features3 = feature.endAreaGeoJson.features[0]
           features = [...features, features1, features2, features3]
-          this.$refs.marker.viewImport({ feature: features, name: targetArea })
+          this.$refs.marker.viewImport({
+            feature: features,
+            name: targetArea
+          })
         })
         // this.$refs.marker.viewLocalCesium(features)
         // viewImport
@@ -383,10 +387,14 @@ export default {
     viewLocalResult () {
       const data = cloneDeep(this.resultList)
       data.forEach(item => {
-        const { data: feature, id } = item
+        const {
+          data: feature,
+          id
+        } = item
 
         this.$refs.marker?.viewImport({
-          feature, id
+          feature,
+          id
         })
       })
       // features.forEach((item, index) => {
@@ -575,14 +583,17 @@ export default {
     z-index: 999;
     top: 0;
     background-color: rgba(255, 255, 255, .6);
+
     .map-item-box {
-      transition:height .8s;
+      transition: height .8s;
       height: auto;
     }
+
     .map-item-box-close {
       height: 0;
       overflow: hidden;
     }
+
     .div-item {
       display: flex;
       color: white;
@@ -601,6 +612,7 @@ export default {
     .div-item-content {
       padding-left: 25px;
     }
+
     .item-shrink {
       font-size: 12px;
       text-align: center;
@@ -627,9 +639,11 @@ export default {
     position: absolute;
     z-index: 9999;
   }
+
   .form-item-box-close {
-    top: 200px!important;
+    top: 200px !important;
   }
+
   .form-container {
     position: absolute;
     left: 10px;
@@ -669,9 +683,11 @@ export default {
     transition: width .5s;
   }
 }
+
 /deep/ .cesium-infoBox-visible {
-  display: none!important;
+  display: none !important;
 }
+
 .close-table {
   .map-table-view {
     width: 0 !important;
@@ -681,11 +697,13 @@ export default {
   #cesiumContainer {
     width: 100% !important;
   }
+
   /deep/ #drawtoolPanel {
-    right: 180px!important;
+    right: 180px !important;
   }
+
   .scale-container {
-    right: 20px!important;
+    right: 20px !important;
   }
 }
 
