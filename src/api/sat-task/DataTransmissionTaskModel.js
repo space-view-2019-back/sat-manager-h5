@@ -29,5 +29,13 @@ export default {
     return axios.post(`${globalVariable.baseUrl.satManager}/sat-task/dataTransmissionTask/delete`, {
       taskId: id
     })
+  },
+  /**
+   * 获取虚拟信道连续性质量
+   */
+  getVirtualChannelQuality (id) {
+    return axios.post(`${globalVariable.baseUrl.satManager}/sat-task/dataTransmissionTask/getVirtualChannelQuality`, {
+      taskId: id
+    })
   }
 }

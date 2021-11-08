@@ -3,6 +3,10 @@
     v-if="task"
     width="90%"
     title="任务详情"
+    v-loading="isLoading"
+    element-loading-text="拼命加载中"
+    element-loading-spinner="el-icon-loading"
+    element-loading-background="rgba(0, 0, 0, 0.6)"
     :visible.sync="isVisible">
 
     <!-- 数传任务详情 -->
@@ -89,6 +93,20 @@
         :error-count="Number(JSON.parse(task.datFileQualityDetail).errorCount)"/>
     </div>
 
+    <div v-if="virtualChannelQuality">
+      <div v-for="fileName in Object.keys(virtualChannelQuality)" :key="fileName">
+        <div style="font-weight: bold;font-size: 16px">数传文件：{{ fileName }}</div>
+        <div v-for="channelName in Object.keys(virtualChannelQuality[fileName])" :key="channelName">
+          <VirtualChannelContinuityChart
+            v-if="!channelName.includes('Chart')"
+            :channel-name="channelName"
+            :origin-data="virtualChannelQuality[fileName][channelName]"
+            :chart-data="virtualChannelQuality[fileName][channelName+'Chart']"
+          />
+        </div>
+      </div>
+    </div>
+
     <!-- 地面站详情 -->
     <el-descriptions
       v-if="task.station"
@@ -159,24 +177,34 @@
 </template>
 
 <script>
+import pakoUtil from 'utils/pakoUtil'
 import enums from '../../enums/enums'
 import QualityChart from '../common/QualityChart'
+import VirtualChannelContinuityChart from './VirtualChannelContinuityChart'
+import DataTransmissionTaskModel from 'api/sat-task/DataTransmissionTaskModel'
 
 export default {
   components: {
+    VirtualChannelContinuityChart,
     QualityChart
   },
   data () {
     return {
+      isLoading: false,
       enums: enums,
       task: null,
-      isVisible: false
+      isVisible: false,
+      virtualChannelQuality: null
     }
   },
   methods: {
-    showDialog (task) {
+    async showDialog (task) {
       this.task = task
+      this.virtualChannelQuality = null
+      this.isLoading = true
       this.isVisible = true
+      await this.getVirtualChannelQuality(task.id)
+      this.isLoading = false
     },
     getDatFileQualityDetail (datFileQualityDetail) {
       const {
@@ -184,6 +212,10 @@ export default {
         rightCount
       } = JSON.parse(datFileQualityDetail)
       return (rightCount / totalCount).toFixed(4) * 100 + '%'
+    },
+    async getVirtualChannelQuality (taskId) {
+      let promise = await DataTransmissionTaskModel.getVirtualChannelQuality(taskId)
+      this.virtualChannelQuality = JSON.parse(pakoUtil.unzip(promise.data.info))
     }
   }
 }
