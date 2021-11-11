@@ -45,6 +45,8 @@ import '@/assets/css/iconfont.css'
 /* 前端更新提示 femessage/update-popup */
 // import '@femessage/update-popup/app/main'
 
+window.CESIUM_BASE_URL = '/'
+
 Vue.use(directives)
 Vue.use(ElementUI)
 Vue.use(UmyUi)

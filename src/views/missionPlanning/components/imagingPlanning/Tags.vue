@@ -16,7 +16,7 @@
           :is-show-selection="true"
           :table-column="targetColumn"
           :table-config="targetConfig"
-          :table-data="targetTable"
+          :table-data="tableData"
           refs="targetRef"
           @optionEvent="optionEvent"
           @selectionChangeFun="targetSelectChange"
@@ -66,10 +66,7 @@
             @selection-change="resultSelectChange">
             <el-table-column type="selection"></el-table-column>
             <el-table-column label="序号" type="index"></el-table-column>
-            <el-table-column label="目标名称" prop="selection">
-              <template slot-scope="scope">
-                <span> 目标 {{ scope.$index }} </span>
-              </template>
+            <el-table-column label="目标名称" prop="targetArea">
             </el-table-column>
             <el-table-column label="需求类型">
               <template>
@@ -399,7 +396,10 @@ export default {
       ],
       planTable: JSON.parse(localStorage.getItem('planLocal')) || [],
       selectPlanTable: [],
-      trackIndex: 0
+      trackIndex: 0,
+      saveData: [],
+      tableData: [],
+      isUpdate: false
     }
   },
   components: {
@@ -414,10 +414,17 @@ export default {
         // this.$emit('remove')
         console.log(newData)
       }
+    },
+    targetTable: {
+      deep: true,
+        handler (newData) {
+          this.saveData = cloneDeep(newData)
+          this.tableData = cloneDeep(newData)
+      }
     }
   },
   computed: {
-    ...mapGetters(['targetTable', 'manualList', 'geoJsonList', 'resultList', 'resultListAuto']),
+    ...mapGetters(['targetTable', 'manualList', 'resultList', 'resultListAuto']),
     ...mapState({
       orbit: state => state.missionPlanning.orbit,
       satellite: state => state.missionPlanning.satellite
@@ -488,14 +495,10 @@ export default {
         satelliteIdYawAngleMap[id] = v.rollAngle || 0
         const date1 = moment().subtract(12, 'hours').format('YYYY-MM-DD HH:mm:ss')
         const date2 = moment().subtract(-12, 'hours').format('YYYY-MM-DD HH:mm:ss')
-        features.forEach(v => {
-          v.geometry.type = 'Polygon'
-        })
         const target = {
           type: 'FeatureCollection',
           features
         }
-        console.log(target)
         const data = {
           satelliteIds: [id],
           satelliteIdTleMap,
@@ -527,10 +530,14 @@ export default {
       console.log(e)
     },
     // 需求列表多选事件
-    targetSelectChange (e) {
+    targetSelectChange (e = []) {
       this.showCesiumImage = cloneDeep(e)
       this.setData = cloneDeep(e)
       this.addTargetLength = e.length
+      // 控制图形显隐
+      const ids = e.map(v => v.id)
+      // this.draw.viewImplicit()
+      this.$parent?.viewImplicit(ids, 'draw')
     },
     // 需求多选
     demandSelectChange (e) {
@@ -605,23 +612,33 @@ export default {
       // targetRef
     },
     resultSelectChange (e) {
+      console.log(e)
       const arr = []
+      const ids = []
       e.forEach(v => {
         arr.push(v.id)
+        v?.ids.forEach(v => ids.push(v))
       })
       this.resultSelect = e
       this.resultIds = arr
+      this.$parent?.viewImplicit(ids, 'echo')
     },
     deleteResult () {
-      if (this.resultIds.length > 0) {
-        this.$emit('deleteResult', this.resultIds)
-        // store.dispatch('imagingPlanning/delResultItem', this.resultIds)
-        this.resultIds = []
+      if (this.resultSelect.length > 0) {
+        this.$emit('deleteResult', this.resultSelect)
       }
     },
     // 设置行编辑
     setChange (row, status) {
       this.$set(row, 'set', status)
+      if (!status) {
+        const { id } = row
+        this.isUpdate = true
+        const index = this.saveData.findIndex(v => v.id === id)
+        if (index > -1) {
+          this.saveData[index] = { ...row }
+        }
+      }
     },
     // 选择轨道
     changeTrack (row, index) {
@@ -779,6 +796,14 @@ export default {
       this.$EventBus.$emit('imagingTaskEditDialog', row)
     },
     closedDialog () {
+      if (this.isUpdate) {
+        console.log(this.saveData)
+        this.tableData = cloneDeep(this.saveData)
+        // store.dispatch('imagingPlanning/setTarget', this.saveData)
+        store.dispatch('imagingPlanning/setTarget', cloneDeep(this.saveData))
+        // this.$set(this.targetTable)
+        this.isUpdate = false
+      }
       this.setData = cloneDeep(this.showCesiumImage)
     },
     // 清空不可见目标
@@ -829,6 +854,7 @@ export default {
         const { data: { info = [] } } = res
         if (info.length > 0 && info[0].length > 0) {
           const { startTime, endTime } = info[0][0]
+          this.$parent.resultGeo(info)
           this.$message.success('分析成功')
           this.$set(this.planTable[index], 'disabled', false)
           this.$set(this.planTable[index], 'startTime', startTime)
@@ -865,7 +891,7 @@ export default {
       let promise = await ImagingTaskModel.addImagingTask(params)
       if (promise.data.status) {
         this.$toastUtil.showSuccessMessage('成像任务新增成功')
-        await this.$router.push('/taskManagement')
+        // await this.$router.push('/taskManagement')
       }
     },
     // 删除任务

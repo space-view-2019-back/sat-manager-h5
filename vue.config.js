@@ -1,6 +1,7 @@
 const path = require('path')
 const UpdatePopup = require('@femessage/update-popup')
 const Timestamp = new Date().getTime()
+
 function resolve (dir) {
   // path.join(String[]) 用于将字符串拼接成路径，字符串中间加上'\'用于分割父子目录
   return path.join(__dirname, dir)
@@ -53,6 +54,22 @@ module.exports = {
     output: { // 输出重构  打包编译后的 文件名称  【模块名称.版本号.时间戳】
       filename: `assets/js/[name].${Timestamp}.js`,
       chunkFilename: `assets/js/[name].${Timestamp}.js`
+    },
+    module: {
+      rules: [
+        {
+          test: /\.js$/,
+          use: [
+            require.resolve('@open-wc/webpack-import-meta-loader'),
+            {
+              loader: 'babel-loader',
+              options: {
+                presets: ['@babel/preset-env']
+              }
+            }
+          ]
+        }
+      ]
     }
   },
   /* pwa配置 */

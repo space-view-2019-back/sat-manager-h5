@@ -6,14 +6,14 @@
         <slot name="breadcrumb">
           <el-breadcrumb separator=">">
             <!-- 星座/卫星信息面包屑 -->
-            <el-breadcrumb-item>{{ satellite[path] && satellite[path].constellation }}</el-breadcrumb-item>
-            <el-breadcrumb-item>{{ satellite[path] && satellite[path].cnName }}</el-breadcrumb-item>
+            <el-breadcrumb-item>{{ satellite && satellite.constellation }}</el-breadcrumb-item>
+            <el-breadcrumb-item>{{ satellite && satellite.cnName }}</el-breadcrumb-item>
           </el-breadcrumb>
         </slot>
       </el-button>
     </div>
     <div class="pager-header-main" ref="content" :class="isOpen ? '' : 'pager-open'">
-      <ConstellationHeader @onSatelliteChange="onSatelliteChange" :satellite="satellite[path]">
+      <ConstellationHeader @onSatelliteChange="onSatelliteChange" :satellite="satellite">
         <template #extend>
           <slot name="extend"></slot>
         </template>

@@ -1,3 +1,702 @@
+import * as turf from '@turf/turf'
+import * as Cesium from 'cesium'
+
+let computeVertexNormals = (function () {
+  'use strict'
+
+  function n (t) {
+    var e = t.indices,
+      i = t.attributes,
+      n = e.length
+    if (i.position) {
+      var o = i.position.values
+      if (void 0 === i.normal) {
+        i.normal = new Cesium.GeometryAttribute({
+          componentDatatype: Cesium.ComponentDatatype.FLOAT,
+          componentsPerAttribute: 3,
+          values: new Float32Array(o.length)
+        })
+      } else {
+        for (var a = i.normal.values, s = 0; s < n; s++) a[s] = 0
+      }
+      for (
+        var u,
+          l,
+          h,
+          d = i.normal.values,
+          m = new Cesium.Cartesian3(),
+          f = new Cesium.Cartesian3(),
+          p = new Cesium.Cartesian3(),
+          c = new Cesium.Cartesian3(),
+          _ = new Cesium.Cartesian3(),
+          s = 0;
+        s < n;
+        s += 3
+      ) {
+        (u = 3 * e[s + 0]),
+          (l = 3 * e[s + 1]),
+          (h = 3 * e[s + 2]),
+          Cesium.Cartesian3.fromArray(o, u, m),
+          Cesium.Cartesian3.fromArray(o, l, f),
+          Cesium.Cartesian3.fromArray(o, h, p),
+          Cesium.Cartesian3.subtract(p, f, c),
+          Cesium.Cartesian3.subtract(m, f, _),
+          Cesium.Cartesian3.cross(c, _, c),
+          (d[u] += c.x),
+          (d[u + 1] += c.y),
+          (d[u + 2] += c.z),
+          (d[l] += c.x),
+          (d[l + 1] += c.y),
+          (d[l + 2] += c.z),
+          (d[h] += c.x),
+          (d[h + 1] += c.y),
+          (d[h + 2] += c.z)
+      }
+      r(t), (i.normal.needsUpdate = !0)
+    }
+    return t
+  }
+
+  function r (t) {
+    for (
+      var e, i, n, r, o = t.attributes.normal.values, a = 0;
+      a < o.length;
+      a += 3
+    ) {
+      (e = o[a]),
+        (i = o[a + 1]),
+        (n = o[a + 2]),
+        (r = 1 / Math.sqrt(e * e + i * i + n * n)),
+        (o[a] = e * r),
+        (o[a + 1] = i * r),
+        (o[a + 2] = n * r)
+    }
+  }
+
+  return n
+})()
+
+let extend2Earth = (function () {
+  var a = new Cesium.Cartesian3(),
+    s = (new Cesium.Ray(), new Cesium.Cartographic())
+
+  function o (t, e, i, n) {
+    ;(n = n || Cesium.Ellipsoid.WGS84),
+      Cesium.Matrix4.multiplyByPoint(e, t, a),
+      Cesium.Cartesian3.subtract(a, i.origin, i.direction),
+      Cesium.Cartesian3.normalize(i.direction, i.direction)
+    var r = Cesium.IntersectionTests.rayEllipsoid(i, n),
+      o = null
+    if ((r && (o = Cesium.Ray.getPoint(i, r.start)), o)) {
+      try {
+        Cesium.Cartographic.fromCartesian(o, null, s)
+      } catch (t) {
+        return null
+      }
+    }
+    return o
+  }
+
+  return o
+})()
+
+let FourPrismGeometry = (function () {
+  'use strict'
+
+  function n (t) {
+    ;(this._bottomWidth = t.bottomWidth),
+      (this._bottomHeight = t.bottomHeight),
+      (this._topWidth = t.topWidth),
+      (this._topHeight = t.topHeight),
+      (this._length = t.length),
+      (this._zReverse = t.zReverse),
+      (this._slices = t.slices ? t.slices : 8)
+  }
+
+  var s = new Cesium.Cartesian3(),
+    u = new Cesium.Ray()
+  ;(n._createGeometry = function (t) {
+    for (
+      var e = t._bottomWidth,
+        i = t._bottomHeight,
+        n = t._topWidth,
+        r = t._topHeight,
+        a = t._zReverse,
+        s = (a ? -1 : 1) * t._length,
+        u = new Float32Array(24),
+        l = [],
+        h = [],
+        d = [0, s],
+        m = [e, n],
+        f = [i, r],
+        p = 0,
+        c = 0;
+      c < 2;
+      c++
+    ) {
+      (u[3 * p] = -m[c] / 2),
+        (u[3 * p + 1] = -f[c] / 2),
+        (u[3 * p + 2] = d[c]),
+        (h[2 * p] = c),
+        (h[2 * p + 1] = 0),
+        p++,
+        (u[3 * p] = -m[c] / 2),
+        (u[3 * p + 1] = f[c] / 2),
+        (u[3 * p + 2] = d[c]),
+        (h[2 * p] = c),
+        (h[2 * p + 1] = 0),
+        p++,
+        (u[3 * p] = m[c] / 2),
+        (u[3 * p + 1] = f[c] / 2),
+        (u[3 * p + 2] = d[c]),
+        (h[2 * p] = c),
+        (h[2 * p + 1] = 0),
+        p++,
+        (u[3 * p] = m[c] / 2),
+        (u[3 * p + 1] = -f[c] / 2),
+        (u[3 * p + 2] = d[c]),
+        (h[2 * p] = c),
+        (h[2 * p + 1] = 0),
+        p++
+    }
+    l.push(0, 1, 3),
+      l.push(1, 2, 3),
+      l.push(0, 4, 5),
+      l.push(0, 5, 1),
+      l.push(1, 2, 6),
+      l.push(1, 6, 5),
+      l.push(2, 3, 7),
+      l.push(7, 6, 2),
+      l.push(0, 3, 7),
+      l.push(7, 4, 0),
+      l.push(4, 5, 6),
+      l.push(6, 7, 4),
+      (l = new Int16Array(l)),
+      (h = new Float32Array(h))
+    var _ = {
+        position: new Cesium.GeometryAttribute({
+          componentDatatype: Cesium.ComponentDatatype.DOUBLE,
+          componentsPerAttribute: 3,
+          values: u
+        }),
+        st: new Cesium.GeometryAttribute({
+          componentDatatype: Cesium.ComponentDatatype.FLOAT,
+          componentsPerAttribute: 2,
+          values: h
+        })
+      },
+      g = Cesium.BoundingSphere.fromVertices(u),
+      v = new Cesium.Geometry({
+        attributes: _,
+        indices: l,
+        primitiveType: Cesium.PrimitiveType.TRIANGLES,
+        boundingSphere: g
+      })
+    return (v = Cesium.GeometryPipeline.computeNormal(v)), (u = []), (l = []), v
+  }),
+    (n.createGeometry = function (t, e) {
+      if (!e) return n._createGeometry(cylinderGeometry)
+      Cesium.Matrix4.multiplyByPoint(e, Cesium.Cartesian3.ZERO, s),
+        s.clone(u.origin)
+      var i = t._slices,
+        r = (t._bottomWidth, t._bottomHeight, t._topWidth),
+        l = t._topHeight,
+        h = t._zReverse,
+        d = (h ? -1 : 1) * t._length,
+        m = [],
+        f = [],
+        p = [],
+        c = r / 2,
+        _ = l / 2,
+        g = i,
+        v = i,
+        y = 0
+      m.push(0, 0, 0), p.push(1, 1), y++
+      for (var C = new Cesium.Cartesian3(), w = [], x = -v; x < v; x++) {
+        for (var A = [], b = -g; b < g; b++) {
+          var M = (_ * x) / v,
+            P = (c * b) / g
+          ;(C.x = P), (C.y = M), (C.z = d)
+          var S = (0, extend2Earth)(C, e, u)
+          S
+            ? (m.push(P, M, d), p.push(1, 1), A.push(y), y++)
+            : (A.push(-1), (S = s))
+        }
+        w.push(A)
+      }
+      for (var F, E, T = [0, w.length - 1], R = 0; R < T.length; R++) {
+        for (var x = T[R], b = 1; b < w[x].length; b++) {
+          (F = w[x][b - 1]), (E = w[x][b]), F >= 0 && E >= 0 && f.push(0, F, E)
+        }
+      }
+      for (var G = [0, w[0].length - 1], V = 0; V < G.length; V++) {
+        for (var b = G[V], x = 1; x < w.length; x++) {
+          (F = w[x - 1][b]), (E = w[x][b]), F >= 0 && E >= 0 && f.push(0, F, E)
+
+        }
+      }
+      (m = new Float32Array(m)),
+        (f = new Int32Array(f)),
+        (p = new Float32Array(p))
+      var D = {
+          position: new Cesium.GeometryAttribute({
+            componentDatatype: Cesium.ComponentDatatype.DOUBLE,
+            componentsPerAttribute: 3,
+            values: m
+          }),
+          st: new Cesium.GeometryAttribute({
+            componentDatatype: Cesium.ComponentDatatype.FLOAT,
+            componentsPerAttribute: 2,
+            values: p
+          })
+        },
+        L = Cesium.BoundingSphere.fromVertices(m),
+        O = new Cesium.Geometry({
+          attributes: D,
+          indices: f,
+          primitiveType: Cesium.PrimitiveType.TRIANGLES,
+          boundingSphere: L
+        })
+      return (0, computeVertexNormals)(O), (m = []), (f = []), O
+    }),
+    (n.createOutlineGeometry = function (t) {
+      for (
+        var e = t._bottomWidth,
+          i = t._bottomHeight,
+          n = t._topWidth,
+          r = t._topHeight,
+          a = t._zReverse,
+          s = (a ? -1 : 1) * t._length,
+          u = new Float32Array(24),
+          l = [],
+          h = [],
+          d = [0, s],
+          m = [e, n],
+          f = [i, r],
+          p = 0,
+          c = 0;
+        c < 2;
+        c++
+      ) {
+        (u[3 * p] = -m[c] / 2),
+          (u[3 * p + 1] = -f[c] / 2),
+          (u[3 * p + 2] = d[c]),
+          (h[2 * p] = c),
+          (h[2 * p + 1] = 0),
+          p++,
+          (u[3 * p] = -m[c] / 2),
+          (u[3 * p + 1] = f[c] / 2),
+          (u[3 * p + 2] = d[c]),
+          (h[2 * p] = c),
+          (h[2 * p + 1] = 0),
+          p++,
+          (u[3 * p] = m[c] / 2),
+          (u[3 * p + 1] = f[c] / 2),
+          (u[3 * p + 2] = d[c]),
+          (h[2 * p] = c),
+          (h[2 * p + 1] = 0),
+          p++,
+          (u[3 * p] = m[c] / 2),
+          (u[3 * p + 1] = -f[c] / 2),
+          (u[3 * p + 2] = d[c]),
+          (h[2 * p] = c),
+          (h[2 * p + 1] = 0),
+          p++
+      }
+      l.push(0, 1, 1, 2),
+        l.push(2, 3, 3, 0),
+        l.push(0, 4),
+        l.push(1, 5),
+        l.push(2, 6),
+        l.push(3, 7),
+        l.push(4, 5, 5, 6),
+        l.push(6, 7, 7, 4),
+        (l = new Int16Array(l)),
+        (h = new Float32Array(h))
+      var _ = {
+          position: new Cesium.GeometryAttribute({
+            componentDatatype: Cesium.ComponentDatatype.DOUBLE,
+            componentsPerAttribute: 3,
+            values: u
+          }),
+          st: new Cesium.GeometryAttribute({
+            componentDatatype: Cesium.ComponentDatatype.FLOAT,
+            componentsPerAttribute: 2,
+            values: h
+          })
+        },
+        g = Cesium.BoundingSphere.fromVertices(u),
+        v = new Cesium.Geometry({
+          attributes: _,
+          indices: l,
+          primitiveType: Cesium.PrimitiveType.LINES,
+          boundingSphere: g
+        })
+      return (u = []), (l = []), v
+    }),
+    (n.createOutlineGeometry2 = function (t) {
+      var e = (t._bottomWidth, t._bottomHeight, t._topWidth),
+        i = t._topHeight,
+        n = t._zReverse,
+        r = (n ? -1 : 1) * t._length,
+        s = [],
+        u = [],
+        l = [],
+        h = e / 2,
+        d = i / 2,
+        m = 0
+      s.push(0, 0, 0), l.push(1, 1), m++
+      for (var f = [], p = -16; p < 16; p++) {
+        for (var c = [], _ = -16; _ < 16; _++) {
+          c.push(m)
+          var g = (d * p) / 16,
+            v = (h * _) / 16
+          s.push(v, g, r), l.push(1, 1), m++
+        }
+        f.push(c)
+      }
+      for (var y, C, w = [0, f.length - 1], x = 0; x < w.length; x++) {
+        for (var p = w[x], _ = 1; _ < f[p].length; _++) {
+          (y = f[p][_ - 1]), (C = f[p][_]), u.push(0, y, C)
+        }
+      }
+      for (var A = [0, f[0].length - 1], b = 0; b < A.length; b++) {
+        for (var _ = A[b], p = 1; p < f.length; p++) {
+          (y = f[p - 1][_]), (C = f[p][_]), u.push(0, y, C)
+
+        }
+      }
+      (s = new Float32Array(s)),
+        (u = new Int16Array(u)),
+        (l = new Float32Array(l))
+      var M = {
+          position: new Cesium.GeometryAttribute({
+            componentDatatype: Cesium.ComponentDatatype.DOUBLE,
+            componentsPerAttribute: 3,
+            values: s
+          }),
+          st: new Cesium.GeometryAttribute({
+            componentDatatype: Cesium.ComponentDatatype.FLOAT,
+            componentsPerAttribute: 2,
+            values: l
+          })
+        },
+        P = Cesium.BoundingSphere.fromVertices(s),
+        S = new Cesium.Geometry({
+          attributes: M,
+          indices: u,
+          primitiveType: Cesium.PrimitiveType.TRIANGLES,
+          boundingSphere: P
+        })
+      return (
+        (0, computeVertexNormals)(S),
+          Cesium.GeometryPipeline.toWireframe(S),
+          (s = []),
+          (u = []),
+          S
+      )
+    }),
+    (n.fromAnglesLength = function (t, e, i, r) {
+      var a = {
+        length: i,
+        zReverse: r,
+        bottomHeight: i,
+        bottomWidth: i,
+        topHeight: i,
+        topWidth: i
+      }
+      return (
+        (t = Cesium.Math.toRadians(t)),
+          (e = Cesium.Math.toRadians(e)),
+          r
+            ? ((a.bottomHeight = 0),
+              (a.bottomWidth = 0),
+              (a.topHeight = i * Math.tan(t)),
+              (a.topWidth = i * Math.tan(e)))
+            : ((a.topHeight = 0),
+              (a.topWidth = 0),
+              (a.bottomHeight = i * Math.tan(t)),
+              (a.bottomWidth = i * Math.tan(e))),
+          new n(a)
+      )
+    })
+  return n
+})()
+
+let CylinderGeometry = (function () {
+  'use strict'
+
+  function n (t) {
+    ;(this.length = t.length),
+      (this.topRadius = t.topRadius),
+      (this.bottomRadius = t.bottomRadius),
+      (this.slices = t.slices ? t.slices : 64),
+      (this.zReverse = t.zReverse)
+  }
+
+  var s = new Cesium.Cartesian2(),
+    u = new Cesium.Cartesian3(),
+    l = new Cesium.Ray()
+  ;(n._createGeometry = function (t) {
+    var e = t.length,
+      i = t.topRadius,
+      n = t.bottomRadius,
+      r = t.slices,
+      a = (2 * Math.PI) / (r - 1),
+      u = t.zReverse,
+      l = [],
+      h = [],
+      d = [],
+      m = [],
+      f = [n, i],
+      p = [0, u ? -e : e],
+      c = 0,
+      _ = Math.atan2(n - i, e),
+      g = s
+    g.z = Math.sin(_)
+    for (var v = Math.cos(_), y = 0; y < p.length; y++) {
+      m[y] = []
+      for (var C = f[y], w = 0; w < r; w++) {
+        m[y].push(c++)
+        var x = a * w,
+          A = C * Math.cos(x),
+          b = C * Math.sin(x)
+        l.push(A, b, p[y]),
+          (A = v * Math.cos(x)),
+          (b = v * Math.sin(x)),
+          h.push(A, b, g.z),
+          d.push(y / (p.length - 1), 0)
+      }
+    }
+    for (var M = [], y = 1; y < p.length; y++) {
+      for (var w = 1; w < r; w++) {
+        var P = m[y - 1][w - 1],
+          S = m[y][w - 1],
+          F = m[y][w],
+          E = m[y - 1][w]
+        M.push(F),
+          M.push(E),
+          M.push(P),
+          M.push(F),
+          M.push(P),
+          M.push(S),
+        w == m[y].length - 1 &&
+        ((P = m[y - 1][w]),
+          (S = m[y][w]),
+          (F = m[y][0]),
+          (E = m[y - 1][0]),
+          M.push(F),
+          M.push(E),
+          M.push(P),
+          M.push(F),
+          M.push(P),
+          M.push(S))
+      }
+    }
+    ;(M = new Int16Array(M)),
+      (l = new Float32Array(l)),
+      (h = new Float32Array(h)),
+      (d = new Float32Array(d))
+    var T = {
+        position: new Cesium.GeometryAttribute({
+          componentDatatype: Cesium.ComponentDatatype.DOUBLE,
+          componentsPerAttribute: 3,
+          values: l
+        }),
+        normal: new Cesium.GeometryAttribute({
+          componentDatatype: Cesium.ComponentDatatype.FLOAT,
+          componentsPerAttribute: 3,
+          values: h
+        }),
+        st: new Cesium.GeometryAttribute({
+          componentDatatype: Cesium.ComponentDatatype.FLOAT,
+          componentsPerAttribute: 2,
+          values: d
+        })
+      },
+      R = Cesium.BoundingSphere.fromVertices(l),
+      G = new Cesium.Geometry({
+        attributes: T,
+        indices: M,
+        primitiveType: Cesium.PrimitiveType.TRIANGLES,
+        boundingSphere: R
+      })
+    return (l = []), (M = []), (d = []), G
+  }),
+    (n.createGeometry = function (t, e) {
+      if (!e) return n._createGeometry(t)
+      Cesium.Matrix4.multiplyByPoint(e, Cesium.Cartesian3.ZERO, u),
+        u.clone(l.origin)
+      var i = t.length,
+        r = t.topRadius,
+        s = (t.bottomRadius, t.slices),
+        h = (2 * Math.PI) / (s - 1),
+        d = t.zReverse,
+        m = [],
+        f = [],
+        p = [],
+        c = [],
+        _ = [0, d ? -i : i],
+        g = 0,
+        g = 0
+      m.push(0, 0, 0), f.push(1, 1), g++
+      for (var v = new Cesium.Cartesian3(), y = r / 15, C = 0; C < 16; C++) {
+        for (var w = y * C, x = [], A = 0; A < s; A++) {
+          var b = h * A,
+            M = w * Math.cos(b),
+            P = w * Math.sin(b)
+          ;(v.x = M), (v.y = P), (v.z = _[1])
+          var S = (0, extend2Earth)(v, e, l)
+          S
+            ? (x.push(g), m.push(M, P, _[1]), f.push(C / 15, 1), g++)
+            : ((S = u), x.push(-1))
+        }
+        c.push(x)
+      }
+      for (var F, E, T = [0, c.length - 1], R = 0; R < T.length; R++) {
+        for (var C = T[R], A = 1; A < c[C].length; A++) {
+          (F = c[C][A - 1]), (E = c[C][A]), F >= 0 && E >= 0 && p.push(0, F, E)
+
+        }
+      }
+      (m = new Float32Array(m)),
+        (p = new Int32Array(p)),
+        (f = new Float32Array(f))
+      var G = {
+          position: new Cesium.GeometryAttribute({
+            componentDatatype: Cesium.ComponentDatatype.DOUBLE,
+            componentsPerAttribute: 3,
+            values: m
+          }),
+          st: new Cesium.GeometryAttribute({
+            componentDatatype: Cesium.ComponentDatatype.FLOAT,
+            componentsPerAttribute: 2,
+            values: f
+          })
+        },
+        V = Cesium.BoundingSphere.fromVertices(m),
+        D = new Cesium.Geometry({
+          attributes: G,
+          indices: p,
+          primitiveType: Cesium.PrimitiveType.TRIANGLES,
+          boundingSphere: V
+        })
+      return (0, computeVertexNormals)(D), (m = []), (p = []), D
+    }),
+    (n.createOutlineGeometry = function (t) {
+      var e = t.length,
+        i = t.topRadius,
+        n = t.bottomRadius,
+        r = t.slices,
+        a = (2 * Math.PI) / (r - 1),
+        u = t.zReverse,
+        l = [],
+        h = [],
+        d = [],
+        m = [],
+        f = [n, i],
+        p = [0, u ? -e : e],
+        c = 0,
+        _ = Math.atan2(n - i, e),
+        g = s
+      g.z = Math.sin(_)
+      for (var v = Math.cos(_), y = 0; y < p.length; y++) {
+        m[y] = []
+        for (var C = f[y], w = 0; w < r; w++) {
+          m[y].push(c++)
+          var x = a * w,
+            A = C * Math.cos(x),
+            b = C * Math.sin(x)
+          l.push(A, b, p[y]),
+            (A = v * Math.cos(x)),
+            (b = v * Math.sin(x)),
+            h.push(A, b, g.z),
+            d.push(y / (p.length - 1), 0)
+        }
+      }
+      for (var M = [], y = 1; y < p.length; y++) {
+        for (var w = 1; w < r; w += 1) {
+          var P = m[y - 1][w - 1],
+            S = m[y][w - 1]
+          m[y][w], m[y - 1][w]
+          w % 8 == 1 && M.push(P, S)
+        }
+      }
+      ;(M = new Int16Array(M)),
+        (l = new Float32Array(l)),
+        (h = new Float32Array(h)),
+        (d = new Float32Array(d))
+      var F = {
+          position: new Cesium.GeometryAttribute({
+            componentDatatype: Cesium.ComponentDatatype.DOUBLE,
+            componentsPerAttribute: 3,
+            values: l
+          }),
+          normal: new Cesium.GeometryAttribute({
+            componentDatatype: Cesium.ComponentDatatype.FLOAT,
+            componentsPerAttribute: 3,
+            values: h
+          }),
+          st: new Cesium.GeometryAttribute({
+            componentDatatype: Cesium.ComponentDatatype.FLOAT,
+            componentsPerAttribute: 2,
+            values: d
+          })
+        },
+        E = Cesium.BoundingSphere.fromVertices(l),
+        T = new Cesium.Geometry({
+          attributes: F,
+          indices: M,
+          primitiveType: Cesium.PrimitiveType.LINES,
+          boundingSphere: E
+        })
+      return (l = []), (M = []), (d = []), T
+    }),
+    (n.fromAngleAndLength = function (t, e, i) {
+      return (
+        (t = Cesium.Math.toRadians(t)),
+          new n({
+            topRadius: (Math.tan(t) * e) / 2,
+            bottomRadius: 0,
+            length: e,
+            zReverse: i
+          })
+      )
+    })
+  return n
+})()
+// Cesium.Matrix4.getHeadingPitchRollByOrientation
+let getHeadingPitchRollByOrientation = (function () {
+  function a (e, t) {
+    return n(
+      e,
+      Cesium.Matrix4.fromRotationTranslation(
+        Cesium.Matrix3.fromQuaternion(t, h),
+        e,
+        f
+      )
+    )
+  }
+
+  function n (e, t) {
+    var i = Cesium.Transforms.eastNorthUpToFixedFrame(
+      e,
+      Cesium.Ellipsoid.WGS84,
+      new Cesium.Matrix4()
+      ),
+      a = Cesium.Matrix4.multiply(
+        Cesium.Matrix4.inverse(i, new Cesium.Matrix4()),
+        t,
+        new Cesium.Matrix4()
+      ),
+      n = Cesium.Matrix4.getMatrix3(a, new Cesium.Matrix3()),
+      r = Cesium.Quaternion.fromRotationMatrix(n)
+    return Cesium.HeadingPitchRoll.fromQuaternion(r)
+  }
+
+  return a
+})()
+
 let SatelliteCoverageSimulation = (function () {
   'use strict'
 
@@ -65,7 +764,7 @@ let SatelliteCoverageSimulation = (function () {
       Cesium.Matrix4.multiplyByPoint(e, Cesium.Cartesian3.ZERO, p),
       p.clone(c.origin)
     var s = 0
-    n = Math.min(t.length, i + n)
+    n = Math.min(t?.length, i + n)
     for (var l = i; l < n; l += 3) {
       Cesium.Cartesian3.unpack(t, l, f),
         Cesium.Matrix4.multiplyByPoint(e, f, p),
@@ -92,7 +791,7 @@ let SatelliteCoverageSimulation = (function () {
   Object.defineProperty(Cesium, '__esModule', {
     value: !0
   }),
-    (Cesium.SatelliteCoverageSimulation = void 0)
+    (SatelliteCoverageSimulation = void 0)
   var a,
     m = new Cesium.Matrix4(),
     f = new Cesium.Cartesian3(),
@@ -384,10 +1083,7 @@ let SatelliteCoverageSimulation = (function () {
         t,
         g
         ),
-        n = Cesium.Matrix4.getHeadingPitchRollByOrientation(
-          this._positionCartesian,
-          i
-        )
+        n = getHeadingPitchRollByOrientation(this._positionCartesian, i)
       this._rotation.heading = n.heading
     }
     return (
@@ -505,23 +1201,15 @@ let SatelliteCoverageSimulation = (function () {
     }),
     (n.prototype.updateGeometry = function () {
       this._areaType == n.AreaType.Cone
-        ? ((this._geometry = Cesium.CylinderGeometry?.createGeometry(
-        Cesium.CylinderGeometry.fromAngleAndLength(
-          this._angle1,
-          this._length,
-          !0
-        ),
+        ? ((this._geometry = CylinderGeometry.createGeometry(
+        CylinderGeometry.fromAngleAndLength(this._angle1, this._length, !0),
         this._matrix
         )),
-          (this._outlineGeometry = Cesium.CylinderGeometry?.createOutlineGeometry(
-            Cesium.CylinderGeometry.fromAngleAndLength(
-              this._angle1,
-              this._length,
-              !0
-            )
+          (this._outlineGeometry = CylinderGeometry.createOutlineGeometry(
+            CylinderGeometry.fromAngleAndLength(this._angle1, this._length, !0)
           )))
-        : ((this._geometry = Cesium.FourPrismGeometry?.createGeometry(
-        Cesium.FourPrismGeometry.fromAnglesLength(
+        : ((this._geometry = FourPrismGeometry.createGeometry(
+        FourPrismGeometry.fromAnglesLength(
           this._angle1,
           this._angle2,
           this._length,
@@ -529,8 +1217,8 @@ let SatelliteCoverageSimulation = (function () {
         ),
         this._matrix
         )),
-          (this._outlineGeometry = Cesium.FourPrismGeometry?.createOutlineGeometry(
-            Cesium.FourPrismGeometry.fromAnglesLength(
+          (this._outlineGeometry = FourPrismGeometry.createOutlineGeometry(
+            FourPrismGeometry.fromAnglesLength(
               this._angle1,
               this._angle2,
               this._length,
@@ -581,7 +1269,7 @@ let SatelliteCoverageSimulation = (function () {
           primitiveType: Cesium.PrimitiveType.LINES,
           boundingSphere: s
         })
-      ;(0, Cesium.computeVertexNormals)(l),
+      ;(0, computeVertexNormals)(l),
         (this._volumeGeometry = l),
         (this._volumeOutlineGeometry = h)
     }),
@@ -657,7 +1345,7 @@ let SatelliteCoverageSimulation = (function () {
       }
     }),
     (n.prototype.getFragmentShaderSource = function (t) {
-      return '#define FACE_FORWARD\nvarying vec3 v_position;\nvarying vec3 v_normal;\nuniform float picked;\nuniform vec4  pickedColor;\nuniform vec4  defaultColor;\nuniform float specular;\nuniform float shininess;\nuniform vec3  emission;\nvarying vec2 v_st;\nuniform bool isLine;\nuniform float glowPower;\nvoid main() {\n    vec3 positionToEyeEC = -v_position; \n    vec3 normalEC =normalize(v_normal);\n    normalEC = faceforward(normalEC, vec3(0.0, 0.0, 1.0), -normalEC);\n    vec4 color=defaultColor;\n    if(picked!=0.0){\n        color = pickedColor;\n    }\n    if(v_st.x<0.5){\n        color.a = color.a*( 0.75-v_st.x); \n    }\n    else  {\n        color.a =color.a*(v_st.x-0.25); \n    }\n    czm_material material;\n    material.specular = specular;\n    material.shininess = shininess;\n    material.normal =  normalEC;\n    material.emission =emission;//vec3(0.2,0.2,0.2);\n    material.diffuse = color.rgb ;\n    if(isLine){\n        material.alpha = 1.0; \n    }\n    else{\n        material.alpha = color.a; \n    }\n        //float glow = glowPower / abs(v_st.t  ) - (glowPower / 0.5); \n        // \n        //material.emission = max(vec3(glow - 1.0 + color.rgb), color.rgb); \n        //if(isLine)\n        //    material.alpha = clamp(0.0, 1.0, glow) * color.a; \n         \n    if(v_st.x==0.0){ \n          gl_FragColor =color ;\n    }else { \n        gl_FragColor =   czm_phong(normalize(positionToEyeEC), material) ; \n    } \n}'
+      return '\nvarying vec3 v_position;\nvarying vec3 v_normal;\nuniform float picked;\nuniform vec4  pickedColor;\nuniform vec4  defaultColor;\nuniform float specular;\nuniform float shininess;\nuniform vec3  emission;\nvarying vec2 v_st;\nuniform bool isLine;\nuniform float glowPower;\nvoid main() {\n    vec3 positionToEyeEC = -v_position; \n    vec3 normalEC =normalize(v_normal);\n    vec4 color=defaultColor;\n    if(picked!=0.0){\n        color = pickedColor;\n    }\n    //if(v_st.x<0.5){\n    //    color.a =0.75-v_st.x; \n    //}\n    //else  {\n    //    color.a =v_st.x-0.25; \n    //}\n    czm_material material;\n    material.specular = specular;\n    material.shininess = shininess;\n    material.normal =  normalEC;\n    material.emission =emission;//vec3(0.2,0.2,0.2);\n    material.diffuse = color.rgb ;\n    if(isLine){\n        material.alpha = 1.0; \n    }\n    else{\n        material.alpha =  color.a; \n    }\n        //float glow = glowPower / abs(v_st.t  ) - (glowPower / 0.5); \n        // \n        //material.emission = max(vec3(glow - 1.0 + color.rgb), color.rgb); \n        //if(isLine)\n        //    material.alpha = clamp(0.0, 1.0, glow) * color.a; \n         \n    if(v_st.x==0.0){ \n          gl_FragColor =color ;\n    }else { \n        gl_FragColor = czm_phong(normalize(positionToEyeEC), material, czm_lightDirectionEC) ; \n    } \n}'
     }),
     (n.prototype.getVertexShaderSource = function (t) {
       return '\n#ifdef GL_ES\n    precision highp float;\n#endif\n\nattribute vec3 position;\nattribute vec2 st;\nattribute vec3 normal;\nuniform mat4 modelViewMatrix;\nuniform mat3 normalMatrix;\nuniform mat4 projectionMatrix;\nvarying vec3 v_position;\nvarying vec3 v_normal;\nvarying vec2 v_st;\n\nvarying vec3 v_light0Direction;\n\nvoid main(void) \n{\n    vec4 pos =  modelViewMatrix * vec4( position,1.0);\n    v_normal =  normalMatrix *  normal;\n    v_st = st;\n    v_position = pos.xyz;\n    v_light0Direction = mat3( modelViewMatrix) * vec3(1.0,1.0,1.0);\n    gl_Position =  projectionMatrix * pos;\n}'
@@ -750,9 +1438,7 @@ let SatelliteCoverageSimulation = (function () {
           }),
           o
       )
-    }),
-    (Cesium.extend2CartesianArray = o),
-    (Cesium.SatelliteCoverageSimulation = n)
+    })
   return n
 })()
 

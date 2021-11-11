@@ -8,8 +8,9 @@ export default {
     satelliteInfo: null // 用于保存多页面共同储存卫星信息，切换页面重置
   },
   mutations: {
-    SET_SATELLITE (state, { satellite, path }) {
-      state.satellite[path] = satellite
+    SET_SATELLITE (state, { satellite }) {
+      state.satellite = satellite
+      // state.satellite[path] = satellite
     },
     SET_SATELLITE_INFO (state, info) {
       state.satelliteInfo = info
@@ -18,7 +19,7 @@ export default {
   actions: {
     async setSatellite ({ commit }, { satellite, path }) {
       await setStorage(path, satellite)
-      commit('SET_SATELLITE', { satellite, path })
+      commit('SET_SATELLITE', { satellite })
     },
     setSatelliteInfo ({ commit }, info) {
       commit('SET_SATELLITE_INFO', info)
