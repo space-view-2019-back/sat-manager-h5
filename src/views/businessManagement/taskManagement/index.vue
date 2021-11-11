@@ -4,7 +4,7 @@
     <PageHeader class="constellation-container" @onSatelliteChange="onSatelliteChange" @checkHeight="checkHeight"/>
 
     <!-- 任务规划条件 -->
-    <ConditionBar v-if="satellite[path]" class="condition-bar"/>
+    <ConditionBar v-if="satellite" class="condition-bar"/>
 
     <!-- 测控圈次Table展示 -->
     <TelemetryPlanDisplay

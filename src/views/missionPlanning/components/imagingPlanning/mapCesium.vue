@@ -1,66 +1,31 @@
 <template>
-  <div :class="isOpen ? 'close-table' : 'open-table'" class="map-cesium" :style="checkStyle">
-    <!--    <div class="btn">-->
-    <!--      <button class="btn_07">清除</button>-->
-    <!--    </div>-->
-    <div v-if="show" id="formContainer" class="form-container" :class="isShrink ? '' : 'form-item-box-close'">
-      <el-form
-        :model="form"
-        label-position="left"
-        label-width="140px"
-        size="mini"
-      >
-        <el-form-item label="夹角1">
-          <el-slider
-            v-model="form.angle1"
-            :max="90"
-            :min="0"
-            :show-tooltip="true"
-            @input="(val) => setData(val, 'angle1')"
-          ></el-slider>
-        </el-form-item>
-        <el-form-item label="夹角2">
-          <el-slider
-            v-model="form.angle2"
-            :max="90"
-            :min="0"
-            :show-tooltip="true"
-            @input="(val) => setData(val, 'angle2')"
-          ></el-slider>
-        </el-form-item>
-        <el-form-item label="Heading">
-          <el-slider
-            v-model="form.heading"
-            :max="360"
-            :min="0"
-            :show-tooltip="true"
-            @input="(val) => setData1(val, 'heading')"
-          ></el-slider>
-        </el-form-item>
-        <el-form-item label="roll">
-          <el-slider
-            v-model="form.roll"
-            :max="360"
-            :min="0"
-            :show-tooltip="true"
-            @input="(val) => setData1(val, 'roll')"
-          ></el-slider>
-        </el-form-item>
-        <el-form-item label="pitch">
-          <el-slider
-            v-model="form.pitch"
-            :max="360"
-            :min="0"
-            :show-tooltip="true"
-            @input="(val) => setData1(val, 'pitch')"
-          ></el-slider>
-        </el-form-item>
-      </el-form>
+  <div :class="isOpen ? 'close-table' : 'open-table'" :style="checkStyle" class="map-cesium">
+    <!--    <cesiumDrawViewer ref='marker' :is-open="isOpen" @setOPen="setOPen"></cesiumDrawViewer>-->
+    <div id="cesiumContainer" :key="componentsKey" class="fullSize">
+      <div class="custom-toolbar">
+        <ul>
+          <li>
+            <el-tooltip :content="isOpen ? '展开table' : '关闭table'" effect="dark" placement="top-end">
+              <el-button
+                :icon="isOpen ? 'el-icon-d-arrow-left' : 'el-icon-d-arrow-right'"
+                class="change-width"
+                type="text"
+                @click="setOPen"
+              />
+            </el-tooltip>
+          </li>
+          <li>
+            <i
+              class="iconfont iconpolygon icon-class"
+              title="添加多边形(双击完成绘制，右键结束)"
+              @click="startEdit"
+            ></i>
+          </li>
+        </ul>
+      </div>
     </div>
-    <cesiumDrawViewer ref='marker' :is-open="isOpen" @setOPen="setOPen"></cesiumDrawViewer>
-    <div id="cesiumContainer" :key="componentsKey" class="fullSize"></div>
     <div class="map-item">
-      <div class="map-item-box" :class="isShrink ? 'map-item-box-close' : ''">
+      <div :class="isShrink ? 'map-item-box-close' : ''" class="map-item-box">
         <div class="div-item item-header">
           显示设置
         </div>
@@ -80,142 +45,242 @@
           </div>
         </div>
         <div class="div-item">
-          <div class="div-item-title">中国行政区域</div>
+          <div class="div-item-title">距离测量</div>
           <div class="div-item-content">
-            <el-checkbox v-model="division" @change="setDivision">行政区域</el-checkbox>
+            <el-button size="mini" @click="measurement">距离</el-button>
+            <el-button size="mini" @click="removeMeasurement">清空</el-button>
+          </div>
+        </div>
+<!--        <div class="div-item">-->
+<!--          <div class="div-item-title">中国行政区域</div>-->
+<!--          <div class="div-item-content">-->
+<!--            <el-checkbox v-model="division" @change="setDivision">行政区域</el-checkbox>-->
+<!--          </div>-->
+<!--        </div>-->
+        <div v-if="show">
+          <div class="div-item">
+            <div class="div-item-title">夹角1</div>
+            <div class="div-item-content">
+              <el-slider
+                v-model="form.angle1"
+                :max="90"
+                :min="0"
+                :show-tooltip="true"
+                @input="(val) => setData(val, 'angle1')"
+                :show-input = "true"
+                :show-input-controls="false"
+                input-size="mini"
+              ></el-slider>
+            </div>
+          </div>
+          <div class="div-item">
+            <div class="div-item-title">夹角2</div>
+            <div class="div-item-content">
+              <el-slider
+                v-model="form.angle2"
+                :max="90"
+                :min="0"
+                :show-tooltip="true"
+                @input="(val) => setData(val, 'angle2')"
+                :show-input = "true"
+                :show-input-controls="false"
+              ></el-slider>
+            </div>
+          </div>
+          <div class="div-item">
+            <div class="div-item-title">Heading</div>
+            <div class="div-item-content">
+              <el-slider
+                v-model="form.heading"
+                :max="360"
+                :min="0"
+                :show-tooltip="true"
+                @input="(val) => setData1(val, 'heading')"
+                :show-input = "true"
+                :show-input-controls="false"
+              ></el-slider>
+            </div>
+          </div>
+          <div class="div-item">
+            <div class="div-item-title">roll</div>
+            <div class="div-item-content">
+              <el-slider
+                v-model="form.roll"
+                :max="360"
+                :min="0"
+                :show-tooltip="true"
+                @input="(val) => setData1(val, 'roll')"
+                :show-input = "true"
+                :show-input-controls="false"
+              ></el-slider>
+            </div>
+          </div>
+          <div class="div-item">
+            <div class="div-item-title">pitch</div>
+            <div class="div-item-content">
+              <el-slider
+                v-model="form.pitch"
+                :max="360"
+                :min="0"
+                :show-tooltip="true"
+                @input="(val) => setData1(val, 'pitch')"
+                :show-input = "true"
+                :show-input-controls="false"
+              ></el-slider>
+            </div>
           </div>
         </div>
       </div>
-      <div class="item-shrink" @click="isShrink=!isShrink"> {{isShrink ? '展开配置栏' : '收缩配置栏'}} </div>
+      <div class="item-shrink" @click="isShrink=!isShrink"> {{ isShrink ? '展开配置栏' : '收缩配置栏' }}</div>
     </div>
     <div class="map-table-view">
       <tags @deleteResult="deleteResult" @remove="remove" @removeOne="removeOne"></tags>
     </div>
     <!-- 比例尺面板 -->
     <div class="scale-container">
-      <div class="scale-label">{{ distanceLabel || '范围过大' }}</div>
-      <div
-        v-if="barWidth"
-        :style="{ width: barWidth + 'px' }"
-        class="scale-bar"
-      ></div>
+      <div class="scale-lon">
+        经度： {{lon}} 维度：{{lat}}
+      </div>
+      <div class="scale-box">
+        <div v-if="distanceLabel" class="scale-label">{{ distanceLabel || 0 }}</div>
+        <div
+          v-if="barWidth"
+          :style="{ width: barWidth + 'px' }"
+          class="scale-bar"
+        ></div>
+      </div>
     </div>
   </div>
 </template>
 
 <script>
-// import * as Cesium from 'cesium'
-import Ready from './plugin/ready'
+import * as Cesium from 'cesium'
 import SatelliteTransit from './plugin/satelliteTransit'
 import Tags from './Tags'
 import { mapGetters } from 'vuex'
-import GraphicManager from './plugin/GraphicManager'
-import { CesiumPolygon } from './plugin/Graphic'
-import cesiumDrawViewer from './cesiumDrawViewer'
-// import moment from 'moment'
 import store from 'store/store'
 import { cloneDeep } from 'lodash'
-
-let graphicManager = null
-let Cesium = null
+import DrawPolygon from './plugin/DrawPolygon'
+import bus from 'utils/bus'
+// import { DatGui, DatString } from 'dat-gui-vue'
+let draw
+// let Cesium = null
 export default {
   name: 'mapCesium',
   props: ['defaultPageHeight'],
   mounted () {
     const that = this
-    const read = new Ready()
-    read.load('A', () => {
-      Cesium = window.Cesium
-      // 定位到中国上方
-      Cesium.Camera.DEFAULT_VIEW_RECTANGLE = Cesium.Rectangle.fromDegrees(
-        75.0, // 东
-        0.0, // 南
-        140.0, // 西
-        60.0 // 北
-      )
-      this.TDL_YX = new Cesium.WebMapTileServiceImageryProvider({
-        url: 'http://{s}.tianditu.gov.cn/img_w/wmts?service=wmts&request=GetTile&version=1.0.0&LAYER=img&tileMatrixSet=w&TileMatrix={TileMatrix}&TileRow={TileRow}&TileCol={TileCol}&style=default&format=tiles&tk=' + this.tk,
-        layer: 'img',
-        style: 'default',
-        format: 'tiles',
-        tileMatrixSetID: 'w',
-        subdomains: ['t0', 't1', 't2', 't3', 't4', 't5', 't6', 't7'],
-        credit: new Cesium.Credit('天地图影像'),
-        maximumLevel: 18
-      })
-      // 天地图矢量
-      this.TDT_SL = new Cesium.WebMapTileServiceImageryProvider({
-        url: 'http://{s}.tianditu.gov.cn/vec_w/wmts?service=wmts&request=GetTile&version=1.0.0&LAYER=vec&tileMatrixSet=w&TileMatrix={TileMatrix}&TileRow={TileRow}&TileCol={TileCol}&style=default&format=tiles&tk=' + this.tk,
-        layer: 'vec',
-        style: 'default',
-        format: 'tiles',
-        tileMatrixSetID: 'w',
-        subdomains: ['t0', 't1', 't2', 't3', 't4', 't5', 't6', 't7'],
-        credit: new Cesium.Credit('天地图矢量'),
-        maximumLevel: 18
-      })
-      // 加载高德地图 GD_TD
-      // this.GD_TD = new Cesium.UrlTemplateImageryProvider({
-      //   url: 'https://webst02.is.autonavi.com/appmaptile?style=6&x={x}&y={y}&z={z}'
-      // })
-      const viewer = new Cesium.Viewer('cesiumContainer', {
-        shouldAnimate: true,
-        geocoder: false,
-        navigationHelpButton: false,
-        baseLayerPicker: false,
-        // 设置地图
-        imageryProvider: this.TDL_YX
-      })
-      that.$nextTick(() => that.$refs.marker?.init(viewer))
-
-      // 添加地图
-      // viewer.imageryLayers.addImageryProvider(this.TDL_YX)
-      viewer.imageryLayers.addImageryProvider(this.TDT_SL)
-      // viewer.imageryLayers.addImageryProvider(this.GD_TD)
-      viewer.imageryLayers.addImageryProvider(new Cesium.UrlTemplateImageryProvider({
-        url: 'http://webst02.is.autonavi.com/appmaptile?x={x}&y={y}&z={z}&lang=zh_cn&size=1&scale=1&style=8',
-        layer: 'tdtAnnoLayer',
-        style: 'default',
-        format: 'image/jpeg',
-        tileMatrixSetID: 'GoogleMapsCompatible'
-      }))
-      // 禁止双击zoom
-      viewer.cesiumWidget.screenSpaceEventHandler.removeInputAction(
-        Cesium.ScreenSpaceEventType.LEFT_DOUBLE_CLICK
-      )
-      viewer.scene.postProcessStages.fxaa.enabled = false
-      graphicManager = new GraphicManager(viewer)
-      // 几何图形要依附于模型必须开启depthTestAgainstTerrain
-      viewer.scene.globe.depthTestAgainstTerrain = true
-      const sat = new SatelliteTransit(viewer)
-      that.sat = sat
-      sat.initST()
-      try {
-        // 做个延时，不然在下午5点后回显图形会出现蜜汁错误
-        setTimeout(() => {
-          that.viewLocalCesium()
-          that.viewLocalResult()
-        }, 1500)
-      } catch (e) {
-        console.log(e)
+    // 定位到中国上方
+    Cesium.Camera.DEFAULT_VIEW_RECTANGLE = Cesium.Rectangle.fromDegrees(
+      75.0, // 东
+      0.0, // 南
+      140.0, // 西
+      60.0 // 北
+    )
+    this.TDL_YX = new Cesium.WebMapTileServiceImageryProvider({
+      url: 'http://{s}.tianditu.gov.cn/img_w/wmts?service=wmts&request=GetTile&version=1.0.0&LAYER=img&tileMatrixSet=w&TileMatrix={TileMatrix}&TileRow={TileRow}&TileCol={TileCol}&style=default&format=tiles&tk=' + this.tk,
+      layer: 'img',
+      style: 'default',
+      format: 'tiles',
+      tileMatrixSetID: 'w',
+      subdomains: ['t0', 't1', 't2', 't3', 't4', 't5', 't6', 't7'],
+      credit: new Cesium.Credit('天地图影像'),
+      maximumLevel: 18
+    })
+    // 天地图矢量
+    this.TDT_SL = new Cesium.WebMapTileServiceImageryProvider({
+      url: 'http://{s}.tianditu.gov.cn/vec_w/wmts?service=wmts&request=GetTile&version=1.0.0&LAYER=vec&tileMatrixSet=w&TileMatrix={TileMatrix}&TileRow={TileRow}&TileCol={TileCol}&style=default&format=tiles&tk=' + this.tk,
+      layer: 'vec',
+      style: 'default',
+      format: 'tiles',
+      tileMatrixSetID: 'w',
+      subdomains: ['t0', 't1', 't2', 't3', 't4', 't5', 't6', 't7'],
+      credit: new Cesium.Credit('天地图矢量'),
+      maximumLevel: 18
+    })
+    const viewer = new Cesium.Viewer('cesiumContainer', {
+      shouldAnimate: true,
+      geocoder: false,
+      navigationHelpButton: false,
+      baseLayerPicker: false,
+      // 设置地图
+      imageryProvider: this.TDL_YX
+    })
+    // 鼠标移动获取经纬度
+    const handler = new Cesium.ScreenSpaceEventHandler(viewer.canvas)
+    handler.setInputAction(function (event) {
+      let pRadians = viewer.scene.pickPosition(event.endPosition)
+      if (!pRadians) return
+      let cartographic = Cesium.Cartographic.fromCartesian(pRadians)
+      let longitude = Cesium.Math.toDegrees(cartographic.longitude)
+      let latitude = Cesium.Math.toDegrees(cartographic.latitude)
+      // 转化笛卡尔坐标 为经纬度
+      if (longitude) {
+        that.lon = (longitude + '').substr(0, 6)
+        that.lat = (latitude + '').substr(0, 6)
       }
-      // 时间轴执行完后停止（LOOP_STOP为循环，UNBOUNDED为继续读秒）
-      viewer.clock.clockRange = Cesium.ClockRange.LOOP_STOP
-      // let utc = Cesium.JulianDate.fromDate(new Date('2019/10/04 09:00:00')) // UTC
-      viewer.scene.globe.enableLighting = true
-      window.viewer = this.viewer = viewer
-      // 场景变化监听事件
-      viewer.scene.postRender.addEventListener(function () {
-        that.cesiumScale()
-      })
-      // viewer.scene.globe.depthTestAgainstTerrain = true
-      // viewer.clockViewModel.currentTime = Cesium.JulianDate.addHours(utc, 8, new Cesium.JulianDate())//北京时间=UTC+8=GMT+8
-      window.viewer.camera.flyHome(0)
+    }, Cesium.ScreenSpaceEventType.MOUSE_MOVE)
+    // 添加地图
+    // viewer.imageryLayers.addImageryProvider(this.TDL_YX)
+    viewer.imageryLayers.addImageryProvider(this.TDT_SL)
+    // viewer.imageryLayers.addImageryProvider(this.GD_TD)
+    viewer.imageryLayers.addImageryProvider(new Cesium.UrlTemplateImageryProvider({
+      url: 'http://webst02.is.autonavi.com/appmaptile?x={x}&y={y}&z={z}&lang=zh_cn&size=1&scale=1&style=8',
+      layer: 'tdtAnnoLayer',
+      style: 'default',
+      format: 'image/jpeg',
+      tileMatrixSetID: 'GoogleMapsCompatible'
+    }))
+    // 禁止双击zoom
+    viewer.cesiumWidget.screenSpaceEventHandler.removeInputAction(
+      Cesium.ScreenSpaceEventType.LEFT_DOUBLE_CLICK
+    )
+    viewer.scene.postProcessStages.fxaa.enabled = false
+    // 几何图形要依附于模型必须开启depthTestAgainstTerrain
+    viewer.scene.globe.depthTestAgainstTerrain = true
+    const sat = new SatelliteTransit(viewer)
+    that.sat = sat
+    sat.initST()
+    draw = new DrawPolygon(viewer)
+    try {
+      // 做个延时，不然在下午5点后回显图形会出现蜜汁错误
+      setTimeout(() => {
+        that.viewLocalCesium()
+        that.viewLocalResult()
+      }, 1500)
+    } catch (e) {
+      console.log(e)
+    }
+    // 时间轴执行完后停止（LOOP_STOP为循环，UNBOUNDED为继续读秒）
+    viewer.clock.clockRange = Cesium.ClockRange.LOOP_STOP
+    viewer.scene.globe.enableLighting = true
+    window.viewer = this.viewer = viewer
+    // 场景变化监听事件
+    viewer.scene.postRender.addEventListener(function () {
+      that.cesiumScale()
+    })
+    window.viewer.camera.flyHome(0)
+    bus.$on('finishDraw', ({
+      type,
+      feats
+    }) => {
+      if (type === 'echo') {
+        store.dispatch('imagingPlanning/setResultList', feats)
+      } else {
+        // 得到绘制完成后的数据
+        const managers = draw._drawMap.values()
+        const arr = []
+        for (let m of managers) {
+          if (!m.targetArea) m.targetArea = '未命名'
+          m.type = '多边形'
+          arr.push(m)
+        }
+        store.dispatch('imagingPlanning/setTarget', arr)
+      }
     })
   },
   components: {
-    Tags,
-    cesiumDrawViewer
+    Tags
   },
   data () {
     return {
@@ -246,7 +311,10 @@ export default {
       map: 'TDT_SL',
       provinceData: null,
       division: false,
-      isShrink: false
+      isShrink: false,
+      isEdit: false,
+      lat: 0,
+      lon: 0
     }
   },
   computed: {
@@ -285,7 +353,6 @@ export default {
     },
     // 分析完成返回的数据
     geoJsonList (newData = []) {
-      console.log(newData)
       if (newData.length > 0) {
         const {
           startTime,
@@ -297,21 +364,25 @@ export default {
         this.endTime = endTime
         this.duration = duration
         const { targetArea = '未命名' } = newData[2]
-        newData[0].forEach(feature => {
-          let features = []
-          const features1 = feature.startAreaGeoJson.features[0]
-          const features2 = feature.visibleAreaGeoJson.features[0]
-          const features3 = feature.endAreaGeoJson.features[0]
-          features = [...features, features1, features2, features3]
-          this.$refs.marker.viewImport({ feature: features, name: targetArea })
-        })
+        this.resultGeo(newData)
         // this.$refs.marker.viewLocalCesium(features)
         // viewImport
-        this.getResult(newData[1])
+        this.getResult(newData[1], targetArea)
       }
     }
   },
   methods: {
+    // 显示分析结果
+    resultGeo (newData = []) {
+      newData[0].forEach(feature => {
+        let features = []
+        const features1 = feature.startAreaGeoJson.features[0]
+        const features2 = feature.visibleAreaGeoJson.features[0]
+        const features3 = feature.endAreaGeoJson.features[0]
+        features = [{ data: features1 }, { data: features2 }, { data: features3 }]
+        draw.loadGeoJson(features, 'echo')
+      })
+    },
     // 设置晨昏
     setNight (e) {
       this.viewer.scene.globe.enableLighting = e
@@ -333,9 +404,8 @@ export default {
       }
     },
     // 获取结果
-    getResult (feature = {}) {
-      const managers = this.$refs.marker.getResult()
-      console.log(managers)
+    getResult (feature = {}, name) {
+      const managers = draw._echoMap
       const arr = []
       // const createTime = moment().format('YYYY-MM-DD HH:mm:ss')
       // for (let m of managers) {
@@ -346,53 +416,55 @@ export default {
         endTime,
         duration
       } = this
-
+      let num = 0
       managers.forEach((value, key) => {
-        const index = this.resultList.map(v => v.id).indexOf(key)
-        if (index < 0) {
-          const data = []
-          value.forEach(v => {
-            data.push(v?.toGeoJson())
-          })
-          const obj = {
-            id: key,
-            data,
-            startTime,
-            endTime,
-            duration,
-            feature
-          }
-          arr.push(obj)
+        const targetArea = name + '结果' + num
+        const data = []
+        const ids = []
+        value.forEach(v => {
+          data.push(v?.data)
+          ids.push(v?.id)
+        })
+        const obj = {
+          id: key,
+          data,
+          startTime,
+          endTime,
+          duration,
+          feature,
+          targetArea,
+          ids
         }
+        arr.push(obj)
+        num += 1
       })
-      const newDarr = [...this.resultList, ...arr]
+      let newDarr = [...this.resultList, ...arr]
+      newDarr.filter(v => v.id)
       store.dispatch('imagingPlanning/setResultList', newDarr)
     },
     // 删除结果
     deleteResult (ids = []) {
-      ids.forEach(id => {
+      const resultIds = []
+      const featIds = []
+      ids.forEach(v => {
+        resultIds.push(v.id)
+        v.ids.forEach(id => featIds.push(id))
+      })
+      resultIds.forEach(id => {
         const index = this.resultList.map(v => v.id).indexOf(id)
         if (index > -1) {
           this.resultList.splice(index, 1)
+          draw.removeEcho(id)
+          featIds.forEach(v => draw.removeResultOne(v))
         }
       })
-      this.$refs.marker.deleteResult(ids)
+      // this.$refs.marker.deleteResult(ids)
       store.dispatch('imagingPlanning/setResultList', this.resultList)
     },
     // 回显分析结果
     viewLocalResult () {
       const data = cloneDeep(this.resultList)
-      data.forEach(item => {
-        const { data: feature, id } = item
-
-        this.$refs.marker?.viewImport({
-          feature, id
-        })
-      })
-      // features.forEach((item, index) => {
-      //   const id = data[index]?.id
-      //   this.$refs.marker?.viewImport(item, id)
-      // })
+      draw.loadJsons(data, 'echo')
     },
     // 回显目标
     viewLocalCesium () {
@@ -403,16 +475,20 @@ export default {
         const {
           id,
           createTime,
-          data = []
+          data = [],
+          targetArea = '未命名' + index
         } = v
         const obj = {
           id,
           createTime,
-          data
+          data,
+          targetArea
         }
         features.push(obj)
       })
-      this.$refs.marker?.viewLocalCesium(features)
+      draw.loadGeoJson(features, 'draw')
+
+      // this.$refs.marker?.viewLocalCesium(features)
     },
     setData (value, title) {
       if (this.sat && this.satellite !== null) {
@@ -425,26 +501,29 @@ export default {
       }
     },
     remove () {
-      this.$refs.marker.removeAll()
+      draw.removeAll()
+      // this.$refs.marker.removeAll()
     },
     removeOne (data) {
-      this.$refs.marker.removeOne(data)
+      const { id } = data
+      draw.removeOne(id)
+      // this.$refs.marker.removeOne(data)
     },
     edit () {
       this.sat.noEdit = false
       // graphicManager.heightReference = this.graphicHeight
-      const option = CesiumPolygon.defaultStyle
-      option.outline = true
-      option.outlineColor = Cesium.Color.fromCssColorString(
-        'rgba(247,224,32,1)'
-      )
+      // const option = CesiumPolygon.defaultStyle
+      // option.outline = true
+      // option.outlineColor = Cesium.Color.fromCssColorString(
+      //   'rgba(247,224,32,1)'
+      // )
       // option.outlineWidth = parseInt(this.outlineWidth)
       // option.color = Cesium.Color.fromCssColorString(this.polygonColor);
-      graphicManager.material = Cesium.Color.fromCssColorString(
-        'rgba(247,224,32,0.5)'
-      )
-      graphicManager.style = option
-      graphicManager.createPolygon()
+      // graphicManager.material = Cesium.Color.fromCssColorString(
+      //   'rgba(247,224,32,0.5)'
+      // )
+      // graphicManager.style = option
+      // graphicManager.createPolygon()
     },
     // 比例尺
     cesiumScale () {
@@ -555,11 +634,32 @@ export default {
       } else {
         this.closeProvincesBorder()
       }
+    },
+    startEdit () {
+      this.isEdit = !this.isEdit
+      // 判断是否处于绘制状态
+      draw.disrotyDraw()
+      if (this.isEdit) {
+        console.log('当前可以绘制')
+        draw.startDraw()
+        this.isEdit = false
+      }
+    },
+    viewImplicit (ids, type) {
+      draw.viewImplicit(ids, type)
+    },
+    // 距离测量
+    measurement () {
+      console.log('距离测量')
+      draw.drawLine()
+    },
+    removeMeasurement () {
+      draw.removeMeasurement()
     }
   },
   beforeDestroy () {
     // 销毁单例模式
-    graphicManager.destroyClass()
+    bus.$off('finishDraw')
   }
 }
 </script>
@@ -570,19 +670,70 @@ export default {
   height: calc(100% - (110px + var(--check-height)));
   position: relative;
 
+  .custom-toolbar {
+    position: absolute;
+    right: 82px;
+    top: 12px;
+    z-index: 99999;
+
+    ul {
+      display: flex;
+
+      li {
+        width: 30px;
+        height: 30px;
+        background-color: #2c2f32;
+        margin-right: 3px;
+        text-align: center;
+        cursor: pointer;
+        border-radius: 5px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+      }
+    }
+
+    .el-button {
+      padding: 0;
+    }
+
+    .icon-class, .change-width {
+      color: #FFFFFF;
+      font-size: 22px;
+    }
+  }
+
   .map-item {
     position: absolute;
     z-index: 999;
     top: 0;
     background-color: rgba(255, 255, 255, .6);
+    margin: 5px 0 0 5px;
+    /deep/.el-input-number.is-without-controls .el-input__inner, /deep/.el-slider__input {
+      padding: 0!important;
+      width: 50px;
+    }
+    /deep/ .el-slider__runway.show-input {
+      width: calc(100% - 65px);
+    }
+    .div-item-title {
+      display: flex;
+      width: 50px;
+      align-items: center;
+    }
+    /deep/ .el-radio {
+      margin-right: 10px;
+    }
     .map-item-box {
-      transition:height .8s;
+      transition: height .8s;
       height: auto;
     }
+
     .map-item-box-close {
       height: 0;
       overflow: hidden;
     }
+
     .div-item {
       display: flex;
       color: white;
@@ -600,7 +751,9 @@ export default {
 
     .div-item-content {
       padding-left: 25px;
+      width: calc(100% - 55px);
     }
+
     .item-shrink {
       font-size: 12px;
       text-align: center;
@@ -621,30 +774,12 @@ export default {
     width: calc(100% - 500px);
     height: 100%;
     transition: width .5s;
+    position: relative;
   }
 
   .btn {
     position: absolute;
     z-index: 9999;
-  }
-  .form-item-box-close {
-    top: 200px!important;
-  }
-  .form-container {
-    position: absolute;
-    left: 10px;
-    top: 50px;
-    padding: 10px 15px;
-    border-radius: 4px;
-    border: 1px solid rgba(128, 128, 128, 0.5);
-    background-color: rgba(0, 0, 0, .2);
-    //box-shadow: 0 3px 14px rgb(128 128 128 / 50%);
-    width: 380px;
-    z-index: 999;
-
-    /deep/ .el-form-item__label {
-      color: #ffffff;
-    }
   }
 
   .map-table-view-open {
@@ -669,9 +804,11 @@ export default {
     transition: width .5s;
   }
 }
+
 /deep/ .cesium-infoBox-visible {
-  display: none!important;
+  display: none !important;
 }
+
 .close-table {
   .map-table-view {
     width: 0 !important;
@@ -681,11 +818,13 @@ export default {
   #cesiumContainer {
     width: 100% !important;
   }
+
   /deep/ #drawtoolPanel {
-    right: 180px!important;
+    right: 180px !important;
   }
+
   .scale-container {
-    right: 20px!important;
+    right: 20px !important;
   }
 }
 
@@ -702,17 +841,27 @@ export default {
   position: absolute;
   z-index: 99;
   right: 510px;
-  bottom: 30px;
-  width: 120px;
-  height: 70px;
+  bottom: 2.5em;
+  width: 280px;
   display: flex;
   transition: .5s;
+  font-weight: bold;
+  //flex-direction: column;
+  justify-content: space-between;
+  align-items: center;
+  height: 36px;
+  padding: 0 10px;
+  //background: rgba(10, 31, 59, 0.7);
+}
+.scale-lon {
+  color: #FFFFFF;
+  font-size: 12px;
+}
+.scale-box {
+  display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
-  background: rgba(10, 31, 59, 0.7);
 }
-
 .scale-label {
   font-size: 12px;
   color: #fff;

@@ -1,14 +1,12 @@
 import CVTools from './cvTool'
+import * as Cesium from 'cesium'
 import MouseManager from './mouseManager'
 import Entitys from './entitys.js'
-import EntityFactory from './entityFactory'
 import Handler from './handler'
-import Primitives from './primitives'
 import SatelliteCoverageSimulation from './SatelliteCoverageSimulation'
 import SubscribeModel from 'api/sat-user/SubscribeModel'
 import TleModel from 'api/sat-satellite/TleModel'
 import store from 'store/store'
-import { CesiumBillboard } from './Graphic'
 // 查询地面站
 // import api from 'api/sat-station/StationModel'
 
@@ -48,8 +46,6 @@ export default class SatelliteTransit {
     this.mouseManager = new MouseManager(v)
     // 实体对象
     this.entitys = new Entitys(v)
-    // 图形
-    this.Primitives = new Primitives(v)
     // 格式数据存储
     // 查看方式区分开 以免冲突
     this.passTime = []
@@ -111,38 +107,6 @@ export default class SatelliteTransit {
       _self.noEdit = true
     }, _self.handlerAction.RIGHT_CLICK)
 
-    let entity = _self.CoreV.entities.add({
-      label: {
-        show: false,
-        showBackground: true,
-        font: '14px monospace',
-        horizontalOrigin: Cesium.HorizontalOrigin.LEFT,
-        verticalOrigin: Cesium.VerticalOrigin.TOP,
-        pixelOffset: new Cesium.Cartesian2(15, 0)
-      }
-    })
-    _self.handlerAction.Action(function (event) {
-      // 获取位置的弧度表示
-      if (_self.noEdit) {
-        let pRadians = _self.CoreV.scene.pickPosition(event.position)
-        if (!pRadians) return
-        let cartographic = Cesium.Cartographic.fromCartesian(pRadians)
-        let longitude = Cesium.Math.toDegrees(cartographic.longitude)
-        let latitude = Cesium.Math.toDegrees(cartographic.latitude)
-        // let hightitude = Cesium.Math.toDegrees(cartographic.height)
-        // 转化笛卡尔坐标 为经纬度
-        if (longitude) {
-          entity.position = pRadians
-          entity.label.show = true
-          entity.label.text =
-            'Lon: ' + (longitude + '').substr(0, 6) +
-            '\nLat: ' + (latitude + '').substr(0, 6)
-        } else {
-          entity.label.show = false
-        }
-      }
-    }, _self.handlerAction.LEFT_DOUBLE_CLICK)
-    Cesium.SatelliteCoverageSimulation = SatelliteCoverageSimulation
     // 单击
     _self.removeST()
     _self.loadCZML().then(() => {
@@ -201,30 +165,6 @@ export default class SatelliteTransit {
   }
 
   /**
-   * 回显图形
-   * */
-  viewImage (feat) {
-    const coord = {
-      lon: feat.geometry.coordinates[0],
-      lat: feat.geometry.coordinates[1],
-      height: feat.geometry.coordinates[2]
-    }
-    CesiumBillboard.fromDegrees(this.CoreV, coord)
-    // let redRectangle = _self.CoreV.entities.add({
-    //   name: '18号过境地点',
-    //   rectangle: {
-    //     coordinates: Cesium.Rectangle.fromDegrees(
-    //       110.0,
-    //       20.0,
-    //       130.0,
-    //       25.0
-    //     ),
-    //     material: Cesium.Color.RED.withAlpha(0.5)
-    //   }
-    // })
-  }
-
-  /**
    * 添加扫描物
    */
 
@@ -234,11 +174,6 @@ export default class SatelliteTransit {
       return false
     }
     for (let i = 0; i < _self.satelliteAll.length; i++) {
-      let cartesian = _self.satelliteAll[i].position.getValue(
-        _self.STClock.currentTime
-      )
-      let positions = _self.mouseManager.worldToLonlat(cartesian)
-      // _self.bindScan(positions, _self.satelliteAll[i])
       let _update = function () {
         let positions1 = _self.satelliteAll[i].position.getValue(
           _self.CoreV.clock.currentTime
@@ -246,14 +181,15 @@ export default class SatelliteTransit {
         let cartographic = _self.CoreV.scene.globe.ellipsoid.cartesianToCartographic(
           positions1
         )
-        let lat = Cesium.Math.toDegrees(cartographic.latitude),
-          lng = Cesium.Math.toDegrees(cartographic.longitude),
-          hei = parseFloat(cartographic.height)
+        let lat = Cesium.Math.toDegrees(cartographic.latitude)
+        let lng = Cesium.Math.toDegrees(cartographic.longitude)
+        let hei = parseFloat(cartographic.height)
         return Cesium.Cartesian3.fromDegrees(lng, lat, hei)
       }
+      // Cesium.SatelliteCoverageSimulation =  window.SatelliteCoverageSimulation
       _self.satelliteCoverageSimulationMap[
         _self.satelliteAll[i]?._id
-        ] = new Cesium.SatelliteCoverageSimulation(_self.CoreV, {
+        ] = new SatelliteCoverageSimulation(_self.CoreV, {
         position: new Cesium.CallbackProperty(_update, false),
         angle1: _self.angle1,
         angle2: _self.angle2,
@@ -353,31 +289,6 @@ export default class SatelliteTransit {
   }
 
   /**
-   * 绑定扫描物
-   */
-  bindScan (positions, entityObj) {
-    this.scanEntity = new EntityFactory({
-      type: 'dynamicCylinder',
-      data: {
-        positions: positions,
-        entity: entityObj,
-        v: this.CoreV,
-        // slices 多边形边数 当前为四边形
-        cylinder: {
-          legnth: 600000,
-          slices: 4,
-          bottomRadius: 600000 / 2
-        }
-      }
-    })
-    try {
-      this.entitys.add(this.scanEntity)
-    } catch (error) {
-      console.log(error)
-    }
-  }
-
-  /**
    * 清除飞行
    */
   removeST () {
@@ -414,7 +325,7 @@ export default class SatelliteTransit {
         let lng = Cesium.Math.toDegrees(
           cartographic.longitude
         ).toFixed(6)
-        let alt = cartographic.height
+        // let alt = cartographic.height
         gonPoints.push(lng)
         gonPoints.push(lat)
       })
