@@ -58,16 +58,10 @@ module.exports = {
     module: {
       rules: [
         {
-          test: /\.js$/,
-          use: [
-            require.resolve('@open-wc/webpack-import-meta-loader'),
-            {
-              loader: 'babel-loader',
-              options: {
-                presets: ['@babel/preset-env']
-              }
-            }
-          ]
+          test: /.js$/,
+          use: {
+            loader: '@open-wc/webpack-import-meta-loader'
+          }
         }
       ]
     }

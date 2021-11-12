@@ -617,7 +617,7 @@ export default {
       const ids = []
       e.forEach(v => {
         arr.push(v.id)
-        v?.ids.forEach(v => ids.push(v))
+        v?.ids.forEach(id => ids.push(id))
       })
       this.resultSelect = e
       this.resultIds = arr
