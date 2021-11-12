@@ -139,7 +139,7 @@
     <!-- 比例尺面板 -->
     <div class="scale-container">
       <div class="scale-lon">
-        经度： {{lon}} 维度：{{lat}}
+        <span v-show="distances" style="display: inline-block; margin-right: 5px">测量距离：{{distances}}</span> 经度： {{lon}} 维度：{{lat}}
       </div>
       <div class="scale-box">
         <div v-if="distanceLabel" class="scale-label">{{ distanceLabel || 0 }}</div>
@@ -154,6 +154,7 @@
 </template>
 
 <script>
+import 'cesium/Source/Widgets/widgets.css'
 import * as Cesium from 'cesium'
 import SatelliteTransit from './plugin/satelliteTransit'
 import Tags from './Tags'
@@ -162,50 +163,21 @@ import store from 'store/store'
 import { cloneDeep } from 'lodash'
 import DrawPolygon from './plugin/DrawPolygon'
 import bus from 'utils/bus'
+import Ready from './plugin/ready'
 // import { DatGui, DatString } from 'dat-gui-vue'
 let draw
+let finishDrawClass
 // let Cesium = null
 export default {
   name: 'mapCesium',
   props: ['defaultPageHeight'],
   mounted () {
     const that = this
-    // 定位到中国上方
-    Cesium.Camera.DEFAULT_VIEW_RECTANGLE = Cesium.Rectangle.fromDegrees(
-      75.0, // 东
-      0.0, // 南
-      140.0, // 西
-      60.0 // 北
-    )
-    this.TDL_YX = new Cesium.WebMapTileServiceImageryProvider({
-      url: 'http://{s}.tianditu.gov.cn/img_w/wmts?service=wmts&request=GetTile&version=1.0.0&LAYER=img&tileMatrixSet=w&TileMatrix={TileMatrix}&TileRow={TileRow}&TileCol={TileCol}&style=default&format=tiles&tk=' + this.tk,
-      layer: 'img',
-      style: 'default',
-      format: 'tiles',
-      tileMatrixSetID: 'w',
-      subdomains: ['t0', 't1', 't2', 't3', 't4', 't5', 't6', 't7'],
-      credit: new Cesium.Credit('天地图影像'),
-      maximumLevel: 18
-    })
+    const { viewer, TDL_YX, TDT_SL } = new Ready('cesiumContainer')
+    // console.log(option)
+    this.TDL_YX = TDL_YX
     // 天地图矢量
-    this.TDT_SL = new Cesium.WebMapTileServiceImageryProvider({
-      url: 'http://{s}.tianditu.gov.cn/vec_w/wmts?service=wmts&request=GetTile&version=1.0.0&LAYER=vec&tileMatrixSet=w&TileMatrix={TileMatrix}&TileRow={TileRow}&TileCol={TileCol}&style=default&format=tiles&tk=' + this.tk,
-      layer: 'vec',
-      style: 'default',
-      format: 'tiles',
-      tileMatrixSetID: 'w',
-      subdomains: ['t0', 't1', 't2', 't3', 't4', 't5', 't6', 't7'],
-      credit: new Cesium.Credit('天地图矢量'),
-      maximumLevel: 18
-    })
-    const viewer = new Cesium.Viewer('cesiumContainer', {
-      shouldAnimate: true,
-      geocoder: false,
-      navigationHelpButton: false,
-      baseLayerPicker: false,
-      // 设置地图
-      imageryProvider: this.TDL_YX
-    })
+    this.TDT_SL = TDT_SL
     // 鼠标移动获取经纬度
     const handler = new Cesium.ScreenSpaceEventHandler(viewer.canvas)
     handler.setInputAction(function (event) {
@@ -220,28 +192,11 @@ export default {
         that.lat = (latitude + '').substr(0, 6)
       }
     }, Cesium.ScreenSpaceEventType.MOUSE_MOVE)
-    // 添加地图
-    // viewer.imageryLayers.addImageryProvider(this.TDL_YX)
-    viewer.imageryLayers.addImageryProvider(this.TDT_SL)
-    // viewer.imageryLayers.addImageryProvider(this.GD_TD)
-    viewer.imageryLayers.addImageryProvider(new Cesium.UrlTemplateImageryProvider({
-      url: 'http://webst02.is.autonavi.com/appmaptile?x={x}&y={y}&z={z}&lang=zh_cn&size=1&scale=1&style=8',
-      layer: 'tdtAnnoLayer',
-      style: 'default',
-      format: 'image/jpeg',
-      tileMatrixSetID: 'GoogleMapsCompatible'
-    }))
-    // 禁止双击zoom
-    viewer.cesiumWidget.screenSpaceEventHandler.removeInputAction(
-      Cesium.ScreenSpaceEventType.LEFT_DOUBLE_CLICK
-    )
-    viewer.scene.postProcessStages.fxaa.enabled = false
-    // 几何图形要依附于模型必须开启depthTestAgainstTerrain
-    viewer.scene.globe.depthTestAgainstTerrain = true
     const sat = new SatelliteTransit(viewer)
     that.sat = sat
     sat.initST()
     draw = new DrawPolygon(viewer)
+    finishDrawClass = new DrawPolygon(viewer)
     try {
       // 做个延时，不然在下午5点后回显图形会出现蜜汁错误
       setTimeout(() => {
@@ -251,22 +206,22 @@ export default {
     } catch (e) {
       console.log(e)
     }
-    // 时间轴执行完后停止（LOOP_STOP为循环，UNBOUNDED为继续读秒）
-    viewer.clock.clockRange = Cesium.ClockRange.LOOP_STOP
-    viewer.scene.globe.enableLighting = true
-    window.viewer = this.viewer = viewer
+    this.viewer = viewer
     // 场景变化监听事件
     viewer.scene.postRender.addEventListener(function () {
       that.cesiumScale()
     })
-    window.viewer.camera.flyHome(0)
     bus.$on('finishDraw', ({
       type,
-      feats
+      feats = [],
+      distances = 0
     }) => {
       if (type === 'echo') {
         store.dispatch('imagingPlanning/setResultList', feats)
+      } else if (type === 'distances') {
+        that.distances = distances
       } else {
+        console.log('结束')
         // 得到绘制完成后的数据
         const managers = draw._drawMap.values()
         const arr = []
@@ -297,7 +252,6 @@ export default {
       },
       markerManager: null,
       componentsKey: this.$fun.getUUID(),
-      tk: '436ce7e50d27eede2f2929307e6b33c0', // 天地图token
       TDL_YX: null, // 天地图影响
       GD_TD: null, // 高德地图
       TDT_SL: null,
@@ -314,7 +268,8 @@ export default {
       isShrink: false,
       isEdit: false,
       lat: 0,
-      lon: 0
+      lon: 0,
+      distances: null
     }
   },
   computed: {
@@ -380,7 +335,7 @@ export default {
         const features2 = feature.visibleAreaGeoJson.features[0]
         const features3 = feature.endAreaGeoJson.features[0]
         features = [{ data: features1 }, { data: features2 }, { data: features3 }]
-        draw.loadGeoJson(features, 'echo')
+        finishDrawClass.loadGeoJson(features, 'echo')
       })
     },
     // 设置晨昏
@@ -392,25 +347,18 @@ export default {
       if (e === 'TDL_YX') {
         this.viewer.imageryLayers._layers[0].show = true
         this.viewer.imageryLayers._layers[1].show = false
-        // this.viewer.imageryLayers._layers[2].show = false
       } else if (e === 'TDT_SL') {
         this.viewer.imageryLayers._layers[0].show = false
         this.viewer.imageryLayers._layers[1].show = true
-        // this.viewer.imageryLayers._layers[2].show = false
       } else {
         this.viewer.imageryLayers._layers[0].show = false
         this.viewer.imageryLayers._layers[1].show = false
-        // this.viewer.imageryLayers._layers[2].show = true
       }
     },
     // 获取结果
     getResult (feature = {}, name) {
-      const managers = draw._echoMap
+      const managers = finishDrawClass._geoMap
       const arr = []
-      // const createTime = moment().format('YYYY-MM-DD HH:mm:ss')
-      // for (let m of managers) {
-      //   arr.push(m.toGeoJson())
-      // }
       const {
         startTime,
         endTime,
@@ -439,7 +387,7 @@ export default {
         num += 1
       })
       let newDarr = [...this.resultList, ...arr]
-      newDarr.filter(v => v.id)
+      newDarr = newDarr.filter(v => v.id)
       store.dispatch('imagingPlanning/setResultList', newDarr)
     },
     // 删除结果
@@ -454,17 +402,16 @@ export default {
         const index = this.resultList.map(v => v.id).indexOf(id)
         if (index > -1) {
           this.resultList.splice(index, 1)
-          draw.removeEcho(id)
-          featIds.forEach(v => draw.removeResultOne(v))
+          finishDrawClass.remove(id)
+          featIds.forEach(v => finishDrawClass.remove(v))
         }
       })
-      // this.$refs.marker.deleteResult(ids)
       store.dispatch('imagingPlanning/setResultList', this.resultList)
     },
     // 回显分析结果
     viewLocalResult () {
       const data = cloneDeep(this.resultList)
-      draw.loadJsons(data, 'echo')
+      finishDrawClass.loadJsons(data, 'echo')
     },
     // 回显目标
     viewLocalCesium () {
@@ -487,8 +434,6 @@ export default {
         features.push(obj)
       })
       draw.loadGeoJson(features, 'draw')
-
-      // this.$refs.marker?.viewLocalCesium(features)
     },
     setData (value, title) {
       if (this.sat && this.satellite !== null) {
@@ -502,28 +447,13 @@ export default {
     },
     remove () {
       draw.removeAll()
-      // this.$refs.marker.removeAll()
     },
     removeOne (data) {
       const { id } = data
-      draw.removeOne(id)
-      // this.$refs.marker.removeOne(data)
+      draw.remove(id)
     },
     edit () {
       this.sat.noEdit = false
-      // graphicManager.heightReference = this.graphicHeight
-      // const option = CesiumPolygon.defaultStyle
-      // option.outline = true
-      // option.outlineColor = Cesium.Color.fromCssColorString(
-      //   'rgba(247,224,32,1)'
-      // )
-      // option.outlineWidth = parseInt(this.outlineWidth)
-      // option.color = Cesium.Color.fromCssColorString(this.polygonColor);
-      // graphicManager.material = Cesium.Color.fromCssColorString(
-      //   'rgba(247,224,32,0.5)'
-      // )
-      // graphicManager.style = option
-      // graphicManager.createPolygon()
     },
     // 比例尺
     cesiumScale () {
@@ -646,14 +576,18 @@ export default {
       }
     },
     viewImplicit (ids, type) {
-      draw.viewImplicit(ids, type)
+      if (type === 'echo') {
+        finishDrawClass.viewImplicit(ids, type)
+      } else {
+        draw.viewImplicit(ids, type)
+      }
     },
     // 距离测量
     measurement () {
-      console.log('距离测量')
       draw.drawLine()
     },
     removeMeasurement () {
+      this.distances = null
       draw.removeMeasurement()
     }
   },
@@ -672,7 +606,7 @@ export default {
 
   .custom-toolbar {
     position: absolute;
-    right: 82px;
+    right: 85px;
     top: 12px;
     z-index: 99999;
 
@@ -714,11 +648,11 @@ export default {
       width: 50px;
     }
     /deep/ .el-slider__runway.show-input {
-      width: calc(100% - 65px);
+      width: calc(100% - 75px);
     }
     .div-item-title {
       display: flex;
-      width: 50px;
+      width: 65px;
       align-items: center;
     }
     /deep/ .el-radio {
@@ -835,6 +769,7 @@ export default {
 /deep/ .cesium-viewer-toolbar {
   //flex-direction: column;
   top: 10px;
+  right: 10px;
 }
 
 .scale-container {
@@ -842,7 +777,7 @@ export default {
   z-index: 99;
   right: 510px;
   bottom: 2.5em;
-  width: 280px;
+  width: 420px;
   display: flex;
   transition: .5s;
   font-weight: bold;

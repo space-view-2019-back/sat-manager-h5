@@ -20,7 +20,7 @@ const colorArr = [
   Cesium.Color.fromCssColorString('rgba(195,74,154,0.7)'),
   Cesium.Color.fromCssColorString('rgba(153,233,242,0.7)')
 ]
-// 绘制面
+
 export default class DaChDraw {
   // 初始化
   constructor (viewer = null, options = { singleMode: false }) {
@@ -28,29 +28,23 @@ export default class DaChDraw {
       throw new Error('请传入cesium实例!')
     }
     this.viewer = viewer
-    // 画的最后一个面
-    this._polygonLast = null
-    // 画的面所有点
-    this._polygonList = []
-    // 活动点
+    // 当前面所有点
     this._position = []
     // 最后一个活动点
     this._positionLast = null
+    // 第一次绘制的图形
+    this._shape = null
+    // 绘制的所有实体
+    this._entityList = []
     // 通过加载geojson显示的面
     this._polygonJson = []
-    // 绘制当前面的所有点集合
-    this._pointList = []
     // 是否显示面积
     this._isShowArea = false
-    // 保存所有通过该插件绘制的
-    this._polygonMap = new Map()
     // 通过加载geojson显示的图形
     this._geoMap = new Map()
-    // 回显的图形
-    this._echoMap = new Map()
     // 绘制的图形
     this._drawMap = new Map()
-    this.entity = new Entity(viewer)
+    this.entity = new Entity(this.viewer)
     // 测量
     this._resultTip = null
     // 测量所保存的实体
@@ -67,23 +61,12 @@ export default class DaChDraw {
     }
   }
 
-  // 销毁鼠标事件
+  // 结束
   destroy () {
-    // 移除鼠标监听
-    // this.handler.removeInputAction(LEFT_CLICK)
-    // this.handler.removeInputAction(MOUSE_MOVE)
-    // this.handler.removeInputAction(RIGHT_CLICK)
-    // this.handler.removeInputAction(LEFT_DOUBLE_CLICK)
     this._position = []
     this._positionLast = null
-    // this._polygonLast = null
-    this._polygonJson = []
-    this._polygonList = []
-    this._pointList = []
-    // if (this.handler) {
-    // this.handler.destroy()
-    // this.handler = null
-    // }
+    this._shape = null
+    this._entityList = []
   }
 
   // 开始绘制
@@ -98,17 +81,17 @@ export default class DaChDraw {
         if (_serf._position.length === 0) {
           // 创建点击的第一个点
           _serf._positionLast = _serf.entity.createPoint(earthPosition)
-          _serf._pointList.push(_serf._positionLast)
           _serf._position.push(earthPosition)
           var dynamicPositions = new Cesium.CallbackProperty(function () {
             return new Cesium.PolygonHierarchy(_serf._position)
           }, false)
-          _serf._polygonList = _serf.entity.createPolygon(dynamicPositions)
-          _serf._pointList.push(_serf._polygonList)
+          _serf._shape = _serf.entity.createPolygon(dynamicPositions)
+          _serf._entityList.push(_serf._positionLast)
+          _serf._entityList.push(_serf._shape)
         }
         _serf._position.push(earthPosition)
         const pot = _serf.entity.createPoint(earthPosition)
-        _serf._pointList.push(pot)
+        _serf._entityList.push(pot)
       }
     }, LEFT_CLICK)
     // 鼠标移动
@@ -126,8 +109,7 @@ export default class DaChDraw {
     }, MOUSE_MOVE)
     // 鼠标双击绘制完成
     _serf.handler.setInputAction(function (event) {
-      if (_serf._pointList.length < 6) {
-        console.log('两个点不能画多边形')
+      if (_serf._position.length <= 4) {
         _serf.breakDraw()
       } else {
         _serf.finishDraw()
@@ -139,43 +121,33 @@ export default class DaChDraw {
     }, RIGHT_CLICK)
   }
 
-  // 结束绘制
-  disrotyDraw () {
+  // 绘制中断
+  breakDraw () {
+    const _serf = this
+    _serf._entityList.forEach((entity) => {
+      _serf.entity.remove(entity)
+    })
     // 移除鼠标监听
     this.handler.removeInputAction(LEFT_CLICK)
     this.handler.removeInputAction(MOUSE_MOVE)
     this.handler.removeInputAction(RIGHT_CLICK)
     this.handler.removeInputAction(LEFT_DOUBLE_CLICK)
-    this.destroy()
-  }
-
-  // 绘制中断
-  breakDraw () {
-    const _serf = this
-    _serf._pointList.forEach((entity) => {
-      _serf.entity.remove(entity)
-    })
-    _serf.disrotyDraw()
+    _serf.destroy()
   }
 
   // 绘制结束
   finishDraw () {
     const _serf = this
     _serf.entity.remove(_serf._positionLast)
-    _serf.entity.remove(_serf._polygonList)
-    // _serf._position.pop()
+    _serf.entity.remove(_serf._shape)
     _serf._position = dropRight(_serf._position, 2)
     _serf._position.unshift(_serf._position[_serf._position.length - 1])
-    // _serf._position.pop()
     _serf._polygonLast = _serf.entity.createPolygon(_serf._position)
     const position = _serf.coordinates(
       _serf._position,
       _serf._position,
       'Polygon'
     )
-    _serf._pointList.forEach((entity) => {
-      _serf.entity.remove(entity)
-    })
     // 绘制图形转geosjson
     let data = turf.polygon([position])
     // 绘制完成后显示面积
@@ -186,15 +158,18 @@ export default class DaChDraw {
         _serf._position[_serf._position.length - 1]
       )
     }
-    const { _id: id } = _serf._polygonLast
     const createTime = moment().format('YYYY-MM-DD HH:mm:ss') // 当前时间
+    const { _id: id } = _serf._polygonLast
     const polyObj = {
       id,
       data,
       createTime
     }
-    this._polygonMap.set(id, polyObj)
     this._drawMap.set(id, polyObj)
+    // 去掉所有绘制的点
+    _serf._entityList.forEach((entity) => {
+      _serf.entity.remove(entity)
+    })
     this.destroy()
     bus.$emit('finishDraw', { type: 'draw' })
   }
@@ -248,14 +223,16 @@ export default class DaChDraw {
     return this.entity.createPolygon(positions, style)
   }
 
+  // 加载geojson显示图形
   loadGeoJson (geoList = [], type = '', style = []) {
     // 回显和手动绘制的图形
     if (type === 'draw') {
-      geoList.forEach(v => {
+      geoList.forEach((v) => {
         const feat = v.data
         const res = this.getDraw(feat)
         const { _id: id } = res
-        const createTime = v.createTime || moment().format('YYYY-MM-DD HH:mm:ss') // 当前时间
+        const createTime =
+          v.createTime || moment().format('YYYY-MM-DD HH:mm:ss') // 当前时间
         const targetArea = v.targetArea || null
         const polyObj = {
           id,
@@ -263,12 +240,10 @@ export default class DaChDraw {
           createTime,
           targetArea
         }
-        this._polygonMap.set(id, polyObj)
         this._drawMap.set(id, polyObj)
       })
       bus.$emit('finishDraw', { type: 'draw' })
     } else if (type === 'echo') {
-      console.log('huill ')
       // 回显的图形
       const arr = []
       // const ids = []
@@ -286,7 +261,8 @@ export default class DaChDraw {
         const feat = v.data
         const res = this.getDraw(feat, style)
         const { _id: id } = res
-        const createTime = v.createTime || moment().format('YYYY-MM-DD HH:mm:ss') // 当前时间
+        const createTime =
+          v.createTime || moment().format('YYYY-MM-DD HH:mm:ss') // 当前时间
         const targetArea = v.targetArea || null
         const polyObj = {
           id,
@@ -294,11 +270,11 @@ export default class DaChDraw {
           createTime,
           targetArea
         }
+        this._drawMap.set(id, polyObj)
         arr.push(polyObj)
       })
       const mapId = this.generateId()
-      this._polygonMap.set(mapId, arr)
-      this._echoMap.set(mapId, arr)
+      this._geoMap.set(mapId, arr)
     }
   }
 
@@ -306,7 +282,7 @@ export default class DaChDraw {
     // 回显的图形
     const arr = []
     let OldId
-    feats.forEach(v => {
+    feats.forEach((v) => {
       const feat = v.data
       let polyObj = {}
       const ids = []
@@ -325,7 +301,8 @@ export default class DaChDraw {
         }
         const res = this.getDraw(item, style)
         const { _id: id } = res
-        const createTime = item.createTime || moment().format('YYYY-MM-DD HH:mm:ss') // 当前时间
+        const createTime =
+          item.createTime || moment().format('YYYY-MM-DD HH:mm:ss') // 当前时间
         const targetArea = item.targetArea || null
         polyObj = {
           id,
@@ -335,11 +312,11 @@ export default class DaChDraw {
         }
         ids.push(id)
         arr.push(polyObj)
+        this._drawMap.set(id, polyObj)
       })
       v.ids = ids
     })
-    this._polygonMap.set(OldId, arr)
-    this._echoMap.set(OldId, arr)
+    this._drawMap.set(OldId, arr)
     bus.$emit('finishDraw', {
       type: 'echo',
       feats
@@ -347,72 +324,56 @@ export default class DaChDraw {
   }
 
   generateId () {
-    return (Math.random() * 10000000).toString(16).substr(0, 4) + '-' + (new Date()).getTime() + '-' + Math.random().toString().substr(2, 5)
+    return (
+      (Math.random() * 10000000).toString(16).substr(0, 4) +
+      '-' +
+      new Date().getTime() +
+      '-' +
+      Math.random()
+        .toString()
+        .substr(2, 5)
+    )
   }
 
   // 根据ID控制实体显隐
-  viewImplicit (ids = [], type = '') {
+  viewImplicit (ids = [], type) {
     const _serf = this
-    const entityIds = []
-    if (type === 'draw') {
-      // 手动绘制与回显本地的
-      for (let m of _serf._drawMap) {
-        entityIds.push(m[0])
-      }
-      entityIds.forEach(id => {
-        const index = ids.map(v => v).indexOf(id)
-        const entity = _serf.entity.withIdGainEntity(id)
-        if (index >= 0) {
-          if (!entity.show) {
-            entity.show = true
-          }
-        } else {
-          entity.show = false
-        }
-      })
-    } else if (type === 'echo') {
-      // 回显的分析结果
-      const data = _serf._echoMap.values()
-      for (let m of data) {
-        m.forEach(v => entityIds.push(v?.id))
-      }
-      entityIds.forEach(id => {
-        const index = ids.map(v => v).indexOf(id)
-        const entity = _serf.entity.withIdGainEntity(id)
-        if (index >= 0) {
-          if (!entity.show) {
-            entity.show = true
-          }
-        } else {
-          entity.show = false
-        }
-      })
+    let entityIds = []
+    // 手动绘制与回显本地的
+    for (let m of _serf._drawMap) {
+      entityIds.push(m[0])
     }
+    entityIds = entityIds.filter(id => id)
+    console.log(ids, entityIds)
+    entityIds.forEach((id) => {
+      const index = ids.map((v) => v).indexOf(id)
+      const entity = _serf.entity.withIdGainEntity(id)
+      // console.log(entity, 'entity', index, 'index')
+      if (!entity) return
+      if (index >= 0) {
+        if (!entity.show) {
+          entity.show = true
+        }
+      } else {
+        entity.show = false
+      }
+    })
   }
 
   removeAll () {
+    this._drawMap.forEach(item => {
+      const { id } = item
+      if (id) this.remove(id)
+    })
     this._drawMap.clear()
-    this.entity.removeAll()
-  }
-
-  removeOne (id) {
-    this._drawMap.delete(id)
-    this.remove(id)
+    // this.entity.removeAll()
   }
 
   remove (id) {
     const entity = this.entity.withIdGainEntity(id)
     this.entity.remove(entity)
-    this._polygonMap.delete(id)
-  }
-
-  removeEcho (id) {
-    this._echoMap.delete(id)
-  }
-
-  removeResultOne (id) {
-    this.remove(id)
-    // this._echoMap.clear()
+    this._drawMap.delete(id)
+    this._geoMap.delete(id)
   }
 
   /*
@@ -420,52 +381,53 @@ export default class DaChDraw {
    */
   drawLine () {
     const _serf = this
+    _serf.disrotyDraw()
     let lon = null
     let lat = null
-    const pointArr = []
+    let pointArr = []
     let floatingPoint = null
-    console.log(floatingPoint)
     // 鼠标点击
     _serf.viewer.scene.screenSpaceCameraController.enableRotate = false // 锁定相机
     _serf._resultTip = _serf.entity.createMsgTip()
     _serf.handler.setInputAction(function (event) {
       // 获取当前点击坐标
-      // console.log(_serf.viewer.scene.globe.pick(_serf.viewer.camera.getPickRay(event.position), _serf.viewer.scene))
       let pRadians = _serf.viewer.scene.pickPosition(event.position)
       let distances
       if (Cesium.defined(pRadians)) {
-        // 创建点击的第一个点
-        let cartographic = Cesium.Cartographic.fromCartesian(pRadians)
-        let longitude = Cesium.Math.toDegrees(cartographic.longitude)
-        let latitude = Cesium.Math.toDegrees(cartographic.latitude)
-        // 创建第一个点
-        //
-        if (!lat) {
-          distances = '0'
-        } else {
-          const from = turf.point([lon, lat])
-          const to = turf.point([longitude, latitude])
-          const options = { units: 'kilometers' }
-          const distance = turf.distance(from, to, options)
-          distances = distance.toFixed(4) + '公里'
-          // entity.label = _serf.entity.getLabel(distance.toFixed(4) + '公里')
-        }
-        lon = longitude
-        lat = latitude
-        //
-        // pointArr.push(pRadians)
-        // pointArr.push(pRadians.clone())
-        if (!floatingPoint) {
-          floatingPoint = _serf.entity.createPoint(pRadians, distances)
-          _serf._resultTipArr.push(floatingPoint)
+        if (_serf._position.length === 0) {
+          // 创建点击的第一个点
+          // 创建点击的第一个点
+          let cartographic = Cesium.Cartographic.fromCartesian(pRadians)
+          let longitude = Cesium.Math.toDegrees(cartographic.longitude)
+          let latitude = Cesium.Math.toDegrees(cartographic.latitude)
+          if (!lat) {
+            distances = '0'
+          } else {
+            const from = turf.point([lon, lat])
+            const to = turf.point([longitude, latitude])
+            const options = { units: 'kilometers' }
+            const distance = turf.distance(from, to, options)
+            distances = distance.toFixed(4) + '公里'
+            bus.$emit('finishDraw', { type: 'distances', distances })
+            // entity.label = _serf.entity.getLabel(distance.toFixed(4) + '公里')
+          }
+          lon = longitude
+          lat = latitude
+
+          if (!floatingPoint) {
+            console.log('第一个点')
+            floatingPoint = _serf.entity.createPoint(pRadians, distances)
+            pointArr.push(pRadians)
+            let dynamicPositions = new Cesium.CallbackProperty(function () {
+              return pointArr
+            }, false)
+            const entity = _serf.entity.createLine(dynamicPositions)
+            _serf._resultTipArr.push(entity)
+            _serf._resultTipArr.push(floatingPoint)
+          }
           pointArr.push(pRadians)
-          let dynamicPositions = new Cesium.CallbackProperty(function () {
-            return pointArr
-          }, false)
-          _serf._resultTipArr.push(_serf.entity.createLine(dynamicPositions))
+          _serf._resultTipArr.push(_serf.entity.createPoint(pRadians, distances))
         }
-        _serf._resultTipArr.push(_serf.entity.createPoint(pRadians, distances))
-        pointArr.push(pRadians)
       }
     }, LEFT_CLICK)
     // 鼠标移动
@@ -484,29 +446,38 @@ export default class DaChDraw {
           '鼠标右键结束'
         )
       } else {
-        _serf.entity.showTip(
-          _serf._resultTip,
-          true,
-          newPosition,
-          '点击地图'
-        )
+        _serf.entity.showTip(_serf._resultTip, true, newPosition, '点击地图')
       }
     }, MOUSE_MOVE)
+
     // 鼠标右键结束绘制
     _serf.handler.setInputAction(function (event) {
       _serf.entity.remove(_serf._resultTip)
+      _serf.entity.remove(floatingPoint)
       // _serf.entity.remove(_serf._resultTipArr[_serf._resultTipArr.length])
       pointArr.pop() // 最后一个点无效
+      _serf._resultTipArr.push(_serf.entity.createLine(pointArr))
       _serf.viewer.scene.screenSpaceCameraController.enableRotate = true // 解锁相机
       lon = null
       lat = null
+      pointArr = []
       floatingPoint = null
       _serf.disrotyDraw()
     }, RIGHT_CLICK)
   }
 
+  // 结束绘制
+  disrotyDraw () {
+    // 移除鼠标监听
+    this.handler.removeInputAction(LEFT_CLICK)
+    this.handler.removeInputAction(MOUSE_MOVE)
+    this.handler.removeInputAction(RIGHT_CLICK)
+    this.handler.removeInputAction(LEFT_DOUBLE_CLICK)
+    this.destroy()
+  }
+
   removeMeasurement () {
-    this._resultTipArr.forEach(entity => this.entity.remove(entity))
+    this._resultTipArr.forEach((entity) => this.entity.remove(entity))
   }
 
   // 结束测量

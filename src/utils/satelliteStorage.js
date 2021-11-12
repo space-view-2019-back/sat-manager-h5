@@ -1,7 +1,7 @@
 // 通用存储卫星信息
 
 // 通用key
-const satelliteKey = 'satellite-common-key'
+const satelliteKey = 'satellite-common-alike-key'
 
 // 是否开启页面数据隔离
 const isQuarantine = false
@@ -26,7 +26,6 @@ export const setStorage = (path = null, data) => {
   let satellite = JSON.parse(localStorage.getItem(satelliteKey)) || {}
   if (isQuarantine) satellite[path] = data
   else satellite = data
-  console.log(satellite)
   localStorage.setItem(satelliteKey, JSON.stringify(satellite))
 }
 

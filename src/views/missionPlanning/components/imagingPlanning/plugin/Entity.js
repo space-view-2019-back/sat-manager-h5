@@ -45,6 +45,7 @@ export default class Entitys {
       show: true,
       positions: positions,
       material: color,
+      clampToGround: true,
       width
     })
   }
@@ -99,7 +100,7 @@ export default class Entitys {
       style: Cesium.LabelStyle.FILL_AND_OUTLINE,
       outlineWidth: 2,
       showBackground: true,
-      eyeOffset: new Cesium.Cartesian3(0, 0, -80),
+      eyeOffset: new Cesium.Cartesian3(0, 0, -10),
       verticalOrigin: Cesium.VerticalOrigin.BOTTOM,
       pixelOffset: offset === undefined ? new Cesium.Cartesian2(10, 30) : offset
     })
@@ -148,41 +149,5 @@ export default class Entitys {
         }
       }
     }
-  }
-}
-
-/**
- * 动态画实体
- */
-export class EntityFactory {
-  constructor (obj) {
-    // 初始化
-    this.options = null
-    this.createLine(obj)
-    return this.options
-  }
-
-  /**
-   * 动态创建直线
-   * @param {*} positions
-   */
-  createLine (opt) {
-    this.options = {
-      name: '直线',
-      polyline: {
-        show: true,
-        positions: [],
-        material: opt.material ? opt.material : Cesium.Color.CHARTREUSE,
-        width: opt.width ? opt.width : 5,
-        clampToGround: !!opt.clampToGround // 贴地
-      }
-    }
-    this.positions = opt.positions
-    // 实时更新polyline.positions
-    // const _self = this
-    // const _update = function () {
-    //   return _self.positions
-    // }
-    // this.options.polyline.positions = new Cesium.CallbackProperty(_update, false)
   }
 }
