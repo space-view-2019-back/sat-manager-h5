@@ -7,6 +7,7 @@ import Entity from './Entity'
 import bus from 'utils/bus'
 import moment from 'moment'
 import { dropRight } from 'lodash'
+import { Message } from 'element-ui'
 
 const LEFT_CLICK = Cesium.ScreenSpaceEventType.LEFT_CLICK
 const RIGHT_CLICK = Cesium.ScreenSpaceEventType.RIGHT_CLICK
@@ -76,13 +77,14 @@ export default class DaChDraw {
     // 鼠标点击
     _serf.handler.setInputAction(function (event) {
       // 获取当前点击坐标
-      let earthPosition = _serf.viewer.scene.pickPosition(event.position)
+      // let earthPosition = _serf.viewer.scene.pickPosition(event.position)
+      let earthPosition = _serf.screenToWorld(event.position)
       if (Cesium.defined(earthPosition)) {
         if (_serf._position.length === 0) {
           // 创建点击的第一个点
           _serf._positionLast = _serf.entity.createPoint(earthPosition)
           _serf._position.push(earthPosition)
-          var dynamicPositions = new Cesium.CallbackProperty(function () {
+          let dynamicPositions = new Cesium.CallbackProperty(function () {
             return new Cesium.PolygonHierarchy(_serf._position)
           }, false)
           _serf._shape = _serf.entity.createPolygon(dynamicPositions)
@@ -99,7 +101,8 @@ export default class DaChDraw {
       if (Cesium.defined(_serf._positionLast)) {
         // 如果已经存在了一个点，说明当前处于绘制状态
         // 获取移动后的最后一个位置 pickPosition获取笛卡尔坐标
-        let newPosition = _serf.viewer.scene.pickPosition(event.endPosition)
+        // let newPosition = _serf.viewer.scene.pickPosition(event.endPosition)
+        let newPosition = _serf.screenToWorld(event.endPosition)
         if (Cesium.defined(newPosition)) {
           _serf._positionLast.position.setValue(newPosition)
           _serf._position.pop()
@@ -150,13 +153,17 @@ export default class DaChDraw {
     )
     // 绘制图形转geosjson
     let data = turf.polygon([position])
+    let area = (turf.area(data) / 1000000.0).toFixed(4)
     // 绘制完成后显示面积
-    if (_serf._isShowArea) {
-      let area = (turf.area(data) / 1000000.0).toFixed(4) + '平方公里'
-      _serf.entity.createLabel(
-        area,
-        _serf._position[_serf._position.length - 1]
-      )
+    // if (_serf._isShowArea) {
+    //   let area = (turf.area(data) / 1000000.0).toFixed(4) + '平方公里'
+    //   _serf.entity.createLabel(
+    //     area,
+    //     _serf._position[_serf._position.length - 1]
+    //   )
+    // }
+    if (parseInt(area) > 200000) {
+      Message.warning('当前绘制面积较大，请勿提交分析！')
     }
     const createTime = moment().format('YYYY-MM-DD HH:mm:ss') // 当前时间
     const { _id: id } = _serf._polygonLast
@@ -344,11 +351,9 @@ export default class DaChDraw {
       entityIds.push(m[0])
     }
     entityIds = entityIds.filter(id => id)
-    console.log(ids, entityIds)
     entityIds.forEach((id) => {
       const index = ids.map((v) => v).indexOf(id)
       const entity = _serf.entity.withIdGainEntity(id)
-      // console.log(entity, 'entity', index, 'index')
       if (!entity) return
       if (index >= 0) {
         if (!entity.show) {
@@ -379,7 +384,7 @@ export default class DaChDraw {
   /*
    * 测距离方法
    */
-  drawLine () {
+  drawLine (type = 'line') {
     const _serf = this
     _serf.disrotyDraw()
     let lon = null
@@ -391,11 +396,11 @@ export default class DaChDraw {
     _serf._resultTip = _serf.entity.createMsgTip()
     _serf.handler.setInputAction(function (event) {
       // 获取当前点击坐标
-      let pRadians = _serf.viewer.scene.pickPosition(event.position)
+      // let sss = _serf.viewer.scene.pickPosition(event.position)
+      let pRadians = _serf.screenToWorld(event.position)
       let distances
       if (Cesium.defined(pRadians)) {
         if (_serf._position.length === 0) {
-          // 创建点击的第一个点
           // 创建点击的第一个点
           let cartographic = Cesium.Cartographic.fromCartesian(pRadians)
           let longitude = Cesium.Math.toDegrees(cartographic.longitude)
@@ -403,25 +408,42 @@ export default class DaChDraw {
           if (!lat) {
             distances = '0'
           } else {
-            const from = turf.point([lon, lat])
-            const to = turf.point([longitude, latitude])
-            const options = { units: 'kilometers' }
-            const distance = turf.distance(from, to, options)
-            distances = distance.toFixed(4) + '公里'
-            bus.$emit('finishDraw', { type: 'distances', distances })
+            if (type === 'line') {
+              const from = turf.point([lon, lat])
+              const to = turf.point([longitude, latitude])
+              const options = { units: 'kilometers' }
+              const distance = turf.distance(from, to, options)
+              distances = distance.toFixed(4) + '公里'
+              bus.$emit('finishDraw', {
+                type: 'distances',
+                distances
+              })
+            }
             // entity.label = _serf.entity.getLabel(distance.toFixed(4) + '公里')
           }
           lon = longitude
           lat = latitude
 
           if (!floatingPoint) {
-            console.log('第一个点')
-            floatingPoint = _serf.entity.createPoint(pRadians, distances)
             pointArr.push(pRadians)
             let dynamicPositions = new Cesium.CallbackProperty(function () {
-              return pointArr
+              if (type === 'line') {
+                // 测量距离
+                return pointArr
+              } else {
+                // 测量面积
+                return new Cesium.PolygonHierarchy(pointArr)
+              }
             }, false)
-            const entity = _serf.entity.createLine(dynamicPositions)
+            let entity
+            if (type === 'line') {
+              floatingPoint = _serf.entity.createPoint(pRadians, distances)
+              entity = _serf.entity.createLine(dynamicPositions)
+            } else {
+              distances = null
+              floatingPoint = _serf.entity.createPoint(pRadians)
+              entity = _serf.entity.createPolygon(dynamicPositions)
+            }
             _serf._resultTipArr.push(entity)
             _serf._resultTipArr.push(floatingPoint)
           }
@@ -432,7 +454,8 @@ export default class DaChDraw {
     }, LEFT_CLICK)
     // 鼠标移动
     _serf.handler.setInputAction(function (event) {
-      let newPosition = _serf.viewer.scene.pickPosition(event.endPosition)
+      // let newPosition = _serf.viewer.scene.pickPosition(event.endPosition)
+      let newPosition = _serf.screenToWorld(event.endPosition)
       if (Cesium.defined(floatingPoint)) {
         if (Cesium.defined(newPosition)) {
           floatingPoint.position.setValue(newPosition)
@@ -456,8 +479,23 @@ export default class DaChDraw {
       _serf.entity.remove(floatingPoint)
       // _serf.entity.remove(_serf._resultTipArr[_serf._resultTipArr.length])
       pointArr.pop() // 最后一个点无效
-      _serf._resultTipArr.push(_serf.entity.createLine(pointArr))
-      _serf.viewer.scene.screenSpaceCameraController.enableRotate = true // 解锁相机
+      if (type === 'line') {
+        _serf._resultTipArr.push(_serf.entity.createLine(pointArr))
+      } else {
+        if (pointArr.length >= 3) {
+          pointArr.unshift(pointArr[pointArr.length - 1])
+          _serf._resultTipArr.push(_serf.entity.createPolygon(pointArr))
+          // 计算面积
+          const position = _serf.coordinates(
+            pointArr,
+            pointArr,
+            'Polygon'
+          )
+          let data = turf.polygon([position])
+          let area = (turf.area(data) / 1000000.0).toFixed(4) + '平方公里'
+          _serf._resultTipArr.push(_serf.entity.createPoint(pointArr[pointArr.length - 1], area))
+        }
+      }
       lon = null
       lat = null
       pointArr = []
@@ -469,6 +507,7 @@ export default class DaChDraw {
   // 结束绘制
   disrotyDraw () {
     // 移除鼠标监听
+    this.viewer.scene.screenSpaceCameraController.enableRotate = true // 解锁相机
     this.handler.removeInputAction(LEFT_CLICK)
     this.handler.removeInputAction(MOUSE_MOVE)
     this.handler.removeInputAction(RIGHT_CLICK)
@@ -478,6 +517,13 @@ export default class DaChDraw {
 
   removeMeasurement () {
     this._resultTipArr.forEach((entity) => this.entity.remove(entity))
+  }
+
+  /**
+   * 屏幕坐标转世界坐标
+   */
+  screenToWorld (position) {
+    return this.viewer.scene.globe.pick(this.viewer.camera.getPickRay(position), this.viewer.scene)
   }
 
   // 结束测量

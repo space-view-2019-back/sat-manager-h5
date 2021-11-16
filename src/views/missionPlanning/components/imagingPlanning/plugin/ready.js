@@ -70,7 +70,7 @@ class Ready {
     // 为true开启抗锯齿
     viewer.scene.postProcessStages.fxaa.enabled = false
     // 几何图形要依附于模型必须开启depthTestAgainstTerrain
-    viewer.scene.globe.depthTestAgainstTerrain = true
+    // viewer.scene.globe.depthTestAgainstTerrain = true
     // 时间轴执行完后停止（LOOP_STOP为循环，UNBOUNDED为继续读秒）
     viewer.clock.clockRange = Cesium.ClockRange.LOOP_STOP
     viewer.scene.globe.enableLighting = true

@@ -16,8 +16,8 @@ const baseUrl = {
   /**
    * 数据平台URL
    */
-  // dataPlatform: 'http://183.238.25.134:7000',
-  dataPlatform: 'http://192.168.10.108:7000',
+  dataPlatform: 'http://183.238.25.134:7000',
+  // dataPlatform: 'http://192.168.10.108:7000',
   /**
    * MockURL
    */

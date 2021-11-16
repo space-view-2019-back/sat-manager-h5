@@ -70,7 +70,7 @@
                 </el-col>
               </el-row>
               <el-form-item label="可用地面站：" required>
-                <el-select style="width: 100%" v-model="formData.stationIdList" clearable multiple placeholder="请选择地面站">
+                <el-select v-model="formData.stationIdList" clearable multiple placeholder="请选择地面站" style="width: 100%">
                   <el-option
                     v-for="item in stationOptions"
                     :key="item.id"
@@ -98,10 +98,16 @@
           </el-tab-pane>
           <el-tab-pane label="参数判读规则" name="second">
             <div class="demand-put">
-              <el-input v-model="queryCondition.name" placeholder="请输入参数名" style="width: 200px"/>
-              <el-input v-model="queryCondition.code" placeholder="请输入参数代号" style="width: 200px"/>
-              <el-button type="primary" @click="searchCondition">搜索</el-button>
-              <el-button @click="resetTable">重置</el-button>
+              <div class="put-item">
+                <el-input v-model="queryCondition.name" placeholder="请输入参数名" style="width: 200px"/>
+                <el-input v-model="queryCondition.code" placeholder="请输入参数代号" style="width: 200px"/>
+                <el-button size="small" type="primary" @click="searchCondition">搜索</el-button>
+                <el-button size="small" @click="resetTable">重置</el-button>
+                <el-button size="small" @click="paramVisible = true">新增</el-button>
+              </div>
+              <span class="tip-text" v-if="showTip">
+                点击保存后即成功新增或修改
+              </span>
             </div>
             <ux-grid ref="plxTable"
                      :edit-config="{trigger: 'click', mode: 'cell'}"
@@ -233,11 +239,23 @@
         <el-button type="primary" @click="addRobotFun">确 定</el-button>
       </span>
     </el-dialog>
+    <el-dialog :visible.sync="paramVisible" @opened="openParam">
+      <div class="visible-param">
+        <paramSelect ref="paramSelect" :satellite="this.formData">
+          <template #btn>
+            <el-button @click="getInfo">
+              添加
+            </el-button>
+          </template>
+        </ParamSelect>
+      </div>
+    </el-dialog>
   </div>
 </template>
 
 <script>
 import satelliteModel from 'api/sat-satellite/SatelliteModel'
+import paramSelect from 'views/paramQuery/components/ParamSelect'
 
 export default {
   name: 'Modal',
@@ -304,39 +322,64 @@ export default {
     }
   },
   data () {
+    const rules = {
+      cnName: [{
+        required: true,
+        message: '请输入卫星名称',
+        trigger: 'blur'
+      }],
+      alias: [{
+        required: true,
+        message: '请输入卫星代号',
+        trigger: 'blur'
+      }],
+      orbitHeight: [{
+        required: true,
+        message: '请输入轨道高度',
+        trigger: 'blur'
+      }],
+      orbitDip: [{
+        required: true,
+        message: '请输入轨道倾角',
+        trigger: 'blur'
+      }],
+      catalogNumber: [{
+        required: true,
+        message: '请输入两行数编号',
+        trigger: 'blur'
+      }],
+      stationCatalogNumber: [{
+        required: true,
+        message: '请输入与地面站约定卫星标识',
+        trigger: 'blur'
+      }]
+    }
+    const typeList = [
+      {
+        label: '阈值',
+        value: 1
+      }, {
+        label: '状态(rule_desc中存正常值)',
+        value: 2
+      }, {
+        label: '状态(rule_desc中存异常值)',
+        value: 3
+      }, {
+        label: '随时间不变',
+        value: 4
+      }, {
+        label: '随时间递减',
+        value: 5
+      }, {
+        label: '随时间递增',
+        value: 6
+      }, {
+        label: '关联计算',
+        value: 7
+      }]
     return {
-      rules: {
-        cnName: [{
-          required: true,
-          message: '请输入卫星名称',
-          trigger: 'blur'
-        }],
-        alias: [{
-          required: true,
-          message: '请输入卫星代号',
-          trigger: 'blur'
-        }],
-        orbitHeight: [{
-          required: true,
-          message: '请输入轨道高度',
-          trigger: 'blur'
-        }],
-        orbitDip: [{
-          required: true,
-          message: '请输入轨道倾角',
-          trigger: 'blur'
-        }],
-        catalogNumber: [{
-          required: true,
-          message: '请输入两行数编号',
-          trigger: 'blur'
-        }],
-        stationCatalogNumber: [{
-          required: true,
-          message: '请输入与地面站约定卫星标识',
-          trigger: 'blur'
-        }]
-      },
+      rules: rules,
+      paramVisible: false,
       activeName: 'first',
       formData: this.form,
       isOver: false,
@@ -365,28 +408,7 @@ export default {
       robotList: this.robotData, // 指定卫星与钉钉机器人的关联数组
       satelliteAsRobot: [],
       tableData: [],
-      typeList: [{
-        label: '阈值',
-        value: 1
-      }, {
-        label: '状态(rule_desc中存正常值)',
-        value: 2
-      }, {
-        label: '状态(rule_desc中存异常值)',
-        value: 3
-      }, {
-        label: '随时间不变',
-        value: 4
-      }, {
-        label: '随时间递减',
-        value: 5
-      }, {
-        label: '随时间递增',
-        value: 6
-      }, {
-        label: '关联计算',
-        value: 7
-      }], // 查询参数
+      typeList: typeList, // 查询参数
       query: {
         satelliteId: null,
         size: 10,
@@ -400,7 +422,8 @@ export default {
       },
       total: 0,
       // 自动获取所有数据还是手动搜索
-      useOption: true
+      useOption: true,
+      showTip: false
     }
   },
   watch: {
@@ -413,6 +436,9 @@ export default {
         this.setCheckSelection()
       })
     }
+  },
+  components: {
+    paramSelect
   },
   computed: {
     getLabel () {
@@ -427,6 +453,7 @@ export default {
       this.$refs.plxTable?.reloadData([])
       this.isOver = false
       this.activeName = 'first'
+      this.showTip = false
       if (this.option) {
         this.$confirm('输入未保存，是否退出？')
           .then(_ => {
@@ -448,6 +475,13 @@ export default {
         // 必须执行这个，不然下次点击保存，还是保存成功哦！状态没改变哦
         this.$refs.plxTable.reloadRow(row, null, null)
         // ...保存逻辑相关（后端呀，或者前端呀）
+        if (!row.satelliteId) {
+          row.satelliteId = this.formData.id
+        }
+        if (!row.ruleType) {
+          this.$message.warning('判读规则为必选项！')
+          return
+        }
         const res = await satelliteModel.saveOrUpdateParamRule(row)
         const { data: { status } } = res
         if (status) {
@@ -572,6 +606,34 @@ export default {
       this.queryCondition.code = null
       this.queryCondition.current = 1
       this.getData()
+    },
+    openParam () {
+      this.$refs.paramSelect.onParamSelectVisible()
+    },
+    async getInfo () {
+      const params = this.$refs.paramSelect.getSelectedParams()
+      const { id: satelliteId } = this.formData
+      const paramIds = params.map(v => v.id).join()
+      if (paramIds.length < 1) {
+        this.$message.warning('请选择参数！')
+        return
+      }
+      const res = await satelliteModel.subscribedParamRule({
+        paramIds,
+        satelliteId
+      })
+      const {
+        data: {
+          info,
+          status
+        }
+      } = res
+      if (status) {
+        this.total = info.length
+        this.$refs.plxTable.reloadData(info)
+        this.showTip = true
+      }
+      this.paramVisible = false
     }
   }
 }
@@ -609,11 +671,31 @@ export default {
 }
 
 .demand-put {
-  display: flex;
   margin-bottom: 10px;
+  display: flex;
+  justify-content: space-between;
+
+  .put-item {
+    display: flex;
+  }
 
   .el-input {
     margin-right: 10px;
+  }
+
+  .tip-text {
+    color: #d9480f;
+    font-size: 16px;
+    font-weight: bold;
+    display: flex;
+    align-items: center;
+    margin-right: 20px;
+  }
+}
+
+.visible-param {
+  /deep/ .el-table__header-wrapper .el-checkbox {
+    display: none;
   }
 }
 </style>

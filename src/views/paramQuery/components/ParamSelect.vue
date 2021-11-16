@@ -35,6 +35,7 @@
       <div>
         <el-button type="primary" size="small" @click="removeSelectedParams">移除</el-button>
         <el-button type="primary" size="small" @click="emptySelectedParams">清空</el-button>
+        <slot name="btn"></slot>
       </div>
     </div>
   </div>
@@ -42,7 +43,6 @@
 
 <script>
 
-import { mapState } from 'vuex'
 import pakoUtil from 'utils/pakoUtil'
 import UserModel from 'api/sat-user/UserModel'
 import { cloneDeep, merge } from 'lodash'
@@ -56,8 +56,14 @@ export default {
       pkgCodePkgNameMap: {}, // key-pkgCode,value-packageName的Map
       selectedParams: [],
       selectParamsTree: [],
-      isLoading: false
+      isLoading: false,
+      satelliteId: null
     }
+  },
+  props: ['satellite'],
+  created () {
+    console.log(this.satellite)
+    this.getPkgData(this.satellite.id)
   },
   methods: {
     // 查询用户订阅组信息及其下参数信息
@@ -83,6 +89,31 @@ export default {
         })
         this.satIdPackageNameBParamsMaps = merge(onj, data)
       }
+    },
+    // 查询包信息
+    async getPkgData (satId) {
+      if (!this.satIdPackageNameBParamsMaps) {
+        await this.queryAuthedParamGroup()
+      }
+      await this.getData(satId)
+      /* 构造this.packageNameBParamsMap */
+      this.packageNameBParamsMap = this.satIdPackageNameBParamsMaps[satId]
+      if (!this.packageNameBParamsMap) {
+        this.packageNameBParamsMap = {}
+        this.$message.warning('该卫星暂未配置判断规则！')
+      }
+      /* 构造this.pkgCodePkgNameMap */
+      let pkgNameArr = Object.keys(this.packageNameBParamsMap)
+      this.pkgCodePkgNameMap = {}
+      pkgNameArr.forEach(pkgName => {
+        this.pkgCodePkgNameMap[pkgName.substr(0, 2)] = pkgName
+      })
+      /* 默认选择第一个遥测包,默认选中的第一个遥测包在el-tabs中没有被选中样式，el-popover与el-tabs结合使用产生的bug */
+      this.selectedPackageName = pkgNameArr[0]
+
+      /* 切换卫星清空已选择参数 */
+      this.selectParamsTree = []
+      this.selectedParams = []
     },
     /**
      * 组件显示时触发此事件
@@ -248,39 +279,13 @@ export default {
       return this.$objectUtil.deepClone(this.selectedParams)
     }
   },
-  computed: {
-    ...mapState({
-      satellite: state => state.paramQuery.satellite
-    })
-  },
   watch: {
-    async satellite (newSat, oldSat) {
+    satellite (newSat, oldSat) {
       let satId = newSat.id
       if (!satId) {
         return
       }
-      if (!this.satIdPackageNameBParamsMaps) {
-        await this.queryAuthedParamGroup()
-      }
-      await this.getData(satId)
-      console.log(this.satIdPackageNameBParamsMaps)
-      /* 构造this.packageNameBParamsMap */
-      this.packageNameBParamsMap = this.satIdPackageNameBParamsMaps[newSat.id]
-      console.log(this.packageNameBParamsMap)
-
-      /* 构造this.pkgCodePkgNameMap */
-      let pkgNameArr = Object.keys(this.packageNameBParamsMap)
-      this.pkgCodePkgNameMap = {}
-      pkgNameArr.forEach(pkgName => {
-        this.pkgCodePkgNameMap[pkgName.substr(0, 2)] = pkgName
-      })
-
-      /* 默认选择第一个遥测包,默认选中的第一个遥测包在el-tabs中没有被选中样式，el-popover与el-tabs结合使用产生的bug */
-      this.selectedPackageName = pkgNameArr[0]
-
-      /* 切换卫星清空已选择参数 */
-      this.selectParamsTree = []
-      this.selectedParams = []
+      this.getPkgData(satId)
     },
     /**
      * 监控Tabs切换，el-tabs中无对应tab切换事件，故监听绑定值来实现
@@ -336,6 +341,7 @@ export default {
 
     .el-tree {
       height: 500px;
+      overflow-y: scroll;
 
       .el-tree-node__label, .el-form-item__label {
         font-size: 12px;

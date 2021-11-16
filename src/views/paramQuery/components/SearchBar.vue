@@ -11,7 +11,7 @@
                       class="param-query-search-bar__popover"
                       popper-class="param-query-search-bar__popover-content"
                       @after-enter="onParamSelectPopoverAfterEnter">
-            <ParamSelect ref="paramSelect"/>
+            <ParamSelect :satellite="satellite" ref="paramSelect"/>
             <el-button slot="reference">参数选择</el-button>
           </el-popover>
         </el-form-item>
