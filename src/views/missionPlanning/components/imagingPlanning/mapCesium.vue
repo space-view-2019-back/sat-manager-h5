@@ -47,7 +47,8 @@
         <div class="div-item">
           <div class="div-item-title">距离测量</div>
           <div class="div-item-content">
-            <el-button size="mini" @click="measurement">距离</el-button>
+            <el-button size="mini" @click="measurement('line')">距离</el-button>
+            <el-button size="mini" @click="measurement('polygon')">面积</el-button>
             <el-button size="mini" @click="removeMeasurement">清空</el-button>
           </div>
         </div>
@@ -583,8 +584,8 @@ export default {
       }
     },
     // 距离测量
-    measurement () {
-      draw.drawLine()
+    measurement (type) {
+      draw.drawLine(type)
     },
     removeMeasurement () {
       this.distances = null
