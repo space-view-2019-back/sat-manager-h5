@@ -13,7 +13,7 @@
  * 所有鼠标事件
  * 管理鼠标事件
  */
-import * as Cesium from 'cesium'
+import * as Cesium from 'cesium/Cesium'
 export default class Handler {
   constructor (core) {
     // 初始化

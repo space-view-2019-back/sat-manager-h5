@@ -1,12 +1,11 @@
 /*
  绘制面
  */
-import * as Cesium from 'cesium'
+import * as Cesium from 'cesium/Cesium'
 import * as turf from '@turf/turf'
 import Entity from './Entity'
 import bus from 'utils/bus'
 import moment from 'moment'
-import { dropRight } from 'lodash'
 import { Message } from 'element-ui'
 
 const LEFT_CLICK = Cesium.ScreenSpaceEventType.LEFT_CLICK
@@ -68,12 +67,14 @@ export default class DaChDraw {
     this._positionLast = null
     this._shape = null
     this._entityList = []
+    // this._resultTip = null
   }
 
   // 开始绘制
   startDraw (showArea = this._isShowArea) {
     const _serf = this
     _serf._isShowArea = showArea
+    _serf._resultTip = _serf.entity.createMsgTip()
     // 鼠标点击
     _serf.handler.setInputAction(function (event) {
       // 获取当前点击坐标
@@ -98,29 +99,42 @@ export default class DaChDraw {
     }, LEFT_CLICK)
     // 鼠标移动
     this.handler.setInputAction(function (event) {
+      let newPosition = _serf.screenToWorld(event.endPosition)
       if (Cesium.defined(_serf._positionLast)) {
         // 如果已经存在了一个点，说明当前处于绘制状态
         // 获取移动后的最后一个位置 pickPosition获取笛卡尔坐标
         // let newPosition = _serf.viewer.scene.pickPosition(event.endPosition)
-        let newPosition = _serf.screenToWorld(event.endPosition)
         if (Cesium.defined(newPosition)) {
           _serf._positionLast.position.setValue(newPosition)
           _serf._position.pop()
           _serf._position.push(newPosition)
         }
+        _serf.entity.showTip(
+          _serf._resultTip,
+          true,
+          newPosition,
+          '鼠标双击取消，右键结束绘制'
+        )
+      } else {
+        _serf.entity.showTip(
+          _serf._resultTip,
+          true,
+          newPosition,
+          '点击地图'
+        )
       }
     }, MOUSE_MOVE)
+    // 鼠标右键结束绘制
+    _serf.handler.setInputAction(function (event) {
+      _serf.breakDraw()
+    }, LEFT_DOUBLE_CLICK)
     // 鼠标双击绘制完成
     _serf.handler.setInputAction(function (event) {
-      if (_serf._position.length <= 4) {
+      if (_serf._position.length <= 3) {
         _serf.breakDraw()
       } else {
         _serf.finishDraw()
       }
-    }, LEFT_DOUBLE_CLICK)
-    // 鼠标右键结束绘制
-    _serf.handler.setInputAction(function (event) {
-      _serf.breakDraw()
     }, RIGHT_CLICK)
   }
 
@@ -130,6 +144,7 @@ export default class DaChDraw {
     _serf._entityList.forEach((entity) => {
       _serf.entity.remove(entity)
     })
+    _serf.entity.remove(_serf._resultTip)
     // 移除鼠标监听
     this.handler.removeInputAction(LEFT_CLICK)
     this.handler.removeInputAction(MOUSE_MOVE)
@@ -143,7 +158,8 @@ export default class DaChDraw {
     const _serf = this
     _serf.entity.remove(_serf._positionLast)
     _serf.entity.remove(_serf._shape)
-    _serf._position = dropRight(_serf._position, 2)
+    // _serf.entity.remove(_serf._resultTip)
+    _serf._position.pop()
     _serf._position.unshift(_serf._position[_serf._position.length - 1])
     _serf._polygonLast = _serf.entity.createPolygon(_serf._position)
     const position = _serf.coordinates(

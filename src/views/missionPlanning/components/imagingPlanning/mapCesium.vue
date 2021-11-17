@@ -155,8 +155,8 @@
 </template>
 
 <script>
-import 'cesium/Source/Widgets/widgets.css'
-import * as Cesium from 'cesium'
+import 'cesium/Widgets/widgets.css'
+import * as Cesium from 'cesium/Cesium'
 import SatelliteTransit from './plugin/satelliteTransit'
 import Tags from './Tags'
 import { mapGetters } from 'vuex'
@@ -180,18 +180,22 @@ export default {
     // 天地图矢量
     this.TDT_SL = TDT_SL
     // 鼠标移动获取经纬度
+    let timer
     const handler = new Cesium.ScreenSpaceEventHandler(viewer.canvas)
     handler.setInputAction(function (event) {
-      let pRadians = viewer.scene.pickPosition(event.endPosition)
-      if (!pRadians) return
-      let cartographic = Cesium.Cartographic.fromCartesian(pRadians)
-      let longitude = Cesium.Math.toDegrees(cartographic.longitude)
-      let latitude = Cesium.Math.toDegrees(cartographic.latitude)
-      // 转化笛卡尔坐标 为经纬度
-      if (longitude) {
-        that.lon = (longitude + '').substr(0, 6)
-        that.lat = (latitude + '').substr(0, 6)
-      }
+      clearTimeout(timer)
+      timer = setTimeout(() => {
+        let pRadians = viewer.scene.pickPosition(event.endPosition)
+        if (!pRadians) return
+        let cartographic = Cesium.Cartographic.fromCartesian(pRadians)
+        let longitude = Cesium.Math.toDegrees(cartographic.longitude)
+        let latitude = Cesium.Math.toDegrees(cartographic.latitude)
+        // 转化笛卡尔坐标 为经纬度
+        if (longitude) {
+          that.lon = (longitude + '').substr(0, 6)
+          that.lat = (latitude + '').substr(0, 6)
+        }
+      }, 50)
     }, Cesium.ScreenSpaceEventType.MOUSE_MOVE)
     const sat = new SatelliteTransit(viewer)
     that.sat = sat
@@ -222,7 +226,6 @@ export default {
       } else if (type === 'distances') {
         that.distances = distances
       } else {
-        console.log('结束')
         // 得到绘制完成后的数据
         const managers = draw._drawMap.values()
         const arr = []
@@ -270,7 +273,8 @@ export default {
       isEdit: false,
       lat: 0,
       lon: 0,
-      distances: null
+      distances: null,
+      tk: '436ce7e50d27eede2f2929307e6b33c0'
     }
   },
   computed: {
@@ -609,7 +613,7 @@ export default {
     position: absolute;
     right: 85px;
     top: 12px;
-    z-index: 99999;
+    z-index: 999;
 
     ul {
       display: flex;
@@ -642,7 +646,9 @@ export default {
     position: absolute;
     z-index: 999;
     top: 0;
-    background-color: rgba(255, 255, 255, .6);
+    background-color: rgba(15, 77, 128, .6);
+    color: white;
+    box-shadow: 0 0 50px 2px rgba(0, 0, 0, 0.35);
     margin: 5px 0 0 5px;
     /deep/.el-input-number.is-without-controls .el-input__inner, /deep/.el-slider__input {
       padding: 0!important;
@@ -674,14 +680,14 @@ export default {
       color: white;
       padding: 5px;
       border-right: 3px solid #806787;
-      background: #1a1a1a;
-      border-bottom: 1px solid #2c2c2c;
+      //background-color: rgba(15, 77, 128, 0.1);
+      //border-bottom: 1px solid #2c2c2c;
     }
 
     .item-header {
       line-height: 32px;
       font-size: 18px;
-      background-color: #5b9bd5;
+      //background-color: #5b9bd5;
     }
 
     .div-item-content {
@@ -695,7 +701,7 @@ export default {
       cursor: pointer;
       width: 100%;
       color: white;
-      background: #1a1a1a;
+      background-color: rgba(15, 77, 128, .6);
       margin-top: 5px;
     }
 

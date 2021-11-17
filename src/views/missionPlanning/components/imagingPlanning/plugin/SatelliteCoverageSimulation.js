@@ -1,5 +1,5 @@
 import * as turf from '@turf/turf'
-import * as Cesium from 'cesium'
+import * as Cesium from 'cesium/Cesium'
 
 let computeVertexNormals = (function () {
   'use strict'

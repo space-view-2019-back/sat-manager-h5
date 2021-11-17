@@ -1,5 +1,5 @@
 import CVTools from './cvTool'
-import * as Cesium from 'cesium'
+import * as Cesium from 'cesium/Cesium'
 import MouseManager from './mouseManager'
 import Entitys from './entitys.js'
 import Handler from './handler'

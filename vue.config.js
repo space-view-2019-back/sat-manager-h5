@@ -1,6 +1,12 @@
+const CopyWebpackPlugin = require('copy-webpack-plugin')
 const path = require('path')
 const UpdatePopup = require('@femessage/update-popup')
+const webpack = require('webpack')
 const Timestamp = new Date().getTime()
+const cesiumSource = './node_modules/cesium/Source'
+const cesiumWorkers = '../Build/Cesium/Workers'
+// 后续 import 引入 cesium 为改路径下的
+const cesiumBuild = './node_modules/cesium/Build/Cesium'
 
 function resolve (dir) {
   // path.join(String[]) 用于将字符串拼接成路径，字符串中间加上'\'用于分割父子目录
@@ -39,6 +45,7 @@ module.exports = {
       .set('styles', resolve('src/styles')) // 全局样式
       .set('utils', resolve('src/utils')) // 全局公用方法、常量
       .set('views', resolve('src/views'))
+      .set('cesium', resolve(cesiumBuild))
   },
   /* webpack-dev-server 相关配置 */
   devServer: {
@@ -55,15 +62,37 @@ module.exports = {
       filename: `assets/js/[name].${Timestamp}.js`,
       chunkFilename: `assets/js/[name].${Timestamp}.js`
     },
-    module: {
-      rules: [
+    plugins: [
+      new CopyWebpackPlugin([
         {
-          test: /.js$/,
-          use: {
-            loader: '@open-wc/webpack-import-meta-loader'
-          }
+          from: path.join(cesiumSource, cesiumWorkers),
+          to: 'Workers'
         }
-      ]
+      ]),
+      new CopyWebpackPlugin([
+        {
+          from: path.join(cesiumSource, 'Assets'),
+          to: 'Assets'
+        }
+      ]),
+      new CopyWebpackPlugin([
+        {
+          from: path.join(cesiumSource, 'Widgets'),
+          to: 'Widgets'
+        }
+      ]),
+      new CopyWebpackPlugin([
+        {
+          from: path.join(cesiumSource, '../Build/Cesium/ThirdParty'),
+          to: 'ThirdParty'
+        }
+      ]),
+      new webpack.DefinePlugin({
+        CESIUM_BASE_URL: JSON.stringify('./')
+      })
+    ],
+    module: {
+      unknownContextCritical: false
     }
   },
   /* pwa配置 */

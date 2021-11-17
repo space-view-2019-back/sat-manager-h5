@@ -1,4 +1,4 @@
-import * as Cesium from 'cesium'
+import * as Cesium from 'cesium/Cesium'
 const token = '436ce7e50d27eede2f2929307e6b33c0'// 天地图token
 class Ready {
   constructor (box) {

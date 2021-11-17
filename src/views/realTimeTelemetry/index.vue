@@ -47,7 +47,7 @@
       </div>
       <!-- 遥测数据charts -->
       <div class="real-time-telemetry__param-data-chart-container-box" :style="checkStyle">
-        <el-tooltip :content="tableIsOpen ? '展开表格' : '关闭表格'" effect="dark" placement="top-end">
+        <el-tooltip v-if="Object.keys(pageNameChartTabs).length !== 0" :content="tableIsOpen ? '展开表格' : '关闭表格'" effect="dark" placement="top-end">
           <el-button
             :icon="tableIsOpen ? 'el-icon-d-arrow-right' : 'el-icon-d-arrow-left'"
             class="change-width"
@@ -405,6 +405,7 @@ export default {
         transition: width .5s;
         position: relative;
         margin-top: 3px;
+        background-color: #FFFFFF;
         height: calc(100vh - (100px + var(--check-height)));
 
         .change-width {

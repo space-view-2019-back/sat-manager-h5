@@ -1,5 +1,5 @@
 // 定义实体对象
-import * as Cesium from 'cesium'
+import * as Cesium from 'cesium/Cesium'
 
 export default class Entitys {
   constructor (core) {
@@ -112,7 +112,7 @@ export default class Entitys {
    * showTip 控制器
    */
   createMsgTip () {
-    this._resultTip = this.add({
+    return this.add({
       id: Cesium.createGuid(),
       label: {
         fillColor: Cesium.Color.YELLOW,
@@ -123,7 +123,6 @@ export default class Entitys {
         pixelOffset: new Cesium.Cartesian2(0, -10)
       }
     })
-    return this._resultTip
   }
 
   /**
