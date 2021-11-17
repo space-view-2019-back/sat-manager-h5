@@ -12,7 +12,7 @@
  * 创建
  * 销毁
  */
-import * as Cesium from 'cesium'
+import * as Cesium from 'cesium/Cesium'
 
 export default class Entitys {
   constructor (core) {
