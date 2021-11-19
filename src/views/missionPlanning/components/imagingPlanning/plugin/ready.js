@@ -1,4 +1,5 @@
 import * as Cesium from 'cesium/Cesium'
+
 const token = '436ce7e50d27eede2f2929307e6b33c0'// 天地图token
 class Ready {
   constructor (box) {
@@ -20,10 +21,11 @@ class Ready {
       layer: 'img',
       style: 'default',
       format: 'tiles',
-      tileMatrixSetID: 'w',
+      tileMatrixSetID: 'GoogleMapsCompatible', // 用于WMTS请求的TileMatrixSet的标识符
       subdomains: ['t0', 't1', 't2', 't3', 't4', 't5', 't6', 't7'],
       credit: new Cesium.Credit('天地图影像'),
-      maximumLevel: 6
+      minimumLevel: 0, // 最小层级
+      maximumLevel: 18 // 最大层级
     })
 
     const TDT_SL = new Cesium.WebMapTileServiceImageryProvider({
@@ -31,10 +33,11 @@ class Ready {
       layer: 'vec',
       style: 'default',
       format: 'tiles',
-      tileMatrixSetID: 'w',
+      tileMatrixSetID: 'GoogleMapsCompatible', // 用于WMTS请求的TileMatrixSet的标识符
       subdomains: ['t0', 't1', 't2', 't3', 't4', 't5', 't6', 't7'],
       credit: new Cesium.Credit('天地图矢量'),
-      maximumLevel: 8
+      minimumLevel: 0, // 最小层级
+      maximumLevel: 18 // 最大层级
     })
     const viewer = new Cesium.Viewer(box, {
       shouldAnimate: true,
@@ -44,24 +47,43 @@ class Ready {
       navigationHelpButton: false,
       baseLayerPicker: false,
       // 设置地图
-      imageryProvider: TDL_YX,
+      imageryProvider: TDT_SL,
       terrainProvider: Cesium.createWorldTerrain()
     })
+
+    // 自定义影像图层
+    // var gaodeVM = new Cesium.ProviderViewModel({
+    //   name: '天地图矢量',
+    //   iconUrl: Cesium.buildModuleUrl(
+    //     'Widgets/Images/ImageryProviders/openStreetMap.png'
+    //   ),
+    //   tooltip: '高德矢量 地图服务',
+    //   creationFunction: function () {
+    //     return TDT_SL
+    //   }
+    // })
+    // let imageProviderVMs = []
+    // imageProviderVMs.push(gaodeVM)
+    // viewer.baseLayerPicker.viewModel.imageryProviderViewModels = imageProviderVMs
+    // viewer.baseLayerPicker.viewModel.terrainProviderViewModels = []
+
     this.option = {
       TDL_YX,
       TDT_SL,
       viewer
     }
+    viewer.imageryLayers.addImageryProvider(TDL_YX)
     // 添加地图
     // viewer.imageryLayers.addImageryProvider(this.TDL_YX)
-    viewer.imageryLayers.addImageryProvider(TDT_SL)
     // viewer.imageryLayers.addImageryProvider(this.GD_TD)
     viewer.imageryLayers.addImageryProvider(new Cesium.UrlTemplateImageryProvider({
       url: 'http://webst02.is.autonavi.com/appmaptile?x={x}&y={y}&z={z}&lang=zh_cn&size=1&scale=1&style=8',
       layer: 'tdtAnnoLayer',
       style: 'default',
       format: 'image/jpeg',
-      tileMatrixSetID: 'GoogleMapsCompatible'
+      tileMatrixSetID: 'GoogleMapsCompatible',
+      minimumLevel: 0,
+      maximumLevel: 18
     }))
     // 禁止双击zoom
     viewer.cesiumWidget.screenSpaceEventHandler.removeInputAction(

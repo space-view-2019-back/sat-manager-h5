@@ -140,7 +140,7 @@
     <!-- 比例尺面板 -->
     <div class="scale-container">
       <div class="scale-lon">
-        <span v-show="distances" style="display: inline-block; margin-right: 5px">测量距离：{{distances}}</span> 经度： {{lon}} 维度：{{lat}}
+        <span v-show="distances" style="display: inline-block; margin-right: 5px">测量距离：{{distances}}</span> 经度： {{lon}} 纬度：{{lat}}
       </div>
       <div class="scale-box">
         <div v-if="distanceLabel" class="scale-label">{{ distanceLabel || 0 }}</div>
@@ -266,7 +266,7 @@ export default {
       endTime: null,
       duration: null,
       night: true,
-      map: 'TDT_SL',
+      map: 'TDL_YX',
       provinceData: null,
       division: false,
       isShrink: false,
@@ -350,11 +350,11 @@ export default {
     // 切换底图
     changMap (e) {
       if (e === 'TDL_YX') {
-        this.viewer.imageryLayers._layers[0].show = true
-        this.viewer.imageryLayers._layers[1].show = false
-      } else if (e === 'TDT_SL') {
         this.viewer.imageryLayers._layers[0].show = false
         this.viewer.imageryLayers._layers[1].show = true
+      } else if (e === 'TDT_SL') {
+        this.viewer.imageryLayers._layers[0].show = true
+        this.viewer.imageryLayers._layers[1].show = false
       } else {
         this.viewer.imageryLayers._layers[0].show = false
         this.viewer.imageryLayers._layers[1].show = false
@@ -784,7 +784,7 @@ export default {
   z-index: 99;
   right: 510px;
   bottom: 2.5em;
-  width: 420px;
+  //width: 420px;
   display: flex;
   transition: .5s;
   font-weight: bold;
@@ -803,6 +803,7 @@ export default {
   display: flex;
   flex-direction: column;
   align-items: center;
+  padding-left: 10px;
 }
 .scale-label {
   font-size: 12px;

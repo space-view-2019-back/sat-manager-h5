@@ -331,7 +331,7 @@ export default {
       /* 面包屑中字体样式 */
       .el-breadcrumb__inner {
         font-size: 13px;
-        font-weight: bold !important;
+        //font-weight: bold !important;
       }
     }
   }
