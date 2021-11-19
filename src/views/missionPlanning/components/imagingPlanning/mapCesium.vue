@@ -179,6 +179,8 @@ export default {
     this.TDL_YX = TDL_YX
     // 天地图矢量
     this.TDT_SL = TDT_SL
+    viewer.imageryLayers._layers[0].show = false
+    viewer.imageryLayers._layers[1].show = true
     // 鼠标移动获取经纬度
     let timer
     const handler = new Cesium.ScreenSpaceEventHandler(viewer.canvas)
