@@ -53,7 +53,7 @@ const errorHandle = (status, other) => {
 
 // 创建axios实例
 let instance = axios.create({
-  timeout: 1000 * 60 * 2,
+  timeout: 1000 * 60 * 5,
   withCredentials: true // 影响高德地图获取数据
 })
 

@@ -1,11 +1,15 @@
 <template>
-  <div v-if="displayType===1">
+  <div v-if="displayType===1"
+       v-loading="excel.loading"
+       element-loading-text="正在导出Excel，耗时较长，请稍等..."
+       element-loading-spinner="el-icon-loading"
+       element-loading-background="rgba(255, 255, 255, 0.8)">
     <div class="param-query-param-data-table__operation-container">
       <div>
         <el-button
           icon="el-icon-share"
           size="small"
-          @click="openModel">
+          @click="openExcelParamSelectDialog">
           数据导出
         </el-button>
         <el-button
@@ -75,16 +79,16 @@
     </div>
 
     <el-dialog
-      :visible.sync="dialogVisible"
+      :visible.sync="excel.paramSelectDialogVisible"
       title="选择导出字段(不选默认导出全部)"
       width="40%">
-      <el-checkbox-group v-model="checkList">
+      <el-checkbox-group v-model="excel.checkedParams">
         <template v-for="item in searchCondition.selectedParams">
           <el-checkbox :key="item.id" :label="item.id"> {{ item.paraName }}</el-checkbox>
         </template>
       </el-checkbox-group>
       <span slot="footer" class="dialog-footer">
-    <el-button @click="dialogVisible = false">取 消</el-button>
+    <el-button @click="excel.paramSelectDialogVisible = false">取 消</el-button>
     <el-button type="primary" @click="openExportMessageBox">确 定</el-button>
   </span>
     </el-dialog>
@@ -114,8 +118,11 @@ export default {
           current: 0
         }
       },
-      dialogVisible: false,
-      checkList: []
+      excel: {
+        loading: false,
+        paramSelectDialogVisible: false,
+        checkedParams: []
+      }
     }
   },
   created () {
@@ -127,9 +134,9 @@ export default {
     this.$EventBus.$off('onParamTableQuery')
   },
   methods: {
-    openModel () {
-      this.checkList = []
-      this.dialogVisible = true
+    openExcelParamSelectDialog () {
+      this.excel.checkedParams = []
+      this.excel.paramSelectDialogVisible = true
     },
     /**
      * 打开导出MessageBox
@@ -151,7 +158,7 @@ export default {
     /**
      * 导出Excel
      */
-    exportToExcel () {
+    async exportToExcel () {
       let {
         timeType,
         timeRange,
@@ -169,16 +176,19 @@ export default {
         return
       }
       let paramIds
-      if (this.checkList.length < 1) {
+      if (this.excel.checkedParams.length < 1) {
         paramIds = selectedParams.map(item => item.id)
       } else {
-        paramIds = this.checkList
+        paramIds = this.excel.checkedParams
       }
+      this.excel.paramSelectDialogVisible = false
+
       paramIds = paramIds.filter(e => Number(e) > 0)
-      let promise = ParamDataModel.exportToExcel(this.satellite.id, paramIds, dataType, timeType
+      this.excel.loading = true
+      let promise = await ParamDataModel.exportToExcel(this.satellite.id, paramIds, dataType, timeType
         , [timeRange[0], timeRange[1]], isShowInstructionInfo)
-      promise.then(response => exportUtil.exportExcel(response.data, response))
-      this.dialogVisible = false
+      exportUtil.exportExcel(promise.data, promise)
+      this.excel.loading = false
     },
     /**
      * table转换成Chart
