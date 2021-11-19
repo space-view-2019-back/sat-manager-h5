@@ -62,7 +62,7 @@ export default {
 
     .el-breadcrumb__inner {
       font-size: 13px;
-      font-weight: bold !important;
+      //font-weight: bold !important;
     }
   }
 
