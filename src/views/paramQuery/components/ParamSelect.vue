@@ -1,40 +1,45 @@
 <template>
   <div class="param-select__main-container">
-    <el-tabs v-model="selectedPackageName" tab-position="left" style="height: 100%;overflow-y: scroll">
+    <el-tabs v-model="selectedPackageName" style="height: 100%;overflow-y: scroll" tab-position="left">
       <el-tab-pane v-for="pkgName in Object.keys(packageNameBParamsMap)" :key="pkgName"
                    :label="pkgName" :name="pkgName">
         <div v-if="pkgName===selectedPackageName">
           <p>
-            <el-input prefix-icon="el-icon-search" size="small"
-                      placeholder="请输入参数名称" @input="onSearchParaNameChange"/>
+            <el-input v-model="searchParam" placeholder="请输入参数名称"
+                      prefix-icon="el-icon-search"
+                      size="small"/>
           </p>
-          <el-table ref="paramTable" :data="packageNameBParamsMap[pkgName]"
-                    @select="onParamSelect" size="mini" fit :height="560"
-                    v-loading="isLoading">
+          <el-table ref="paramTable" v-loading="isLoading"
+                    :data="getParams(pkgName)" :height="560" fit size="mini"
+                    @select="onParamSelect">
             <el-table-column type="selection" width="55"/>
             <el-table-column label="参数代号" prop="paraCode" width="80"/>
-            <el-table-column label="参数名称" prop="paraName" width="240" show-overflow-tooltip/>
+            <el-table-column label="参数名称" prop="paraName" show-overflow-tooltip width="240"/>
           </el-table>
         </div>
       </el-tab-pane>
     </el-tabs>
+
     <div>
       <!-- 搜索框 -->
       <el-form :inline="true">
         <el-form-item label="已选择参数">
-          <el-input prefix-icon="el-icon-search" size="small"
-                    placeholder="请输入参数名称"/>
+          <el-input v-model="selectParam" placeholder="请输入参数名称"
+                    prefix-icon="el-icon-search"
+                    size="small"/>
         </el-form-item>
       </el-form>
       <!-- Tree -->
-      <el-tree :data="selectParamsTree" show-checkbox default-expand-all
-               node-key="id" ref="selectedParamTree" highlight-current
-               :props="{ children: 'children', label: 'label' }"/>
+      <el-tree ref="selectedParamTree" :data="selectParamsTree" :filter-node-method="filterNode"
+               :props="{ children: 'children', label: 'label' }" default-expand-all highlight-current
+               node-key="id"
+               show-checkbox/>
 
       <!-- 移除、清空、确定 -->
       <div>
-        <el-button type="primary" size="small" @click="removeSelectedParams">移除</el-button>
-        <el-button type="primary" size="small" @click="emptySelectedParams">清空</el-button>
+        <el-button size="small" type="primary" @click="removeSelectedParams">移除</el-button>
+        <el-button size="small" type="primary" @click="emptySelectedParams">清空</el-button>
+        <slot name="btn"></slot>
       </div>
     </div>
   </div>
@@ -42,12 +47,13 @@
 
 <script>
 
-import { mapState } from 'vuex'
 import pakoUtil from 'utils/pakoUtil'
 import UserModel from 'api/sat-user/UserModel'
-import { cloneDeep, merge } from 'lodash'
+import { cloneDeep, merge, uniqBy } from 'lodash'
+import { Loading } from 'element-ui'
 
 export default {
+  props: ['satellite'],
   data () {
     return {
       satIdPackageNameBParamsMaps: null,
@@ -56,7 +62,9 @@ export default {
       pkgCodePkgNameMap: {}, // key-pkgCode,value-packageName的Map
       selectedParams: [],
       selectParamsTree: [],
-      isLoading: false
+      isLoading: false,
+      selectParam: null,
+      searchParam: null
     }
   },
   methods: {
@@ -87,8 +95,11 @@ export default {
     /**
      * 组件显示时触发此事件
      */
-    onParamSelectVisible () {
+    async onParamSelectVisible () {
       /* 重新赋值 */
+      if (!this.satIdPackageNameBParamsMaps) {
+        await this.getParamsData(this.satellite.id)
+      }
       let temp = this.selectedPackageName
       this.selectedPackageName = ''
       this.selectedPackageName = temp
@@ -167,7 +178,8 @@ export default {
     /**
      * 备选指令输入指令名称查询
      */
-    onSearchParaNameChange () {
+    onSearchParaNameChange (e) {
+      console.log(e)
     },
     /**
      * 移除已选参数
@@ -246,27 +258,29 @@ export default {
      */
     getSelectedParams () {
       return this.$objectUtil.deepClone(this.selectedParams)
-    }
-  },
-  computed: {
-    ...mapState({
-      satellite: state => state.paramQuery.satellite
-    })
-  },
-  watch: {
-    async satellite (newSat, oldSat) {
-      let satId = newSat.id
-      if (!satId) {
-        return
-      }
+    },
+    // tree 过滤
+    filterNode (value, data) {
+      return data.label.indexOf(value) !== -1
+    },
+    async getParamsData (satId) {
+      const loadingInstance = Loading.service({
+        target: document.querySelector('.param-select__main-container'),
+        text: '数据加载中。。。'
+      })
       if (!this.satIdPackageNameBParamsMaps) {
         await this.queryAuthedParamGroup()
       }
       await this.getData(satId)
-      console.log(this.satIdPackageNameBParamsMaps)
+      this.$nextTick(() => { // 以服务的方式调用的 Loading 需要异步关闭
+        loadingInstance.close()
+      })
+      const data = this.satIdPackageNameBParamsMaps[satId]
+      if (!data) {
+        this.$message.warning('该卫星暂未配置参数！')
+      }
       /* 构造this.packageNameBParamsMap */
-      this.packageNameBParamsMap = this.satIdPackageNameBParamsMaps[newSat.id]
-      console.log(this.packageNameBParamsMap)
+      this.packageNameBParamsMap = data || {}
 
       /* 构造this.pkgCodePkgNameMap */
       let pkgNameArr = Object.keys(this.packageNameBParamsMap)
@@ -277,10 +291,36 @@ export default {
 
       /* 默认选择第一个遥测包,默认选中的第一个遥测包在el-tabs中没有被选中样式，el-popover与el-tabs结合使用产生的bug */
       this.selectedPackageName = pkgNameArr[0]
-
       /* 切换卫星清空已选择参数 */
       this.selectParamsTree = []
       this.selectedParams = []
+    }
+  },
+  computed: {
+    // ...mapState({
+    //   satellite: state => state.paramQuery.satellite
+    // }),
+    getParams () {
+      return (pkgName) => {
+        // 筛选条件
+        const data = this.searchParam
+        if (!data || data === '') {
+          return this.packageNameBParamsMap[pkgName]
+        } else {
+          const codeArr = this.packageNameBParamsMap[pkgName].filter(v => v?.paraCode.indexOf(data) !== -1)
+          const nameArr = this.packageNameBParamsMap[pkgName].filter(v => v?.paraName.indexOf(data) !== -1)
+          return uniqBy([...codeArr, ...nameArr], 'id')
+        }
+      }
+    }
+  },
+  watch: {
+    async satellite (newSat, oldSat) {
+      let satId = newSat.id
+      if (!satId) {
+        return
+      }
+      await this.getParamsData(satId)
     },
     /**
      * 监控Tabs切换，el-tabs中无对应tab切换事件，故监听绑定值来实现
@@ -289,12 +329,15 @@ export default {
       if (this.$refs.paramTable) {
         this.recheckParamTableCheckbox()
       }
+    },
+    selectParam (val) {
+      this.$refs.selectedParamTree.filter(val)
     }
   }
 }
 </script>
 
-<style rel="stylesheet/scss" lang="scss">
+<style lang="scss" rel="stylesheet/scss">
 .param-select__main-container {
   height: 600px;
   width: 100%;
