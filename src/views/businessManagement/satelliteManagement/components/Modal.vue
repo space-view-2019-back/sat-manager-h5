@@ -167,6 +167,7 @@
                 :current-page.sync="query.current"
                 :total="total"
                 background
+                :page-size="pageSize"
                 layout="total, prev, pager, next"
                 @current-change="handleCurrentChange">
               </el-pagination>
@@ -256,6 +257,7 @@
 <script>
 import satelliteModel from 'api/sat-satellite/SatelliteModel'
 import paramSelect from 'views/paramQuery/components/ParamSelect'
+// import { cloneDeep } from 'lodash'
 
 export default {
   name: 'Modal',
@@ -407,7 +409,6 @@ export default {
       }],
       robotList: this.robotData, // 指定卫星与钉钉机器人的关联数组
       satelliteAsRobot: [],
-      tableData: [],
       typeList: typeList, // 查询参数
       query: {
         satelliteId: null,
@@ -423,7 +424,10 @@ export default {
       total: 0,
       // 自动获取所有数据还是手动搜索
       useOption: true,
-      showTip: false
+      showTip: false,
+      pageSize: 10,
+      isAdd: false,
+      copyData: []
     }
   },
   watch: {
@@ -489,6 +493,14 @@ export default {
             message: '修改成功',
             type: 'success'
           })
+          // 当前是否新增，如果是，新增成功后重新请求表格数据
+          if (this.isAdd && !row.id) {
+            const { tableData } = this.$refs.plxTable.getTableData()
+            console.log(tableData)
+            const ids = tableData.map(v => v.paramId).join()
+            const { id: satelliteId } = this.formData
+            await this.getNewInfo(ids, satelliteId)
+          }
         } else {
           this.$message({
             message: '修改失败',
@@ -539,6 +551,8 @@ export default {
       }
     },
     async getData () {
+      this.pageSize = 10
+      this.isAdd = false
       this.query.satelliteId = this.satelliteId
       const res = await satelliteModel.queryAllRule(this.query)
       const {
@@ -610,10 +624,7 @@ export default {
     openParam () {
       this.$refs.paramSelect.onParamSelectVisible()
     },
-    async getInfo () {
-      const params = this.$refs.paramSelect.getSelectedParams()
-      const { id: satelliteId } = this.formData
-      const paramIds = params.map(v => v.id).join()
+    async getNewInfo (paramIds, satelliteId) {
       if (paramIds.length < 1) {
         this.$message.warning('请选择参数！')
         return
@@ -633,6 +644,14 @@ export default {
         this.$refs.plxTable.reloadData(info)
         this.showTip = true
       }
+    },
+    async getInfo () {
+      this.pageSize = 1000
+      this.isAdd = true
+      const params = this.$refs.paramSelect.getSelectedParams()
+      const { id: satelliteId } = this.formData
+      const paramIds = params.map(v => v.id).join()
+      await this.getNewInfo(paramIds, satelliteId)
       this.paramVisible = false
     }
   }
