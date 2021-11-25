@@ -114,7 +114,8 @@ export default {
     onSatelliteChange (satelliteLabel, satellite) {
       /* 卫星选择对象赋值 */
       let satellites = this.constellationNameSatellitesMap[this.constellationSelect.selected]
-      satellite = satellite || satellites[0]
+      console.log(satellite)
+      satellite = satellite && satellite.cnName ? satellite : satellites[0]
       this.satelliteSelect = {
         options: satellites,
         selected: `${satellite.cnName}(${satellite.alias})`,
