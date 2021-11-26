@@ -496,8 +496,8 @@ export default {
           })
           // 当前是否新增，如果是，新增成功后重新请求表格数据
           if (this.isAdd && !row.id) {
-            const { tableData } = this.$refs.plxTable.getTableData()
-            const ids = tableData.map(v => v.paramId).join()
+            const { visibleData } = this.$refs.plxTable.getTableData()
+            const ids = visibleData.map(v => v.paramId).join()
             const { id: satelliteId } = this.formData
             await this.getNewInfo(ids, satelliteId)
           }
