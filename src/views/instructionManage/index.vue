@@ -13,6 +13,7 @@
     </div>
 
     <instruction-tem-dialog />
+    <instruction-block-dialog />
   </div>
 </template>
 
@@ -20,6 +21,7 @@
 import pageHeader from './components/PageHeader'
 import CommonTable from 'views/missionPlanning/components/imagingPlanning/CommonTable'
 import InstructionTemDialog from './components/InstructionTemDialog'
+import InstructionBlockDialog from './components/InstructionBlockDialog'
 import heightMinix from 'utils/heightMinix'
 
 export default {
@@ -82,7 +84,8 @@ export default {
   components: {
     pageHeader,
     CommonTable,
-    InstructionTemDialog
+    InstructionTemDialog,
+    InstructionBlockDialog
   }
 }
 </script>

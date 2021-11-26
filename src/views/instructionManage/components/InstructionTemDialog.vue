@@ -35,7 +35,8 @@
               </div>
             </div>
             <div class="dialog-type-btn">
-              <el-button type="text">新增</el-button>
+              <el-button type="text">新增数据块</el-button>
+              <el-button type="text">新增指令块</el-button>
             </div>
           </div>
         </div>
@@ -53,7 +54,7 @@ export default {
   name: 'InstructionTemDialog',
   data () {
     return {
-      dialogVisible: true,
+      dialogVisible: false,
       form: {}
     }
   }
@@ -77,11 +78,16 @@ export default {
           width: 240px;
         }
         .dialog-type-title-temp {
-          width: 320px;
+          width: 300px;
         }
       }
       .dialog-type-btn {
+        display: flex;
+        flex-direction: column;
         width: 120px;
+        .el-button+.el-button {
+          margin-left: 0!important;
+        }
       }
     }
   }
