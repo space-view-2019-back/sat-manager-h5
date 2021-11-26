@@ -158,7 +158,7 @@
               </ux-table-column>
               <ux-table-column title="操作" width="120">
                 <template v-slot="{ row }">
-                  <el-button @click="saveEvent(row)">保存</el-button>
+                  <el-button @click="saveEvent(row)" :loading="row.loading">{{ row.loading ? '保存中' : '保存' }}</el-button>
                 </template>
               </ux-table-column>
             </ux-grid>
@@ -486,6 +486,7 @@ export default {
           this.$message.warning('判读规则为必选项！')
           return
         }
+        this.$set(row, 'loading', true)
         const res = await satelliteModel.saveOrUpdateParamRule(row)
         const { data: { status } } = res
         if (status) {
@@ -496,7 +497,6 @@ export default {
           // 当前是否新增，如果是，新增成功后重新请求表格数据
           if (this.isAdd && !row.id) {
             const { tableData } = this.$refs.plxTable.getTableData()
-            console.log(tableData)
             const ids = tableData.map(v => v.paramId).join()
             const { id: satelliteId } = this.formData
             await this.getNewInfo(ids, satelliteId)
@@ -507,6 +507,7 @@ export default {
             type: 'error'
           })
         }
+        this.$set(row, 'loading', false)
       } else {
         this.$message({
           message: '保存失败，你没改变当前行的数据',
