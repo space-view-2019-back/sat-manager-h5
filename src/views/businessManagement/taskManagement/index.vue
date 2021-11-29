@@ -8,20 +8,20 @@
 
     <!-- 测控圈次Table展示 -->
     <TelemetryPlanDisplay
-      v-if="condition.taskType === enums.taskType.TELEMETRY_PLAN.value"
+      v-if="satellite && condition.taskType === enums.taskType.TELEMETRY_PLAN.value"
       :defaultPageHeight="defaultPageHeight"
       class="display-container"
     />
 
     <!-- 数传任务展示 -->
     <DataTransmissionTaskDisplay
-      v-if="condition.taskType === enums.taskType.DATA_TRANSMISSION_TASK.value"
+      v-if="satellite && condition.taskType === enums.taskType.DATA_TRANSMISSION_TASK.value"
       :defaultPageHeight="defaultPageHeight"
       class="display-container"
     />
     <!-- 成像任务展示 -->
     <imaging-task-display
-      v-if="condition.taskType === enums.taskType.IMAGING_TASK.value"
+      v-if="satellite && condition.taskType === enums.taskType.IMAGING_TASK.value"
       :defaultPageHeight="defaultPageHeight"
       class="display-container"
     />
@@ -29,7 +29,7 @@
 </template>
 
 <script>
-import { mapGetters, mapState } from 'vuex'
+import { mapState } from 'vuex'
 import enums from './enums/enums'
 import PageHeader from 'components/pageHeader'
 import ConditionBar from './components/ConditionBar'
@@ -68,9 +68,9 @@ export default {
   },
   computed: {
     ...mapState({
-      condition: state => state.taskManagement.condition
+      condition: state => state.taskManagement.condition,
+      satellite: state => state.taskManagement.satellite
     }),
-    ...mapGetters(['satellite']),
     checkStyle () {
       return {
         '--check-height': this.pageHeight + 'px'
