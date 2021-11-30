@@ -1,5 +1,6 @@
 import axios from 'utils/http'
 import globalVariable from 'utils/globalVariable'
+const urlPath = globalVariable.baseUrl.satManager
 
 export default {
   /**
@@ -8,9 +9,26 @@ export default {
    * @param templateType 任务指令模板类型
    */
   getInstructionTemplateDetails (satelliteId, templateType) {
-    return axios.post(`${globalVariable.baseUrl.satManager}/sat-instruction/instructionTemplate/getInstructionTemplateDetails`, {
+    return axios.post(`${urlPath}/sat-instruction/instructionTemplate/getInstructionTemplateDetails`, {
       satelliteId: satelliteId,
       templateType: templateType
+    })
+  },
+  /**
+   * 获取卫星数据块模板
+   * @param satelliteId 卫星id
+   */
+  getDataBlockTemplateDetails (satelliteId) {
+    return axios.post(`${urlPath}/sat-instruction/instructionTemplate/getDataBlockTemplateDetails`, {
+      satelliteId
+    })
+  },
+  /**
+   * 获取卫星指令块模板
+   * */
+  getInstructionBlockTemplateDetails (satelliteId) {
+    return axios.post(`${urlPath}/sat-instruction/instructionTemplate/getInstructionBlockTemplateDetails`, {
+      satelliteId
     })
   },
   /**

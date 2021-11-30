@@ -49,7 +49,7 @@ export default {
   data () {
     return {
       enums: enums,
-      defaultPageHeight: 215,
+      defaultPageHeight: 225,
       path: '/'
     }
   },
@@ -63,7 +63,7 @@ export default {
 
     // 获取pager-header的高度
     checkHeight (height) {
-      this.defaultPageHeight = height + 215
+      this.defaultPageHeight = height + 225
     }
   },
   computed: {
@@ -96,5 +96,9 @@ export default {
   margin-top: 3px;
   border: 1px solid #ebeef5;
   background-color: #fff;
+}
+
+/deep/ .beautifyTableClass ::-webkit-scrollbar {
+  height: 1px !important;
 }
 </style>

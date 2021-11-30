@@ -48,12 +48,33 @@
                     label="描述">
                   </el-table-column>
                   <el-table-column
-                    prop="address1"
                     label="类型">
+                      <template slot-scope="{row}">
+                        <el-select v-model="row.address1" size="small" placeholder="请选择类型">
+                          <el-option
+                            v-for="item in blockType"
+                            :key="item.value"
+                            :label="item.label"
+                            :value="item.value">
+                          </el-option>
+                        </el-select>
+                      </template>
                   </el-table-column>
                   <el-table-column
-                    prop="address2"
                     label="内容">
+                    <template slot-scope="{row}">
+                      <div>
+                        <template v-if="row.address1 === 0">
+                          <span> 固定值 </span>
+                        </template>
+                        <template v-else-if="row.address1 === 1">
+                          <span> 可选值 </span>
+                        </template>
+                        <template v-else-if="row.address1 === 2">
+                          <span> 自定义值 </span>
+                        </template>
+                      </div>
+                    </template>
                   </el-table-column>
                   <el-table-column
                     prop="address3"
@@ -100,13 +121,16 @@ export default {
     return {
       dialogVisible: true,
       form: {},
-      tableData: [
-        { name: '' }
-      ],
+      tableData: [],
       value: '',
       options: [
         { value: 0, label: '任务开始时间' },
         { value: 1, label: '任务结束时间' }
+      ],
+      blockType: [
+        { value: 0, label: '固定值' },
+        { value: 1, label: '可选值' },
+        { value: 2, label: '自定义值' }
       ]
     }
   },
@@ -120,6 +144,7 @@ export default {
     },
     delBlock (row, index) {
       console.log(row, index)
+      this.tableData.splice(index, 1)
     }
   }
 }
