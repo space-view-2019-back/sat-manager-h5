@@ -7,13 +7,18 @@
             卫星选择
           </div>
           <div class="header-item-input">
-            <el-select v-model="value" size="small" placeholder="请选择">
-              <el-option
-                v-for="item in options"
-                :key="item.value"
-                :label="item.label"
-                :value="item.value">
-              </el-option>
+            <el-select v-model="form.satelliteId" @change="changeType" clearable placeholder="请选择卫星" size="small">
+              <el-option-group
+                v-for="group in satelliteList"
+                :key="group.name"
+                :label="group.name">
+                <el-option
+                  v-for="item1 in group.options"
+                  :key="item1.id"
+                  :label="item1.cnName"
+                  :value="item1.id">
+                </el-option>
+              </el-option-group>
             </el-select>
           </div>
         </div>
@@ -22,7 +27,7 @@
             模板类型
           </div>
           <div class="header-item-input">
-            <el-select v-model="value" size="small" placeholder="请选择">
+            <el-select v-model="temType" placeholder="请选择" size="small" @change="changeTemType">
               <el-option
                 v-for="item in instructionType"
                 :key="item.value"
@@ -37,7 +42,7 @@
             任务类型
           </div>
           <div class="header-item-input">
-            <el-select v-model="value" size="small"  placeholder="请选择">
+            <el-select v-model="form.templateType" @change="changeType" placeholder="请选择" size="small">
               <el-option
                 v-for="item in taskType"
                 :key="item.value"
@@ -67,38 +72,77 @@
 </template>
 
 <script>
+import SatelliteModel from 'api/sat-satellite/SatelliteModel'
+
 export default {
   name: 'PageHeader',
   data () {
     return {
-      options: [{
-        value: '选项1',
-        label: '黄金糕'
-      }, {
-        value: '选项2',
-        label: '双皮奶'
-      }, {
-        value: '选项3',
-        label: '蚵仔煎'
-      }, {
-        value: '选项4',
-        label: '龙须面'
-      }, {
-        value: '选项5',
-        label: '北京烤鸭'
-      }],
-      value: '',
+      form: {},
+      satelliteList: [],
+      temType: null,
       instructionType: [
-        { value: 0, label: '指令模板' },
-        { value: 1, label: '指令块模板' },
-        { value: 2, label: '数据块模板' },
-        { value: 3, label: '数据块数据域模板' }
+        {
+          value: 0,
+          label: '指令模板'
+        },
+        {
+          value: 1,
+          label: '指令块模板'
+        },
+        {
+          value: 2,
+          label: '数据块模板'
+        },
+        {
+          value: 3,
+          label: '数据块数据域模板'
+        }
       ],
       taskType: [
-        { value: 0, label: '成像' },
-        { value: 1, label: '数传' },
-        { value: 2, label: '其他' }
+        {
+          value: 1,
+          label: '数传任务模板'
+        },
+        {
+          value: 2,
+          label: '成像任务模板'
+        },
+        {
+          value: 3,
+          label: '其他任务模板'
+        }
       ]
+    }
+  },
+  created () {
+    this.gatData()
+  },
+  methods: {
+    async gatData () {
+      // 获取卫星列表
+      const satelliteRes = await SatelliteModel.querySatelliteGroup()
+      if (satelliteRes.data.status) {
+        const { data: { info } } = satelliteRes
+        const arr = []
+        for (const key in info) {
+          if (Object.prototype.hasOwnProperty.call(info, key)) {
+            const obj = {
+              name: key,
+              options: info[key]
+            }
+            arr.push(obj)
+          }
+        }
+        this.satelliteList = arr
+      }
+    },
+    // 改变类型
+    changeTemType (value) {
+      this.$emit('changeType', { value, form: this.form })
+    },
+    changeType () {
+      this.$emit('changeType', { value: this.temType, form: this.form })
     }
   }
 }
@@ -111,18 +155,22 @@ export default {
   background-color: #FFFFFF;
   border-radius: 3px;
   margin-bottom: 5px;
+
   .instruction-manage-header-main {
     display: flex;
     align-items: center;
     justify-content: space-between;
     flex-wrap: wrap;
     height: 100%;
+
     .header-main-left, .header-main-right {
       display: flex;
+
       .instruction-manage-header-item {
         display: flex;
         align-items: center;
         margin-right: 10px;
+
         .header-item-title {
           margin-right: 5px;
         }

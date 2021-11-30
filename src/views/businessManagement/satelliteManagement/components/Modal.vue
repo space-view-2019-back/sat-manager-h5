@@ -105,7 +105,7 @@
                 <el-button size="small" @click="resetTable">重置</el-button>
                 <el-button size="small" @click="paramVisible = true">新增</el-button>
               </div>
-              <span class="tip-text" v-if="showTip">
+              <span v-if="showTip" class="tip-text">
                 点击保存后即成功新增或修改
               </span>
             </div>
@@ -128,7 +128,7 @@
                 </template>
                 <template v-slot="{ row }">{{ getLabel(row.ruleType) }}</template>
               </ux-table-column>
-              <ux-table-column edit-render field="ruleDesc" min-width="140" title="判读描述">
+              <ux-table-column edit-render field="ruleDesc" min-width="120" title="判读描述">
                 <template v-slot:edit="scope">
                   <el-input v-model="scope.row.ruleDesc"></el-input>
                 </template>
@@ -138,16 +138,16 @@
                   <el-input v-model="scope.row.errorRange"></el-input>
                 </template>
               </ux-table-column>
-              <ux-table-column field="isAssociated" min-width="80" title="是否为关联判断">
-                <template v-slot="scope">
+              <ux-table-column field="isAssociated" min-width="80" title="是否关联判读规则">
+                <template v-slot="{row}">
                   <el-switch
-                    v-model="scope.row.isAssociated"
+                    v-model="row.isAssociated"
                     active-color="#13ce66"
                     inactive-color="#ff4949">
                   </el-switch>
                 </template>
               </ux-table-column>
-              <ux-table-column field="status" min-width="80" title="是否启用">
+              <ux-table-column field="status" min-width="60" title="是否启用">
                 <template v-slot="scope">
                   <el-switch
                     v-model="scope.row.status"
@@ -156,18 +156,55 @@
                   </el-switch>
                 </template>
               </ux-table-column>
-              <ux-table-column title="操作" width="120">
-                <template v-slot="{ row }">
-                  <el-button @click="saveEvent(row)" :loading="row.loading">{{ row.loading ? '保存中' : '保存' }}</el-button>
+              <ux-table-column min-width="200" title="关联判读规则">
+                <template v-slot="{row}">
+                  <template v-if="row.isAssociated && (row.ruleType === 2 || row.ruleType === 3 || row.ruleType === 7)">
+                    <el-select
+                      v-model="row.associateRules"
+                      collapse-tags
+                      filterable
+                      multiple
+                      style="width: 100%"
+                      size="small"
+                      placeholder="请选择"
+                      value-key="fakeId">
+                      <el-option
+                        v-for="item in tableData"
+                        :key="item.fakeId"
+                        :disabled="row.paramId === item.paramId"
+                        :label="item.paraName"
+                        :value="item">
+                      </el-option>
+                    </el-select>
+                  </template>
+                  <template v-else>
+                    <span>未关联</span>
+                  </template>
+                </template>
+              </ux-table-column>
+              <ux-table-column title="操作" width="180">
+                <template v-slot="{ row, rowIndex }">
+                  <el-button :loading="row.loading" @click="saveEvent(row, rowIndex)">{{ row.loading ? '保存中' : '保存' }}</el-button>
+                  <el-popconfirm
+                    v-if="!showTip"
+                    cancel-button-text='取消'
+                    confirm-button-text='确定'
+                    icon="el-icon-info"
+                    icon-color="red"
+                    title="是否确认删除?"
+                    @confirm="delRoleType(row, rowIndex)"
+                  >
+                    <el-button slot="reference">删除</el-button>
+                  </el-popconfirm>
                 </template>
               </ux-table-column>
             </ux-grid>
             <div class="load-more">
               <el-pagination
                 :current-page.sync="query.current"
+                :page-size="pageSize"
                 :total="total"
                 background
-                :page-size="pageSize"
                 layout="total, prev, pager, next"
                 @current-change="handleCurrentChange">
               </el-pagination>
@@ -257,7 +294,7 @@
 <script>
 import satelliteModel from 'api/sat-satellite/SatelliteModel'
 import paramSelect from 'views/paramQuery/components/ParamSelect'
-// import { cloneDeep } from 'lodash'
+import { cloneDeep, uniqBy, isEqual } from 'lodash'
 
 export default {
   name: 'Modal',
@@ -427,7 +464,10 @@ export default {
       showTip: false,
       pageSize: 10,
       isAdd: false,
-      copyData: []
+      copyData: [],
+      tableData: [],
+      // 保存接口返回的数据，用来判断行是否改变，umyui自带判断方法无法监听下拉框多选数据改变
+      rowTable: []
     }
   },
   watch: {
@@ -472,9 +512,12 @@ export default {
     /**
      * 点击保存
      */
-    async saveEvent (row) {
+    async saveEvent (row, index) {
+      const copyRow = cloneDeep(row)
+      delete copyRow?._XID
       // 判断是否发生改变
-      if (this.$refs.plxTable.isUpdateByRow(row)) {
+      if (!isEqual(copyRow, this.rowTable[index])) {
+        this.rowTable[index] = copyRow
         // 局部保存，并将行数据恢复到初始状态（如果 第二个参数record 为空则不改动行数据，只恢复状态）
         // 必须执行这个，不然下次点击保存，还是保存成功哦！状态没改变哦
         this.$refs.plxTable.reloadRow(row, null, null)
@@ -487,28 +530,32 @@ export default {
           return
         }
         this.$set(row, 'loading', true)
-        const res = await satelliteModel.saveOrUpdateParamRule(row)
-        const { data: { status } } = res
-        if (status) {
-          this.$message({
-            message: '修改成功',
-            type: 'success'
-          })
-          // 当前是否新增，如果是，新增成功后重新请求表格数据
-          if (this.isAdd && !row.id) {
-            const { visibleData } = this.$refs.plxTable.getTableData()
-            const ids = visibleData.map(v => v.paramId).join()
-            const { id: satelliteId } = this.formData
-            await this.getNewInfo(ids, satelliteId)
+        try {
+          const res = await satelliteModel.saveOrUpdateParamRule(row)
+          const { data: { status } } = res
+          if (status) {
+            this.$message({
+              message: '修改成功',
+              type: 'success'
+            })
+            // 当前是否新增，如果是，新增成功后重新请求表格数据
+            if (this.isAdd && !row.id) {
+              const { visibleData } = this.$refs.plxTable.getTableData()
+              const ids = visibleData.map(v => v.paramId).join()
+              const { id: satelliteId } = this.formData
+              await this.getNewInfo(ids, satelliteId)
+            }
           }
-        } else {
-          this.$message({
-            message: '修改失败',
-            type: 'error'
-          })
+        } catch (e) {
+          this.$message.warning('被关联对象必须选择判读规则，请注意检查!')
         }
         this.$set(row, 'loading', false)
       } else {
+        // 清除表格激活状态
+        this.$refs.plxTable.clearActived().then(() => {
+          // 还原行数据
+          this.$refs.plxTable.revertData(row)
+        })
         this.$message({
           message: '保存失败，你没改变当前行的数据',
           type: 'warning'
@@ -551,6 +598,45 @@ export default {
         this.$emit('sonEvent', 'getRobot', null)
       }
     },
+    // 删除判断规则
+    async delRoleType (row, index) {
+      const { id } = row
+      if (!id) {
+        // 该规则尚未保存到后台
+        console.log(row.id)
+      } else {
+        // 该规则存在后台
+        const res = await satelliteModel.deleteParamRule(id)
+        const { data } = res
+        if (data.status) {
+          this.$message.success('删除成功')
+          await this.searchCondition()
+        }
+      }
+    },
+    // 设置通用ID
+    setIds (table = []) {
+      const arr = cloneDeep(table)
+      // const children = []
+      arr.forEach(v => {
+        if (v?.associateRules) {
+          v.associateRules.forEach(item => {
+            if (item.id) {
+              item._id = item.id
+            } else {
+              for (let i = 0; i < arr.length; i++) {
+                if (arr[i].paramId === item.paramId) {
+                  item._id = arr[i].id
+                  break
+                }
+              }
+            }
+          })
+        }
+      })
+      this.$refs.plxTable.reloadData(table)
+      this.tableData = table
+    },
     async getData () {
       this.pageSize = 10
       this.isAdd = false
@@ -559,15 +645,18 @@ export default {
       const {
         data: {
           status = false,
-          info: {
-            records = [],
-            total = 0
-          }
+          info = []
         }
       } = res
       if (status) {
-        this.total = total
-        this.$refs.plxTable.reloadData(records)
+        // this.$refs.plxTable.reloadData(info)
+        this.total = info.length
+        // info.forEach(v => {
+        //   v._id = v.id || this.$fun.getUUID()
+        // })
+        this.$refs.plxTable.reloadData(info)
+        this.tableData = this.copyData = this.rowTable = cloneDeep(info)
+        // this.tableData = info
       } else {
         this.isSuccess = false
       }
@@ -591,16 +680,15 @@ export default {
       const res = await satelliteModel.queryParamRuleByCondition(this.queryCondition)
       const {
         data: {
-          info: {
-            records = [],
-            total = 0
-          },
+          info = [],
           status = false
         }
       } = res
       if (status) {
-        this.total = total
-        this.$refs.plxTable.reloadData(records)
+        // this.total = total
+        this.tableData = uniqBy([...info, ...this.copyData], 'id')
+        this.rowTable = cloneDeep(info)
+        this.$refs.plxTable.reloadData(info)
       } else {
         this.isSuccess = false
       }
@@ -617,6 +705,7 @@ export default {
     // 重置搜索
     resetTable () {
       this.useOption = true
+      this.showTip = false
       this.queryCondition.name = null
       this.queryCondition.code = null
       this.queryCondition.current = 1
@@ -642,6 +731,11 @@ export default {
       } = res
       if (status) {
         this.total = info.length
+        // info.forEach(v => {
+        //   v._id = this.$fun.getUUID()
+        // })
+        this.tableData = uniqBy([...info, ...this.copyData], 'id')
+        this.rowTable = cloneDeep(info)
         this.$refs.plxTable.reloadData(info)
         this.showTip = true
       }
