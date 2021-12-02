@@ -24,7 +24,7 @@ const baseUrl = {
   mockUrl: 'http://yapi.qxsjcloud.com/mock/11/sat-manager', // mock地址
   mockUrl1: 'http://192.168.10.108:7000', // mock地址,
   mockUrl3: 'http://192.168.10.106:8041', // mock地址,
-  mockUrl2: 'http://192.168.10.110:7000'
+  mockUrl2: 'http://192.168.10.118:7000'
 }
 
 /**

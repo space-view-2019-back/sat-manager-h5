@@ -55,16 +55,16 @@
       </div>
       <div class="header-main-right">
         <div class="instruction-manage-header-item">
-          <el-button size="small">新建模板</el-button>
+          <el-button size="small" @click="editDetail(1)">新建模板</el-button>
         </div>
         <div class="instruction-manage-header-item">
-          <el-button size="small">新建数据块</el-button>
+          <el-button size="small" @click="editDetail(2)">新建指令块</el-button>
         </div>
         <div class="instruction-manage-header-item">
-          <el-button size="small">新建指令块</el-button>
+          <el-button size="small" @click="editDetail(3)">新建数据块</el-button>
         </div>
         <div class="instruction-manage-header-item">
-          <el-button size="small">新建数据块数据域</el-button>
+          <el-button size="small" @click="editDetail(4)">新建数据块数据域</el-button>
         </div>
       </div>
     </div>
@@ -80,22 +80,22 @@ export default {
     return {
       form: {},
       satelliteList: [],
-      temType: null,
+      temType: 1,
       instructionType: [
         {
-          value: 0,
+          value: 1,
           label: '指令模板'
         },
         {
-          value: 1,
+          value: 2,
           label: '指令块模板'
         },
         {
-          value: 2,
+          value: 3,
           label: '数据块模板'
         },
         {
-          value: 3,
+          value: 4,
           label: '数据块数据域模板'
         }
       ],
@@ -139,10 +139,13 @@ export default {
     },
     // 改变类型
     changeTemType (value) {
-      this.$emit('changeType', { value, form: this.form })
+      this.$emit('changeType', { value, form: this.form, type: 'temType' })
     },
     changeType () {
       this.$emit('changeType', { value: this.temType, form: this.form })
+    },
+    editDetail (type) {
+      this.$emit('editDetail', { type })
     }
   }
 }

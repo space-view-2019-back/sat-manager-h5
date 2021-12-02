@@ -681,7 +681,7 @@ export default {
       display: flex;
       color: white;
       padding: 5px;
-      border-right: 3px solid #806787;
+      //border-right: 3px solid #806787;
       //background-color: rgba(15, 77, 128, 0.1);
       //border-bottom: 1px solid #2c2c2c;
     }

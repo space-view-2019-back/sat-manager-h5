@@ -25,11 +25,39 @@ export default {
   },
   /**
    * 获取卫星指令块模板
+   * @param satelliteId 卫星id
    * */
   getInstructionBlockTemplateDetails (satelliteId) {
     return axios.post(`${urlPath}/sat-instruction/instructionTemplate/getInstructionBlockTemplateDetails`, {
       satelliteId
     })
+  },
+  /**
+   * 获取卫星数据块数据域模板
+   * @param satelliteId 卫星id
+   */
+  getDataBlockContentTemplateDetails (satelliteId) {
+    return axios.post(`${urlPath}/sat-instruction/instructionTemplate/getDataBlockContentTemplateDetails`, {
+      satelliteId
+    })
+  },
+  /**
+   * 删除指令模板/指令块模板/数据块模板/数据块数据域模板接口
+   * @param type 模板类型 1-指令模板 2-指令块模板 3-数据块模板 4-数据块数据域模板
+   * @param id 被删除模板的id
+   * */
+  removeTemplate ({ type, id }) {
+    return axios.post(`${urlPath}/sat-instruction/instructionTemplate/remove`, {
+      type, id
+    })
+  },
+  // 添加或更新数据块模板
+  /**
+   * 删除指令模板/指令块模板/数据块模板/数据块数据域模板接口
+   * @params 参数
+   * */
+  saveOrUpdateDataBlockTemplate (params) {
+    return axios.postJson(`${urlPath}/sat-instruction/instructionTemplate/saveOrUpdateDataBlockTemplate`, params)
   },
   /**
    * 根据指令模板生成模板指令
