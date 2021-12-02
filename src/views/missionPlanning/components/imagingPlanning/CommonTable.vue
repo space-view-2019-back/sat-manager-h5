@@ -4,6 +4,7 @@
       :ref="refs"
       :data="data"
       :height="height"
+      v-loading="loading"
       header-cell-class-name="table-header-style"
       stripe
       style="width: 100%"
@@ -104,6 +105,12 @@ export default {
       type: Array,
       default: () => {
         return []
+      }
+    },
+    loading: {
+      type: Boolean,
+      default: () => {
+        return false
       }
     }
   },

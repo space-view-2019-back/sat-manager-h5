@@ -130,8 +130,18 @@
               </ux-table-column>
               <ux-table-column edit-render field="ruleDesc" min-width="120" title="判读描述">
                 <template v-slot:edit="scope">
-                  <el-input v-model="scope.row.ruleDesc"></el-input>
+                  <template
+                    v-if="paramProcDesc(scope.row).length > 0 &&(scope.row.ruleType === 2 || scope.row.ruleType === 3)">
+                    <el-select v-model="scope.row.ruleDesc" @change="$refs.plxTable.updateStatus(scope)">
+                      <el-option v-for="item in paramProcDesc(scope.row)" :key="item.value" :label="item.label"
+                                 :value="item.value"></el-option>
+                    </el-select>
+                  </template>
+                  <template v-else>
+                    <el-input v-model="scope.row.ruleDesc"></el-input>
+                  </template>
                 </template>
+                <template v-slot="{ row }">{{ getParamProcDescLabel(row) }}</template>
               </ux-table-column>
               <ux-table-column edit-render field="errorRange" min-width="100" title="允许最小偏差范围">
                 <template v-slot:edit="scope">
@@ -158,15 +168,15 @@
               </ux-table-column>
               <ux-table-column min-width="200" title="关联判读规则">
                 <template v-slot="{row}">
-                  <template v-if="row.isAssociated && (row.ruleType === 2 || row.ruleType === 3 || row.ruleType === 7)">
+                  <template v-if="row.isAssociated">
                     <el-select
                       v-model="row.associateRules"
                       collapse-tags
                       filterable
                       multiple
-                      style="width: 100%"
-                      size="small"
                       placeholder="请选择"
+                      size="small"
+                      style="width: 100%"
                       value-key="fakeId">
                       <el-option
                         v-for="item in tableData"
@@ -184,7 +194,10 @@
               </ux-table-column>
               <ux-table-column title="操作" width="180">
                 <template v-slot="{ row, rowIndex }">
-                  <el-button :loading="row.loading" @click="saveEvent(row, rowIndex)">{{ row.loading ? '保存中' : '保存' }}</el-button>
+                  <el-button :loading="row.loading" @click="saveEvent(row, rowIndex)">{{
+                      row.loading ? '保存中' : '保存'
+                    }}
+                  </el-button>
                   <el-popconfirm
                     v-if="!showTip"
                     cancel-button-text='取消'
@@ -199,20 +212,16 @@
                 </template>
               </ux-table-column>
             </ux-grid>
-            <div class="load-more">
-              <el-pagination
-                :current-page.sync="query.current"
-                :page-size="pageSize"
-                :total="total"
-                background
-                layout="total, prev, pager, next"
-                @current-change="handleCurrentChange">
-              </el-pagination>
-              <!--              <el-button :disabled="isOver" class="add-person-apply" @click="loadMore">-->
-              <!--                <span v-if="isSuccess">{{ isOver ? '加载完毕' : '加载更多' }}</span>-->
-              <!--                <span v-else>请求失败</span>-->
-              <!--              </el-button>-->
-            </div>
+            <!--            <div class="load-more">-->
+            <!--              <el-pagination-->
+            <!--                :current-page.sync="query.current"-->
+            <!--                :page-size="pageSize"-->
+            <!--                :total="total"-->
+            <!--                background-->
+            <!--                layout="total, prev, pager, next"-->
+            <!--                @current-change="handleCurrentChange">-->
+            <!--              </el-pagination>-->
+            <!--            </div>-->
           </el-tab-pane>
         </el-tabs>
       </div>
@@ -748,6 +757,45 @@ export default {
       const paramIds = params.map(v => v.id).join()
       await this.getNewInfo(paramIds, satelliteId)
       this.paramVisible = false
+    },
+    // 判读规则提取
+    paramProcDesc (row) {
+      const str = row.paramProcDesc
+      if (str && str.length < 1) {
+        return []
+      }
+      return this.getArr(str, row)
+    },
+    getArr (str, row) {
+      const oneArr = str.split('|')
+      const arr = []
+      if (oneArr.length > 0 && (row.ruleType === 2 || row.ruleType === 3)) {
+        oneArr.forEach(v => {
+          const obj = {
+            value: v.split('-')[0],
+            label: v.split('-')[1]
+          }
+          arr.push(obj)
+        })
+      }
+      return arr
+    },
+    getParamProcDescLabel (row) {
+      const str = row.paramProcDesc
+      if (!str || str.length < 1) {
+        return row.ruleDesc
+      }
+      const arr = this.getArr(str, row)
+      if (arr.length > 0) {
+        const label = arr.filter(v => v.value === row.ruleDesc)
+        if (label && label.length > 0) {
+          return label[0].label
+        } else {
+          return null
+        }
+      } else {
+        return row.ruleDesc
+      }
     }
   }
 }

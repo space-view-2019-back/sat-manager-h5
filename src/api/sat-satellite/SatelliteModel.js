@@ -169,5 +169,12 @@ export default {
    */
   subscribedParamRule (params) {
     return axios.post(`${urlPath}/sat-satellite/paramRule/subscribedParamRule`, params)
+  },
+  /**
+   *  获取卫星指令虚拟信道识别字
+   * @param: satelliteId 卫星ID
+   */
+  getInstructionVirtualChannel (satelliteId) {
+    return axios.post(`${urlPath}/sat-satellite/satellite/getInstructionVirtualChannel`, { satelliteId })
   }
 }

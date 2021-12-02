@@ -1,19 +1,55 @@
 <template>
   <!--  指令模板管理-->
   <div class="instruction-manage-container">
-    <pageHeader @changeType="changeType"/>
+    <pageHeader @changeType="changeType" @editDetail="editDetail"/>
     <div class="instruction-manage-table">
       <common-table
         :height="getTableHeight"
-        :is-show-selection="true"
+        :is-show-selection="false"
         :table-column="tableColumn"
         :table-config="tableConfig"
         :table-data="tableTable"
+        @optionEvent="optionEvent"
+        :loading="loading"
       ></common-table>
     </div>
 
-    <instruction-tem-dialog/>
-    <instruction-block-dialog/>
+<!--    <instruction-tem-dialog/>-->
+<!--    <instruction-block-dialog/>-->
+    <el-dialog
+      :visible.sync="isVisible"
+      :title="modelNameList[temType] + '详情'"
+      width="60%">
+      <div class="modal-main">
+        <instruction-detail v-if="temType === 1" :from="dataForm"/>
+        <instruction-block-detail v-if="temType === 2" :from="dataForm"/>
+        <instruction-data-detail v-if="temType === 3" :from="dataForm"/>
+        <data-block-content-template-detail v-if="temType === 4" :from="dataForm"/>
+      </div>
+    </el-dialog>
+    <el-dialog
+      :visible.sync="editVisible"
+      :title="modelNameList[editType] + '编辑'"
+      width="60%">
+      <div class="modal-main">
+        <instruction-block-dialog v-if="editType === 2" />
+        <instruction-data-dialog v-if="editType === 3" :select-form="selectForm" @showModel="showModel"/>
+      </div>
+    </el-dialog>
+    <el-dialog
+      :visible.sync="tableVisible"
+      title="选择模板"
+      width="60%">
+      <div class="modal-main">
+        <common-table
+        :is-show-selection="false"
+        :table-column="dataBlockColumn"
+        :table-config="selectConfig"
+        :table-data="dataTable"
+        @optionEvent="optionEvent"
+      ></common-table>
+      </div>
+    </el-dialog>
   </div>
 </template>
 
@@ -24,6 +60,12 @@ import InstructionTemDialog from './components/InstructionTemDialog'
 import InstructionBlockDialog from './components/InstructionBlockDialog'
 import heightMinix from 'utils/heightMinix'
 import instructionTemplateModel from 'api/sat-instruction/InstructionTemplateModel'
+import InstructionDataDetail from './components/InstructionDataDetail'
+import InstructionBlockDetail from './components/InstructionBlockDetail'
+import InstructionDetail from './components/InstructionDetail'
+import DataBlockContentTemplateDetail from './components/DataBlockContentTemplateDetail'
+import InstructionDataDialog from './components/InstructionDataDialog'
+import { cloneDeep } from 'lodash'
 
 const instructionColumn = [
   {
@@ -81,6 +123,7 @@ const dataBlockColumn = [
     label: '模板描述',
     prop: 'description'
   }]
+const modelNameList = ['', '指令模板', '指令块模板', '数据块模板', '数据块数据域模板']
 export default {
   name: 'index',
   mixins: [heightMinix],
@@ -88,16 +131,42 @@ export default {
     return {
       tableConfig: [
         {
-          label: '删除目标',
+          label: '详情',
           type: 'text',
-          event: 'delTargetFun'
+          event: 'detailFun'
         }, {
-          label: '添加需求',
+          label: '编辑',
           type: 'text',
-          event: 'addTargetFun'
+          event: 'editFun'
+        }, {
+          label: '删除',
+          type: 'text',
+          event: 'delFun'
         }],
+      selectConfig: [
+        {
+          label: '选择',
+          type: 'text',
+          event: 'selectFun'
+        }
+      ],
+      dataBlockColumn: dataBlockColumn,
       tableTable: [],
-      tableColumn: instructionColumn
+      tableColumn: instructionColumn,
+      temType: 1,
+      isVisible: false,
+      editVisible: false,
+      tableVisible: false,
+      dataForm: {},
+      loading: false,
+      modelNameList: modelNameList,
+      editType: 1,
+      // 选择模板数组
+      dataTable: [],
+      // 卫星数据块数据域模板
+      dataBlockTable: [],
+      blockData: [],
+      selectForm: {}
     }
   },
   computed: {
@@ -106,24 +175,38 @@ export default {
       return this.innerHeight - 140
     }
   },
+  mounted () {
+    this.getInstructionTem({})
+  },
   methods: {
-    changeType ({
+    async changeType ({
       value,
-      form
+      form,
+      type
     }) {
+      console.log(form)
+      if (type === 'temType') {
+        this.temType = value
+      }
+      this.loading = true
       switch (value) {
-        case 0:
-          this.tableColumn = instructionColumn
-          this.getInstructionTem(form)
-          break
         case 1:
-          this.tableColumn = dataBlockColumn
-          this.getInstructionBlockTem(form)
+          this.tableColumn = instructionColumn
+          await this.getInstructionTem(form)
           break
         case 2:
           this.tableColumn = dataBlockColumn
-          this.getDataBlockTemplateDetails(form)
+          await this.getInstructionBlockTem(form)
+          break
+        case 3:
+          this.tableColumn = dataBlockColumn
+          await this.getDataBlockTemplateDetails(form)
+          break
+        case 4:
+          this.tableColumn = dataBlockColumn
+          await this.getDataBlockContentTemplateDetails(form)
       }
+      this.loading = false
     },
     // 获取卫星数据块模板
     async getDataBlockTemplateDetails ({ satelliteId }) {
@@ -144,14 +227,92 @@ export default {
     async getInstructionBlockTem ({ satelliteId }) {
       const res = await instructionTemplateModel.getInstructionBlockTemplateDetails(satelliteId)
       const { data: { info } } = res
-      this.tableTable = info
+      this.tableTable = this.blockData = info
+    },
+    // 获取卫星数据块数据域模板
+    async getDataBlockContentTemplateDetails ({ satelliteId }) {
+      const res = await instructionTemplateModel.getDataBlockContentTemplateDetails(satelliteId)
+      const { data: { info } } = res
+      this.tableTable = this.dataBlockTable = info
+    },
+    // 需求列表操作时事件 row当前行数据 index 当前行index列
+    optionEvent ({
+      event,
+      row,
+      index
+    }) {
+      this[event]({
+        row,
+        index
+      })
+    },
+    // 详情
+    detailFun ({
+      row,
+      index
+    }) {
+      this.isVisible = true
+      this.$nextTick(() => {
+        this.dataForm = cloneDeep(row)
+      })
+    },
+    // 编辑
+    editFun ({
+      row,
+      index
+    }) {
+      console.log(row, index)
+    },
+    // 删除
+    delFun ({
+      row,
+      index
+    }) {
+      const { id } = row
+      this.$confirm('是否确认删除?', '提示', {
+        confirmButtonText: '确定',
+        cancelButtonText: '取消',
+        type: 'warning'
+      }).then(async () => {
+        const res = await instructionTemplateModel.removeTemplate({
+          type: this.temType,
+          id
+        })
+        const { data: { status } } = res
+        if (status) {
+          this.$message.success('删除成功')
+          this.tableTable.splice(index, 1)
+        }
+      }).catch(() => {})
+    },
+    // 新增编辑
+    editDetail ({ type }) {
+      this.editType = type
+      this.editVisible = true
+    },
+    // 弹框选择模板
+    showModel () {
+      // console.log(type)
+      this.dataTable = this.dataBlockTable
+      this.tableVisible = true
+    },
+    // 弹窗选择
+    selectFun ({ row }) {
+      console.log(row)
+      this.selectForm = row
+      this.tableVisible = false
     }
   },
   components: {
     pageHeader,
     CommonTable,
     InstructionTemDialog,
-    InstructionBlockDialog
+    InstructionDataDetail,
+    InstructionBlockDialog,
+    InstructionDataDialog,
+    InstructionBlockDetail,
+    InstructionDetail,
+    DataBlockContentTemplateDetail
   }
 }
 </script>
@@ -161,6 +322,10 @@ export default {
   .instruction-manage-table {
     background-color: #FFFFFF;
     padding: 5px;
+  }
+  .modal-main {
+    max-height: 620px;
+    overflow-y: scroll;
   }
 }
 </style>
