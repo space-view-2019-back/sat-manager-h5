@@ -1,9 +1,10 @@
 <template>
-  <!-- 指令块模板信息-->
+  <!-- 数据块模板信息-->
   <div class="instruction-block-dialog">
     <el-form ref="form" :model="form" label-width="80px">
       <el-form-item label="卫星">
-        <el-select v-model="form.satelliteId" @change="changeSatellite" clearable placeholder="请选择卫星" style="width: 100%">
+        <el-select v-model="form.satelliteId" clearable placeholder="请选择卫星" style="width: 100%"
+                   @change="changeSatellite">
           <el-option-group
             v-for="group in satelliteList"
             :key="group.name"
@@ -19,16 +20,6 @@
       </el-form-item>
       <el-form-item label="名称">
         <el-input v-model="form.name"></el-input>
-      </el-form-item>
-      <el-form-item label="类型">
-        <el-select v-model="form.type" placeholder="请选择类型" size="small">
-          <el-option
-            v-for="item in taskType"
-            :key="item.value"
-            :label="item.label"
-            :value="item.value">
-          </el-option>
-        </el-select>
       </el-form-item>
       <el-form-item label="描述">
         <el-input v-model="form.description"></el-input>
@@ -47,7 +38,7 @@
                 <el-table-column
                   label="虚拟信道识别字">
                   <template slot-scope="{row}">
-                    <el-select v-model="row.channelCode" size="small" placeholder="请选择类型">
+                    <el-select v-model="row.channelCode" placeholder="请选择类型" size="small">
                       <el-option
                         v-for="item in instructionArr"
                         :key="item.value"
@@ -86,14 +77,14 @@
                 </el-table-column>
                 <el-table-column
                   label="数据域模板"
-                  width="100"
-                  prop="address">
-<!--                  typeId-->
+                  prop="address"
+                  width="100">
+                  <!--                  typeId-->
                   <template slot-scope="{row}">
-                    <div  @click="showModel(row)">
+                    <div @click="showModel(row)">
                       <template>
                         <span v-if="row.typeId">
-                          {{row.typeName}}
+                          {{ getName(row.typeId) }}
                         </span>
                         <template v-else>
                           <el-button size="small">选择模板</el-button>
@@ -121,17 +112,13 @@
                 </el-table-column>
               </el-table>
             </div>
-            <!--            <div class="dialog-type-btn">-->
-            <!--              <el-button type="text">新增数据块</el-button>-->
-            <!--              <el-button type="text">新增指令块</el-button>-->
-            <!--            </div>-->
           </div>
         </div>
       </el-form-item>
 
       <el-form-item>
         <div style="width: 100%;text-align: right">
-          <el-button type="primary" @click="onSubmit">立即创建</el-button>
+          <el-button type="primary" @click="onSubmit" :loading="loading">保存</el-button>
         </div>
       </el-form-item>
     </el-form>
@@ -151,31 +138,50 @@ export default {
         return {}
       }
     },
+    satelliteList: {
+      type: Array,
+      default: () => {
+        return []
+      }
+    },
     selectForm: {
       type: Object,
       default: () => {
         return {}
       }
+    },
+    dataTable: {
+      type: Array,
+      default: () => {
+        return []
+      }
     }
   },
   watch: {
     data (data) {
+      if (data.satelliteId) {
+        this.changeSatellite(data.satelliteId)
+      }
       this.form = data
     },
     selectForm (data) {
-      console.log(data)
       this.$set(this.newRow, 'typeId', data.id)
-      this.$set(this.newRow, 'typeName', data.name)
+      // this.$set(this.newRow, 'typeName', data.name)
     }
   },
   data () {
     return {
-      form: {},
+      form: this.data,
       options: [
-        { value: 1, label: '任务开始时间' },
-        { value: 2, label: '任务结束时间' }
+        {
+          value: 1,
+          label: '任务开始时间'
+        },
+        {
+          value: 2,
+          label: '任务结束时间'
+        }
       ],
-      satelliteList: [],
       instructionArr: [],
       newRow: {},
       taskType: [
@@ -191,31 +197,18 @@ export default {
           value: 3,
           label: '其他任务模板'
         }
-      ]
+      ],
+      loading: false
     }
   },
-  mounted () {
-    this.gatData()
+  computed: {
+    getName () {
+      return (id) => {
+        return this.dataTable.filter(v => v.id === id)[0].name
+      }
+    }
   },
   methods: {
-    async gatData () {
-      // 获取卫星列表
-      const satelliteRes = await SatelliteModel.querySatelliteGroup()
-      if (satelliteRes.data.status) {
-        const { data: { info } } = satelliteRes
-        const arr = []
-        for (const key in info) {
-          if (Object.prototype.hasOwnProperty.call(info, key)) {
-            const obj = {
-              name: key,
-              options: info[key]
-            }
-            arr.push(obj)
-          }
-        }
-        this.satelliteList = arr
-      }
-    },
     async changeSatellite (satelliteId) {
       // 获取卫星指令虚拟信道识别字 satelliteId
       try {
@@ -240,9 +233,7 @@ export default {
         this.$set(this.form, 'dataBlockInstructionCategoryTypeList', [])
       }
       this.form.dataBlockInstructionCategoryTypeList.push(
-        {
-          name: ''
-        }
+        {}
       )
     },
     delBlock (row, index) {
@@ -254,13 +245,24 @@ export default {
     },
     onSubmit () {
       // saveOrUpdateDataBlockTemplate
-      const res = instructionTemplateModel.saveOrUpdateDataBlockTemplate(this.form)
-      const { data: { status } } = res
-      if (status) {
-        this.$message.success('成功')
-      } else {
-        this.$message.error('失败')
+      this.loading = true
+      if (!this.form.type) this.form.type = 2
+      if (this.form.dataBlockInstructionCategoryTypeList) {
+        this.form.dataBlockInstructionCategoryTypeList.forEach((v, index) => {
+          v.sort = index + 1
+          // delete v?.typeName
+        })
       }
+      instructionTemplateModel.saveOrUpdateDataBlockTemplate(this.form).then(res => {
+        const { data: { status } } = res
+        this.loading = false
+        if (status) {
+          this.$message.success('成功')
+          this.$emit('successFun')
+        } else {
+          this.$message.error('失败')
+        }
+      })
     }
   }
 }
