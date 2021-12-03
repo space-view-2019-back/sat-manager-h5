@@ -131,7 +131,7 @@
               <ux-table-column edit-render field="ruleDesc" min-width="120" title="判读描述">
                 <template v-slot:edit="scope">
                   <template
-                    v-if="paramProcDesc(scope.row).length > 0 &&(scope.row.ruleType === 2 || scope.row.ruleType === 3)">
+                    v-if="scope.row.procId === 77">
                     <el-select v-model="scope.row.ruleDesc" @change="$refs.plxTable.updateStatus(scope)">
                       <el-option v-for="item in paramProcDesc(scope.row)" :key="item.value" :label="item.label"
                                  :value="item.value"></el-option>
@@ -761,15 +761,16 @@ export default {
     // 判读规则提取
     paramProcDesc (row) {
       const str = row.paramProcDesc
-      if (str && str.length < 1) {
+      if (!str || str.length < 1) {
         return []
       }
       return this.getArr(str, row)
     },
     getArr (str, row) {
       const oneArr = str.split('|')
+      console.log(str, oneArr)
       const arr = []
-      if (oneArr.length > 0 && (row.ruleType === 2 || row.ruleType === 3)) {
+      if (oneArr.length > 0) {
         oneArr.forEach(v => {
           const obj = {
             value: v.split('-')[0],
@@ -782,7 +783,7 @@ export default {
     },
     getParamProcDescLabel (row) {
       const str = row.paramProcDesc
-      if (!str || str.length < 1) {
+      if (!str || row.procId !== 77) {
         return row.ruleDesc
       }
       const arr = this.getArr(str, row)

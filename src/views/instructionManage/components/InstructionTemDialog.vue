@@ -1,9 +1,6 @@
 <template>
-  <el-dialog
-    title="指令模板信息"
-    :visible.sync="dialogVisible"
-    class="instruction-tem-dialog"
-    width="50%">
+<!--  指令模板-->
+  <div class="instruction-tem-dialog">
     <el-form ref="form" :model="form" label-width="80px">
       <el-form-item label="卫星">
         <el-input v-model="form.name"></el-input>
@@ -46,7 +43,7 @@
     <el-button @click="dialogVisible = false">取 消</el-button>
     <el-button type="primary" @click="dialogVisible = false">确 定</el-button>
   </span>
-  </el-dialog>
+  </div>
 </template>
 
 <script>
@@ -54,7 +51,6 @@ export default {
   name: 'InstructionTemDialog',
   data () {
     return {
-      dialogVisible: false,
       form: {}
     }
   }

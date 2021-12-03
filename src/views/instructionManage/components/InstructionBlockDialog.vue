@@ -121,9 +121,9 @@ export default {
         { value: 1, label: '任务结束时间' }
       ],
       blockType: [
-        { value: 0, label: '固定值' },
-        { value: 1, label: '可选值' },
-        { value: 2, label: '自定义值' }
+        { value: 1, label: '固定值' },
+        { value: 2, label: '可选值' },
+        { value: 3, label: '自定义值' }
       ]
     }
   },

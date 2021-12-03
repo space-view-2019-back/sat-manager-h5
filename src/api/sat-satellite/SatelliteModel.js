@@ -175,6 +175,6 @@ export default {
    * @param: satelliteId 卫星ID
    */
   getInstructionVirtualChannel (satelliteId) {
-    return axios.post(`${urlPath}/sat-satellite/satellite/getInstructionVirtualChannel`, { satelliteId })
+    return axios.post(`${globalVariable.baseUrl.mockUrl2}/sat-satellite/satellite/getInstructionVirtualChannel`, { satelliteId })
   }
 }
