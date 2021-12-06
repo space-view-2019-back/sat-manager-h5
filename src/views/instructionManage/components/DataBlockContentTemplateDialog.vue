@@ -1,9 +1,9 @@
 <template>
-<!--  数据域数据块模板信息-->
+  <!--  数据域数据块模板信息-->
   <div class="instruction-block-dialog">
-    <el-form ref="form" :model="form" label-width="80px">
+    <el-form ref="instructionForm" :model="form" :rules="rules" label-width="80px">
       <el-form-item label="卫星">
-        <el-select v-model="form.satelliteId" clearable placeholder="请选择卫星" style="width: 100%">
+        <el-select v-model="form.satelliteId" disabled placeholder="请选择卫星" style="width: 100%">
           <el-option-group
             v-for="group in satelliteList"
             :key="group.name"
@@ -17,15 +17,15 @@
           </el-option-group>
         </el-select>
       </el-form-item>
-      <el-form-item label="名称">
+      <el-form-item label="名称" prop="name">
         <el-input v-model="form.name"></el-input>
       </el-form-item>
       <el-form-item label="描述">
         <el-input v-model="form.description"></el-input>
       </el-form-item>
-      <el-form-item label="详情">
+      <el-form-item label="详情"  prop="dataBlockTypeDetailList">
         <div>
-          <el-button type="text" @click="changeTable">添加指令块</el-button>
+          <el-button type="text" @click="changeTable">添加数据</el-button>
         </div>
         <div class="instruction-manage-dialog-div">
           <div class="instruction-manage-dialog-type">
@@ -56,25 +56,25 @@
                 <el-table-column
                   label="类型">
                   <template slot-scope="{row}">
-                      <el-select v-model="row.valueType" size="small" placeholder="请选择类型">
-                        <el-option
-                          v-for="item in blockType"
-                          :key="item.value"
-                          :label="item.label"
-                          :value="item.value">
-                        </el-option>
-                      </el-select>
+                    <el-select v-model="row.valueType" placeholder="请选择类型" size="small">
+                      <el-option
+                        v-for="item in blockType"
+                        :key="item.value"
+                        :label="item.label"
+                        :value="item.value">
+                      </el-option>
+                    </el-select>
                   </template>
                 </el-table-column>
                 <el-table-column
-                  width="150"
-                  label="内容">
+                  label="内容"
+                  width="150">
                   <template slot-scope="{row}">
                     <template v-if="row.valueType === 1">
                       <el-input v-model="row.valueOption" size="small"></el-input>
                     </template>
                     <template v-if="row.valueType === 2">
-                          <el-button @click="open(row)">设置自选值</el-button>
+                      <el-button @click="open(row)">设置可选值</el-button>
                     </template>
                     <template v-if="row.valueType === 3">
                       <el-input v-model="row.valueOption" size="small"></el-input>
@@ -103,7 +103,7 @@
                   label="操作"
                   width="100">
                   <template slot-scope="{row, $index}">
-<!--                    <el-button type="text" @click="addChange(row)">新增可选值</el-button>-->
+                    <!--                    <el-button type="text" @click="addChange(row)">新增可选值</el-button>-->
                     <el-popconfirm
                       cancel-button-text='取消'
                       confirm-button-text='确认'
@@ -124,24 +124,24 @@
 
       <el-form-item>
         <div style="width: 100%;text-align: right">
-          <el-button type="primary" @click="onSubmit" :loading="loading">保存</el-button>
+          <el-button :loading="loading" type="primary" @click="onSubmit">保存</el-button>
         </div>
       </el-form-item>
     </el-form>
     <el-dialog
-      title="自选值"
       :visible.sync="dialogVisible"
       append-to-body
+      title="可选值"
       width="50%">
       <el-button @click="addChange()">新增</el-button>
       <el-table
+        ref="editTable"
         :data="dataTable"
         height="320"
-        ref="editTable"
         style="width: 100%">
         <el-table-column
-          type="index"
-          label="序号">
+          label="序号"
+          type="index">
         </el-table-column>
         <el-table-column
           label="名称">
@@ -235,13 +235,38 @@ export default {
       ],
       loading: false,
       blockType: [
-      { value: 1, label: '固定值' },
-      { value: 2, label: '可选值' },
-      { value: 3, label: '自定义值' }
-    ],
+        {
+          value: 1,
+          label: '固定值'
+        },
+        {
+          value: 2,
+          label: '可选值'
+        },
+        {
+          value: 3,
+          label: '自定义值'
+        }
+      ],
       dialogVisible: false,
       dataTable: [],
-      dataRow: {}
+      dataRow: {},
+      rules: {
+        name: [
+          {
+            required: true,
+            message: '请输入名称',
+            trigger: 'blur'
+          }
+        ],
+        dataBlockTypeDetailList: [
+          {
+            required: true,
+            message: '请输入详细信息',
+            trigger: 'blur'
+          }
+        ]
+      }
     }
   },
   methods: {
@@ -299,19 +324,25 @@ export default {
       })
     },
     onSubmit () {
-      console.log(this.form)
-      this.loading = true
-      instructionTemplateModel.saveOrUpdateDataBlockContentTemplate(this.form).then(res => {
-        const { data: { status } } = res
-        this.loading = false
-        if (status) {
-          this.$message.success('成功')
-          this.$emit('successFun')
+      this.$refs.instructionForm.validate((valid) => {
+        if (valid) {
+          this.loading = true
+          instructionTemplateModel.saveOrUpdateDataBlockContentTemplate(this.form).then(res => {
+            const { data: { status } } = res
+            this.loading = false
+            if (status) {
+              this.$message.success('成功')
+              this.$emit('successFun')
+            } else {
+              this.$message.error('失败')
+            }
+          }).finally(() => {
+            this.loading = false
+          })
         } else {
-          this.$message.error('失败')
+          console.log('error submit!!')
+          return false
         }
-      }).finally(() => {
-        this.loading = false
       })
     }
   }

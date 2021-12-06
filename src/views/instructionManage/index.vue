@@ -1,7 +1,7 @@
 <template>
   <!--  指令模板管理-->
   <div class="instruction-manage-container">
-    <pageHeader @changeType="changeType" @editDetail="editDetail"/>
+    <pageHeader @changeType="changeType" @editDetail="editDetail" :type="type"/>
     <div class="instruction-manage-table">
       <common-table
         :height="getTableHeight"
@@ -33,8 +33,22 @@
       :modal-append-to-body="true"
       width="60%">
       <div class="modal-main">
-        <instruction-tem-dialog v-if="editType === 1"/>
-        <instruction-block-dialog v-if="editType === 2"/>
+        <instruction-tem-dialog
+          v-if="editType === 1"
+          @showModel="showModel"
+          :select-form="selectForm"
+          :satellite-list="satelliteList"
+          :data="dataBlockData"
+          @successFun="successFun"
+        />
+        <instruction-block-dialog
+          v-if="editType === 2"
+          @showModel="showModel"
+          :select-form="selectForm"
+          :satellite-list="satelliteList"
+          :data="dataBlockData"
+          @successFun="successFun"
+        />
         <instruction-data-dialog
           v-if="editType === 3"
           :data="dataBlockData"
@@ -176,7 +190,10 @@ export default {
       dataTemTable: [],
       dataBlockData: {},
       // 卫星列表
-      satelliteList: []
+      satelliteList: [],
+      satelliteId: null,
+      params: null,
+      type: 1
     }
   },
   computed: {
@@ -201,10 +218,6 @@ export default {
   },
   mounted () {
     this.gatData()
-    this.getInstructionTem({})
-    this.getInstructionBlockTem({})
-    this.getDataBlockTemplateDetails({})
-    this.getDataBlockContentTemplateDetails({})
   },
   methods: {
     async gatData () {
@@ -225,7 +238,7 @@ export default {
         this.satelliteList = arr
       }
     },
-    async changeType ({
+     changeType ({
       value,
       form,
       type
@@ -233,24 +246,29 @@ export default {
       if (type === 'temType') {
         this.temType = value
       }
+      this.params = form
+      this.satelliteId = form.satelliteId
+      this.getListData(value, form)
+    },
+    async getListData (value, form) {
       this.loading = true
       switch (value) {
         case 1:
           this.tableColumn = instructionColumn
-          await this.getInstructionTem(form)
           break
         case 2:
           this.tableColumn = dataBlockColumn
-          await this.getInstructionBlockTem(form)
           break
         case 3:
           this.tableColumn = dataBlockColumn
-          await this.getDataBlockTemplateDetails(form)
           break
         case 4:
           this.tableColumn = dataBlockColumn
-          await this.getDataBlockContentTemplateDetails(form)
       }
+      await this.getInstructionTem(form)
+      await this.getInstructionBlockTem(form)
+      await this.getDataBlockTemplateDetails(form)
+      await this.getDataBlockContentTemplateDetails(form)
       this.loading = false
     },
     // 获取卫星数据块模板
@@ -334,14 +352,25 @@ export default {
     },
     // 新增编辑
     editDetail ({ type }) {
-      this.dataBlockData = {}
+      this.dataBlockData = {
+        satelliteId: this.satelliteId
+      }
       this.editType = type
       this.editVisible = true
     },
     // 弹框选择模板
-    showModel () {
+    showModel (type) {
       // console.log(type)
-      this.dataTable = this.dataBlockTable
+      switch (type) {
+        case 1:
+          this.dataTable = this.blockData
+              break
+        case 2:
+          this.dataTable = this.dataTemTable
+          break
+        default:
+          this.dataTable = this.dataBlockTable
+      }
       this.tableVisible = true
     },
     // 弹窗选择
@@ -350,7 +379,8 @@ export default {
       this.tableVisible = false
     },
     successFun () {
-      console.log('从')
+      this.type = this.temType = this.editType
+      this.getListData(this.temType, this.params)
       this.editVisible = false
     }
   },

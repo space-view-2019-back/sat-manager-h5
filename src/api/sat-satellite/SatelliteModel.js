@@ -165,6 +165,13 @@ export default {
     return axios.post(`${urlPath}/sat-satellite/satelliteDingRobot/remove`, { data: JSON.stringify(params) })
   },
   /**
+   * 删除机器人
+   * @param id 机器人ID
+   * */
+  removeDingRobot (id) {
+    return axios.post(`${urlPath}/sat-satellite/dingRobot/remove`, { id })
+  },
+  /**
    *  查询待添加参数情况
    */
   subscribedParamRule (params) {

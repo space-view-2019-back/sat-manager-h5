@@ -89,8 +89,25 @@
                   <el-table-column label="机器人webhook" prop="webhook"/>
                   <el-table-column label="机器人自签signKey" prop="signKey"/>
                   <el-table-column label="选择" type="selection" width="55"/>
+                  <el-table-column width="120">
+                    <template slot-scope="{row}">
+                      <el-button type="text" @click="updateRobot(row)">修改</el-button>
+                      <el-popconfirm
+                        v-if="!showTip"
+                        cancel-button-text='取消'
+                        confirm-button-text='确定'
+                        icon="el-icon-info"
+                        icon-color="red"
+                        title="是否确认删除?"
+                        @confirm="removeDingRobot(row)"
+                      >
+<!--                        @confirm="delRoleType(row, rowIndex)"-->
+                        <el-button slot="reference" type="text">删除</el-button>
+                      </el-popconfirm>
+                    </template>
+                  </el-table-column>
                 </el-table>
-                <span class="add-robot" @click="visible = true">
+                <span class="add-robot" @click="addRobot">
                   ＋新增机器人
                 </span>
               </el-form-item>
@@ -600,11 +617,12 @@ export default {
       })
     }, // 新增机器人
     async addRobotFun () {
+      const { id = null } = this.formData
       const res = await satelliteModel.addOrUpdateRobot(this.robotForm)
       const { data } = res
       if (data.status) {
         this.visible = false
-        this.$emit('sonEvent', 'getRobot', null)
+        this.$parent.getRobotDetail(id)
       }
     },
     // 删除判断规则
@@ -796,6 +814,27 @@ export default {
         }
       } else {
         return row.ruleDesc
+      }
+    },
+    // 新增机器人
+    addRobot () {
+      this.robotForm = {}
+      this.visible = true
+    },
+    // 修改机器人
+    updateRobot (row) {
+      this.robotForm = cloneDeep(row)
+      this.visible = true
+    },
+    // 删除机器人
+    async removeDingRobot (row) {
+      const { id } = row
+      const res = await satelliteModel.removeDingRobot(id)
+      const { data: { status } } = res
+      if (status) {
+        this.$message.success('删除成功')
+        const { id = null } = this.formData
+        this.$parent.getRobotDetail(id)
       }
     }
   }

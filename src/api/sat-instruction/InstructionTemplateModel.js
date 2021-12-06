@@ -49,6 +49,20 @@ export default {
     return axios.postJson(`${urlPath}/sat-instruction/instructionTemplate/saveOrUpdateDataBlockContentTemplate`, params)
   },
   /**
+   * 添加或更新指令模板
+   * @param params 信息
+   */
+  saveOrUpdateInstructionTemplate (params) {
+    return axios.postJson(`${urlPath}/sat-instruction/instructionTemplate/saveOrUpdateInstructionTemplate`, params)
+  },
+  /**
+   * 添加或更指令块模板
+   * @param params 信息
+   */
+  saveOrUpdateInstructionBlockTemplate (params) {
+    return axios.postJson(`${urlPath}/sat-instruction/instructionTemplate/saveOrUpdateInstructionBlockTemplate`, params)
+  },
+  /**
    * 删除指令模板/指令块模板/数据块模板/数据块数据域模板接口
    * @param type 模板类型 1-指令模板 2-指令块模板 3-数据块模板 4-数据块数据域模板
    * @param id 被删除模板的id

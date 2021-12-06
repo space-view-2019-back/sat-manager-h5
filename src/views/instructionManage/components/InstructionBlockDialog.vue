@@ -1,143 +1,362 @@
 <template>
   <!-- 指令块模板信息-->
   <div class="instruction-block-dialog">
-    <el-form ref="form" :model="form" label-width="80px">
+    <el-form ref="blockForm" :model="form" label-width="80px" :rules="rules">
       <el-form-item label="卫星">
-        <el-input v-model="form.name"></el-input>
+        <el-select v-model="form.satelliteId" disabled placeholder="请选择卫星" style="width: 100%">
+          <el-option-group
+            v-for="group in satelliteList"
+            :key="group.name"
+            :label="group.name">
+            <el-option
+              v-for="item1 in group.options"
+              :key="item1.id"
+              :label="item1.cnName"
+              :value="item1.id">
+            </el-option>
+          </el-option-group>
+        </el-select>
       </el-form-item>
-      <el-form-item label="名称">
+      <el-form-item label="名称" prop="name">
         <el-input v-model="form.name"></el-input>
       </el-form-item>
       <el-form-item label="描述">
-        <el-input v-model="form.name"></el-input>
+        <el-input v-model="form.description"></el-input>
       </el-form-item>
-      <el-form-item label="详情">
+      <el-form-item label="详情" prop="instructionBlockCategoryDetailList">
         <div>
-          <el-button type="text" @click="changeTable">添加指令块</el-button>
+          <el-button type="text" @click="changeTable">添加指令</el-button>
         </div>
         <div class="instruction-manage-dialog-div">
           <div class="instruction-manage-dialog-type">
             <div class="dialog-block-box">
-                <el-table
-                  :data="tableData"
-                  height="280"
-                  style="width: 100%">
-                  <el-table-column
-                    prop="date"
-                    label="时间基准">
-                    <template slot-scope="{row}">
-                      <el-select v-model="row.date" size="small" placeholder="请选择基准">
-                        <el-option
-                          v-for="item in options"
-                          :key="item.value"
-                          :label="item.label"
-                          :value="item.value">
-                        </el-option>
-                      </el-select>
+              <el-table
+                :data="form.instructionBlockCategoryDetailList"
+                height="280"
+                style="width: 100%">
+                <el-table-column
+                  label="时间基准">
+                  <template slot-scope="{row}">
+                    <el-select v-model="row.offsetTimeType" placeholder="请选择基准" size="small">
+                      <el-option
+                        v-for="item in options"
+                        :key="item.value"
+                        :label="item.label"
+                        :value="item.value">
+                      </el-option>
+                    </el-select>
+                  </template>
+                </el-table-column>
+                <el-table-column
+                  label="时间偏移量">
+                  <template slot-scope="{row}">
+                    <el-input v-model="row.offsetTime" size="small"></el-input>
+                  </template>
+                </el-table-column>
+                <el-table-column
+                  label="描述"
+                  width="150">
+                  <template slot-scope="{row}">
+                    <el-input v-model="row.description" size="small"></el-input>
+                  </template>
+                </el-table-column>
+                <el-table-column
+                  label="类型">
+                  <template slot-scope="{row}">
+                    <el-select v-model="row.instructionType" placeholder="请选择类型" size="small">
+                      <el-option
+                        v-for="item in blockType"
+                        :key="item.value"
+                        :label="item.label"
+                        :value="item.value">
+                      </el-option>
+                    </el-select>
+                  </template>
+                </el-table-column>
+                <el-table-column
+                  label="内容"
+                  width="150">
+                  <template slot-scope="{row}">
+                    <template v-if="row.instructionType === 1">
+                      <el-input v-model="row.instructionOption" size="small"></el-input>
                     </template>
-                  </el-table-column>
-                  <el-table-column
-                    prop="name"
-                    label="时间偏移量">
-                  </el-table-column>
-                  <el-table-column
-                    prop="address"
-                    label="描述">
-                  </el-table-column>
-                  <el-table-column
-                    label="类型">
-                      <template slot-scope="{row}">
-                        <el-select v-model="row.address1" size="small" placeholder="请选择类型">
-                          <el-option
-                            v-for="item in blockType"
-                            :key="item.value"
-                            :label="item.label"
-                            :value="item.value">
-                          </el-option>
-                        </el-select>
-                      </template>
-                  </el-table-column>
-                  <el-table-column
-                    label="内容">
-                    <template slot-scope="{row}">
-                      <div>
-                        <template v-if="row.address1 === 0">
-                          <span> 固定值 </span>
-                        </template>
-                        <template v-else-if="row.address1 === 1">
-                          <span> 可选值 </span>
-                        </template>
-                        <template v-else-if="row.address1 === 2">
-                          <span> 自定义值 </span>
-                        </template>
-                      </div>
+                    <template v-if="row.instructionType === 2">
+                      <el-button @click="open(row)">设置自选值</el-button>
                     </template>
-                  </el-table-column>
-                  <el-table-column
-                    prop="address3"
-                    label="默认值">
-                  </el-table-column>
-                  <el-table-column
-                    width="100"
-                    label="操作">
-                    <template slot-scope="{row, $index}">
-                      <el-button type="text">编辑</el-button>
-                      <el-popconfirm
-                        confirm-button-text='确认'
-                        cancel-button-text='取消'
-                        icon="el-icon-info"
-                        icon-color="red"
-                        @confirm="delBlock(row, $index)"
-                        title="删除后无法恢复！"
-                      >
-                        <el-button slot="reference" type="text">删除</el-button>
-                      </el-popconfirm>
+                    <template v-if="row.instructionType === 3">
+                      <el-input v-model="row.instructionOption" size="small"></el-input>
                     </template>
-                  </el-table-column>
-                </el-table>
+                  </template>
+                </el-table-column>
+                <el-table-column
+                  label="默认值">
+                  <template slot-scope="{row}">
+                    <el-input v-model="row.instructionDefault" size="small"></el-input>
+                  </template>
+                </el-table-column>
+                <el-table-column
+                  label="操作"
+                  width="100">
+                  <template slot-scope="{row, $index}">
+                    <!--                    <el-button type="text" @click="addChange(row)">新增可选值</el-button>-->
+                    <el-popconfirm
+                      cancel-button-text='取消'
+                      confirm-button-text='确认'
+                      icon="el-icon-info"
+                      icon-color="red"
+                      title="删除后无法恢复！"
+                      @confirm="delBlock(row, $index)"
+                    >
+                      <el-button slot="reference" type="text">删除</el-button>
+                    </el-popconfirm>
+                  </template>
+                </el-table-column>
+              </el-table>
             </div>
-<!--            <div class="dialog-type-btn">-->
-<!--              <el-button type="text">新增数据块</el-button>-->
-<!--              <el-button type="text">新增指令块</el-button>-->
-<!--            </div>-->
           </div>
         </div>
       </el-form-item>
+
+      <el-form-item>
+        <div style="width: 100%;text-align: right">
+          <el-button :loading="loading" type="primary" @click="onSubmit">保存</el-button>
+        </div>
+      </el-form-item>
     </el-form>
+    <el-dialog
+      title="可选值"
+      :visible.sync="listVisible"
+      append-to-body
+      width="50%">
+      <el-button @click="addChange">新增</el-button>
+      <el-table
+        :data="dataTable"
+        height="320"
+        ref="editTable"
+        style="width: 100%">
+        <el-table-column
+          type="index"
+          label="序号">
+        </el-table-column>
+        <el-table-column
+          prop="label"
+          label="指令名称">
+        </el-table-column>
+        <el-table-column
+          prop="value"
+          label="指令内容">
+        </el-table-column>
+        <el-table-column
+          label="操作">
+          <template slot-scope="{$index}">
+            <el-popconfirm
+              cancel-button-text='取消'
+              confirm-button-text='确认'
+              icon="el-icon-info"
+              icon-color="red"
+              title="是否确认删除?"
+              @confirm="delChange($index)"
+            >
+              <el-button slot="reference" type="text">删除</el-button>
+            </el-popconfirm>
+          </template>
+        </el-table-column>
+
+      </el-table>
+      <span slot="footer" class="dialog-footer">
+        <el-button @click="listVisible = false">取 消</el-button>
+        <el-button type="primary" @click="save">确 定</el-button>
+      </span>
+    </el-dialog>
+    <el-dialog
+      :visible.sync="dialogVisible"
+      append-to-body
+      title="指令"
+      width="50%">
+      <u-table
+        ref="plTable"
+        :max-height="280"
+        border
+        use-virtual>
+        <u-table-column label="序号" type="index" width="50"/>
+        <u-table-column label="指令分类" prop="category"/>
+        <u-table-column label="代码" prop="code"/>
+        <u-table-column label="指令名称" prop="name"/>
+        <u-table-column label="指令内容" prop="content"/>
+        <el-table-column
+          label="操作">
+          <template slot-scope="{row}">
+            <el-button type="text" @click="changeRow(row)">确认</el-button>
+          </template>
+        </el-table-column>
+      </u-table>
+    </el-dialog>
   </div>
 </template>
 
 <script>
+import instructionTemplateModel from 'api/sat-instruction/InstructionTemplateModel'
+import InstructionModel from 'api/sat-instruction/InstructionModel'
+
 export default {
   name: 'InstructionBlockDialog',
+  props: {
+    data: {
+      type: Object,
+      default: () => {
+        return {}
+      }
+    },
+    satelliteList: {
+      type: Array,
+      default: () => {
+        return []
+      }
+    }
+  },
+  watch: {
+    data (data) {
+      this.form = data
+    }
+  },
   data () {
     return {
       dialogVisible: false,
-      form: {},
+      form: this.data,
       tableData: [],
-      value: '',
       options: [
-        { value: 0, label: '任务开始时间' },
-        { value: 1, label: '任务结束时间' }
+        {
+          value: 1,
+          label: '任务开始时间'
+        },
+        {
+          value: 2,
+          label: '任务结束时间'
+        }
       ],
       blockType: [
-        { value: 1, label: '固定值' },
-        { value: 2, label: '可选值' },
-        { value: 3, label: '自定义值' }
-      ]
+        {
+          value: 1,
+          label: '固定值'
+        },
+        {
+          value: 2,
+          label: '可选值'
+        },
+        {
+          value: 3,
+          label: '自定义值'
+        }
+      ],
+      loading: false,
+      // 卫星间接指令
+      instructionList: [],
+      dataRow: {},
+      dataTable: [],
+      listVisible: false,
+      rules: {
+        name: [
+          {
+            required: true,
+            message: '请输入名称',
+            trigger: 'blur'
+          }
+        ],
+        instructionBlockCategoryDetailList: [
+          {
+            required: true,
+            message: '指令是必须项',
+            trigger: 'blur'
+          }
+        ]
+      }
     }
   },
   methods: {
     changeTable () {
-      this.tableData.push(
-        {
-          name: ''
-        }
-      )
+      if (!this.form.instructionBlockCategoryDetailList) {
+        this.$set(this.form, 'instructionBlockCategoryDetailList', [])
+      }
+      this.form.instructionBlockCategoryDetailList.push({})
+    },
+    async addChange () {
+      this.dialogVisible = true
+      await this.getInstructionList(this.form.satelliteId)
+    },
+    open (row) {
+      if (!this.form.satelliteId) {
+        this.$message.warning('请先选择卫星')
+        return
+      }
+      this.dataRow = row
+      const arr = []
+      if (row.instructionOption && row.instructionType === 2) {
+        const data = JSON.parse(row.instructionOption)
+        Object.keys(data).forEach(key => {
+          const obj = {
+            label: key,
+            value: data[key]
+          }
+          arr.push(obj)
+        })
+      }
+      this.dataTable = arr
+      this.listVisible = true
+    },
+    // 删除可选值
+    delChange (index) {
+      this.dataTable.splice(index, 1)
     },
     delBlock (row, index) {
-      console.log(row, index)
-      this.tableData.splice(index, 1)
+      this.form.instructionBlockCategoryDetailList.splice(index, 1)
+    },
+    onSubmit () {
+      this.$refs.blockForm.validate(async (valid) => {
+        if (valid) {
+          if (!this.form.type) this.form.type = 1
+          const res = await instructionTemplateModel.saveOrUpdateInstructionBlockTemplate(this.form)
+          const { data: { status } } = res
+          if (status) {
+            this.$message.success('保存成功')
+            this.$emit('successFun')
+          }
+        } else {
+          console.log('error submit!!')
+          return false
+        }
+      })
+    },
+    async getInstructionList (satelliteId) {
+      const res = await InstructionModel.getIndirectInstruction(satelliteId)
+      const {
+        data: {
+          info,
+          status
+        }
+      } = res
+      if (status) {
+        // this.dataTable = info
+        this.$refs.plTable.reloadData(info)
+      }
+    },
+    changeRow (row) {
+      if (this.dataRow.instructionType === 2) {
+        const { name: label, content: value } = row
+        const obj = {
+          label,
+          value
+        }
+        this.dataTable.push(obj)
+        this.dialogVisible = false
+      }
+    },
+    save () {
+      const obj = {}
+      this.dataTable.forEach(v => {
+        obj[v.label] = v.value
+      })
+      this.$set(this.dataRow, 'instructionOption', JSON.stringify(obj))
+      this.listVisible = false
     }
   }
 }
@@ -150,33 +369,41 @@ export default {
     height: 300px;
     background-color: #dddddd;
     overflow: scroll;
+
     .instruction-manage-dialog-type {
       padding: 10px;
       justify-content: space-between;
+
       .dialog-block-box {
         /deep/ .el-select .el-input__inner {
-          border: none!important;
+          border: none !important;
           padding: 0;
         }
+
         /deep/ .el-select .el-input .el-select__caret {
-          display: none!important;
+          display: none !important;
         }
       }
+
       .dialog-type-title {
         display: flex;
+
         .dialog-type-title-type {
           width: 240px;
         }
+
         .dialog-type-title-temp {
           width: 300px;
         }
       }
+
       .dialog-type-btn {
         display: flex;
         flex-direction: column;
         width: 120px;
-        .el-button+.el-button {
-          margin-left: 0!important;
+
+        .el-button + .el-button {
+          margin-left: 0 !important;
         }
       }
     }
