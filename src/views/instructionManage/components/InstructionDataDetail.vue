@@ -104,7 +104,7 @@ export default {
   },
   data () {
     return {
-      blockCategory: {},
+      blockCategory: this.from,
       enums: enums,
       userOptions: {},
       dialogVisible: false,

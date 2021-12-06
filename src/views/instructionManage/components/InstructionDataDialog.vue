@@ -3,7 +3,7 @@
   <div class="instruction-block-dialog">
     <el-form ref="form" :model="form" label-width="80px">
       <el-form-item label="卫星">
-        <el-select v-model="form.satelliteId" clearable placeholder="请选择卫星" style="width: 100%"
+        <el-select v-model="form.satelliteId" disabled placeholder="请选择卫星" style="width: 100%"
                    @change="changeSatellite">
           <el-option-group
             v-for="group in satelliteList"
@@ -18,7 +18,7 @@
           </el-option-group>
         </el-select>
       </el-form-item>
-      <el-form-item label="名称">
+      <el-form-item label="名称" required>
         <el-input v-model="form.name"></el-input>
       </el-form-item>
       <el-form-item label="描述">
@@ -49,8 +49,7 @@
                   </template>
                 </el-table-column>
                 <el-table-column
-                  label="时间基准"
-                  prop="date">
+                  label="时间基准">
                   <template slot-scope="{row}">
                     <el-select v-model="row.offsetTimeType" placeholder="请选择基准" size="small">
                       <el-option
@@ -97,7 +96,6 @@
                   label="操作"
                   width="100">
                   <template slot-scope="{row, $index}">
-                    <el-button type="text">编辑</el-button>
                     <el-popconfirm
                       cancel-button-text='取消'
                       confirm-button-text='确认'

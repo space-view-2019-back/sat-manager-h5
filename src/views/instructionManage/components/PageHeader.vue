@@ -7,7 +7,7 @@
             卫星选择
           </div>
           <div class="header-item-input">
-            <el-select v-model="form.satelliteId" @change="changeType" clearable placeholder="请选择卫星" size="small">
+            <el-select v-model="form.satelliteId" @change="changeType" placeholder="请选择卫星" size="small">
               <el-option-group
                 v-for="group in satelliteList"
                 :key="group.name"
@@ -42,7 +42,7 @@
             任务类型
           </div>
           <div class="header-item-input">
-            <el-select v-model="form.templateType" @change="changeType" placeholder="请选择" size="small">
+            <el-select v-model="form.templateType" @change="changeType(1)" clearable placeholder="请选择" size="small">
               <el-option
                 v-for="item in taskType"
                 :key="item.value"
@@ -76,11 +76,19 @@ import SatelliteModel from 'api/sat-satellite/SatelliteModel'
 
 export default {
   name: 'PageHeader',
+  props: ['type'],
+  watch: {
+    type (data) {
+      this.temType = data
+    }
+  },
   data () {
     return {
-      form: {},
+      form: {
+        satelliteId: 1
+      },
       satelliteList: [],
-      temType: 1,
+      temType: this.type,
       instructionType: [
         {
           value: 1,
@@ -134,14 +142,24 @@ export default {
             arr.push(obj)
           }
         }
+
+        const { id: satelliteId } = arr[0].options[0]
+        const form = {
+          satelliteId
+        }
+        this.form.satelliteId = satelliteId
         this.satelliteList = arr
+        this.$emit('changeType', { value: this.temType, form })
       }
     },
     // 改变类型
     changeTemType (value) {
       this.$emit('changeType', { value, form: this.form, type: 'temType' })
     },
-    changeType () {
+    changeType (type = 0) {
+      if (this.temType !== 1 && type === 1) {
+        return
+      }
       this.$emit('changeType', { value: this.temType, form: this.form })
     },
     editDetail (type) {

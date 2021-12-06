@@ -111,5 +111,14 @@ export default {
     return axios.post(`${globalVariable.baseUrl.satManager}/sat-instruction/instruction/showInsContent`, {
       insIds: insIds
     })
+  },
+  /**
+   * 获取卫星间接指令
+   * @param satelliteId 卫星ID
+   */
+  getIndirectInstruction (satelliteId) {
+    return axios.post(`${globalVariable.baseUrl.satManager}/sat-instruction/instruction/getIndirectInstruction`, {
+      satelliteId
+    })
   }
 }
