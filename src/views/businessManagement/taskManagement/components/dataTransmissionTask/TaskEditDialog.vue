@@ -91,7 +91,7 @@
           </el-form-item>
 
           <el-form-item label="指定测控圈次" required>
-            <el-switch v-model="currentTask.isNeedTelemetryPlan"/>
+            <el-switch v-model="currentTask.isNeedTelemetryPlan" @change="onNeedTelemetryPlanChange"/>
           </el-form-item>
 
           <el-form-item
@@ -109,7 +109,7 @@
             label="指定指令模板"
             required
           >
-            <el-switch v-model="currentTask.isNeedInstruction"/>
+            <el-switch v-model="currentTask.isNeedInstruction" @change="onNeedInstructionChange"/>
           </el-form-item>
 
           <el-form-item
@@ -133,6 +133,7 @@
 
           <TemplateDisplay
             ref="templateDisplay"
+            v-if="currentTask.isNeedInstruction"
             :template-detail="currentTask.templateDetail"
           />
         </el-form>
@@ -276,6 +277,35 @@ export default {
       this.option.templates = promise.data.info
     },
     /**
+     * 是否指定测控圈次
+     */
+    onNeedTelemetryPlanChange () {
+      let {
+        isNeedTelemetryPlan
+      } = this.currentTask
+      /* 若无需测控圈次，清空圈次和指令模板信息 */
+      if (!isNeedTelemetryPlan) {
+        this.currentTask.telemetryPlanId = null
+        this.currentTask.telemetryPlan = null
+        this.currentTask.templateId = null
+        this.currentTask.templateOptions = null
+        this.$set(this.currentTask, 'isNeedInstruction', false)
+      }
+    },
+    /**
+     * 是否指定指令模板
+     */
+    onNeedInstructionChange () {
+      let {
+        isNeedInstruction
+      } = this.currentTask
+      /* 若无需测控圈次，清空圈次和指令模板信息 */
+      if (!isNeedInstruction) {
+        this.currentTask.templateId = null
+        this.currentTask.templateOptions = null
+      }
+    },
+    /**
      * 获取数传可用地面站
      */
     async getStationOptions () {
@@ -379,7 +409,7 @@ export default {
       this.$refs.PlanSelectPage.openPlanSelectPage()
     },
     onPlanSelected (plan) {
-      this.currentTask.telemetryPlan = plan
+      this.$set(this.currentTask, 'telemetryPlan', plan)
       this.$toastUtil.showMessage('测控圈次变更成功！', 'success')
     }
   },
