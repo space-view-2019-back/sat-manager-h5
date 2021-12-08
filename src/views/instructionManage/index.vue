@@ -1,7 +1,7 @@
 <template>
   <!--  指令模板管理-->
   <div class="instruction-manage-container">
-    <pageHeader @changeType="changeType" @editDetail="editDetail" :type="type"/>
+    <pageHeader :type="type" @changeType="changeType" @editDetail="editDetail"/>
     <div class="instruction-manage-table">
       <common-table
         :height="getTableHeight"
@@ -28,33 +28,33 @@
       </div>
     </el-dialog>
     <el-dialog
+      :modal-append-to-body="true"
       :title="modelNameList[editType] + '编辑'"
       :visible.sync="editVisible"
-      :modal-append-to-body="true"
       width="60%">
       <div class="modal-main">
         <instruction-tem-dialog
           v-if="editType === 1"
-          @showModel="showModel"
-          :select-form="selectForm"
-          :satellite-list="satelliteList"
           :data="dataBlockData"
+          :satellite-list="satelliteList"
+          :select-form="selectForm"
+          @showModel="showModel"
           @successFun="successFun"
         />
         <instruction-block-dialog
           v-if="editType === 2"
-          @showModel="showModel"
-          :select-form="selectForm"
-          :satellite-list="satelliteList"
           :data="dataBlockData"
+          :satellite-list="satelliteList"
+          :select-form="selectForm"
+          @showModel="showModel"
           @successFun="successFun"
         />
         <instruction-data-dialog
           v-if="editType === 3"
           :data="dataBlockData"
           :data-table="dataBlockTable"
-          :select-form="selectForm"
           :satellite-list="satelliteList"
+          :select-form="selectForm"
           @showModel="showModel"
           @successFun="successFun"/>
         <data-block-content-template-dialog
@@ -193,7 +193,9 @@ export default {
       satelliteList: [],
       satelliteId: null,
       params: null,
-      type: 1
+      type: 1,
+      // 是否第一次加载数据
+      isLoaderOne: true
     }
   },
   computed: {
@@ -238,7 +240,7 @@ export default {
         this.satelliteList = arr
       }
     },
-     changeType ({
+    changeType ({
       value,
       form,
       type
@@ -252,19 +254,32 @@ export default {
     },
     async getListData (value, form) {
       this.loading = true
+      // if (this.isLoaderOne) {
+      //   await this.getInstructionTem(form)
+      //   await this.getInstructionBlockTem(form)
+      //   await this.getDataBlockTemplateDetails(form)
+      //   await this.getDataBlockContentTemplateDetails(form)
+      //   this.isLoaderOne = false
+      // } else {
       switch (value) {
         case 1:
           this.tableColumn = instructionColumn
+          // await this.getInstructionTem(form)
           break
         case 2:
           this.tableColumn = dataBlockColumn
+          // await this.getInstructionBlockTem(form)
           break
         case 3:
           this.tableColumn = dataBlockColumn
+          // await this.getDataBlockTemplateDetails(form)
           break
         case 4:
           this.tableColumn = dataBlockColumn
+          // await this.getDataBlockContentTemplateDetails(form)
+          // }
       }
+
       await this.getInstructionTem(form)
       await this.getInstructionBlockTem(form)
       await this.getDataBlockTemplateDetails(form)
@@ -364,7 +379,7 @@ export default {
       switch (type) {
         case 1:
           this.dataTable = this.blockData
-              break
+          break
         case 2:
           this.dataTable = this.dataTemTable
           break

@@ -1,34 +1,34 @@
 <template>
-<!--  指令模板-->
+  <!--  指令模板-->
   <div class="instruction-tem-dialog">
     <el-form ref="form" :model="form" label-width="80px">
       <el-form-item label="卫星">
-      <el-select v-model="form.satelliteId" disabled placeholder="请选择卫星" style="width: 100%">
-        <el-option-group
-          v-for="group in satelliteList"
-          :key="group.name"
-          :label="group.name">
-          <el-option
-            v-for="item1 in group.options"
-            :key="item1.id"
-            :label="item1.cnName"
-            :value="item1.id">
-          </el-option>
-        </el-option-group>
-      </el-select>
-    </el-form-item>
+        <el-select v-model="form.satelliteId" disabled placeholder="请选择卫星" style="width: 100%">
+          <el-option-group
+            v-for="group in satelliteList"
+            :key="group.name"
+            :label="group.name">
+            <el-option
+              v-for="item1 in group.options"
+              :key="item1.id"
+              :label="item1.cnName"
+              :value="item1.id">
+            </el-option>
+          </el-option-group>
+        </el-select>
+      </el-form-item>
       <el-form-item label="名称" required>
         <el-input v-model="form.name"></el-input>
       </el-form-item>
       <el-form-item label="类型">
         <el-select v-model="form.type" placeholder="请选择类型" style="width: 100%">
-        <el-option
-          v-for="item in taskType"
-          :key="item.value"
-          :label="item.label"
-          :value="item.value">
-        </el-option>
-      </el-select>
+          <el-option
+            v-for="item in taskType"
+            :key="item.value"
+            :label="item.label"
+            :value="item.value">
+          </el-option>
+        </el-select>
       </el-form-item>
       <el-form-item label="描述">
         <el-input v-model="form.description"></el-input>
@@ -36,34 +36,35 @@
       <el-form-item label="详情">
         <div class="instruction-manage-dialog-div">
           <div class="instruction-manage-dialog-type">
-            <div class="dialog-type-box">
+            <div class="dialog-type-box inst-table-sort">
               <el-table
+                ref="instTemRef"
                 :data="form.blockCategoryList"
-                style="width: 100%"
-                height="280">
+                height="280"
+                style="width: 100%">
                 <el-table-column
-                  prop="type"
-                  label="类型">
+                  label="类型"
+                  prop="type">
                   <template slot-scope="{row}">
                     <span v-if="row.type === 1">指令块</span>
                     <span v-if="row.type === 2">数据块</span>
                   </template>
                 </el-table-column>
                 <el-table-column
-                  prop="name"
-                  label="对应的块模板">
+                  label="对应的块模板"
+                  prop="name">
                 </el-table-column>
                 <el-table-column
-                  width="100"
-                  label="操作">
+                  label="操作"
+                  width="100">
                   <template slot-scope="{row, $index}">
                     <el-popconfirm
-                      confirm-button-text='确认'
                       cancel-button-text='取消'
+                      confirm-button-text='确认'
                       icon="el-icon-info"
                       icon-color="red"
-                      @confirm="delTem(row, $index)"
                       title="删除后无法恢复！"
+                      @confirm="delTem(row, $index)"
                     >
                       <el-button slot="reference" type="text">删除</el-button>
                     </el-popconfirm>
@@ -80,7 +81,7 @@
       </el-form-item>
       <el-form-item>
         <div style="width: 100%;text-align: right">
-          <el-button type="primary" @click="onSubmit" :loading="loading">保存</el-button>
+          <el-button :loading="loading" type="primary" @click="onSubmit">保存</el-button>
         </div>
       </el-form-item>
     </el-form>
@@ -88,6 +89,7 @@
 </template>
 
 <script>
+import Sortable from 'sortablejs'
 import instructionTemplateModel from 'api/sat-instruction/InstructionTemplateModel'
 
 export default {
@@ -122,15 +124,24 @@ export default {
         this.$set(this.form, 'blockCategoryList', [])
       }
       this.form.blockCategoryList.push(data)
+      this.$nextTick(() => {
+        this.$refs.instTemRef.bodyWrapper.scrollTop = this.$refs.instTemRef.bodyWrapper.scrollHeight
+      })
     },
     data (data) {
       this.tableData = []
       if (data.blockCategoryList && data.blockCategoryList.length > 0) {
         data.blockCategoryList.forEach(v => {
-          const { id, name } = v
+          const {
+            id,
+            name
+          } = v
           let type
-          if (v.type === 1) type = '指令块'
-          else type = '数据块'
+          if (v.type === 1) {
+            type = '指令块'
+          } else {
+            type = '数据块'
+          }
           const obj = {
             id,
             name,
@@ -142,7 +153,21 @@ export default {
       this.form = data
     }
   },
+  mounted () {
+    this.$nextTick(() => this.rowDrop())
+  },
   methods: {
+    // 拖动排序
+    rowDrop () {
+      const tbody = document.querySelector('.inst-table-sort .el-table__body-wrapper tbody')
+      const _this = this
+      Sortable.create(tbody, {
+        onEnd ({ newIndex, oldIndex }) {
+          const currRow = _this.tableData.splice(oldIndex, 1)[0]
+          _this.tableData.splice(newIndex, 0, currRow)
+        }
+      })
+    },
     showModel (type) {
       this.type = type
       this.$emit('showModel', type)
@@ -153,9 +178,10 @@ export default {
     onSubmit () {
       const arr = []
       if (this.form.blockCategoryList) {
-        this.form.blockCategoryList.forEach(v => {
+        this.form.blockCategoryList.forEach((v, index) => {
           const obj = {
-            id: v.id
+            id: v.id,
+            sort: index + 1
           }
           arr.push(obj)
         })
@@ -183,28 +209,35 @@ export default {
     height: 300px;
     background-color: #dddddd;
     overflow: scroll;
+
     .instruction-manage-dialog-type {
       display: flex;
       padding: 10px;
       justify-content: space-between;
+
       .dialog-type-box {
         width: calc(100% - 120px);
       }
+
       .dialog-type-title {
         display: flex;
+
         .dialog-type-title-type {
           width: 240px;
         }
+
         .dialog-type-title-temp {
           width: 300px;
         }
       }
+
       .dialog-type-btn {
         display: flex;
         flex-direction: column;
         width: 120px;
-        .el-button+.el-button {
-          margin-left: 0!important;
+
+        .el-button + .el-button {
+          margin-left: 0 !important;
         }
       }
     }
