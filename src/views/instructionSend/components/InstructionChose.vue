@@ -388,18 +388,19 @@ export default {
      * 添加自定义注入数据
      */
     addDataBlock () {
-      if (!this.insChose.dataBlock.content.startsWith('03')) {
+      let content = this.insChose.dataBlock.content.replaceAll(/\s*/g, '')
+      if (!content.startsWith('03')) {
         this.$toastUtil.showMessage('自定义上注数据格式错误，不以03开头,', 'error')
         return
       }
-      if (this.insChose.dataBlock.content.length % 32 !== 0) {
+      if (content.length % 32 !== 0) {
         this.$toastUtil.showMessage('自定义上注数据长度不正确，请检查长度,', 'error')
         return
       }
       let ins = {
         code: 'Block',
         name: this.insChose.dataBlock.description,
-        content: this.insChose.dataBlock.content,
+        content: content,
         type: this.insChose.dataBlock.type,
         instructionSendType: true,
         uuid: this.$fun.getUUID()
