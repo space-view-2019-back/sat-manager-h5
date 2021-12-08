@@ -87,7 +87,19 @@
                 <el-table-column
                   label="默认值">
                   <template slot-scope="{row}">
-                    <el-input v-model="row.valueDefault" size="small"></el-input>
+                    <template v-if="row.valueType === 2">
+                      <el-select v-model="row.valueDefault" placeholder="请选择默认值" size="small">
+                        <el-option
+                          v-for="item in formatArr(row)"
+                          :key="item.value"
+                          :label="item.label"
+                          :value="item.value">
+                        </el-option>
+                      </el-select>
+                    </template>
+                    <template v-else>
+                      <el-input v-model="row.valueDefault" size="small"></el-input>
+                    </template>
                   </template>
                 </el-table-column>
                 <el-table-column
@@ -275,6 +287,10 @@ export default {
   methods: {
     open (row) {
       this.dataRow = row
+      this.dataTable = this.formatArr(row)
+      this.dialogVisible = true
+    },
+    formatArr (row) {
       const obj = row.valueOption
       const arr = []
       try {
@@ -291,8 +307,7 @@ export default {
       } catch (e) {
         console.log(e)
       }
-      this.dataTable = arr
-      this.dialogVisible = true
+      return arr
     },
     save () {
       // 保存

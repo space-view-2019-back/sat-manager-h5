@@ -91,6 +91,7 @@
 <script>
 import Sortable from 'sortablejs'
 import instructionTemplateModel from 'api/sat-instruction/InstructionTemplateModel'
+import store from 'store/store'
 
 export default {
   name: 'InstructionTemDialog',
@@ -173,7 +174,7 @@ export default {
       this.$emit('showModel', type)
     },
     delTem (row, index) {
-      this.tableData.splice(index, 1)
+      this.form.blockCategoryList.splice(index, 1)
     },
     onSubmit () {
       const arr = []
@@ -186,6 +187,12 @@ export default {
           arr.push(obj)
         })
         this.form.blockCategoryList = arr
+      }
+      if (!this.form.createUserId) {
+        this.form.createUserId = store.state.user.id
+      }
+      if (this.form.id) {
+        this.form.updateUserId = store.state.user.id
       }
       instructionTemplateModel.saveOrUpdateInstructionTemplate(this.form).then(res => {
         const { data: { status } } = res
