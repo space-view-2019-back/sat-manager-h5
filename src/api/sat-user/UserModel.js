@@ -1,7 +1,7 @@
 import axios from 'utils/http'
 import globalVariable from 'utils/globalVariable'
 
-const BaseUrl = globalVariable.baseUrl.satManager
+const BaseUrl = globalVariable.baseUrl.mockUrl1
 export default {
   /**
    * 用户登录
