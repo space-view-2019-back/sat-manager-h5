@@ -1,7 +1,7 @@
 <template>
   <!-- 指令块模板信息-->
   <div class="instruction-block-dialog">
-    <el-form ref="blockForm" :model="form" label-width="80px" :rules="rules">
+    <el-form ref="blockForm" :model="form" :rules="rules" label-width="80px">
       <el-form-item label="卫星">
         <el-select v-model="form.satelliteId" disabled placeholder="请选择卫星" style="width: 100%">
           <el-option-group
@@ -31,14 +31,14 @@
           <div class="instruction-manage-dialog-type">
             <div class="dialog-block-box inst-block-table-sort">
               <el-table
-                :data="form.instructionBlockCategoryDetailList"
-                height="280"
                 ref="instBolRef"
-                :default-sort = "{prop: 'offsetTimeType'}"
+                :data="form.instructionBlockCategoryDetailList"
+                :default-sort="{prop: 'offsetTimeType'}"
+                height="280"
                 style="width: 100%">
                 <el-table-column
-                  prop="offsetTimeType"
-                  label="时间基准">
+                  label="时间基准"
+                  prop="offsetTimeType">
                   <template slot-scope="{row}">
                     <el-select v-model="row.offsetTimeType" placeholder="请选择基准" size="small">
                       <el-option
@@ -83,9 +83,9 @@
                     <template v-if="row.instructionType === 1">
                       <div @click="openModal(row)">
                         <span v-if="!row.instructionOption">选择固定值</span>
-                        <span v-else>{{row.instructionOption}}</span>
+                        <span v-else>{{ row.instructionOption }}</span>
                       </div>
-<!--                      <el-input v-model="row.instructionOption" size="small"></el-input>-->
+                      <!--                      <el-input v-model="row.instructionOption" size="small"></el-input>-->
                     </template>
                     <template v-if="row.instructionType === 2">
                       <el-button @click="open(row)">设置自选值</el-button>
@@ -98,7 +98,19 @@
                 <el-table-column
                   label="默认值">
                   <template slot-scope="{row}">
-                    <el-input v-model="row.instructionDefault" size="small"></el-input>
+                    <template v-if="row.instructionType === 2">
+                      <el-select v-model="row.instructionDefault" placeholder="请选择默认值" size="small">
+                        <el-option
+                          v-for="item in formatArr(row)"
+                          :key="item.value"
+                          :label="item.label"
+                          :value="item.value">
+                        </el-option>
+                      </el-select>
+                    </template>
+                    <template v-else>
+                      <el-input v-model="row.instructionDefault" size="small"></el-input>
+                    </template>
                   </template>
                 </el-table-column>
                 <el-table-column
@@ -131,19 +143,19 @@
       </el-form-item>
     </el-form>
     <el-dialog
-      title="可选值"
       :visible.sync="listVisible"
       append-to-body
+      title="可选值"
       width="50%">
       <el-button @click="addChange">新增</el-button>
       <el-table
+        ref="editTable"
         :data="dataTable"
         height="320"
-        ref="editTable"
         style="width: 100%">
         <el-table-column
-          type="index"
-          label="序号">
+          label="序号"
+          type="index">
         </el-table-column>
         <el-table-column
           label="指令名称">
@@ -152,8 +164,8 @@
           </template>
         </el-table-column>
         <el-table-column
-          prop="value"
-          label="指令内容">
+          label="指令内容"
+          prop="value">
           <template slot-scope="{row}">
             <div @click="dClickInst(row)">
               <span v-if="row.value" v-text="row.value"></span>
@@ -188,13 +200,17 @@
       append-to-body
       title="指令"
       width="50%">
+      <div style="display:flex;margin-bottom: 10px">
+        <el-input v-model="value" placeholder="筛选条件" style="width: 200px; margin-right: 10px"></el-input>
+        <el-button @click="filterAgeMethod">搜索</el-button>
+      </div>
       <u-table
         ref="plTable"
         :max-height="280"
         border
         use-virtual>
         <u-table-column label="序号" type="index" width="50"/>
-        <u-table-column label="指令分类" prop="category"/>
+        <u-table-column label="指令分类" prop="category" />
         <u-table-column label="代码" prop="code"/>
         <u-table-column label="指令名称" prop="name"/>
         <u-table-column label="指令内容" prop="content"/>
@@ -212,6 +228,7 @@
 <script>
 import instructionTemplateModel from 'api/sat-instruction/InstructionTemplateModel'
 import InstructionModel from 'api/sat-instruction/InstructionModel'
+import { uniqBy, cloneDeep } from 'lodash'
 
 export default {
   name: 'InstructionBlockDialog',
@@ -236,6 +253,7 @@ export default {
   },
   data () {
     return {
+      value: null,
       dialogVisible: false,
       form: this.data,
       tableData: [],
@@ -285,17 +303,31 @@ export default {
             trigger: 'blur'
           }
         ]
-      }
+      },
+      // 所有数据
+      oldTable: []
     }
   },
   methods: {
+    // 指令分类筛选
+    filterAgeMethod () {
+      const data = this.value
+      if (!data || data === '') {
+        this.$refs.plTable.reloadData(this.oldTable)
+      } else {
+        const codeArr = this.oldTable.filter(v => v?.category.indexOf(data) !== -1)
+        const nameArr = this.oldTable.filter(v => v?.code.indexOf(data) !== -1)
+        const name1Arr = this.oldTable.filter(v => v?.name.indexOf(data) !== -1)
+        const name2Arr = this.oldTable.filter(v => v?.content.indexOf(data) !== -1)
+        const arr = uniqBy([...codeArr, ...nameArr, ...name1Arr, ...name2Arr], 'id')
+        this.$refs.plTable.reloadData(arr)
+      }
+    },
     changeTable () {
       if (!this.form.instructionBlockCategoryDetailList) {
         this.$set(this.form, 'instructionBlockCategoryDetailList', [])
       }
-      this.form.instructionBlockCategoryDetailList.push({
-        key: this.$fun.getUUID()
-      })
+      this.form.instructionBlockCategoryDetailList.push({})
       this.$nextTick(() => {
         this.$refs.instBolRef.bodyWrapper.scrollTop = this.$refs.instBolRef.bodyWrapper.scrollHeight
       })
@@ -316,6 +348,10 @@ export default {
     },
     open (row) {
       this.dataRow = row
+      this.dataTable = this.formatArr(row)
+      this.listVisible = true
+    },
+    formatArr (row) {
       const arr = []
       if (row.instructionOption && row.instructionType === 2) {
         try {
@@ -331,8 +367,7 @@ export default {
           console.log(123)
         }
       }
-      this.dataTable = arr
-      this.listVisible = true
+      return arr
     },
     // 删除可选值
     delChange (index) {
@@ -366,6 +401,7 @@ export default {
       } = res
       if (status) {
         // this.dataTable = info
+        this.oldTable = cloneDeep(info)
         this.$refs.plTable.reloadData(info)
       }
     },
@@ -403,16 +439,16 @@ export default {
       padding: 10px;
       justify-content: space-between;
 
-      .dialog-block-box {
-        /deep/ .el-select .el-input__inner {
-          border: none !important;
-          padding: 0;
-        }
-
-        /deep/ .el-select .el-input .el-select__caret {
-          display: none !important;
-        }
-      }
+      //.dialog-block-box {
+      //  /deep/ .el-select .el-input__inner {
+      //    border: none !important;
+      //    padding: 0;
+      //  }
+      //
+      //  /deep/ .el-select .el-input .el-select__caret {
+      //    display: none !important;
+      //  }
+      //}
 
       .dialog-type-title {
         display: flex;

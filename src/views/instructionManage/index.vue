@@ -31,6 +31,7 @@
       :modal-append-to-body="true"
       :title="modelNameList[editType] + '编辑'"
       :visible.sync="editVisible"
+      :close-on-click-modal="false"
       width="60%">
       <div class="modal-main">
         <instruction-tem-dialog
