@@ -200,7 +200,6 @@ export default {
   },
   computed: {
     getTableHeight () {
-      console.log(this.innerHeight)
       return this.innerHeight - 140
     },
     getTableData () {
@@ -254,36 +253,28 @@ export default {
     },
     async getListData (value, form) {
       this.loading = true
-      // if (this.isLoaderOne) {
-      //   await this.getInstructionTem(form)
-      //   await this.getInstructionBlockTem(form)
-      //   await this.getDataBlockTemplateDetails(form)
-      //   await this.getDataBlockContentTemplateDetails(form)
-      //   this.isLoaderOne = false
-      // } else {
+      if (this.isLoaderOne) {
+        await this.getInstructionTem(form)
+        await this.getInstructionBlockTem(form)
+        await this.getDataBlockTemplateDetails(form)
+        await this.getDataBlockContentTemplateDetails(form)
+        this.isLoaderOne = false
+      } else {
       switch (value) {
         case 1:
           this.tableColumn = instructionColumn
-          // await this.getInstructionTem(form)
+          await this.getInstructionTem(form)
           break
         case 2:
           this.tableColumn = dataBlockColumn
-          // await this.getInstructionBlockTem(form)
+          await this.getInstructionBlockTem(form)
           break
-        case 3:
+        default:
           this.tableColumn = dataBlockColumn
-          // await this.getDataBlockTemplateDetails(form)
-          break
-        case 4:
-          this.tableColumn = dataBlockColumn
-          // await this.getDataBlockContentTemplateDetails(form)
-          // }
+          await this.getDataBlockTemplateDetails(form)
+          await this.getDataBlockContentTemplateDetails(form)
+        }
       }
-
-      await this.getInstructionTem(form)
-      await this.getInstructionBlockTem(form)
-      await this.getDataBlockTemplateDetails(form)
-      await this.getDataBlockContentTemplateDetails(form)
       this.loading = false
     },
     // 获取卫星数据块模板
