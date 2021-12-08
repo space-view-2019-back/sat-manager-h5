@@ -33,8 +33,11 @@
               <el-table
                 :data="form.dataBlockTypeDetailList"
                 height="280"
+                ref="instDataBloRef"
+                :default-sort = "{prop: 'byteOffset'}"
                 style="width: 100%">
                 <el-table-column
+                  prop="byteOffset"
                   label="字节偏移量">
                   <template slot-scope="{row}">
                     <el-input v-model="row.byteOffset" size="small"></el-input>
@@ -277,7 +280,6 @@ export default {
       try {
         if (obj) {
           const newObj = JSON.parse(obj)
-          console.log(newObj)
           Object.keys(newObj).forEach(key => {
             const b = {
               label: key,
@@ -312,6 +314,10 @@ export default {
       this.form.dataBlockTypeDetailList.push(
         {}
       )
+
+      this.$nextTick(() => {
+        this.$refs.instDataBloRef.bodyWrapper.scrollTop = this.$refs.instDataBloRef.bodyWrapper.scrollHeight
+      })
     },
     delBlock (row, index) {
       this.form.dataBlockTypeDetailList.splice(index, 1)
@@ -340,7 +346,6 @@ export default {
             this.loading = false
           })
         } else {
-          console.log('error submit!!')
           return false
         }
       })

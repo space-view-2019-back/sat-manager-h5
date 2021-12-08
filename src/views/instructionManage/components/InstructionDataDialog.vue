@@ -30,10 +30,12 @@
         </div>
         <div class="instruction-manage-dialog-div">
           <div class="instruction-manage-dialog-type">
-            <div class="dialog-block-box">
+            <div class="dialog-block-box inst-data-sort">
               <el-table
                 :data="form.dataBlockInstructionCategoryTypeList"
                 height="280"
+                ref="instDataRef"
+                :default-sort = "{prop: 'offsetTime'}"
                 style="width: 100%">
                 <el-table-column
                   label="虚拟信道识别字">
@@ -49,6 +51,7 @@
                   </template>
                 </el-table-column>
                 <el-table-column
+                  prop="offsetTimeType"
                   label="时间基准">
                   <template slot-scope="{row}">
                     <el-select v-model="row.offsetTimeType" placeholder="请选择基准" size="small">
@@ -62,6 +65,7 @@
                   </template>
                 </el-table-column>
                 <el-table-column
+                  prop="offsetTime"
                   label="时间偏移量">
                   <template slot-scope="{row}">
                     <el-input v-model="row.offsetTime" size="small"></el-input>
@@ -206,7 +210,11 @@ export default {
       }
     }
   },
+  mounted () {
+    this.changeSatellite(this.form.satelliteId)
+  },
   methods: {
+    // 拖动排序
     async changeSatellite (satelliteId) {
       // 获取卫星指令虚拟信道识别字 satelliteId
       try {
@@ -231,8 +239,13 @@ export default {
         this.$set(this.form, 'dataBlockInstructionCategoryTypeList', [])
       }
       this.form.dataBlockInstructionCategoryTypeList.push(
-        {}
+        {
+          key: this.$fun.getUUID()
+        }
       )
+      this.$nextTick(() => {
+        this.$refs.instDataRef.bodyWrapper.scrollTop = this.$refs.instDataRef.bodyWrapper.scrollHeight
+      })
     },
     delBlock (row, index) {
       this.form.dataBlockInstructionCategoryTypeList.splice(index, 1)
@@ -245,12 +258,13 @@ export default {
       // saveOrUpdateDataBlockTemplate
       this.loading = true
       if (!this.form.type) this.form.type = 2
-      if (this.form.dataBlockInstructionCategoryTypeList) {
-        this.form.dataBlockInstructionCategoryTypeList.forEach((v, index) => {
-          v.sort = index + 1
-          // delete v?.typeName
-        })
-      }
+      // if (this.form.dataBlockInstructionCategoryTypeList) {
+      //   this.form.dataBlockInstructionCategoryTypeList.forEach((v, index) => {
+      //     v.sort = index + 1
+      //     delete v.key
+      //     // delete v?.typeName
+      //   })
+      // }
       instructionTemplateModel.saveOrUpdateDataBlockTemplate(this.form).then(res => {
         const { data: { status } } = res
         this.loading = false

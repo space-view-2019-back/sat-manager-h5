@@ -29,12 +29,15 @@
         </div>
         <div class="instruction-manage-dialog-div">
           <div class="instruction-manage-dialog-type">
-            <div class="dialog-block-box">
+            <div class="dialog-block-box inst-block-table-sort">
               <el-table
                 :data="form.instructionBlockCategoryDetailList"
                 height="280"
+                ref="instBolRef"
+                :default-sort = "{prop: 'offsetTimeType'}"
                 style="width: 100%">
                 <el-table-column
+                  prop="offsetTimeType"
                   label="时间基准">
                   <template slot-scope="{row}">
                     <el-select v-model="row.offsetTimeType" placeholder="请选择基准" size="small">
@@ -78,7 +81,11 @@
                   width="150">
                   <template slot-scope="{row}">
                     <template v-if="row.instructionType === 1">
-                      <el-input v-model="row.instructionOption" size="small"></el-input>
+                      <div @click="openModal(row)">
+                        <span v-if="!row.instructionOption">选择固定值</span>
+                        <span v-else>{{row.instructionOption}}</span>
+                      </div>
+<!--                      <el-input v-model="row.instructionOption" size="small"></el-input>-->
                     </template>
                     <template v-if="row.instructionType === 2">
                       <el-button @click="open(row)">设置自选值</el-button>
@@ -139,12 +146,20 @@
           label="序号">
         </el-table-column>
         <el-table-column
-          prop="label"
           label="指令名称">
+          <template slot-scope="{row}">
+            <el-input v-model="row.label"></el-input>
+          </template>
         </el-table-column>
         <el-table-column
           prop="value"
           label="指令内容">
+          <template slot-scope="{row}">
+            <div @click="dClickInst(row)">
+              <span v-if="row.value" v-text="row.value"></span>
+              <span v-else>选择指令</span>
+            </div>
+          </template>
         </el-table-column>
         <el-table-column
           label="操作">
@@ -254,6 +269,7 @@ export default {
       dataRow: {},
       dataTable: [],
       listVisible: false,
+      row: null,
       rules: {
         name: [
           {
@@ -277,28 +293,43 @@ export default {
       if (!this.form.instructionBlockCategoryDetailList) {
         this.$set(this.form, 'instructionBlockCategoryDetailList', [])
       }
-      this.form.instructionBlockCategoryDetailList.push({})
+      this.form.instructionBlockCategoryDetailList.push({
+        key: this.$fun.getUUID()
+      })
+      this.$nextTick(() => {
+        this.$refs.instBolRef.bodyWrapper.scrollTop = this.$refs.instBolRef.bodyWrapper.scrollHeight
+      })
     },
-    async addChange () {
+    addChange () {
+      this.dataTable.push({})
+    },
+    // 选择指令
+    async dClickInst (row) {
+      this.row = row
+      this.dialogVisible = true
+      await this.getInstructionList(this.form.satelliteId)
+    },
+    async openModal (row) {
+      this.dataRow = row
       this.dialogVisible = true
       await this.getInstructionList(this.form.satelliteId)
     },
     open (row) {
-      if (!this.form.satelliteId) {
-        this.$message.warning('请先选择卫星')
-        return
-      }
       this.dataRow = row
       const arr = []
       if (row.instructionOption && row.instructionType === 2) {
-        const data = JSON.parse(row.instructionOption)
-        Object.keys(data).forEach(key => {
-          const obj = {
-            label: key,
-            value: data[key]
-          }
-          arr.push(obj)
-        })
+        try {
+          const data = JSON.parse(row.instructionOption)
+          Object.keys(data).forEach(key => {
+            const obj = {
+              label: key,
+              value: data[key]
+            }
+            arr.push(obj)
+          })
+        } catch (e) {
+          console.log(123)
+        }
       }
       this.dataTable = arr
       this.listVisible = true
@@ -321,7 +352,6 @@ export default {
             this.$emit('successFun')
           }
         } else {
-          console.log('error submit!!')
           return false
         }
       })
@@ -340,15 +370,14 @@ export default {
       }
     },
     changeRow (row) {
-      if (this.dataRow.instructionType === 2) {
-        const { name: label, content: value } = row
-        const obj = {
-          label,
-          value
-        }
-        this.dataTable.push(obj)
-        this.dialogVisible = false
+      if (this.dataRow.instructionType === 1) {
+        this.$set(this.dataRow, 'instructionOption', row.content)
       }
+      if (this.dataRow.instructionType === 2) {
+        const { content: value } = row
+        this.$set(this.row, 'value', value)
+      }
+      this.dialogVisible = false
     },
     save () {
       const obj = {}
