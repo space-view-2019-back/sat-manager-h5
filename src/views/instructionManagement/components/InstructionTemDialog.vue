@@ -163,7 +163,10 @@ export default {
       const tbody = document.querySelector('.inst-table-sort .el-table__body-wrapper tbody')
       const _this = this
       Sortable.create(tbody, {
-        onEnd ({ newIndex, oldIndex }) {
+        onEnd ({
+                 newIndex,
+                 oldIndex
+               }) {
           const currRow = _this.tableData.splice(oldIndex, 1)[0]
           _this.tableData.splice(newIndex, 0, currRow)
         }

@@ -7,7 +7,7 @@
             卫星选择
           </div>
           <div class="header-item-input">
-            <el-select v-model="form.satelliteId" @change="changeType" placeholder="请选择卫星" size="small">
+            <el-select v-model="form.satelliteId" @change="changeTaskType" placeholder="请选择卫星" size="small">
               <el-option-group
                 v-for="group in satelliteList"
                 :key="group.name"
@@ -27,7 +27,7 @@
             模板类型
           </div>
           <div class="header-item-input">
-            <el-select v-model="temType" placeholder="请选择" size="small" @change="changeTemType">
+            <el-select v-model="templateType" placeholder="请选择" size="small" @change="changeTemplateType">
               <el-option
                 v-for="item in instructionType"
                 :key="item.value"
@@ -42,7 +42,7 @@
             任务类型
           </div>
           <div class="header-item-input">
-            <el-select v-model="form.templateType" @change="changeType(1)" clearable placeholder="请选择" size="small">
+            <el-select v-model="form.templateType" @change="changeTaskType(1)" clearable placeholder="请选择" size="small">
               <el-option
                 v-for="item in taskType"
                 :key="item.value"
@@ -79,7 +79,7 @@ export default {
   props: ['type'],
   watch: {
     type (data) {
-      this.temType = data
+      this.templateType = data
     }
   },
   data () {
@@ -88,7 +88,7 @@ export default {
         satelliteId: 1
       },
       satelliteList: [],
-      temType: this.type,
+      templateType: this.type,
       instructionType: [
         {
           value: 1,
@@ -149,18 +149,33 @@ export default {
         }
         this.form.satelliteId = satelliteId
         this.satelliteList = arr
-        this.$emit('changeType', { value: this.temType, form })
+        this.$emit('changeType', {
+          templateType: this.templateType,
+          form
+        })
       }
     },
-    // 改变类型
-    changeTemType (value) {
-      this.$emit('changeType', { value, form: this.form, type: 'temType' })
+    /**
+     * 改变指令模板类型
+     */
+    changeTemplateType (templateType) {
+      this.$emit('changeType', {
+        templateType: templateType,
+        form: this.form,
+        type: 'templateType'
+      })
     },
-    changeType (type = 0) {
-      if (this.temType !== 1 && type === 1) {
+    /**
+     * 改变任务类型
+     */
+    changeTaskType (type = 0) {
+      if (this.templateType !== 1 && type === 1) {
         return
       }
-      this.$emit('changeType', { value: this.temType, form: this.form })
+      this.$emit('changeType', {
+        templateType: this.templateType,
+        form: this.form
+      })
     },
     editDetail (type) {
       this.$emit('editDetail', { type })

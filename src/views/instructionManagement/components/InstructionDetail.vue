@@ -1,6 +1,6 @@
 <template>
   <div>
-    <div v-for="item in blockCategory.blockCategoryList"  :key="item.id">
+    <div v-for="item in blockCategory.blockCategoryList" :key="item.id">
       <div>
         <template v-if="item.type===enums.blockCategory.INSTRUCTION_BLOCK.value">
           <instruction-block-detail :from="item"/>

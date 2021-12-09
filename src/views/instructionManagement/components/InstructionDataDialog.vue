@@ -35,7 +35,7 @@
                 :data="form.dataBlockInstructionCategoryTypeList"
                 height="280"
                 ref="instDataRef"
-                :default-sort = "{prop: 'offsetTime'}"
+                :default-sort="{prop: 'offsetTime'}"
                 style="width: 100%">
                 <el-table-column
                   label="虚拟信道识别字">

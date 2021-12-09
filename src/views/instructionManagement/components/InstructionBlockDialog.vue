@@ -85,7 +85,6 @@
                         <span v-if="!row.instructionOption">选择固定值</span>
                         <span v-else>{{ row.instructionOption }}</span>
                       </div>
-                      <!--                      <el-input v-model="row.instructionOption" size="small"></el-input>-->
                     </template>
                     <template v-if="row.instructionType === 2">
                       <el-button @click="open(row)">设置自选值</el-button>
@@ -104,12 +103,12 @@
                           v-for="item in formatArr(row)"
                           :key="item.value"
                           :label="item.label"
-                          :value="item.value">
+                          :value="item.label">
                         </el-option>
                       </el-select>
                     </template>
                     <template v-else>
-                      <el-input v-model="row.instructionDefault" size="small"></el-input>
+                      <el-input v-if="row.instructionType!==1" v-model="row.instructionDefault" size="small"></el-input>
                     </template>
                   </template>
                 </el-table-column>
@@ -117,7 +116,6 @@
                   label="操作"
                   width="100">
                   <template slot-scope="{row, $index}">
-                    <!--                    <el-button type="text" @click="addChange(row)">新增可选值</el-button>-->
                     <el-popconfirm
                       cancel-button-text='取消'
                       confirm-button-text='确认'
@@ -195,22 +193,26 @@
         <el-button type="primary" @click="save">确 定</el-button>
       </span>
     </el-dialog>
+
+    <!-- 间接指令选择 -->
     <el-dialog
       :visible.sync="dialogVisible"
+      :close-on-click-modal="false"
       append-to-body
       title="指令"
       width="50%">
       <div style="display:flex;margin-bottom: 10px">
         <el-input v-model="value" placeholder="筛选条件" style="width: 200px; margin-right: 10px"></el-input>
-        <el-button @click="filterAgeMethod">搜索</el-button>
+        <el-button @click="filterIndirectInstruction">搜索</el-button>
       </div>
       <u-table
         ref="plTable"
+        size="small"
         :max-height="280"
         border
         use-virtual>
         <u-table-column label="序号" type="index" width="50"/>
-        <u-table-column label="指令分类" prop="category" />
+        <u-table-column label="指令分类" prop="category"/>
         <u-table-column label="代码" prop="code"/>
         <u-table-column label="指令名称" prop="name"/>
         <u-table-column label="指令内容" prop="content"/>
@@ -228,7 +230,7 @@
 <script>
 import instructionTemplateModel from 'api/sat-instruction/InstructionTemplateModel'
 import InstructionModel from 'api/sat-instruction/InstructionModel'
-import { uniqBy, cloneDeep } from 'lodash'
+import { cloneDeep, uniqBy } from 'lodash'
 
 export default {
   name: 'InstructionBlockDialog',
@@ -310,7 +312,7 @@ export default {
   },
   methods: {
     // 指令分类筛选
-    filterAgeMethod () {
+    filterIndirectInstruction () {
       const data = this.value
       if (!data || data === '') {
         this.$refs.plTable.reloadData(this.oldTable)
@@ -438,17 +440,6 @@ export default {
     .instruction-manage-dialog-type {
       padding: 10px;
       justify-content: space-between;
-
-      //.dialog-block-box {
-      //  /deep/ .el-select .el-input__inner {
-      //    border: none !important;
-      //    padding: 0;
-      //  }
-      //
-      //  /deep/ .el-select .el-input .el-select__caret {
-      //    display: none !important;
-      //  }
-      //}
 
       .dialog-type-title {
         display: flex;

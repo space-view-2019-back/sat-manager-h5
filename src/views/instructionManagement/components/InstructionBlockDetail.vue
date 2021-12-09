@@ -1,6 +1,6 @@
 <template>
   <div>
-<!--    指令块模板信息-->
+    <!-- 指令块模板信息-->
     <div class="title">{{ blockCategory.name }}</div>
     <ux-grid
       :key="uuid" :data="blockCategory.instructionBlockCategoryDetailList"
@@ -127,9 +127,9 @@ export default {
 </script>
 
 <style scoped>
-  .title {
-    padding-bottom: 10px;
-    font-weight: bold;
-    font-size: 16px;
-  }
+.title {
+  padding-bottom: 10px;
+  font-weight: bold;
+  font-size: 16px;
+}
 </style>

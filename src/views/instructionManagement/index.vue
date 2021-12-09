@@ -14,8 +14,6 @@
       ></common-table>
     </div>
 
-    <!--    <instruction-tem-dialog/>-->
-    <!--    <instruction-block-dialog/>-->
     <el-dialog
       :title="modelNameList[temType] + '详情'"
       :visible.sync="isVisible"
@@ -195,8 +193,6 @@ export default {
       satelliteId: null,
       params: null,
       type: 1,
-      // 是否第一次加载数据
-      isLoaderOne: true
     }
   },
   computed: {
@@ -241,40 +237,32 @@ export default {
       }
     },
     changeType ({
-      value,
-      form,
-      type
-    }) {
-      if (type === 'temType') {
-        this.temType = value
+                  templateType,
+                  form,
+                  type
+                }) {
+      if (type === 'templateType') {
+        this.temType = templateType
       }
       this.params = form
       this.satelliteId = form.satelliteId
-      this.getListData(value, form)
+      this.getListData(templateType, form)
     },
-    async getListData (value, form) {
+    getListData (templateType, form) {
       this.loading = true
-      if (this.isLoaderOne) {
-        await this.getInstructionTem(form)
-        await this.getInstructionBlockTem(form)
-        await this.getDataBlockTemplateDetails(form)
-        await this.getDataBlockContentTemplateDetails(form)
-        this.isLoaderOne = false
-      } else {
-      switch (value) {
+      this.getInstructionTemplate(form)
+      this.getInstructionBlockTemplate(form)
+      this.getDataBlockTemplateDetails(form)
+      this.getDataBlockContentTemplateDetails(form)
+      switch (templateType) {
         case 1:
           this.tableColumn = instructionColumn
-          await this.getInstructionTem(form)
           break
         case 2:
           this.tableColumn = dataBlockColumn
-          await this.getInstructionBlockTem(form)
           break
         default:
           this.tableColumn = dataBlockColumn
-          await this.getDataBlockTemplateDetails(form)
-          await this.getDataBlockContentTemplateDetails(form)
-        }
       }
       this.loading = false
     },
@@ -285,16 +273,16 @@ export default {
       this.dataTemTable = info
     },
     // 获取指令模板
-    async getInstructionTem ({
-      satelliteId,
-      templateType
-    }) {
+    async getInstructionTemplate ({
+                                    satelliteId,
+                                    templateType
+                                  }) {
       const res = await instructionTemplateModel.getInstructionTemplateDetails(satelliteId, templateType)
       const { data: { info } } = res
       this.instructionTable = info
     },
     // 获取卫星指令块模板
-    async getInstructionBlockTem ({ satelliteId }) {
+    async getInstructionBlockTemplate ({ satelliteId }) {
       const res = await instructionTemplateModel.getInstructionBlockTemplateDetails(satelliteId)
       const { data: { info } } = res
       this.blockData = info
@@ -307,10 +295,10 @@ export default {
     },
     // 需求列表操作时事件 row当前行数据 index 当前行index列
     optionEvent ({
-      event,
-      row,
-      index
-    }) {
+                   event,
+                   row,
+                   index
+                 }) {
       this[event]({
         row,
         index
@@ -318,9 +306,9 @@ export default {
     },
     // 详情
     detailFun ({
-      row,
-      index
-    }) {
+                 row,
+                 index
+               }) {
       this.isVisible = true
       this.$nextTick(() => {
         this.dataForm = cloneDeep(row)
@@ -328,18 +316,18 @@ export default {
     },
     // 编辑
     editFun ({
-      row,
-      index
-    }) {
+               row,
+               index
+             }) {
       this.editType = this.temType
       this.dataBlockData = row
       this.editVisible = true
     },
     // 删除
     delFun ({
-      row,
-      index
-    }) {
+              row,
+              index
+            }) {
       const { id } = row
       this.$confirm('是否确认删除?', '提示', {
         confirmButtonText: '确定',
@@ -355,7 +343,8 @@ export default {
           this.$message.success('删除成功')
           this.tableTable.splice(index, 1)
         }
-      }).catch(() => {})
+      }).catch(() => {
+      })
     },
     // 新增编辑
     editDetail ({ type }) {

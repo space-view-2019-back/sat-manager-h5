@@ -105,9 +105,9 @@ export const constantRouterMap = [
       },
       {
         /* 数据管理 */
-        path: '/instructionManage',
+        path: '/instructionManagement',
         name: '指令模板管理',
-        component: _import('instructionManage/index')
+        component: _import('instructionManagement/index')
       }
     ]
   }

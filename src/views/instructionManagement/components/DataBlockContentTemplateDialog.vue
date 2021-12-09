@@ -23,7 +23,7 @@
       <el-form-item label="描述">
         <el-input v-model="form.description"></el-input>
       </el-form-item>
-      <el-form-item label="详情"  prop="dataBlockTypeDetailList">
+      <el-form-item label="详情" prop="dataBlockTypeDetailList">
         <div>
           <el-button type="text" @click="changeTable">添加数据</el-button>
         </div>
@@ -34,7 +34,7 @@
                 :data="form.dataBlockTypeDetailList"
                 height="280"
                 ref="instDataBloRef"
-                :default-sort = "{prop: 'byteOffset'}"
+                :default-sort="{prop: 'byteOffset'}"
                 style="width: 100%">
                 <el-table-column
                   prop="byteOffset"
@@ -93,12 +93,12 @@
                           v-for="item in formatArr(row)"
                           :key="item.value"
                           :label="item.label"
-                          :value="item.value">
+                          :value="item.label">
                         </el-option>
                       </el-select>
                     </template>
                     <template v-else>
-                      <el-input v-model="row.valueDefault" size="small"></el-input>
+                      <el-input v-if="row.valueType!==1" v-model="row.valueDefault" size="small"></el-input>
                     </template>
                   </template>
                 </el-table-column>

@@ -1,6 +1,6 @@
 <template>
   <div>
-    <div class="title">{{blockCategory.name}}</div>
+    <div class="title">{{ blockCategory.name }}</div>
     <ux-grid
       :key="uuid" :data="blockCategory.dataBlockTypeDetailList"
       :edit-config="{trigger: 'click', mode: 'cell'}"
