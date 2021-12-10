@@ -58,43 +58,43 @@
         </div>
       </el-tab-pane>
       <el-tab-pane label="分析结果" name="third">
-          <el-table
-            :data="resultList"
-            header-cell-class-name="table-header-style"
-            height="400"
-            stripe
-            @selection-change="resultSelectChange">
-            <el-table-column type="selection"></el-table-column>
-            <el-table-column label="序号" type="index"></el-table-column>
-            <el-table-column label="目标名称" prop="targetArea">
-            </el-table-column>
-            <el-table-column label="需求类型">
-              <template>
-                <span> 可见范围需求 </span>
-              </template>
-            </el-table-column>
-            <el-table-column label="开始时间" prop="startTime"></el-table-column>
-            <el-table-column label="结束时间" prop="endTime"></el-table-column>
-            <el-table-column label="持续时长">
-              <template slot-scope="{row}">
-                {{ row.duration || 0 }}秒
-              </template>
-            </el-table-column>
-            <el-table-column label="云量" prop="">
-              <template>
-                <span>--</span>
-              </template>
-            </el-table-column>
-            <el-table-column label="太阳高度角" prop="">
-              <template>
-                <span>--</span>
-              </template>
-            </el-table-column>
-          </el-table>
-          <div class="imaging-btn-list">
-            <el-button class="tab-active-button" @click="addResult">添加任务</el-button>
-            <el-button @click="deleteResult">删除结果</el-button>
-          </div>
+        <el-table
+          :data="resultList"
+          header-cell-class-name="table-header-style"
+          height="400"
+          stripe
+          @selection-change="resultSelectChange">
+          <el-table-column type="selection"></el-table-column>
+          <el-table-column label="序号" type="index"></el-table-column>
+          <el-table-column label="目标名称" prop="targetArea">
+          </el-table-column>
+          <el-table-column label="需求类型">
+            <template>
+              <span> 可见范围需求 </span>
+            </template>
+          </el-table-column>
+          <el-table-column label="开始时间" prop="startTime"></el-table-column>
+          <el-table-column label="结束时间" prop="endTime"></el-table-column>
+          <el-table-column label="持续时长">
+            <template slot-scope="{row}">
+              {{ row.duration || 0 }}秒
+            </template>
+          </el-table-column>
+          <el-table-column label="云量" prop="">
+            <template>
+              <span>--</span>
+            </template>
+          </el-table-column>
+          <el-table-column label="太阳高度角" prop="">
+            <template>
+              <span>--</span>
+            </template>
+          </el-table-column>
+        </el-table>
+        <div class="imaging-btn-list">
+          <el-button class="tab-active-button" @click="addResult">添加任务</el-button>
+          <el-button @click="deleteResult">删除结果</el-button>
+        </div>
       </el-tab-pane>
       <el-tab-pane label="待规划任务" name="four">
         <common-table
@@ -131,7 +131,7 @@
         <el-table-column label="目标区域" prop="targetArea" width="120">
           <template slot-scope="{row}">
             <template v-if="row.set">
-              <el-input v-model="row.targetArea" />
+              <el-input v-model="row.targetArea"/>
             </template>
             <template v-else>
               <span>{{ row.targetArea || '未命名' }}</span>
@@ -263,7 +263,7 @@
 
 <script>
 import CommonHeader from './CommonHeader'
-import CommonTable from './CommonTable'
+import CommonTable from '../../../../components/CommonTable'
 import OrekitModel from 'api/sat-orekit/OrekitModel'
 import { mapGetters, mapState } from 'vuex'
 import store from 'store/store'
@@ -273,6 +273,7 @@ import DemandModel from 'api/platform-demand/DemandModel'
 import taskDialog from './taskDialog'
 import { cloneDeep } from 'lodash'
 import ImagingTaskModel from 'api/sat-task/ImagingTaskModel'
+
 const geojsonRewind = require('geojson-rewind')
 
 export default {
@@ -417,9 +418,9 @@ export default {
     },
     targetTable: {
       deep: true,
-        handler (newData) {
-          this.saveData = cloneDeep(newData)
-          this.tableData = cloneDeep(newData)
+      handler (newData) {
+        this.saveData = cloneDeep(newData)
+        this.tableData = cloneDeep(newData)
       }
     }
   },
@@ -546,9 +547,9 @@ export default {
     },
     // 添加需求按钮事件
     addTargetFun ({
-      index,
-      row
-    }) {
+                    index,
+                    row
+                  }) {
       const { data: { geometry = [] } } = row
       this.targetFrom = {
         demand: {}
@@ -597,10 +598,10 @@ export default {
     },
     // 需求列表操作时事件 row当前行数据 index 当前行index列
     optionEvent ({
-      event,
-      row,
-      index
-    }) {
+                   event,
+                   row,
+                   index
+                 }) {
       this[event]({
         row,
         index
@@ -697,9 +698,9 @@ export default {
       this.demandTable = arr
     },
     async delDemandFun ({
-      row,
-      index
-    }) {
+                          row,
+                          index
+                        }) {
       const { id } = row
       const res = await DemandModel.deleteDemandList([id])
       const { data: { status = false } } = res
@@ -823,9 +824,9 @@ export default {
     },
     // 设置任务信息
     async setTaskInfo ({
-      params,
-      planRow
-    }) {
+                         params,
+                         planRow
+                       }) {
       const {
         id,
         startTime,
@@ -853,7 +854,10 @@ export default {
         const res = await OrekitModel.analyseAreaVisibility(feature)
         const { data: { info = [] } } = res
         if (info.length > 0 && info[0].length > 0) {
-          const { startTime, endTime } = info[0][0]
+          const {
+            startTime,
+            endTime
+          } = info[0][0]
           this.$parent.resultGeo(info)
           this.$message.success('分析成功')
           this.$set(this.planTable[index], 'disabled', false)

@@ -1,5 +1,5 @@
 <template>
-  <!--  数据域数据块模板信息-->
+  <!-- 数据域数据块模板信息 -->
   <div class="instruction-block-dialog">
     <el-form ref="instructionForm" :model="form" :rules="rules" label-width="80px">
       <el-form-item label="卫星">

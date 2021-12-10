@@ -83,7 +83,7 @@
 
 <script>
 import pageHeader from './components/PageHeader'
-import CommonTable from 'views/missionPlanning/components/imagingPlanning/CommonTable'
+import CommonTable from '../../components/CommonTable'
 import InstructionTemDialog from './components/InstructionTemDialog'
 import InstructionBlockDialog from './components/InstructionBlockDialog'
 import heightMinix from 'utils/heightMinix'
@@ -169,7 +169,6 @@ export default {
         }
       ],
       dataBlockColumn: dataBlockColumn,
-      tableTable: [],
       tableColumn: instructionColumn,
       temType: 1,
       isVisible: false,
@@ -192,7 +191,7 @@ export default {
       satelliteList: [],
       satelliteId: null,
       params: null,
-      type: 1,
+      type: 1
     }
   },
   computed: {
@@ -341,7 +340,7 @@ export default {
         const { data: { status } } = res
         if (status) {
           this.$message.success('删除成功')
-          this.tableTable.splice(index, 1)
+          this.getListData(this.temType, this.params)
         }
       }).catch(() => {
       })
