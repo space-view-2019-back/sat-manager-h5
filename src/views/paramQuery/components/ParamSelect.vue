@@ -64,7 +64,9 @@ export default {
       selectParamsTree: [],
       isLoading: false,
       selectParam: null,
-      searchParam: null
+      searchParam: null,
+      // 卫星管理判读规则获取数据
+      selectedSatParams: []
     }
   },
   methods: {
@@ -115,6 +117,7 @@ export default {
      * 参数选择变更触发事件
      */
     onParamSelect (selection, row) {
+      console.log(row)
       /* 判断勾选还是取消勾选 */
       let selected = !!selection.length && selection.indexOf(row) !== -1
 
@@ -128,7 +131,11 @@ export default {
           /* 如果存在则获取pkgNode,并添加新paramNode */
           this.selectParamsTree[pkgNodeIndex].children.push({
             id: row.id,
-            label: `${row.paraCode}_${row.paraName}`
+            label: `${row.paraCode}_${row.paraName}`,
+            paraName: row.paraName,
+            procId: row.procId,
+            procDesc: row.procDesc,
+            paraCode: row.paraCode
           })
         } else {
           /* 如果不存在则创建pkgNode,并添加新paramNode */
@@ -138,7 +145,11 @@ export default {
             label: pkgName,
             children: [{
               id: row.id,
-              label: `${row.paraCode}_${row.paraName}`
+              label: `${row.paraCode}_${row.paraName}`,
+              paraName: row.paraName,
+              procId: row.procId,
+              procDesc: row.procDesc,
+              paraCode: row.paraCode
             }]
           })
         }
@@ -173,6 +184,20 @@ export default {
           }
         }))
       })
+      let selectedSatParams = []
+      this.selectParamsTree.forEach(pkgNode => {
+        selectedSatParams = selectedSatParams.concat(pkgNode.children.map(paramNode => {
+          return {
+            id: paramNode.id,
+            paraName: paramNode.paraName,
+            procId: paramNode.procId,
+            procDesc: paramNode.procDesc,
+            paraCode: paramNode.paraCode
+          }
+        }))
+      })
+      console.log(selectedSatParams)
+      this.selectedSatParams = selectedSatParams
       this.selectedParams = selectedParams
     },
     /**
@@ -218,6 +243,7 @@ export default {
         let index = selectedParamIds.indexOf(node.id)
         if (index !== -1) {
           this.selectedParams.splice(index, 1)
+          this.selectedSatParams.splice(index, 1)
         }
       })
 
@@ -228,6 +254,7 @@ export default {
      */
     emptySelectedParams () {
       this.selectedParams = []
+      this.selectedSatParams = []
       this.selectParamsTree = []
       this.recheckParamTableCheckbox()
     },
@@ -258,6 +285,9 @@ export default {
      */
     getSelectedParams () {
       return this.$objectUtil.deepClone(this.selectedParams)
+    },
+    getSelectedSatParams () {
+      return cloneDeep(this.selectedSatParams)
     },
     // tree 过滤
     filterNode (value, data) {
@@ -294,6 +324,7 @@ export default {
       /* 切换卫星清空已选择参数 */
       this.selectParamsTree = []
       this.selectedParams = []
+      this.selectedSatParams = []
     }
   },
   computed: {
