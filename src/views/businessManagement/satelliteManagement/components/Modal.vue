@@ -237,7 +237,7 @@
         </el-tabs>
       </div>
       <span slot="footer" class="dialog-footer">
-        <el-button @click="$emit('update:isVisible',false)">取 消</el-button>
+        <el-button @click="handleClose">取 消</el-button>
         <el-button type="primary" @click="saveChange">确 定</el-button>
       </span>
     </el-dialog>
@@ -517,6 +517,7 @@ export default {
   },
   methods: {
     handleClose (done) {
+      console.log('取消')
       this.$refs.plxTable?.reloadData([])
       this.isOver = false
       this.activeName = 'first'
@@ -701,11 +702,7 @@ export default {
      */
     beforeLeave (active, old) {
       if (active === 'second') {
-        const { fullData = [] } = this.$refs.plxTable.getTableData()
-        if (fullData.length < 1) {
-          // 数据未加载
           this.getData()
-        }
       }
     },
     // 搜索判读规则
