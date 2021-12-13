@@ -101,7 +101,7 @@
                         title="是否确认删除?"
                         @confirm="removeDingRobot(row)"
                       >
-<!--                        @confirm="delRoleType(row, rowIndex)"-->
+                        <!--                        @confirm="delRoleType(row, rowIndex)"-->
                         <el-button slot="reference" type="text">删除</el-button>
                       </el-popconfirm>
                     </template>
@@ -120,7 +120,7 @@
                 <el-input v-model="queryCondition.code" placeholder="请输入参数代号" style="width: 200px"/>
                 <el-button size="small" type="primary" @click="searchCondition">搜索</el-button>
                 <el-button size="small" @click="resetTable">重置</el-button>
-                <el-button size="small" @click="paramVisible = true">新增</el-button>
+                <el-button size="small" @click="openVisible">新增</el-button>
               </div>
               <span v-if="showTip" class="tip-text">
                 点击保存后即成功新增或修改
@@ -129,12 +129,18 @@
             <ux-grid ref="plxTable"
                      :edit-config="{trigger: 'click', mode: 'cell'}"
                      :highlightCurrentRow="false"
+                     :tree-config="{children: 'associateRules'}"
                      border
+                     row-id="fakeId"
                      height="500"
                      keep-source
                      show-overflow>
-              <ux-table-column type="index" width="80"></ux-table-column>
-              <ux-table-column field="paraName" min-width="140" title="参数名"/>
+              <ux-table-column type="index" width="80">
+                <template v-slot="{ row, rowIndex }">
+                  <span> {{ row.hasChild ? '' : rowIndex }} </span>
+                </template>
+              </ux-table-column>
+              <ux-table-column field="paraName" min-width="140" title="参数名" tree-node/>
               <ux-table-column field="paraCode" min-width="60" title="参数代号"/>
               <ux-table-column edit-render field="ruleType" title="判读规则" width="120">
                 <template v-slot:edit="scope">
@@ -167,7 +173,11 @@
               </ux-table-column>
               <ux-table-column field="isAssociated" min-width="80" title="是否关联判读规则">
                 <template v-slot="{row}">
+                  <template v-if="row.hasChild">
+                    <span>未关联</span>
+                  </template>
                   <el-switch
+                    v-else
                     v-model="row.isAssociated"
                     active-color="#13ce66"
                     inactive-color="#ff4949">
@@ -175,34 +185,28 @@
                 </template>
               </ux-table-column>
               <ux-table-column field="status" min-width="60" title="是否启用">
-                <template v-slot="scope">
-                  <el-switch
-                    v-model="scope.row.status"
-                    active-color="#13ce66"
-                    inactive-color="#ff4949">
-                  </el-switch>
+                <template v-slot="{row}">
+                  <template v-if="row.hasChild">
+                    <span>默认</span>
+                  </template>
+                  <template v-else>
+                    <el-switch
+                      v-model="row.status"
+                      active-color="#13ce66"
+                      inactive-color="#ff4949">
+                    </el-switch>
+                  </template>
                 </template>
               </ux-table-column>
               <ux-table-column min-width="200" title="关联判读规则">
                 <template v-slot="{row}">
                   <template v-if="row.isAssociated">
-                    <el-select
-                      v-model="row.associateRules"
-                      collapse-tags
-                      filterable
-                      multiple
-                      placeholder="请选择"
-                      size="small"
-                      style="width: 100%"
-                      value-key="fakeId">
-                      <el-option
-                        v-for="item in tableData"
-                        :key="item.fakeId"
-                        :disabled="row.paramId === item.paramId"
-                        :label="item.paraName"
-                        :value="item">
-                      </el-option>
-                    </el-select>
+                    <el-button @click="addAssociated(row)">新增关联</el-button>
+                  </template>
+                  <template v-else-if="row.hasChild">
+                    <el-button @click="addChildRule(row)">
+                      选择关联对象
+                    </el-button>
                   </template>
                   <template v-else>
                     <span>未关联</span>
@@ -211,7 +215,7 @@
               </ux-table-column>
               <ux-table-column title="操作" width="180">
                 <template v-slot="{ row, rowIndex }">
-                  <el-button :loading="row.loading" @click="saveEvent(row, rowIndex)">{{
+                  <el-button v-if="!row.hasChild" :loading="row.loading" @click="saveEvent(row, rowIndex)">{{
                       row.loading ? '保存中' : '保存'
                     }}
                   </el-button>
@@ -229,16 +233,6 @@
                 </template>
               </ux-table-column>
             </ux-grid>
-            <!--            <div class="load-more">-->
-            <!--              <el-pagination-->
-            <!--                :current-page.sync="query.current"-->
-            <!--                :page-size="pageSize"-->
-            <!--                :total="total"-->
-            <!--                background-->
-            <!--                layout="total, prev, pager, next"-->
-            <!--                @current-change="handleCurrentChange">-->
-            <!--              </el-pagination>-->
-            <!--            </div>-->
           </el-tab-pane>
         </el-tabs>
       </div>
@@ -308,7 +302,7 @@
         <paramSelect ref="paramSelect" :satellite="this.formData">
           <template #btn>
             <el-button @click="getInfo">
-              添加
+              配置规则
             </el-button>
           </template>
         </ParamSelect>
@@ -320,7 +314,7 @@
 <script>
 import satelliteModel from 'api/sat-satellite/SatelliteModel'
 import paramSelect from 'views/paramQuery/components/ParamSelect'
-import { cloneDeep, uniqBy, isEqual } from 'lodash'
+import { cloneDeep, uniqBy, isEqual, random } from 'lodash'
 
 export default {
   name: 'Modal',
@@ -493,7 +487,10 @@ export default {
       copyData: [],
       tableData: [],
       // 保存接口返回的数据，用来判断行是否改变，umyui自带判断方法无法监听下拉框多选数据改变
-      rowTable: []
+      rowTable: [],
+      ruleData: [],
+      isAddChild: false,
+      rowRule: {}
     }
   },
   watch: {
@@ -627,7 +624,29 @@ export default {
     },
     // 删除判断规则
     async delRoleType (row, index) {
-      const { id } = row
+      const {
+        id,
+        hasChild
+      } = row
+      let { visibleData } = this.$refs.plxTable.getTableData()
+      if (hasChild) {
+        visibleData = this.filterNode(visibleData, row, 'fakeId')
+        // 获取之前已经展开的
+        let eExpand = this.$refs.plxTable.getTreeExpandRecords()
+        // 获取之前滚动的位置
+        let scrollTop = this.$refs.plxTable.tableExample().getScroll().scrollTop
+        // 删除完数据了，你可能需要重新载入数据
+        this.$refs.plxTable.reloadData(visibleData).then(() => {
+          // 需要在reloadData方法之前调用，然后把之前展开的用变量保存起来！
+          eExpand.forEach(row => {
+            this.$refs.plxTable.setTreeExpand(row, true)
+          })
+          // 如果不调用滚动到之前的表格位置，那么你会感觉到当你重新赋值数据的时候，会滚动到顶部!
+          // 注意树表格改变数据源滚动条滚动到顶部，你设置dataChangesScrollTop为false是一样滚动到顶部的，所以你还是用下面的方式滚动回去吧！
+          this.$refs.plxTable.pagingScrollTopLeft(scrollTop)
+        })
+        return
+      }
       if (!id) {
         // 该规则尚未保存到后台
         console.log(row.id)
@@ -641,28 +660,10 @@ export default {
         }
       }
     },
-    // 设置通用ID
-    setIds (table = []) {
-      const arr = cloneDeep(table)
-      // const children = []
-      arr.forEach(v => {
-        if (v?.associateRules) {
-          v.associateRules.forEach(item => {
-            if (item.id) {
-              item._id = item.id
-            } else {
-              for (let i = 0; i < arr.length; i++) {
-                if (arr[i].paramId === item.paramId) {
-                  item._id = arr[i].id
-                  break
-                }
-              }
-            }
-          })
-        }
-      })
-      this.$refs.plxTable.reloadData(table)
-      this.tableData = table
+    filterNode (data, row, rowId) {
+      let newData = data.filter(x => x[rowId] !== row[rowId])
+      newData.forEach(x => x.associateRules && (x.associateRules = this.filterNode(x.associateRules, row, rowId)))
+      return newData
     },
     async getData () {
       this.pageSize = 10
@@ -681,6 +682,13 @@ export default {
         // info.forEach(v => {
         //   v._id = v.id || this.$fun.getUUID()
         // })
+        info.forEach(v => {
+          if (v.associateRules && v.associateRules.length > 0) {
+            v.associateRules.forEach(item => {
+              item.hasChild = true
+            })
+          }
+        })
         this.$refs.plxTable.reloadData(info)
         this.tableData = this.copyData = this.rowTable = cloneDeep(info)
         // this.tableData = info
@@ -713,6 +721,13 @@ export default {
       } = res
       if (status) {
         // this.total = total
+        info.forEach(v => {
+          if (v.associateRules && v.associateRules.length > 0) {
+            v.associateRules.forEach(item => {
+              item.hasChild = true
+            })
+          }
+        })
         this.tableData = uniqBy([...info, ...this.copyData], 'id')
         this.rowTable = cloneDeep(info)
         this.$refs.plxTable.reloadData(info)
@@ -758,22 +773,48 @@ export default {
       } = res
       if (status) {
         this.total = info.length
-        // info.forEach(v => {
-        //   v._id = this.$fun.getUUID()
-        // })
+        this.rowTable = this.ruleData = cloneDeep(info)
         this.tableData = uniqBy([...info, ...this.copyData], 'id')
-        this.rowTable = cloneDeep(info)
         this.$refs.plxTable.reloadData(info)
         this.showTip = true
       }
     },
     async getInfo () {
-      this.pageSize = 1000
-      this.isAdd = true
-      const params = this.$refs.paramSelect.getSelectedParams()
-      const { id: satelliteId } = this.formData
-      const paramIds = params.map(v => v.id).join()
-      await this.getNewInfo(paramIds, satelliteId)
+      // this.pageSize = 1000
+      // this.isAdd = true
+      const params = this.$refs.paramSelect.getSelectedSatParams()
+      params.forEach(v => {
+        v.paramId = v.id
+        delete v.id
+      })
+
+      if (!this.isAddChild) {
+        params.forEach(v => {
+          v.fakeId = new Date().getTime() + random(1111, 9999999)
+          v.isAssociated = false
+        })
+        // 新增主规则
+        this.tableData = params
+        this.$refs.plxTable.reloadData(params)
+      } else {
+        // 新增被关联规则
+        if (params.length > 1) {
+          this.$message.warning('一次只能关联一条规则!')
+          return
+        }
+        const {
+          paraCode,
+          paraName,
+          paramId,
+          procDesc,
+          procId
+        } = params[0]
+        this.$set(this.rowRule, 'paraCode', paraCode)
+        this.$set(this.rowRule, 'paraName', paraName)
+        this.$set(this.rowRule, 'paramId', paramId)
+        this.$set(this.rowRule, 'paramProcDesc', procDesc)
+        this.$set(this.rowRule, 'procId', procId)
+      }
       this.paramVisible = false
     },
     // 判读规则提取
@@ -786,7 +827,6 @@ export default {
     },
     getArr (str, row) {
       const oneArr = str.split('|')
-      console.log(str, oneArr)
       const arr = []
       if (oneArr.length > 0) {
         oneArr.forEach(v => {
@@ -836,6 +876,31 @@ export default {
         const { id = null } = this.formData
         this.$parent.getRobotDetail(id)
       }
+    },
+    // 新增关联
+    addAssociated (row) {
+      let arr = row.associateRules
+      if (!arr) {
+        arr = []
+      }
+      // 生成随机数字
+      const fakeId = new Date().getTime() * Math.round(Math.random() * 10)
+      arr.push({
+        hasChild: true,
+        status: true,
+        fakeId
+      })
+      this.$refs.plxTable.setTreeExpand(row, true)
+      this.$set(row, 'associateRules', arr)
+    },
+    addChildRule (row) {
+      this.rowRule = row
+      this.isAddChild = true
+      this.paramVisible = true
+    },
+    openVisible () {
+      this.paramVisible = true
+      this.isAddChild = false
     }
   }
 }
