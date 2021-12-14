@@ -5,6 +5,7 @@
       :title="title"
       :visible.sync="isVisible"
       :width="width"
+      class="table-dialog"
     >
       <div>
         <el-tabs v-model="activeName" :before-leave="beforeLeave">
@@ -127,14 +128,18 @@
               </span>
             </div>
             <ux-grid ref="plxTable"
+                     :data="tableData.slice((currentPage-1)*10,currentPage*10)"
                      :edit-config="{trigger: 'click', mode: 'cell'}"
                      :highlightCurrentRow="false"
                      :tree-config="{children: 'associateRules'}"
                      border
-                     row-id="fakeId"
-                     height="500"
+                     height="440"
                      keep-source
+                     row-id="fakeId"
                      show-overflow>
+              <template slot="empty">
+                <span>暂无数据</span>
+              </template>
               <ux-table-column type="index" width="80">
                 <template v-slot="{ row, rowIndex }">
                   <span> {{ row.hasChild ? '' : rowIndex }} </span>
@@ -233,6 +238,14 @@
                 </template>
               </ux-table-column>
             </ux-grid>
+            <el-pagination
+              :current-page="currentPage"
+              :total="total"
+              background
+              layout="total, prev, pager, next"
+              style="margin-top: 15px;text-align: center"
+              @current-change="handleCurrentChange">
+            </el-pagination>
           </el-tab-pane>
         </el-tabs>
       </div>
@@ -314,7 +327,7 @@
 <script>
 import satelliteModel from 'api/sat-satellite/SatelliteModel'
 import paramSelect from 'views/paramQuery/components/ParamSelect'
-import { cloneDeep, uniqBy, isEqual, random } from 'lodash'
+import { cloneDeep, random } from 'lodash'
 
 export default {
   name: 'Modal',
@@ -484,13 +497,14 @@ export default {
       showTip: false,
       pageSize: 10,
       isAdd: false,
-      copyData: [],
       tableData: [],
       // 保存接口返回的数据，用来判断行是否改变，umyui自带判断方法无法监听下拉框多选数据改变
       rowTable: [],
       ruleData: [],
       isAddChild: false,
-      rowRule: {}
+      rowRule: {},
+      // 当前页数
+      currentPage: 1
     }
   },
   watch: {
@@ -502,6 +516,9 @@ export default {
       this.$nextTick(() => {
         this.setCheckSelection()
       })
+    },
+    tableData () {
+      this.currentPage = 1
     }
   },
   components: {
@@ -517,11 +534,7 @@ export default {
   },
   methods: {
     handleClose (done) {
-      console.log('取消')
-      this.$refs.plxTable?.reloadData([])
-      this.isOver = false
-      this.activeName = 'first'
-      this.showTip = false
+      // this.$refs.plxTable?.reloadData([])
       if (this.option) {
         this.$confirm('输入未保存，是否退出？')
           .then(_ => {
@@ -532,6 +545,11 @@ export default {
       } else {
         this.$emit('update:isVisible', false)
       }
+      this.isOver = false
+      this.activeName = 'first'
+      this.showTip = false
+      this.tableData = []
+      this.total = 0
     },
     /**
      * 点击保存
@@ -540,51 +558,51 @@ export default {
       const copyRow = cloneDeep(row)
       delete copyRow?._XID
       // 判断是否发生改变
-      if (!isEqual(copyRow, this.rowTable[index])) {
-        this.rowTable[index] = copyRow
-        // 局部保存，并将行数据恢复到初始状态（如果 第二个参数record 为空则不改动行数据，只恢复状态）
-        // 必须执行这个，不然下次点击保存，还是保存成功哦！状态没改变哦
-        this.$refs.plxTable.reloadRow(row, null, null)
-        // ...保存逻辑相关（后端呀，或者前端呀）
-        if (!row.satelliteId) {
-          row.satelliteId = this.formData.id
-        }
-        if (!row.ruleType) {
-          this.$message.warning('判读规则为必选项！')
-          return
-        }
-        this.$set(row, 'loading', true)
-        try {
-          const res = await satelliteModel.saveOrUpdateParamRule(row)
-          const { data: { status } } = res
-          if (status) {
-            this.$message({
-              message: '修改成功',
-              type: 'success'
-            })
-            // 当前是否新增，如果是，新增成功后重新请求表格数据
-            if (this.isAdd && !row.id) {
-              const { visibleData } = this.$refs.plxTable.getTableData()
-              const ids = visibleData.map(v => v.paramId).join()
-              const { id: satelliteId } = this.formData
-              await this.getNewInfo(ids, satelliteId)
-            }
-          }
-        } catch (e) {
-          this.$message.warning('被关联对象必须选择判读规则，请注意检查!')
-        }
-        this.$set(row, 'loading', false)
-      } else {
-        // 清除表格激活状态
-        this.$refs.plxTable.clearActived().then(() => {
-          // 还原行数据
-          this.$refs.plxTable.revertData(row)
-        })
-        this.$message({
-          message: '保存失败，你没改变当前行的数据',
-          type: 'warning'
-        })
+      // if (!isEqual(copyRow, this.rowTable[index])) {
+      this.rowTable[index] = copyRow
+      // 局部保存，并将行数据恢复到初始状态（如果 第二个参数record 为空则不改动行数据，只恢复状态）
+      // 必须执行这个，不然下次点击保存，还是保存成功哦！状态没改变哦
+      this.$refs.plxTable.reloadRow(row, null, null)
+      // ...保存逻辑相关（后端呀，或者前端呀）
+      if (!row.satelliteId) {
+        row.satelliteId = this.formData.id
       }
+      if (!row.ruleType) {
+        this.$message.warning('判读规则为必选项！')
+        return
+      }
+      this.$set(row, 'loading', true)
+      try {
+        const res = await satelliteModel.saveOrUpdateParamRule(row)
+        const { data: { status } } = res
+        if (status) {
+          this.$message({
+            message: '修改成功',
+            type: 'success'
+          })
+          // 当前是否新增，如果是，新增成功后重新请求表格数据
+          // if (this.isAdd && !row.id) {
+          //   const { visibleData } = this.$refs.plxTable.getTableData()
+          //   const ids = visibleData.map(v => v.paramId).join()
+          //   const { id: satelliteId } = this.formData
+          //   await this.getNewInfo(ids, satelliteId)
+          // }
+        }
+      } catch (e) {
+        this.$message.warning('被关联对象必须选择判读规则，请注意检查!')
+      }
+      this.$set(row, 'loading', false)
+      // } else {
+      //   // 清除表格激活状态
+      //   this.$refs.plxTable.clearActived().then(() => {
+      //     // 还原行数据
+      //     this.$refs.plxTable.revertData(row)
+      //   })
+      //   this.$message({
+      //     message: '保存失败，你没改变当前行的数据',
+      //     type: 'warning'
+      //   })
+      // }
     },
     saveChange () {
       this.$refs.formData.validate(valid => {
@@ -690,8 +708,8 @@ export default {
             })
           }
         })
-        this.$refs.plxTable.reloadData(info)
-        this.tableData = this.copyData = this.rowTable = cloneDeep(info)
+        // this.$refs.plxTable.reloadData(info)
+        this.tableData = this.rowTable = cloneDeep(info)
         // this.tableData = info
       } else {
         this.isSuccess = false
@@ -702,12 +720,13 @@ export default {
      */
     beforeLeave (active, old) {
       if (active === 'second') {
-          this.getData()
+        this.getData()
       }
     },
     // 搜索判读规则
     async searchCondition () {
       this.useOption = false
+      this.showTip = false
       this.queryCondition.satelliteId = this.satelliteId
       const res = await satelliteModel.queryParamRuleByCondition(this.queryCondition)
       const {
@@ -725,21 +744,23 @@ export default {
             })
           }
         })
-        this.tableData = uniqBy([...info, ...this.copyData], 'id')
-        this.rowTable = cloneDeep(info)
-        this.$refs.plxTable.reloadData(info)
+        this.total = info.length
+        // this.tableData = uniqBy([...info, ...this.copyData], 'id')
+        this.tableData = this.rowTable = cloneDeep(info)
+        // this.$refs.plxTable.reloadData(info)
       } else {
         this.isSuccess = false
       }
     },
     handleCurrentChange (e) {
-      this.query.current = e
-      this.queryCondition.current = e
-      if (this.useOption) {
-        this.getData()
-      } else {
-        this.searchCondition()
-      }
+      this.currentPage = e
+      // this.query.current = e
+      // this.queryCondition.current = e
+      // if (this.useOption) {
+      //   this.getData()
+      // } else {
+      //   this.searchCondition()
+      // }
     },
     // 重置搜索
     resetTable () {
@@ -753,32 +774,9 @@ export default {
     openParam () {
       this.$refs.paramSelect.onParamSelectVisible()
     },
-    async getNewInfo (paramIds, satelliteId) {
-      if (paramIds.length < 1) {
-        this.$message.warning('请选择参数！')
-        return
-      }
-      const res = await satelliteModel.subscribedParamRule({
-        paramIds,
-        satelliteId
-      })
-      const {
-        data: {
-          info,
-          status
-        }
-      } = res
-      if (status) {
-        this.total = info.length
-        this.rowTable = this.ruleData = cloneDeep(info)
-        this.tableData = uniqBy([...info, ...this.copyData], 'id')
-        this.$refs.plxTable.reloadData(info)
-        this.showTip = true
-      }
-    },
     async getInfo () {
       // this.pageSize = 1000
-      // this.isAdd = true
+      this.showTip = true
       const params = this.$refs.paramSelect.getSelectedSatParams()
       params.forEach(v => {
         v.paramId = v.id
@@ -791,8 +789,9 @@ export default {
           v.isAssociated = false
         })
         // 新增主规则
+        this.total = params.length
         this.tableData = params
-        this.$refs.plxTable.reloadData(params)
+        // this.$refs.plxTable.reloadData(params)
       } else {
         // 新增被关联规则
         if (params.length > 1) {
@@ -960,6 +959,20 @@ export default {
 .visible-param {
   /deep/ .el-table__header-wrapper .el-checkbox {
     display: none;
+  }
+}
+
+.table-dialog {
+  /deep/ .el-dialog__body {
+    padding: 10px 15px;
+    height: 600px;
+    //overflow-y: scroll;
+    position: relative;
+  }
+
+  /deep/ .el-tabs__content {
+    height: 540px;
+    overflow-y: scroll;
   }
 }
 </style>
