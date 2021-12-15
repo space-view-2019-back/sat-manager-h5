@@ -1,5 +1,6 @@
 import axios from 'utils/http'
 import globalVariable from 'utils/globalVariable'
+
 const urlPath = globalVariable.baseUrl.satManager
 
 export default {
@@ -67,9 +68,13 @@ export default {
    * @param type 模板类型 1-指令模板 2-指令块模板 3-数据块模板 4-数据块数据域模板
    * @param id 被删除模板的id
    * */
-  removeTemplate ({ type, id }) {
+  removeTemplate ({
+                    type,
+                    id
+                  }) {
     return axios.post(`${urlPath}/sat-instruction/instructionTemplate/remove`, {
-      type, id
+      type,
+      id
     })
   },
   // 添加或更新数据块模板
@@ -96,6 +101,24 @@ export default {
       startTime: startTime,
       endTime: endTime,
       idSelectedOptionMap: JSON.stringify(idSelectedOptionMap)
+    })
+  },
+  /**
+   * 根据指令模板生成模板指令
+   *
+   * @param satelliteId         卫星id
+   * @param instructionTemplate 指令模板内容
+   * @param startTime           任务开始时间
+   * @param endTime             任务结束时间
+   * @param idSelectedOptionMap key-b_instruction_block_category_detail或b_data_block_type_detail表id value-用户的选项或输入值
+   */
+  generateCustomTemplateInstruction (satelliteId, instructionTemplate, startTime, endTime, idSelectedOptionMap) {
+    return axios.postJson(`${globalVariable.baseUrl.satManager}/sat-instruction/instructionTemplate/generateCustomTemplateInstruction`, {
+      satelliteId: satelliteId,
+      instructionTemplate: instructionTemplate,
+      startTime: startTime,
+      endTime: endTime,
+      idSelectedOptionMap: idSelectedOptionMap
     })
   }
 }
