@@ -25,7 +25,7 @@ export default {
    * 精确分析区域目标可见性分析接口
    */
   analyseAreaVisibility (params) {
-    return axios.postJson(`${globalVariable.baseUrl.mockUrl2}/sat-orekit/orekit/analyseAreaVisibility`, JSON.stringify(params))
+    return axios.postJson(`${globalVariable.baseUrl.satManager}/sat-orekit/orekit/analyseAreaVisibility`, JSON.stringify(params))
   },
   /**
    * 范围分析区域目标可见性分析接口
