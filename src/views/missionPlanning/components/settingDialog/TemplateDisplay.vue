@@ -1,185 +1,229 @@
 <!-- DataTransmissionSetting中的指令模板展示组件 -->
 <template>
-  <el-collapse v-model="activeCollapseItems" @change="onCollapseChange()" v-if="templateDetail">
-    <el-collapse-item
-      v-for="blockCategory in templateDetail.blockCategoryList"
-      :key="blockCategory.id"
-      :name="blockCategory.id">
-      <template slot="title">
-        <span style="font-weight: bold;font-size: 14px">
-          {{ (enums.blockCategory.getLabelByValue(blockCategory.type)) + '_' + blockCategory.name }}
-        </span>
-      </template>
-      <!-- 指令块内容显示 -->
-      <div v-if="blockCategory.type===enums.blockCategory.INSTRUCTION_BLOCK.value">
-        <ux-grid
-          border show-overflow keep-source
-          :data="blockCategory.instructionBlockCategoryDetailList"
-          :highlightCurrentRow="false"
-          :edit-config="{trigger: 'click', mode: 'cell'}"
-          style="width: 100%"
-          :key="uuid">
-          <ux-table-column type="index" title="序号" width="50" align="center"/>
-          <ux-table-column type="index" title="星时偏移基准" width="110" align="center">
-            <template v-slot="scope">
-              <span>{{ enums.offsetTimeType.getLabelByValue(scope.row.offsetTimeType) }}</span>
-            </template>
-          </ux-table-column>
-          <ux-table-column type="index" title="星时偏移量" width="100" align="center">
-            <template v-slot="scope">
-              <span>{{ scope.row.offsetTime }}</span>
-            </template>
-          </ux-table-column>
-          <ux-table-column type="index" title="描述" min-width="240" align="center">
-            <template v-slot="scope">
-              <span>{{ scope.row.description }}</span>
-            </template>
-          </ux-table-column>
-          <ux-table-column field="name" title="内容" min-width="200" align="center"
-                           :edit-render="{autofocus: '.el-input__inner'}">
-            <!-- 非编辑模式 -->
-            <template v-slot="scope">
-              <!-- 固定指令 -->
-              <div v-if="scope.row.instructionType===enums.userOptionType.FIXED_VALUE.value">
-                <span>{{ scope.row.instructionOption }}</span>
-              </div>
-              <!-- 可选指令 -->
-              <div v-if="scope.row.instructionType===enums.userOptionType.SELECTABLE_VALUE.value">
+  <div>
+    <el-collapse v-if="templateDetail" v-model="activeCollapseItems" @change="onCollapseChange()">
+      <el-collapse-item
+        v-for="blockCategory in templateDetail.blockCategoryList"
+        :key="blockCategory.id"
+        :name="blockCategory.id">
+        <template slot="title">
+          <!--        <span style="font-weight: bold;font-size: 14px">-->
+          <!--          {{ (enums.blockCategory.getLabelByValue(blockCategory.type)) + '_' + blockCategory.name }}-->
+          <!--        </span>-->
+          <div style="font-weight: bold;font-size: 14px;display: flex;justify-content: space-between;width: 96%;">
+            <span>{{ (enums.blockCategory.getLabelByValue(blockCategory.type)) + '_' + blockCategory.name }}</span>
+            <el-button
+              v-if="blockCategory.type===enums.blockCategory.INSTRUCTION_BLOCK.value"
+              type="text"
+              @click.stop="onCustomDialogOpen(blockCategory)">
+              自定义输入
+            </el-button>
+          </div>
+        </template>
+        <!-- 指令块内容显示 -->
+        <div v-if="blockCategory.type===enums.blockCategory.INSTRUCTION_BLOCK.value">
+          <ux-grid
+            :key="uuid" :data="blockCategory.instructionBlockCategoryDetailList" :edit-config="{trigger: 'click', mode: 'cell'}"
+            :highlightCurrentRow="false"
+            border
+            keep-source
+            :ref= "`displayTable${blockCategory.id}`"
+            show-overflow
+            style="width: 100%">
+            <ux-table-column align="center" title="序号" type="index" width="50"/>
+            <ux-table-column field="offsetTimeType" align="center" edit-render title="星时偏移基准" width="110">
+              <template v-slot:edit="scope">
+                <el-select v-model="scope.row.offsetTimeType">
+                  <el-option v-for="item in offsetTimeType" :key="item.value" :label="item.label"
+                             :value="item.value"></el-option>
+                </el-select>
+              </template>
+              <template v-slot="{ row }">
                 <el-input
                   suffix-icon="el-icon-arrow-down"
                   :disabled="true"
-                  :value="userOptions[scope.row.id]"
+                  :value="enums.offsetTimeType.getLabelByValue(row.offsetTimeType)"
                   style="width: 100%;"
-                  :placeholder="scope.row.instructionDefault?`选填，默认值：${scope.row.instructionDefault}`:'必填'"
                 />
-              </div>
-              <!-- 用户自定义输入 -->
-              <div v-if="scope.row.instructionType===enums.userOptionType.INPUT_VALUE.value">
+              </template>
+            </ux-table-column>
+            <ux-table-column align="center" :edit-render="{autofocus: '.el-input__inner'}" field="offsetTime" title="星时偏移量" width="100">
+              <template v-slot:edit="scope">
+                <el-input v-model="scope.row.offsetTime"></el-input>
+              </template>
+              <template v-slot="{ row }">
                 <el-input
+                  suffix-icon="el-icon-arrow-down"
                   :disabled="true"
-                  :value="userOptions[scope.row.id]"
-                  :placeholder="(scope.row.instructionDefault?`选填，默认值${scope.row.instructionDefault}`:'必填')+'，十六进制'"
+                  v-model="row.offsetTime"
+                  style="width: 100%;"
                 />
-              </div>
-            </template>
-
-            <!-- 编辑模式 -->
-            <template v-slot:edit="scope">
-              <!-- 固定指令 -->
-              <div v-if="scope.row.instructionType===enums.userOptionType.FIXED_VALUE.value">
-                <span>{{ scope.row.instructionOption }}</span>
-              </div>
-              <!-- 可选指令 -->
-              <div v-if="scope.row.instructionType===enums.userOptionType.SELECTABLE_VALUE.value">
-                <el-select
-                  v-model="userOptions[scope.row.id]"
-                  @change="onUserOptionsChange($event,scope.row)"
-                  style="width: 100%;">
-                  <el-option
-                    v-for="item in Object.keys(JSON.parse(scope.row.instructionOption))"
-                    :label="item"
-                    :value="item"
-                    :key="item.id">
-                  </el-option>
-                </el-select>
-              </div>
-              <!-- 用户自定义输入 -->
-              <div v-if="scope.row.instructionType===enums.userOptionType.INPUT_VALUE.value">
-                <el-input
-                  v-model="userOptions[scope.row.id]"
-                  @input="onUserOptionChange($event,scope.row)"
-                />
-              </div>
-            </template>
-          </ux-table-column>
-        </ux-grid>
-      </div>
-
-      <!-- 数据块内容显示 -->
-      <div v-else-if="blockCategory.type===enums.blockCategory.DATA_BLOCK.value">
-        <div v-for="(categoryType,index) in blockCategory.dataBlockInstructionCategoryTypeList" :key="categoryType.id">
-          <div>数据块内容{{ index }}：{{ categoryType.description }}</div>
-          <div>虚拟信道号：{{ categoryType.channelCode }}</div>
-          <div>星时偏移基准：{{ enums.offsetTimeType.getLabelByValue(categoryType.offsetTimeType) }}</div>
-          <div>星时偏移量：{{ categoryType.offsetTime }}</div>
-          <ux-grid border show-overflow keep-source
-                   :data="categoryType.dataBlockType.dataBlockTypeDetailList"
-                   :highlightCurrentRow="false"
-                   :edit-config="{trigger: 'click', mode: 'cell'}"
-                   :key="uuid">
-            <ux-table-column type="index" title="序号" width="50" align="center"/>
-            <ux-table-column title="字节位置" field="byteOffset" width="80" align="center"/>
-            <ux-table-column title="字节长度" field="byteLength" width="80" align="center"/>
-            <ux-table-column title="描述" field="description" min-width="240" align="center"/>
-            <ux-table-column field="name" title="内容" min-width="230" align="center"
-                             :edit-render="{autofocus: '.el-input__inner'}">
+              </template>
+            </ux-table-column>
+            <ux-table-column align="center" field="description" min-width="240" title="描述">
+              <template v-slot="scope">
+                <span>{{ scope.row.description }}</span>
+              </template>
+            </ux-table-column>
+            <ux-table-column :edit-render="{autofocus: '.el-input__inner'}" align="center" field="name" min-width="200"
+                             title="内容">
               <!-- 非编辑模式 -->
               <template v-slot="scope">
-                <!-- 固定数据块 -->
-                <div v-if="scope.row.valueType===enums.userOptionType.FIXED_VALUE.value">
-                  <span>{{ scope.row.valueOption }}</span>
+                <!-- 固定指令 -->
+                <div v-if="scope.row.instructionType===enums.userOptionType.FIXED_VALUE.value">
+                  <span>{{ scope.row.instructionOption }}</span>
                 </div>
-                <!-- 可选数据块 -->
-                <div v-if="scope.row.valueType===enums.userOptionType.SELECTABLE_VALUE.value">
+                <!-- 可选指令 -->
+                <div v-if="scope.row.instructionType===enums.userOptionType.SELECTABLE_VALUE.value">
                   <el-input
-                    suffix-icon="el-icon-arrow-down"
                     :disabled="true"
+                    :placeholder="scope.row.instructionDefault?`选填，默认值：${scope.row.instructionDefault}`:'必填'"
                     :value="userOptions[scope.row.id]"
                     style="width: 100%;"
-                    :placeholder="scope.row.valueDefault?`选填，默认值：${scope.row.valueDefault}`:'必填'"
+                    suffix-icon="el-icon-arrow-down"
                   />
                 </div>
                 <!-- 用户自定义输入 -->
-                <div v-if="scope.row.valueType===enums.userOptionType.INPUT_VALUE.value">
+                <div v-if="scope.row.instructionType===enums.userOptionType.INPUT_VALUE.value">
                   <el-input
                     :disabled="true"
+                    :placeholder="(scope.row.instructionDefault?`选填，默认值${scope.row.instructionDefault}`:'必填')+'，十六进制'"
                     :value="userOptions[scope.row.id]"
-                    :placeholder="(scope.row.valueDefault?`选填，默认值${scope.row.valueDefault}`:'必填')+'，十六进制'"
                   />
                 </div>
               </template>
 
               <!-- 编辑模式 -->
               <template v-slot:edit="scope">
-                <!-- 固定数据块 -->
-                <div v-if="scope.row.valueType===enums.userOptionType.FIXED_VALUE.value">
-                  <span>{{ scope.row.valueOption }}</span>
+                <!-- 固定指令 -->
+                <div v-if="scope.row.instructionType===enums.userOptionType.FIXED_VALUE.value">
+                  <span>{{ scope.row.instructionOption }}</span>
                 </div>
-                <!-- 可选数据块 -->
-                <div v-if="scope.row.valueType===enums.userOptionType.SELECTABLE_VALUE.value">
+                <!-- 可选指令 -->
+                <div v-if="scope.row.instructionType===enums.userOptionType.SELECTABLE_VALUE.value">
                   <el-select
-                    v-model="userOptions[scope.row.id]" placeholder="请选择可选数据"
-                    @change="onUserOptionsChange($event,scope.row)"
-                    style="width: 100%;">
+                    v-model="userOptions[scope.row.id]"
+                    style="width: 100%;"
+                    @change="onUserOptionsChange($event,scope.row)">
                     <el-option
-                      v-for="item in Object.keys(JSON.parse(scope.row.valueOption))"
+                      v-for="item in Object.keys(JSON.parse(scope.row.instructionOption))"
+                      :key="item.id"
                       :label="item"
-                      :value="item"
-                      :key="item.id"/>
+                      :value="item">
+                    </el-option>
                   </el-select>
                 </div>
                 <!-- 用户自定义输入 -->
-                <div v-if="scope.row.valueType===enums.userOptionType.INPUT_VALUE.value">
+                <div v-if="scope.row.instructionType===enums.userOptionType.INPUT_VALUE.value">
                   <el-input
-                    :placeholder="scope.row.description"
                     v-model="userOptions[scope.row.id]"
-                    @input="onUserOptionsChange($event,scope.row)"
+                    @input="onUserOptionChange($event,scope.row)"
                   />
                 </div>
               </template>
             </ux-table-column>
           </ux-grid>
-          <el-divider/>
         </div>
+
+        <!-- 数据块内容显示 -->
+        <div v-else-if="blockCategory.type===enums.blockCategory.DATA_BLOCK.value">
+          <div v-for="(categoryType,index) in blockCategory.dataBlockInstructionCategoryTypeList"
+               :key="categoryType.id">
+            <div>数据块内容{{ index }}：{{ categoryType.description }}</div>
+            <div>虚拟信道号：{{ categoryType.channelCode }}</div>
+            <div>星时偏移基准：{{ enums.offsetTimeType.getLabelByValue(categoryType.offsetTimeType) }}</div>
+            <div>星时偏移量：{{ categoryType.offsetTime }}</div>
+            <ux-grid :key="uuid" :data="categoryType.dataBlockType.dataBlockTypeDetailList" :edit-config="{trigger: 'click', mode: 'cell'}"
+                     :highlightCurrentRow="false"
+                     border
+                     keep-source
+                     show-overflow>
+              <ux-table-column align="center" title="序号" type="index" width="50"/>
+              <ux-table-column align="center" field="byteOffset" title="字节位置" width="80"/>
+              <ux-table-column align="center" field="byteLength" title="字节长度" width="80"/>
+              <ux-table-column align="center" field="description" min-width="240" title="描述"/>
+              <ux-table-column :edit-render="{autofocus: '.el-input__inner'}" align="center" field="name" min-width="230"
+                               title="内容">
+                <!-- 非编辑模式 -->
+                <template v-slot="scope">
+                  <!-- 固定数据块 -->
+                  <div v-if="scope.row.valueType===enums.userOptionType.FIXED_VALUE.value">
+                    <span>{{ scope.row.valueOption }}</span>
+                  </div>
+                  <!-- 可选数据块 -->
+                  <div v-if="scope.row.valueType===enums.userOptionType.SELECTABLE_VALUE.value">
+                    <el-input
+                      :disabled="true"
+                      :placeholder="scope.row.valueDefault?`选填，默认值：${scope.row.valueDefault}`:'必填'"
+                      :value="userOptions[scope.row.id]"
+                      style="width: 100%;"
+                      suffix-icon="el-icon-arrow-down"
+                    />
+                  </div>
+                  <!-- 用户自定义输入 -->
+                  <div v-if="scope.row.valueType===enums.userOptionType.INPUT_VALUE.value">
+                    <el-input
+                      :disabled="true"
+                      :placeholder="(scope.row.valueDefault?`选填，默认值${scope.row.valueDefault}`:'必填')+'，十六进制'"
+                      :value="userOptions[scope.row.id]"
+                    />
+                  </div>
+                </template>
+
+                <!-- 编辑模式 -->
+                <template v-slot:edit="scope">
+                  <!-- 固定数据块 -->
+                  <div v-if="scope.row.valueType===enums.userOptionType.FIXED_VALUE.value">
+                    <span>{{ scope.row.valueOption }}</span>
+                  </div>
+                  <!-- 可选数据块 -->
+                  <div v-if="scope.row.valueType===enums.userOptionType.SELECTABLE_VALUE.value">
+                    <el-select
+                      v-model="userOptions[scope.row.id]" placeholder="请选择可选数据"
+                      style="width: 100%;"
+                      @change="onUserOptionsChange($event,scope.row)">
+                      <el-option
+                        v-for="item in Object.keys(JSON.parse(scope.row.valueOption))"
+                        :key="item.id"
+                        :label="item"
+                        :value="item"/>
+                    </el-select>
+                  </div>
+                  <!-- 用户自定义输入 -->
+                  <div v-if="scope.row.valueType===enums.userOptionType.INPUT_VALUE.value">
+                    <el-input
+                      v-model="userOptions[scope.row.id]"
+                      :placeholder="scope.row.description"
+                      @input="onUserOptionsChange($event,scope.row)"
+                    />
+                  </div>
+                </template>
+              </ux-table-column>
+            </ux-grid>
+            <el-divider/>
+          </div>
+        </div>
+      </el-collapse-item>
+    </el-collapse>
+    <el-dialog :visible.sync="customDialog.isVisible" append-to-body title="自定义模板内容">
+      <el-input
+        v-model="customDialog.content"
+        :autosize="{ minRows: 20, maxRows: 20}"
+        :placeholder="customDialog.placeholder"
+        type="textarea"/>
+      <div slot="footer" class="dialog-footer">
+        <el-button @click="customDialog.isVisible = false">取 消</el-button>
+        <el-button type="primary" @click="onCustomDialogConfirm">确 定</el-button>
       </div>
-    </el-collapse-item>
-  </el-collapse>
+    </el-dialog>
+  </div>
 </template>
 
 <script>
 import enums from '../../enums/enums'
 import arrayUtil from 'utils/arrayUtil'
 
+console.log(enums)
 export default {
   props: {
     templateDetail: {
@@ -191,7 +235,31 @@ export default {
       activeCollapseItems: [],
       userOptions: {},
       uuid: '',
-      enums: enums
+      enums: enums,
+      activeItems: [],
+      offsetTimeType: [
+        {
+          label: '任务开始时间',
+          value: 1
+        }, {
+          label: '任务结束时间',
+          value: 2
+        }
+      ],
+      customDialog: {
+        isVisible: false,
+        content: null,
+        blockCategory: null,
+        placeholder: '-1200  对日定向地影期对地为禁能  5653AAAA\n' +
+          '-620  相对程控序列0_双相机成像任务开始_610s  2C010066\n' +
+          '-4  可见曝光时间2000ms  0F994C26\n' +
+          '-2  紫外曝光时间4000ms  0D99984C\n' +
+          'T0  可见光相机成像  0F1100AA\n' +
+          '+1  紫外相机成像  0D1100AA\n' +
+          '+181  可见光相机待机  0F3300AA\n' +
+          '+182  紫外相机待机  0D3300AA\n' +
+          '+183  相对程控序列1_成像任务结束  2C010166'
+      }
     }
   },
   methods: {
@@ -218,6 +286,51 @@ export default {
      */
     setUserOptions (userOptions) {
       this.userOptions = userOptions
+    },
+    /**
+     * 模板自定义编辑框打开触发事件
+     */
+    onCustomDialogOpen (blockCategory) {
+      this.customDialog = {
+        isVisible: true,
+        content: '',
+        blockCategory: this.$objectUtil.deepClone(blockCategory),
+        placeholder: this.customDialog.placeholder
+      }
+    },
+    /**
+     * 模板自定义编辑框确定触发事件
+     */
+    onCustomDialogConfirm () {
+      let {
+        content,
+        blockCategory
+      } = this.customDialog
+
+      let type = blockCategory.type
+      let categoryDetails
+      if (type === enums.blockCategory.INSTRUCTION_BLOCK.value) {
+        categoryDetails = blockCategory.instructionBlockCategoryDetailList = []
+
+        let items = content.split('\n')
+        items.forEach(item => {
+          item.match('(.*?)\\s+(.*?)\\s+(.*)(\\n?)')
+          let timeOffset = RegExp.$1.replace('T0', 0)
+          categoryDetails.push({
+            description: RegExp.$2,
+            instructionOption: RegExp.$3,
+            instructionType: 1,
+            offsetTimeType: 1,
+            offsetTime: timeOffset
+          })
+        })
+      }
+      let blockCategoryList = this.templateDetail.blockCategoryList
+      console.log(blockCategoryList)
+      let blockIndex = blockCategoryList.findIndex(item => item.id === blockCategory.id)
+      blockCategoryList.splice(blockIndex, 1, blockCategory)
+      this.$toastUtil.showSuccessMessage('指令模板临时变更成功！')
+      this.customDialog.isVisible = false
     }
   },
   watch: {
@@ -234,7 +347,7 @@ export default {
 }
 </script>
 
-<style rel="stylesheet/scss" lang="scss" scoped>
+<style lang="scss" rel="stylesheet/scss" scoped>
 /deep/ .el-collapse-item__content {
   padding-bottom: 0;
 }
