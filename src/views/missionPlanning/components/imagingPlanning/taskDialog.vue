@@ -85,7 +85,6 @@
           <el-form-item label="指定测控圈次" required>
             <el-switch v-model="currentTask.isNeedTelemetryPlan"/>
           </el-form-item>
-
           <el-form-item v-if="!!currentTask.isNeedTelemetryPlan" label="测控圈次" required>
             <el-link
               type="primary"
@@ -253,41 +252,26 @@ export default {
     },
     async createTask () {
       let {
-        id,
-        scheduledStartTime,
-        scheduledEndTime,
-        telemetryPlan,
-        isNeedInstruction,
-        templateId,
-        description,
-        actualStartTime,
-        actualEndTime,
         rollAngle,
-        headingAngle = 0,
-        pitchAngle = 0,
-        type = []
+        type = [],
+        templateId,
+        templateDetail,
+        telemetryPlan
       } = this.currentTask
       if (!rollAngle) {
         this.$message.warning('必须设置侧摆角!')
         return
       }
-      let params = {
-        id: id,
-        satelliteId: this.satellite.id,
-        scheduledStartTime,
-        scheduledEndTime,
-        telemetryPlanId: telemetryPlan ? telemetryPlan.id : null,
-        isNeedInstruction,
-        templateId,
-        templateOptions: templateId ? this.$refs.templateDisplay.getUserOptions() : null,
-        description,
-        actualStartTime,
-        actualEndTime,
-        rollAngle,
-        headingAngle,
-        pitchAngle,
-        type: type.join(',')
-      }
+
+      const templateOptions = templateId && templateDetail ? this.$refs.templateDisplay.getUserOptions() : {}
+      let params = this.currentTask
+      params.instructionTemplate = params.templateDetail || []
+      delete params.templateDetail
+      params.type = type.join(',')
+      params.satelliteId = this.satellite.id
+      params.telemetryPlanId = telemetryPlan?.id
+      params.templateOptions = templateOptions
+      params.satelliteId = this.satellite.id
       this.$emit('setTaskInfo', { params, planRow: this.planRow })
       this.visible = false
     },

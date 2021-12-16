@@ -194,6 +194,7 @@ export default {
   },
   mounted () {
     this.$EventBus.$on('imagingTaskEditDialog', async (row) => {
+      await this.getInstructionTemplates()
       this.mode = 'create'
       if (row) {
         this.mode = 'update'
@@ -207,27 +208,28 @@ export default {
           this.$set(this.currentTask, 'type', tempTask.type.split(','))
         }
         if (tempTask.telemetryPlan) {
-          this.currentTask.isNeedTelemetryPlan = true
+          this.$set(this.currentTask, 'isNeedTelemetryPlan', true)
           this.$set(this.currentTask, 'telemetryPlan', tempTask.telemetryPlan)
           if (tempTask.telemetryPlanId) {
-            this.currentTask.isNeedInstruction = true
-            this.onTemplateChange()
+            this.$set(this.currentTask, 'isNeedInstruction', true)
+            this.$set(this.currentTask, 'templateId', tempTask.templateId)
+            await this.onTemplateChange()
             this.$nextTick(() => {
-              let templateOptions = JSON.parse(this.currentTask.templateConfig)
+              let templateOptions = JSON.parse(this.currentTask.templateConfig || {})
               this.currentTask.templateOptions = templateOptions
               setTimeout(() => {
                 if (templateOptions) this.$refs.templateDisplay.setUserOptions(templateOptions)
-              }, 1500)
+              }, 1000)
             })
           }
         }
         this.isShowButton = true
       } else {
+        this.currentTask = {}
         this.isShowButton = false
       }
       this.visible = true
       await this.getSatelliteOptions()
-      await this.getInstructionTemplates()
       await this.getStationOptions()
     })
   },
@@ -270,7 +272,8 @@ export default {
       if (!templateId) {
         return
       }
-      this.currentTask.templateDetail = this.option.templates.find(item => item.id === templateId)
+      const templateDetail = this.option.templates.find(item => item.id === templateId)
+      this.$set(this.currentTask, 'templateDetail', templateDetail)
     },
     /**
      * 删除数传任务
@@ -285,38 +288,22 @@ export default {
     },
     async createTask () {
       let {
-        id,
-        scheduledStartTime,
-        scheduledEndTime,
+        type = [],
         telemetryPlan,
-        isNeedInstruction,
         templateId,
-        description,
-        actualStartTime,
-        actualEndTime,
-        rollAngle,
-        headingAngle = 0,
-        pitchAngle = 0,
-        type = []
+        templateDetail
       } = this.currentTask
-      let params = [{
-        id: id,
-        satelliteId: this.satellite.id,
-        scheduledStartTime,
-        scheduledEndTime,
-        telemetryPlanId: telemetryPlan ? telemetryPlan.id : null,
-        isNeedInstruction,
-        templateId,
-        templateOptions: templateId ? this.$refs.templateDisplay?.getUserOptions() : null,
-        description,
-        actualStartTime,
-        rollAngle,
-        headingAngle,
-        pitchAngle,
-        actualEndTime,
-        type: type.join(',')
-      }]
-      let promise = await ImagingTaskModel.addImagingTask(params)
+      const templateOptions = templateId && templateDetail ? this.$refs.templateDisplay.getUserOptions() : {}
+      let params = this.currentTask
+      params.instructionTemplate = params.templateDetail || []
+      delete params.templateDetail
+      params.type = type.join(',')
+      params.satelliteId = this.satellite.id
+      params.telemetryPlanId = telemetryPlan?.id
+      params.templateOptions = templateOptions
+      params.satelliteId = this.satellite.id
+      const data = [params]
+      let promise = await ImagingTaskModel.addImagingTask(data)
       if (promise.data.status) {
         this.$toastUtil.showSuccessMessage(`成像任务${this.modeMap[this.mode]}成功`)
         this.refreshDataTransmissionTaskTable()
@@ -332,38 +319,20 @@ export default {
     },
     async upDataImaging () {
       let {
-        id,
-        scheduledStartTime,
-        scheduledEndTime,
         telemetryPlan,
-        isNeedInstruction,
         templateId,
-        description,
-        actualStartTime,
-        actualEndTime,
-        rollAngle,
-        headingAngle = 0,
-        pitchAngle = 0,
-        type = []
+        type = [],
+        templateDetail
       } = this.currentTask
-      const templateOptions = templateId && this.templateDetail ? this.$refs.templateDisplay.getUserOptions() : null
-      let params = {
-        id,
-        satelliteId: this.satellite.id,
-        scheduledStartTime,
-        scheduledEndTime,
-        telemetryPlanId: telemetryPlan ? telemetryPlan.id : null,
-        isNeedInstruction,
-        templateId,
-        templateOptions,
-        description,
-        actualStartTime,
-        rollAngle,
-        headingAngle,
-        pitchAngle,
-        actualEndTime,
-        type: type.join(',')
-      }
+      const templateOptions = templateId && templateDetail ? this.$refs.templateDisplay.getUserOptions() : null
+      let params = this.currentTask
+      params.instructionTemplate = params.templateDetail || []
+      delete params.templateDetail
+      params.type = type.join(',')
+      params.telemetryPlanId = telemetryPlan?.id
+      params.satelliteId = this.satellite.id
+      params.templateOptions = templateOptions
+      // const data = [params]
       let promise = await ImagingTaskModel.updateImagingTask(params)
       if (promise.data.status) {
         this.$toastUtil.showSuccessMessage(`成像任务${this.modeMap[this.mode]}成功`)
