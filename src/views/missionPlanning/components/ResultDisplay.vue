@@ -125,6 +125,7 @@ export default {
       this.$set(task, 'startTime', setting.taskStartTime)
       this.$set(task, 'endTime', setting.taskEndTime)
       this.$set(task, 'settings', setting)
+      this.$set(task, 'instructionTemplate', setting.instructionTemplate)
       this.$EventBus.$emit('resetDataTransmissionSetting')
     })
   },
@@ -221,6 +222,7 @@ export default {
       let params = []
       tasks.forEach(task => {
         params.push({
+          instructionTemplate: task.instructionTemplate,
           satelliteId: this.satellite.id,
           scheduledStartTime: task.startTime,
           scheduledEndTime: task.endTime,
