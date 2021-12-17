@@ -8,7 +8,8 @@
               数传数据接收进度
             </el-col>
             <el-col :span="16">
-              <el-progress :percentage="showLength" :stroke-width="14" :text-inside="true" color="#409eff"></el-progress>
+              <el-progress :percentage="showLength" :stroke-width="14" :text-inside="true"
+                           color="#409eff"></el-progress>
             </el-col>
           </el-row>
         </div>
@@ -18,7 +19,8 @@
               数传数据推送进度
             </el-col>
             <el-col :span="16">
-              <el-progress :percentage="showLength" :stroke-width="14" :text-inside="true" color="#409eff"></el-progress>
+              <el-progress :percentage="showLength" :stroke-width="14" :text-inside="true"
+                           color="#409eff"></el-progress>
             </el-col>
           </el-row>
         </div>
@@ -97,9 +99,11 @@ export default {
       const date2 = moment().subtract(-12, 'hours').format('YYYY-MM-DD HH:mm:ss')
       for (let i = 0; i < ids.length; i++) {
         const data = {
-          satelliteId: ids[i],
-          scheduledStartTime: date1,
-          scheduledEndTime: date2,
+          dataTransmissionTask: {
+            satelliteId: ids[i],
+            scheduledStartTime: date1,
+            scheduledEndTime: date2
+          },
           page: {
             size: 100,
             current: 1
@@ -135,9 +139,11 @@ export default {
   position: relative;
   top: 50px;
 }
+
 /deep/ .el-progress {
   width: calc(100% - 35px);
 }
+
 .table-container {
   width: 100%;
   height: 20vh;

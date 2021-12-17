@@ -343,16 +343,15 @@ export default {
         templateId,
         targetId
       } = this.currentTask
-      let task = this.currentTask
-      console.log(task)
-      task.instructionTemplate = task.templateDetail || []
-      delete task.templateDetail
-      task.satelliteId = this.satellite.id
-      task.telemetryPlanId = telemetryPlan?.id
-      task.templateOptions = templateId
-        ? this.$refs.templateDisplay.getUserOptions()
-        : null
-      task.stationId = targetId
+      this.currentTask.satelliteId = this.satellite.id
+      this.currentTask.telemetryPlanId = telemetryPlan?.id
+      this.currentTask.stationId = targetId
+
+      let task = {
+        dataTransmissionTask: this.currentTask,
+        instructionTemplate: this.currentTask.templateDetail,
+        templateOptions: templateId ? this.$refs.templateDisplay.getUserOptions() : {}
+      }
 
       let promise
       if (this.mode === 'create') {

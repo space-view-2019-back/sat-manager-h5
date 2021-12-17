@@ -172,12 +172,10 @@ export default {
       })
       /* 保存测控任务 */
       if (arrayUtil.isNotEmpty(telemetryPlans)) {
-        // let telemetryPlanPromise = await this.saveTelemetryPlan(telemetryPlans)
         await this.saveTelemetryPlan(telemetryPlans)
       }
       /* 保存数传任务 */
       if (arrayUtil.isNotEmpty(dataTransmissionTasks)) {
-        // let dataTransmissionPromise = await this.saveDataTransmissionTasks(dataTransmissionTasks)
         await this.saveDataTransmissionTasks(dataTransmissionTasks)
       }
 
@@ -221,18 +219,19 @@ export default {
     async saveDataTransmissionTasks (tasks) {
       let params = []
       tasks.forEach(task => {
+        let taskTemp = this.$objectUtil.deepClone(task)
+        taskTemp.satelliteId = this.satellite.id
+        taskTemp.description = '任务规划创建的数传任务'
+        taskTemp.taskType = 2
+        taskTemp.stationId = task.targetId
+        taskTemp.scheduledStartTime = task.startTime
+        taskTemp.scheduledEndTime = task.endTime
+        taskTemp.telemetryPlanId = task.settings.telemetryPlanId
+
         params.push({
-          instructionTemplate: task.instructionTemplate,
-          satelliteId: this.satellite.id,
-          scheduledStartTime: task.startTime,
-          scheduledEndTime: task.endTime,
-          maxElevation: task.maxElevation,
-          minElevation: task.minElevation,
-          telemetryPlanId: task.settings.telemetryPlanId,
-          templateId: task.settings.template.id,
-          templateOptions: task.settings.templateUserOptions,
-          description: '任务规划创建的数传任务',
-          stationId: task.targetId
+          instructionTemplate: taskTemp.instructionTemplate,
+          templateOptions: taskTemp.settings.templateUserOptions,
+          dataTransmissionTask: taskTemp
         })
       })
       await DataTransmissionTaskModel.saveBatch(params)
