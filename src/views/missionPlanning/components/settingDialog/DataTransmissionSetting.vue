@@ -182,9 +182,11 @@ export default {
         this.$toastUtil.showErrorMessage('未选择任务指令模板！')
         return
       }
+      console.log(this.template.detail)
 
       /* 获取用户模板的选项 */
       this.setting.template = tempTemplate
+      this.setting.instructionTemplate = tempTemplate.detail
       this.setting.templateUserOptions = this.$objectUtil.deepClone(this.$refs.templateDisplay.getUserOptions())
       /* 校验用户指令模板选项是否填写完全 */
 
