@@ -301,7 +301,6 @@ export default {
       params.satelliteId = this.satellite.id
       params.telemetryPlanId = telemetryPlan?.id
       params.templateOptions = templateOptions
-      params.satelliteId = this.satellite.id
       const data = [params]
       let promise = await ImagingTaskModel.addImagingTask(data)
       if (promise.data.status) {

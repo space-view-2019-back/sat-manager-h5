@@ -208,11 +208,11 @@ export default {
       isShowButton: true
     }
   },
-  async mounted () {
+  mounted () {
     this.getSatelliteOptions()
-    await this.getInstructionTemplates()
     this.getStationOptions()
-    this.$EventBus.$on('showDataTransmissionTaskEditDialog', task => {
+    this.$EventBus.$on('showDataTransmissionTaskEditDialog', async (task) => {
+      await this.getInstructionTemplates()
       this.mode = 'create'
       this.currentTask = {
         satelliteId: this.satellite.id
@@ -339,37 +339,21 @@ export default {
     },
     async saveOrUpdateTask () {
       let {
-        id,
-        scheduledStartTime,
-        scheduledEndTime,
-        minElevation,
-        maxElevation,
         telemetryPlan,
-        isNeedInstruction,
         templateId,
-        targetId,
-        description,
-        actualStartTime,
-        actualEndTime
+        targetId
       } = this.currentTask
-      let task = {
-        id: id,
-        satelliteId: this.satellite.id,
-        scheduledStartTime: scheduledStartTime,
-        scheduledEndTime: scheduledEndTime,
-        maxElevation: minElevation,
-        minElevation: maxElevation,
-        telemetryPlanId: telemetryPlan ? telemetryPlan.id : null,
-        isNeedInstruction: isNeedInstruction,
-        templateId: templateId,
-        templateOptions: templateId
-          ? this.$refs.templateDisplay.getUserOptions()
-          : null,
-        stationId: targetId,
-        description: description,
-        actualStartTime: actualStartTime,
-        actualEndTime: actualEndTime
-      }
+      let task = this.currentTask
+      console.log(task)
+      task.instructionTemplate = task.templateDetail || []
+      delete task.templateDetail
+      task.satelliteId = this.satellite.id
+      task.telemetryPlanId = telemetryPlan?.id
+      task.templateOptions = templateId
+        ? this.$refs.templateDisplay.getUserOptions()
+        : null
+      task.stationId = targetId
+
       let promise
       if (this.mode === 'create') {
         promise = await DataTransmissionTaskModel.saveBatch([task])
