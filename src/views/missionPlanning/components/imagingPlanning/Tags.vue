@@ -892,7 +892,18 @@ export default {
           return
         }
       }
-      let promise = await ImagingTaskModel.addImagingTask(params)
+
+      let tasks = []
+      params.forEach(param => {
+        let task = {
+          isNeedInstruction: param.isNeedInstruction,
+          instructionTemplate: param.instructionTemplate,
+          templateOptions: param.templateOptions,
+          imagingTask: param
+        }
+        tasks.push(task)
+      })
+      let promise = await ImagingTaskModel.saveBatch(tasks)
       if (promise.data.status) {
         this.$toastUtil.showSuccessMessage('成像任务新增成功')
         // await this.$router.push('/taskManagement')

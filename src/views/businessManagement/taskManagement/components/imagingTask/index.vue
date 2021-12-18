@@ -17,12 +17,12 @@
       <u-table-column align="center" label="预计结束时间" min-width="135" prop="scheduledEndTime"/>
       <u-table-column align="center" label="实际开始时间" min-width="135">
         <template slot-scope="{row}">
-          <span> {{row.actualStartTime ? row.actualStartTime : '无'}} </span>
+          <span> {{ row.actualStartTime ? row.actualStartTime : '无' }} </span>
         </template>
       </u-table-column>
       <u-table-column align="center" label="实际结束时间" min-width="135">
         <template slot-scope="{row}">
-          <span> {{row.actualEndTime ? row.actualEndTime : '无'}} </span>
+          <span> {{ row.actualEndTime ? row.actualEndTime : '无' }} </span>
         </template>
       </u-table-column>
       <u-table-column align="center" label="指令模板" min-width="135" prop="templateName"/>
@@ -115,12 +115,14 @@ export default {
         scheduledEndTime = timeRange[1]
       }
       const query = {
-        satelliteId,
-        scheduledStartTime,
-        scheduledEndTime,
+        imagingTask: {
+          satelliteId,
+          scheduledStartTime,
+          scheduledEndTime
+        },
         page: this.page
       }
-      const res = await ImagingTaskModel.imagingTasklistPaging(query)
+      const res = await ImagingTaskModel.listPaging(query)
       const {
         data: {
           info: {
@@ -136,7 +138,6 @@ export default {
       this.page.current = e
       this.getData()
     },
-    // 删除
     editTask (row) {
       this.$EventBus.$emit('imagingTaskEditDialog', row)
     }

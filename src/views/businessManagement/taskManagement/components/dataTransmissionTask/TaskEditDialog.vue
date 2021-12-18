@@ -348,6 +348,7 @@ export default {
       this.currentTask.stationId = targetId
 
       let task = {
+        isNeedInstruction: this.currentTask.isNeedInstruction,
         dataTransmissionTask: this.currentTask,
         instructionTemplate: this.currentTask.templateDetail,
         templateOptions: templateId ? this.$refs.templateDisplay.getUserOptions() : {}
@@ -374,19 +375,13 @@ export default {
       this.$EventBus.$emit('refreshDataTransmissionTaskTable')
     },
     onScheduledTimeChange () {
-      if (
-        !this.currentPlan.scheduledStartTime ||
-        !this.currentPlan.scheduledEndTime
-      ) {
+      if (!this.currentPlan.scheduledStartTime || !this.currentPlan.scheduledEndTime) {
         this.currentPlan.scheduledDuration = 0
         return
       }
       let timeEnd = new Date(this.currentPlan.scheduledEndTime).getTime()
       let timeStart = new Date(this.currentPlan.scheduledStartTime).getTime()
-      this.currentPlan.scheduledDuration = (
-        (timeEnd - timeStart) /
-        60000
-      ).toFixed(2)
+      this.currentPlan.scheduledDuration = ((timeEnd - timeStart) / 60000).toFixed(2)
     },
     openPlanSelectPage () {
       this.$refs.PlanSelectPage.openPlanSelectPage()

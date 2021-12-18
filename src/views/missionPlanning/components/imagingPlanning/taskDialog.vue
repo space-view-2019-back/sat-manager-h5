@@ -167,9 +167,18 @@ export default {
         templates: [],
         stations: [],
         type: [
-          { value: '1', label: '周期性任务 ' },
-          { value: '2', label: '一次性任务 ' },
-          { value: '3', label: '应急任务 ' }
+          {
+            value: '1',
+            label: '周期性任务 '
+          },
+          {
+            value: '2',
+            label: '一次性任务 '
+          },
+          {
+            value: '3',
+            label: '应急任务 '
+          }
         ]
       },
       currentTask: {},
@@ -189,7 +198,10 @@ export default {
     this.$EventBus.$on('imagingTaskEditDialog', async (row) => {
       this.mode = 'create'
       console.log(row)
-      const { startTime, endTime } = row
+      const {
+        startTime,
+        endTime
+      } = row
       this.currentTask = {}
       this.planRow = row
       this.currentTask.scheduledStartTime = startTime
@@ -272,7 +284,10 @@ export default {
       params.telemetryPlanId = telemetryPlan?.id
       params.templateOptions = templateOptions
       params.satelliteId = this.satellite.id
-      this.$emit('setTaskInfo', { params, planRow: this.planRow })
+      this.$emit('setTaskInfo', {
+        params,
+        planRow: this.planRow
+      })
       this.visible = false
     },
     onConfirm () {
@@ -291,7 +306,7 @@ export default {
       this.$refs.PlanSelectPage.openPlanSelectPage()
     },
     onPlanSelected (plan) {
-      this.currentTask.telemetryPlan = plan
+      this.$set(this.currentTask, 'telemetryPlan', plan)
       this.$toastUtil.showMessage('测控圈次变更成功！', 'success')
     }
   },

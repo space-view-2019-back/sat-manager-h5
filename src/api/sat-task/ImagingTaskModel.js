@@ -7,25 +7,25 @@ export default {
   /**
    * 成像任务批量查询
    */
-  imagingTasklistPaging (data) {
+  listPaging (data) {
     return axios.postJson(`${BaseUrl}/sat-task/imagingTask/listPaging`, data)
   },
   /**
    * 成像任务删除
    */
-  delImagingTask (taskId) {
+  delete (taskId) {
     return axios.post(`${BaseUrl}/sat-task/imagingTask/delete`, { taskId })
   },
   /**
    * 成像任务批量添加
    */
-  addImagingTask (data) {
+  saveBatch (data) {
     return axios.postJson(`${BaseUrl}/sat-task/imagingTask/saveBatch`, data)
   },
   /**
    * 成像任务修改
    */
-  updateImagingTask (data) {
+  update (data) {
     return axios.postJson(`${BaseUrl}/sat-task/imagingTask/update`, data)
   }
 }

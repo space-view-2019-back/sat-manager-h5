@@ -81,7 +81,7 @@
           </el-form-item>
 
           <el-form-item label="指定测控圈次" required>
-            <el-switch v-model="currentTask.isNeedTelemetryPlan"/>
+            <el-switch v-model="currentTask.isNeedTelemetryPlan" @change="onNeedTelemetryPlanChange"/>
           </el-form-item>
 
           <el-form-item v-if="!!currentTask.isNeedTelemetryPlan" label="测控圈次" required>
@@ -183,9 +183,18 @@ export default {
         templates: [],
         stations: [],
         type: [
-          { value: '1', label: '周期性任务 ' },
-          { value: '2', label: '一次性任务 ' },
-          { value: '3', label: '应急任务 ' }
+          {
+            value: '1',
+            label: '周期性任务 '
+          },
+          {
+            value: '2',
+            label: '一次性任务 '
+          },
+          {
+            value: '3',
+            label: '应急任务 '
+          }
         ]
       },
       currentTask: {},
@@ -258,6 +267,22 @@ export default {
       this.option.templates = promise.data.info
     },
     /**
+     * 是否指定测控圈次
+     */
+    onNeedTelemetryPlanChange () {
+      let {
+        isNeedTelemetryPlan
+      } = this.currentTask
+      /* 若无需测控圈次，清空圈次和指令模板信息 */
+      if (!isNeedTelemetryPlan) {
+        this.currentTask.telemetryPlanId = null
+        this.currentTask.telemetryPlan = null
+        this.currentTask.templateId = null
+        this.currentTask.templateOptions = null
+        this.$set(this.currentTask, 'isNeedInstruction', false)
+      }
+    },
+    /**
      * 获取数传可用地面站
      */
     async getStationOptions () {
@@ -279,7 +304,7 @@ export default {
      * 删除数传任务
      */
     async removeCurrentTask () {
-      let promise = await ImagingTaskModel.delImagingTask(this.currentTask.id)
+      let promise = await ImagingTaskModel.delete(this.currentTask.id)
       if (promise.data.status) {
         this.$toastUtil.showMessage('数传任务删除成功！', 'success')
         this.visible = false
@@ -294,15 +319,20 @@ export default {
         templateDetail
       } = this.currentTask
       const templateOptions = templateId && templateDetail ? this.$refs.templateDisplay.getUserOptions() : {}
-      let params = this.currentTask
-      params.instructionTemplate = params.templateDetail || []
-      delete params.templateDetail
-      params.type = type.join(',')
-      params.satelliteId = this.satellite.id
-      params.telemetryPlanId = telemetryPlan?.id
-      params.templateOptions = templateOptions
-      const data = [params]
-      let promise = await ImagingTaskModel.addImagingTask(data)
+
+      let taskTemp = this.$objectUtil.deepClone(this.currentTask)
+      delete this.currentTask.templateDetail
+      taskTemp.type = type.join(',')
+      taskTemp.satelliteId = this.satellite.id
+      taskTemp.telemetryPlanId = telemetryPlan?.id
+      let params = {
+        isNeedInstruction: taskTemp.isNeedInstruction,
+        imagingTask: taskTemp,
+        instructionTemplate: taskTemp.templateDetail,
+        templateOptions: templateOptions
+      }
+
+      let promise = await ImagingTaskModel.saveBatch([params])
       if (promise.data.status) {
         this.$toastUtil.showSuccessMessage(`成像任务${this.modeMap[this.mode]}成功`)
         this.refreshDataTransmissionTaskTable()
@@ -313,26 +343,31 @@ export default {
       if (this.mode === 'create') {
         this.createTask()
       } else {
-        this.upDataImaging()
+        this.updateTask()
       }
     },
-    async upDataImaging () {
+    async updateTask () {
       let {
         telemetryPlan,
         templateId,
         type = [],
         templateDetail
       } = this.currentTask
-      const templateOptions = templateId && templateDetail ? this.$refs.templateDisplay.getUserOptions() : null
-      let params = this.currentTask
-      params.instructionTemplate = params.templateDetail || []
-      delete params.templateDetail
-      params.type = type.join(',')
-      params.telemetryPlanId = telemetryPlan?.id
-      params.satelliteId = this.satellite.id
-      params.templateOptions = templateOptions
-      // const data = [params]
-      let promise = await ImagingTaskModel.updateImagingTask(params)
+      const templateOptions = templateId && templateDetail ? this.$refs.templateDisplay.getUserOptions() : {}
+
+      let taskTemp = this.$objectUtil.deepClone(this.currentTask)
+      delete this.currentTask.templateDetail
+      taskTemp.type = type.join(',')
+      taskTemp.telemetryPlanId = telemetryPlan?.id
+      taskTemp.satelliteId = this.satellite.id
+      let params = {
+        isNeedInstruction: taskTemp.isNeedInstruction,
+        imagingTask: taskTemp,
+        instructionTemplate: taskTemp.templateDetail,
+        templateOptions: templateOptions
+      }
+
+      let promise = await ImagingTaskModel.update(params)
       if (promise.data.status) {
         this.$toastUtil.showSuccessMessage(`成像任务${this.modeMap[this.mode]}成功`)
         this.refreshDataTransmissionTaskTable()
@@ -355,7 +390,7 @@ export default {
       this.$refs.PlanSelectPage.openPlanSelectPage()
     },
     onPlanSelected (plan) {
-      this.currentTask.telemetryPlan = plan
+      this.$set(this.currentTask, 'telemetryPlan', plan)
       this.$toastUtil.showMessage('测控圈次变更成功！', 'success')
     }
   },
