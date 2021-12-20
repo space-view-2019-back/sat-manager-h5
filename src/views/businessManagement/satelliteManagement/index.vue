@@ -201,31 +201,13 @@ export default {
       satelliteModel.addOrUpdateSatellite(vm.form).then(res => {
         const {
           data: {
-            info: satelliteId,
             status
           }
         } = res
         if (status) {
-          const list = vm.robotIdList
-          const arr = []
-          list.forEach(v => {
-            arr.push(v.dingRobotId)
-            v.satelliteId = satelliteId
-          })
-          const data = {
-            id: satelliteId,
-            robotIds: arr
-          }
-          if (list.length > 0) return satelliteModel.addRelation(list)
-          return satelliteModel.removeRobot(data)
+          vm.isVisible = false
+          vm.getData()
         }
-      }).then(res => {
-        if (res.data.status) {
-          vm.$message.success('成功')
-        }
-      }).finally(() => {
-        vm.isVisible = false
-        vm.getData()
       })
       // 卫星关联机器人
     },

@@ -165,11 +165,11 @@ export default {
     return axios.post(`${urlPath}/sat-satellite/satelliteDingRobot/remove`, { data: JSON.stringify(params) })
   },
   /**
-   * 删除机器人
-   * @param id 机器人ID
+   * 删除机器人关联
+   * @param rRobotId 机器人ID
    * */
-  removeDingRobot (id) {
-    return axios.post(`${urlPath}/sat-satellite/dingRobot/remove`, { id })
+  removeDingRobot (rRobotId) {
+    return axios.post(`${urlPath}/sat-satellite/satelliteDingRobot/remove`, { rRobotId })
   },
   /**
    *  查询待添加参数情况

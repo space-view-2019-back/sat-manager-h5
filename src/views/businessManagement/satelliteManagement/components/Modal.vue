@@ -84,12 +84,22 @@
               </el-form-item>
               <el-form-item><h3>机器人配置</h3></el-form-item>
               <el-form-item>
-                <el-table ref="robotTable" :data="robotList" :loading="loading"
-                          @selection-change="handleSelectionChange">
-                  <el-table-column label="机器人名称" prop="remark"/>
-                  <el-table-column label="机器人webhook" prop="webhook"/>
-                  <el-table-column label="机器人自签signKey" prop="signKey"/>
-                  <el-table-column label="选择" type="selection" width="55"/>
+                <el-table ref="robotTable" :data="robotList" :loading="loading">
+                  <el-table-column label="机器人名称" prop="remark">
+                    <template slot-scope="{row}">
+                      <span> {{row.robotInfo.remark}} </span>
+                    </template>
+                  </el-table-column>
+                  <el-table-column label="机器人webhook" prop="webhook">
+                    <template slot-scope="{row}">
+                      <span> {{row.robotInfo.webhook}} </span>
+                    </template>
+                  </el-table-column>>
+                  <el-table-column label="机器人自签signKey" prop="signKey">
+                  <template slot-scope="{row}">
+                    <span> {{row.robotInfo.signKey}} </span>
+                  </template>
+                  </el-table-column>>
                   <el-table-column width="120">
                     <template slot-scope="{row}">
                       <el-button type="text" @click="updateRobot(row)">修改</el-button>
@@ -611,18 +621,19 @@ export default {
         }
       })
     }, // 多选
-    handleSelectionChange (e) {
-      const arr = []
-      e.forEach(v => {
-        const { id: dingRobotId } = v
-        const data = {
-          dingRobotId
-        }
-        arr.push(data)
-      })
-      this.satelliteAsRobot = arr
-      this.$emit('sonEvent', 'satelliteAsRobot', arr)
-    }, // 设置机器人多选框
+    // handleSelectionChange (e) {
+    //   const arr = []
+    //   e.forEach(v => {
+    //     const { id: dingRobotId } = v
+    //     const data = {
+    //       dingRobotId
+    //     }
+    //     arr.push(data)
+    //   })
+    //   this.satelliteAsRobot = arr
+    //   this.$emit('sonEvent', 'satelliteAsRobot', arr)
+    // },
+    // 设置机器人多选框
     setCheckSelection () {
       this.robotList.forEach(v => {
         if (v.isBindSatellite) {
@@ -634,6 +645,9 @@ export default {
     }, // 新增机器人
     async addRobotFun () {
       const { id = null } = this.formData
+      if (!this.robotForm.satelliteId) {
+        this.robotForm.satelliteId = id
+      }
       const res = await satelliteModel.addOrUpdateRobot(this.robotForm)
       const { data } = res
       if (data.status) {
@@ -859,13 +873,13 @@ export default {
     },
     // 修改机器人
     updateRobot (row) {
-      this.robotForm = cloneDeep(row)
+      this.robotForm = cloneDeep(row.robotInfo)
       this.visible = true
     },
     // 删除机器人
     async removeDingRobot (row) {
-      const { id } = row
-      const res = await satelliteModel.removeDingRobot(id)
+      const { id: rRobotId } = row
+      const res = await satelliteModel.removeDingRobot(rRobotId)
       const { data: { status } } = res
       if (status) {
         this.$message.success('删除成功')
