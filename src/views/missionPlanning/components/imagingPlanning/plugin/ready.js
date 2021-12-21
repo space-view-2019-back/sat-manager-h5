@@ -17,7 +17,7 @@ class Ready {
       60.0 // 北
     )
     const TDL_YX = new Cesium.WebMapTileServiceImageryProvider({
-      url: 'http://{s}.tianditu.gov.cn/img_w/wmts?service=wmts&request=GetTile&version=1.0.0&LAYER=img&tileMatrixSet=w&TileMatrix={TileMatrix}&TileRow={TileRow}&TileCol={TileCol}&style=default&format=tiles&tk=' + token,
+      url: 'https://{s}.tianditu.gov.cn/img_w/wmts?service=wmts&request=GetTile&version=1.0.0&LAYER=img&tileMatrixSet=w&TileMatrix={TileMatrix}&TileRow={TileRow}&TileCol={TileCol}&style=default&format=tiles&tk=' + token,
       layer: 'img',
       style: 'default',
       format: 'tiles',
@@ -29,7 +29,7 @@ class Ready {
     })
 
     const TDT_SL = new Cesium.WebMapTileServiceImageryProvider({
-      url: 'http://{s}.tianditu.gov.cn/vec_w/wmts?service=wmts&request=GetTile&version=1.0.0&LAYER=vec&tileMatrixSet=w&TileMatrix={TileMatrix}&TileRow={TileRow}&TileCol={TileCol}&style=default&format=tiles&tk=' + token,
+      url: 'https://{s}.tianditu.gov.cn/vec_w/wmts?service=wmts&request=GetTile&version=1.0.0&LAYER=vec&tileMatrixSet=w&TileMatrix={TileMatrix}&TileRow={TileRow}&TileCol={TileCol}&style=default&format=tiles&tk=' + token,
       layer: 'vec',
       style: 'default',
       format: 'tiles',
@@ -77,7 +77,7 @@ class Ready {
     // viewer.imageryLayers.addImageryProvider(this.TDL_YX)
     // viewer.imageryLayers.addImageryProvider(this.GD_TD)
     viewer.imageryLayers.addImageryProvider(new Cesium.UrlTemplateImageryProvider({
-      url: 'http://webst02.is.autonavi.com/appmaptile?x={x}&y={y}&z={z}&lang=zh_cn&size=1&scale=1&style=8',
+      url: 'https://webst02.is.autonavi.com/appmaptile?x={x}&y={y}&z={z}&lang=zh_cn&size=1&scale=1&style=8',
       layer: 'tdtAnnoLayer',
       style: 'default',
       format: 'image/jpeg',
