@@ -229,7 +229,7 @@ export default {
         taskTemp.telemetryPlanId = task.settings.telemetryPlanId
 
         params.push({
-          isNeedInstruction: taskTemp.isNeedInstruction,
+          isNeedInstruction: true,
           instructionTemplate: taskTemp.instructionTemplate,
           templateOptions: taskTemp.settings.templateUserOptions,
           dataTransmissionTask: taskTemp
