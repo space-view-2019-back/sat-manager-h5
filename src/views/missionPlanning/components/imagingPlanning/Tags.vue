@@ -81,8 +81,10 @@
             </template>
           </el-table-column>
           <el-table-column label="云量" prop="">
-            <template>
-              <span>--</span>
+            <template slot-scope="{row}">
+              <el-tooltip class="item" effect="dark" :content="row.cloudData.time || '无'" placement="top">
+                <span>{{ row.cloudData.cloud || '无' }}</span>
+              </el-tooltip>
             </template>
           </el-table-column>
           <el-table-column label="太阳高度角" prop="">

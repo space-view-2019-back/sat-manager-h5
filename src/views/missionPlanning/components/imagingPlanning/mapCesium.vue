@@ -315,6 +315,7 @@ export default {
     },
     // 分析完成返回的数据
     geoJsonList (newData = []) {
+      console.log(newData)
       if (newData.length > 0) {
         const {
           startTime,
@@ -341,7 +342,11 @@ export default {
         const features1 = feature.startAreaGeoJson.features[0]
         const features2 = feature.visibleAreaGeoJson.features[0]
         const features3 = feature.endAreaGeoJson.features[0]
-        features = [{ data: features1 }, { data: features2 }, { data: features3 }]
+        const { startTime, endTime, duration, cloudData } = feature
+        features = [
+          { data: features1, startTime, endTime, duration, cloudData },
+          { data: features2, startTime, endTime, duration, cloudData },
+          { data: features3, startTime, endTime, duration, cloudData }]
         finishDrawClass.loadGeoJson(features, 'echo')
       })
     },
@@ -366,11 +371,6 @@ export default {
     getResult (feature = {}, name) {
       const managers = finishDrawClass._geoMap
       const arr = []
-      const {
-        startTime,
-        endTime,
-        duration
-      } = this
       let num = 0
       managers.forEach((value, key) => {
         const targetArea = name + '结果' + num
@@ -380,6 +380,12 @@ export default {
           data.push(v?.data)
           ids.push(v?.id)
         })
+        const {
+          startTime,
+          endTime,
+          duration,
+          cloudData
+        } = value[0]
         const obj = {
           id: key,
           data,
@@ -388,7 +394,8 @@ export default {
           duration,
           feature,
           targetArea,
-          ids
+          ids,
+          cloudData
         }
         arr.push(obj)
         num += 1

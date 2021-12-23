@@ -284,14 +284,21 @@ export default class DaChDraw {
         const feat = v.data
         const res = this.getDraw(feat, style)
         const { _id: id } = res
-        const createTime =
-          v.createTime || moment().format('YYYY-MM-DD HH:mm:ss') // 当前时间
+        const startTime =
+          v.startTime || moment().format('YYYY-MM-DD HH:mm:ss') // 当前时间
+        const endTime =
+          v.endTime || moment().format('YYYY-MM-DD HH:mm:ss') // 当前时间
+        const cloudData = v.cloudData || {}
+        const duration = v.duration || 0
         const targetArea = v.targetArea || null
         const polyObj = {
           id,
           data: feat,
-          createTime,
-          targetArea
+          startTime,
+          targetArea,
+          endTime,
+          duration,
+          cloudData
         }
         this._drawMap.set(id, polyObj)
         arr.push(polyObj)
