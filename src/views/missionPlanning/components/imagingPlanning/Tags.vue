@@ -83,7 +83,7 @@
           <el-table-column label="云量" prop="">
             <template slot-scope="{row}">
               <el-tooltip class="item" effect="dark" :content="row.cloudData.time || '无'" placement="top">
-                <span>{{ row.cloudData.cloud || '无' }}</span>
+                <span>{{ row.cloudData.cloud }}%</span>
               </el-tooltip>
             </template>
           </el-table-column>
