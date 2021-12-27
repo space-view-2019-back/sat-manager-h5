@@ -196,7 +196,6 @@ export default {
           }
         }))
       })
-      console.log(selectedSatParams)
       this.selectedSatParams = selectedSatParams
       this.selectedParams = selectedParams
     },

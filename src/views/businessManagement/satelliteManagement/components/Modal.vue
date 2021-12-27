@@ -300,13 +300,13 @@
           </el-col>
         </el-row>
         <el-row :gutter="20">
-          <el-col :span="12">
+          <el-col :span="24">
             <el-form-item label="信息类型" required>
-              <el-select v-model="robotForm.level" placeholder="信息类型">
+              <el-select style="width: 100%" v-model="robotForm.msgTypes" multiple placeholder="信息类型">
                 <el-option
                   v-for="item in levelOption"
-                  :key="item.key"
-                  :label="item.label"
+                  :key="item.value"
+                  :label="item.desc"
                   :value="item.value"
                 >
                 </el-option>
@@ -478,15 +478,7 @@ export default {
         label: '正式'
       }], // * 默认普通信息0
       // * 紧急信息1 ，需要@相关负责人
-      levelOption: [{
-        key: 0,
-        value: 0,
-        label: '普通信息'
-      }, {
-        key: 1,
-        value: 1,
-        label: '紧急信息'
-      }],
+      levelOption: [],
       robotList: this.robotData, // 指定卫星与钉钉机器人的关联数组
       satelliteAsRobot: [],
       typeList: typeList, // 查询参数
@@ -534,6 +526,9 @@ export default {
   components: {
     paramSelect
   },
+  created () {
+    this.getMsgTypeList()
+  },
   computed: {
     getLabel () {
       return function (val) {
@@ -543,6 +538,13 @@ export default {
     }
   },
   methods: {
+    async getMsgTypeList () {
+      const res = await satelliteModel.msgTypeList()
+      const { data: { info = [], status } } = res
+      if (status) {
+        this.levelOption = info
+      }
+    },
     handleClose (done) {
       // this.$refs.plxTable?.reloadData([])
       if (this.option) {
@@ -648,9 +650,16 @@ export default {
       if (!this.robotForm.satelliteId) {
         this.robotForm.satelliteId = id
       }
-      const res = await satelliteModel.addOrUpdateRobot(this.robotForm)
+      const params = cloneDeep(this.robotForm)
+      if (!params.msgTypes || params.msgTypes.length < 1) {
+        this.$message.warning('请选择消息类型!')
+        return
+      }
+      params.msgTypes = params.msgTypes.join()
+      const res = await satelliteModel.addOrUpdateRobot(params)
       const { data } = res
       if (data.status) {
+        this.$message.success('成功')
         this.visible = false
         this.$parent.getRobotDetail(id)
       }
@@ -875,7 +884,10 @@ export default {
     },
     // 修改机器人
     updateRobot (row) {
-      this.robotForm = cloneDeep(row.robotInfo)
+      console.log(row.robotInfo)
+      const data = cloneDeep(row.robotInfo)
+      data.msgTypes = data.msgTypes.split(',').map(Number).filter(v => v)
+      this.robotForm = data
       this.visible = true
     },
     // 删除机器人
