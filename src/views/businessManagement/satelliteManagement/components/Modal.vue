@@ -801,6 +801,8 @@ export default {
         params.forEach(v => {
           v.fakeId = new Date().getTime() + random(1111, 9999999)
           v.isAssociated = false
+          v.paramProcDesc = v.procDesc
+          delete v.procDesc
         })
         // 新增主规则
         this.total = params.length
