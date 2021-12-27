@@ -75,14 +75,14 @@ export default {
    * 查询星座卫星信息
    */
   querySatelliteGroup () {
-    return axios.post(`${globalVariable.baseUrl.satManager}/sat-satellite/satellite/querySatelliteGroup`, {})
+    return axios.post(`${urlPath}/sat-satellite/satellite/querySatelliteGroup`, {})
   },
   /**
    * 获取对应卫星的遥测包类型与参数
    * @param satelliteId 卫星id，可不传
    */
   queryParamGroup (satelliteId) {
-    return axios.post(`${globalVariable.baseUrl.satManager}/sat-satellite/satellite/queryParamGroup`, {
+    return axios.post(`${urlPath}/sat-satellite/satellite/queryParamGroup`, {
       satelliteId: satelliteId
     })
   },
@@ -90,13 +90,13 @@ export default {
    * 获取星座、卫星对应的包信息和参数信息
    */
   queryConstellationParamGroup () {
-    return axios.post(`${globalVariable.baseUrl.satManager}/sat-satellite/satellite/queryConstellationParamGroup`, {})
+    return axios.post(`${urlPath}/sat-satellite/satellite/queryConstellationParamGroup`, {})
   },
   /**
    * 根据卫星获取过境时间信息
    */
   telemetryPlan (satelliteId) {
-    return axios.post(`${globalVariable.baseUrl.satManager}/sat-satellite/satellite/telemetryPlan`, {
+    return axios.post(`${urlPath}/sat-satellite/satellite/telemetryPlan`, {
       satelliteId: satelliteId
     })
   },
@@ -104,7 +104,7 @@ export default {
    * 获取上一圈测控圈次或当前正过境测控圈次
    */
   preTelemetryPlan (satelliteId) {
-    return axios.post(`${globalVariable.baseUrl.satManager}/sat-satellite/satellite/preTelemetryPlan`, {
+    return axios.post(`${urlPath}/sat-satellite/satellite/preTelemetryPlan`, {
       satelliteId: satelliteId
     })
   },
@@ -114,7 +114,7 @@ export default {
    */
   // TODO 更改接口地址，接口应该为查询卫星固定属性接口，而不是查询卫星在轨时长。querySatelliteLifeTime > querySatelliteInfo
   getSatelliteInfo (satelliteId) {
-    return axios.post(`${globalVariable.baseUrl.satManager}/sat-satellite/satellite/querySatelliteLifeTime`, {
+    return axios.post(`${urlPath}/sat-satellite/satellite/querySatelliteLifeTime`, {
       satelliteId: satelliteId
     })
   },
@@ -182,6 +182,13 @@ export default {
    * @param: satelliteId 卫星ID
    */
   getInstructionVirtualChannel (satelliteId) {
-    return axios.post(`${globalVariable.baseUrl.satManager}/sat-satellite/satellite/getInstructionVirtualChannel`, { satelliteId })
+    return axios.post(`${urlPath}/sat-satellite/satellite/getInstructionVirtualChannel`, { satelliteId })
+  },
+  /**
+   *  获取卫星指令虚拟信道识别字
+   * @param: satelliteId 卫星ID
+   */
+  msgTypeList () {
+    return axios.post(`${urlPath}/sat-satellite/dingRobot/msgTypeList`, {})
   }
 }
