@@ -159,7 +159,7 @@
               <ux-table-column field="paraCode" min-width="60" title="参数代号"/>
               <ux-table-column edit-render field="ruleType" title="判读规则" width="120">
                 <template v-slot:edit="scope">
-                  <el-select v-model="scope.row.ruleType" @change="$refs.plxTable.updateStatus(scope)">
+                  <el-select v-model="scope.row.ruleType" @change="changeType(scope.row)">
                     <el-option v-for="item in typeList" :key="item.value" :label="item.label"
                                :value="item.value"></el-option>
                   </el-select>
@@ -170,7 +170,10 @@
                 <template v-slot:edit="scope">
                   <template
                     v-if="scope.row.procId === 77">
-                    <el-select v-model="scope.row.ruleDesc" @change="$refs.plxTable.updateStatus(scope)">
+                    <el-select v-model="scope.row.ruleDesc"
+                               collapse-tags
+                               :multiple="scope.row.ruleType === 2 || scope.row.ruleType === 3"
+                    >
                       <el-option v-for="item in paramProcDesc(scope.row)" :key="item.value" :label="item.label"
                                  :value="item.value"></el-option>
                     </el-select>
@@ -179,7 +182,9 @@
                     <el-input v-model="scope.row.ruleDesc"></el-input>
                   </template>
                 </template>
-                <template v-slot="{ row }">{{ getParamProcDescLabel(row) }}</template>
+                <template v-slot="{ row }">
+                    {{ getParamProcDescLabel(row) }}
+                  </template>
               </ux-table-column>
               <ux-table-column edit-render field="errorRange" min-width="100" title="允许最小偏差范围">
                 <template v-slot:edit="scope">
@@ -337,7 +342,7 @@
 <script>
 import satelliteModel from 'api/sat-satellite/SatelliteModel'
 import paramSelect from 'views/paramQuery/components/ParamSelect'
-import { cloneDeep, random } from 'lodash'
+import { cloneDeep, random, isArray } from 'lodash'
 
 export default {
   name: 'Modal',
@@ -501,7 +506,6 @@ export default {
       isAdd: false,
       tableData: [],
       // 保存接口返回的数据，用来判断行是否改变，umyui自带判断方法无法监听下拉框多选数据改变
-      rowTable: [],
       ruleData: [],
       isAddChild: false,
       rowRule: {},
@@ -518,9 +522,6 @@ export default {
       this.$nextTick(() => {
         this.setCheckSelection()
       })
-    },
-    tableData () {
-      this.currentPage = 1
     }
   },
   components: {
@@ -570,8 +571,6 @@ export default {
       const copyRow = cloneDeep(row)
       delete copyRow?._XID
       // 判断是否发生改变
-      // if (!isEqual(copyRow, this.rowTable[index])) {
-      this.rowTable[index] = copyRow
       // 局部保存，并将行数据恢复到初始状态（如果 第二个参数record 为空则不改动行数据，只恢复状态）
       // 必须执行这个，不然下次点击保存，还是保存成功哦！状态没改变哦
       this.$refs.plxTable.reloadRow(row, null, null)
@@ -579,11 +578,15 @@ export default {
       if (!row.satelliteId) {
         row.satelliteId = this.formData.id
       }
-      if (!row.ruleType) {
-        this.$message.warning('判读规则为必选项！')
+      if (!row.ruleType || (!row.ruleDesc || row.ruleDesc.length < 1)) {
+        this.$message.warning('判读规则及描述为必选项！')
         return
       }
       this.$set(row, 'loading', true)
+      const ruleDesc = cloneDeep(row.ruleDesc)
+      if (isArray(ruleDesc)) {
+        row.ruleDesc = ruleDesc.join()
+      }
       try {
         const res = await satelliteModel.saveOrUpdateParamRule(row)
         const { data: { status } } = res
@@ -592,29 +595,16 @@ export default {
             message: '修改成功',
             type: 'success'
           })
-          // 当前是否新增，如果是，新增成功后重新请求表格数据
-          // if (this.isAdd && !row.id) {
-          //   const { visibleData } = this.$refs.plxTable.getTableData()
-          //   const ids = visibleData.map(v => v.paramId).join()
-          //   const { id: satelliteId } = this.formData
-          //   await this.getNewInfo(ids, satelliteId)
-          // }
+        }
+
+        if (isArray(ruleDesc)) {
+          row.ruleDesc = ruleDesc.slice(',')
         }
       } catch (e) {
         this.$message.warning('被关联对象必须选择判读规则，请注意检查!')
       }
       this.$set(row, 'loading', false)
-      // } else {
-      //   // 清除表格激活状态
-      //   this.$refs.plxTable.clearActived().then(() => {
-      //     // 还原行数据
-      //     this.$refs.plxTable.revertData(row)
-      //   })
-      //   this.$message({
-      //     message: '保存失败，你没改变当前行的数据',
-      //     type: 'warning'
-      //   })
-      // }
+      console.log(this.currentPage)
     },
     saveChange () {
       this.$refs.formData.validate(valid => {
@@ -709,6 +699,7 @@ export default {
     },
     async getData () {
       this.pageSize = 10
+      this.currentPage = 1
       this.isAdd = false
       this.query.satelliteId = this.satelliteId
       const res = await satelliteModel.queryAllRule(this.query)
@@ -732,8 +723,13 @@ export default {
           }
         })
         // this.$refs.plxTable.reloadData(info)
-        this.tableData = this.rowTable = cloneDeep(info)
-        // this.tableData = info
+        this.tableData = cloneDeep(info)
+        this.tableData.forEach(v => {
+          if (v.procId === 77 && (v.ruleType === 2 || v.ruleType === 3)) {
+            const data = cloneDeep(v.ruleDesc)
+            v.ruleDesc = data.split(',')
+          }
+        })
       } else {
         this.isSuccess = false
       }
@@ -749,6 +745,7 @@ export default {
     // 搜索判读规则
     async searchCondition () {
       this.useOption = false
+      this.currentPage = 1
       this.showTip = false
       this.queryCondition.satelliteId = this.satelliteId
       const res = await satelliteModel.queryParamRuleByCondition(this.queryCondition)
@@ -768,8 +765,13 @@ export default {
           }
         })
         this.total = info.length
-        // this.tableData = uniqBy([...info, ...this.copyData], 'id')
-        this.tableData = this.rowTable = cloneDeep(info)
+        this.tableData = cloneDeep(info)
+        this.tableData.forEach(v => {
+          if (v.procId === 77 && (v.ruleType === 2 || v.ruleType === 3)) {
+            const data = cloneDeep(v.ruleDesc)
+            v.ruleDesc = data.split(',')
+          }
+        })
         // this.$refs.plxTable.reloadData(info)
       } else {
         this.isSuccess = false
@@ -800,6 +802,7 @@ export default {
     async getInfo () {
       // this.pageSize = 1000
       this.showTip = true
+      this.currentPage = 1
       const params = this.$refs.paramSelect.getSelectedSatParams()
       params.forEach(v => {
         v.paramId = v.id
@@ -811,6 +814,7 @@ export default {
           v.fakeId = new Date().getTime() + random(1111, 9999999)
           v.isAssociated = false
           v.paramProcDesc = v.procDesc
+          v.ruleDesc = null
           delete v.procDesc
         })
         // 新增主规则
@@ -866,6 +870,22 @@ export default {
         return row.ruleDesc
       }
       const arr = this.getArr(str, row)
+      if (row.procId === 77 && (row.ruleType === 2 || row.ruleType === 3)) {
+        if (arr.length > 0 && isArray(row.ruleDesc)) {
+          const label = arr.filter(v => v.value === row.ruleDesc[0])
+          if (label && label.length > 0) {
+            if (row.ruleDesc.length <= 1) {
+              return label[0].label
+            } else {
+              return label[0].label + '+' + (row.ruleDesc.length - 1)
+            }
+          } else {
+            return null
+          }
+        } else {
+          return row.ruleDesc
+        }
+      }
       if (arr.length > 0) {
         const label = arr.filter(v => v.value === row.ruleDesc)
         if (label && label.length > 0) {
@@ -925,6 +945,19 @@ export default {
     openVisible () {
       this.paramVisible = true
       this.isAddChild = false
+    },
+    // 改变类型
+    changeType (row) {
+      let { ruleType, procId, ruleDesc } = row
+      if (procId === 77 && (ruleType === 2 || ruleType === 3)) {
+        row.ruleDesc = []
+      } else {
+        if (isArray(ruleDesc) && ruleDesc.length === 1) {
+          row.ruleDesc = ruleDesc.join()
+        } else {
+          row.ruleDesc = null
+        }
+      }
     }
   }
 }
