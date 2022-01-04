@@ -16,12 +16,12 @@
       <el-row>
         <el-col :span="12">
           <el-form-item label="经度" prop="longitude">
-            <el-input v-model.number="formData.longitude"></el-input>
+            <el-input v-model="formData.longitude"></el-input>
           </el-form-item>
         </el-col>
         <el-col :span="12">
           <el-form-item label="纬度" prop="latitude">
-            <el-input v-model.number="formData.latitude"></el-input>
+            <el-input v-model="formData.latitude"></el-input>
           </el-form-item>
         </el-col>
       </el-row>
@@ -83,24 +83,24 @@
           </el-form-item>
           <el-row>
             <el-col :span="12">
-              <el-form-item label="最低仰角(°)" required>
-                <el-input v-model.number="item.minElevation"></el-input>
+              <el-form-item label="最低仰角(°)" :prop="'stationDetails.' + index + '.minElevation'" :rules="rules.minElevation">
+                <el-input v-model="item.minElevation"></el-input>
               </el-form-item>
             </el-col>
             <el-col :span="12">
-              <el-form-item label="最高仰角(°)" required>
-                <el-input v-model.number="item.maxElevation"></el-input>
+              <el-form-item label="最高仰角(°)" :prop="'stationDetails.' + index + '.maxElevation'" :rules="rules.maxElevation">
+                <el-input v-model="item.maxElevation"></el-input>
               </el-form-item>
             </el-col>
           </el-row>
           <el-row>
             <el-col :span="12">
-              <el-form-item label="频段" required>
+              <el-form-item label="频段" :prop="'stationDetails.' + index + '.frequencyChannel'" :rules="rules.frequencyChannel">
                 <el-input v-model="item.frequencyChannel"></el-input>
               </el-form-item>
             </el-col>
             <el-col :span="12">
-              <el-form-item label="功能" required>
+              <el-form-item label="功能" :prop="'stationDetails.' + index + '.function'" :rules="rules.function">
                 <el-input v-model="item.function"></el-input>
               </el-form-item>
             </el-col>
@@ -116,7 +116,7 @@
 </template>
 
 <script>
-import { isNumber } from 'lodash'
+import { isNumber, trim } from 'lodash'
 
 export default {
   name: 'groundModal',
@@ -161,15 +161,17 @@ export default {
   data () {
     const checkLong = (rule, value, callback) => {
       if (!value) {
-        return callback(new Error('不能为空'))
+        callback(new Error('不能为空'))
+      } else {
+        callback()
       }
-      setTimeout(() => {
-        if (!isNumber(value)) {
-          callback(new Error('请输入数字'))
-        } else {
-          callback()
-        }
-      }, 500)
+    }
+    const roleValid = (rule, value, callback) => {
+      if (value && trim(value).length > 0) {
+        callback()
+      } else {
+        callback(new Error('必填项'))
+      }
     }
     return {
       formData: this.form,
@@ -203,6 +205,26 @@ export default {
           required: true,
           message: '请输入天线口径',
           trigger: 'blur'
+        }],
+        minElevation: [{
+          validator: roleValid,
+          required: true,
+          trigger: ['blur', 'change']
+        }],
+        maxElevation: [{
+          validator: roleValid,
+          required: true,
+          trigger: ['blur', 'change']
+        }],
+        frequencyChannel: [{
+          validator: roleValid,
+          required: true,
+          trigger: ['blur', 'change']
+        }],
+        function: [{
+          validator: roleValid,
+          required: true,
+          trigger: ['blur', 'change']
         }]
       }
     }
