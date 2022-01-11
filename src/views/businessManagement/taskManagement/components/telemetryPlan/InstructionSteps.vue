@@ -89,12 +89,12 @@ export default {
 
 <style rel="stylesheet/scss" lang="scss" scoped>
 /deep/ .el-step__icon {
-  width: 22px;
-  height: 22px;
+  width: 24px;
+  height: 24px;
 }
 
 /deep/ .el-step__title {
-  font-size: 12px;
+  font-size: 13px;
 }
 
 /deep/ .el-step__description {

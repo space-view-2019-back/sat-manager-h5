@@ -32,29 +32,52 @@
     <u-table :data="insList" stripe empty-text="暂无数据..." beautifyTable
              :border="false" show-body-overflow="tooltip">
       <u-table-column label="序号" type="index" align="center" width="50"/>
-      <u-table-column label="指令名称" align="center" min-width="220" prop="description"/>
-      <u-table-column label="指令内容" align="center" min-width="220" prop="content"/>
-      <u-table-column label="发送进度" align="center" min-width="800">
+      <u-table-column label="指令名称" align="center" width="300" prop="description"/>
+      <u-table-column label="指令内容" align="center" width="340" prop="content"/>
+      <u-table-column label="发送进度" align="center" min-width="600">
         <template slot-scope="{row}">
           <InstructionSteps :instruction="row"/>
         </template>
       </u-table-column>
+      <u-table-column label="操作" align="center" width="80">
+        <template slot-scope="{row}">
+          <el-button type="text" @click="removePlanIns(row.id)">删除</el-button>
+        </template>
+      </u-table-column>
     </u-table>
 
+    <el-dialog
+      title="新增圈次指令"
+      append-to-body
+      custom-class="instruction-picker-dialog"
+      :visible.sync="instructionPicker.isVisible">
+      <instruction-picker
+        v-if="satellite"
+        :satelliteId="Number(satellite.id)"
+        :isShowInsContent="true"
+        :tableHeight="getInstructionPickerHeight"
+        @onInsSelected="onInsSelected"/>
+    </el-dialog>
+
+    <span class="add-task-ins" @click="instructionPicker.isVisible=true">
+      ＋新增圈次指令
+    </span>
   </el-dialog>
 </template>
 
 <script>
+import { mapState } from 'vuex'
 import enums from '../../enums/enums'
 import RealTimeFrame from './RealTimeFrame'
 import InstructionSteps from './InstructionSteps'
 import TelemetryPlanModel from 'api/sat-task/TelemetryPlanModel'
-import { mapState } from 'vuex'
+import InstructionPicker from 'components/InstructionPicker'
 
 export default {
   components: {
     RealTimeFrame,
-    InstructionSteps
+    InstructionSteps,
+    InstructionPicker
   },
   data () {
     return {
@@ -65,7 +88,10 @@ export default {
         detail: []
       },
       insList: [],
-      isVisible: false
+      isVisible: false,
+      instructionPicker: {
+        isVisible: false
+      }
     }
   },
   methods: {
@@ -82,12 +108,47 @@ export default {
     async getPlanInstructions () {
       let promise = await TelemetryPlanModel.getTelemetryPlanIns(this.plan.id)
       this.insList = promise.data.info
+    },
+    onInsSelected (ins) {
+      let planIns = {
+        instructionType: ins.type,
+        content: ins.content,
+        instructionId: ins.id,
+        description: ins.name,
+        taskType: 1,
+        telemetryPlanId: this.plan.id
+      }
+      this.savePlanIns(planIns)
+    },
+    /**
+     * 新增圈次指令
+     */
+    async savePlanIns (ins) {
+      let promise = await TelemetryPlanModel.saveOrUpdatePlanIns(ins)
+      if (promise.data.status) {
+        this.$toastUtil.showSuccessMessage('圈次指令添加成功!')
+        this.instructionPicker.isVisible = false
+        await this.getPlanInstructions()
+      }
+    },
+    /**
+     * 删除圈次指令
+     */
+    async removePlanIns (id) {
+      let promise = await TelemetryPlanModel.removePlanIns(id)
+      if (promise.data.status) {
+        this.$toastUtil.showSuccessMessage('圈次指令删除成功!')
+        await this.getPlanInstructions()
+      }
     }
   },
   computed: {
     ...mapState({
       satellite: state => state.taskManagement.satellite
-    })
+    }),
+    getInstructionPickerHeight () {
+      return document.body.offsetHeight * 0.8 - 90
+    }
   }
 }
 </script>
@@ -133,5 +194,16 @@ export default {
   width: 100%;
   height: 240px !important;
   margin-bottom: 25px;
+}
+
+.add-task-ins {
+  margin: 20px 0;
+  display: block;
+  text-align: center;
+  line-height: 32px;
+  cursor: pointer;
+  box-shadow: 0 0 1px 1px #D9D9D9;
+  border: 1px dashed #D9D9D9;
+  border-radius: 5px;
 }
 </style>

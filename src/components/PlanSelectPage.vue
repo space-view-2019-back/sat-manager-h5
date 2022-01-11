@@ -32,12 +32,13 @@
     </u-table>
     <!-- Plan Pagination -->
     <div class="telemetry-plan__pagination-container">
-      <el-pagination background
-                     layout="total,prev, pager, next,jumper"
-                     :page-size="table.page.size"
-                     :total="table.page.total"
-                     :current-page.sync="table.page.current"
-                     @current-change="getPlansByConditionPaging"/>
+      <el-pagination
+        background
+        layout="total,prev, pager, next,jumper"
+        :page-size="table.page.size"
+        :total="table.page.total"
+        :current-page.sync="table.page.current"
+        @current-change="getPlansByConditionPaging"/>
     </div>
   </el-dialog>
 </template>

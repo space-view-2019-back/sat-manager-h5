@@ -6,75 +6,12 @@
       shadow="never"
       :body-style="{padding:'0px'}"
       class="ins-container">
-
-      <el-tabs
-        style="height: 100%!important;"
-        tab-position="left"
-        v-model="insChose.activeInsType"
-        @tab-click="onActiveInsTypeChange">
-        <el-tab-pane :name="type" :label="type" v-for="type in insChose.insTypes" :key="type">
-          <el-card shadow="never" :body-style="{padding:'0px'}">
-            <!-- 指令搜索框 -->
-            <div class="ins-search-container">
-              <p>指令查询</p>
-              <el-input
-                v-model="insSelected.queryInsName"
-                @input="queryInsByName"
-                placeholder="请输入指令名称"/>
-            </div>
-
-            <!--  指令选择Table -->
-            <u-table
-              :data="insChose.insList"
-              use-virtual beautifyTable stripe
-              size="small" empty-text="暂无数据..."
-              :excess-rows="0" :row-height="40"
-              :border="false" :height="getInsChoseTableHeight"
-              show-body-overflow="tooltip" class="ins-table">
-              <u-table-column label="指令代号" align="center" width="70">
-                <template slot-scope="scope">
-                  <div v-text="scope.row.code" @dblclick="onSelectIns(scope.row)"/>
-                </template>
-              </u-table-column>
-
-              <u-table-column label="指令名称" align="center" min-width="200">
-                <template slot-scope="scope">
-                  <div v-text="scope.row.name" :class="{instructionDisabled:scope.row.isDisable}"
-                       @dblclick="onSelectIns(scope.row)"/>
-                </template>
-              </u-table-column>
-
-              <u-table-column v-if="permissions.includes(`${menu.id}:manage`)"
-                              label="指令数据 " align="center" min-width="100">
-                <template slot-scope="scope">
-                  <div v-text="scope.row.content" @dblclick="onSelectIns(scope.row)"/>
-                </template>
-              </u-table-column>
-            </u-table>
-          </el-card>
-        </el-tab-pane>
-
-        <el-tab-pane style="padding: 15px;" name="自定义注入数据" label="自定义注入数据" key="自定义注入数据">
-          <el-form label-width="75px" size="medium">
-            <el-form-item label="数据类型:">
-              <el-select v-model="insChose.dataBlock.type">
-                <el-option :key="3" label="程控数据块" :value="3"/>
-                <el-option :key="4" label="程控指令块" :value="4"/>
-              </el-select>
-            </el-form-item>
-            <el-form-item label="数据描述:">
-              <el-input size="medium" v-model="insChose.dataBlock.description"></el-input>
-            </el-form-item>
-            <el-form-item label="数据内容:">
-              <el-input type="textarea" :rows="15" v-model="insChose.dataBlock.content"
-                        placeholder="请输入遥测注入数据，例如：03A240FF00B00004111099B69C90033FAD202FBE0511ADEF68191099B775F002000000010C02AAAAAAAA191099B779F00501030303AAAAAAAAAAAA191099B77DF0060101090AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA447B"/>
-            </el-form-item>
-          </el-form>
-          <div style="float: right">
-            <el-button type="primary" size="small" @click="addDataBlock">确认添加</el-button>
-          </div>
-        </el-tab-pane>
-      </el-tabs>
+      <instruction-picker
+        v-if="satellite"
+        :satelliteId="Number(satellite.id)"
+        :isShowInsContent="isShowInstructionContent"
+        :tableHeight="getInsChoseTableHeight"
+        @onInsSelected="onInsSelected"/>
     </el-card>
 
     <!-- 已选指令框 -->
@@ -239,6 +176,7 @@ import Sortable from 'sortablejs/modular/sortable.core.esm.js'
 import UserModel from 'api/sat-user/UserModel'
 import InstructionModel from 'api/sat-instruction/InstructionModel'
 import SendConfirmDialog from './SendConfirmDialog'
+import InstructionPicker from 'components/InstructionPicker'
 
 export default {
   props: {
@@ -250,29 +188,11 @@ export default {
     }
   },
   components: {
+    InstructionPicker,
     SendConfirmDialog
   },
   data () {
     return {
-      /**
-       * 指令选择所用参数
-       */
-      insChose: {
-        /* key-insType value-insList的Map */
-        insTypeInsListMap: {},
-        /* 指令类型Arr */
-        insTypes: [],
-        /* 当前选择的指令类型 */
-        activeInsType: '',
-        /* 指令类型对应的指令List */
-        insList: [],
-        /* 自定义遥测注入数据 */
-        dataBlock: {
-          description: '',
-          type: 3,
-          content: ''
-        }
-      },
       insSelected: {
         queryInsName: '',
         table: {
@@ -300,6 +220,12 @@ export default {
     this.$EventBus.$off('refreshSelectedInsTable')
   },
   methods: {
+    onInsSelected (ins) {
+      ins.uuid = this.$fun.getUUID()
+      ins.instructionSendType = true // 指令默认需要前后判
+      this.insSelected.table.data.push(this.$objectUtil.deepClone(ins))
+      this.setSelectedInsTableData(this.insSelected.table.data)
+    },
     /**
      * 初始化“已选指令table”拖拽事件
      */
@@ -332,27 +258,6 @@ export default {
       })
     },
     /**
-     * 根据卫星ID获取指令组
-     */
-    async queryInstructionGroupBySatelliteId () {
-      let res = await InstructionModel.queryInstructionGroupBySatelliteId(this.satellite.id)
-      let result = res.data
-      if (!result.status) {
-        this.$toastUtil.showMessage(`获取指令信息失败,原因${result.msg}`, '')
-        return
-      }
-      this.insChose.insTypeInsListMap = result.info
-      this.insChose.insTypes = Object.keys(this.insChose.insTypeInsListMap)
-      this.insChose.activeInsType = this.insChose.insTypes[0]
-      this.onActiveInsTypeChange()
-    },
-    /**
-     * 指令类型Tab Change时触发
-     */
-    onActiveInsTypeChange () {
-      this.insChose.insList = this.insChose.insTypeInsListMap[this.insChose.activeInsType]
-    },
-    /**
      * 删除已选指令
      */
     onRemoveIns (uuid) {
@@ -366,64 +271,6 @@ export default {
         return
       }
       selectedInsArr.splice(index, 1)
-    },
-    /**
-     * 根据指令名称搜索指令
-     */
-    queryInsByName () {
-      let insName = this.insSelected.queryInsName
-      if (!insName) {
-        this.insChose.insList = this.insChose.insTypeInsListMap[this.insChose.activeInsType]
-        return
-      }
-      let results = []
-      Object.values(this.insChose.insTypeInsListMap).forEach((insList) => {
-        results = results.concat(insList.filter(ins => {
-          return ins.name.indexOf(insName) !== -1
-        }))
-      })
-      this.insChose.insList = results
-    },
-    /**
-     * 添加自定义注入数据
-     */
-    addDataBlock () {
-      let content = this.insChose.dataBlock.content.replaceAll(/\s*/g, '')
-      if (!content.startsWith('03')) {
-        this.$toastUtil.showMessage('自定义上注数据格式错误，不以03开头,', 'error')
-        return
-      }
-      if (content.length % 32 !== 0) {
-        this.$toastUtil.showMessage('自定义上注数据长度不正确，请检查长度,', 'error')
-        return
-      }
-      let ins = {
-        code: 'Block',
-        name: this.insChose.dataBlock.description,
-        content: content,
-        type: this.insChose.dataBlock.type,
-        instructionSendType: true,
-        uuid: this.$fun.getUUID()
-      }
-      this.insSelected.table.data.push(this.$objectUtil.deepClone(ins))
-      this.setSelectedInsTableData(this.insSelected.table.data)
-      this.$toastUtil.showMessage('自定义上注数据添加成功,', 'success')
-      this.insChose.dataBlock.description = ''
-      this.insChose.dataBlock.content = ''
-      this.insChose.dataBlock.type = 3
-    },
-    /**
-     * 选择指令
-     */
-    onSelectIns (ins) {
-      if (ins.isDisable) {
-        this.$toastUtil.showMessage('此指令已禁发！', 'error')
-        return
-      }
-      ins.uuid = this.$fun.getUUID()
-      ins.instructionSendType = true // 指令默认需要前后判
-      this.insSelected.table.data.push(this.$objectUtil.deepClone(ins))
-      this.setSelectedInsTableData(this.insSelected.table.data)
     },
     /**
      * 插入指令到待发送队列
@@ -625,6 +472,9 @@ export default {
     },
     getInsSelectedTableHeight () {
       return document.body.offsetHeight * 0.54 - 100
+    },
+    isShowInstructionContent () {
+      return this.permissions.includes(`${this.menu.id}:manage`)
     }
   },
   watch: {
@@ -633,8 +483,7 @@ export default {
       if (!satId) {
         return
       }
-      /* 重新获取指令类型分组 与 快速序列 */
-      this.queryInstructionGroupBySatelliteId()
+      /* 更新快速序列 */
       this.queryInsSequence()
 
       /* 清空已选择指令 */
@@ -661,85 +510,6 @@ export default {
   .ins-container {
     width: 50%;
     height: 100%;
-
-    /* 指令搜索框 */
-    .ins-search-container {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 10px;
-      height: 30px;
-
-      p {
-        font-size: 13px;
-        font-weight: bold;
-        color: #515a6e;
-        vertical-align: middle;
-        margin-right: 2%;
-      }
-
-      .el-input {
-        width: 85%;
-
-        input {
-          height: 36px;
-          width: 100%;
-        }
-      }
-    }
-
-    /* 指令table */
-    .ins-table {
-      tr {
-        cursor: pointer;
-
-        td {
-          padding: 0 !important;
-
-          .cell {
-            height: 100%;
-            padding: 0 !important;
-            user-select: none;
-
-            div {
-              height: 100%;
-              width: 100%;
-              display: flex;
-              justify-content: center;
-              align-items: center;
-            }
-          }
-        }
-      }
-    }
-
-    /* el-tabs样式 */
-    .el-tabs__header {
-      width: 20%;
-      height: 100%;
-      min-width: 100px;
-      margin-right: 1px !important;
-
-      .el-tabs__nav-wrap {
-        padding: 0 !important;
-      }
-
-      .el-tabs__nav-prev, .el-tabs__nav-next {
-        display: none;
-      }
-
-      .el-tabs__nav {
-        height: 100%;
-        overflow-y: scroll;
-      }
-    }
-
-    /* el-tabs中的选项item */
-    .el-tabs__item {
-      color: gray;
-      font-size: 12px;
-      text-align: center !important;
-    }
   }
 
   /* 已选指令框 */
@@ -807,13 +577,6 @@ export default {
       padding: 6px 10px;
     }
   }
-}
-
-/* 标红被禁用的指令 */
-.instructionDisabled {
-  width: 100%;
-  height: 100%;
-  color: darkred;
 }
 
 /* 高亮显示被固定的指令 */

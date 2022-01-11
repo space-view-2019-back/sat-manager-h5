@@ -94,5 +94,23 @@ export default {
       receiveStationId: receiveStationId,
       sendStationId: sendStationId
     })
+  },
+  /**
+   * 添加指令到测控圈次
+   *
+   * @param planInstruction 圈次指令对象
+   */
+  saveOrUpdatePlanIns (planInstruction) {
+    return axios.postJson(`${globalVariable.baseUrl.satManager}/sat-task/telemetryPlan/saveOrUpdatePlanIns`, planInstruction)
+  },
+  /**
+   * 删除圈次指令
+   *
+   * @param planInsId 圈次指令id
+   */
+  removePlanIns (planInsId) {
+    return axios.post(`${globalVariable.baseUrl.satManager}/sat-task/telemetryPlan/removePlanIns`, {
+      planInsId: planInsId
+    })
   }
 }

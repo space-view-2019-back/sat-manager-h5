@@ -37,7 +37,6 @@ export default {
   },
   methods: {
     onSatelliteChange (satellite) {
-      console.log(satellite)
       store.commit('paramQuery/SET_SATELLITE', satellite)
       store.dispatch('commonState/setSatelliteInfo', satellite)
     },

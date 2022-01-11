@@ -32,4 +32,21 @@ export class Enum {
     }
     throw new Error(`不存在对应枚举值(${value})`)
   }
+
+  /**
+   * 根据枚举label获取其value
+   * @param label 标签
+   */
+  getValueByLabel (label) {
+    if (label == null) {
+      throw new Error('传入的枚举标签为空')
+    }
+    for (let i in this) {
+      let e = this[i]
+      if (e && e.label === label) {
+        return e.value
+      }
+    }
+    throw new Error(`不存在对应枚举标签(${label})`)
+  }
 }
