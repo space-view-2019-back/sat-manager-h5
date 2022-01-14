@@ -5,8 +5,8 @@ export default {
    * 块类型，与后端接口对应
    */
   blockCategory: new Enum()
-    .add('INSTRUCTION_BLOCK', '指令块', 1)
-    .add('DATA_BLOCK', '数据块', 2),
+    .add('INSTRUCTION_BLOCK', '指令块', 4)
+    .add('DATA_BLOCK', '数据块', 3),
   /**
    * 星时偏移基准时间，与后端接口对应
    */
