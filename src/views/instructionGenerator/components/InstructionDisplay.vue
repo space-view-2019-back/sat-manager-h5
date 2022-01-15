@@ -24,7 +24,6 @@
 
 <script>
 import { mapState } from 'vuex'
-import enums from '../enums/enums'
 import InstructionAddDialog from './InstructionAddDialog'
 
 export default {
@@ -53,7 +52,7 @@ export default {
         let blockCategoryDesc = match[1]
         let insDesc = match[2]
         let insContent = match[3]
-        let blockCategory = enums.blockCategory.getValueByLabel(blockCategoryDesc)
+        let blockCategory = blockCategoryDesc === '数据块' ? 3 : 4
 
         planInstructions.push({
           instructionType: blockCategory,
