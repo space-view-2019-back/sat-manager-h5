@@ -197,7 +197,6 @@ export default {
   mounted () {
     this.$EventBus.$on('imagingTaskEditDialog', async (row) => {
       this.mode = 'create'
-      console.log(row)
       const {
         startTime,
         endTime
@@ -208,7 +207,7 @@ export default {
       this.currentTask.scheduledEndTime = endTime
       if (row.params) {
         const { params: { rollAngle = 0 } } = row
-        this.currentTask.rollAngle = rollAngle
+        this.$set(this.currentTask, 'rollAngle', rollAngle)
       }
       // this.$set(this.currentTask)
       // this.currentTask.rollAngle = rollAngle , rollAngle, pitchAngle ,headingAngle
