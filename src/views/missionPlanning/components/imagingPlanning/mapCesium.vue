@@ -336,7 +336,7 @@ export default {
   },
   methods: {
     // 显示分析结果
-    resultGeo (newData = []) {
+    resultGeo (newData = [], id = null) {
       newData[0].forEach(feature => {
         let features = []
         const features1 = feature.startAreaGeoJson.features[0]
@@ -347,7 +347,7 @@ export default {
           { data: features1, startTime, endTime, duration, cloudData },
           { data: features2, startTime, endTime, duration, cloudData },
           { data: features3, startTime, endTime, duration, cloudData }]
-        finishDrawClass.loadGeoJson(features, 'echo')
+        finishDrawClass.loadGeoJson(features, 'echo', [], id)
       })
     },
     // 设置晨昏
@@ -406,6 +406,7 @@ export default {
     },
     // 删除结果
     deleteResult (ids = []) {
+      console.log(ids)
       const resultIds = []
       const featIds = []
       ids.forEach(v => {
@@ -608,6 +609,7 @@ export default {
   beforeDestroy () {
     // 销毁单例模式
     bus.$off('finishDraw')
+    store.dispatch('imagingPlanning/setPlan', [])
   }
 }
 </script>

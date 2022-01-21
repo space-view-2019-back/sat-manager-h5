@@ -14,7 +14,9 @@ export default {
     // 返回回显图形原型
     resultListAuto: [],
     // cesium 微信参数调整进度条是否显示
-    tipShow: {}
+    tipShow: {},
+    // 待规划任务列表
+    planList: []
   },
   mutations: {
     SET_TARGET (state, data) {
@@ -37,6 +39,9 @@ export default {
     },
     SET_TIP_SHOW (state, data) {
       state.tipShow = data
+    },
+    SET_PLAN_LIST (state, data) {
+      state.planList = data
     }
   },
   actions: {
@@ -62,7 +67,6 @@ export default {
     },
     delOneTarget ({ state, commit }, id) {
       const targetList = state.targetList
-      console.log(targetList)
       const index = targetList.map(v => v.id).indexOf(id)
       if (index > -1) {
         targetList.splice(index, 1)
@@ -86,6 +90,10 @@ export default {
         })
         localStorage.setItem('resultList', JSON.stringify(state.resultList))
       }
+    },
+    // 更新待规划数据列表
+    setPlan ({ commit }, list = []) {
+      commit('SET_PLAN_LIST', list)
     }
   },
   getters: {}

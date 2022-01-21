@@ -59,6 +59,7 @@
       </el-tab-pane>
       <el-tab-pane label="分析结果" name="third">
         <el-table
+          ref="resultTable"
           :data="resultList"
           header-cell-class-name="table-header-style"
           height="400"
@@ -82,7 +83,7 @@
           </el-table-column>
           <el-table-column label="云量" prop="">
             <template slot-scope="{row}">
-              <el-tooltip class="item" effect="dark" :content="row.cloudData.time || '无'" placement="top">
+              <el-tooltip :content="row.cloudData.time || '无'" class="item" effect="dark" placement="top">
                 <span>{{ row.cloudData.cloud }}%</span>
               </el-tooltip>
             </template>
@@ -106,7 +107,7 @@
           :is-show-selection="true"
           :table-column="planColumn"
           :table-config="planConfig"
-          :table-data="planTable"
+          :table-data="planList"
           refs="planRef"
           @optionEvent="optionEvent"
           @selectionChangeFun="planChange"
@@ -397,7 +398,8 @@ export default {
         }
         // isSet
       ],
-      planTable: JSON.parse(localStorage.getItem('planLocal')) || [],
+      // planTable: JSON.parse(localStorage.getItem('planLocal')) || [],
+      // planTable: [],
       selectPlanTable: [],
       trackIndex: 0,
       saveData: [],
@@ -427,7 +429,7 @@ export default {
     }
   },
   computed: {
-    ...mapGetters(['targetTable', 'manualList', 'resultList', 'resultListAuto']),
+    ...mapGetters(['targetTable', 'manualList', 'resultList', 'resultListAuto', 'planList']),
     ...mapState({
       orbit: state => state.missionPlanning.orbit,
       satellite: state => state.missionPlanning.satellite
@@ -477,6 +479,14 @@ export default {
       // }
       this.dialogVisible = true
     },
+    // 初始设置选中
+    toggleSelection (rows) {
+      if (rows) {
+        rows.forEach(row => {
+          this.$refs.resultTable.toggleRowSelection(row)
+        })
+      }
+    },
     // 保存开始分析
     async saveStart () {
       if (!this.orbit.data) {
@@ -520,6 +530,8 @@ export default {
             this.$message.success('分析成功')
             this.activeName = 'third'
             await store.dispatch('imagingPlanning/setGeoJson', [info[0], data, v])
+            // 设置默认选择前20.
+            this.toggleSelection(this.resultList)
           } else {
             this.$message.info('当前区域不可见')
           }
@@ -549,9 +561,9 @@ export default {
     },
     // 添加需求按钮事件
     addTargetFun ({
-                    index,
-                    row
-                  }) {
+      index,
+      row
+    }) {
       const { data: { geometry = [] } } = row
       this.targetFrom = {
         demand: {}
@@ -600,10 +612,10 @@ export default {
     },
     // 需求列表操作时事件 row当前行数据 index 当前行index列
     optionEvent ({
-                   event,
-                   row,
-                   index
-                 }) {
+      event,
+      row,
+      index
+    }) {
       this[event]({
         row,
         index
@@ -615,7 +627,6 @@ export default {
       // targetRef
     },
     resultSelectChange (e) {
-      console.log(e)
       const arr = []
       const ids = []
       e.forEach(v => {
@@ -700,9 +711,9 @@ export default {
       this.demandTable = arr
     },
     async delDemandFun ({
-                          row,
-                          index
-                        }) {
+      row,
+      index
+    }) {
       const { id } = row
       const res = await DemandModel.deleteDemandList([id])
       const { data: { status = false } } = res
@@ -774,7 +785,8 @@ export default {
         return
       }
       // this.resultSelect.
-      this.planTable = [...this.planTable, ...this.resultSelect]
+      const planTable = [...this.planList, ...this.resultSelect]
+      this.$store.dispatch('imagingPlanning/setPlan', planTable)
       const ids = []
       this.resultSelect.forEach(v => {
         ids.push(v.id)
@@ -786,7 +798,7 @@ export default {
       // resultList
       store.dispatch('imagingPlanning/setResultList', this.resultList)
       this.deleteResult()
-      this.savePlanToLocal(this.planTable)
+      // this.savePlanToLocal(this.planTable)
       this.activeName = 'four'
     },
     // 保存到本地 待规划任务
@@ -800,7 +812,6 @@ export default {
     },
     closedDialog () {
       if (this.isUpdate) {
-        console.log(this.saveData)
         this.tableData = cloneDeep(this.saveData)
         // store.dispatch('imagingPlanning/setTarget', this.saveData)
         store.dispatch('imagingPlanning/setTarget', cloneDeep(this.saveData))
@@ -811,7 +822,7 @@ export default {
     },
     // 清空不可见目标
     clearPlan () {
-      const data = cloneDeep(this.planTable)
+      const data = cloneDeep(this.planList)
       const ids = []
       for (let i = 0; i < data.length; i++) {
         if (data[i].disabled) {
@@ -821,14 +832,14 @@ export default {
       const newData = data.filter(v => {
         return ids.indexOf(v.id) < 0
       })
-      this.planTable = newData
-      this.savePlanToLocal(this.planTable)
+      this.$store.dispatch('imagingPlanning/setPlan', newData)
+      // this.savePlanToLocal(this.planTable)
     },
     // 设置任务信息
     async setTaskInfo ({
-                         params,
-                         planRow
-                       }) {
+      params,
+      planRow
+    }) {
       const {
         id,
         startTime,
@@ -837,14 +848,18 @@ export default {
       const start = moment(startTime)
       const end = moment(endTime)
       // 取时间前后十分钟
+
+      const planTable = cloneDeep(this.planList)
+      // this.$store.dispatch('imagingPlanning/setPlan', newData)
       const scheduledStartTime = moment(start).subtract(10, 'm').format('YYYY-MM-DD HH:mm:ss')
       const scheduledEndTime = moment(end).subtract(-10, 'm').format('YYYY-MM-DD HH:mm:ss')
       const { rollAngle } = params
-      const index = this.planTable.findIndex(v => v.id === id)
-      this.planTable[index].isSet = true
-      this.planTable[index].params = params
-      this.$set(this.planTable[index])
-      this.savePlanToLocal(this.planTable)
+      const index = planTable.findIndex(v => v.id === id)
+      planTable[index].isSet = true
+      planTable[index].params = params
+      await this.$store.dispatch('imagingPlanning/setPlan', planTable)
+      // this.$set(this.planList[index])
+      // this.savePlanToLocal(this.planTable)
       const { feature } = cloneDeep(planRow)
       feature.scheduledEndTime = scheduledEndTime
       feature.scheduledStartTime = scheduledStartTime
@@ -860,20 +875,22 @@ export default {
             startTime,
             endTime
           } = info[0][0]
-          this.$parent.resultGeo(info)
+          this.$parent.resultGeo(info, id)
           this.$message.success('分析成功')
-          this.$set(this.planTable[index], 'disabled', false)
-          this.$set(this.planTable[index], 'startTime', startTime)
-          this.$set(this.planTable[index], 'endTime', endTime)
-          this.$set(this.planTable)
-          this.savePlanToLocal(this.planTable)
+          planTable[index].disabled = false
+          planTable[index].startTime = startTime
+          planTable[index].endTime = endTime
+          await this.$store.dispatch('imagingPlanning/setPlan', planTable)
+          // this.savePlanToLocal(this.planTable)
         } else {
           this.$message.info('当前区域不可见')
           this.clearTableSelection('planRef')
-          this.planTable[index].disabled = true
-          this.$set(this.planTable[index], 'disabled', true)
-          this.$set(this.planTable)
-          this.savePlanToLocal(this.planTable)
+          planTable[index].disabled = true
+          // this.planList[index].disabled = true
+          // this.$set(this.planList[index], 'disabled', true)
+          // this.$set(this.planList)
+          await this.$store.dispatch('imagingPlanning/setPlan', planTable)
+          // this.savePlanToLocal(this.planTable)
         }
       } catch (err) {
         this.$message.error('分析失败')
@@ -882,6 +899,13 @@ export default {
     // 任务多选
     planChange (row) {
       this.selectPlanTable = row
+      const arr = []
+      const ids = []
+      row.forEach(v => {
+        arr.push(v.id)
+        v?.ids.forEach(id => ids.push(id))
+      })
+      this.$parent?.viewImplicit(ids, 'echo')
     },
     // 提交到成像任务列表
     async submitPlain () {
@@ -913,8 +937,10 @@ export default {
     },
     // 删除任务
     delPlanFun ({ index }) {
-      this.planTable.splice(index, 1)
-      this.savePlanToLocal(this.planTable)
+      const planTable = cloneDeep(this.planList)
+      planTable.splice(index, 1)
+      this.$store.dispatch('imagingPlanning/setPlan', planTable)
+      // this.savePlanToLocal(this.planTable)
     }
   }
 }
