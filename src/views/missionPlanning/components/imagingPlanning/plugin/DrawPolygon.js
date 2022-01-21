@@ -7,6 +7,7 @@ import Entity from './Entity'
 import bus from 'utils/bus'
 import moment from 'moment'
 import { Message } from 'element-ui'
+import store from 'store/store'
 
 const LEFT_CLICK = Cesium.ScreenSpaceEventType.LEFT_CLICK
 const RIGHT_CLICK = Cesium.ScreenSpaceEventType.RIGHT_CLICK
@@ -247,7 +248,7 @@ export default class DaChDraw {
   }
 
   // 加载geojson显示图形
-  loadGeoJson (geoList = [], type = '', style = []) {
+  loadGeoJson (geoList = [], type = '', style = [], id1) {
     // 回显和手动绘制的图形
     if (type === 'draw') {
       geoList.forEach((v) => {
@@ -303,7 +304,7 @@ export default class DaChDraw {
         this._drawMap.set(id, polyObj)
         arr.push(polyObj)
       })
-      const mapId = this.generateId()
+      const mapId = id1 || this.generateId()
       this._geoMap.set(mapId, arr)
     }
   }
@@ -402,6 +403,21 @@ export default class DaChDraw {
     this.entity.remove(entity)
     this._drawMap.delete(id)
     this._geoMap.delete(id)
+  }
+
+  // 移除多个实体
+  removeList (idx) {
+    const _serf = this
+    const list = store.getters.planList
+    const res = list.filter(v => v.id === idx)
+    if (res.length > 0) {
+      const { ids } = res[0]
+      ids.forEach(v => {
+        const entity = this.entity.withIdGainEntity(v)
+        _serf.entity.remove(entity)
+        _serf._drawMap.delete(v)
+      })
+    }
   }
 
   /*
