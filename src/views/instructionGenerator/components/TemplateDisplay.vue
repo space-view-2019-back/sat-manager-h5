@@ -347,11 +347,14 @@ export default {
 
         let items = content.split('\n')
         items.forEach(item => {
-          item.match('(.*?)\\s+(.*?)\\s+(.*)(\\n?)')
-          let timeOffset = RegExp.$1.replace('T0', 0)
+          let match = item.match('([0-9\\+\\-T]+)\\s+(.*?)\\s+([0-9a-zA-Z]{8})(\\n?)')
+          if (!match) {
+            return
+          }
+          let timeOffset = RegExp.$1.replace('T0', '0')
           categoryDetails.push({
             description: RegExp.$2,
-            instructionOption: RegExp.$3,
+            instructionOption: RegExp.$3.toUpperCase(),
             instructionType: 1,
             offsetTimeType: 1,
             offsetTime: timeOffset
