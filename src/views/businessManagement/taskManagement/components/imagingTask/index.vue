@@ -149,7 +149,7 @@ export default {
 .imaging-task-main {
   .pagination-container {
     text-align: center;
-    margin-top: 10px;
+    margin-top: 5px;
   }
 }
 </style>

@@ -10,7 +10,7 @@
       <el-table-column type="selection" width="55"/>
       <el-table-column label="类型" width="80">
         <template slot-scope="{row}">
-          <span> {{getType(row.missiontype)}} </span>
+          <span> {{getType(row.taskType)}} </span>
         </template>
       </el-table-column>
       <el-table-column label="名称">
@@ -108,19 +108,19 @@ export default {
       this.$refs.dataTable?.clearSelection()
     },
     getType (index) {
-      return typeOpt.filter(v => v.value === index)[0].label
+      return typeOpt.filter(v => v.value === index)[0]?.label
     },
     getName (row) {
       const { datFilePath = '' } = row
       if (datFilePath && datFilePath.length > 3) {
         const index = datFilePath.lastIndexOf('/')
-        return datFilePath.substring(index + 1, datFilePath.length)
+        return datFilePath.substring(index + 1, datFilePath.length || 0)
       }
       return '无'
     },
     getNum (row) {
       console.log(row.datFileParseFlag)
-      if (row.datFileParseFlag === 0 && row.datFilePath.length > 3) return 0
+      if (row.datFileParseFlag === 0 && row.datFilePath?.length > 3) return 0
       else if (row.datFileParseFlag > 0 && row.datFileParseFlag <= 2) return (row.datFileParseFlag + 2)
       else if (row.datFileParseFlag >= 3) return 4
       return -1

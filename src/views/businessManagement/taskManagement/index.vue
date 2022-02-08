@@ -87,12 +87,14 @@ export default {
 
 .condition-bar {
   width: 100%;
-  height: 8%;
+  height: 8vh;
+  max-height: 100px;
 }
 
 .display-container {
   width: 100%;
-  height: 86.1%;
+  //height: 86.1%;
+  height: calc(92vh - 100px);
   margin-top: 3px;
   border: 1px solid #ebeef5;
   background-color: #fff;
