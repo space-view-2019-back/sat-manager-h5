@@ -1,16 +1,16 @@
 <template>
   <div class="imaging-main">
-    <map-cesium :default-page-height="defaultPageHeight"></map-cesium>
+    <map-box :default-page-height="defaultPageHeight"></map-box>
   </div>
 </template>
 <script>
-// import mapBox from './MapBox.vue'
-import mapCesium from './mapCesium'
+import mapBox from './MapBox.vue'
+// import mapCesium from './mapCesium'
 export default {
   name: 'ImagingPlanning',
   props: ['defaultPageHeight'],
   components: {
-    mapCesium
+    mapBox
   }
 }
 </script>

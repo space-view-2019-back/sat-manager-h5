@@ -23,7 +23,7 @@
       </div>
     </div>
     <div class="map-table-view">
-      <tags></tags>
+      <tags @deleteResult="deleteResult"></tags>
     </div>
   </div>
 </template>
@@ -31,7 +31,7 @@
 <script>
 import 'leaflet/dist/leaflet.css'
 import 'leaflet-draw/dist/leaflet.draw.css'
-import Tags from './Tags'
+import Tags from './TagsLeafet'
 import TargetModel from '@/api/sat-task/TargetModel'
 import store from 'store/store'
 // 取当前时间
@@ -43,6 +43,7 @@ import L from 'leaflet'
 // import circularJSON from 'circular-json'
 // import { parse, stringify } from 'flatted'
 import { mapGetters } from 'vuex'
+import { cloneDeep } from 'lodash'
 // import * as Maps from '@/utils/map'
 // 深拷贝
 // import { cloneDeep } from 'lodash'
@@ -90,16 +91,12 @@ export default {
   },
   created () {
     vm = this
-    // let data = localStorage.getItem('resultList')
-    // if (!data) {
-    //   localStorage.setItem('resultList', stringify([]))
-    // }
   },
   mounted () {
     vm.initMap()
   },
   computed: {
-    ...mapGetters(['geoJsonList', 'resultList']),
+    ...mapGetters(['geoJsonList', 'resultList', 'targetTable', 'resultListAuto', 'planList']),
     concatLocationDetail () {
       return function (location) {
         const {
@@ -210,7 +207,7 @@ export default {
       // 挂载插件
       vm.map.addControl(drawControl)
       // 加载后显示保存到本地的图形，一般为用户上次操作留下的图形，用户可进行删除
-      const data = JSON.parse(localStorage.getItem('targetTable')) || []
+      const data = this.targetTable
       data.forEach(v => {
         console.log(v)
         if (v.layerType === 'polygon') {
@@ -281,8 +278,6 @@ export default {
         const data = JSON.parse(localStorage.getItem('targetTable')) || []
         const items = [...data, item]
         store.dispatch('imagingPlanning/setTarget', items)
-        // 将绘制的图形保存到本地，以便用户重新打开后能看到
-        localStorage.setItem('targetTable', JSON.stringify(items))
         vm.map.addLayer(layer)
       })
       // 删除地图片事件
@@ -341,17 +336,39 @@ export default {
               manual[i] = _layers[key]
               store.dispatch('imagingPlanning/setManual', manual)
               store.dispatch('imagingPlanning/setTarget', data)
-              localStorage.setItem('targetTable', JSON.stringify(data))
               break
             }
           }
         }
       })
-      console.log(vm.map)
       store.dispatch('imagingPlanning/setMap', vm.map)
     },
+    // 删除结果
+    deleteResult (list = []) {
+      const data = cloneDeep(this.resultList)
+      const data1 = cloneDeep(this.resultList)
+      list.forEach(s => {
+        const { id } = s
+        this.resultListAuto.forEach(v => {
+          if (v[id]) {
+            console.log(v[id])
+            v[id].forEach(s => {
+              s?.remove()
+            })
+          }
+        })
+        // const
+        data.forEach((v, index) => {
+          if (v.id === id) {
+            data1.splice(index, 1)
+          }
+        })
+      })
+      store.dispatch('imagingPlanning/setResultList', data1)
+    },
     initJson () {
-      const data = JSON.parse(localStorage.getItem('resultList')) || []
+      const data = this.resultList
+      console.log(data, 56)
       const arr = []
       const resultList = []
       if (data.length > 0) {
@@ -359,6 +376,7 @@ export default {
           const ids = []
           const itemObj = {}
           const itemArr = []
+          const { id } = data[i]
           for (let j = 0; j < data[i].list.length; j++) {
             console.log(data[i].list[j])
             const item = L.geoJSON(data[i].list[j], {
@@ -379,20 +397,63 @@ export default {
           resultList.push(data[i])
           itemObj.id = this.$fun.getUUID()
           itemObj.list = itemArr
-          arr.push(itemArr)
+          const obj = { [id]: itemArr }
+          arr.push(obj)
         }
         store.dispatch('imagingPlanning/setAuto', arr)
-        localStorage.setItem('resultList', JSON.stringify(resultList))
         store.dispatch('imagingPlanning/setResultList', resultList)
       }
     },
-    scribeGeoJson (data = []) {
+    // 显示再分析结果
+    resultGeo (newData = [], id = null) {
+      let index1 = -1
+      const resultListAuto = cloneDeep(this.resultListAuto)
+      resultListAuto.forEach((v, index) => {
+        if (v[id]) {
+          index1 = index
+          v[id].forEach(s => {
+            s?.remove()
+          })
+        }
+      })
+      const data = newData[0]
+      const itemArr = []
+      for (let i = 0; i < data.length; i++) {
+        for (const key in data[i]) {
+          if (Object.prototype.hasOwnProperty.call(data[i], key)) {
+            if (key.indexOf('Json') !== -1) {
+              const item = L.geoJSON(data[i][key], {
+                style: function (feature) {
+                  const color = colors[key]
+                  return { color }
+                }
+              })
+                .bindPopup(function (layer) {
+                  return obj[key]
+                })
+                .addTo(vm.map)
+              const { _leaflet_id: leafletId } = item
+              // 保存分析成功后的绘制ID 用于回显使用
+              item.drawId = leafletId
+              itemArr.push(item)
+            }
+          }
+        }
+      }
+      if (index1 >= 0) {
+        resultListAuto[index1][id] = itemArr
+        store.dispatch('imagingPlanning/setAuto', resultListAuto)
+      }
+    },
+    scribeGeoJson (datas = []) {
+      console.log(datas)
+      const data = datas[0]
+      const feature = datas[1]
       if (data.length > 0) {
         // 获取当前分析结果
-        const resultList = JSON.parse(localStorage.getItem('resultList')) || []
+        const resultList = cloneDeep(this.resultList) || []
         const arr = []
         for (let i = 0; i < data.length; i++) {
-          const itemObj = {}
           const objArr = []
           const itemArr = []
           const ids = []
@@ -410,6 +471,8 @@ export default {
                   })
                   .addTo(vm.map)
                 const { _leaflet_id: leafletId } = item
+                // 保存分析成功后的绘制ID 用于回显使用
+                item.drawId = leafletId
                 itemArr.push(item)
                 objArr.push(data[i][key])
                 data[i].key = key
@@ -418,18 +481,19 @@ export default {
             }
           }
 
-          itemObj.id = this.$fun.getUUID()
-          itemObj.list = itemArr
-          arr.push(itemObj)
+          const id = this.$fun.getUUID()
+          // itemObj.list = itemArr
+          const obj = { [id]: itemArr }
+          arr.push(obj)
           const createTime = moment().format('YYYY-MM-DD HH:mm:ss')
           data[i].list = objArr
           data[i].createTime = createTime
-          data[i].id = this.$fun.getUUID()
+          data[i].id = id
           data[i].ids = ids
+          data[i].feature = feature
           resultList.push(data[i])
         }
-        console.log(resultList, arr)
-        localStorage.setItem('resultList', JSON.stringify(resultList))
+        // localStorage.setItem('resultList', JSON.stringify(resultList))
         store.dispatch('imagingPlanning/setResultList', resultList)
         store.dispatch('imagingPlanning/setAuto', arr)
       }
@@ -500,13 +564,14 @@ export default {
 
   .map-table-view {
     position: absolute;
-    top: 20px;
-    right: 60px;
+    top: 0;
+    right: 10px;
     z-index: 999;
     background-color: rgba(255, 255, 255, 0.6);
-    box-shadow: 0 0 50px 2px rgba(0, 0, 0, 0.3);
+    //box-shadow: 0 0 50px 2px rgba(0, 0, 0, 0.3);
     padding: 20px;
     width: 520px;
+    transition: height .5s;
   }
 
   //.leaflet-control-container {

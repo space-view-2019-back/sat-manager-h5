@@ -196,6 +196,7 @@ export default {
   },
   mounted () {
     this.$EventBus.$on('imagingTaskEditDialog', async (row) => {
+      console.log(row)
       this.mode = 'create'
       const {
         startTime,
