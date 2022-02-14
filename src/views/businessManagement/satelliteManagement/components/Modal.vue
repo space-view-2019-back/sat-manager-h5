@@ -87,19 +87,21 @@
                 <el-table ref="robotTable" :data="robotList" :loading="loading">
                   <el-table-column label="机器人名称" prop="remark">
                     <template slot-scope="{row}">
-                      <span> {{row.robotInfo.remark}} </span>
+                      <span> {{ row.robotInfo.remark }} </span>
                     </template>
                   </el-table-column>
                   <el-table-column label="机器人webhook" prop="webhook">
                     <template slot-scope="{row}">
-                      <span> {{row.robotInfo.webhook}} </span>
+                      <span> {{ row.robotInfo.webhook }} </span>
                     </template>
-                  </el-table-column>>
+                  </el-table-column>
+                  >
                   <el-table-column label="机器人自签signKey" prop="signKey">
-                  <template slot-scope="{row}">
-                    <span> {{row.robotInfo.signKey}} </span>
-                  </template>
-                  </el-table-column>>
+                    <template slot-scope="{row}">
+                      <span> {{ row.robotInfo.signKey }} </span>
+                    </template>
+                  </el-table-column>
+                  >
                   <el-table-column width="120">
                     <template slot-scope="{row}">
                       <el-button type="text" @click="updateRobot(row)">修改</el-button>
@@ -160,31 +162,36 @@
               <ux-table-column edit-render field="ruleType" title="判读规则" width="120">
                 <template v-slot:edit="scope">
                   <el-select v-model="scope.row.ruleType" @change="changeType(scope.row)">
-                    <el-option v-for="item in typeList" :key="item.value" :label="item.label"
-                               :value="item.value"></el-option>
+                    <el-option
+                      v-for="item in typeList"
+                      :key="item.value"
+                      :label="item.label"
+                      :value="item.value"/>
                   </el-select>
                 </template>
                 <template v-slot="{ row }">{{ getLabel(row.ruleType) }}</template>
               </ux-table-column>
               <ux-table-column edit-render field="ruleDesc" min-width="120" title="判读描述">
                 <template v-slot:edit="scope">
-                  <template
-                    v-if="scope.row.procId === 77">
-                    <el-select v-model="scope.row.ruleDesc"
-                               collapse-tags
-                               :multiple="scope.row.ruleType === 2 || scope.row.ruleType === 3"
-                    >
-                      <el-option v-for="item in paramProcDesc(scope.row)" :key="item.value" :label="item.label"
-                                 :value="item.value"></el-option>
+                  <template v-if="scope.row.procId === 77">
+                    <el-select
+                      v-model="scope.row.ruleDesc"
+                      collapse-tags
+                      :multiple="scope.row.ruleType === 2 || scope.row.ruleType === 3">
+                      <el-option
+                        v-for="item in paramProcDesc(scope.row)"
+                        :key="item.value"
+                        :label="item.label"
+                        :value="item.value"/>
                     </el-select>
                   </template>
                   <template v-else>
-                    <el-input v-model="scope.row.ruleDesc"></el-input>
+                    <el-input v-model="scope.row.ruleDesc"/>
                   </template>
                 </template>
                 <template v-slot="{ row }">
-                    {{ getParamProcDescLabel(row) }}
-                  </template>
+                  {{ getParamProcDescLabel(row) }}
+                </template>
               </ux-table-column>
               <ux-table-column edit-render field="errorRange" min-width="100" title="允许最小偏差范围">
                 <template v-slot:edit="scope">
@@ -342,7 +349,7 @@
 <script>
 import satelliteModel from 'api/sat-satellite/SatelliteModel'
 import paramSelect from 'views/paramQuery/components/ParamSelect'
-import { cloneDeep, random, isArray } from 'lodash'
+import { cloneDeep, isArray, random } from 'lodash'
 
 export default {
   name: 'Modal',
@@ -446,10 +453,10 @@ export default {
         label: '阈值',
         value: 1
       }, {
-        label: '状态(rule_desc中存正常值)',
+        label: '状态(判读描述中输正常值)',
         value: 2
       }, {
-        label: '状态(rule_desc中存异常值)',
+        label: '状态(判读描述中输异常值)',
         value: 3
       }, {
         label: '随时间不变',
@@ -463,6 +470,9 @@ export default {
       }, {
         label: '关联计算',
         value: 7
+      }, {
+        label: '范围变化',
+        value: 9
       }]
     return {
       rules: rules,
@@ -541,7 +551,12 @@ export default {
   methods: {
     async getMsgTypeList () {
       const res = await satelliteModel.msgTypeList()
-      const { data: { info = [], status } } = res
+      const {
+        data: {
+          info = [],
+          status
+        }
+      } = res
       if (status) {
         this.levelOption = info
       }
@@ -948,7 +963,11 @@ export default {
     },
     // 改变类型
     changeType (row) {
-      let { ruleType, procId, ruleDesc } = row
+      let {
+        ruleType,
+        procId,
+        ruleDesc
+      } = row
       if (procId === 77 && (ruleType === 2 || ruleType === 3)) {
         row.ruleDesc = []
       } else {

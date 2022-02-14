@@ -6,6 +6,7 @@
 
 <script>
 import documentTitleMinix from 'utils/documentTitleMinix'
+
 export default {
   name: 'app',
   mixins: [documentTitleMinix],
@@ -68,7 +69,7 @@ body,
 }
 
 /* 提高全局TooltipPopper的堆叠显示优先级 */
-.el-tooltip__popper {
+/deep/ .el-tooltip__popper {
   z-index: 3000 !important;
 }
 
