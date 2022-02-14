@@ -22,8 +22,12 @@
         </template>
       </div>
     </div>
+
     <div class="map-table-view">
-      <tags @deleteResult="deleteResult"></tags>
+      <div class="tab-btn" @click="isClose = !isClose">{{ isClose?'展开':'收缩' }}</div>
+      <div class="map-table-view-box" :class="isClose ? 'map-close':''">
+        <tags @deleteResult="deleteResult"></tags>
+      </div>
     </div>
   </div>
 </template>
@@ -66,6 +70,7 @@ export default {
   name: 'mapBox',
   data () {
     return {
+      isClose: false,
       map: null, // leaflet挂载对象
       mapOpt: {
         zoom: 7,
@@ -569,9 +574,24 @@ export default {
     z-index: 999;
     background-color: rgba(255, 255, 255, 0.6);
     //box-shadow: 0 0 50px 2px rgba(0, 0, 0, 0.3);
-    padding: 20px;
+    //padding: 20px;
     width: 520px;
-    transition: height .5s;
+    transition: all .5s;
+    .map-table-view-box {
+      padding: 20px;
+      overflow: hidden;
+      max-height: 800px;
+      transition: all .5s;
+    }
+    .map-close {
+      padding: 0!important;
+      max-height: 0!important;
+    }
+    .tab-btn {
+      text-align: center;
+      background-color: #ffffff;
+      cursor: pointer;
+    }
   }
 
   //.leaflet-control-container {
