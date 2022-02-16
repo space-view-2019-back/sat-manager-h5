@@ -120,5 +120,19 @@ export default {
     return axios.post(`${globalVariable.baseUrl.satManager}/sat-instruction/instruction/getIndirectInstruction`, {
       satelliteId
     })
+  },
+  /**
+   * 添加自定义指令
+   * @param ins 自定义指令
+   */
+  addInstruction (ins) {
+    return axios.postJson(`${globalVariable.baseUrl.satManager}/sat-instruction/instruction/addInstruction`, ins)
+  },
+  /**
+   * 删除系统中指令
+   * @param id 指令ID
+   */
+  removeInstruction (id) {
+    return axios.post(`${globalVariable.baseUrl.satManager}/sat-instruction/instruction/removeInstruction`, { id })
   }
 }

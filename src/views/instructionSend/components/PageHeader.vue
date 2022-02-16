@@ -149,10 +149,6 @@ export default {
   padding: 0 !important;
   width: calc(100vw - 220px) !important;
 }
-
-.el-popper {
-  padding: 0 !important;
-}
 </style>
 
 <style lang="scss" rel="stylesheet/scss" scoped>

@@ -27,23 +27,36 @@
           :border="false" :height="tableHeight"
           show-body-overflow="tooltip" class="ins-table">
           <u-table-column label="指令代号" align="center" width="70">
-            <template slot-scope="scope">
-              <div v-text="scope.row.code" @dblclick="onInsSelected(scope.row)"/>
+            <template slot-scope="{row}">
+              <div v-text="row.code" @dblclick="onInsSelected(row)"/>
             </template>
           </u-table-column>
 
           <u-table-column label="指令名称" align="center" min-width="200">
-            <template slot-scope="scope">
-              <div v-text="scope.row.name" :class="{instructionDisabled:scope.row.isDisable}"
-                   @dblclick="onInsSelected(scope.row)"/>
+            <template slot-scope="{row}">
+              <div v-text="row.name" :class="{instructionDisabled:row.isDisable}"
+                   @dblclick="onInsSelected(row)"/>
             </template>
           </u-table-column>
 
           <u-table-column
             v-if=isShowInsContent
             label="指令数据 " align="center" min-width="100">
-            <template slot-scope="scope">
-              <div v-text="scope.row.content" @dblclick="onInsSelected(scope.row)"/>
+            <template slot-scope="{row}">
+              <div v-text="row.content" @dblclick="onInsSelected(row)"/>
+            </template>
+          </u-table-column>
+          <u-table-column
+            v-if="hasManagePermissions"
+            label="操作 " align="center" width="75">
+            <template slot-scope="{row}">
+              <el-popconfirm
+                icon="el-icon-info"
+                icon-color="red"
+                title="确定删除此指令？"
+                @confirm="removeInstruction(row.id)">
+                <el-button slot="reference" type="danger" size="mini">删除</el-button>
+              </el-popconfirm>
             </template>
           </u-table-column>
         </u-table>
@@ -70,6 +83,61 @@
         <el-button type="primary" size="small" @click="addDataBlock">确认添加</el-button>
       </div>
     </el-tab-pane>
+
+    <el-tab-pane
+      v-if="hasManagePermissions"
+      style="padding: 15px;"
+      name="添加自定义指令"
+      label="添加自定义指令"
+      key="添加自定义指令">
+      <el-form label-width="75px" size="medium">
+        <el-form-item label="指令类型:">
+          <el-select v-model="customIns.type">
+            <el-option :key="1" label="直接指令" :value="1"/>
+            <el-option :key="2" label="间接指令" :value="2"/>
+            <el-option :key="3" label="程控数据块" :value="3"/>
+            <el-option :key="4" label="程控指令块" :value="4"/>
+          </el-select>
+        </el-form-item>
+        <el-form-item label="指令分组:">
+          <el-select
+            v-model="customIns.category"
+            filterable
+            allow-create
+            default-first-option
+            placeholder="请选择指令分组">
+            <el-option
+              v-for="item in customIns.categoryOptions"
+              :key="item.value"
+              :label="item.label"
+              :value="item.value">
+            </el-option>
+          </el-select>
+        </el-form-item>
+        <el-form-item label="指令代号:">
+          <el-input
+            size="medium"
+            placeholder="请输入指令代号，例如 C010"
+            v-model="customIns.code"/>
+        </el-form-item>
+        <el-form-item label="指令名称:">
+          <el-input
+            size="medium"
+            placeholder="请输入指令名称，例如 测控发射机开"
+            v-model="customIns.name"/>
+        </el-form-item>
+        <el-form-item label="指令内容:">
+          <el-input
+            type="textarea"
+            :rows="10"
+            v-model="customIns.content"
+            placeholder="请输入指令内容,例如 0B0AAAAA"/>
+        </el-form-item>
+      </el-form>
+      <div style="float: right">
+        <el-button type="primary" size="small" @click="addInstruction">添加指令</el-button>
+      </div>
+    </el-tab-pane>
   </el-tabs>
 </template>
 
@@ -82,6 +150,10 @@ export default {
       type: Number
     },
     isShowInsContent: {
+      type: Boolean,
+      default: false
+    },
+    hasManagePermissions: {
       type: Boolean,
       default: false
     },
@@ -107,6 +179,15 @@ export default {
         description: '',
         type: 3,
         content: ''
+      },
+      /* 自定义指令 */
+      customIns: {
+        categoryOptions: [],
+        category: '',
+        code: '',
+        name: '',
+        type: 2,
+        content: ''
       }
     }
   },
@@ -114,7 +195,7 @@ export default {
     /**
      * 根据卫星ID获取指令组
      */
-    async getInstructionGroup () {
+    async getInstructionGroup (jumpToFirst = true) {
       let res = await InstructionModel.queryInstructionGroupBySatelliteId(this.satelliteId)
       let result = res.data
       if (!result.status) {
@@ -123,8 +204,25 @@ export default {
       }
       this.insTypeInsListMap = result.info
       this.insTypes = Object.keys(this.insTypeInsListMap)
-      this.currentInsType = this.insTypes[0]
+
+      /* 判断是否要跳到首个tab */
+      if (jumpToFirst) {
+        this.currentInsType = this.insTypes[0]
+      }
       this.onCurrentInsTypeChange()
+      this.initCategoryOptions()
+    },
+    /**
+     * 初始化指令分类
+     */
+    initCategoryOptions () {
+      this.customIns.categoryOptions = []
+      this.insTypes.forEach(insType => {
+        this.customIns.categoryOptions.push({
+          label: insType,
+          value: insType
+        })
+      })
     },
     /**
      * 指令类型Tab Change时触发
@@ -175,6 +273,37 @@ export default {
       this.dataBlock.description = ''
       this.dataBlock.content = ''
       this.dataBlock.type = 3
+    },
+    /**
+     * 添加自定义指令
+     */
+    async addInstruction () {
+      let insContent = this.customIns.content
+      insContent = insContent.replaceAll(/\s*/g, '')
+      if (insContent.length % 8 !== 0) {
+        this.$toastUtil.showErrorMessage('自定义指令长度错误')
+        return
+      }
+
+      this.customIns.isDisable = false
+      this.customIns.satelliteId = this.satelliteId
+      this.customIns.content = insContent.toUpperCase()
+      this.customIns.code = this.customIns.code.toUpperCase()
+      let promise = await InstructionModel.addInstruction(this.customIns)
+      if (promise.data.status) {
+        this.$toastUtil.showSuccessMessage('系统指令添加成功!')
+        await this.getInstructionGroup(false)
+        this.$objectUtil.emptyObj(this.customIns)
+        this.initCategoryOptions()
+        this.customIns.type = 2
+      }
+    },
+    async removeInstruction (id) {
+      let promise = await InstructionModel.removeInstruction(id)
+      if (promise.data.status) {
+        this.$toastUtil.showSuccessMessage('系统指令删除成功!')
+        await this.getInstructionGroup(false)
+      }
     },
     /**
      * 选择指令

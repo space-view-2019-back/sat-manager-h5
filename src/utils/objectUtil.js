@@ -13,7 +13,14 @@ export default {
    */
   emptyObj (obj) {
     for (let key in obj) {
-      obj[key] = null
+      let value = obj[key]
+      if (value instanceof Array) {
+        obj[key] = []
+      } else if (typeof value === 'string') {
+        obj[key] = ''
+      } else {
+        obj[key] = null
+      }
     }
   },
   /**

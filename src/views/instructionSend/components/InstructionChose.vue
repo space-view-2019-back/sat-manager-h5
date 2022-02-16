@@ -10,6 +10,7 @@
         v-if="satellite"
         :satelliteId="Number(satellite.id)"
         :isShowInsContent="isShowInstructionContent"
+        :hasManagePermissions="isShowInstructionContent"
         :tableHeight="getInsChoseTableHeight"
         @onInsSelected="onInsSelected"/>
     </el-card>
