@@ -24,13 +24,15 @@
         </el-form-item>
         <!-- 时间选择器 -->
         <el-form-item label="">
-          <el-date-picker style="width: 340px" v-model="search.timeRange" type="datetimerange" :picker-options="timePickerOptions"
+          <el-date-picker style="width: 340px" v-model="search.timeRange" type="datetimerange"
+                          :picker-options="timePickerOptions"
                           range-separator="至" start-placeholder="开始时间" end-placeholder="结束时间"
                           class="param-query__time-condition" value-format="yyyy-MM-dd HH:mm:ss"/>
         </el-form-item>
         <!-- 遥测类型 -->
         <el-form-item label="遥测类型:">
-          <el-select v-model="search.dataType" placeh.param-query__constellation-containerolder="遥测类型" style="width: 110px">
+          <el-select v-model="search.dataType" placeh.param-query__constellation-containerolder="遥测类型"
+                     style="width: 110px">
             <el-option :key="1" label="全部遥测" :value="1"/>
             <el-option :key="2" label="实时遥测" :value="2"/>
             <el-option :key="3" label="延时遥测" :value="3"/>
@@ -42,14 +44,22 @@
           <el-checkbox v-model="search.isShowInstructionInfo">关联指令信息</el-checkbox>
         </el-form-item>
         <el-form-item label="">
-          <el-button size="small" type="primary" @click="paramTableQuery">参数查询</el-button>
-          <el-button size="small" type="primary" @click="paramChartQuery">曲线查询</el-button>
+          <el-button
+            size="small"
+            type="primary"
+            :loading="loading.table"
+            @click="paramTableQuery">
+            参数查询
+          </el-button>
+          <el-button
+            size="small"
+            type="primary"
+            :loading="loading.chart"
+            @click="paramChartQuery">
+            曲线查询
+          </el-button>
         </el-form-item>
       </el-form>
-<!--      <div>-->
-<!--        <el-button size="small" type="primary" @click="paramTableQuery">参数查询</el-button>-->
-<!--        <el-button size="small" type="primary" @click="paramChartQuery">曲线查询</el-button>-->
-<!--      </div>-->
     </div>
   </div>
 </template>
@@ -83,10 +93,20 @@ export default {
         dataType: 1, // 1-全部 2-实时 3-延时
         isShowRawValue: false,
         isShowInstructionInfo: false
+      },
+      loading: {
+        table: false,
+        chart: false
       }
     }
   },
   mounted () {
+    this.$EventBus.$on('switchLoading', (type, status) => {
+      this.switchLoading(type, status)
+    })
+  },
+  beforeDestroy () {
+    this.$EventBus.$off('switchLoading')
   },
   methods: {
     onParamSelectPopoverAfterEnter () {
@@ -137,6 +157,12 @@ export default {
         return false
       }
       return true
+    },
+    switchLoading (type, status) {
+      if (!['table', 'chart'].includes(type)) {
+        return
+      }
+      this.loading[type] = status
     }
   },
   computed: {
@@ -194,6 +220,7 @@ export default {
 
       & > div {
         display: flex;
+
         .el-button {
           padding: 10px 18px !important;
         }

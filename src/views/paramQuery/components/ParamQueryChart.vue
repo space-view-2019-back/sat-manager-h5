@@ -1,85 +1,81 @@
 <template>
 
-    <div v-if="displayType===2" class="chart-box">
-      <div
-        v-if="chartGroupList.length === 0 || showGroup"
-        id="paramQueryChart"
-        v-loading.body="chart.isLoading"
-        element-loading-background="rgba(255, 255, 255, 0.8)"
-        element-loading-spinner="el-icon-loading"
-        element-loading-text="参数查询中..."
-      ></div>
-      <div v-if="chartGroupList.length > 0 && !showGroup">
-        <div class="echarts-box-list" :style="checkStyle">
-          <div v-if="eChartList.length> 0" class="charts-item">
-            <span class="query-chart-title">未分组</span>
-            <echart-component :selected-params="eChartList" dkey="default"/>
-          </div>
-          <div v-for="(item, index) in chartGroupList" :key="index" class="charts-item">
-            <span class="query-chart-title">{{item.name}}</span>
-            <echart-component :dkey="index + ''" :selected-params="item.params"/>
-          </div>
+  <div v-if="displayType===2" class="chart-box">
+    <div
+      v-if="chartGroupList.length === 0 || showGroup"
+      id="paramQueryChart"
+    ></div>
+    <div v-if="chartGroupList.length > 0 && !showGroup">
+      <div class="echarts-box-list" :style="checkStyle">
+        <div v-if="eChartList.length> 0" class="charts-item">
+          <span class="query-chart-title">未分组</span>
+          <echart-component :selected-params="eChartList" dkey="default"/>
+        </div>
+        <div v-for="(item, index) in chartGroupList" :key="index" class="charts-item">
+          <span class="query-chart-title">{{ item.name }}</span>
+          <echart-component :dkey="index + ''" :selected-params="item.params"/>
         </div>
       </div>
+    </div>
 
-      <div class="chart-set-button">
-        <el-button size="mini" @click="chartGroup">
-          分组查看
-        </el-button>
-      </div>
-      <el-dialog
-        :visible.sync="chartVisible"
-        title="分组管理"
-        width="50%">
+    <div class="chart-set-button">
+      <el-button size="mini" @click="chartGroup">
+        分组查看
+      </el-button>
+    </div>
+    <el-dialog
+      :visible.sync="chartVisible"
+      title="分组管理"
+      width="50%">
+      <div>
+        <el-button size="small" @click="openGroup">新增分组</el-button>
         <div>
-          <el-button size="small" @click="openGroup">新增分组</el-button>
-          <div>
-            <el-card class="box-card">
+          <el-card class="box-card">
+            <div slot="header" class="clearfix">
+              <span>未分组</span>
+            </div>
+            <div v-for="item in eChartList" :key="item.id" class="text item">
+              {{ item.paraName }}
+            </div>
+          </el-card>
+          <template v-for="(item, index) in shortList">
+            <el-card :key="index" class="box-card">
               <div slot="header" class="clearfix">
-                <span>未分组</span>
+                <span>{{ item.name }}</span>
               </div>
-              <div v-for="item in eChartList" :key="item.id" class="text item">
-                {{ item.paraName }}
+              <div v-for="items in item.params" :key="items.id" class="text item">
+                {{ items.paraName }}
               </div>
             </el-card>
-            <template v-for="(item, index) in shortList">
-              <el-card :key="index" class="box-card">
-                <div slot="header" class="clearfix">
-                  <span>{{ item.name }}</span>
-                </div>
-                <div v-for="items in item.params" :key="items.id" class="text item">
-                  {{ items.paraName }}
-                </div>
-              </el-card>
-            </template>
-          </div>
+          </template>
         </div>
-        <span slot="footer" class="dialog-footer">
+      </div>
+      <span slot="footer" class="dialog-footer">
           <el-button @click="chartVisible = false">取 消</el-button>
           <el-button type="primary" @click="saveChartGroup">确 定</el-button>
         </span>
-      </el-dialog>
-      <el-dialog
-        :visible.sync="groupVisible"
-        title="分组信息"
-        width="30%">
-        <el-form ref="form" :model="groupForm" label-width="80px">
-          <el-form-item label="分组名称">
-            <el-input v-model="groupForm.name"></el-input>
-          </el-form-item>
-          <el-form-item label="分组参数">
-            <el-select v-model="groupForm.params" multiple placeholder="分组显示的参数">
-              <template v-for="item in eChartList">
-                <el-option :key="item.id" :label="item.paraName" :value="item.id"></el-option>
-              </template>
-            </el-select>
-          </el-form-item>
-        </el-form>
-        <span slot="footer" class="dialog-footer">
+    </el-dialog>
+    <el-dialog
+      :visible.sync="groupVisible"
+      title="分组信息"
+      width="30%">
+      <el-form ref="form" :model="groupForm" label-width="80px">
+        <el-form-item label="分组名称">
+          <el-input v-model="groupForm.name"></el-input>
+        </el-form-item>
+        <el-form-item label="分组参数">
+          <el-select v-model="groupForm.params" multiple placeholder="分组显示的参数">
+            <template v-for="item in eChartList">
+              <el-option :key="item.id" :label="item.paraName" :value="item.id"></el-option>
+            </template>
+          </el-select>
+        </el-form-item>
+      </el-form>
+      <span slot="footer" class="dialog-footer">
           <el-button @click="groupVisible = false">取 消</el-button>
           <el-button type="primary" @click="saveGroup">确 定</el-button>
         </span>
-      </el-dialog>
+    </el-dialog>
   </div>
 </template>
 
@@ -96,10 +92,9 @@ export default {
   data () {
     return {
       chart: {
-        isLoading: false,
         obj: null,
         page: {
-          size: 7,
+          size: 3,
           total: 0,
           current: 0
         }
@@ -243,14 +238,11 @@ export default {
           /* 如果endTime晚于查询结束时间 */
           endDate = searchEndDate
         }
-        if (this.chart.page.total !== 1) {
-          this.chart.isLoading = true
-        }
+        this.$EventBus.$emit('switchLoading', 'chart', true)
       } else if (current === this.chart.page.total) {
         /* 如果当前为最后一页 */
         startDate = this.$dateUtil.getStartOfDay(this.$dateUtil.plusDay(searchStartDate, size * (current - 1)))
         endDate = searchEndDate
-        this.chart.isLoading = false
       } else {
         /* 如果为中间页 */
         startDate = this.$dateUtil.getStartOfDay(this.$dateUtil.plusDay(searchStartDate, size * (current - 1)))
@@ -266,6 +258,7 @@ export default {
         , [this.$dateUtil.formatByDefault(startDate), this.$dateUtil.formatByDefault(endDate)])
       if (!promise.data.status) {
         this.$toastUtil.showMessage(`参数历史查询失败，原因：${promise.data.msg}`)
+        this.$EventBus.$emit('switchLoading', 'chart', false)
         return
       }
       let data = JSON.parse(pakoUtil.unzip(promise.data.info))
@@ -273,6 +266,8 @@ export default {
 
       if (this.chart.page.current !== this.chart.page.total) {
         await this.queryByCondition(++current)
+      } else {
+        this.$EventBus.$emit('switchLoading', 'chart', false)
       }
     },
     /**
@@ -394,11 +389,13 @@ export default {
 <style lang="scss" rel="stylesheet/scss">
 .chart-box {
   position: relative;
+
   .query-chart-title {
     font-size: 14px;
     margin: 5px 0;
     font-weight: bold;
   }
+
   .chart-set-button {
     position: absolute;
     left: 1%;

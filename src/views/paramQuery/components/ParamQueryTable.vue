@@ -9,7 +9,8 @@
         <el-button
           icon="el-icon-share"
           size="small"
-          @click="openExcelParamSelectDialog">
+          @click="openExcelParamSelectDialog"
+          :loading="excel.loading">
           数据导出
         </el-button>
         <el-button
@@ -23,9 +24,11 @@
       <span>{{ `当前查询 ${searchCondition.selectedParams.length} 个参数` }}</span>
     </div>
     <ux-grid
-      ref="paramDataTable" v-loading.body="table.isLoading"
+      ref="paramDataTable"
       :height="getTableHeight"
-      beautifyTable class="param-query-param-data-table__param-data-table"
+      beautifyTable
+      class="param-query-param-data-table__param-data-table"
+      v-loading.body="table.isLoading"
       element-loading-background="rgba(255, 255, 255, 0.8)"
       element-loading-spinner="el-icon-loading"
       element-loading-text="参数查询中..."
@@ -200,6 +203,7 @@ export default {
      * 查询表格数据
      */
     async queryByCondition (current) {
+      this.$EventBus.$emit('switchLoading', 'table', true)
       this.table.isLoading = true
       this.table.page.current = current
       let size = this.table.page.size
@@ -265,6 +269,7 @@ export default {
       this.$refs.paramDataTable.reloadData(data)
       this.$refs.paramDataTable.doLayout(true)
       this.table.isLoading = false
+      this.$EventBus.$emit('switchLoading', 'table', false)
     }
   },
   computed: {
