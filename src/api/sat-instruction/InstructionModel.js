@@ -134,5 +134,12 @@ export default {
    */
   removeInstruction (id) {
     return axios.post(`${globalVariable.baseUrl.satManager}/sat-instruction/instruction/removeInstruction`, { id })
+  },
+  /**
+   * 禁用系统中指令
+   * @param id 指令ID
+   */
+  disableInstruction (id) {
+    return axios.post(`${globalVariable.baseUrl.satManager}/sat-instruction/instruction/disableInstruction`, { id })
   }
 }

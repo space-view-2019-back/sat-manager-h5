@@ -53,9 +53,9 @@
               <el-popconfirm
                 icon="el-icon-info"
                 icon-color="red"
-                title="确定删除此指令？"
-                @confirm="removeInstruction(row.id)">
-                <el-button slot="reference" type="danger" size="mini">删除</el-button>
+                title="确定禁用此指令？"
+                @confirm="disableInstruction(row.id)">
+                <el-button slot="reference" type="danger" size="mini">禁用</el-button>
               </el-popconfirm>
             </template>
           </u-table-column>
@@ -302,6 +302,13 @@ export default {
       let promise = await InstructionModel.removeInstruction(id)
       if (promise.data.status) {
         this.$toastUtil.showSuccessMessage('系统指令删除成功!')
+        await this.getInstructionGroup(false)
+      }
+    },
+    async disableInstruction (id) {
+      let promise = await InstructionModel.disableInstruction(id)
+      if (promise.data.status) {
+        this.$toastUtil.showSuccessMessage('系统指令禁用成功!')
         await this.getInstructionGroup(false)
       }
     },
