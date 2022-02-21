@@ -9,12 +9,12 @@
     height="100%"
     stripe
     style="width: 100%">
-    <el-table-column label="参数代号" prop="paraCode" width="120"/>
-    <el-table-column label="参数名" prop="paraName"/>
-    <el-table-column label="源码值" prop="rawValue" width="150"/>
-    <el-table-column label="工程值" prop="paramValueDetail" width="320"/>
-    <el-table-column label="星上时间" prop="satelliteTime" width="180"/>
-    <el-table-column label="更新时间" prop="insertTime" width="180"/>
+    <el-table-column align="center" label="参数代号" prop="paraCode" width="120"/>
+    <el-table-column align="center" label="参数名" prop="paraName" min-width="300"/>
+    <el-table-column align="center" label="源码值" prop="rawValue" min-width="150"/>
+    <el-table-column align="center" label="工程值" prop="paramValueDetail" min-width="220"/>
+    <el-table-column align="center" label="星上时间" prop="satelliteTime" min-width="200"/>
+    <el-table-column align="center" label="更新时间" prop="insertTime" min-width="200"/>
   </el-table>
 </template>
 
@@ -79,10 +79,12 @@ export default {
     height: 48px;
     line-height: 48px;
   }
+
   .bg-row {
-     background-color: #BFBFBF!important;
+    background-color: #BFBFBF !important;
+
     td {
-      background-color: #BFBFBF!important;
+      background-color: #BFBFBF !important;
     }
   }
 }

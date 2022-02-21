@@ -39,25 +39,25 @@
         align="center"
         label="源码值"
         prop="rawValue"
-        width="80"
+        width="100"
       />
       <u-table-column
         align="center"
         label="工程值"
-        min-width="60"
+        min-width="100"
         prop="paramValueDetail"
       />
       <u-table-column
         align="center"
         label="星上时间"
         prop="satelliteTime"
-        width="135"
+        width="165"
       />
       <u-table-column
         align="center"
         label="更新时间"
         prop="insertTime"
-        width="135"
+        width="165"
       />
       <u-table-column align="center" label="操作" width="180">
         <template slot-scope="{ row }">
