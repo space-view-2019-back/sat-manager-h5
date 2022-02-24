@@ -8,6 +8,7 @@
       <el-form-item label="任务类型:">
         <u-table
           :data="insList"
+          :height="400"
           :border="false" size="small"
           show-body-overflow="tooltip"
           fit stripe beautifyTable>
@@ -17,7 +18,7 @@
         </u-table>
       </el-form-item>
 
-      <el-form-item label="是否切换地面站:">
+      <el-form-item label="是否切换地面站:" style="margin-top: 50px">
         <el-radio-group v-model="isChangeStation">
           <el-radio :label="true">切换</el-radio>
           <el-radio :label="false">不切换</el-radio>

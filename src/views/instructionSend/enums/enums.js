@@ -25,5 +25,19 @@ export default {
     .add('SEND_WAITING', '发送等待中', 21).add('SEND_SUCCESS', '发送成功', 23).add('SEND_ERROR', '发送失败', 24)
     .add('AFTERJUDGE_WAITING', '后判等待中', 31).add('AFTERJUDGE_GOING', '后判进行中', 32).add('AFTERJUDGE_ERROR', '后判失败', 34)
     .add('HANDLE_SUCCESS', '判读成功', 41)
-    .add('STOP_SEND', '停止发送', 51).add('REMOVE', '逻辑移除', 52).add('SKIP_SEND', '跳过发送', 53)
+    .add('STOP_SEND', '停止发送', 51).add('REMOVE', '逻辑移除', 52).add('SKIP_SEND', '跳过发送', 53),
+  /**
+   * 指令发送方式
+   */
+  instructionSendType: new Enum()
+    .add('AUTO_SEND', '自动发送', 1)
+    .add('MANUAL_SEND', '手动发送', 4),
+  /**
+   * 指令类型
+   */
+  instructionType: new Enum()
+    .add('DIRECT_INSTRUCTION', '直接指令', 1)
+    .add('INDIRECT_INSTRUCTION', '间接指令', 2)
+    .add('PROGRAM_CONTROL_INSTRUCTION_BLOCK', '程控指令块', 3)
+    .add('PROGRAM_CONTROL_DATA_BLOCK', '程控数据块', 4)
 }
