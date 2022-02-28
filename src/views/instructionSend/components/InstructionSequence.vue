@@ -59,6 +59,9 @@
               </div>
             </el-option>
           </el-select>
+          <span :class="editDialog.isModify?'modify-tips':'create-tips'">
+            {{ this.editDialog.isModify ? '当前操作将修改原有指令序列' : '当前操作将创建新的指令序列' }}
+          </span>
         </el-form-item>
 
         <el-form-item label="序列描述">
@@ -107,6 +110,7 @@ export default {
       sequenceOptions: [],
       sequenceSelectMaxWidth: 100,
       editDialog: {
+        isModify: false,
         id: null,
         isVisible: false,
         name: '',
@@ -143,6 +147,7 @@ export default {
     onEditDialogInsSequenceChange (sequenceName) {
       let sequence = this.sequenceOptions.find(e => e.name === sequenceName)
       this.editDialog.description = sequence ? sequence.description : ''
+      this.editDialog.isModify = sequence
     },
     /**
      * 查询快速序列
@@ -176,6 +181,11 @@ export default {
      * 保存快速序列事件
      */
     async saveInsSequence () {
+      if (!this.editDialog.name) {
+        this.$toastUtil.showErrorMessage('未指定序列名称!')
+        return null
+      }
+
       /* 判断是是否是修改快速序列 */
       let sequence = this.sequenceOptions.find(e => e.name === this.editDialog.name)
 
@@ -284,5 +294,16 @@ export default {
   i:hover {
     color: #F56C6C;
   }
+}
+
+$operateTipsML: 8px;
+.modify-tips {
+  color: #E91C1C;
+  margin-left: $operateTipsML;
+}
+
+.create-tips {
+  color: green;
+  margin-left: $operateTipsML;
 }
 </style>

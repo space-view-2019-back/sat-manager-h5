@@ -14,22 +14,12 @@ let frameChartObj = null
 
 export default {
   data () {
-    return {
-      /**
-       * echarts图表
-       */
-      frameChart: {
-        updateTimeOutId: null
-      }
-    }
+    return {}
   },
   mounted () {
     this.$nextTick(() => {
       this.initFrameEcharts()
     })
-  },
-  beforeDestroy () {
-    clearTimeout(this.frameChart.updateTimeOutId)
   },
   methods: {
     initFrameEcharts () {
@@ -124,7 +114,6 @@ export default {
         return
       }
       // !!!!!!测试数据
-      // telemetryPlanId = '1397034400927977473'
       let framePromise = await TelemetryFrameModel.queryFrameQualityData(this.satellite.id, telemetryPlanId)
       let echartsDataMap = framePromise.data.info
 
@@ -175,17 +164,31 @@ export default {
         ]
       }
       frameChartObj.setOption(options)
-
-      if (this.currentPlan && this.currentPlan.id === telemetryPlanId) {
-        /* 如果 当前时间-预计结束时间>10分钟不再更新 */
-        let { scheduledEndTime } = this.currentPlan
-        if (this.$dateUtil.duration(scheduledEndTime, new Date(), 'minutes') > 10) {
-          return
+    },
+    async smartUpdateFrameQualityChart (planId) {
+      while (true) {
+        if (this.currentPlan && this.currentPlan.id === planId) {
+          /* 如果 当前时间-预计结束时间>10分钟不再更新 */
+          let {
+            scheduledStartTime,
+            scheduledEndTime
+          } = this.currentPlan
+          if (this.$dateUtil.duration(scheduledEndTime, new Date(), 'minutes') > 10) {
+            /* 过境超过10分钟，仅更新一次 */
+            await this.updateFrameQualityChart(planId)
+            break
+          }
+          /* 如果 预计开始时间-当前时间>30分钟 */
+          if (this.$dateUtil.duration(new Date(), scheduledStartTime, 'minutes') > 30) {
+            /* 离过境还有超过30分钟，不更新 */
+            break
+          }
+          await this.updateFrameQualityChart(planId)
+          await this.$threadUtil.sleep(1000)
+        } else {
+          /* 圈次更换了，终止循环 */
+          break
         }
-
-        setTimeout(() => {
-          this.frameChart.updateTimeOutId = this.updateFrameQualityChart(telemetryPlanId)
-        }, 700)
       }
     }
   },
@@ -197,11 +200,12 @@ export default {
   },
   watch: {
     'currentPlan.id': {
-      handler (newValue, oldValue) {
+      async handler (newValue, oldValue) {
         if (!newValue) {
           return
         }
-        this.updateFrameQualityChart(newValue)
+
+        await this.smartUpdateFrameQualityChart(newValue)
       }
     }
   }
