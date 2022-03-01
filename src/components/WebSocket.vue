@@ -15,11 +15,16 @@ export default {
   },
   data () {
     return {
-      wsObj: null
+      wsObj: null,
+      isDestroy: false
     }
   },
   async created () {
     while (true) {
+      if (this.isDestroy) {
+        break
+      }
+
       if (this.wsObj && this.wsObj.readyState === WebSocket.OPEN) {
         await this.sendMessage(JSON.stringify({ type: 'heart' }))
       } else if (this.wsObj && this.wsObj.readyState === WebSocket.CONNECTING) {
@@ -32,6 +37,8 @@ export default {
     }
   },
   beforeDestroy () {
+    console.log(`${this.pageName}页面,已进行销毁!`)
+    this.isDestroy = true
     this.safeClose()
   },
   methods: {
