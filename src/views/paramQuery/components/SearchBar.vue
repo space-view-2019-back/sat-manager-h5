@@ -236,13 +236,6 @@ export default {
     .el-tabs__item {
       font-size: 12px !important;
     }
-
-    /* 隐藏Table全选框 */
-    .el-table__header-wrapper {
-      .el-checkbox {
-        display: none;
-      }
-    }
   }
 }
 </style>

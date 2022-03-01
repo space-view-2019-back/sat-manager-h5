@@ -818,7 +818,7 @@ export default {
       // this.pageSize = 1000
       this.showTip = true
       this.currentPage = 1
-      const params = this.$refs.paramSelect.getSelectedSatParams()
+      const params = this.$refs.paramSelect.getSelectedParams()
       params.forEach(v => {
         v.paramId = v.id
         delete v.id
