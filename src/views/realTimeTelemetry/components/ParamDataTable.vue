@@ -160,11 +160,6 @@ export default {
         paramIdParamMap: {}, // key-paramId,value-data中的数据，建立索引
         updateTableDataIntervalId: null
       },
-      websocket: {
-        obj: null,
-        heartBeatIntervalId: null,
-        reconnectIntervalId: null
-      },
       // 订阅设置
       dialogVisible: false,
       params: null,
@@ -172,9 +167,6 @@ export default {
       groupVisible: false,
       groupName: null,
       groupList: [],
-      // 保存第一次进入页面时默认选中的用户自定义分组
-      defaultGroup: [],
-      openNum: 0,
       deepData: [],
       curveVisible: false,
       curveList: [{
@@ -335,21 +327,9 @@ export default {
       })
     },
     /**
-     * 开始WebSocket与后端的长连接心跳
-     */
-    startWSHeartBeat () {
-      this.websocket.heartBeatIntervalId = setInterval(() => {
-        this.$emit('sendWSMessage', JSON.stringify({ type: 'heart' }))
-      }, 3000)
-    },
-    /**
      * 处理WebSocket接收到的数据
      */
     handleWSMessage (data) {
-      data = this.$objectUtil.isJsonString(data)
-      if (!data) {
-        return
-      }
       let paramIdParamMap = this.table.paramIdParamMap
       let paramId = data.paramId
       paramIdParamMap[paramId].rawValue = data.rawValue
@@ -395,7 +375,6 @@ export default {
           params: paramIds,
           clearParams: false
         }
-        // this.sendWSMessage(JSON.stringify(subscribeKey))
         this.$emit('sendWSMessage', JSON.stringify(subscribeKey))
       })
     },

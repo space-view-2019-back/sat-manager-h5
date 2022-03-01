@@ -103,6 +103,8 @@
         </el-timeline>
       </div>
     </el-card>
+
+    <web-socket ref="webSocket" :pageName="'[指令发送]'"/>
   </div>
 </template>
 
@@ -112,8 +114,10 @@ import { mapState } from 'vuex'
 import enums from '../enums/enums'
 import InstructionModel from 'api/sat-instruction/InstructionModel'
 import $ from 'jquery'
+import WebSocket from 'components/WebSocket'
 
 export default {
+  components: { WebSocket },
   props: {
     menu: {
       type: Object
@@ -147,9 +151,6 @@ export default {
       }
     }
   },
-  created () {
-    this.initStepWS()
-  },
   async mounted () {
     this.startAutoFocusOnCurrentIns()
     this.smartSuspendAutoFocus()
@@ -165,76 +166,9 @@ export default {
       InstructionModel.getInsList(this.currentPlan.id)
     },
     /**
-     * 初始化Frame WebSocket
-     */
-    initStepWS () {
-      if (this.stepWS.obj) {
-        this.stepWS.obj.close()
-        this.stepWS.obj = null
-      }
-      const url = `${this.$var.config.enableSecureWSS ? 'wss' : 'ws'}://${this.$var.baseUrl.webSocket}/infoWebSocket/${this.$fun.getUUID()}`
-      this.stepWS.obj = new WebSocket(url)
-      this.stepWS.obj.onopen = this.onStepWSOpen
-      this.stepWS.obj.onclose = this.onStepWSClose
-      this.stepWS.obj.onerror = this.onStepWSError
-      this.stepWS.obj.onmessage = this.onStepWSMessage
-    },
-    /**
-     * 连接建立之后执行回调函数
-     */
-    onStepWSOpen () {
-      this.$toastUtil.showNotification('提示', '与服务器连接成功，遥测帧显示正常', 'success', 800)
-      this.startStepWSHeartBeat()
-    },
-    /**
-     * 连接建立失败重连
-     */
-    onStepWSError () {
-      this.$toastUtil.showNotification('错误', 'WebSocket断开连接，指令发送显示异常！')
-      setTimeout(() => {
-        this.initStepWS()
-      }, 3000)
-    },
-    /**
      * 数据接收
      */
-    onStepWSMessage (e) {
-      this.handleStepWSMessage(e.data)
-    },
-    /**
-     * 断开连接
-     */
-    onStepWSClose () {
-      this.stopStepWSHeartBeat()
-    },
-    /**
-     * 数据发送
-     */
-    sendStepWSMessage (message) {
-      this.stepWS.obj.send(message)
-    },
-    /**
-     * 开始WebSocket与后端的长连接心跳
-     */
-    startStepWSHeartBeat () {
-      this.stepWS.heartBeatIntervalId = setInterval(() => {
-        this.sendStepWSMessage(JSON.stringify({ type: 'heart' }))
-      }, 3000)
-    },
-    /**
-     * 停止WebSocket与后端的长连接心跳
-     */
-    stopStepWSHeartBeat () {
-      if (this.stepWS.heartbeatIntervalId) {
-        clearInterval(this.stepWS.heartbeatIntervalId)
-        this.stepWS.heartbeatIntervalId = null
-      }
-    },
-    /**
-     * 接受到的后端数据处理
-     */
-    handleStepWSMessage (data) {
-      data = this.$objectUtil.isJsonString(data)
+    onWSMessage (data) {
       if (!data) {
         return
       }
@@ -340,6 +274,17 @@ export default {
             this.isAutoFocus = true
           }, 3000)
         })
+    },
+    /**
+     * 订阅当前圈次WebSocket数据
+     */
+    subscribePlanWSData (planId) {
+      /* 通知后端页面订阅卫星 */
+      let connectKey = {
+        type: 'instruction',
+        params: planId
+      }
+      this.$refs.webSocket.sendMessage(JSON.stringify(connectKey))
     }
   },
   computed: {
@@ -375,19 +320,8 @@ export default {
         return
       }
 
-      let planId = newVal.id
-      /* 通知后端页面订阅卫星 */
-      let connectKey = {
-        type: 'instruction',
-        params: planId
-      }
-      this.sendStepWSMessage(JSON.stringify(connectKey))
-
-      /* !!!!!!!!!!!!!测试数据 */
-      // setTimeout(() => {
-      //   let testData = '{"queueStatus":0,"queueStatusDesc":"卫星出境，指令队列中止..","messageList":[{"id":"1437704318114181121","description":" 17103020指令块_在轨测控模块测控弧段内重启指令块","judgeStatus":null,"updateTime":"2021-09-16 09:17:32","instructionSendType":1,"judgeLog":{"beforJudge":[{"id":"902","description":"待计算表达式：<br/>B15:程控指令允许执行标志 == 使能 <br/>【并且】((B7:遥控通道载波和伪码同步锁定 ==锁定 <br/>【并且】 B6:遥控通道位同步锁定 ==锁定 <br/>【并且】 X频段测控单元A电流 > 0.2 ) <br/>【或者】 (>>B7:遥控通道载波和伪码同步锁定 ==锁定 <br/>【并且】 >>B6:遥控通道位同步锁定 ==锁定  <br/>【并且】 X频段测控单元B电流 > 0.70)) <br/>预期计算结果：true","judgeStatus":1}],"sendStation":[{"id":"1437704318114181121","description":"指令发往地面站","judgeStatus":1}],"afterJudge":[{"id":"1401213402960887808","description":"XS013 上注指令接收计数+1","judgeStatus":1},{"id":"903","description":"待计算表达式：<br/>B7~B5:上注指令结果 == 上注帧正确 <br/>【并且】 B14~B12：程控数据块上注标志 == 成功 <br/>预期计算结果：true","judgeStatus":1}]},"paramData":[],"sendStatus":41,"resendCount":1},{"id":"1437704318118375426","description":"1700数据块_按文件号回放模式数据块","judgeStatus":null,"updateTime":"2021-09-16 09:17:38","instructionSendType":1,"judgeLog":{"beforJudge":[{"id":"902","description":"待计算表达式：<br/>B15:程控指令允许执行标志 == 使能 <br/>【并且】((B7:遥控通道载波和伪码同步锁定 ==锁定 <br/>【并且】 B6:遥控通道位同步锁定 ==锁定 <br/>【并且】 X频段测控单元A电流 > 0.2 ) <br/>【或者】 (>>B7:遥控通道载波和伪码同步锁定 ==锁定 <br/>【并且】 >>B6:遥控通道位同步锁定 ==锁定  <br/>【并且】 X频段测控单元B电流 > 0.70)) <br/>预期计算结果：true","judgeStatus":1}],"sendStation":[{"id":"1437704318118375426","description":"指令发往地面站","judgeStatus":1}],"afterJudge":[{"id":"1401213402960887808","description":"XS013 上注指令接收计数+1","judgeStatus":1},{"id":"903","description":"待计算表达式：<br/>B7~B5:上注指令结果 == 上注帧正确 <br/>【并且】 B14~B12：程控数据块上注标志 == 成功 <br/>预期计算结果：true","judgeStatus":1}]},"paramData":[],"sendStatus":41,"resendCount":1},{"id":"1437704318118375427","description":"1700指令块_按文件号回放模式指令块","judgeStatus":null,"updateTime":"2021-09-16 09:17:43","instructionSendType":1,"judgeLog":{"beforJudge":[{"id":"902","description":"待计算表达式：<br/>B15:程控指令允许执行标志 == 使能 <br/>【并且】((B7:遥控通道载波和伪码同步锁定 ==锁定 <br/>【并且】 B6:遥控通道位同步锁定 ==锁定 <br/>【并且】 X频段测控单元A电流 > 0.2 ) <br/>【或者】 (>>B7:遥控通道载波和伪码同步锁定 ==锁定 <br/>【并且】 >>B6:遥控通道位同步锁定 ==锁定  <br/>【并且】 X频段测控单元B电流 > 0.70)) <br/>预期计算结果：true","judgeStatus":1}],"sendStation":[{"id":"1437704318118375427","description":"指令发往地面站","judgeStatus":1}],"afterJudge":[{"id":"1401213402960887808","description":"XS013 上注指令接收计数+1","judgeStatus":1},{"id":"903","description":"待计算表达式：<br/>B7~B5:上注指令结果 == 上注帧正确 <br/>【并且】 B14~B12：程控数据块上注标志 == 成功 <br/>预期计算结果：true","judgeStatus":1}]},"paramData":[],"sendStatus":41,"resendCount":1},{"id":"1437704318118375428","description":"1702数据块_目标侧摆角和俯仰角设置数据块","judgeStatus":null,"updateTime":"2021-09-16 09:17:48","instructionSendType":1,"judgeLog":{"beforJudge":[{"id":"902","description":"待计算表达式：<br/>B15:程控指令允许执行标志 == 使能 <br/>【并且】((B7:遥控通道载波和伪码同步锁定 ==锁定 <br/>【并且】 B6:遥控通道位同步锁定 ==锁定 <br/>【并且】 X频段测控单元A电流 > 0.2 ) <br/>【或者】 (>>B7:遥控通道载波和伪码同步锁定 ==锁定 <br/>【并且】 >>B6:遥控通道位同步锁定 ==锁定  <br/>【并且】 X频段测控单元B电流 > 0.70)) <br/>预期计算结果：true","judgeStatus":1}],"sendStation":[{"id":"1437704318118375428","description":"指令发往地面站","judgeStatus":1}],"afterJudge":[{"id":"1401213402960887808","description":"XS013 上注指令接收计数+1","judgeStatus":1},{"id":"903","description":"待计算表达式：<br/>B7~B5:上注指令结果 == 上注帧正确 <br/>【并且】 B14~B12：程控数据块上注标志 == 成功 <br/>预期计算结果：true","judgeStatus":1}]},"paramData":[],"sendStatus":41,"resendCount":1},{"id":"1437704318118375429","description":"1702指令块_记录模式指令块","judgeStatus":null,"updateTime":"2021-09-16 09:17:53","instructionSendType":1,"judgeLog":{"beforJudge":[{"id":"902","description":"待计算表达式：<br/>B15:程控指令允许执行标志 == 使能 <br/>【并且】((B7:遥控通道载波和伪码同步锁定 ==锁定 <br/>【并且】 B6:遥控通道位同步锁定 ==锁定 <br/>【并且】 X频段测控单元A电流 > 0.2 ) <br/>【或者】 (>>B7:遥控通道载波和伪码同步锁定 ==锁定 <br/>【并且】 >>B6:遥控通道位同步锁定 ==锁定  <br/>【并且】 X频段测控单元B电流 > 0.70)) <br/>预期计算结果：true","judgeStatus":1}],"sendStation":[{"id":"1437704318118375429","description":"指令发往地面站","judgeStatus":1}],"afterJudge":[{"id":"1401213402960887808","description":"XS013 上注指令接收计数+1","judgeStatus":1},{"id":"903","description":"待计算表达式：<br/>B7~B5:上注指令结果 == 上注帧正确 <br/>【并且】 B14~B12：程控数据块上注标志 == 成功 <br/>预期计算结果：true","judgeStatus":1}]},"paramData":[],"sendStatus":41,"resendCount":1},{"id":"1437704318118375430","description":"1707数据块_目标侧摆角和俯仰角设置数据块","judgeStatus":null,"updateTime":"2021-09-16 09:17:59","instructionSendType":1,"judgeLog":{"beforJudge":[{"id":"902","description":"待计算表达式：<br/>B15:程控指令允许执行标志 == 使能 <br/>【并且】((B7:遥控通道载波和伪码同步锁定 ==锁定 <br/>【并且】 B6:遥控通道位同步锁定 ==锁定 <br/>【并且】 X频段测控单元A电流 > 0.2 ) <br/>【或者】 (>>B7:遥控通道载波和伪码同步锁定 ==锁定 <br/>【并且】 >>B6:遥控通道位同步锁定 ==锁定  <br/>【并且】 X频段测控单元B电流 > 0.70)) <br/>预期计算结果：true","judgeStatus":1}],"sendStation":[{"id":"1437704318118375430","description":"指令发往地面站","judgeStatus":1}],"afterJudge":[{"id":"1401213402960887808","description":"XS013 上注指令接收计数+1","judgeStatus":1},{"id":"903","description":"待计算表达式：<br/>B7~B5:上注指令结果 == 上注帧正确 <br/>【并且】 B14~B12：程控数据块上注标志 == 成功 <br/>预期计算结果：true","judgeStatus":1}]},"paramData":[],"sendStatus":41,"resendCount":1},{"id":"1437704318118375431","description":"1707指令块_记录模式指令块","judgeStatus":null,"updateTime":"2021-09-16 09:18:04","instructionSendType":1,"judgeLog":{"beforJudge":[{"id":"902","description":"待计算表达式：<br/>B15:程控指令允许执行标志 == 使能 <br/>【并且】((B7:遥控通道载波和伪码同步锁定 ==锁定 <br/>【并且】 B6:遥控通道位同步锁定 ==锁定 <br/>【并且】 X频段测控单元A电流 > 0.2 ) <br/>【或者】 (>>B7:遥控通道载波和伪码同步锁定 ==锁定 <br/>【并且】 >>B6:遥控通道位同步锁定 ==锁定  <br/>【并且】 X频段测控单元B电流 > 0.70)) <br/>预期计算结果：true","judgeStatus":1}],"sendStation":[{"id":"1437704318118375431","description":"指令发往地面站","judgeStatus":1}],"afterJudge":[{"id":"1401213402960887808","description":"XS013 上注指令接收计数+1","judgeStatus":1},{"id":"903","description":"待计算表达式：<br/>B7~B5:上注指令结果 == 上注帧正确 <br/>【并且】 B14~B12：程控数据块上注标志 == 成功 <br/>预期计算结果：true","judgeStatus":1}]},"paramData":[],"sendStatus":41,"resendCount":1},{"id":"1437704318122569729","description":"1710数据块_目标侧摆角和俯仰角设置数据块","judgeStatus":null,"updateTime":"2021-09-16 09:18:09","instructionSendType":1,"judgeLog":{"beforJudge":[{"id":"902","description":"待计算表达式：<br/>B15:程控指令允许执行标志 == 使能 <br/>【并且】((B7:遥控通道载波和伪码同步锁定 ==锁定 <br/>【并且】 B6:遥控通道位同步锁定 ==锁定 <br/>【并且】 X频段测控单元A电流 > 0.2 ) <br/>【或者】 (>>B7:遥控通道载波和伪码同步锁定 ==锁定 <br/>【并且】 >>B6:遥控通道位同步锁定 ==锁定  <br/>【并且】 X频段测控单元B电流 > 0.70)) <br/>预期计算结果：true","judgeStatus":1}],"sendStation":[{"id":"1437704318122569729","description":"指令发往地面站","judgeStatus":1}],"afterJudge":[{"id":"1401213402960887808","description":"XS013 上注指令接收计数+1","judgeStatus":1},{"id":"903","description":"待计算表达式：<br/>B7~B5:上注指令结果 == 上注帧正确 <br/>【并且】 B14~B12：程控数据块上注标志 == 成功 <br/>预期计算结果：true","judgeStatus":1}]},"paramData":[],"sendStatus":41,"resendCount":1},{"id":"1437704318122569730","description":"1710指令块_记录模式指令块","judgeStatus":null,"updateTime":"2021-09-16 09:18:15","instructionSendType":1,"judgeLog":{"beforJudge":[{"id":"902","description":"待计算表达式：<br/>B15:程控指令允许执行标志 == 使能 <br/>【并且】((B7:遥控通道载波和伪码同步锁定 ==锁定 <br/>【并且】 B6:遥控通道位同步锁定 ==锁定 <br/>【并且】 X频段测控单元A电流 > 0.2 ) <br/>【或者】 (>>B7:遥控通道载波和伪码同步锁定 ==锁定 <br/>【并且】 >>B6:遥控通道位同步锁定 ==锁定  <br/>【并且】 X频段测控单元B电流 > 0.70)) <br/>预期计算结果：true","judgeStatus":1}],"sendStation":[{"id":"1437704318122569730","description":"指令发往地面站","judgeStatus":1}],"afterJudge":[{"id":"1401213402960887808","description":"XS013 上注指令接收计数+1","judgeStatus":1},{"id":"903","description":"待计算表达式：<br/>B7~B5:上注指令结果 == 上注帧正确 <br/>【并且】 B14~B12：程控数据块上注标志 == 成功 <br/>预期计算结果：true","judgeStatus":1}]},"paramData":[],"sendStatus":41,"resendCount":1},{"id":"1437704318122569731","description":"我是发送中测试指令","judgeStatus":null,"updateTime":"2021-09-16 09:18:21","instructionSendType":1,"judgeLog":{"beforJudge":[{"id":"902","description":"待计算表达式：<br/>B15:程控指令允许执行标志 == 使能 <br/>【并且】((B7:遥控通道载波和伪码同步锁定 ==锁定 <br/>【并且】 B6:遥控通道位同步锁定 ==锁定 <br/>【并且】 X频段测控单元A电流 > 0.2 ) <br/>【或者】 (>>B7:遥控通道载波和伪码同步锁定 ==锁定 <br/>【并且】 >>B6:遥控通道位同步锁定 ==锁定  <br/>【并且】 X频段测控单元B电流 > 0.70)) <br/>预期计算结果：true","judgeStatus":1}],"sendStation":[{"id":"1437704318122569731","description":"指令发往地面站","judgeStatus":1}],"afterJudge":[{"id":"1401213402960887808","description":"XS013 上注指令接收计数+1","judgeStatus":1},{"id":"903","description":"待计算表达式：<br/>B7~B5:上注指令结果 == 上注帧正确 <br/>【并且】 B14~B12：程控数据块上注标志 == 成功 <br/>预期计算结果：true","judgeStatus":1}]},"paramData":[],"sendStatus":12,"resendCount":1},{"id":"1437704318122569732","description":"1712数据块_按文件号回放模式数据块","judgeStatus":null,"updateTime":"2021-09-16 09:18:27","instructionSendType":1,"judgeLog":{"beforJudge":[{"id":"902","description":"待计算表达式：<br/>B15:程控指令允许执行标志 == 使能 <br/>【并且】((B7:遥控通道载波和伪码同步锁定 ==锁定 <br/>【并且】 B6:遥控通道位同步锁定 ==锁定 <br/>【并且】 X频段测控单元A电流 > 0.2 ) <br/>【或者】 (>>B7:遥控通道载波和伪码同步锁定 ==锁定 <br/>【并且】 >>B6:遥控通道位同步锁定 ==锁定  <br/>【并且】 X频段测控单元B电流 > 0.70)) <br/>预期计算结果：true","judgeStatus":1}],"sendStation":[{"id":"1437704318122569732","description":"指令发往地面站","judgeStatus":1}],"afterJudge":[{"id":"1401213402960887808","description":"XS013 上注指令接收计数+1","judgeStatus":1},{"id":"903","description":"待计算表达式：<br/>B7~B5:上注指令结果 == 上注帧正确 <br/>【并且】 B14~B12：程控数据块上注标志 == 成功 <br/>预期计算结果：true","judgeStatus":1}]},"paramData":[],"sendStatus":41,"resendCount":1},{"id":"1437704318122569733","description":"1712指令块_按文件号回放模式指令块","judgeStatus":null,"updateTime":"2021-09-16 09:18:33","instructionSendType":1,"judgeLog":{"beforJudge":[{"id":"902","description":"待计算表达式：<br/>B15:程控指令允许执行标志 == 使能 <br/>【并且】((B7:遥控通道载波和伪码同步锁定 ==锁定 <br/>【并且】 B6:遥控通道位同步锁定 ==锁定 <br/>【并且】 X频段测控单元A电流 > 0.2 ) <br/>【或者】 (>>B7:遥控通道载波和伪码同步锁定 ==锁定 <br/>【并且】 >>B6:遥控通道位同步锁定 ==锁定  <br/>【并且】 X频段测控单元B电流 > 0.70)) <br/>预期计算结果：true","judgeStatus":1}],"sendStation":[{"id":"1437704318122569733","description":"指令发往地面站","judgeStatus":1}],"afterJudge":[{"id":"1401213402960887808","description":"XS013 上注指令接收计数+1","judgeStatus":1},{"id":"903","description":"待计算表达式：<br/>B7~B5:上注指令结果 == 上注帧正确 <br/>【并且】 B14~B12：程控数据块上注标志 == 成功 <br/>预期计算结果：true","judgeStatus":1}]},"paramData":[],"sendStatus":41,"resendCount":1},{"id":"1437704318122569734","description":"1713指令块_记录模式指令块","judgeStatus":null,"updateTime":"2021-09-16 09:18:39","instructionSendType":1,"judgeLog":{"beforJudge":[{"id":"902","description":"待计算表达式：<br/>B15:程控指令允许执行标志 == 使能 <br/>【并且】((B7:遥控通道载波和伪码同步锁定 ==锁定 <br/>【并且】 B6:遥控通道位同步锁定 ==锁定 <br/>【并且】 X频段测控单元A电流 > 0.2 ) <br/>【或者】 (>>B7:遥控通道载波和伪码同步锁定 ==锁定 <br/>【并且】 >>B6:遥控通道位同步锁定 ==锁定  <br/>【并且】 X频段测控单元B电流 > 0.70)) <br/>预期计算结果：true","judgeStatus":1}],"sendStation":[{"id":"1437704318122569734","description":"指令发往地面站","judgeStatus":1}],"afterJudge":[{"id":"1401213402960887808","description":"XS013 上注指令接收计数+1","judgeStatus":1},{"id":"903","description":"待计算表达式：<br/>B7~B5:上注指令结果 == 上注帧正确 <br/>【并且】 B14~B12：程控数据块上注标志 == 成功 <br/>预期计算结果：true","judgeStatus":1}]},"paramData":[],"sendStatus":41,"resendCount":1},{"id":"1437704318122569735","description":"1716数据块_目标侧摆角和俯仰角设置数据块","judgeStatus":null,"updateTime":"2021-09-16 09:18:45","instructionSendType":1,"judgeLog":{"beforJudge":[{"id":"902","description":"待计算表达式：<br/>B15:程控指令允许执行标志 == 使能 <br/>【并且】((B7:遥控通道载波和伪码同步锁定 ==锁定 <br/>【并且】 B6:遥控通道位同步锁定 ==锁定 <br/>【并且】 X频段测控单元A电流 > 0.2 ) <br/>【或者】 (>>B7:遥控通道载波和伪码同步锁定 ==锁定 <br/>【并且】 >>B6:遥控通道位同步锁定 ==锁定  <br/>【并且】 X频段测控单元B电流 > 0.70)) <br/>预期计算结果：true","judgeStatus":1}],"sendStation":[{"id":"1437704318122569735","description":"指令发往地面站","judgeStatus":1}],"afterJudge":[{"id":"1401213402960887808","description":"XS013 上注指令接收计数+1","judgeStatus":1},{"id":"903","description":"待计算表达式：<br/>B7~B5:上注指令结果 == 上注帧正确 <br/>【并且】 B14~B12：程控数据块上注标志 == 成功 <br/>预期计算结果：true","judgeStatus":1}]},"paramData":[],"sendStatus":41,"resendCount":1},{"id":"1437704318126764033","description":"1716指令块_记录模式指令块","judgeStatus":null,"updateTime":"2021-09-16 09:18:51","instructionSendType":1,"judgeLog":{"beforJudge":[{"id":"902","description":"待计算表达式：<br/>B15:程控指令允许执行标志 == 使能 <br/>【并且】((B7:遥控通道载波和伪码同步锁定 ==锁定 <br/>【并且】 B6:遥控通道位同步锁定 ==锁定 <br/>【并且】 X频段测控单元A电流 > 0.2 ) <br/>【或者】 (>>B7:遥控通道载波和伪码同步锁定 ==锁定 <br/>【并且】 >>B6:遥控通道位同步锁定 ==锁定  <br/>【并且】 X频段测控单元B电流 > 0.70)) <br/>预期计算结果：true","judgeStatus":1}],"sendStation":[{"id":"1437704318126764033","description":"指令发往地面站","judgeStatus":1}],"afterJudge":[{"id":"1401213402960887808","description":"XS013 上注指令接收计数+1","judgeStatus":1},{"id":"903","description":"待计算表达式：<br/>B7~B5:上注指令结果 == 上注帧正确 <br/>【并且】 B14~B12：程控数据块上注标志 == 成功 <br/>预期计算结果：true","judgeStatus":1}]},"paramData":[],"sendStatus":41,"resendCount":1},{"id":"1437704318126764034","description":"1722数据块_按文件号回放模式数据块","judgeStatus":null,"updateTime":"2021-09-16 09:18:58","instructionSendType":1,"judgeLog":{"beforJudge":[{"id":"902","description":"待计算表达式：<br/>B15:程控指令允许执行标志 == 使能 <br/>【并且】((B7:遥控通道载波和伪码同步锁定 ==锁定 <br/>【并且】 B6:遥控通道位同步锁定 ==锁定 <br/>【并且】 X频段测控单元A电流 > 0.2 ) <br/>【或者】 (>>B7:遥控通道载波和伪码同步锁定 ==锁定 <br/>【并且】 >>B6:遥控通道位同步锁定 ==锁定  <br/>【并且】 X频段测控单元B电流 > 0.70)) <br/>预期计算结果：true","judgeStatus":1}],"sendStation":[{"id":"1437704318126764034","description":"指令发往地面站","judgeStatus":1}],"afterJudge":[{"id":"1401213402960887808","description":"XS013 上注指令接收计数+1","judgeStatus":1},{"id":"903","description":"待计算表达式：<br/>B7~B5:上注指令结果 == 上注帧正确 <br/>【并且】 B14~B12：程控数据块上注标志 == 成功 <br/>预期计算结果：true","judgeStatus":1}]},"paramData":[],"sendStatus":41,"resendCount":1},{"id":"1437704318126764035","description":"1722指令块_按文件号回放模式指令块","judgeStatus":null,"updateTime":"2021-09-16 09:20:21","instructionSendType":1,"judgeLog":{"beforJudge":[{"id":"902","description":"待计算表达式：<br/>B15:程控指令允许执行标志 == 使能 <br/>【并且】((B7:遥控通道载波和伪码同步锁定 ==锁定 <br/>【并且】 B6:遥控通道位同步锁定 ==锁定 <br/>【并且】 X频段测控单元A电流 > 0.2 ) <br/>【或者】 (>>B7:遥控通道载波和伪码同步锁定 ==锁定 <br/>【并且】 >>B6:遥控通道位同步锁定 ==锁定  <br/>【并且】 X频段测控单元B电流 > 0.70)) <br/>预期计算结果：true","judgeStatus":1}],"sendStation":[{"id":"1437704318126764035","description":"指令发往地面站","judgeStatus":1}],"afterJudge":[{"id":"1401213402960887808","description":"XS013 上注指令接收计数","judgeStatus":2},{"id":"903","description":"待计算表达式：<br/>B7~B5:上注指令结果 == 上注帧正确 <br/>【并且】 B14~B12：程控数据块上注标志 == 成功 <br/>预期计算结果：true","judgeStatus":2}]},"paramData":[],"sendStatus":32,"resendCount":6},{"id":"1437704318126764036","description":"1723数据块_目标侧摆角和俯仰角设置数据块","judgeStatus":null,"updateTime":"2021-09-16 09:21:47","instructionSendType":1,"judgeLog":{"beforJudge":[{"id":"902","description":"待计算表达式：<br/>B15:程控指令允许执行标志 == 使能 <br/>【并且】((B7:遥控通道载波和伪码同步锁定 ==锁定 <br/>【并且】 B6:遥控通道位同步锁定 ==锁定 <br/>【并且】 X频段测控单元A电流 > 0.2 ) <br/>【或者】 (>>B7:遥控通道载波和伪码同步锁定 ==锁定 <br/>【并且】 >>B6:遥控通道位同步锁定 ==锁定  <br/>【并且】 X频段测控单元B电流 > 0.70)) <br/>预期计算结果：true","judgeStatus":1}],"sendStation":[{"id":"1437704318126764036","description":"指令发往地面站","judgeStatus":1}],"afterJudge":[{"id":"1401213402960887808","description":"XS013 上注指令接收计数","judgeStatus":2},{"id":"903","description":"待计算表达式：<br/>B7~B5:上注指令结果 == 上注帧正确 <br/>【并且】 B14~B12：程控数据块上注标志 == 成功 <br/>预期计算结果：true","judgeStatus":2}]},"paramData":[],"sendStatus":32,"resendCount":6},{"id":"1437704318126764037","description":"1723指令块_记录模式指令块","judgeStatus":null,"updateTime":"2021-09-16 09:22:01","instructionSendType":1,"judgeLog":{"beforJudge":[{"id":"902","description":"待计算表达式：<br/>B15:程控指令允许执行标志 == 使能 <br/>【并且】((B7:遥控通道载波和伪码同步锁定 ==锁定 <br/>【并且】 B6:遥控通道位同步锁定 ==锁定 <br/>【并且】 X频段测控单元A电流 > 0.2 ) <br/>【或者】 (>>B7:遥控通道载波和伪码同步锁定 ==锁定 <br/>【并且】 >>B6:遥控通道位同步锁定 ==锁定  <br/>【并且】 X频段测控单元B电流 > 0.70)) <br/>预期计算结果：true","judgeStatus":1}],"sendStation":[{"id":"1437704318126764037","description":"指令发往地面站","judgeStatus":1}],"afterJudge":[{"id":"1401213402960887808","description":"XS013 上注指令接收计数+1","judgeStatus":1},{"id":"903","description":"待计算表达式：<br/>B7~B5:上注指令结果 == 上注帧正确 <br/>【并且】 B14~B12：程控数据块上注标志 == 成功 <br/>预期计算结果：true","judgeStatus":1}]},"paramData":[{"paraCode":"XS023","paraName":"B15:程控指令允许执行标志","rawValue":"01","paramValue":1.0,"paramValueDetail":"1-使能","satelliteTime":"2021-09-16 09:21:58","insertTime":"2021-09-16 09:22:01","paramId":"1401213432430067712"},{"paraCode":"YY005","paraName":"B7:遥控通道载波和伪码同步锁定","rawValue":"00","paramValue":0.0,"paramValueDetail":"0-失锁","satelliteTime":"2021-09-16 09:21:58","insertTime":"2021-09-16 09:22:01","paramId":"1401213387643289600"},{"paraCode":"YY006","paraName":"B6:遥控通道位同步锁定","rawValue":"00","paramValue":0.0,"paramValueDetail":"0-失锁","satelliteTime":"2021-09-16 09:21:58","insertTime":"2021-09-16 09:22:01","paramId":"1401213496879742976"},{"paraCode":"NS056","paraName":"X频段测控单元A电流","rawValue":"0F","paramValue":0.31045882754466114,"paramValueDetail":"0.3105A","satelliteTime":"2021-09-16 09:21:57","insertTime":"2021-09-16 09:22:00","paramId":"1401213506405007360"},{"paraCode":"YY017","paraName":">>B7:遥控通道载波和伪码同步锁定","rawValue":"01","paramValue":1.0,"paramValueDetail":"1-锁定","satelliteTime":"2021-09-16 09:21:58","insertTime":"2021-09-16 09:22:01","paramId":"1401213500717531136"},{"paraCode":"YY018","paraName":">>B6:遥控通道位同步锁定","rawValue":"01","paramValue":1.0,"paramValueDetail":"1-锁定","satelliteTime":"2021-09-16 09:21:58","insertTime":"2021-09-16 09:22:01","paramId":"1401213395780239360"},{"paraCode":"NS057","paraName":"X频段测控单元B电流","rawValue":"25","paramValue":0.7469627196955331,"paramValueDetail":"0.7470A","satelliteTime":"2021-09-16 09:21:57","insertTime":"2021-09-16 09:22:00","paramId":"1401213488277225472"},{"paraCode":"XS013","paraName":"上注指令接收计数","rawValue":"06","paramValue":6.0,"paramValueDetail":"6","satelliteTime":"2021-09-16 09:21:58","insertTime":"2021-09-16 09:22:01","paramId":"1401213402960887808"},{"paraCode":"XS015","paraName":"B7~B5:上注指令结果","rawValue":"00","paramValue":0.0,"paramValueDetail":"0-上注帧正确","satelliteTime":"2021-09-16 09:21:58","insertTime":"2021-09-16 09:22:01","paramId":"1401213486310096896"},{"paraCode":"XS031","paraName":"B14~B12：程控数据块上注标志","rawValue":"00","paramValue":0.0,"paramValueDetail":"0-成功","satelliteTime":"2021-09-16 09:21:58","insertTime":"2021-09-16 09:22:01","paramId":"1401213502210703360"}],"sendStatus":41,"resendCount":1},{"id":"1438312556853571586","description":"下传程控数据块","judgeStatus":null,"updateTime":"2021-09-16 09:23:31","instructionSendType":5,"judgeLog":{"beforJudge":[],"sendStation":[{"id":"1438312556853571586","description":"发送至地面站","judgeStatus":1}],"afterJudge":[]},"paramData":[],"sendStatus":41,"resendCount":1},{"id":"1438312590340894721","description":"下传程控指令","judgeStatus":null,"updateTime":"2021-09-16 09:23:39","instructionSendType":5,"judgeLog":{"beforJudge":[],"sendStation":[{"id":"1438312590340894721","description":"发送至地面站","judgeStatus":1}],"afterJudge":[]},"paramData":[],"sendStatus":41,"resendCount":1}]}'
-      //   this.handleStepWSMessage(testData)
-      // }, 800)
+      /* 订阅对应圈次WebSocket数据 */
+      this.subscribePlanWSData(newVal.id)
 
       /* 获取页面指令进度与实时判读遥测数据 */
       this.getInsList()

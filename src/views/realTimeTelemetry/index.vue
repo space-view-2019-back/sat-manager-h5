@@ -47,7 +47,8 @@
       </div>
       <!-- 遥测数据charts -->
       <div class="real-time-telemetry__param-data-chart-container-box" :style="checkStyle">
-        <el-tooltip v-if="Object.keys(pageNameChartTabs).length !== 0" :content="tableIsOpen ? '展开表格' : '关闭表格'" effect="dark" placement="top-end">
+        <el-tooltip v-if="Object.keys(pageNameChartTabs).length !== 0" :content="tableIsOpen ? '展开表格' : '关闭表格'"
+                    effect="dark" placement="top-end">
           <el-button
             :icon="tableIsOpen ? 'el-icon-d-arrow-right' : 'el-icon-d-arrow-left'"
             class="change-width"
@@ -60,7 +61,7 @@
             v-if="Object.keys(pageNameChartTabs).length === 0"
             class="real-time-telemetry__param-data-chart-container__no-subscribe"
           >
-            <!--          TODO 更新无订阅参数时的样式 -->
+            <!-- TODO 更新无订阅参数时的样式 -->
             <el-image :src="url" fit="scale-down" width="40%"></el-image>
             <span class="no-image">暂无订阅参数</span>
           </div>
@@ -75,10 +76,8 @@
                 <grid-chart :layout-col-num="tableIsOpen ? 12 : 1" :packageName="packageName"></grid-chart>
               </template>
               <template v-else>
-                <div
-                  class="real-time-telemetry__param-data-chart-container__no-subscribe"
-                >
-                  <!--          TODO 更新无订阅参数时的样式 -->
+                <div class="real-time-telemetry__param-data-chart-container__no-subscribe">
+                  <!-- TODO 更新无订阅参数时的样式 -->
                   <el-image :src="url" fit="scale-down" width="40%"></el-image>
                   <span class="no-image">暂无订阅参数</span>
                 </div>
@@ -88,6 +87,8 @@
         </div>
       </div>
     </div>
+
+    <web-socket ref="webSocket" :pageName="'[实时遥测]'"/>
   </div>
 </template>
 
@@ -100,6 +101,7 @@ import PageHeader from './components/PageHeader'
 import PackageTabs from './components/PackageTabs'
 import ParamDataTable from './components/ParamDataTable'
 import GridChart from './components/GridChart'
+import WebSocket from 'components/WebSocket'
 
 export default {
   components: {
@@ -108,7 +110,8 @@ export default {
     PageHeader,
     ParamDataTable,
     PackageTabs,
-    GridChart
+    GridChart,
+    WebSocket
   },
   data () {
     return {
@@ -121,11 +124,6 @@ export default {
       tableIsOpen: false,
       chartValue: '0',
       tableValue: '1',
-      websocket: {
-        obj: null,
-        heartBeatIntervalId: null,
-        reconnectIntervalId: null
-      },
       tableId: '',
       pageHeight: 0
     }
@@ -146,12 +144,10 @@ export default {
     }
   },
   mounted () {
-    this.initWS()
     this.$EventBus.$on('changeWssData', async () => {
-      if (this.websocket.obj) {
-        this.$refs['paramDataTable' + this.tableId]?.changeWSSubscribedParam()
-      }
+      this.$refs['paramDataTable' + this.tableId]?.changeWSSubscribedParam()
     })
+
     // 通过直接修改卫星分类修改tab显示问题
     this.$EventBus.$on('changeTab', async (newData = []) => {
       if (newData.length > 0) {
@@ -169,8 +165,6 @@ export default {
     store.commit('realTimeDisplay/SET_ACTIVE_TAB', null)
     this.$EventBus.$off('changeWssData')
     this.$EventBus.$off('changeTab')
-    this.stopWSHeartBeat()
-    this.stopWSReconnect()
   },
   methods: {
     customiseGrid () {
@@ -210,96 +204,16 @@ export default {
       store.commit('realTimeDisplay/SET_ACTIVE_TAB', tab.name)
     },
     /**
-     * 初始化WebSocket
-     */
-    initWS () {
-      if (this.websocket.obj) {
-        this.websocket.obj.close()
-        this.websocket.obj = undefined
-      }
-      const url = `${this.$var.config.enableSecureWSS ? 'wss' : 'ws'}://${this.$var.baseUrl.webSocket}/infoWebSocket/${this.$fun.getUUID()}`
-      this.websocket.obj = new WebSocket(url)
-      this.websocket.obj.onmessage = this.onWSMessage
-      this.websocket.obj.onopen = this.onWSOpen
-      this.websocket.obj.onerror = this.onWSError
-      this.websocket.obj.onclose = this.onWSClose
-    },
-    /**
-     * 连接建立之后执行回调函数
-     */
-    onWSOpen () {
-      // this.recoverySelectedPackages()
-      this.$toastUtil.showNotification(
-        '提示',
-        '与服务器连接成功，遥测数据显示正常！',
-        'success',
-        800
-      )
-      this.stopWSReconnect() // 断开重连
-      this.startWSHeartBeat() // 开启心跳
-    },
-    /**
      * 数据接收
      */
     onWSMessage (e) {
-      this.$refs['paramDataTable' + this.tableId]?.handleWSMessage(e.data)
+      this.$refs['paramDataTable' + this.tableId]?.handleWSMessage(e)
     },
     /**
      * 数据发送
      */
-    sendWSMessage (Data) {
-      this.websocket.obj.send(Data)
-    },
-    /**
-     * 开始WebSocket与后端的长连接心跳
-     */
-    startWSHeartBeat () {
-      this.websocket.heartBeatIntervalId = setInterval(() => {
-        this.sendWSMessage(JSON.stringify({ type: 'heart' }))
-      }, 3000)
-    },
-    /**
-     * 连接建立失败重连
-     */
-    onWSError () {
-      this.$toastUtil.showNotification(
-        '错误',
-        'WebSocket断开连接，遥测数据显示异常！'
-      )
-    },
-    /**
-     * 断开连接
-     */
-    onWSClose () {
-      this.stopWSHeartBeat()
-      this.startReconnectWS()
-    },
-    /**
-     * 停止WebSocket与后端的长连接心跳
-     */
-    stopWSHeartBeat () {
-      if (this.websocket.heartBeatIntervalId) {
-        clearInterval(this.websocket.heartBeatIntervalId)
-        this.websocket.heartBeatIntervalId = null
-      }
-    },
-    /**
-     * 开始重连WebSocket
-     */
-    startReconnectWS () {
-      this.stopWSReconnect()
-      this.websocket.reconnectIntervalId = setInterval(() => {
-        this.initWS()
-      }, 3000)
-    },
-    /**
-     * 停止WebSocket重连
-     */
-    stopWSReconnect () {
-      if (this.websocket.reconnectIntervalId) {
-        clearInterval(this.websocket.reconnectIntervalId)
-        this.websocket.reconnectIntervalId = null
-      }
+    sendWSMessage (data) {
+      this.$refs.webSocket.sendMessage(data)
     },
     // 显示曲线时切换对应到分组
     viewChartTab (data) {
@@ -345,7 +259,6 @@ export default {
 .real-time-telemetry {
   &__constellation-container {
     width: 100%;
-    //height: 5%;
   }
 
   &__param-data-container.table-close {
@@ -361,8 +274,9 @@ export default {
     .real-time-telemetry__param-data-chart-container {
       width: calc(100vw - 215px) !important;
     }
+
     .el-tabs__header {
-      width: calc(100vw - 240px)!important;
+      width: calc(100vw - 240px) !important;
     }
   }
 

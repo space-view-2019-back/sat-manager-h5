@@ -1,132 +1,39 @@
 <template>
-  <div></div>
+  <web-socket ref="webSocket" :pageName="'[全局消息推送]'"/>
 </template>
 
 <script>
 import authUtil from 'utils/authUtil'
 import StationModel from 'api/sat-station/StationModel'
+import WebSocket from 'components/WebSocket'
 
 export default {
   name: 'MessagePusher',
+  components: { WebSocket },
   data () {
-    return {
-      /* WebSocket */
-      websocket: {
-        obj: null,
-        heartbeatIntervalId: null
-      }
-    }
-  },
-  created () {
-    this.initWS()
-  },
-  beforeDestroy () {
-    this.stopWSHeartBeat()
-    this.stopWSReconnect()
+    return {}
   },
   methods: {
-    /**
-     * 初始化WebSocket
-     */
-    initWS () {
-      if (this.websocket.obj) {
-        this.websocket.obj.close()
-        this.websocket.obj = undefined
-      }
-      const url = `${this.$var.config.enableSecureWSS ? 'wss' : 'ws'}://${this.$var.baseUrl.webSocket}/infoWebSocket/${this.$fun.getUUID()}`
-      this.websocket.obj = new WebSocket(url)
-      this.websocket.obj.onmessage = this.onWSMessage
-      this.websocket.obj.onopen = this.onWSOpen
-      this.websocket.obj.onerror = this.onWSError
-      this.websocket.obj.onclose = this.onWSClose
-    },
     /**
      * 连接建立之后执行回调函数
      */
     onWSOpen () {
-      this.$toastUtil.showNotification('提示', '全局消息推送服务连接成功！', 'success', 800)
-      this.sendWSMessage(JSON.stringify({
+      this.$refs.webSocket.sendMessage(JSON.stringify({
         params: authUtil.getToken().replaceAll('"', ''),
         type: 'user'
       }))
-      this.stopWSReconnect() // 断开重连
-      this.startWSHeartBeat() // 开启心跳
-    },
-    /**
-     * 连接建立失败重连
-     */
-    onWSError () {
-      this.$toastUtil.showNotification('错误', '全局消息推送服务断开连接！')
     },
     /**
      * 数据接收
      */
-    onWSMessage (e) {
-      this.handleWSMessage(e.data)
-    },
-    /**
-     * 断开连接
-     */
-    onWSClose () {
-      this.stopWSHeartBeat()
-      this.startReconnectWS()
-    },
-    /**
-     * 数据发送
-     */
-    sendWSMessage (Data) {
-      this.websocket.obj.send(Data)
-    },
-    /**
-     * 开始WebSocket与后端的长连接心跳
-     */
-    startWSHeartBeat () {
-      this.websocket.heartBeatIntervalId = setInterval(() => {
-        this.sendWSMessage(JSON.stringify({ type: 'heart' }))
-      }, 3000)
-    },
-    /**
-     * 停止WebSocket与后端的长连接心跳
-     */
-    stopWSHeartBeat () {
-      if (this.websocket.heartBeatIntervalId) {
-        clearInterval(this.websocket.heartBeatIntervalId)
-        this.websocket.heartBeatIntervalId = null
-      }
-    },
-    /**
-     * 开始重连WebSocket
-     */
-    startReconnectWS () {
-      this.stopWSReconnect()
-      this.websocket.reconnectIntervalId = setInterval(() => {
-        this.initWS()
-      }, 3000)
-    },
-    /**
-     * 停止WebSocket重连
-     */
-    stopWSReconnect () {
-      if (this.websocket.reconnectIntervalId) {
-        clearInterval(this.websocket.reconnectIntervalId)
-        this.websocket.reconnectIntervalId = null
-      }
-    },
-    /**
-     * websocket接收到的后端消息处理
-     */
-    handleWSMessage (msg) {
-      if (!this.$objectUtil.isJsonString(msg)) {
-        return
-      }
-      let messageObject = this.$objectUtil.parseJsonToObj(msg)
+    onWSMessage (messageObj) {
       let {
         title,
         msgType,
         message,
         type,
         param
-      } = messageObject
+      } = messageObj
 
       let infoType
       switch (type || 1) {
