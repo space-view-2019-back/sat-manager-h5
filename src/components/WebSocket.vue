@@ -19,25 +19,11 @@ export default {
       isDestroy: false
     }
   },
-  async created () {
-    while (true) {
-      if (this.isDestroy) {
-        break
-      }
-
-      if (this.wsObj && this.wsObj.readyState === WebSocket.OPEN) {
-        await this.sendMessage(JSON.stringify({ type: 'heart' }))
-      } else if (this.wsObj && this.wsObj.readyState === WebSocket.CONNECTING) {
-        // WebSocket正在进行连接，等待
-      } else {
-        console.log(`${this.pageName}页面,检测到WebSocket断开，即将进行重连!`)
-        this.init()
-      }
-      await this.$threadUtil.sleep(1000)
-    }
+  created () {
+    this.keepAlive()
   },
   beforeDestroy () {
-    console.log(`${this.pageName}页面,已进行销毁!`)
+    // console.log(`${this.pageName}页面,已进行销毁!`)
     this.isDestroy = true
     this.safeClose()
   },
@@ -46,7 +32,7 @@ export default {
      * 初始化WebSocket
      */
     init () {
-      console.log(`${this.pageName}页面,正在初始化Websocket!`)
+      // console.log(`${this.pageName}页面,正在初始化Websocket!`)
       if (this.wsObj) {
         this.safeClose()
       }
@@ -62,7 +48,7 @@ export default {
      * 连接建立之后执行回调函数
      */
     onOpen () {
-      console.log(`${this.pageName}页面,Websocket与服务器连接成功!`)
+      // console.log(`${this.pageName}页面,Websocket与服务器连接成功!`)
       this.$toastUtil.showNotification('提示', `${this.pageName}页面,Websocket与服务器连接成功!`, 'success', 800)
       /* WS连接成功后调用父组件相应的连接成功业务代码 */
       try {
@@ -74,7 +60,7 @@ export default {
      * 连接建立失败
      */
     async onError () {
-      console.log(`${this.pageName}页面,Websocket与服务器连接失败!`)
+      // console.log(`${this.pageName}页面,Websocket与服务器连接失败!`)
       this.$toastUtil.showNotification('错误', `${this.pageName}页面,Websocket与服务器连接失败!`)
     },
     /**
@@ -104,7 +90,7 @@ export default {
      * 断开连接（正常断开、异常断开都会触发）
      */
     async onClose () {
-      console.log(`${this.pageName}页面,Websocket与服务器断开连接!`)
+      // console.log(`${this.pageName}页面,Websocket与服务器断开连接!`)
       try {
         /* 可选，父类不一定要构造此方法 */
         this.$parent.onWSClose()
@@ -118,9 +104,9 @@ export default {
       const readyState = this.wsObj?.readyState
       if (readyState === WebSocket.OPEN) {
         this.wsObj.send(message)
-        console.log(`${this.pageName}页面,WebSocket已发送消息${JSON.stringify(message)}!`)
+        // console.log(`${this.pageName}页面,WebSocket已发送消息${JSON.stringify(message)}!`)
       } else if (readyState === WebSocket.CONNECTING) {
-        console.log(`${this.pageName}页面,WebSocket正在创建连接，消息发送等待中...`)
+        // console.log(`${this.pageName}页面,WebSocket正在创建连接，消息发送等待中...`)
         await threadUtil.sleep(400)
         await this.sendMessage(message)
       }
@@ -142,6 +128,26 @@ export default {
 
       /* 置空对象 */
       this.wsObj = null
+    },
+    /**
+     * 维持WebSocket存活
+     */
+    async keepAlive () {
+      while (true) {
+        if (this.isDestroy) {
+          break
+        }
+
+        if (this.wsObj && this.wsObj.readyState === WebSocket.OPEN) {
+          await this.sendMessage(JSON.stringify({ type: 'heart' }))
+        } else if (this.wsObj && this.wsObj.readyState === WebSocket.CONNECTING) {
+          // WebSocket正在进行连接，等待
+        } else {
+          // console.log(`${this.pageName}页面,检测到WebSocket断开，即将进行重连!`)
+          this.init()
+        }
+        await threadUtil.sleep(1000)
+      }
     }
   }
 }
