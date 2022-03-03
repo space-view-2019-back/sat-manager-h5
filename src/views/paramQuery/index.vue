@@ -1,18 +1,25 @@
 <template>
   <div>
     <!-- 星座遥测包选择头 -->
-    <PageHeader class="param-query__constellation-container" @checkHeight="checkHeight" @onSatelliteChange="onSatelliteChange"/>
+    <page-header
+      class="param-query__constellation-container"
+      @checkHeight="checkHeight"
+      @onSatelliteChange="onSatelliteChange"/>
 
     <!-- 搜索栏 -->
-   <div>
-     <SearchBar class="param-query__search-bar-container"/>
-   </div>
+    <SearchBar class="param-query__search-bar-container"/>
 
     <!-- 参数Table -->
-    <ParamQueryTable class="param-query__param-display-container" :default-page-height="pageHeight" :style="checkStyle"/>
+    <ParamQueryTable
+      class="param-query__param-display-container"
+      :default-page-height="pageHeight"
+      :style="checkStyle"/>
 
     <!-- 参数Echarts -->
-    <ParamQueryChart class="param-query__param-display-container" :default-page-height="pageHeight" :style="checkStyle"/>
+    <ParamQueryChart
+      class="param-query__param-display-container"
+      :default-page-height="pageHeight"
+      :style="checkStyle"/>
   </div>
 </template>
 
@@ -58,7 +65,6 @@ export default {
   &__constellation-container {
     width: 100%;
     margin-bottom: 3px;
-    //height: 40px;
   }
 
   &__search-bar-container {
@@ -71,7 +77,6 @@ export default {
     height: calc(100vh - (167px + var(--check-height))) !important;
     margin-top: 3px;
     padding: 0 10px 0 10px;
-    //box-shadow: 0 2px 1px 0 rgba(0, 0, 0, .1);
     border: 1px solid #ebeef5;
     background-color: #FFF;
   }

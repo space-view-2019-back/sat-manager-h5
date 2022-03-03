@@ -1,7 +1,7 @@
 <template>
   <div class="common-pager-header">
     <div class="pager-header-title">
-      <!-- 星座卫星选择头 -->
+      <!-- 面包屑 -->
       <el-button class="pager-header-title-btn" @click="checkStyle">
         <slot name="breadcrumb">
           <el-breadcrumb separator=">">
@@ -12,6 +12,7 @@
         </slot>
       </el-button>
     </div>
+
     <div class="pager-header-main" ref="content" :class="isOpen ? '' : 'pager-open'">
       <ConstellationHeader @onSatelliteChange="onSatelliteChange" :satellite="satellite">
         <template #extend>
@@ -35,8 +36,8 @@ export default {
   },
   data () {
     return {
-       isOpen: false,
-       path: null
+      isOpen: false,
+      path: null
     }
   },
   props: {
@@ -56,7 +57,10 @@ export default {
     async onSatelliteChange (satellite) {
       /* 设置Vuex中的当前卫星 */
       await store.dispatch('commonState/setSatelliteInfo', satellite)
-      await store.dispatch('commonState/setSatellite', { satellite, path: this.path })
+      await store.dispatch('commonState/setSatellite', {
+        satellite,
+        path: this.path
+      })
       this.$emit('onSatelliteChange', satellite)
     },
     checkStyle () {
@@ -66,7 +70,7 @@ export default {
         const { offsetHeight: height } = this.$refs.content
         // 向父组件发送当前header的高度 不展开就是0
         this.$emit('checkHeight', height)
-      }), 410)
+      }), 500)
     }
   },
   computed: {
@@ -80,21 +84,23 @@ export default {
     &:hover {
       background-color: #ecf5ff;
     }
+
     margin-top: 3px !important;
     padding: 0 !important;
+
     .pager-header-title-btn {
-      width:100%;
+      width: 100%;
     }
   }
+
   .pager-header-main {
     overflow: hidden;
     transition: max-height .4s;
     max-height: 600px;
     background-color: #FFFFFF;
-    //height: calc(100vh - var(--box-height));
   }
+
   .pager-open {
-    //height: 0!important;
     max-height: 0;
   }
 }

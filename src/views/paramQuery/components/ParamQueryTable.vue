@@ -13,44 +13,55 @@
           :loading="excel.loading">
           数据导出
         </el-button>
-        <el-button
-          icon="el-icon-pie-chart"
-          size="small"
-          type="primary"
-          @click="tableToChart">
-          生成图表
-        </el-button>
       </div>
       <span>{{ `当前查询 ${searchCondition.selectedParams.length} 个参数` }}</span>
     </div>
+
     <ux-grid
+      size="small"
+      use-virtual
+      beautifyTable
       ref="paramDataTable"
       :height="getTableHeight"
-      beautifyTable
+      show-body-overflow="tooltip"
       class="param-query-param-data-table__param-data-table"
       v-loading.body="table.isLoading"
       element-loading-background="rgba(255, 255, 255, 0.8)"
       element-loading-spinner="el-icon-loading"
-      element-loading-text="参数查询中..."
-      show-body-overflow="tooltip"
-      size="small"
-      use-virtual>
-      <ux-table-column align="center" min-width="60" title="序号" type="index"/>
-      <ux-table-column v-if="searchCondition.timeType===1"
-                       align="center" field="satelliteTime" min-width="150" title="星上时间"/>
-      <ux-table-column v-if="searchCondition.timeType===2"
-                       align="center" field="insertTime" min-width="150" title="插入时间"/>
+      element-loading-text="参数查询中...">
+      <ux-table-column
+        align="center"
+        min-width="60"
+        title="序号"
+        type="index"/>
+
+      <ux-table-column
+        v-if="searchCondition.timeType===1"
+        align="center"
+        field="satelliteTime"
+        min-width="150"
+        title="星上时间"/>
+
+      <ux-table-column
+        v-if="searchCondition.timeType===2"
+        align="center"
+        field="insertTime"
+        min-width="150"
+        title="插入时间"/>
       <template v-for="param in searchCondition.selectedParams">
-        <ux-table-column :key="param.id" :min-width="getColumnWidth(param.paraName)" :title="param.paraName"
-                         align="center"
-                         resizable>
+        <ux-table-column
+          align="center" resizable :key="param.id"
+          :min-width="getColumnWidth(param.paraName)"
+          :title="param.paraName">
           <template slot-scope="{ row }">
-            <div :style="{'text-align':param.paraName==='指令上注信息'?'left':'center',...getParaValueStyle(row,param.id)}"
-                 style="white-space: pre-wrap"
-                 v-html="getParaValue(row,param.id)">
+            <div
+              :style="{'text-align':param.paraName==='指令上注信息'?'left':'center',...getParaValueStyle(row,param.id)}"
+              style="white-space: pre-wrap"
+              v-html="getParaValue(row,param.id)">
             </div>
           </template>
         </ux-table-column>
+
         <ux-table-column
           v-if="searchCondition.timeType===1 && param.paraName!=='指令上注信息'"
           :key="'insertTime_'+param.id"
@@ -60,6 +71,7 @@
             <div v-text="row[param.id]&&row[param.id].insertTime"/>
           </template>
         </ux-table-column>
+
         <ux-table-column
           v-if="searchCondition.timeType===2 && param.paraName!=='指令上注信息'"
           :key="'satelliteTime_'+param.id"
@@ -74,7 +86,8 @@
 
     <div class="param-query-param-data-table__pagination-container">
       <el-pagination
-        :current-page.sync="table.page.current" :page-size="table.page.size"
+        :current-page.sync="table.page.current"
+        :page-size="table.page.size"
         :total="table.page.total"
         background
         layout="total,prev, pager, next,jumper"
@@ -91,9 +104,9 @@
         </template>
       </el-checkbox-group>
       <span slot="footer" class="dialog-footer">
-    <el-button @click="excel.paramSelectDialogVisible = false">取 消</el-button>
-    <el-button type="primary" @click="openExportMessageBox">确 定</el-button>
-  </span>
+        <el-button @click="excel.paramSelectDialogVisible = false">取 消</el-button>
+        <el-button type="primary" @click="openExportMessageBox">确 定</el-button>
+      </span>
     </el-dialog>
   </div>
 </template>
@@ -108,8 +121,8 @@ import ParamDataModel from 'api/sat-telemetry/ParamDataModel'
 import heightMinix from 'utils/heightMinix'
 
 export default {
-  props: ['defaultPageHeight'],
   mixins: [heightMinix],
+  props: ['defaultPageHeight'],
   data () {
     return {
       table: {
@@ -192,12 +205,6 @@ export default {
         , [timeRange[0], timeRange[1]], isShowInstructionInfo)
       exportUtil.exportExcel(promise.data, promise)
       this.excel.loading = false
-    },
-    /**
-     * table转换成Chart
-     */
-    tableToChart () {
-      this.$toastUtil.showMessage('功能开发中,敬请期待！', 'success')
     },
     /**
      * 查询表格数据

@@ -1,10 +1,10 @@
 <template>
-
   <div v-if="displayType===2" class="chart-box">
     <div
       v-if="chartGroupList.length === 0 || showGroup"
       id="paramQueryChart"
-    ></div>
+    />
+
     <div v-if="chartGroupList.length > 0 && !showGroup">
       <div class="echarts-box-list" :style="checkStyle">
         <div v-if="eChartList.length> 0" class="charts-item">
@@ -80,14 +80,15 @@
 </template>
 
 <script>
-
 import { mapGetters, mapState } from 'vuex'
 import pakoUtil from 'utils/pakoUtil'
 import ParamDataModel from 'api/sat-telemetry/ParamDataModel'
 import EchartComponent from 'views/paramQuery/components/EchartComponent'
 import { cloneDeep } from 'lodash'
+import heightMinix from 'utils/heightMinix'
 
 export default {
+  mixins: [heightMinix],
   props: ['defaultPageHeight'],
   data () {
     return {
@@ -127,8 +128,8 @@ export default {
   },
   methods: {
     initChart () {
-      if (this.chart.object) {
-        this.chart.object.clear()
+      if (this.chart.obj) {
+        this.chart.obj.clear()
       }
       let option = {
         grid: {
@@ -232,6 +233,9 @@ export default {
 
       if (current === 1) {
         /* 如果当前为第一页 */
+        // 清除echarts之前的options
+        this.initChart()
+        // 查询查询时间范围
         startDate = searchStartDate
         endDate = this.$dateUtil.getStartOfDay(this.$dateUtil.plusDay(startDate, size))
         if (searchEndDate.getTime() < endDate.getTime()) {
@@ -264,7 +268,7 @@ export default {
       let data = JSON.parse(pakoUtil.unzip(promise.data.info))
       this.appendDataToChart(data)
 
-      if (this.chart.page.current !== this.chart.page.total) {
+      if (this.chart.page.current < this.chart.page.total) {
         await this.queryByCondition(++current)
       } else {
         this.$EventBus.$emit('switchLoading', 'chart', false)
@@ -414,7 +418,6 @@ export default {
     display: flex;
     flex-wrap: wrap;
     justify-content: space-between;
-    //text-align: justify;
     .charts-item {
       width: 49%;
     }
