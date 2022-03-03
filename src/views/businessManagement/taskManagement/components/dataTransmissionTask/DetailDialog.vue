@@ -1,6 +1,6 @@
 <template>
   <el-dialog
-    v-if="task"
+    v-if="task && isVisible"
     width="90%"
     title="任务详情"
     v-loading="isLoading"
@@ -97,11 +97,9 @@
       <div v-for="fileName in Object.keys(virtualChannelQuality)" :key="fileName">
         <div style="font-weight: bold;font-size: 16px">数传文件：{{ fileName }}</div>
         <div v-for="channelName in Object.keys(virtualChannelQuality[fileName])" :key="channelName">
-          <VirtualChannelContinuityChart
-            v-if="!channelName.includes('Chart')"
+          <channel-quality-chart
             :channel-name="channelName"
-            :origin-data="virtualChannelQuality[fileName][channelName]"
-            :chart-data="virtualChannelQuality[fileName][channelName+'Chart']"
+            :chart-data="virtualChannelQuality[fileName][channelName]"
           />
         </div>
       </div>
@@ -180,12 +178,12 @@
 import pakoUtil from 'utils/pakoUtil'
 import enums from '../../enums/enums'
 import QualityChart from '../common/QualityChart'
-import VirtualChannelContinuityChart from './VirtualChannelContinuityChart'
+import ChannelQualityChart from './ChannelQualityChart'
 import DataTransmissionTaskModel from 'api/sat-task/DataTransmissionTaskModel'
 
 export default {
   components: {
-    VirtualChannelContinuityChart,
+    ChannelQualityChart,
     QualityChart
   },
   data () {
