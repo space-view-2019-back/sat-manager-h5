@@ -50,9 +50,11 @@
         title="插入时间"/>
       <template v-for="param in searchCondition.selectedParams">
         <ux-table-column
-          align="center" resizable :key="param.id"
-          :min-width="getColumnWidth(param.paraName)"
-          :title="param.paraName">
+          resizable
+          align="center"
+          :key="param.id"
+          :title="param.paraName"
+          :min-width="getColumnWidth(param.paraName)">
           <template slot-scope="{ row }">
             <div
               :style="{'text-align':param.paraName==='指令上注信息'?'left':'center',...getParaValueStyle(row,param.id)}"
@@ -64,9 +66,11 @@
 
         <ux-table-column
           v-if="searchCondition.timeType===1 && param.paraName!=='指令上注信息'"
+          resizable
+          align="center"
           :key="'insertTime_'+param.id"
           :title="`${param.paraName.split('_')[0]}_插入时间`"
-          align="center" min-width="160" resizable>
+          :min-width="getColumnWidth(`${param.paraName.split('_')[0]}_插入时间`)">
           <template slot-scope="{ row }">
             <div v-text="row[param.id]&&row[param.id].insertTime"/>
           </template>
@@ -74,9 +78,11 @@
 
         <ux-table-column
           v-if="searchCondition.timeType===2 && param.paraName!=='指令上注信息'"
+          resizable
+          align="center"
           :key="'satelliteTime_'+param.id"
           :title="`${param.paraName.split('_')[0]}_星上时间`"
-          align="center" min-width="160" resizable>
+          :min-width="getColumnWidth(`${param.paraName.split('_')[0]}_星上时间`)">
           <template slot-scope="{ row }">
             <div v-text="row[param.id]&&row[param.id].satelliteTime"/>
           </template>
@@ -95,7 +101,7 @@
     </div>
 
     <el-dialog
-      :visible.sync="excel.paramSelectDialogVisible"
+      :visible.sync="excel.isDialogVisible"
       title="选择导出字段(不选默认导出全部)"
       width="40%">
       <el-checkbox-group v-model="excel.checkedParams">
@@ -104,8 +110,15 @@
         </template>
       </el-checkbox-group>
       <span slot="footer" class="dialog-footer">
-        <el-button @click="excel.paramSelectDialogVisible = false">取 消</el-button>
-        <el-button type="primary" @click="openExportMessageBox">确 定</el-button>
+        <el-button
+          @click="excel.isDialogVisible = false">
+          取 消
+        </el-button>
+        <el-button
+          type="primary"
+          @click="openExportMessageBox">
+          确 定
+        </el-button>
       </span>
     </el-dialog>
   </div>
@@ -136,7 +149,7 @@ export default {
       },
       excel: {
         loading: false,
-        paramSelectDialogVisible: false,
+        isDialogVisible: false,
         checkedParams: []
       }
     }
@@ -152,7 +165,7 @@ export default {
   methods: {
     openExcelParamSelectDialog () {
       this.excel.checkedParams = []
-      this.excel.paramSelectDialogVisible = true
+      this.excel.isDialogVisible = true
     },
     /**
      * 打开导出MessageBox
@@ -197,7 +210,7 @@ export default {
       } else {
         paramIds = this.excel.checkedParams
       }
-      this.excel.paramSelectDialogVisible = false
+      this.excel.isDialogVisible = false
 
       paramIds = paramIds.filter(e => Number(e) > 0)
       this.excel.loading = true
@@ -337,18 +350,19 @@ export default {
     getColumnWidth () {
       return function (paraName) {
         if (paraName === '指令上注信息') {
-          return 200
+          return 600
         }
-        return paraName.length * 14
+        let length = paraName.length
+
+        /* 避免宽度过窄 */
+        if (length < 4) {
+          length = 4
+        }
+        return length * 18
       }
     },
     getTableHeight () {
-      // let routerViewContainer = document.getElementsByClassName('el-main')[0]
       let routerViewContainer = this.innerHeight
-      // const operationContainerHeight = 50
-      // const paginationContainerHeight = 32
-      // ParamQueryTable组件占router-view的86.7%，10为预留的余量
-      // return routerViewContainer.offsetHeight * 0.867 - operationContainerHeight - paginationContainerHeight - 10
       return routerViewContainer - (265 + this.defaultPageHeight)
     }
   }
