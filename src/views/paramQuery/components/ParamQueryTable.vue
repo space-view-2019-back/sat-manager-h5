@@ -4,16 +4,35 @@
        element-loading-text="正在导出Excel，耗时较长，请稍等..."
        element-loading-spinner="el-icon-loading"
        element-loading-background="rgba(255, 255, 255, 0.8)">
-    <div class="param-query-param-data-table__operation-container">
+    <div class="operation-container">
       <div>
         <el-button
+          size="mini"
           icon="el-icon-share"
-          size="small"
-          @click="openExcelParamSelectDialog"
-          :loading="excel.loading">
+          :loading="excel.loading"
+          @click="openExcelParamSelectDialog">
           数据导出
         </el-button>
+
+        <span class="display-setting">
+          <span>显示选项：</span>
+          <el-checkbox
+            :disabled="searchCondition.timeType===1"
+            v-model="table.options.showSatelliteTime">
+            星上时间
+          </el-checkbox>
+          <el-checkbox
+            :disabled="searchCondition.timeType===2"
+            v-model="table.options.showInsertTime">
+            插入时间
+          </el-checkbox>
+          <el-checkbox
+            v-model="table.options.showRawValue">
+            源码值
+          </el-checkbox>
+        </span>
       </div>
+
       <span>{{ `当前查询 ${searchCondition.selectedParams.length} 个参数` }}</span>
     </div>
 
@@ -24,7 +43,7 @@
       ref="paramDataTable"
       :height="getTableHeight"
       show-body-overflow="tooltip"
-      class="param-query-param-data-table__param-data-table"
+      class="data-table"
       v-loading.body="table.isLoading"
       element-loading-background="rgba(255, 255, 255, 0.8)"
       element-loading-spinner="el-icon-loading"
@@ -65,7 +84,7 @@
         </ux-table-column>
 
         <ux-table-column
-          v-if="searchCondition.timeType===1 && param.paraName!=='指令上注信息'"
+          v-if="searchCondition.timeType===1 && table.options.showInsertTime && param.paraName!=='指令上注信息'"
           resizable
           align="center"
           :key="'insertTime_'+param.id"
@@ -77,7 +96,7 @@
         </ux-table-column>
 
         <ux-table-column
-          v-if="searchCondition.timeType===2 && param.paraName!=='指令上注信息'"
+          v-if="searchCondition.timeType===2 && table.options.showSatelliteTime && param.paraName!=='指令上注信息'"
           resizable
           align="center"
           :key="'satelliteTime_'+param.id"
@@ -90,7 +109,7 @@
       </template>
     </ux-grid>
 
-    <div class="param-query-param-data-table__pagination-container">
+    <div class="pagination-container">
       <el-pagination
         :current-page.sync="table.page.current"
         :page-size="table.page.size"
@@ -139,6 +158,11 @@ export default {
   data () {
     return {
       table: {
+        options: {
+          showRawValue: false,
+          showSatelliteTime: true,
+          showInsertTime: true
+        },
         isLoading: false,
         data: [],
         page: {
@@ -245,6 +269,15 @@ export default {
         return
       }
 
+      /* 设置table显示选项默认值 */
+      if (timeType === 1) {
+        this.table.options.showSatelliteTime = true
+        this.table.options.showInsertTime = false
+      } else if (timeType === 2) {
+        this.table.options.showSatelliteTime = false
+        this.table.options.showInsertTime = true
+      }
+
       let searchStartDate = new Date(timeRange[0])
       let searchEndDate = new Date(timeRange[1])
       /* 获取数据总页数 */
@@ -308,7 +341,7 @@ export default {
           return ''
         }
         let paraValue = paramData.paramValueDetail
-        if (this.searchCondition.isShowRawValue) {
+        if (this.table.options.showRawValue) {
           paraValue += `(${paramData.rawValue})`
         }
         let errorFlagMap = {
@@ -355,46 +388,49 @@ export default {
         let length = paraName.length
 
         /* 避免宽度过窄 */
-        if (length < 4) {
-          length = 4
+        if (length < 6) {
+          length = 6
         }
-        return length * 18
+        return length * 20
       }
     },
     getTableHeight () {
       let routerViewContainer = this.innerHeight
-      return routerViewContainer - (265 + this.defaultPageHeight)
+      return routerViewContainer - (250 + this.defaultPageHeight)
     }
   }
 }
 </script>
 
-<style lang="scss" rel="stylesheet/scss">
-.param-query-param-data-table {
-  &__operation-container {
-    padding: 2px 0;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    height: 42px;
+<style lang="scss" rel="stylesheet/scss" scoped>
+.operation-container {
+  padding: 0 2px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 40px;
 
-    > span {
-      color: #A6A6A6;
-      padding-right: 2%;
-    }
+  > span {
+    color: grey;
+    padding-right: 2%;
   }
 
-  &__pagination-container {
-    display: flex;
-    justify-content: center;
+  .display-setting {
+    margin-left: 20px;
   }
+}
 
-  &__param-data-table {
-    max-height: calc(100vh - 255px) !important;
-    /* 取消设置table中td最高高度 */
-    .elx-cell {
-      max-height: unset !important;
-    }
+.pagination-container {
+  padding-top: 6px;
+  display: flex;
+  justify-content: center;
+}
+
+.data-table {
+  max-height: calc(100vh - 255px) !important;
+  /* 取消设置table中td最高高度 */
+  /deep/ .elx-cell {
+    max-height: unset !important;
   }
 }
 </style>
