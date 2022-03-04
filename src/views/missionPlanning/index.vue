@@ -1,7 +1,11 @@
 <template>
   <div class="mission-planning__main-container">
     <!-- 星座遥测包选择头 -->
-    <PageHeader class="constellation-container" @onSatelliteChange="onSatelliteChange"  @checkHeight="checkHeight"/>
+    <page-header
+      class="constellation-container"
+      @onSatelliteChange="onSatelliteChange"
+      @onPageHeaderHeightChange="onPageHeaderHeightChange"
+    />
 
     <!-- 任务规划条件 -->
     <ConditionBar class="condition-bar"/>
@@ -35,12 +39,11 @@
 
 <script>
 import { mapState } from 'vuex'
-import PageHeader from 'components/pageHeader'
+import PageHeader from 'components/ConstellationPageHeader'
 import ConditionBar from './components/ConditionBar'
 import TargetSelect from './components/TargetSelect'
 import ResultDisplay from './components/ResultDisplay'
 import MissionDisplay from './components/MissionDisplay'
-// import InstructionChoseDialog from "./components/InstructionChoseDialog";
 import ImagingPlanning from './components/imagingPlanning'
 import TelemetryPlanSetting from './components/settingDialog/TelemetryPlanSetting'
 import DataTransmissionSetting from './components/settingDialog/DataTransmissionSetting'
@@ -83,7 +86,7 @@ export default {
     onSatelliteChange (satellite) {
       store.commit('missionPlanning/SET_SATELLITE', satellite)
     },
-    checkHeight (height) {
+    onPageHeaderHeightChange (height) {
       this.defaultPageHeight = height
     }
   },

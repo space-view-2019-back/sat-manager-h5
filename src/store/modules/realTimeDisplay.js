@@ -91,10 +91,11 @@ export default {
     setSubMerge ({ commit }, data) {
       commit('MERGE_SUBSCRIBED', data)
     },
-    setPageChartTabs ({
-      commit,
-      state
-    }, data = []) {
+    setPageChartTabs (
+      {
+        commit,
+        state
+      }, data = []) {
       if (data.length > 0) {
         const tabs = state.pageNameChartTabs
         data = uniqBy([...tabs, ...data], 'title')

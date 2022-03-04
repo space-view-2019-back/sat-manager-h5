@@ -223,7 +223,6 @@
 import enums from '../../enums/enums'
 import arrayUtil from 'utils/arrayUtil'
 
-console.log(enums)
 export default {
   props: {
     templateDetail: {

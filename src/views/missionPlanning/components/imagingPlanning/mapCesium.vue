@@ -283,7 +283,7 @@ export default {
     ...mapGetters(['tipShow', 'geoJsonList', 'resultList']),
     checkStyle () {
       return {
-        '--check-height': this.defaultPageHeight + 'px'
+        '--page-header-height': this.defaultPageHeight + 'px'
       }
     }
   },
@@ -617,7 +617,7 @@ export default {
 <style lang="scss" scoped>
 .map-cesium {
   width: 100%;
-  height: calc(100% - (110px + var(--check-height)));
+  height: calc(100% - (110px + var(--page-header-height)));
   position: relative;
 
   .custom-toolbar {

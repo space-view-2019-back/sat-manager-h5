@@ -75,7 +75,6 @@ export default {
      * 从SessionStorage中恢复当前所选卫星
      */
     recoverySatellite () {
-      // let satellite = this.$storageUtil.getSessionStorage('satellite')
       let satellite = this.satellite
       this.onConstellationChange(satellite && satellite.constellationName)
       this.$nextTick(() => {
@@ -90,9 +89,9 @@ export default {
       this.constellationNameSatellitesMap = res.data.info
     },
     /**
+     * 获取星座options与默认选择项
      * @param constellationLabel 当前选择的星座label
      * @param isChangeManually 是否通过手动点击改变星座
-     * 获取星座options与默认选择项
      */
     onConstellationChange (constellationLabel, isChangeManually) {
       /* 星座选择对象赋值 */
@@ -107,9 +106,9 @@ export default {
       }
     },
     /**
+     * 获取卫星options与默认选择项
      * @param satelliteLabel 当前选择的卫星label
      * @param satellite 当前选择的卫星
-     * 获取卫星options与默认选择项
      */
     onSatelliteChange (satelliteLabel, satellite) {
       /* 卫星选择对象赋值 */

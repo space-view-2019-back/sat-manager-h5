@@ -1,6 +1,6 @@
 <template>
   <div class="data-manage-main">
-    <page-header @checkHeight="checkHeight">
+    <page-header @onPageHeaderHeightChange="onPageHeaderHeightChange">
       <template #extend>
         <el-card :body-style="{padding:'0px'}" shadow="never">
           <div class="data-chose-container">
@@ -58,18 +58,18 @@
 </template>
 
 <script>
-import pageHeader from 'components/pageHeader'
+import PageHeader from 'components/ConstellationPageHeader'
 import CommonHeader from 'components/CommonHeader'
 import dataTable from './components/dataTable'
 import dataDialog from './components/dataDialog'
 import { mapGetters } from 'vuex'
 import TaskPlanModel from 'api/sat-task/TaskPlanModel'
-import { pickerOptions, typeOpt, eventList } from './config'
+import { eventList, pickerOptions, typeOpt } from './config'
 
 export default {
   name: 'dataManager',
   components: {
-    pageHeader,
+    PageHeader,
     CommonHeader,
     dataTable,
     dataDialog
@@ -78,7 +78,7 @@ export default {
     ...mapGetters(['satellite']),
     checkStyle () {
       return {
-        '--check-height': this.pageHeight + 'px'
+        '--page-header-height': this.pageHeight + 'px'
       }
     }
   },
@@ -163,7 +163,7 @@ export default {
       this.$message.info('后续开发中')
     },
     // 获取pager-header的高度
-    checkHeight (height) {
+    onPageHeaderHeightChange (height) {
       this.defaultPageHeight = height + 280
       if (height === 0) {
         this.pageHeight = 98
@@ -188,7 +188,7 @@ export default {
   .data-manage-container {
     margin-top: 5px;
     padding: 0 20px;
-    height: calc(100vh - var(--check-height));
+    height: calc(100vh - var(--page-header-height));
     background-color: #ffffff;
   }
 }

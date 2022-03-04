@@ -1,7 +1,11 @@
 <template>
   <div>
     <!-- 星座遥测包选择头 -->
-    <PageHeader class="constellation-container" @onSatelliteChange="onSatelliteChange" @checkHeight="checkHeight"/>
+    <page-header
+      class="constellation-container"
+      @onSatelliteChange="onSatelliteChange"
+      @onPageHeaderHeightChange="onPageHeaderHeightChange"
+    />
 
     <!-- 任务规划条件 -->
     <ConditionBar v-if="satellite" class="condition-bar"/>
@@ -31,7 +35,7 @@
 <script>
 import { mapState } from 'vuex'
 import enums from './enums/enums'
-import PageHeader from 'components/pageHeader'
+import PageHeader from 'components/ConstellationPageHeader'
 import ConditionBar from './components/ConditionBar'
 import TelemetryPlanDisplay from './components/telemetryPlan/TelemetryPlanDisplay'
 import DataTransmissionTaskDisplay from './components/dataTransmissionTask/DataTransmissionTaskDisplay'
@@ -62,7 +66,7 @@ export default {
     },
 
     // 获取pager-header的高度
-    checkHeight (height) {
+    onPageHeaderHeightChange (height) {
       this.defaultPageHeight = height + 225
     }
   },
@@ -73,7 +77,7 @@ export default {
     }),
     checkStyle () {
       return {
-        '--check-height': this.pageHeight + 'px'
+        '--page-header-height': this.pageHeight + 'px'
       }
     }
   }

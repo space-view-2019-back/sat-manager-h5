@@ -1,6 +1,9 @@
 <template>
   <div>
-    <ConstellationHeader class="instruction-generator__constellation-container" @onSatelliteChange="onSatelliteChange"/>
+    <page-header
+      class="instruction-generator__constellation-container"
+      @onSatelliteChange="onSatelliteChange"
+    />
 
     <ConditionBar v-if="satellite" class="instruction-generator__condition-bar"/>
 
@@ -12,7 +15,7 @@
 </template>
 
 <script>
-import ConstellationHeader from 'components/pageHeader'
+import PageHeader from 'components/ConstellationPageHeader'
 import ConditionBar from './components/ConditionBar'
 import TemplateDisplay from './components/TemplateDisplay'
 import InstructionDisplay from './components/InstructionDisplay'
@@ -21,7 +24,7 @@ import store from 'store/store'
 
 export default {
   components: {
-    ConstellationHeader,
+    PageHeader,
     ConditionBar,
     TemplateDisplay,
     InstructionDisplay

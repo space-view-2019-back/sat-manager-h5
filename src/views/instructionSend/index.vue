@@ -1,7 +1,7 @@
 <template>
   <div class="instruction-send__main-container">
     <!-- 星座选择头 -->
-    <PageHeader
+    <page-header
       class="constellation-container"
       :menu="menu"
       :permissions="permissions"

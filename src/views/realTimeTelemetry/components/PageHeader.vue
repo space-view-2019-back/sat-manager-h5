@@ -1,25 +1,8 @@
 <template>
   <div class="real-time-telemetry-header__popover">
-    <!--  <el-popover-->
-    <!--    :visible-arrow="false"-->
-    <!--    :width="constellationContainerWidth"-->
-    <!--    class="real-time-telemetry-header__popover"-->
-    <!--    placement="bottom-start"-->
-    <!--    popper-class="real-time-telemetry-header__popover-content"-->
-    <!--    trigger="hover">-->
-    <!--    <el-button slot="reference">-->
-    <!--      <el-breadcrumb v-if="satellite" separator=">">-->
-    <!--        <el-breadcrumb-item>{{ satellite.constellation }}</el-breadcrumb-item>-->
-    <!--        <el-breadcrumb-item>{{ satellite.cnName }}</el-breadcrumb-item>-->
-    <!--        <el-breadcrumb-item v-if="packageCheckbox.checkedPackageNames&&packageCheckbox.checkedPackageNames.length">-->
-    <!--          {{ packageCheckbox.checkedPackageNames.join(' | ') }}-->
-    <!--        </el-breadcrumb-item>-->
-    <!--      </el-breadcrumb>-->
-    <!--    </el-button>-->
-    <!--    pageHeader-->
-    <!--    &lt;!&ndash; 星座卫星选择头 &ndash;&gt;-->
-    <!--    <ConstellationHeader @onSatelliteChange="onSatelliteChange"/>-->
-    <page-header @onSatelliteChange="onSatelliteChange" @checkHeight="checkHeight">
+    <page-header
+      @onSatelliteChange="onSatelliteChange"
+      @onPageHeaderHeightChange="onPageHeaderHeightChange">
       <template #breadcrumb>
         <el-breadcrumb v-if="satellite" separator=">">
           <el-breadcrumb-item>{{ satellite.constellation }}</el-breadcrumb-item>
@@ -29,6 +12,7 @@
           </el-breadcrumb-item>
         </el-breadcrumb>
       </template>
+
       <!-- 遥测包选择 -->
       <div class="real-time-telemetry-header__package-select-container">
         <div>
@@ -56,13 +40,13 @@ import store from 'store/store'
 import UserModel from 'api/sat-user/UserModel'
 import SatelliteModel from 'api/sat-satellite/SatelliteModel'
 import pakoUtil from 'utils/pakoUtil'
-import pageHeader from 'components/pageHeader'
+import PageHeader from 'components/ConstellationPageHeader'
 import { mapGetters, mapState } from 'vuex'
 import { cloneDeep, find, uniq } from 'lodash'
 
 export default {
   components: {
-    pageHeader
+    PageHeader
   },
   data () {
     return {
@@ -261,8 +245,8 @@ export default {
     getConstellationContainerWidth () {
       this.constellationContainerWidth = document.getElementsByClassName('real-time-telemetry__constellation-container')[0].offsetWidth - 10
     },
-    checkHeight (height) {
-      this.$emit('checkHeight', height)
+    onPageHeaderHeightChange (height) {
+      this.$emit('onPageHeaderHeightChange', height)
     }
   },
   watch: {
@@ -321,18 +305,7 @@ export default {
   &__popover {
     button {
       width: 100%;
-      //background: #f8f8f8;
       border: 1px solid #ebeef5;
-    }
-
-    .el-breadcrumb {
-      display: flex;
-
-      /* 面包屑中字体样式 */
-      .el-breadcrumb__inner {
-        font-size: 13px;
-        //font-weight: bold !important;
-      }
     }
   }
 

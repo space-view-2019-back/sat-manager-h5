@@ -1,25 +1,9 @@
 <template>
   <div>
     <div class="main-container">
-      <!-- 星座卫星选择头 -->
-      <el-popover
-        :visible-arrow="false"
-        :width="constellationContainerWidth"
-        class="popover"
-        placement="bottom-start"
-        popper-class="popover-content"
-        trigger="click">
-        <el-button slot="reference">
-          <!-- 星座/卫星信息面包屑 -->
-          <el-breadcrumb separator=">">
-            <el-breadcrumb-item>{{ satellite && satellite.constellation }}</el-breadcrumb-item>
-            <el-breadcrumb-item>{{ satellite && satellite.cnName }}</el-breadcrumb-item>
-          </el-breadcrumb>
-        </el-button>
-        <ConstellationHeader @onSatelliteChange="onSatelliteChange"/>
-      </el-popover>
+      <page-header @onSatelliteChange="onSatelliteChange"/>
 
-      <div>
+      <div class="operate-div">
         <!-- Tcp管理  -->
         <el-link
           v-if="permissions.includes(`${menu.id}:tcpManage`) && satellite && currentPlan"
@@ -61,8 +45,8 @@
 <script>
 import store from 'store/store'
 import { mapState } from 'vuex'
+import PageHeader from 'components/ConstellationPageHeader'
 import PlanSelectPage from 'components/PlanSelectPage'
-import ConstellationHeader from 'components/ConstellationHeader'
 import PlanStationSelect from './PlanStationSelect'
 import TcpManageDialog from './TcpManageDialog'
 import StationModel from 'api/sat-station/StationModel'
@@ -78,8 +62,8 @@ export default {
     }
   },
   components: {
+    PageHeader,
     PlanSelectPage,
-    ConstellationHeader,
     PlanStationSelect,
     TcpManageDialog
   },
@@ -143,33 +127,18 @@ export default {
   }
 }
 </script>
-<style lang="scss" rel="stylesheet/scss">
-.popover-content {
-  margin-top: 3px !important;
-  padding: 0 !important;
-  width: calc(100vw - 220px) !important;
-}
-</style>
 
 <style lang="scss" rel="stylesheet/scss" scoped>
 .main-container {
   display: flex;
-  justify-content: space-between;
+  position: relative;
   align-items: center;
-  padding-right: 20px;
+  justify-content: space-between;
 
-  /deep/ .popover {
-    width: 70%;
-
-    button {
-      width: 100%;
-      border: none;
-    }
-
-    .el-breadcrumb__inner {
-      font-size: 13px;
-      //font-weight: bold !important;
-    }
+  .operate-div {
+    position: absolute;
+    right: 20px;
+    top: 2px
   }
 
   /* 地面站选择 */
@@ -180,6 +149,7 @@ export default {
       color: #2b9ad2;
       padding: unset;
       text-align: center;
+      background: transparent;
     }
 
     .el-input__suffix {
@@ -192,6 +162,5 @@ export default {
     cursor: pointer;
     color: #2b9ad2;
   }
-
 }
 </style>

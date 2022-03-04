@@ -375,7 +375,7 @@ export default {
     ...mapGetters(['showGroup']),
     checkStyle () {
       return {
-        '--check-height': this.defaultPageHeight + 'px'
+        '--page-header-height': this.defaultPageHeight + 'px'
       }
     }
   },
@@ -413,11 +413,12 @@ export default {
 
   .echarts-box-list {
     width: 100%;
-    height: calc(100vh - (180px + var(--check-height)));
+    height: calc(100vh - (180px + var(--page-header-height)));
     overflow-y: scroll;
     display: flex;
     flex-wrap: wrap;
     justify-content: space-between;
+
     .charts-item {
       width: 49%;
     }

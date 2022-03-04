@@ -2,9 +2,9 @@
   <div>
     <!-- 星座遥测包选择头 -->
     <page-header
-      class="param-query__constellation-container"
-      @checkHeight="checkHeight"
-      @onSatelliteChange="onSatelliteChange"/>
+      @onPageHeaderHeightChange="onPageHeaderHeightChange"
+      @onSatelliteChange="onSatelliteChange"
+    />
 
     <!-- 搜索栏 -->
     <SearchBar class="param-query__search-bar-container"/>
@@ -24,7 +24,7 @@
 </template>
 
 <script>
-import PageHeader from 'components/pageHeader'
+import PageHeader from 'components/ConstellationPageHeader'
 import SearchBar from './components/SearchBar'
 import ParamQueryTable from './components/ParamQueryTable'
 import ParamQueryChart from './components/ParamQueryChart'
@@ -45,7 +45,7 @@ export default {
   computed: {
     checkStyle () {
       return {
-        '--check-height': this.pageHeight + 'px'
+        '--page-header-height': this.pageHeight + 'px'
       }
     }
   },
@@ -53,7 +53,7 @@ export default {
     onSatelliteChange (satellite) {
       store.commit('paramQuery/SET_SATELLITE', satellite)
     },
-    checkHeight (height) {
+    onPageHeaderHeightChange (height) {
       this.pageHeight = height
     }
   }
@@ -74,7 +74,7 @@ export default {
 
   &__param-display-container {
     width: 99%;
-    height: calc(100vh - (167px + var(--check-height))) !important;
+    height: calc(100vh - (167px + var(--page-header-height))) !important;
     margin-top: 3px;
     padding: 0 10px 0 10px;
     border: 1px solid #ebeef5;

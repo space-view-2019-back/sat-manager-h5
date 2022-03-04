@@ -1,5 +1,5 @@
 <template>
-  <el-dialog title="任务指令添加" :visible.sync="isVisible">
+  <el-dialog v-if="satellite" title="任务指令添加" :visible.sync="isVisible">
     <el-form ref="form" label-width="80px">
       <el-form-item label="圈次选择">
         <el-button type="text" @click="openPlanSelectPage">

@@ -1,8 +1,9 @@
+<!-- 星座信息面包屑+星座及卫星选择头 -->
 <template>
   <div class="common-pager-header">
     <div class="pager-header-title">
       <!-- 面包屑 -->
-      <el-button class="pager-header-title-btn" @click="checkStyle">
+      <el-button class="pager-header-title-btn" @click="toggleOpen">
         <slot name="breadcrumb">
           <el-breadcrumb separator=">">
             <!-- 星座/卫星信息面包屑 -->
@@ -40,16 +41,6 @@ export default {
       path: null
     }
   },
-  props: {
-    // 通过配置项控制header
-    // 是否可以通过点击控制pager-header显影
-    isShow: {
-      type: Boolean,
-      default: () => {
-        return true
-      }
-    }
-  },
   mounted () {
     this.path = this.$route.path
   },
@@ -63,13 +54,12 @@ export default {
       })
       this.$emit('onSatelliteChange', satellite)
     },
-    checkStyle () {
-      if (!this.isShow) return
+    toggleOpen () {
       this.isOpen = !this.isOpen
       setTimeout(() => this.$nextTick(() => {
         const { offsetHeight: height } = this.$refs.content
         // 向父组件发送当前header的高度 不展开就是0
-        this.$emit('checkHeight', height)
+        this.$emit('onPageHeaderHeightChange', height)
       }), 500)
     }
   },
@@ -78,8 +68,10 @@ export default {
   }
 }
 </script>
-<style lang="scss" rel="stylesheet/scss">
+<style lang="scss" rel="stylesheet/scss" scoped>
 .common-pager-header {
+  width: 100%;
+
   .pager-header-title {
     &:hover {
       background-color: #ecf5ff;

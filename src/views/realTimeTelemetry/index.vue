@@ -1,7 +1,11 @@
 <template>
   <div class="real-time-main">
     <!-- 星座遥测包选择头 -->
-    <PageHeader class="real-time-telemetry__constellation-container" @checkHeight="checkHeight"/>
+    <page-header
+      class="real-time-telemetry__constellation-container"
+      @onPageHeaderHeightChange="onPageHeaderHeightChange"
+    />
+
     <div v-if="satellite" :class="{'is-open': isOpen, 'table-close': tableIsOpen}"
          class="real-time-telemetry__param-data-container">
       <!-- 遥测数据Table -->
@@ -222,7 +226,7 @@ export default {
         this.chartValue = data.name
       }
     },
-    checkHeight (height) {
+    onPageHeaderHeightChange (height) {
       this.pageHeight = height
     }
   },
@@ -242,7 +246,7 @@ export default {
     },
     checkStyle () {
       return {
-        '--check-height': this.pageHeight + 'px'
+        '--page-header-height': this.pageHeight + 'px'
       }
     }
   }
@@ -320,7 +324,7 @@ export default {
         position: relative;
         margin-top: 3px;
         background-color: #FFFFFF;
-        height: calc(100vh - (100px + var(--check-height)));
+        height: calc(100vh - (100px + var(--page-header-height)));
 
         .change-width {
           position: absolute;
@@ -336,7 +340,7 @@ export default {
         border-radius: 3px;
         width: calc(75vw - 215px);
         transition: width .5s;
-        height: calc(100vh - (150px + var(--check-height)));
+        height: calc(100vh - (150px + var(--page-header-height)));
       }
 
       &__param-data-chart-container__no-subscribe {
@@ -365,7 +369,7 @@ export default {
       &__param-data-chart-container {
         width: 25vw;
         transition: width .5s;
-        height: calc(100vh - (100px + var(--check-height)));
+        height: calc(100vh - (100px + var(--page-header-height)));
         border: none;
         overflow-y: scroll;
         margin: 3px 5px 0;

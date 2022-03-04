@@ -142,16 +142,16 @@
 </template>
 
 <script>
-import { mapGetters, mapState } from 'vuex'
 import store from 'store/store'
+import { cloneDeep, uniq } from 'lodash'
+import { mapGetters, mapState } from 'vuex'
 import globalFunction from 'utils/globalFunction'
 import UserModel from 'api/sat-user/UserModel'
-import { cloneDeep, uniq } from 'lodash'
 import heightMinix from 'utils/heightMinix'
 
 export default {
-  props: ['currentPackageName', 'tableId', 'defaultPageHeight'],
   mixins: [heightMinix],
+  props: ['currentPackageName', 'tableId', 'defaultPageHeight'],
   data () {
     return {
       table: {
