@@ -181,9 +181,11 @@ export default {
       }
       this.isVisible = false
 
+      this.$EventBus.$emit('switchLoading', 'export', true)
       let promise = await ParamDataModel.exportToExcel(this.satellite.id, checkedParams, dataType, timeType, [timeRange[0], timeRange[1]]
         , showInstructionInfo, showRawValue, showParamValue, showParamValueDetail, showInsertTime, showSatelliteTime)
       exportUtil.exportExcel(promise.data, promise)
+      this.$EventBus.$emit('switchLoading', 'export', false)
     }
   },
   computed: {

@@ -76,7 +76,7 @@
             size="small"
             type="primary"
             icon="el-icon-share"
-            :loading="loading.chart"
+            :loading="loading.export"
             @click="paramChartExport">
             数据导出
           </el-button>
