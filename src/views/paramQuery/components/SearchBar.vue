@@ -43,7 +43,7 @@
 
         <!-- 遥测类型 -->
         <el-form-item label="遥测类型:">
-          <el-select v-model="search.dataType" style="width: 110px">
+          <el-select v-model="search.dataType" style="width: 105px">
             <el-option :key="1" label="全部遥测" :value="1"/>
             <el-option :key="2" label="实时遥测" :value="2"/>
             <el-option :key="3" label="延时遥测" :value="3"/>
@@ -59,6 +59,7 @@
           <el-button
             size="small"
             type="primary"
+            icon="el-icon-s-grid"
             :loading="loading.table"
             @click="paramTableQuery">
             参数查询
@@ -66,9 +67,18 @@
           <el-button
             size="small"
             type="primary"
+            icon="el-icon-s-data"
             :loading="loading.chart"
             @click="paramChartQuery">
             曲线查询
+          </el-button>
+          <el-button
+            size="small"
+            type="primary"
+            icon="el-icon-share"
+            :loading="loading.chart"
+            @click="paramChartExport">
+            数据导出
           </el-button>
         </el-form-item>
       </el-form>
@@ -79,7 +89,7 @@
 <script>
 import { mapState } from 'vuex'
 import store from 'store/store'
-import ParamSelect from './ParamSelect'
+import ParamSelect from 'components/ParamSelect'
 
 export default {
   components: {
@@ -107,7 +117,8 @@ export default {
       },
       loading: {
         table: false,
-        chart: false
+        chart: false,
+        export: false
       }
     }
   },
@@ -138,7 +149,7 @@ export default {
         })
       }
       store.commit('paramQuery/SET_SEARCH_CONDITION', this.search)
-      store.commit('paramQuery/SET_DISPLAY_TYPE', 1)
+      store.commit('paramQuery/SET_DISPLAY_TYPE', 'table')
       this.$EventBus.$emit('onParamTableQuery')
     },
     /**
@@ -150,9 +161,20 @@ export default {
       }
       this.search.selectedParams = this.$refs.paramSelect.getSelectedParams()
       store.commit('paramQuery/SET_SEARCH_CONDITION', this.search)
-      store.commit('paramQuery/SET_DISPLAY_TYPE', 2)
+      store.commit('paramQuery/SET_DISPLAY_TYPE', 'chart')
       store.dispatch('paramQuery/setIsShowGroup', true)
       this.$EventBus.$emit('onParamChartQuery')
+    },
+    /**
+     * 遥测参数历史数据导出
+     */
+    paramChartExport () {
+      if (!this.checkSearchCondition()) {
+        return
+      }
+      this.search.selectedParams = this.$refs.paramSelect.getSelectedParams()
+      store.commit('paramQuery/SET_SEARCH_CONDITION', this.search)
+      this.$EventBus.$emit('openParamDataExportDialog')
     },
     /**
      * 检验查询条件
@@ -170,7 +192,7 @@ export default {
       return true
     },
     switchLoading (type, status) {
-      if (!['table', 'chart'].includes(type)) {
+      if (!['table', 'chart', 'export'].includes(type)) {
         return
       }
       this.loading[type] = status
@@ -188,10 +210,6 @@ export default {
   height: 650px;
   width: 900px;
   overflow: hidden;
-
-  .el-tabs__item {
-    font-size: 12px !important;
-  }
 }
 </style>
 

@@ -9,8 +9,8 @@ export default {
    */
   queryLatest (satelliteId, paraCodes) {
     return axios.post(`${globalVariable.baseUrl.satManager}/sat-telemetry/paramData/queryLatest`, {
-      satelliteId: satelliteId,
-      paraCodes: paraCodes
+      satelliteId,
+      paraCodes
     })
   },
   /**
@@ -22,12 +22,12 @@ export default {
    * @param searchTimeRange  查询时间范围
    */
   query (satelliteId, paramIds, paramType, timeType, searchTimeRange) {
-    return axios.post(`${globalVariable.baseUrl.satManager}/sat-telemetry/paramData/query`, {
-      satelliteId: satelliteId,
-      paramIds: paramIds,
-      paramType: paramType,
-      timeType: timeType,
-      searchTimeRange: searchTimeRange
+    return axios.postJson(`${globalVariable.baseUrl.satManager}/sat-telemetry/paramData/query`, {
+      satelliteId,
+      paramIds,
+      paramType,
+      timeType,
+      searchTimeRange
     })
   },
   /**
@@ -37,16 +37,16 @@ export default {
    * @param paramType  1-全部类型 2-实时遥测参数 3-延时遥测参数
    * @param timeType  查询时间类型 1-星上时间 2-插入时间
    * @param searchTimeRange  查询时间范围
-   * @param isShowInstructionInfo  是否显示遥测指令 true-显示 false不显示
+   * @param showInstructionInfo  是否显示遥测指令 true-显示 false不显示
    */
-  queryForTable (satelliteId, paramIds, paramType, timeType, searchTimeRange, isShowInstructionInfo) {
-    return axios.post(`${globalVariable.baseUrl.satManager}/sat-telemetry/paramData/queryForTable`, {
-      satelliteId: satelliteId,
-      paramIds: paramIds,
-      paramType: paramType,
-      timeType: timeType,
-      searchTimeRange: searchTimeRange,
-      isShowInstructionInfo: isShowInstructionInfo
+  queryForTable (satelliteId, paramIds, paramType, timeType, searchTimeRange, showInstructionInfo) {
+    return axios.postJson(`${globalVariable.baseUrl.satManager}/sat-telemetry/paramData/queryForTable`, {
+      satelliteId,
+      paramIds,
+      paramType,
+      timeType,
+      searchTimeRange,
+      showInstructionInfo
     })
   },
   /**
@@ -58,12 +58,12 @@ export default {
    * @param searchTimeRange  查询时间范围
    */
   queryForEcharts (satelliteId, paramIds, paramType, timeType, searchTimeRange) {
-    return axios.post(`${globalVariable.baseUrl.satManager}/sat-telemetry/paramData/queryForEcharts`, {
-      satelliteId: satelliteId,
-      paramIds: paramIds,
-      paramType: paramType,
-      timeType: timeType,
-      searchTimeRange: searchTimeRange
+    return axios.postJson(`${globalVariable.baseUrl.satManager}/sat-telemetry/paramData/queryForEcharts`, {
+      satelliteId,
+      paramIds,
+      paramType,
+      timeType,
+      searchTimeRange
     })
   },
   /**
@@ -73,16 +73,27 @@ export default {
    * @param paramType  1-全部类型 2-实时遥测参数 3-延时遥测参数
    * @param timeType  查询时间类型 1-星上时间 2-插入时间
    * @param searchTimeRange  查询时间范围
-   * @param isShowInstructionInfo  是否显示遥测指令 true-显示 false不显示
+   * @param showInstructionInfo  是否显示遥测指令 true-显示 false不显示
+   * @param showRawValue  是否显示源码值
+   * @param showParamValue  是否显示工程值（不带单位）
+   * @param showParamValueDetail  是否显示工程值（带单位）
+   * @param showInsertTime  是否显示插入时间
+   * @param showSatelliteTime  是否显示星上时间
    */
-  exportToExcel (satelliteId, paramIds, paramType, timeType, searchTimeRange, isShowInstructionInfo) {
-    return axios.post(`${globalVariable.baseUrl.satManager}/sat-telemetry/paramData/exportToExcel`, {
-      satelliteId: satelliteId,
-      paramIds: paramIds,
-      paramType: paramType,
-      timeType: timeType,
-      searchTimeRange: searchTimeRange,
-      isShowInstructionInfo: isShowInstructionInfo
+  exportToExcel (satelliteId, paramIds, paramType, timeType, searchTimeRange, showInstructionInfo,
+                 showRawValue, showParamValue, showParamValueDetail, showInsertTime, showSatelliteTime) {
+    return axios.postJson(`${globalVariable.baseUrl.satManager}/sat-telemetry/paramData/exportToExcel`, {
+      satelliteId,
+      paramIds,
+      paramType,
+      timeType,
+      searchTimeRange,
+      showInstructionInfo,
+      showRawValue,
+      showParamValue,
+      showParamValueDetail,
+      showInsertTime,
+      showSatelliteTime
     }, {
       responseType: 'arraybuffer'
     })

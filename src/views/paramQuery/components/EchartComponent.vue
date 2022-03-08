@@ -50,8 +50,7 @@ export default {
   computed: {
     ...mapState({
       satellite: state => state.paramQuery.satellite,
-      searchCondition: state => state.paramQuery.searchCondition,
-      displayType: state => state.paramQuery.displayType
+      searchCondition: state => state.paramQuery.searchCondition
     })
   },
   methods: {

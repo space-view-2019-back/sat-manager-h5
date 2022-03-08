@@ -3,7 +3,7 @@ export default {
   state: {
     satellite: null, // 当前选择的卫星
     searchCondition: null, // 参数查询或曲线查询的查询条件
-    displayType: 0, // 数据展示形式,1-table 2-chart
+    displayType: null, // 数据展示形式,table/chart/export
     showGroup: true // 是否不显示分组
   },
   mutations: {

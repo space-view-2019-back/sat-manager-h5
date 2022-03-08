@@ -336,7 +336,7 @@
       <div class="visible-param">
         <paramSelect ref="paramSelect" :satellite="this.formData">
           <template #btn>
-            <el-button @click="getInfo">
+            <el-button size="mini" @click="getInfo">
               配置规则
             </el-button>
           </template>
@@ -348,7 +348,7 @@
 
 <script>
 import satelliteModel from 'api/sat-satellite/SatelliteModel'
-import paramSelect from 'views/paramQuery/components/ParamSelect'
+import paramSelect from 'components/ParamSelect'
 import { cloneDeep, isArray, random } from 'lodash'
 
 export default {

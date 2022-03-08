@@ -7,19 +7,26 @@
     />
 
     <!-- 搜索栏 -->
-    <SearchBar class="param-query__search-bar-container"/>
+    <SearchBar
+      class="search-bar-container"
+    />
 
     <!-- 参数Table -->
-    <ParamQueryTable
-      class="param-query__param-display-container"
+    <param-query-table
+      class="display-container"
       :default-page-height="pageHeight"
-      :style="checkStyle"/>
+      :style="checkStyle"
+    />
 
     <!-- 参数Echarts -->
-    <ParamQueryChart
-      class="param-query__param-display-container"
+    <param-query-chart
+      class="display-container"
       :default-page-height="pageHeight"
-      :style="checkStyle"/>
+      :style="checkStyle"
+    />
+
+    <!-- 参数导出 -->
+    <param-query-export/>
   </div>
 </template>
 
@@ -28,6 +35,7 @@ import PageHeader from 'components/ConstellationPageHeader'
 import SearchBar from './components/SearchBar'
 import ParamQueryTable from './components/ParamQueryTable'
 import ParamQueryChart from './components/ParamQueryChart'
+import ParamQueryExport from './components/ParamQueryExport'
 import store from 'store/store'
 
 export default {
@@ -35,18 +43,12 @@ export default {
     PageHeader,
     SearchBar,
     ParamQueryTable,
-    ParamQueryChart
+    ParamQueryChart,
+    ParamQueryExport
   },
   data () {
     return {
-      pageHeight: 0
-    }
-  },
-  computed: {
-    checkStyle () {
-      return {
-        '--page-header-height': this.pageHeight + 'px'
-      }
+      pageHeight: 0,
     }
   },
   methods: {
@@ -56,29 +58,29 @@ export default {
     onPageHeaderHeightChange (height) {
       this.pageHeight = height
     }
+  },
+  computed: {
+    checkStyle () {
+      return {
+        '--page-header-height': this.pageHeight + 'px'
+      }
+    }
   }
 }
 </script>
 
-<style rel="stylesheet/scss" lang="scss">
-.param-query {
-  &__constellation-container {
-    width: 100%;
-    margin-bottom: 3px;
-  }
+<style rel="stylesheet/scss" lang="scss" scoped>
+.search-bar-container {
+  width: 100%;
+  height: 72px;
+}
 
-  &__search-bar-container {
-    width: 100%;
-    height: 72px;
-  }
-
-  &__param-display-container {
-    width: 99%;
-    height: calc(100vh - (167px + var(--page-header-height))) !important;
-    margin-top: 3px;
-    padding: 0 10px 0 10px;
-    border: 1px solid #ebeef5;
-    background-color: #FFF;
-  }
+.display-container {
+  width: 99%;
+  height: calc(100vh - (167px + var(--page-header-height))) !important;
+  margin-top: 3px;
+  padding: 0 10px 0 10px;
+  border: 1px solid #ebeef5;
+  background-color: #FFF;
 }
 </style>

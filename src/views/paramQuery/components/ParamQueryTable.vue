@@ -1,33 +1,25 @@
 <template>
-  <div v-if="displayType===1"
-       v-loading="excel.loading"
-       element-loading-text="正在导出Excel，耗时较长，请稍等..."
-       element-loading-spinner="el-icon-loading"
-       element-loading-background="rgba(255, 255, 255, 0.8)">
+  <div v-if="displayType==='table'">
     <div class="operation-container">
       <div>
-        <el-button
-          size="mini"
-          icon="el-icon-share"
-          :loading="excel.loading"
-          @click="openExcelParamSelectDialog">
-          数据导出
-        </el-button>
-
         <span class="display-setting">
           <span>显示选项：</span>
           <el-checkbox
             :disabled="searchCondition.timeType===1"
-            v-model="table.options.showSatelliteTime">
+            v-model="options.showSatelliteTime">
             星上时间
           </el-checkbox>
           <el-checkbox
             :disabled="searchCondition.timeType===2"
-            v-model="table.options.showInsertTime">
+            v-model="options.showInsertTime">
             插入时间
           </el-checkbox>
           <el-checkbox
-            v-model="table.options.showRawValue">
+            v-model="options.showParamValueDetail">
+            工程值
+          </el-checkbox>
+          <el-checkbox
+            v-model="options.showRawValue">
             源码值
           </el-checkbox>
         </span>
@@ -44,7 +36,7 @@
       :height="getTableHeight"
       show-body-overflow="tooltip"
       class="data-table"
-      v-loading.body="table.isLoading"
+      v-loading.body="isLoading"
       element-loading-background="rgba(255, 255, 255, 0.8)"
       element-loading-spinner="el-icon-loading"
       element-loading-text="参数查询中...">
@@ -84,7 +76,7 @@
         </ux-table-column>
 
         <ux-table-column
-          v-if="searchCondition.timeType===1 && table.options.showInsertTime && param.paraName!=='指令上注信息'"
+          v-if="searchCondition.timeType===1 && options.showInsertTime && param.paraName!=='指令上注信息'"
           resizable
           align="center"
           :key="'insertTime_'+param.id"
@@ -96,7 +88,7 @@
         </ux-table-column>
 
         <ux-table-column
-          v-if="searchCondition.timeType===2 && table.options.showSatelliteTime && param.paraName!=='指令上注信息'"
+          v-if="searchCondition.timeType===2 && options.showSatelliteTime && param.paraName!=='指令上注信息'"
           resizable
           align="center"
           :key="'satelliteTime_'+param.id"
@@ -111,35 +103,13 @@
 
     <div class="pagination-container">
       <el-pagination
-        :current-page.sync="table.page.current"
-        :page-size="table.page.size"
-        :total="table.page.total"
+        :current-page.sync="page.current"
+        :page-size="page.size"
+        :total="page.total"
         background
         layout="total,prev, pager, next,jumper"
-        @current-change="queryByCondition(table.page.current)"/>
+        @current-change="queryByCondition(page.current)"/>
     </div>
-
-    <el-dialog
-      :visible.sync="excel.isDialogVisible"
-      title="选择导出字段(不选默认导出全部)"
-      width="40%">
-      <el-checkbox-group v-model="excel.checkedParams">
-        <template v-for="item in searchCondition.selectedParams">
-          <el-checkbox :key="item.id" :label="item.id"> {{ item.paraName }}</el-checkbox>
-        </template>
-      </el-checkbox-group>
-      <span slot="footer" class="dialog-footer">
-        <el-button
-          @click="excel.isDialogVisible = false">
-          取 消
-        </el-button>
-        <el-button
-          type="primary"
-          @click="openExportMessageBox">
-          确 定
-        </el-button>
-      </span>
-    </el-dialog>
   </div>
 </template>
 
@@ -147,7 +117,6 @@
 
 import { mapState } from 'vuex'
 import pakoUtil from 'utils/pakoUtil'
-import exportUtil from 'utils/exportUtil'
 import dateUtil from 'utils/dateUtil'
 import ParamDataModel from 'api/sat-telemetry/ParamDataModel'
 import heightMinix from 'utils/heightMinix'
@@ -157,24 +126,18 @@ export default {
   props: ['defaultPageHeight'],
   data () {
     return {
-      table: {
-        options: {
-          showRawValue: false,
-          showSatelliteTime: true,
-          showInsertTime: true
-        },
-        isLoading: false,
-        data: [],
-        page: {
-          size: 1,
-          total: 0,
-          current: 0
-        }
+      options: {
+        showRawValue: false,
+        showParamValueDetail: true,
+        showSatelliteTime: true,
+        showInsertTime: true
       },
-      excel: {
-        loading: false,
-        isDialogVisible: false,
-        checkedParams: []
+      isLoading: false,
+      data: [],
+      page: {
+        size: 1,
+        total: 0,
+        current: 0
       }
     }
   },
@@ -187,70 +150,14 @@ export default {
     this.$EventBus.$off('onParamTableQuery')
   },
   methods: {
-    openExcelParamSelectDialog () {
-      this.excel.checkedParams = []
-      this.excel.isDialogVisible = true
-    },
-    /**
-     * 打开导出MessageBox
-     */
-    openExportMessageBox () {
-      this.$confirm('是否导出当前查询条件数据？', '提示', {
-        confirmButtonText: '确定',
-        cancelButtonText: '取消',
-        type: 'warning'
-      }).then(() => {
-        this.exportToExcel()
-      }).catch(() => {
-        this.$message({
-          type: 'info',
-          message: '导出操作取消'
-        })
-      })
-    },
-    /**
-     * 导出Excel
-     */
-    async exportToExcel () {
-      let {
-        timeType,
-        timeRange,
-        dataType,
-        isShowInstructionInfo,
-        selectedParams
-      } = this.searchCondition
-
-      if (!timeRange || timeRange.length !== 2) {
-        this.$toastUtil.showMessage('未选择查询时间范围！', 'error')
-        return
-      }
-      if (!selectedParams || selectedParams.length === 0) {
-        this.$toastUtil.showMessage('未选择查询参数！', 'error')
-        return
-      }
-      let paramIds
-      if (this.excel.checkedParams.length < 1) {
-        paramIds = selectedParams.map(item => item.id)
-      } else {
-        paramIds = this.excel.checkedParams
-      }
-      this.excel.isDialogVisible = false
-
-      paramIds = paramIds.filter(e => Number(e) > 0)
-      this.excel.loading = true
-      let promise = await ParamDataModel.exportToExcel(this.satellite.id, paramIds, dataType, timeType
-        , [timeRange[0], timeRange[1]], isShowInstructionInfo)
-      exportUtil.exportExcel(promise.data, promise)
-      this.excel.loading = false
-    },
     /**
      * 查询表格数据
      */
     async queryByCondition (current) {
       this.$EventBus.$emit('switchLoading', 'table', true)
-      this.table.isLoading = true
-      this.table.page.current = current
-      let size = this.table.page.size
+      this.isLoading = true
+      this.page.current = current
+      let size = this.page.size
 
       let {
         timeType,
@@ -271,17 +178,17 @@ export default {
 
       /* 设置table显示选项默认值 */
       if (timeType === 1) {
-        this.table.options.showSatelliteTime = true
-        this.table.options.showInsertTime = false
+        this.options.showSatelliteTime = true
+        this.options.showInsertTime = false
       } else if (timeType === 2) {
-        this.table.options.showSatelliteTime = false
-        this.table.options.showInsertTime = true
+        this.options.showSatelliteTime = false
+        this.options.showInsertTime = true
       }
 
       let searchStartDate = new Date(timeRange[0])
       let searchEndDate = new Date(timeRange[1])
       /* 获取数据总页数 */
-      this.table.page.total = Math.ceil(
+      this.page.total = Math.ceil(
         (dateUtil.getEndOfDay(searchEndDate).getTime() - dateUtil.getStartOfDay(searchStartDate).getTime()) / (size * 86400000))
 
       /* 根据当前页数计算时间 */
@@ -296,7 +203,7 @@ export default {
           /* 如果endTime晚于查询结束时间 */
           endDate = searchEndDate
         }
-      } else if (current === this.table.page.total) {
+      } else if (current === this.page.total) {
         /* 如果当前为最后一页 */
         startDate = this.$dateUtil.getStartOfDay(this.$dateUtil.plusDay(searchStartDate, size * (current - 1)))
         endDate = searchEndDate
@@ -321,7 +228,7 @@ export default {
       }
       this.$refs.paramDataTable.reloadData(data)
       this.$refs.paramDataTable.doLayout(true)
-      this.table.isLoading = false
+      this.isLoading = false
       this.$EventBus.$emit('switchLoading', 'table', false)
     }
   },
@@ -340,10 +247,27 @@ export default {
         if (!paramData) {
           return ''
         }
-        let paraValue = paramData.paramValueDetail
-        if (this.table.options.showRawValue) {
-          paraValue += `(${paramData.rawValue})`
+
+        let paraValue = ''
+        let {
+          showRawValue,
+          showParamValueDetail
+        } = this.options
+        let {
+          rawValue,
+          paramValueDetail
+        } = paramData
+        if (showParamValueDetail) {
+          paraValue = paramValueDetail
+          if (showRawValue) {
+            paraValue += `(0x${rawValue})`
+          }
+        } else {
+          if (showRawValue) {
+            paraValue += `0x${rawValue}`
+          }
         }
+
         let errorFlagMap = {
           1: '阈值错误',
           2: '阈值错误',

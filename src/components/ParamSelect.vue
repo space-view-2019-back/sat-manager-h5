@@ -1,5 +1,5 @@
 <template>
-  <div class="param-select__main-container">
+  <div class="main-container">
     <el-tabs
       v-model="selectedPackageName"
       style="height: 100%;overflow-y: scroll" tab-position="left">
@@ -68,6 +68,7 @@
           @click="emptySelectedParams">
           清空
         </el-button>
+        <slot name="btn"></slot>
       </div>
     </div>
   </div>
@@ -131,18 +132,17 @@ export default {
      * 参数包全选触发事件
      */
     onParamSelectAll (selection) {
-      if (selection.length) {
-        /* 全选勾选 */
-        selection.forEach(row => {
-          this.onParamSelect(selection, row)
-        })
-        return
-      }
-
-      /* 全选取消勾选，找到当前包的已选参数，全部剔除 */
+      /* 先从已选参数中找到当前包的已选参数，全部剔除 */
       let pkgNodeIndex = this.selectedParamsTree.findIndex(e => e.label === this.selectedPackageName)
       this.selectedParamsTree.splice(pkgNodeIndex, 1)
       this.refreshSelectedParams()
+
+      /* 若是全选，则全部勾选 */
+      if (selection.length) {
+        selection.forEach(row => {
+          this.onParamSelect(selection, row)
+        })
+      }
     },
     /**
      * 参数选择变更触发事件
@@ -346,6 +346,7 @@ export default {
   },
   watch: {
     satellite: {
+      immediate: true,
       async handler (newSat, oldSat) {
         if (!newSat || !newSat.id) {
           return
@@ -381,7 +382,7 @@ export default {
 </script>
 
 <style lang="scss" rel="stylesheet/scss" scoped>
-.param-select__main-container {
+.main-container {
   height: 600px;
   width: 100%;
   display: flex;
@@ -396,6 +397,11 @@ export default {
   /* 取消el-tabs padding */
   /deep/ .el-tabs__nav-wrap {
     padding: 0 !important;
+  }
+
+  /* 设置elTabsItem字体大小 */
+  /deep/ .el-tabs__item {
+    font-size: 12px;
   }
 
   /* 左侧，遥测包及参数选择 */

@@ -1,5 +1,5 @@
 <template>
-  <div v-if="displayType===2" class="chart-box">
+  <div v-if="displayType==='chart'" class="chart-box">
     <div
       v-if="chartGroupList.length === 0 || showGroup"
       id="paramQueryChart"
