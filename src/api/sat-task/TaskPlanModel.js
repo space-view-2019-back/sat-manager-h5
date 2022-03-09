@@ -43,5 +43,11 @@ export default {
       stationId: stationId,
       isPass: isPass
     })
+  },
+  /**
+   * 测控任务冲突检测
+   */
+  checkConflictBatch (planList) {
+    return axios.postJson(`${globalVariable.baseUrl.satManager}/sat-task/taskPlan/checkConflictBatch`, planList)
   }
 }

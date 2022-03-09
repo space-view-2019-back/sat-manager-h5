@@ -7,8 +7,10 @@
       <p>仿真分析结果</p>
 
       <div style="display: flex;align-items: center">
-        <div style="width: 10px;height: 10px;background: darkseagreen; margin-right: 5px"></div>
-        <div style="margin-right: 10px">已设置指令的测控圈次</div>
+        <div style="width: 10px;height: 10px;background: darkseagreen; margin-right: 5px"/>
+        <div style="margin-right: 10px">已设置指令的任务</div>
+        <div style="width: 10px;height: 10px;background: #FFA2A2;margin-left:10px ; margin-right: 5px"/>
+        <div style="margin-right: 10px">存在冲突的任务</div>
       </div>
 
       <p v-if="orbit.type === 1">{{ `轨道类型：两行数，两行时间：${orbit.data.tleTime}` }}</p>
@@ -26,7 +28,7 @@
              row-key="id" use-virtual :big-data-checkbox="true"
              show-body-overflow="tooltip" :border="false" fit
              beautifyTable size="mini" :row-height="50"
-             :row-class-name="markConfiguredTask"
+             :row-class-name="markTask"
              :data="resultTable.data"
              @selection-change="onResultTableSelectChange"
              :data-changes-scroll-top="false">
@@ -60,32 +62,64 @@
           <p>{{ row.maxElevation.toFixed(2) }}</p>
         </template>
       </u-table-column>
-      <u-table-column align="center" label="操作" min-width="100">
+      <u-table-column align="center" label="操作" min-width="140">
         <template slot-scope="{row}">
-          <el-button v-if="row.taskType==='测控'" type="text" @click="editPlanInstructions(row)">编辑指令</el-button>
-          <el-button v-if="row.taskType==='数传'" type="text" @click="editDataTransmissionSetting(row)">数传设置</el-button>
+          <el-button
+            v-if="row.conflictResult"
+            type="text"
+            @click="showConflictDetail(row.conflictResult)">
+            冲突详情
+          </el-button>
+          <el-button
+            v-if="row.taskType==='测控'"
+            type="text"
+            @click="editPlanInstructions(row)">
+            编辑指令
+          </el-button>
+          <el-button
+            v-if="row.taskType==='数传'"
+            type="text"
+            @click="editDataTransmissionSetting(row)">
+            数传设置
+          </el-button>
         </template>
       </u-table-column>
     </u-table>
 
     <div class="operation-container">
-      <el-button size="small" @click="exportResults" :disabled="true">结果导出</el-button>
-      <el-button type="primary" size="small" @click="saveResults" :disabled="resultTable.isSaving">添加任务</el-button>
+      <el-button
+        size="small"
+        @click="exportResults"
+        :disabled="true">
+        结果导出
+      </el-button>
+      <el-button
+        type="primary"
+        size="small"
+        @click="saveResults"
+        :disabled="resultTable.isSaving">
+        添加任务
+      </el-button>
     </div>
+
+    <conflict-detail ref="conflictDetail"/>
   </div>
 </template>
 
 <script>
 import { mapState } from 'vuex'
-import arrayUtil from 'utils/arrayUtil'
 import MessageLabel from 'components/MessageLabel'
+import ConflictDetail from './ConflictDetail'
+import arrayUtil from 'utils/arrayUtil'
 import TelemetryPlanModel from 'api/sat-task/TelemetryPlanModel'
 import DataTransmissionTaskModel from 'api/sat-task/DataTransmissionTaskModel'
+import TaskPlanModel from 'api/sat-task/TaskPlanModel'
 import heightMinix from 'utils/heightMinix'
 
 export default {
   components: {
-    MessageLabel
+    MessageLabel,
+    ConflictDetail
   },
   props: ['defaultPageHeight'],
   mixins: [heightMinix],
@@ -141,14 +175,39 @@ export default {
       this.resultTable.selectedNum = selection.length
       this.resultTable.selectedData = selection
     },
-    setResultTableData (data) {
+    async setResultTableData (data) {
+      this.resultTable.isLoading = true
+      /* 将冲突结果放入数据中 */
+      let conflictResultMap = await this.checkConflictBatch(data)
+      data.forEach(item => {
+        item.conflictResult = conflictResultMap[item.uuid]
+      })
+
       this.resultTable.data = data
+      this.resultTable.isLoading = false
     },
     editPlanInstructions (row) {
       this.$EventBus.$emit('showTelemetryPlanSetting', row)
     },
     exportResults () {
       this.$toastUtil.showMessage('功能开发中，敬请期待...', 'success')
+    },
+    async checkConflictBatch (data) {
+      /* 设置可见性分析结果前对任务进行冲突检测 */
+      let checkConflictPlans = []
+      data.forEach(e => {
+        let type = (e.taskType === '测控') ? 1 : (e.taskType === '数传' ? 2 : null)
+        checkConflictPlans.push({
+          key: e.uuid,
+          type: type,
+          satelliteId: this.satellite.id,
+          stationId: e.targetId,
+          startTime: e.startTime,
+          endTime: e.endTime
+        })
+      })
+      let promise = await TaskPlanModel.checkConflictBatch(checkConflictPlans)
+      return promise.data.info
     },
     async saveResults () {
       this.resultTable.isSaving = true
@@ -237,13 +296,16 @@ export default {
       })
       await DataTransmissionTaskModel.saveBatch(params)
     },
-    markConfiguredTask (data) {
+    markTask (data) {
       let row = data.row
       if (arrayUtil.isNotEmpty(row.instructionList)) {
         return 'configured-telemetry-plan'
       }
       if (row.settings) {
         return 'configured-data-transmission-task'
+      }
+      if (row.conflictResult) {
+        return 'conflicting-task'
       }
       return ''
     },
@@ -259,6 +321,9 @@ export default {
       this.$nextTick(() => {
         this.$EventBus.$emit('showDataTransmissionSetting', row)
       })
+    },
+    showConflictDetail (conflictResult) {
+      this.$refs.conflictDetail.openDialog(conflictResult)
     }
   },
   computed: {
@@ -267,8 +332,6 @@ export default {
       orbit: state => state.missionPlanning.orbit
     }),
     getTableHeight () {
-      // let containerDom = document.getElementsByClassName('app__main')[0]
-      // return containerDom.offsetHeight * 0.863 * 0.84
       return this.innerHeight - (this.defaultPageHeight + 310)
     }
   },
@@ -331,6 +394,10 @@ export default {
   /* 已配置完成的圈次/任务 */
   .configured-telemetry-plan, .configured-data-transmission-task {
     background: darkseagreen !important;
+  }
+
+  .conflicting-task {
+    background: #FFA2A2 !important;
   }
 }
 </style>
