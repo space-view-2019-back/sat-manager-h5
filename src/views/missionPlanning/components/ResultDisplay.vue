@@ -65,7 +65,7 @@
       <u-table-column align="center" label="操作" min-width="140">
         <template slot-scope="{row}">
           <el-button
-            v-if="row.conflictResult"
+            v-if="row.conflictResult.isConflicting"
             type="text"
             @click="showConflictDetail(row.conflictResult)">
             冲突详情
@@ -304,7 +304,7 @@ export default {
       if (row.settings) {
         return 'configured-data-transmission-task'
       }
-      if (row.conflictResult) {
+      if (row.conflictResult?.isConflicting) {
         return 'conflicting-task'
       }
       return ''
