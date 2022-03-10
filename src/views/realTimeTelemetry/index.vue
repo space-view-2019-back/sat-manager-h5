@@ -1,17 +1,21 @@
 <template>
-  <div class="real-time-main">
+  <div>
     <!-- 星座遥测包选择头 -->
     <page-header
-      class="real-time-telemetry__constellation-container"
       @onPageHeaderHeightChange="onPageHeaderHeightChange"
     />
 
-    <div v-if="satellite" :class="{'is-open': isOpen, 'table-close': tableIsOpen}"
-         class="real-time-telemetry__param-data-container">
+    <div
+      v-if="satellite"
+      :class="{'is-open': isOpen, 'table-close': tableIsOpen}"
+      class="display-container">
       <!-- 遥测数据Table -->
-      <div class="real-time-telemetry__param-data-tabs-container" :style="checkStyle">
+      <div class="left-container" :style="checkStyle">
         <template>
-          <el-tooltip :content="isOpen ? '展开曲线栏' : '关闭曲线栏'" effect="dark" placement="top-end">
+          <el-tooltip
+            :content="isOpen ? '展开曲线栏' : '关闭曲线栏'"
+            effect="dark"
+            placement="top-end">
             <el-button
               :icon="isOpen ? 'el-icon-d-arrow-left' : 'el-icon-d-arrow-right'"
               class="change-width"
@@ -27,7 +31,6 @@
             :value="tableValue"
             @onTabChange="onTabChange"
             @removeTab="removeTab">
-            <!--            :selected-pkg-names-in-tab="selectedPkgNamesInTab">-->
             <template slot-scope="{packageName, id}">
               <param-data-table
                 v-if="isShowParamDataTable(packageName)"
@@ -35,7 +38,7 @@
                 :current-package-name="packageName"
                 :table-id="id"
                 :default-page-height="pageHeight"
-                class="real-time-telemetry__param-data-table-container"
+                class="table-container"
                 @sendWSMessage="sendWSMessage"
                 @viewChartTab="viewChartTab"
                 :style="checkStyle"
@@ -45,14 +48,19 @@
 
           <param-data-table
             v-else
-            class="real-time-telemetry__param-data-table-container"
+            class="table-container"
           />
         </template>
       </div>
+
       <!-- 遥测数据charts -->
-      <div class="real-time-telemetry__param-data-chart-container-box" :style="checkStyle">
-        <el-tooltip v-if="Object.keys(pageNameChartTabs).length !== 0" :content="tableIsOpen ? '展开表格' : '关闭表格'"
-                    effect="dark" placement="top-end">
+      <div class="right-container" :style="checkStyle">
+        <!-- 展开/关闭表格 -->
+        <el-tooltip
+          v-if="Object.keys(pageNameChartTabs).length !== 0"
+          :content="tableIsOpen ? '展开表格' : '关闭表格'"
+          effect="dark"
+          placement="top-end">
           <el-button
             :icon="tableIsOpen ? 'el-icon-d-arrow-right' : 'el-icon-d-arrow-left'"
             class="change-width"
@@ -60,11 +68,11 @@
             @click="tableIsOpen = !tableIsOpen"
           />
         </el-tooltip>
-        <div class="real-time-telemetry__param-data-chart-container" :style="checkStyle">
+
+        <div class="chart-container" :style="checkStyle">
           <div
-            v-if="Object.keys(pageNameChartTabs).length === 0"
-            class="real-time-telemetry__param-data-chart-container__no-subscribe"
-          >
+            v-if="!Object.keys(pageNameChartTabs).length"
+            class="chart-container__no-subscribe">
             <!-- TODO 更新无订阅参数时的样式 -->
             <el-image :src="url" fit="scale-down" width="40%"></el-image>
             <span class="no-image">暂无订阅参数</span>
@@ -77,10 +85,10 @@
             @removeTab="removeChartTab">
             <template slot-scope="{packageName}">
               <template v-if="subscribedUserConfig[packageName].length > 0">
-                <grid-chart :layout-col-num="tableIsOpen ? 12 : 1" :packageName="packageName"></grid-chart>
+                <grid-chart :layout-col-num="tableIsOpen ? 12 : 1" :packageName="packageName"/>
               </template>
               <template v-else>
-                <div class="real-time-telemetry__param-data-chart-container__no-subscribe">
+                <div class="chart-container__no-subscribe">
                   <!-- TODO 更新无订阅参数时的样式 -->
                   <el-image :src="url" fit="scale-down" width="40%"></el-image>
                   <span class="no-image">暂无订阅参数</span>
@@ -221,7 +229,6 @@ export default {
     },
     // 显示曲线时切换对应到分组
     viewChartTab (data) {
-      // console.log(data, this.chartValue)
       if ((data && data.name) && (this.chartValue !== data.name)) {
         this.chartValue = data.name
       }
@@ -253,131 +260,124 @@ export default {
 }
 </script>
 
-<style lang="scss" rel="stylesheet/scss">
-.real-time-main {
-  .el-image__inner {
-    width: 25rem;
+<style lang="scss" rel="stylesheet/scss" scoped>
+/* 固定“暂无参数”图片大小，避免chart-container隐藏时图片缩小 */
+/deep/ .el-image__inner {
+  width: 25rem;
+}
+
+/* table关闭状态样式 */
+.display-container.table-close {
+  .left-container {
+    width: 0 !important;
+    overflow: hidden;
+  }
+
+  .table-container {
+    width: 0 !important;
+  }
+
+  .chart-container {
+    width: calc(100vw - 215px) !important;
+  }
+
+  .el-tabs__header {
+    width: calc(100vw - 240px) !important;
   }
 }
 
-.real-time-telemetry {
-  &__constellation-container {
-    width: 100%;
+/* table完全展开显示状态样式 */
+.display-container.is-open {
+  .left-container {
+    width: calc(100vw - 215px) !important;
   }
 
-  &__param-data-container.table-close {
-    .real-time-telemetry__param-data-tabs-container {
-      width: 0 !important;
-      overflow: hidden;
-    }
+  .table-container {
+    width: calc(100vw - 215px) !important;
+  }
 
-    .real-time-telemetry__param-data-table-container {
-      width: 0 !important;
-    }
+  .chart-container {
+    width: 0 !important;
+  }
+}
 
-    .real-time-telemetry__param-data-chart-container {
-      width: calc(100vw - 215px) !important;
-    }
+.display-container {
+  width: 100%;
+  height: 98%;
+  display: flex;
+  flex-direction: row;
+  flex-wrap: nowrap;
 
-    .el-tabs__header {
-      width: calc(100vw - 240px) !important;
+  .no-image {
+    display: block;
+    text-align: center;
+    font-size: 14px;
+  }
+
+  .table-container,
+  .chart-container {
+    border: 1px solid #ebeef5;
+    color: #303133;
+  }
+
+  .left-container {
+    width: calc(75vw - 215px);
+    transition: width .5s;
+    position: relative;
+    margin-top: 3px;
+    background-color: #FFFFFF;
+    height: calc(100vh - (100px + var(--page-header-height)));
+
+    .change-width {
+      position: absolute;
+      right: 10px;
+      top: 50%;
+      font-size: 20px;
+      color: #C0C4CC;
+      z-index: 999;
     }
   }
 
-  &__param-data-container.is-open {
-    .real-time-telemetry__param-data-tabs-container {
-      width: calc(100vw - 215px) !important;
-    }
-
-    .real-time-telemetry__param-data-table-container {
-      width: calc(100vw - 215px) !important;
-    }
-
-    .real-time-telemetry__param-data-chart-container {
-      width: 0 !important;
-    }
+  .table-container {
+    border-radius: 3px;
+    width: calc(75vw - 215px);
+    transition: width .5s;
+    height: calc(100vh - (150px + var(--page-header-height)));
   }
 
-  &__param-data-container {
-    width: 100%;
-    height: 98%;
+  .chart-container__no-subscribe {
+    background-color: #F2F2F2;
+    height: 100%;
     display: flex;
-    flex-direction: row;
-    flex-wrap: nowrap;
+    align-items: center;
+    flex-direction: column;
+  }
 
-    .no-image {
-      display: block;
-      text-align: center;
-      font-size: 14px;
+  .right-container {
+    height: calc(100vh - 100px);
+    position: relative;
+
+    .change-width {
+      position: absolute;
+      top: 50%;
+      left: 10px;
+      font-size: 20px;
+      color: #C0C4CC;
+      z-index: 999;
+      background-color: #FFFFFF;
     }
 
-    .real-time-telemetry {
-      &__param-data-table-container,
-      &__param-data-chart-container {
-        border: 1px solid #ebeef5;
-        color: #303133;
-      }
+    .chart-container {
+      width: 25vw;
+      transition: width .5s;
+      height: calc(100vh - (100px + var(--page-header-height)));
+      border: none;
+      overflow-y: scroll;
+      margin: 3px 5px 0;
 
-      &__param-data-tabs-container {
-        width: calc(75vw - 215px);
-        transition: width .5s;
-        position: relative;
-        margin-top: 3px;
-        background-color: #FFFFFF;
-        height: calc(100vh - (100px + var(--page-header-height)));
-
-        .change-width {
-          position: absolute;
-          right: 10px;
-          top: 50%;
-          font-size: 20px;
-          color: #C0C4CC;
-          z-index: 999;
-        }
-      }
-
-      &__param-data-table-container {
-        border-radius: 3px;
-        width: calc(75vw - 215px);
-        transition: width .5s;
-        height: calc(100vh - (150px + var(--page-header-height)));
-      }
-
-      &__param-data-chart-container__no-subscribe {
-        background-color: #F2F2F2;
-        height: 100%;
-        display: flex;
-        align-items: center;
-        flex-direction: column;
-      }
-
-      &__param-data-chart-container-box {
-        height: calc(100vh - 100px);
-        position: relative;
-
-        .change-width {
-          position: absolute;
-          top: 50%;
-          left: 10px;
-          font-size: 20px;
-          color: #C0C4CC;
-          z-index: 999;
-          background-color: #FFFFFF;
-        }
-      }
-
-      &__param-data-chart-container {
-        width: 25vw;
-        transition: width .5s;
-        height: calc(100vh - (100px + var(--page-header-height)));
-        border: none;
-        overflow-y: scroll;
-        margin: 3px 5px 0;
-
-        &__grid-chart-item {
-          touch-action: none;
-          box-sizing: border-box;
-        }
+      .grid-chart-item {
+        touch-action: none;
+        box-sizing: border-box;
       }
     }
   }

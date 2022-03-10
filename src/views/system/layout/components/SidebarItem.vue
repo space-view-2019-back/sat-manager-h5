@@ -3,8 +3,10 @@
     <template v-for="item in menus">
       <div :key="item.id">
         <!-- 没有父节点的菜单（）  -->
-        <el-menu-item v-if="!item.children || !item.children.length " :index="item.url"
-                      style="padding: 0 10px!important;">
+        <el-menu-item
+          v-if="!item.children || !item.children.length "
+          :index="item.url"
+          style="padding: 0 10px!important;">
 
           <svg class="icon" aria-hidden="true">
             <use :xlink:href="item.icon||'#iconziyuanguanli'"/>
@@ -24,7 +26,10 @@
 
           <!-- 父节点中的子节点 -->
           <template v-for="child in item.children">
-            <sidebar-item v-if="child.children&&child.children.length>0" :menus="[child]" :key="child.id">
+            <sidebar-item
+              v-if="child.children&&child.children.length>0"
+              :menus="[child]"
+              :key="child.id">
             </sidebar-item>
 
             <el-menu-item :index="child.url" :key="child.id">
@@ -35,7 +40,6 @@
             </el-menu-item>
           </template>
         </el-submenu>
-
       </div>
     </template>
   </div>
@@ -57,5 +61,10 @@ export default {
   a {
     color: unset;
   }
+}
+
+/deep/ .el-submenu__title {
+  display: flex;
+  align-items: center;
 }
 </style>

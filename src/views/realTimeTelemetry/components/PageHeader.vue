@@ -51,7 +51,6 @@ export default {
   data () {
     return {
       satellite: {},
-      constellationContainerWidth: 0,
       packageCheckbox: {
         isCheckAll: false, // 是否全选
         isIndeterminate: false, // 全选框选中状态
@@ -71,9 +70,6 @@ export default {
     })
   },
   mounted () {
-    /* 获取ConstellationContainer宽度 */
-    this.getConstellationContainerWidth()
-
     this.$EventBus.$on('setSelectedPkgNames', async (checkedPackageNames) => {
       /* 等待卫星数据初始化 */
       while (!this.isSatelliteInfoInitialized) {
@@ -238,12 +234,6 @@ export default {
           this.packageCheckbox.isIndeterminate = true
         }
       }
-    },
-    /**
-     * 设置 ConstellationContainer 宽度
-     */
-    getConstellationContainerWidth () {
-      this.constellationContainerWidth = document.getElementsByClassName('real-time-telemetry__constellation-container')[0].offsetWidth - 10
     },
     onPageHeaderHeightChange (height) {
       this.$emit('onPageHeaderHeightChange', height)

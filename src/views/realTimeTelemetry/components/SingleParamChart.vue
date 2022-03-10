@@ -35,7 +35,7 @@ export default {
   },
   mounted () {
     this.initSingleParamChart()
-    // this.getHistoryData()
+    this.getHistoryData()
   },
   methods: {
     initHeight () {
@@ -52,11 +52,10 @@ export default {
         }
       })
       this.initSingleParamChart()
-      // this.getHistoryData()
     },
     initSingleParamChart () {
       if (!this.param?.id) {
-        this.chart.obj?.dispose()
+        this.chart.obj?.clear()
         return
       }
       if (this.chart.obj) return
@@ -181,12 +180,12 @@ export default {
   width: 100%;
   height: 100%;
   border-radius: 3px;
-  //box-shadow: 0 2px 1px 0 rgba(0, 0, 0, .1);
   border: 1px solid #ebeef5;
   background-color: #FFF;
   color: #303133;
   flex-shrink: 0;
-  &>div {
+
+  & > div {
     width: 100%;
     height: 310px;
   }

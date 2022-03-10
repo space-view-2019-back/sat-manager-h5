@@ -1,24 +1,27 @@
 <template>
-  <div class="param-data-table__main-container">
+  <div class="main-container">
     <!-- 指令搜索框 -->
-    <div class="param-data-table__search-container">
+    <div class="search-container">
       <p>参数查询</p>
       <el-input
-        v-model="table.queryCondition"
-        placeholder="请输入参数名称"
         size="small"
-        @input="debounceQueryParamByName"
+        clearable
+        v-model="table.queryCondition"
+        placeholder="请输入参数代号/名称"
+        @input="debounceQueryByCondition"
       />
     </div>
+
+    <!-- 实时遥测Table -->
     <u-table
-      :ref="'paramDataTable'"
+      ref="paramDataTable"
       :border="false"
       :data-changes-scroll-top="false"
       :height="getTableHeight"
       :row-class-name="markErrorParam"
       :row-height="30"
       beautifyTable
-      class="param-data-table__table"
+      class="table"
       show-body-overflow="tooltip"
       size="mini"
       use-virtual>
@@ -65,77 +68,109 @@
             <el-button
               v-if="!row.isSubscribed"
               type="text"
-              @click="subscribeSingleParam(row)"
-            >组订阅
+              @click="subscribeParam(row)">
+              组订阅
             </el-button>
-            <el-button v-else type="text" @click="unsubscribeSingleParam(row)"
-            >取消订阅
-            </el-button
-            >
-            <el-button type="text" @click="realCurve(row)">实时曲线</el-button>
+            <el-button
+              v-else
+              type="text"
+              @click="unsubscribeParam(row)">
+              取消订阅
+            </el-button>
+            <el-button
+              type="text"
+              @click="openCurveDialog(row)">
+              实时曲线
+            </el-button>
           </div>
         </template>
       </u-table-column>
     </u-table>
 
-    <el-dialog :visible.sync="dialogVisible" title="订阅设置" width="40%">
-      <el-form :inline="true" :model="configForm">
+    <!-- 组订阅Dialog -->
+    <el-dialog :visible.sync="subscribe.isVisible" title="订阅设置" width="40%">
+      <el-form :inline="true">
         <el-form-item label="订阅组">
-          <el-select v-model="configForm.id" placeholder="请选择订阅组">
-            <template v-for="item in groupList">
+          <el-select v-model="subscribe.config.id" placeholder="请选择订阅组">
+            <template v-for="item in subscribeGroupAdd.groupOptions">
               <el-option
                 :key="item.id"
                 :label="item.groupName"
                 :value="item.id"
-              ></el-option>
+              />
             </template>
           </el-select>
           <el-button
             style="margin-left: 15px"
             type="primary"
-            @click="groupVisible = true"
-          >新增分组
-          </el-button
-          >
+            @click="subscribeGroupAdd.isVisible = true">
+            新增分组
+          </el-button>
         </el-form-item>
       </el-form>
       <span slot="footer" class="dialog-footer">
-        <el-button @click="dialogVisible = false">取 消</el-button>
-        <el-button type="primary" @click="saveConfig">确 定</el-button>
+        <el-button
+          @click="subscribe.isVisible = false">
+          取 消
+        </el-button>
+        <el-button
+          type="primary"
+          @click="saveConfig">
+          确 定
+        </el-button>
       </span>
     </el-dialog>
 
-    <el-dialog :visible.sync="groupVisible" title="分组设置" width="40%">
-      <el-input v-model="groupName" placeholder="输入分组名"></el-input>
+    <!-- 组订阅——新增分组 -->
+    <el-dialog :visible.sync="subscribeGroupAdd.isVisible" title="分组设置" width="40%">
+      <el-input v-model="subscribeGroupAdd.name" placeholder="输入分组名"></el-input>
       <span slot="footer" class="dialog-footer">
-        <el-button @click="groupVisible = false">取 消</el-button>
-        <el-button type="primary" @click="saveGroup">确 定</el-button>
+        <el-button
+          @click="subscribeGroupAdd.isVisible = false">
+          取 消
+        </el-button>
+        <el-button
+          type="primary"
+          @click="saveGroup">
+          确 定
+        </el-button>
       </span>
     </el-dialog>
-    <el-dialog :visible.sync="curveVisible" title="曲线分组显示" width="40%">
-      <el-form :inline="true" :model="curveForm">
+
+    <!-- 实时曲线Dialog -->
+    <el-dialog :visible.sync="curve.isVisible" title="曲线分组显示" width="40%">
+      <el-form :inline="true">
         <el-form-item label="分组">
-          <el-select v-model="curveForm" placeholder="请选择分组" value-key="label">
-            <template v-for="item in curveList">
+          <el-select
+            v-model="curve.selectedGroup"
+            placeholder="请选择分组"
+            value-key="label">
+            <template v-for="item in curve.groupOptions">
               <el-option
                 :key="item.id"
                 :label="item.label"
                 :value="item"
-              ></el-option>
+              />
             </template>
           </el-select>
           <el-button
             style="margin-left: 15px"
             type="primary"
-            @click="groupVisible = true"
-          >新增分组
-          </el-button
-          >
+            @click="subscribeGroupAdd.isVisible = true">
+            新增分组
+          </el-button>
         </el-form-item>
       </el-form>
       <span slot="footer" class="dialog-footer">
-        <el-button @click="curveVisible = false">取 消</el-button>
-        <el-button type="primary" @click="saveCurve">确 定</el-button>
+        <el-button
+          @click="curve.isVisible = false">
+          取 消
+        </el-button>
+        <el-button
+          type="primary"
+          @click="saveCurve">
+          确 定
+        </el-button>
       </span>
     </el-dialog>
   </div>
@@ -160,28 +195,37 @@ export default {
         paramIdParamMap: {}, // key-paramId,value-data中的数据，建立索引
         updateTableDataIntervalId: null
       },
-      // 订阅设置
-      dialogVisible: false,
-      params: null,
-      configForm: {},
-      groupVisible: false,
-      groupName: null,
-      groupList: [],
-      deepData: [],
-      curveVisible: false,
-      curveList: [{
-        id: 0,
-        label: '默认为当前分组'
-      }],
-      curveForm: {
-        id: 0,
-        label: '默认为当前分组'
+      /* 组订阅相关 */
+      subscribe: {
+        isVisible: false,
+        currentRow: null,
+        config: {}
       },
-      curveRow: null
+      /* 组订阅——新增分组相关 */
+      subscribeGroupAdd: {
+        isVisible: false,
+        name: null,
+        groupOptions: [] // 已有的订阅组
+      },
+      /* 实时曲线相关 */
+      curve: {
+        isVisible: false,
+        groupOptions: [{
+          id: 0,
+          label: '默认为当前分组'
+        }],
+        selectedGroup: {
+          id: 0,
+          label: '默认为当前分组'
+        },
+        currentRow: null
+      },
+      /* table初始值备份 */
+      tableDataBackup: []
     }
   },
   mounted () {
-    this.setData()
+    this.initParamTableData()
     this.buildParamIdParamMap()
     this.updateTableData()
     this.$EventBus.$emit('changeWssData')
@@ -190,51 +234,51 @@ export default {
     this.stopUpdateTableData()
   },
   methods: {
-    // 查询用户订阅组信息及其下参数信息
-    async getData () {
-      const res = await UserModel.queryAllGroup()
-      const {
-        data: {
-          status,
-          info
-        }
-      } = res
-      if (status) {
-        const { satelliteId } = await this.$storageUtil.getSessionStorage(
-          'selectedPackageNames'
-        )
-        let cloneSubscribedParamIds = cloneDeep(this.subscribedParamIds)
-        let cloneSubscribedParamsMap = cloneDeep(this.subscribedParamsMap)
-        const obj = {}
-        Object.keys(info).forEach(v => {
-          info[v].forEach(b => {
-            if (b.params && b.params.length > 0) {
-              if (v === satelliteId) {
-                obj[b.groupName] = b.params
-              }
-              b.params.forEach(s => {
-                if (v === satelliteId) {
-                  let cloneParam = cloneDeep(s)
-                  cloneSubscribedParamIds.push(s.id)
-                  cloneSubscribedParamsMap[s.id] = cloneParam
-                }
-              })
-            } else {
-              obj[b.groupName] = []
-            }
-          })
-        })
-        // uniq去重
-        store.commit(
-          'realTimeDisplay/SET_SUBSCRIBED_PARAM_IDS',
-          uniq(cloneSubscribedParamIds)
-        )
-        store.commit(
-          'realTimeDisplay/SET_SUBSCRIBED_PARAMS_MAP',
-          cloneSubscribedParamsMap
-        )
-        await store.dispatch('realTimeDisplay/setSubMerge', obj)
+    /**
+     * 查询用户订阅组信息及其下参数信息
+     */
+    async getUserSubscribeData () {
+      const promise = await UserModel.queryAllGroup()
+      if (!promise.data.status) {
+        return
       }
+
+      const { satelliteId } = await this.$storageUtil.getSessionStorage(
+        'selectedPackageNames'
+      )
+      let cloneSubscribedParamIds = cloneDeep(this.subscribedParamIds)
+      let cloneSubscribedParamsMap = cloneDeep(this.subscribedParamsMap)
+
+      let satGroupInfo = promise.data.info
+      const groupNameParamsMap = {}
+      Object.keys(satGroupInfo).forEach(satId => {
+        satGroupInfo[satId].forEach(groupInfo => {
+          if (groupInfo.params && groupInfo.params.length > 0) {
+            if (satId === satelliteId) {
+              groupNameParamsMap[groupInfo.groupName] = groupInfo.params
+            }
+            groupInfo.params.forEach(param => {
+              if (satId === satelliteId) {
+                let cloneParam = cloneDeep(param)
+                cloneSubscribedParamIds.push(param.id)
+                cloneSubscribedParamsMap[param.id] = cloneParam
+              }
+            })
+          } else {
+            groupNameParamsMap[groupInfo.groupName] = []
+          }
+        })
+      })
+      // uniq去重
+      store.commit(
+        'realTimeDisplay/SET_SUBSCRIBED_PARAM_IDS',
+        uniq(cloneSubscribedParamIds)
+      )
+      store.commit(
+        'realTimeDisplay/SET_SUBSCRIBED_PARAMS_MAP',
+        cloneSubscribedParamsMap
+      )
+      await store.dispatch('realTimeDisplay/setSubMerge', groupNameParamsMap)
     },
     async queryGroupList () {
       const { satelliteId } = await this.$storageUtil.getSessionStorage(
@@ -253,7 +297,7 @@ export default {
         Object.keys(info).forEach(v => {
           arr = [...arr, ...info[v]]
         })
-        this.groupList = arr
+        this.subscribeGroupAdd.groupOptions = arr
       }
     },
     recoverySelectedPackages () {
@@ -273,30 +317,24 @@ export default {
     /**
      * 对参数名称查询遥测参数函数做防抖处理
      */
-    debounceQueryParamByName: globalFunction.debounce(function () {
+    debounceQueryByCondition: globalFunction.debounce(function () {
       this.queryParamByCondition()
     }, 500),
     /**
      * 根据参数名称查询对应遥测参数
      */
     queryParamByCondition () {
-      if (!this.table.queryCondition) {
-        this.setParamTableData(this.deepData)
+      let queryCondition = this.table.queryCondition.toUpperCase()
+      if (!queryCondition) {
+        this.setParamTableData(this.tableDataBackup)
         this.changeWSSubscribedParam()
         this.buildParamIdParamMap()
         return
       }
 
-      let resultParams = []
-      let searchResult = this.packageNameBParamsMap[this.currentPackageName].filter(param => {
-        return (
-          param.paraName.indexOf(this.table.queryCondition) !== -1 ||
-          param.paraCode.indexOf(this.table.queryCondition) !== -1
-        )
-      })
-      if (searchResult) {
-        resultParams = resultParams.concat(searchResult)
-      }
+      let resultParams = this.packageNameBParamsMap[this.currentPackageName].filter(param =>
+        param.paraName.includes(queryCondition) || param.paraCode.includes(queryCondition)
+      )
       this.setParamTableData(resultParams)
       this.changeWSSubscribedParam()
       this.buildParamIdParamMap()
@@ -322,6 +360,7 @@ export default {
      * 建立key-paramId,value-param对象的索引
      */
     buildParamIdParamMap () {
+      /* build当前table参数Map */
       this.table.data.forEach(param => {
         this.table.paramIdParamMap[param.id] = param
       })
@@ -332,19 +371,30 @@ export default {
     handleWSMessage (data) {
       let paramIdParamMap = this.table.paramIdParamMap
       let paramId = data.paramId
+
+      const isInParamMap = !!paramIdParamMap[paramId]
+      const isInSubscribeMap = this.subscribedParamIds.includes(paramId)
+      /* 如果收到数据的不在当前处理的索引Map和订阅参数中，直接返回 */
+      if (!isInParamMap && !isInSubscribeMap) {
+        return
+      }
+
+      /* 如果收到的数据不在当前页面，却在订阅的参数中 */
+      if (!isInParamMap && isInSubscribeMap) {
+        // 将订阅参数加入索引Map中
+        paramIdParamMap[paramId] = this.subscribedParamsMap[paramId]
+      }
+
       paramIdParamMap[paramId].rawValue = data.rawValue
       paramIdParamMap[paramId].paramValueDetail = data.paramValueDetail
       paramIdParamMap[paramId].satelliteTime = data.satelliteTime
       paramIdParamMap[paramId].insertTime = data.insertTime
       paramIdParamMap[paramId].paramValue = data.paramValue
 
-      /* 判断当前参数是否被订阅 */
-      if (this.subscribedParamIds.indexOf(paramId) !== -1) {
+      /* 更新已订阅参数数值 */
+      if (isInSubscribeMap) {
         this.subscribedParamsMap[paramId] = paramIdParamMap[paramId]
-        store.commit(
-          'realTimeDisplay/SET_SUBSCRIBED_PARAMS_MAP',
-          this.subscribedParamsMap
-        )
+        store.commit('realTimeDisplay/SET_SUBSCRIBED_PARAMS_MAP', this.subscribedParamsMap)
       }
     },
     /**
@@ -353,6 +403,9 @@ export default {
     changeWSSubscribedParam () {
       if (!this.table.data) return
       let params = this.$objectUtil.deepClone(this.table.data)
+      let subscribedParams = Object.values(this.subscribedParamsMap).map(param => param)
+      params = params.concat(subscribedParams)
+
       /* 清除原有订阅参数 */
       let clearKey = {
         type: 'param',
@@ -384,7 +437,6 @@ export default {
     updateTableData () {
       if (!this.currentPackageName) return
       this.table.updateTableDataIntervalId = setInterval(() => {
-        // console.log(`更新${this.currentPackageName}中`)
         this.setParamTableData(this.table.data)
       }, 330)
     },
@@ -399,11 +451,11 @@ export default {
      * 订阅配置
      */
     async saveConfig () {
-      if (!this.configForm.id) {
+      if (!this.subscribe.config.id) {
         this.$message.warning('必须选择分组')
         return
       }
-      const param = this.params
+      const param = this.subscribe.currentRow
       /* 加入订阅队列中 */
       let cloneSubscribedParamIds = this.$objectUtil.deepClone(
         this.subscribedParamIds
@@ -426,18 +478,18 @@ export default {
       const { satelliteId } = this.$storageUtil.getSessionStorage(
         'selectedPackageNames'
       )
-      this.configForm.paramIds = [param.id]
-      this.configForm.satelliteId = satelliteId
-      const res = await UserModel.saveOrUpdateGroup(this.configForm)
+      this.subscribe.config.paramIds = [param.id]
+      this.subscribe.config.satelliteId = satelliteId
+      const res = await UserModel.saveOrUpdateGroup(this.subscribe.config)
       const {
         data: { status }
       } = res
       if (status) {
-        this.$set(this.params, 'isSubscribed', true)
+        this.$set(this.subscribe.currentRow, 'isSubscribed', true)
         this.$message.success('新增成功')
-        await this.changeStatus(this.params, true)
-        this.dialogVisible = false
-        const name = this.groupList.find(v => v.id === this.configForm.id)
+        await this.changeStatus(this.subscribe.currentRow, true)
+        this.subscribe.isVisible = false
+        const name = this.subscribeGroupAdd.groupOptions.find(v => v.id === this.subscribe.config.id)
           ?.groupName
         let packageInfo = this.$storageUtil.getSessionStorage(
           'selectedPackageNames'
@@ -458,39 +510,39 @@ export default {
             )
           }
         }
-        await this.getData()
+        await this.getUserSubscribeData()
       } else {
         this.$message.error('新增失败')
       }
     }, // 保存分组
     async saveGroup () {
-      if (this.curveVisible) {
-        if (!this.groupName) {
+      if (this.curve.isVisible) {
+        if (!this.subscribeGroupAdd.name) {
           this.$message.warning('请输入分组名称！')
           return
         }
-        const index = this.curveList.findIndex(v => v.label === this.groupName)
+        const index = this.curve.groupOptions.findIndex(v => v.label === this.subscribeGroupAdd.name)
         if (index > -1) {
           this.$message.warning('该分组已存在，请重新输入分组名！')
           return
         }
         const obj = {
           id: this.$fun.getUUID(),
-          label: this.groupName
+          label: this.subscribeGroupAdd.name
         }
-        const data = cloneDeep(this.curveList)
-        this.curveList = [...data, obj]
+        const data = cloneDeep(this.curve.groupOptions)
+        this.curve.groupOptions = [...data, obj]
         this.$message.success('新增成功')
         const nameObj = {}
-        nameObj[this.groupName] = []
+        nameObj[this.subscribeGroupAdd.name] = []
         await store.dispatch('realTimeDisplay/setSubMerge', nameObj)
-        this.groupVisible = false
+        this.subscribeGroupAdd.isVisible = false
       } else {
         const { satelliteId } = await this.$storageUtil.getSessionStorage(
           'selectedPackageNames'
         )
         const form = {
-          groupName: this.groupName,
+          groupName: this.subscribeGroupAdd.name,
           satelliteId
         }
         const res = await UserModel.saveOrUpdateGroup(form)
@@ -500,7 +552,7 @@ export default {
         if (status) {
           this.$message.success('新增成功')
           await this.queryGroupList()
-          this.groupVisible = false
+          this.subscribeGroupAdd.isVisible = false
         } else {
           this.$message.error('新增失败')
         }
@@ -509,16 +561,16 @@ export default {
     /**
      * 订阅单个遥测参数
      */
-    subscribeSingleParam (param) {
+    subscribeParam (param) {
       this.queryGroupList()
-      this.params = param
-      this.configForm = {}
-      this.dialogVisible = true
+      this.subscribe.currentRow = param
+      this.subscribe.config = {}
+      this.subscribe.isVisible = true
     },
     /**
      * 取消订阅单个遥测参数
      */
-    async unsubscribeSingleParam (param) {
+    async unsubscribeParam (param) {
       let cloneSubscribedParamIds = this.$objectUtil.deepClone(
         this.subscribedParamIds
       )
@@ -550,7 +602,7 @@ export default {
         cloneSubscribedParamsMap
       )
       await this.changeStatus(param, false)
-      await this.getData()
+      await this.getUserSubscribeData()
     },
     // 修改订阅后本地状态
     changeStatus (param, status) {
@@ -569,32 +621,32 @@ export default {
         }
       })
     },
-    setData () {
+    initParamTableData () {
       const data = this.packageNameBParamsMap[this.currentPackageName]
       if (this.currentPackageName?.length >= 1 && data) {
         this.table.data = data
-        this.deepData = cloneDeep(data)
+        this.tableDataBackup = cloneDeep(data)
         this.setParamTableData(data)
       }
     },
     // 实时曲线
-    realCurve (row) {
-      this.curveRow = row
-      this.groupName = null
-      this.curveVisible = true
+    openCurveDialog (row) {
+      this.curve.currentRow = row
+      this.subscribeGroupAdd.name = null
+      this.curve.isVisible = true
     },
     // 分组显示曲线
     async saveCurve () {
-      let row = cloneDeep(this.curveRow)
+      let row = cloneDeep(this.curve.currentRow)
       let name = null
       // 是否默认分组
-      if (this.curveForm.id !== 0) {
+      if (this.curve.selectedGroup.id !== 0) {
         const {
           label
-        } = this.curveForm
+        } = this.curve.selectedGroup
         row.packageName = name = label
       } else {
-        name = this.curveRow.packageName
+        name = this.curve.currentRow.packageName
       }
       let cloneSubscribedParamsMap = cloneDeep(this.subscribedParamsMap)
       const {
@@ -628,7 +680,7 @@ export default {
       const data = cloneDeep(this.pageNameChartTabs)
       const viewItem = data.find(item => item.title === name)
       this.$emit('viewChartTab', viewItem)
-      this.curveVisible = false
+      this.curve.isVisible = false
     }
   },
   computed: {
@@ -645,45 +697,43 @@ export default {
 }
 </script>
 
-<style lang="scss" rel="stylesheet/scss">
-.param-data-table__main-container {
+<style lang="scss" rel="stylesheet/scss" scoped>
+.main-container {
   background: #FFFFFF;
 
-  .param-data-table {
-    /* 搜索框 */
-    &__search-container {
-      display: flex;
-      justify-content: flex-start;
-      padding-left: 20px;
-      align-items: center;
-      height: 60px;
+  /* 搜索框 */
+  .search-container {
+    display: flex;
+    justify-content: center;
+    padding-left: 20px;
+    align-items: center;
+    height: 60px;
 
-      & > p {
-        width: 60px;
-        padding-right: 5px;
-        font-size: 13px;
-        font-weight: bold;
-        color: #515a6e;
-      }
-
-      & > .el-input {
-        width: 61.8%;
-        font-size: 13px;
-      }
+    & > p {
+      width: 60px;
+      padding-right: 5px;
+      font-size: 13px;
+      font-weight: bold;
+      color: #515a6e;
     }
 
-    /* 表格 */
-    &__table {
-      width: 100%;
-      /* 选中栏样式 */
-      .el-table__body tr.current-row > td {
-        background: #ebeef5 !important;
-      }
+    & > /deep/ .el-input {
+      width: 42%;
+      font-size: 13px;
+    }
+  }
 
-      /* row warning样式 */
-      .el-table .error-param-row td {
-        background: #ffb2b2 !important;
-      }
+  /* 表格 */
+  .table {
+    width: 100%;
+    /* 选中栏样式 */
+    /deep/ .el-table__body tr.current-row > td {
+      background: #ebeef5 !important;
+    }
+
+    /* row warning样式 */
+    /deep/ .el-table .error-param-row td {
+      background: #ffb2b2 !important;
     }
   }
 }

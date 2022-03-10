@@ -24,7 +24,6 @@
       :w="paramChartGridOpts[index].w"
       :x="paramChartGridOpts[index].x"
       :y="paramChartGridOpts[index].y"
-      class="real-time-telemetry__param-data-chart-container__grid-chart-item"
       @resized="updateChartSize"
       @container-resized="containerResizedEvent"
     >
@@ -40,7 +39,7 @@
 <script>
 import { mapGetters, mapState } from 'vuex'
 import SingleParamChart from './SingleParamChart'
-import { GridLayout, GridItem } from 'vue-grid-layout'
+import { GridItem, GridLayout } from 'vue-grid-layout'
 import globalFunction from 'utils/globalFunction'
 
 const addFrom = (length) => {
@@ -106,14 +105,11 @@ export default {
       this.$refs[refName][0].resizeChart(newHPx, newWPx)
     },
     containerResizedEvent: globalFunction.debounce(function () {
-      // debugger
       const { length } = this.subscribedUserConfig[this.packageName]
-      // console.log(this.$refs.layoutItem[0].$el.offsetWidth)
       let {
         offsetWidth: width
       } = this.$refs.layoutItem[0].$el
       if (width === 0) width = 420
-      // console.log(width, height)
       for (let i = 0; i < length; i++) {
         this.updateChartSize(i, 0, 0, 310, width)
       }
@@ -128,6 +124,6 @@ export default {
 }
 </script>
 
-<style scoped>
+<style lang="scss" rel="stylesheet/scss" scoped>
 
 </style>

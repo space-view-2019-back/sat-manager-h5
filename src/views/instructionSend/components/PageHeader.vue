@@ -69,11 +69,7 @@ export default {
   },
   data () {
     return {
-      constellationContainerWidth: 0
     }
-  },
-  mounted () {
-    this.getConstellationContainerWidth()
   },
   methods: {
     async onSatelliteChange (satellite) {
@@ -92,9 +88,6 @@ export default {
       this.$nextTick(() => {
         this.$refs.planStationSelect.getStationDetail()
       })
-    },
-    getConstellationContainerWidth () {
-      this.constellationContainerWidth = document.getElementsByClassName('constellation-container')[0].offsetWidth - 10
     },
     openPlanSelectPage () {
       this.$refs.planSelectPage.openPlanSelectPage()
