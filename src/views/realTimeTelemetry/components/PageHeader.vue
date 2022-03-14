@@ -1,5 +1,5 @@
 <template>
-  <div class="real-time-telemetry-header__popover">
+  <div class="popover">
     <page-header
       @onSatelliteChange="onSatelliteChange"
       @onPageHeaderHeightChange="onPageHeaderHeightChange">
@@ -7,14 +7,16 @@
         <el-breadcrumb v-if="satellite" separator=">">
           <el-breadcrumb-item>{{ satellite.constellation }}</el-breadcrumb-item>
           <el-breadcrumb-item>{{ satellite.cnName }}</el-breadcrumb-item>
-          <el-breadcrumb-item v-if="packageCheckbox.checkedPackageNames&&packageCheckbox.checkedPackageNames.length">
+          <el-breadcrumb-item
+            class="package-display-block"
+            v-if="packageCheckbox.checkedPackageNames&&packageCheckbox.checkedPackageNames.length">
             {{ packageCheckbox.checkedPackageNames.join(' | ') }}
           </el-breadcrumb-item>
         </el-breadcrumb>
       </template>
 
       <!-- 遥测包选择 -->
-      <div class="real-time-telemetry-header__package-select-container">
+      <div class="package-select-container">
         <div>
           <p>分类</p>
         </div>
@@ -24,8 +26,13 @@
             :indeterminate="packageCheckbox.isIndeterminate"
             @change="onPackageCheckAllChange">全选按钮
           </el-checkbox>
-          <el-checkbox-group v-model="packageCheckbox.checkedPackageNames" @change="onCheckedPackageChange">
-            <el-checkbox v-for="pkg in Object.keys(packageCheckbox.packageNameBParamsMap)" :key="pkg" :label="pkg">
+          <el-checkbox-group
+            v-model="packageCheckbox.checkedPackageNames"
+            @change="onCheckedPackageChange">
+            <el-checkbox
+              v-for="pkg in Object.keys(packageCheckbox.packageNameBParamsMap)"
+              :key="pkg"
+              :label="pkg">
               {{ pkg }}
             </el-checkbox>
           </el-checkbox-group>
@@ -71,39 +78,7 @@ export default {
   },
   mounted () {
     this.$EventBus.$on('setSelectedPkgNames', async (checkedPackageNames) => {
-      /* 等待卫星数据初始化 */
-      while (!this.isSatelliteInfoInitialized) {
-        await this.$threadUtil.sleep(200)
-      }
-      /* 卫星数据初始化完成 */
-      const arr = []
-      const arr1 = []
-      const pkgArr = this.pkgArr
-      // 给选中卫星分组生成固定ID
-      checkedPackageNames.forEach((v, index) => {
-        const res = find(pkgArr, { title: v })
-        if (res) {
-          arr1.push(res)
-        } else {
-          let obj = {
-            title: v,
-            name: this.$fun.getUUID()
-          }
-          arr1.push(obj)
-        }
-      })
-      store.commit('realTimeDisplay/SET_PKG_ARR', arr1)
-      this.$EventBus.$emit('changeTab', arr1)
-      checkedPackageNames.forEach((v, index) => {
-        const obj = {
-          title: v,
-          name: index
-        }
-        arr.push(obj)
-      })
-      store.commit('realTimeDisplay/SET_SELECTED_PKG_NAMES_IN_TAB', arr)
-      this.packageCheckbox.checkedPackageNames = checkedPackageNames
-      this.onCheckedPackageChange()
+      await this.setSelectedPkgNames(checkedPackageNames)
     })
   },
   beforeDestroy () {
@@ -114,20 +89,20 @@ export default {
      * 选择卫星
      */
     async onSatelliteChange (satellite) {
+      this.satellite = satellite
+
       /* 清空当前已选包和已显示参数 */
-      this.packageCheckbox.checkedPackageNames = []
-      this.$storageUtil.setSessionStorage('selectedPackageNames', {
-        satelliteId: this.satellite.id,
-        selectedPackageNames: []
-      })
       store.commit('realTimeDisplay/SET_SELECTED_PKG_NAMES_IN_TAB', [])
       store.commit('realTimeDisplay/SET_CHART_CONFIG', {})
       await store.dispatch('realTimeDisplay/setPageChartTabs', [])
+
+      /* 根据恢复缓存中对应卫星已选遥测包 */
+      this.recoverySelectedPackages()
+
       /* 若没有获取过遥测包与参数数据则查询 */
       if (!this.packageCheckbox.satIdPackageNameBParamsMaps) {
         await this.queryAuthedParamGroup()
       }
-      this.satellite = satellite
 
       /* 获取当前卫星遥测包 */
       let satIdPackageNameBParamsMap = this.packageCheckbox.satIdPackageNameBParamsMaps[this.satellite.id]
@@ -146,12 +121,15 @@ export default {
       let currentTelemetryPlan = promise.data.info
       store.commit('realTimeDisplay/SET_CURRENT_TELEMETRY_PLAN', currentTelemetryPlan)
       this.isSatelliteInfoInitialized = true
-      // 清空图表
+
+      /* 清空图表 */
       store.commit('realTimeDisplay/SET_SUBSCRIBED_PARAM_IDS', [])
-      await this.getData(satellite.id)
+      await this.queryUserSubscribeGroup(satellite.id)
     },
-    // 查询用户订阅组信息及其下参数信息
-    async getData (id) {
+    /**
+     * 查询用户订阅组信息及其下参数信息
+     */
+    async queryUserSubscribeGroup (id) {
       if (id) {
         const res = await UserModel.queryAllGroup()
         const {
@@ -237,108 +215,129 @@ export default {
     },
     onPageHeaderHeightChange (height) {
       this.$emit('onPageHeaderHeightChange', height)
+    },
+    /**
+     * 设置已选遥测包
+     */
+    async setSelectedPkgNames (checkedPackageNames) {
+      /* 等待卫星数据初始化 */
+      while (!this.isSatelliteInfoInitialized) {
+        await this.$threadUtil.sleep(200)
+      }
+      /* 卫星数据初始化完成 */
+      const arr = []
+      const arr1 = []
+      const pkgArr = this.pkgArr
+      // 给选中卫星分组生成固定ID
+      checkedPackageNames.forEach((v, index) => {
+        const res = find(pkgArr, { title: v })
+        if (res) {
+          arr1.push(res)
+        } else {
+          let obj = {
+            title: v,
+            name: this.$fun.getUUID()
+          }
+          arr1.push(obj)
+        }
+      })
+      store.commit('realTimeDisplay/SET_PKG_ARR', arr1)
+      this.$EventBus.$emit('changeTab', arr1)
+      checkedPackageNames.forEach((v, index) => {
+        const obj = {
+          title: v,
+          name: index
+        }
+        arr.push(obj)
+      })
+      store.commit('realTimeDisplay/SET_SELECTED_PKG_NAMES_IN_TAB', arr)
+      this.packageCheckbox.checkedPackageNames = checkedPackageNames
+      this.onCheckedPackageChange()
+    },
+    /**
+     * 恢复缓存中当前卫星已选遥测包
+     */
+    recoverySelectedPackages () {
+      let satIdSelectedPkgNameMap = this.$storageUtil.getLocalStorage('satIdSelectedPkgNameMap') || {}
+      this.setSelectedPkgNames(satIdSelectedPkgNameMap[this.satellite.id] || [])
     }
   },
   watch: {
-    /**
-     * 监视当前选中的packages
-     */
-    subscribedUserConfig (data) {
-      let packageInfo = this.$storageUtil.getSessionStorage('selectedPackageNames')
-      if (packageInfo) {
-        if (packageInfo.selectedPackageNames && packageInfo.selectedPackageNames.length < 1) {
-          const arr = []
-          Object.keys(data).forEach(v => {
-            arr.push(v)
-          })
-          this.$EventBus.$emit('setSelectedPkgNames', arr)
-        } else {
-          this.$EventBus.$emit('setSelectedPkgNames', packageInfo.selectedPackageNames)
-        }
-      } else {
-        const arr = []
-        Object.keys(data).forEach(v => {
-          arr.push(v)
-        })
-        if (arr.length > 0) this.$EventBus.$emit('setSelectedPkgNames', arr)
-      }
-    },
     packageNameBParamsMap (newData) {
       this.packageCheckbox.packageNameBParamsMap = newData
     },
+    /**
+     * 监视当前已选包
+     */
     'packageCheckbox.checkedPackageNames': {
       handler (newVal, oldVal) {
-        const data = cloneDeep(newVal)
+        const checkedPkgNames = cloneDeep(newVal)
 
-        if (data.toString() === oldVal.toString()) {
+        /* 新旧选择包名一致，直接返回 */
+        if (checkedPkgNames.toString() === oldVal.toString()) {
           return
         }
+
+        /* 如果某个包中没有参数则去除这个包 */
         newVal.forEach((v, index) => {
           if (!this.packageNameBParamsMap[v]) {
-            data.splice(index, 1)
+            checkedPkgNames.splice(index, 1)
           }
         })
-        this.$storageUtil.setSessionStorage('selectedPackageNames', {
-          satelliteId: this.satellite.id,
-          selectedPackageNames: data
-        })
-        this.$EventBus.$emit('setSelectedPkgNames', data)
+
+        /* 设置当前选中包到LocalStorage中 */
+        let satIdSelectedPkgNameMap = this.$storageUtil.getLocalStorage('satIdSelectedPkgNameMap') || {}
+        satIdSelectedPkgNameMap[this.satellite.id] = checkedPkgNames
+        this.$storageUtil.setLocalStorage('satIdSelectedPkgNameMap', satIdSelectedPkgNameMap)
+
+        this.$EventBus.$emit('setSelectedPkgNames', checkedPkgNames)
       }
     }
   }
 }
 </script>
 
-<style lang="scss" rel="stylesheet/scss">
-.real-time-telemetry-header {
-  /* popover对应的触发按钮与按钮内容 */
-  &__popover {
-    button {
-      width: 100%;
-      border: 1px solid #ebeef5;
+<style lang="scss" rel="stylesheet/scss" scoped>
+/* 遥测包选择容器 */
+.package-select-container {
+  display: flex;
+
+  /* 分类Label */
+  & > div:nth-of-type(1) {
+    background-color: #f8f8f8;
+    width: 5vw;
+    flex-shrink: 0;
+
+    & > p {
+      color: #515a6e;
+      margin-left: 10%;
+      margin-top: 8%;
+      vertical-align: middle;
+      font-size: 13px;
+      font-weight: 600;
     }
   }
 
-  /* popover对应内容container */
-  &__popover-content {
-    margin-top: 3px !important;
-    padding: 0 !important;
-    width: calc(100vw - 220px) !important;
-  }
+  /* 遥测包展示 */
+  & > div:nth-of-type(2) {
+    width: 90%;
+    padding: 0.5% 0 0.5% 2%;
 
-  /* 遥测包选择容器 */
-  &__package-select-container {
-    display: flex;
-
-    /* 分类Label */
-    & > div:nth-of-type(1) {
-      background-color: #f8f8f8;
-      width: 5vw;
-
-      & > p {
-        color: #515a6e;
-        margin-left: 10%;
-        margin-top: 8%;
-        vertical-align: middle;
-        font-size: 13px;
-        font-weight: 600;
-      }
+    /deep/ .el-checkbox {
+      width: 160px;
     }
 
-    & > div:nth-of-type(2) {
-      width: 90%;
-      padding: 0.5% 0 0.5% 2%;
-
-      .el-checkbox {
-        width: 160px;
-
-        .el-checkbox__label {
-          font-size: 12px;
-          color: #606266;
-        }
-      }
+    /deep/ .el-checkbox__label {
+      font-size: 12px !important;
+      color: #606266 !important;
     }
   }
 }
 
+/* 已选遥测包展示 */
+.package-display-block {
+  max-width: 75vw;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
 </style>

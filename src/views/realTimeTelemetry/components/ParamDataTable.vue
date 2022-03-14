@@ -87,7 +87,7 @@
       </u-table-column>
     </u-table>
 
-    <!-- 组订阅Dialog -->
+    <!-- 参数组订阅Dialog -->
     <el-dialog :visible.sync="subscribe.isVisible" title="订阅设置" width="40%">
       <el-form :inline="true">
         <el-form-item label="订阅组">
@@ -115,7 +115,7 @@
         </el-button>
         <el-button
           type="primary"
-          @click="saveConfig">
+          @click="addToSubscribe">
           确 定
         </el-button>
       </span>
@@ -243,9 +243,7 @@ export default {
         return
       }
 
-      const { satelliteId } = await this.$storageUtil.getSessionStorage(
-        'selectedPackageNames'
-      )
+      const satelliteId = this.satellite.id
       let cloneSubscribedParamIds = cloneDeep(this.subscribedParamIds)
       let cloneSubscribedParamsMap = cloneDeep(this.subscribedParamsMap)
 
@@ -281,9 +279,7 @@ export default {
       await store.dispatch('realTimeDisplay/setSubMerge', groupNameParamsMap)
     },
     async queryGroupList () {
-      const { satelliteId } = await this.$storageUtil.getSessionStorage(
-        'selectedPackageNames'
-      )
+      const satelliteId = this.satellite.id
       const subscribeGroup = { satelliteId }
       const res = await UserModel.queryGroupMsg(subscribeGroup)
       const {
@@ -298,20 +294,6 @@ export default {
           arr = [...arr, ...info[v]]
         })
         this.subscribeGroupAdd.groupOptions = arr
-      }
-    },
-    recoverySelectedPackages () {
-      let satellite = this.$storageUtil.getSessionStorage('satellite')
-      let packageInfo = this.$storageUtil.getSessionStorage(
-        'selectedPackageNames'
-      )
-      if (packageInfo && packageInfo.satelliteId === satellite?.id) {
-        this.$EventBus.$emit(
-          'setSelectedPkgNames',
-          packageInfo.selectedPackageNames || []
-        )
-      } else {
-        this.$EventBus.$emit('setSelectedPkgNames', [])
       }
     },
     /**
@@ -450,13 +432,13 @@ export default {
     /**
      * 订阅配置
      */
-    async saveConfig () {
+    async addToSubscribe () {
       if (!this.subscribe.config.id) {
         this.$message.warning('必须选择分组')
         return
       }
-      const param = this.subscribe.currentRow
-      /* 加入订阅队列中 */
+
+      /* 加入已订阅参数中 */
       let cloneSubscribedParamIds = this.$objectUtil.deepClone(
         this.subscribedParamIds
       )
@@ -464,6 +446,7 @@ export default {
         this.subscribedParamsMap
       )
 
+      const param = this.subscribe.currentRow
       let cloneParam = this.$objectUtil.deepClone(param)
       cloneSubscribedParamIds.push(param.id)
       cloneSubscribedParamsMap[param.id] = cloneParam
@@ -475,45 +458,41 @@ export default {
         'realTimeDisplay/SET_SUBSCRIBED_PARAMS_MAP',
         cloneSubscribedParamsMap
       )
-      const { satelliteId } = this.$storageUtil.getSessionStorage(
-        'selectedPackageNames'
-      )
+
+      const satelliteId = this.satellite.id
       this.subscribe.config.paramIds = [param.id]
       this.subscribe.config.satelliteId = satelliteId
-      const res = await UserModel.saveOrUpdateGroup(this.subscribe.config)
-      const {
-        data: { status }
-      } = res
-      if (status) {
-        this.$set(this.subscribe.currentRow, 'isSubscribed', true)
-        this.$message.success('新增成功')
-        await this.changeStatus(this.subscribe.currentRow, true)
-        this.subscribe.isVisible = false
-        const name = this.subscribeGroupAdd.groupOptions.find(v => v.id === this.subscribe.config.id)
-          ?.groupName
-        let packageInfo = this.$storageUtil.getSessionStorage(
-          'selectedPackageNames'
-        )
-        if (name) {
-          const index = packageInfo.selectedPackageNames.findIndex(
-            v => v === name
-          )
-          if (index === -1) {
-            packageInfo.selectedPackageNames.push(name)
-            this.$storageUtil.setSessionStorage(
-              'selectedPackageNames',
-              packageInfo
-            )
-            this.$EventBus.$emit(
-              'setSelectedPkgNames',
-              packageInfo.selectedPackageNames
-            )
-          }
-        }
-        await this.getUserSubscribeData()
-      } else {
+      const promise = await UserModel.saveOrUpdateGroup(this.subscribe.config)
+      if (!promise.data.status) {
         this.$message.error('新增失败')
+        return
       }
+
+      this.$set(this.subscribe.currentRow, 'isSubscribed', true)
+      this.$message.success('新增成功')
+      await this.changeStatus(this.subscribe.currentRow, true)
+      this.subscribe.isVisible = false
+      const name = this.subscribeGroupAdd.groupOptions
+        .find(v => v.id === this.subscribe.config.id)?.groupName
+      let packageInfo = this.$storageUtil.getLocalStorage('satIdSelectedPkgNameMap')[this.satellite.id]
+      if (name) {
+        const index = packageInfo.selectedPackageNames.findIndex(
+          v => v === name
+        )
+        if (index === -1) {
+          packageInfo.selectedPackageNames.push(name)
+
+          let satIdSelectedPkgNameMap = this.$storageUtil.getLocalStorage('satIdSelectedPkgNameMap')
+          satIdSelectedPkgNameMap[this.satellite.id] = packageInfo
+          this.$storageUtil.setLocalStorage('satIdSelectedPkgNameMap', satIdSelectedPkgNameMap)
+
+          this.$EventBus.$emit(
+            'setSelectedPkgNames',
+            packageInfo.selectedPackageNames
+          )
+        }
+      }
+      await this.getUserSubscribeData()
     }, // 保存分组
     async saveGroup () {
       if (this.curve.isVisible) {
@@ -538,9 +517,7 @@ export default {
         await store.dispatch('realTimeDisplay/setSubMerge', nameObj)
         this.subscribeGroupAdd.isVisible = false
       } else {
-        const { satelliteId } = await this.$storageUtil.getSessionStorage(
-          'selectedPackageNames'
-        )
+        const satelliteId = this.satellite.id
         const form = {
           groupName: this.subscribeGroupAdd.name,
           satelliteId
@@ -685,6 +662,7 @@ export default {
   },
   computed: {
     ...mapState({
+      satellite: state => state.commonState.satellite,
       packageNameBParamsMap: state => state.realTimeDisplay.packageNameBParamsMap,
       subscribedParamIds: state => state.realTimeDisplay.subscribedParamIds,
       subscribedParamsMap: state => state.realTimeDisplay.subscribedParamsMap

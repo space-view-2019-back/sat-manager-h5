@@ -121,7 +121,6 @@ export default {
       }
       satellite.constellationName = this.constellationSelect.selected
       this.$emit('onSatelliteChange', satellite)
-      this.$storageUtil.setSessionStorage('satellite', this.satelliteSelect.selectedSatellite)
     }
   }
 }
