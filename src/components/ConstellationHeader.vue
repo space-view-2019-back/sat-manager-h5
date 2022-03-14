@@ -136,6 +136,7 @@ export default {
     background-color: rgb(248, 248, 248);
     width: 5vw;
     min-width: 60px;
+    flex-shrink: 0;
 
     p {
       color: #515a6e;
@@ -150,7 +151,7 @@ export default {
   /* 右侧选项 */
   /deep/ .right-choices {
     display: flex;
-    flex-wrap: nowrap;
+    flex-wrap: wrap;
     padding: 10px 30px 10px 30px;
 
     span {
