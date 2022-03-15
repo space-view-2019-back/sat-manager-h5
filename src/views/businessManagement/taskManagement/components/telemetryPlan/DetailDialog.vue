@@ -62,6 +62,49 @@
     <span class="add-task-ins" @click="instructionPicker.isVisible=true">
       ＋新增圈次指令
     </span>
+
+    <div>
+      <p class="title">分系统异常</p>
+      <el-alert
+        v-if="!plan.errorLog"
+        title="暂无分系统异常..."
+        type="info"
+        :closable="false"
+        center
+        show-icon>
+      </el-alert>
+      <template v-else>
+        <el-alert
+          v-for="(item,index) in Object.values( JSON.parse(plan.errorLog))"
+          style="margin-bottom: 5px"
+          :key="index"
+          type="error"
+          :title="`${item.type}分系统`"
+          :description="`${item.description}`"
+          :closable="false"
+          show-icon>
+        </el-alert>
+      </template>
+    </div>
+
+    <div>
+      <p class="title">值班日志</p>
+      <el-alert
+        v-if="!plan.dutyLog"
+        title="暂无值班日志..."
+        type="info"
+        :closable="false"
+        center
+        show-icon>
+      </el-alert>
+      <el-alert
+        v-else
+        type="success"
+        :title="plan.dutyLog"
+        :closable="false"
+      >
+      </el-alert>
+    </div>
   </el-dialog>
 </template>
 

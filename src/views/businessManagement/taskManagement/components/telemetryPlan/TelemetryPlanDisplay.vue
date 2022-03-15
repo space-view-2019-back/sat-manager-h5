@@ -72,9 +72,16 @@
         </template>
       </u-table-column>
 
-      <u-table-column align="center" label="圈次描述" min-width="120">
+      <u-table-column align="center" label="圈次详情" min-width="120">
         <template slot-scope="{row}">
-          <span style="color: darkred">{{ row.description }}</span>
+          <span>
+            异常
+            <el-badge :value="row.errorLog?Object.keys(JSON.parse(row.errorLog)).length:0"/>
+          </span>
+          <span>
+            日志
+            <el-badge type="success" :value="row.dutyLog?1:0"/>
+          </span>
         </template>
       </u-table-column>
 

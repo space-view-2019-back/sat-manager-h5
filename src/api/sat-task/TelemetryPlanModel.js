@@ -54,9 +54,7 @@ export default {
    * }
    */
   update (task) {
-    return axios.post(`${globalVariable.baseUrl.satManager}/sat-task/telemetryPlan/update`, {
-      task: JSON.stringify(task)
-    })
+    return axios.postJson(`${globalVariable.baseUrl.satManager}/sat-task/telemetryPlan/update`, task)
   },
   /**
    * 删除测控任务
