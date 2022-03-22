@@ -62,9 +62,4 @@ export default {
     color: unset;
   }
 }
-
-/deep/ .el-submenu__title {
-  display: flex;
-  align-items: center;
-}
 </style>

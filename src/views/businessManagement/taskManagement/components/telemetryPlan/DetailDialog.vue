@@ -29,11 +29,28 @@
       :satellite-id="this.satellite.id"/>
 
     <p class="title">指令详情</p>
-    <u-table :data="insList" stripe empty-text="暂无数据..." beautifyTable
-             :border="false" show-body-overflow="tooltip">
+    <u-table
+      :data="insList"
+      stripe
+      beautifyTable
+      :border="false"
+      empty-text="暂无数据..."
+      show-body-overflow="ellipsis">
       <u-table-column label="序号" type="index" align="center" width="50"/>
       <u-table-column label="指令名称" align="center" width="300" prop="description"/>
-      <u-table-column label="指令内容" align="center" width="340" prop="content"/>
+      <u-table-column label="指令内容" align="center" width="340">
+        <template slot-scope="{row}">
+          <el-popover
+            placement="top"
+            width="600"
+            trigger="hover"
+            :content="row.content">
+            <div slot="reference" style="max-width: 320px;overflow: hidden;text-overflow: ellipsis">
+              {{ row.content }}
+            </div>
+          </el-popover>
+        </template>
+      </u-table-column>
       <u-table-column label="发送进度" align="center" min-width="600">
         <template slot-scope="{row}">
           <InstructionSteps :instruction="row"/>

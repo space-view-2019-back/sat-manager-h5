@@ -55,6 +55,11 @@ body,
   display: block !important;
 }
 
+/* 默认置顶pl-table中的tooltip，解决被dialog覆盖情况 */
+.plTableTooltip {
+  z-index: 9999 !important;
+}
+
 /* el-table与u-table的样式设置 */
 .el-table tbody {
   /* 鼠标悬停在td上时不改变该行的颜色 */
