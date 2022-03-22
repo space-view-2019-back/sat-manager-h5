@@ -327,7 +327,7 @@ export default {
         caretakerUserId: caretakerUserId,
         detailList: [],
         dutyLog: dutyLog,
-        errorLog: JSON.stringify(systemLogTemp)
+        errorLog: systemLogTemp ? JSON.stringify(systemLogTemp) : ''
       }
 
       /* 参数校验 */
@@ -335,6 +335,8 @@ export default {
       delete fieldsToValidate.actualStartTime
       delete fieldsToValidate.actualEndTime
       delete fieldsToValidate.detailList
+      delete fieldsToValidate.dutyLog
+      delete fieldsToValidate.errorLog
       let fieldNames = Object.keys(fieldsToValidate)
       for (let i = 0, len = fieldNames.length; i < len; i++) {
         let fieldName = fieldNames[i]
