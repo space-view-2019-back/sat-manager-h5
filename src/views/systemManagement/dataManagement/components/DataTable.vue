@@ -10,12 +10,12 @@
       <el-table-column type="selection" width="55"/>
       <el-table-column label="类型" width="80">
         <template slot-scope="{row}">
-          <span> {{getType(row.taskType)}} </span>
+          <span> {{ getType(row.taskType) }} </span>
         </template>
       </el-table-column>
       <el-table-column label="名称">
         <template slot-scope="{row}">
-          <span> {{getName(row)}} </span>
+          <span> {{ getName(row) }} </span>
         </template>
       </el-table-column>
       <el-table-column label="处理进度" width="520">
@@ -120,9 +120,11 @@ export default {
     },
     getNum (row) {
       console.log(row.datFileParseFlag)
-      if (row.datFileParseFlag === 0 && row.datFilePath?.length > 3) return 0
-      else if (row.datFileParseFlag > 0 && row.datFileParseFlag <= 2) return (row.datFileParseFlag + 2)
-      else if (row.datFileParseFlag >= 3) return 4
+      if (row.datFileParseFlag === 0 && row.datFilePath?.length > 3) {
+        return 0
+      } else if (row.datFileParseFlag > 0 && row.datFileParseFlag <= 2) {
+        return (row.datFileParseFlag + 2)
+      } else if (row.datFileParseFlag >= 3) return 4
       return -1
     },
     handleCurrentChange (e) {
@@ -150,6 +152,7 @@ export default {
     margin-top: 10px;
     text-align: center;
   }
+
   .cus-steps .el-step .el-step__main {
     position: absolute;
     left: 24px;
@@ -159,29 +162,37 @@ export default {
     background-color: #fff;
     padding: 0 5px;
   }
+
   .cus-steps .el-step .el-step__title {
     line-height: 26px;
     font-size: 14px;
   }
+
   .cus-steps .el-step__title.is-process {
     font-weight: 500;
   }
+
   .cus-steps .el-step:last-of-type.is-flex {
-    flex-basis: 120px!important;
+    flex-basis: 120px !important;
   }
+
   .cus-steps .el-step__head {
     width: 96%;
   }
+
   .cus-steps .el-step__icon.is-text {
     width: 24px;
     height: 24px;
   }
+
   .cus-steps .el-step.is-horizontal .el-step__line {
     top: 12px;
   }
+
   .cus-steps .el-step__head.is-process {
     border-color: #369afe;
   }
+
   .cus-steps .el-step__head.is-process .el-step__icon.is-text {
     color: #fff;
     background-color: #369afe;
@@ -195,6 +206,7 @@ export default {
   width: 32px;
   height: 32px;
 }
+
 .icon-big {
   font-size: 32px;
 }

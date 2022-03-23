@@ -50,9 +50,10 @@
           </template>
         </common-header>
       </div>
-      <data-table ref="dataTable" :default-page-height="defaultPageHeight" :selectLength.sync="selectLength" :table='tableData' :total="total"
+      <data-table ref="dataTable" :default-page-height="defaultPageHeight" :selectLength.sync="selectLength"
+                  :table='tableData' :total="total"
                   @sonEvent="sonEvent"></data-table>
-    </div >
+    </div>
     <data-dialog :form="form" :visible.sync="visible"/>
   </div>
 </template>
@@ -60,8 +61,8 @@
 <script>
 import PageHeader from 'components/ConstellationPageHeader'
 import CommonHeader from 'components/CommonHeader'
-import dataTable from './components/dataTable'
-import dataDialog from './components/dataDialog'
+import dataTable from './components/DataTable'
+import dataDialog from './components/DataDialog'
 import { mapGetters } from 'vuex'
 import TaskPlanModel from 'api/sat-task/TaskPlanModel'
 import { eventList, pickerOptions, typeOpt } from './config'

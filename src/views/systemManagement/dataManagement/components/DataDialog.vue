@@ -33,7 +33,7 @@
           </svg>
         </template>
       </el-step>
-      <el-step title="数据解析" description="分包处理完成"  v-if="form.datFileParseFlag >= 2">
+      <el-step title="数据解析" description="分包处理完成" v-if="form.datFileParseFlag >= 2">
         <template slot="icon">
           <svg class="icon icon-big" aria-hidden="true">
             <use xlink:href="#icondian1"></use>
@@ -110,9 +110,11 @@ export default {
   },
   methods: {
     getNum () {
-      if (this.form.datFileParseFlag === 0 && this.form.datFilePath.length > 3) return 0
-      else if (this.form.datFileParseFlag > 0 && this.form.datFileParseFlag <= 2) return (this.form.datFileParseFlag + 2)
-      else if (this.form.datFileParseFlag >= 3) return 4
+      if (this.form.datFileParseFlag === 0 && this.form.datFilePath.length > 3) {
+        return 0
+      } else if (this.form.datFileParseFlag > 0 && this.form.datFileParseFlag <= 2) {
+        return (this.form.datFileParseFlag + 2)
+      } else if (this.form.datFileParseFlag >= 3) return 4
       return -1
     },
     handleClose (done) {
@@ -122,22 +124,23 @@ export default {
       this.title = typeOpt.filter(v => v.value === this.form?.missiontype)[0].label + '数据处理'
     }
   },
-  components: {
-  }
+  components: {}
 }
 </script>
 
 <style scoped lang="scss">
- /deep/ .el-step__icon.is-text {
-   border: none;
-   width: auto;
- }
- /deep/ .icon {
-   margin-right: 0;
-   width: 32px;
-   height: 32px;
- }
- .icon-big {
-   font-size: 32px;
- }
+/deep/ .el-step__icon.is-text {
+  border: none;
+  width: auto;
+}
+
+/deep/ .icon {
+  margin-right: 0;
+  width: 32px;
+  height: 32px;
+}
+
+.icon-big {
+  font-size: 32px;
+}
 </style>

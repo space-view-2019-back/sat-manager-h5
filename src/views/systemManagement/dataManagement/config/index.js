@@ -1,5 +1,6 @@
 // 时间选择器快捷选项
 import globalFunction from 'utils/globalFunction'
+
 export const pickerOptions = {
   shortcuts: [
     globalFunction.generateShortcut('近1天', 'day', -2, true),
