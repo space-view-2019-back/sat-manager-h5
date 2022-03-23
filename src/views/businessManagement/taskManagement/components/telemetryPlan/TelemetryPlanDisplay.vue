@@ -91,7 +91,9 @@
         </template>
       </u-table-column>
 
-      <u-table-column align="center" label="操作" min-width="95">
+      <u-table-column
+        v-if="permissions.includes(`${menu.id}:manage`)"
+        align="center" label="操作" min-width="95">
         <template slot-scope="scope">
           <el-button type="primary" @click="editTelemetryPlan(scope.row)">管理</el-button>
         </template>
@@ -139,6 +141,12 @@ export default {
       default: () => {
         return 0
       }
+    },
+    menu: {
+      type: Object
+    },
+    permissions: {
+      type: Array
     }
   },
   data () {

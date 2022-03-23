@@ -79,6 +79,7 @@
       </u-table-column>
 
       <u-table-column
+        v-if="permissions.includes(`${menu.id}:manage`)"
         align="center"
         label="操作"
         min-width="90">
@@ -128,6 +129,12 @@ export default {
       default: () => {
         return 0
       }
+    },
+    menu: {
+      type: Object
+    },
+    permissions: {
+      type: Array
     }
   },
   mixins: [heightMinix],
