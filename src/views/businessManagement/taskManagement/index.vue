@@ -8,7 +8,12 @@
     />
 
     <!-- 任务规划条件 -->
-    <ConditionBar v-if="satellite" class="condition-bar"/>
+    <ConditionBar
+      :menu="menu"
+      :permissions="permissions"
+      v-if="satellite"
+      class="condition-bar"
+    />
 
     <!-- 测控圈次Table展示 -->
     <TelemetryPlanDisplay

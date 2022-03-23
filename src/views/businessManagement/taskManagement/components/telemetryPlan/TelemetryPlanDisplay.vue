@@ -85,7 +85,9 @@
         </template>
       </u-table-column>
 
-      <u-table-column label="任务详情" align="center" min-width="80">
+      <u-table-column
+        v-if="permissions.includes(`${menu.id}:manage`)"
+        label="任务详情" align="center" min-width="80">
         <template slot-scope="{row}">
           <el-link type="primary" @click="showDetailDialog(row)">查看详情</el-link>
         </template>

@@ -66,6 +66,7 @@
       <u-table-column align="center" label="描述" min-width="210" prop="description"/>
 
       <u-table-column
+        v-if="permissions.includes(`${menu.id}:manage`)"
         align="center"
         label="任务详情"
         min-width="80">

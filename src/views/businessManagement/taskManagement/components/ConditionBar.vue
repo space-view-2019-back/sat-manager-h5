@@ -45,7 +45,7 @@
     </div>
 
     <el-button
-      v-if="condition.taskType === enums.taskType.TELEMETRY_PLAN.value && !isMergeMode"
+      v-if="permissions.includes(`${menu.id}:manage`)&&condition.taskType === enums.taskType.TELEMETRY_PLAN.value && !isMergeMode"
       size="small"
       type="primary"
       style="margin-right: 10px"
@@ -62,6 +62,7 @@
     </el-button>
 
     <el-button
+      v-if="permissions.includes(`${menu.id}:manage`)"
       size="small"
       type="primary"
       style="margin-right: 40px"
@@ -77,6 +78,14 @@ import { mapState } from 'vuex'
 import enums from 'views/businessManagement/taskManagement/enums/enums'
 
 export default {
+  props: {
+    menu: {
+      type: Object
+    },
+    permissions: {
+      type: Array
+    }
+  },
   data () {
     return {
       enums: enums,
