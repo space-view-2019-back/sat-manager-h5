@@ -28,16 +28,13 @@ export default {
     return {
       isClose: false,
       map: null, // leaflet挂载对象
+      featureGroup: null, // map上的featureGroup
       mapOpt: {
         zoom: 7,
-        // + -放大缩小图标是否显示
-        // zoomControl: false,
-        // 默认显示区域
-        center: [22.67, 114.18],
-        // 渲染方式，canvas或svg
-        render: L.canvas(),
-        // leaflet瓦片加载的核心算法必然依赖项 官方默认给定值
-        crs: L.CRS.EPSG3857
+        zoomControl: false, // + -放大缩小图标是否显示
+        center: [22.67, 114.18], // 默认显示区域
+        render: L.canvas(), // 渲染方式，canvas或svg
+        crs: L.CRS.EPSG3857 // leaflet瓦片加载的核心算法必然依赖项 官方默认给定值
       }
     }
   },
@@ -63,8 +60,9 @@ export default {
       L.tileLayer(this.$var.baseUrl.tianditu.cva).addTo(this.map)
 
       /* 插件配置及挂载 */
-      let drawnItems = new L.FeatureGroup() // 图上已绘制的图型
-      this.map.addLayer(drawnItems)
+      let featureGroup = new L.FeatureGroup() // 图上已绘制的图型\
+      this.featureGroup = featureGroup
+      this.map.addLayer(featureGroup)
       let drawControl = new L.Control.Draw({
         // 禁用直线 定位点 圆形 圆定位点
         draw: {
@@ -74,7 +72,7 @@ export default {
           circlemarker: false
         },
         edit: {
-          featureGroup: drawnItems
+          featureGroup: featureGroup
         }
       })
       this.map.addControl(drawControl)
@@ -85,7 +83,7 @@ export default {
 
       /* 设置图型绘制触发事件 */
       // 绘制图形结束触发事件
-      this.map.on(L?.Draw.Event.CREATED, e => this.onDrawCreated(e, drawnItems))
+      this.map.on(L?.Draw.Event.CREATED, e => this.onDrawCreated(e, featureGroup))
       // 删除绘制图型触发事件
       this.map.on(L?.Draw.Event.DELETED, e => this.onDrawDeleted(e))
       // 图形已编辑并保存
@@ -120,32 +118,37 @@ export default {
      * 从缓存中恢复用户历史添加目标点
      */
     recoveryCachedTarget () {
-      /* targetTable中的数据先从LocalStorage中恢复出 */
-      let targetTable = cloneDeep(this.targetTable)
+      /* targetList中的数据先从LocalStorage中恢复出 */
+      let targetList = cloneDeep(this.targetList)
 
-      targetTable.forEach(target => {
-        let node = null
+      targetList.forEach(target => {
+        let layer = null
         if (target.layerType === 'polygon') {
           /* 绘制多边形 */
-          node = L.polygon([target.latlngArr], {
+          layer = L.polygon([target.latlngArr], {
             color: '#ff0000',
             weight: 1
           }).addTo(this.map)
             .bindPopup(target.name)
         } else if (target.layerType === 'rectangle') {
           /* 绘制正方形 */
-          node = L.rectangle(target.latlngArr, {
+          layer = L.rectangle(target.latlngArr, {
             color: '#ff0000',
             weight: 1
           }).addTo(this.map)
             .bindPopup(target.name)
         }
 
+        /* 将恢复出的图层加到feature，这样才能编辑或删除 */
+        if (layer) {
+          this.featureGroup.addLayer(layer)
+        }
+
         /* 统一target与新绘制node的_leaflet_id */
-        target._leaflet_id = node?._leaflet_id
+        target._leaflet_id = layer?._leaflet_id
         target.description = '缓存中用户框选区域'
       })
-      store.commit('imagingPlanning/SET_TARGET_LIST', targetTable)
+      store.commit('imagingPlanning/SET_TARGET_LIST', targetList)
     },
     /**
      * Layer that was just created.
@@ -194,7 +197,7 @@ export default {
       layer.bindPopup(newTarget.name)
 
       /* 保存数据 */
-      const items = [...this.targetTable, newTarget]
+      const items = [...this.targetList, newTarget]
       store.commit('imagingPlanning/SET_TARGET_LIST', items)
       this.map.addLayer(layer)
 
@@ -206,60 +209,47 @@ export default {
      * Triggered when layers have been removed (and saved) from the FeatureGroup.
      */
     onDrawDeleted (e) {
-      const {
-        layers: { _layers = null }
-      } = e
-      let key = []
-      if (_layers) {
-        for (const keyId in _layers) {
-          if (Object.prototype.hasOwnProperty.call(_layers, keyId)) {
-            key.push(keyId)
-          }
-        }
-        const data = JSON.parse(localStorage.getItem('targetTable')) || []
-        key.forEach(v => {
-          for (let i = 0; i <= data.length; i++) {
-            if (data[i]._leaflet_id === +v) {
-              data.splice(i, 1)
-              store.commit('imagingPlanning/SET_TARGET_LIST', data)
-              localStorage.setItem('targetTable', JSON.stringify(data))
-              break
-            }
-          }
-        })
+      const _layers = e.layers._layers
+      if (!Object.keys(_layers).length) {
+        return
       }
+
+      let leafletIds = Object.keys(_layers)
+      let targetList = []
+      cloneDeep(this.targetList).forEach(target => {
+        if (!leafletIds.includes(target._leaflet_id.toString())) {
+          targetList.push(target)
+        }
+      })
+      store.commit('imagingPlanning/SET_TARGET_LIST', targetList)
     },
     /**
+     * 图形移动或者形状改变时对targetList中的数据进行更新
      * List of all layers just edited on the map.
      * Triggered when layers in the FeatureGroup; initialised with the plugin; have been edited and saved.
      */
     onDrawEdited (e) {
-      // 图形移动或者形状改变时对数组里的对应图形数据进行替换
-      const {
-        layers: { _layers = null }
-      } = e
-      let key = ''
-      if (_layers) {
-        for (const keyId in _layers) {
-          key += keyId
-        }
-        const data = JSON.parse(localStorage.getItem('targetTable')) || []
-        const { _latlngs: latlngs = [] } = _layers[key]
-        for (let i = 0; i <= data.length; i++) {
-          if (data[i]._leaflet_id === +key) {
-            // 更新图形的坐标
-            const arr = []
-            latlngs[0].forEach(v => {
-              const newArr = [v.lat, v.lng]
-              arr.push(newArr)
-            })
-            // 获取移动或者改变了大小之后的图形的最新数据进行替换
-            data[i].latlngArr = arr
-            store.commit('imagingPlanning/SET_TARGET_LIST', data)
-            break
-          }
-        }
+      const _layers = e.layers._layers
+      if (!Object.keys(_layers).length) {
+        return
       }
+
+      /* 用修改后的layer更新targetList的数据 */
+      let targetList = cloneDeep(this.targetList)
+      for (const layerId in _layers) {
+        let layer = _layers[layerId]
+        /* 获取对应target */
+        let target = targetList.find(e => e._leaflet_id.toString() === layerId.toString())
+        /* 获取layer的经纬度 */
+        let latlngArr = layer._latlngs[0].map(e => [e.lat, e.lng])
+        /* 获取layer的geoJson */
+        const geoJson = layer.toGeoJSON()
+        geoJson.geometry.coordinates[0].reverse()
+        /* 更新数据 */
+        target.latlngArr = latlngArr
+        target.geoJson = geoJson
+      }
+      store.commit('imagingPlanning/SET_TARGET_LIST', targetList)
     },
     /**
      * 跳转到指定地点
@@ -453,7 +443,7 @@ export default {
   computed: {
     ...mapState({
       nickname: state => state.user.nickname,
-      targetTable: state => state.imagingPlanning.targetList,
+      targetList: state => state.imagingPlanning.targetList,
       roughList: state => state.imagingPlanning.roughList,
       detailedList: state => state.imagingPlanning.detailedList,
       finalList: state => state.imagingPlanning.finalList,

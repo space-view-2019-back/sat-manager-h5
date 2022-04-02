@@ -6,7 +6,7 @@ export default {
     // 存放当前分析步骤
     currentStep: 1,
     // 存放用户的框选目标
-    targetList: JSON.parse(localStorage.getItem('targetTable')) || [],
+    targetList: JSON.parse(localStorage.getItem('targetList')) || [],
     // 存放粗分析结果
     roughList: [],
     // 存放细分析结果
@@ -20,7 +20,7 @@ export default {
     },
     SET_TARGET_LIST (state, data) {
       state.targetList = data
-      localStorage.setItem('targetTable', JSON.stringify(data))
+      localStorage.setItem('targetList', JSON.stringify(data))
     },
     SET_ROUGH_LIST (state, data) {
       state.roughList = data

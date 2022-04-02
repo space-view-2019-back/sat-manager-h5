@@ -323,7 +323,7 @@ export default {
 
       /* 生成 satelliteIdTleMap和satelliteIdYawAngleMap */
       let satelliteIdTleMap = {}
-      if (['1', '2'].includes(result.orbit.type)) {
+      if (['1', '2'].includes(result.orbit.type.toString())) {
         if (satelliteId === result.orbit.satelliteId) {
           satelliteIdTleMap[satelliteId] = result.orbit.data
         }

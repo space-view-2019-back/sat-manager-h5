@@ -177,10 +177,10 @@ export default {
         return
       }
 
-      /* 清除targetTable中当前目标 */
-      let targetTable = cloneDeep(this.targetList)
-      targetTable.splice(index, 1)
-      store.commit('imagingPlanning/SET_TARGET_LIST', targetTable)
+      /* 清除targetList中当前目标 */
+      let targetList = cloneDeep(this.targetList)
+      targetList.splice(index, 1)
+      store.commit('imagingPlanning/SET_TARGET_LIST', targetList)
 
       /* 从地图上删除对应图层 */
       this.$EventBus.$emit('removeLayer', leafletId)
@@ -257,14 +257,14 @@ export default {
         if (!promise.data.status) {
           this.$toastUtil.showErrorMessage(`目标“${target.name}”初步分析失败！原因：${promise.data.msg}`)
           this.loading.isLoading = false
-          return
+          continue
         }
 
         // 返回结果存储与处理
         let visibleDetails = promise.data.info[satelliteId]
         if (!visibleDetails) {
           this.$toastUtil.showErrorMessage(`目标"${target.name}"不可见`)
-          return
+          continue
         }
         visibleDetails.forEach((visibleDetail, index) => {
           let cloneTarget = cloneDeep(target)
@@ -319,8 +319,7 @@ export default {
   computed: {
     ...mapState({
       satellite: state => state.missionPlanning.satellite,
-      targetList: state => state.imagingPlanning.targetList,
-      manualList: state => state.imagingPlanning.manualList
+      targetList: state => state.imagingPlanning.targetList
     })
   }
 }
