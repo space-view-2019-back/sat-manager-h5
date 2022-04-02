@@ -89,7 +89,9 @@
             range-separator="至"
             start-placeholder="开始时间"
             end-placeholder="结束时间"
-            value-format="yyyy-MM-dd HH:mm:ss">
+            value-format="yyyy-MM-dd HH:mm:ss"
+            @change="handleTimeRangeChange()"
+          >
           </el-date-picker>
         </template>
       </u-table-column>
@@ -228,11 +230,11 @@ export default {
       for (let i = 0, len = selectedTargets.length; i < len; i++) {
         const target = selectedTargets[i]
         // 设置当前分析进度
-        this.setLoadingProgress(i, len)
+        this.setLoadingProgress(i + 1, len)
 
         // 生成 satelliteIdTleMap
         let satelliteIdTleMap = {}
-        if (['1', '2'].includes(target.orbit.type)) {
+        if (['1', '2'].includes(target.orbit.type.toString())) {
           if (satelliteId === target.orbit.satelliteId) {
             satelliteIdTleMap[satelliteId] = target.orbit.data
           }
@@ -298,7 +300,12 @@ export default {
       })
     },
     onOrbitSelected (orbit) {
-      this.table.currentRow.orbit = orbit
+      let targetList = cloneDeep(this.targetList())
+      targetList.find(target => target.key === this.table.currentRow.key).orbit = orbit
+      store.commit('imagingPlanning/SET_TARGET_LIST', targetList)
+    },
+    handleTimeRangeChange () {
+      store.commit('imagingPlanning/SET_TARGET_LIST', this.targetList)
     },
     getTableHeight () {
       this.$nextTick(() => {

@@ -94,7 +94,7 @@
               :min="-50"
               :max="50"
               controls-position="right"
-              @change="handleYawAngleChange(row)"
+              @change="debounceHandleYawAngleChange(row)"
             />
           </div>
         </template>
@@ -131,6 +131,7 @@ import ConflictDetail from '../ConflictDetail'
 import TaskPlanModel from 'api/sat-task/TaskPlanModel'
 import OrekitModel from 'api/sat-orekit/OrekitModel'
 import geojsonRewind from 'geojson-rewind'
+import globalFunction from 'utils/globalFunction'
 
 export default {
   name: 'AnalysisDetailedResult',
@@ -303,13 +304,22 @@ export default {
     showConflictDetail (row) {
       this.$refs.conflictDetail.openDialog(row.conflictResult)
     },
+    /**
+     * 对侧摆角变更处理函数做防抖处理
+     */
+    debounceHandleYawAngleChange: globalFunction.debounce(function (row) {
+      this.handleYawAngleChange(row)
+    }, 400),
+    /**
+     * 侧摆角变更处理函数
+     */
     async handleYawAngleChange (row) {
       const rowKey = row.key
+      this.loading.analysisLoadingMap[rowKey] = true
       let detailedList = cloneDeep(this.detailedList)
       let result = detailedList.find(e => e.key === rowKey)
 
       const satelliteId = this.satellite.id
-      this.loading.analysisLoadingMap[rowKey] = true
 
       /* 生成 satelliteIdTleMap和satelliteIdYawAngleMap */
       let satelliteIdTleMap = {}

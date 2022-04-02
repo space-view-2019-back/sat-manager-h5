@@ -129,7 +129,7 @@ export default {
     onOrbitSelected (data) {
       switch (this.orbitType) {
         case '1':
-          store.commit('missionPlanning/SET_ORBIT', [this.orbitType, data])
+          store.commit('missionPlanning/SET_ORBIT', [this.orbitType, data, this.satellite.id])
           break
         case '2':
           if (!this.tleForm.line1 || !this.tleForm.line2) {
@@ -139,7 +139,7 @@ export default {
           store.commit('missionPlanning/SET_ORBIT', [this.orbitType, {
             tleLine1: this.tleForm.line1,
             tleLine2: this.tleForm.line2
-          }])
+          }, this.satellite.id])
           break
         case '3':
         default:
@@ -175,7 +175,7 @@ export default {
   },
   watch: {
     satellite (newVal, oldVal) {
-      store.commit('missionPlanning/SET_ORBIT', [null, null])
+      store.commit('missionPlanning/SET_ORBIT', [null, null, null])
     }
   }
 }

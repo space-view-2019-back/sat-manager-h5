@@ -17,7 +17,8 @@ export default {
     SET_ORBIT: (state, propArr) => {
       state.orbit = {
         type: propArr[0] ? Number(propArr[0]) : 1, // 1-TLE 2-自定义TLE 3-精密定轨数据
-        data: propArr[1]
+        data: propArr[1],
+        satelliteId: propArr[2]
       }
     },
     SET_TASK_TYPE: (state, taskType) => {

@@ -186,10 +186,7 @@ export default {
           geoJson,
           userName: this.nickname,
           timeRange: this.taskTime,
-          orbit: {
-            type: this.orbit.type,
-            data: this.orbit.data
-          }
+          orbit: cloneDeep(this.orbit)
         }
       }
 

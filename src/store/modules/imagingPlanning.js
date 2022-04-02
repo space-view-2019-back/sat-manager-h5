@@ -20,6 +20,7 @@ export default {
     },
     SET_TARGET_LIST (state, data) {
       state.targetList = data
+      localStorage.setItem('targetTable', JSON.stringify(data))
     },
     SET_ROUGH_LIST (state, data) {
       state.roughList = data

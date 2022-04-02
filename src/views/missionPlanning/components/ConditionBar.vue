@@ -174,8 +174,13 @@ export default {
 
 .is-collapse {
   border: unset;
-  max-width: 70vw;
+  max-width: 0;
+  margin-left: 14vw;
   background-color: unset;
   height: unset;
+
+  /deep/ .el-form-item {
+    margin-right: 24px;
+  }
 }
 </style>
