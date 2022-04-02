@@ -3,9 +3,12 @@
     <el-tabs v-model="orbitType" @tab-click="onTabChange">
       <!-- 两行数选择 -->
       <el-tab-pane label="TLE选择" name="1">
-        <u-table ref="tleTable" :height="getTableHeight"
-                 :row-class-name="markSelectedTle"
-                 show-body-overflow="tooltip" :border="false" fit beautifyTable>
+        <u-table
+          ref="tleTable"
+          :height="getTableHeight"
+          :row-class-name="markSelectedTle"
+          show-body-overflow="tooltip"
+          :border="false" fit beautifyTable>
           <u-table-column align="center" type="index" label="序号" width="50"/>
           <u-table-column align="center" label="卫星" prop="name" width="100"/>
           <u-table-column align="center" label="Line1" prop="tleLine1" min-width="100"/>
@@ -19,12 +22,13 @@
             </template>
           </u-table-column>
         </u-table>
-        <div class="telemetry-plan__pagination-container">
-          <el-pagination layout="total,prev, pager, next,jumper"
-                         :page-size="tleTable.page.size"
-                         :total="tleTable.page.total"
-                         :current-page.sync="tleTable.page.current"
-                         @current-change="queryTleData(tleTable.page.current)"/>
+        <div>
+          <el-pagination
+            layout="total,prev, pager, next,jumper"
+            :page-size="tleTable.page.size"
+            :total="tleTable.page.total"
+            :current-page.sync="tleTable.page.current"
+            @current-change="queryTleData(tleTable.page.current)"/>
         </div>
       </el-tab-pane>
       <!-- 两行数自定义 -->
@@ -148,9 +152,10 @@ export default {
       this.$toastUtil.showMessage('轨道选择成功！', 'success')
     },
     markSelectedTle (data) {
-      if (this.orbit.type !== 1) {
+      if (this.orbit.type !== 1 || !this.orbit.data) {
         return ''
       }
+
       let row = data.row
       if (row.id === this.orbit.data.id) {
         return 'selected-tle'

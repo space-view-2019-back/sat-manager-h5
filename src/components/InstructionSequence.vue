@@ -98,14 +98,29 @@
 </template>
 
 <script>
-import enums from '../enums/enums'
 import { mapState } from 'vuex'
+import { Enum } from 'utils/enum'
 import UserSequenceModel from 'api/sat-user/UserSequenceModel'
 
 export default {
   data () {
     return {
-      enums: enums,
+      enums: {
+        /**
+         * 指令发送方式
+         */
+        instructionSendType: new Enum()
+          .add('AUTO_SEND', '自动发送', 1)
+          .add('MANUAL_SEND', '手动发送', 4),
+        /**
+         * 指令类型
+         */
+        instructionType: new Enum()
+          .add('DIRECT_INSTRUCTION', '直接指令', 1)
+          .add('INDIRECT_INSTRUCTION', '间接指令', 2)
+          .add('PROGRAM_CONTROL_INSTRUCTION_BLOCK', '程控指令块', 3)
+          .add('PROGRAM_CONTROL_DATA_BLOCK', '程控数据块', 4)
+      },
       currentSequenceId: null,
       sequenceOptions: [],
       sequenceSelectMaxWidth: 100,
@@ -223,7 +238,7 @@ export default {
   },
   computed: {
     ...mapState({
-      satellite: state => state.instructionSend.satellite
+      satellite: state => state.commonState.satellite
     })
   },
   watch: {

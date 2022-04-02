@@ -1,9 +1,10 @@
 <template>
-  <div class="mission-planning-condition__main-container">
-    <div class="mission-planning-condition-bar__label-container">
+  <div :class="[{'is-collapse':isCollapse},'condition-bar-container']">
+    <div v-if="!isCollapse" class="label-container">
       <p>任务条件：</p>
     </div>
-    <div class="mission-planning-condition__condition-container">
+
+    <div class="condition-container" @click.stop="">
       <el-form :inline="true">
         <!-- 任务类型选择 -->
         <el-form-item label="任务类型:">
@@ -20,10 +21,12 @@
 
         <!-- 时间选择器 -->
         <el-form-item label="规划时间:">
-          <el-date-picker size="small" v-model="condition.taskTime" type="datetimerange" :picker-options="timePickerOptions"
-                          range-separator="至" start-placeholder="开始时间" end-placeholder="结束时间"
-                          class="param-query__time-condition" value-format="yyyy-MM-dd HH:mm:ss"
-                          @change="onTaskTimeChange">
+          <el-date-picker
+            size="small" v-model="condition.taskTime" type="datetimerange"
+            :picker-options="timePickerOptions"
+            range-separator="至" start-placeholder="开始时间" end-placeholder="结束时间"
+            class="param-query__time-condition" value-format="yyyy-MM-dd HH:mm:ss"
+            @change="onTaskTimeChange">
           </el-date-picker>
         </el-form-item>
 
@@ -91,7 +94,7 @@ export default {
     }
   },
   mounted () {
-    store.commit('missionPlanning/SET_TASK_TYPE', '测控')
+    this.initData()
   },
   methods: {
     showOrbitSelectPage () {
@@ -106,27 +109,44 @@ export default {
     },
     onTaskTimeChange () {
       store.commit('missionPlanning/SET_TASK_TIME', this.condition.taskTime)
+    },
+    initData () {
+      this.condition.taskType = this.taskType || '测控'
+      this.onTaskTypeChange(this.condition.taskType)
+
+      this.condition.taskTime = this.taskTime
+      this.onTaskTimeChange(this.condition.taskTime)
     }
   },
   computed: {
     ...mapState({
-      satellite: state => state.missionPlanning.satellite
+      satellite: state => state.missionPlanning.satellite,
+      taskType: state => state.missionPlanning.taskType,
+      taskTime: state => state.missionPlanning.taskTime,
+      isCollapse: state => state.missionPlanning.collapse.conditionBar
     })
+  },
+  watch: {
+    taskType (newVal, oldVal) {
+      this.condition.taskType = newVal || '测控'
+    },
+    taskTime (newVal, oldVal) {
+      this.condition.taskTime = newVal
+    }
   }
 }
 </script>
 
-<style rel="stylesheet/scss" lang="scss">
-.mission-planning-condition__main-container {
+<style rel="stylesheet/scss" lang="scss" scoped>
+.condition-bar-container {
   display: flex;
   flex-shrink: 0;
   align-items: center;
-  //box-shadow: 0 2px 12px 0 rgba(0, 0, 0, 0.1);
   border: 1px solid #ebeef5;
   background-color: #FFF;
   margin-top: 3px;
 
-  .mission-planning-condition-bar__label-container {
+  .label-container {
     background-color: #f8f8f8;
     height: 100%;
     width: 5%;
@@ -142,14 +162,20 @@ export default {
     }
   }
 
-  .mission-planning-condition__condition-container {
+  .condition-container {
     width: 98%;
-    //margin-left: 2%;
 
     .el-form-item {
       margin-left: 1% !important;
       margin-bottom: 0 !important;
     }
   }
+}
+
+.is-collapse {
+  border: unset;
+  max-width: 70vw;
+  background-color: unset;
+  height: unset;
 }
 </style>

@@ -1,3 +1,6 @@
+import SnowflakeId from 'snowflake-id'
+
+const snowflakeId = new SnowflakeId()
 export default {
   /**
    * 判断浏览器是否支持LocalStorage
@@ -26,6 +29,12 @@ export default {
       const v = c === 'x' ? r : (r & 0x3 | 0x8)
       return v.toString(16)
     })
+  },
+  /**
+   * 生成雪花算法id
+   */
+  getSnowFlakeId () {
+    return snowflakeId.generate()
   },
   /**
    * 生成el-date-picker的shortcut对象

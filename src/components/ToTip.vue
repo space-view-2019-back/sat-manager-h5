@@ -136,8 +136,6 @@ export default {
       padding: 15px 10px 10px;
       border-radius: 20px;
       background: linear-gradient(-180deg, #dadfea, #ebedf5);
-      //display: flex;
-      //align-items: center;
 
       .logo {
         width: 32px;

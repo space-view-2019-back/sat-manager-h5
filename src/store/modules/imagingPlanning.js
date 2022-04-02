@@ -1,100 +1,47 @@
+import dateUtil from 'utils/dateUtil'
+
 export default {
   namespaced: true,
   state: {
-    // 用户新建保存的目标
+    // 存放当前分析步骤
+    currentStep: 1,
+    // 存放用户的框选目标
     targetList: JSON.parse(localStorage.getItem('targetTable')) || [],
-    // 用户回显图形
-    manualList: [],
-    // 用户分析完成后返回的geoJson
-    geoJsonList: [],
-    // 用户分析完成后返回列表展示
-    resultList: JSON.parse(localStorage.getItem('resultList')) || [],
-    // 保存当前地图
-    map: null,
-    // 返回回显图形原型
-    resultListAuto: [],
-    // cesium 微信参数调整进度条是否显示
-    tipShow: {},
-    // 待规划任务列表
-    planList: []
+    // 存放粗分析结果
+    roughList: [],
+    // 存放细分析结果
+    detailedList: [],
+    // 存放最终分析结果
+    finalList: []
   },
   mutations: {
-    SET_TARGET (state, data) {
+    SET_CURRENT_STEP (state, data) {
+      state.currentStep = data
+    },
+    SET_TARGET_LIST (state, data) {
       state.targetList = data
     },
-    SET_MANUAL_LIST (state, data) {
-      state.manualList = data
+    SET_ROUGH_LIST (state, data) {
+      state.roughList = data
     },
-    SET_GET_JSON_LIST (state, data) {
-      state.geoJsonList = data
+    SET_DETAILED_LIST (state, data) {
+      state.detailedList = data
     },
-    SET_RESULT_LIST (state, data) {
-      state.resultList = data
-    },
-    SET_MAP (state, map) {
-      state.map = map
-    },
-    SET_AUTO (state, auto) {
-      state.resultListAuto = auto
-    },
-    SET_TIP_SHOW (state, data) {
-      state.tipShow = data
-    },
-    SET_PLAN_LIST (state, data) {
-      state.planList = data
+    SET_FINAL_LIST (state, data) {
+      /* 计算相邻两任务之间的时间差值 */
+      data.sort((a, b) => new Date(a.visibleDetail.startTime).getTime() - new Date(b.visibleDetail.startTime).getTime())
+      data.forEach((result, index) => {
+        if (index === 0) {
+          result.intervalTime = 0
+          return
+        }
+        const preEndTime = new Date(data[index - 1].visibleDetail.endTime)
+        const currentStartTime = new Date(data[index].visibleDetail.startTime)
+        result.intervalTime = dateUtil.duration(preEndTime, currentStartTime, 'minutes')
+      })
+      state.finalList = data
     }
   },
-  actions: {
-    setTarget ({ commit }, data) {
-      commit('SET_TARGET', data)
-      localStorage.setItem('targetTable', JSON.stringify(data))
-    },
-    setManual ({ commit }, data) {
-      commit('SET_MANUAL_LIST', data)
-    },
-    setGeoJson ({ commit }, data) {
-      commit('SET_GET_JSON_LIST', data)
-    },
-    setResultList ({ commit }, data) {
-      localStorage.setItem('resultList', JSON.stringify(data))
-      commit('SET_RESULT_LIST', data)
-    },
-    setMap ({ commit }, map) {
-      commit('SET_MAP', map)
-    },
-    setAuto ({ commit }, auto) {
-      commit('SET_AUTO', auto)
-    },
-    delOneTarget ({ state, commit }, id) {
-      const targetList = state.targetList
-      const index = targetList.map(v => v.id).indexOf(id)
-      if (index > -1) {
-        targetList.splice(index, 1)
-        commit('SET_TARGET', targetList)
-        localStorage.setItem('targetTable', JSON.stringify(targetList))
-      }
-    },
-    // left图形用
-    delResultItem ({ state }, ids = []) {
-      const { _layers: layer } = state.map
-      if (ids.length > 0) {
-        ids.forEach(s => {
-          // getLayer
-          const index = state.resultList.findIndex(v => v.id === s)
-          if (index > -1) {
-            state.resultList[index].ids.forEach(k => {
-              state.map?.removeLayer(layer[k])
-            })
-            state.resultList.splice(index, 1)
-          }
-        })
-        localStorage.setItem('resultList', JSON.stringify(state.resultList))
-      }
-    },
-    // 更新待规划数据列表
-    setPlan ({ commit }, list = []) {
-      commit('SET_PLAN_LIST', list)
-    }
-  },
+  actions: {},
   getters: {}
 }

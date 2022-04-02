@@ -7,9 +7,6 @@
         :key="blockCategory.id"
         :name="blockCategory.id">
         <template slot="title">
-          <!--        <span style="font-weight: bold;font-size: 14px">-->
-          <!--          {{ (enums.blockCategory.getLabelByValue(blockCategory.type)) + '_' + blockCategory.name }}-->
-          <!--        </span>-->
           <div style="font-weight: bold;font-size: 14px;display: flex;justify-content: space-between;width: 96%;">
             <span>{{ (enums.blockCategory.getLabelByValue(blockCategory.type)) + '_' + blockCategory.name }}</span>
             <el-button
@@ -23,11 +20,12 @@
         <!-- 指令块内容显示 -->
         <div v-if="blockCategory.type===enums.blockCategory.INSTRUCTION_BLOCK.value">
           <ux-grid
-            :key="uuid" :data="blockCategory.instructionBlockCategoryDetailList" :edit-config="{trigger: 'click', mode: 'cell'}"
+            :key="uuid" :data="blockCategory.instructionBlockCategoryDetailList"
+            :edit-config="{trigger: 'click', mode: 'cell'}"
             :highlightCurrentRow="false"
             border
             keep-source
-            :ref= "`displayTable${blockCategory.id}`"
+            :ref="`displayTable${blockCategory.id}`"
             show-overflow
             style="width: 100%">
             <ux-table-column align="center" title="序号" type="index" width="50"/>
@@ -47,7 +45,8 @@
                 />
               </template>
             </ux-table-column>
-            <ux-table-column align="center" :edit-render="{autofocus: '.el-input__inner'}" field="offsetTime" title="星时偏移量" width="100">
+            <ux-table-column align="center" :edit-render="{autofocus: '.el-input__inner'}" field="offsetTime"
+                             title="星时偏移量" width="100">
               <template v-slot:edit="scope">
                 <el-input v-model="scope.row.offsetTime"></el-input>
               </template>
@@ -133,7 +132,8 @@
             <div>虚拟信道号：{{ categoryType.channelCode }}</div>
             <div>星时偏移基准：{{ enums.offsetTimeType.getLabelByValue(categoryType.offsetTimeType) }}</div>
             <div>星时偏移量：{{ categoryType.offsetTime }}</div>
-            <ux-grid :key="uuid" :data="categoryType.dataBlockType.dataBlockTypeDetailList" :edit-config="{trigger: 'click', mode: 'cell'}"
+            <ux-grid :key="uuid" :data="categoryType.dataBlockType.dataBlockTypeDetailList"
+                     :edit-config="{trigger: 'click', mode: 'cell'}"
                      :highlightCurrentRow="false"
                      border
                      keep-source
@@ -142,7 +142,8 @@
               <ux-table-column align="center" field="byteOffset" title="字节位置" width="80"/>
               <ux-table-column align="center" field="byteLength" title="字节长度" width="80"/>
               <ux-table-column align="center" field="description" min-width="240" title="描述"/>
-              <ux-table-column :edit-render="{autofocus: '.el-input__inner'}" align="center" field="name" min-width="230"
+              <ux-table-column :edit-render="{autofocus: '.el-input__inner'}" align="center" field="name"
+                               min-width="230"
                                title="内容">
                 <!-- 非编辑模式 -->
                 <template v-slot="scope">
@@ -330,6 +331,12 @@ export default {
       blockCategoryList.splice(blockIndex, 1, blockCategory)
       this.$toastUtil.showSuccessMessage('指令模板临时变更成功！')
       this.customDialog.isVisible = false
+    },
+    /**
+     * 重置vm.$data中数据
+     */
+    resetData () {
+      Object.assign(this.$data, this.$options.data())
     }
   },
   watch: {

@@ -45,8 +45,8 @@ export default {
   mounted () {
     // 创建地图并加载相应图层
     this.map = Map.createMap('demand-map', this.mapOptions)
-    this.baseLayer = Map.createTileLayer(this.map, 'https://t4.tianditu.gov.cn/DataServer?T=vec_w&x={x}&y={y}&l={z}&tk=d5bfee021b7bd548a4c24cd3fe22031c', {})
-    this.nameMarkerLayer = Map.createTileLayer(this.map, 'https://t4.tianditu.gov.cn/DataServer?T=cva_w&x={x}&y={y}&l={z}&tk=d5bfee021b7bd548a4c24cd3fe22031c', {})
+    this.baseLayer = Map.createTileLayer(this.map, this.$var.baseUrl.tianditu.vec, {})
+    this.nameMarkerLayer = Map.createTileLayer(this.map, this.$var.baseUrl.tianditu.cva, {})
     this.$store.commit('leafletMap/SET_LEAFLET_MAP', this.map)
   },
   methods: {

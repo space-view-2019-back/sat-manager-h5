@@ -19,6 +19,13 @@ const baseUrl = {
   dataPlatform: 'http://183.238.25.134:7000',
   // dataPlatform: 'http://192.168.10.108:7000',
   /**
+   * 天地图
+   */
+  tianditu: {
+    vec: 'https://t4.tianditu.gov.cn/DataServer?T=vec_w&x={x}&y={y}&l={z}&tk=d5bfee021b7bd548a4c24cd3fe22031c', // 矢量图层
+    cva: 'https://t4.tianditu.gov.cn/DataServer?T=cva_w&x={x}&y={y}&l={z}&tk=d5bfee021b7bd548a4c24cd3fe22031c' // 矢量标注图层
+  },
+  /**
    * MockURL
    */
   mockUrl: 'http://yapi.qxsjcloud.com/mock/11/sat-manager', // mock地址

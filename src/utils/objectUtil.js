@@ -1,3 +1,5 @@
+import { cloneDeep } from 'lodash'
+
 /**
  * 对象和Json工具函数都放在此工具类
  */
@@ -6,7 +8,7 @@ export default {
    * 对象深拷贝
    */
   deepClone (obj) {
-    return JSON.parse(JSON.stringify(obj))
+    return cloneDeep(obj)
   },
   /**
    * 清空对象数据

@@ -1,73 +1,29 @@
 <template>
   <div class="map-box">
-    <div id="imaging-map"></div>
-    <div class="map-input-view">
-      <el-input
-        v-model="address"
-        placeholder="地点搜索关键词"
-        prefix-icon="el-icon-search"
-        @input="querySearchAsync"
-      />
-      <div class="map-input-list">
-        <template v-for="(item, index) in tips">
-          <div :key="index" class="map-item" @click="changeAddress(item)">
-            <i class="el-icon-location"></i>
-            <div class="map-item-text">
-              <span class="map-item-info map-item-name">{{ item.name }}</span>
-              <span class="map-item-last-info map-item-name">
-                {{ concatLocationDetail(item) }}</span
-              >
-            </div>
-          </div>
-        </template>
-      </div>
-    </div>
+    <!-- 地图容器 -->
+    <div id="map-container"/>
 
-    <div class="map-table-view">
-      <div class="tab-btn" @click="isClose = !isClose">{{ isClose?'展开':'收缩' }}</div>
-      <div class="map-table-view-box" :class="isClose ? 'map-close':''">
-        <tags @deleteResult="deleteResult"></tags>
-      </div>
-    </div>
+    <!-- 地点搜索框 -->
+    <search-bar class="map-box__search-bar"/>
   </div>
 </template>
 
 <script>
 import 'leaflet/dist/leaflet.css'
 import 'leaflet-draw/dist/leaflet.draw.css'
-import Tags from './TagsLeafet'
-import TargetModel from '@/api/sat-task/TargetModel'
 import store from 'store/store'
-// 取当前时间
-import moment from 'moment'
-// 高德经纬度转化
-import gcoord from 'gcoord'
-import L from 'leaflet'
-// 解决JSON转化的对象里的子项存在循环引用问题
-// import circularJSON from 'circular-json'
-// import { parse, stringify } from 'flatted'
-import { mapGetters } from 'vuex'
+import L from 'leaflet' // 高德经纬度转化
+import { mapState } from 'vuex'
 import { cloneDeep } from 'lodash'
-// import * as Maps from '@/utils/map'
-// 深拷贝
-// import { cloneDeep } from 'lodash'
+import SearchBar from './SearchBar'
 
 require('leaflet-draw')
 
-const obj = {
-  startAreaGeoJson: '开始可见',
-  endAreaGeoJson: '结束可见',
-  visibleAreaGeoJson: '可见区域'
-}
-const colors = {
-  startAreaGeoJson: '#20c997',
-  endAreaGeoJson: '#bac8ff',
-  visibleAreaGeoJson: '#99e9f2'
-}
-
-let vm
 export default {
   name: 'mapBox',
+  components: {
+    SearchBar
+  },
   data () {
     return {
       isClose: false,
@@ -82,68 +38,235 @@ export default {
         render: L.canvas(),
         // leaflet瓦片加载的核心算法必然依赖项 官方默认给定值
         crs: L.CRS.EPSG3857
-      },
-      address: null, // 搜索地点
-      apiInfoMap: new Map() /* key-高德接口返回的错误码 value-错误码对应的错误信息 */,
-      tips: [] /* 地点输入提示返回的结果 */,
-      timeout: null /* 搜索框延时防抖定时器 */,
-      markerDomObjArr: [], // 地图定位地点
-      manualList: [] // 手动绘制的图形
+      }
     }
-  },
-  components: {
-    Tags
-  },
-  created () {
-    vm = this
   },
   mounted () {
-    vm.initMap()
+    this.registerOnEventBus()
+    this.initMap()
   },
-  computed: {
-    ...mapGetters(['geoJsonList', 'resultList', 'targetTable', 'resultListAuto', 'planList']),
-    concatLocationDetail () {
-      return function (location) {
-        const {
-          pname = '未知省份',
-          cityname = '未知市',
-          adname = '未知区',
-          address = '未知街道'
-        } = location
-        if (!address || !address.length) {
-          return `${pname}-${cityname}-${adname}`
-        }
-        return `${pname}-${cityname}-${adname}-${address}`
-      }
-    }
-  },
-  watch: {
-    geoJsonList (newData) {
-      this.scribeGeoJson(newData)
-    }
+  beforeDestroy () {
+    this.destroyFromEventBus()
   },
   methods: {
-    // 地点搜索
-    changeAddress (tip) {
-      this.tips = []
-      this.address = null
-      // 将高德地图返回的GCJ-02加密经纬度转换为WSG84坐标系下GPS标准经纬度
-      let { location } = tip
-      if (location.length === 0) {
-        this.$message.warning('无所选位置经纬度信息！')
-        return
-      }
-      let splitArr = location.split(',')
-      let latitude = splitArr[1]
-      let longitude = splitArr[0]
-      let result = gcoord.transform(
-        [longitude, latitude], // 经纬度坐标
-        gcoord.GCJ02, // 当前坐标系
-        gcoord.WGS84 // 目标坐标系
-      )
-      tip.location = result
-      this.onClickLocation(tip)
+    /**
+     * 初始化地图
+     */
+    initMap () {
+      this.map = L.map('map-container', this.mapOpt)
+
+      /* 设置地图区域选择的提示语 */
+      this.setDrawTooltip()
+
+      /* 加载地图 第一层为矢量图层，第二层为矢量标注图层 */
+      L.tileLayer(this.$var.baseUrl.tianditu.vec).addTo(this.map)
+      L.tileLayer(this.$var.baseUrl.tianditu.cva).addTo(this.map)
+
+      /* 插件配置及挂载 */
+      let drawnItems = new L.FeatureGroup() // 图上已绘制的图型
+      this.map.addLayer(drawnItems)
+      let drawControl = new L.Control.Draw({
+        // 禁用直线 定位点 圆形 圆定位点
+        draw: {
+          polyline: false,
+          marker: false,
+          circle: false,
+          circlemarker: false
+        },
+        edit: {
+          featureGroup: drawnItems
+        }
+      })
+      this.map.addControl(drawControl)
+
+      /* 恢复用户缓存中历史目标点 */
+      /* 存在Bug，缓存中恢复出的target无法edit或delete */
+      this.recoveryCachedTarget()
+
+      /* 设置图型绘制触发事件 */
+      // 绘制图形结束触发事件
+      this.map.on(L?.Draw.Event.CREATED, e => this.onDrawCreated(e, drawnItems))
+      // 删除绘制图型触发事件
+      this.map.on(L?.Draw.Event.DELETED, e => this.onDrawDeleted(e))
+      // 图形已编辑并保存
+      this.map.on(L?.Draw.Event.EDITED, e => this.onDrawEdited(e))
     },
+    /**
+     * 设置地图区域选择的提示语
+     */
+    setDrawTooltip () {
+      /* 多边形绘制提示 */
+      L.drawLocal.draw.handlers.polygon = {
+        tooltip: {
+          start: '点击地图开始绘制多边形',
+          cont: '继续选择',
+          end: '点击起点完成绘制'
+        }
+      }
+      /* 矩形绘制提示 */
+      L.drawLocal.draw.handlers.rectangle = {
+        tooltip: {
+          start: '点击地图并拖拽鼠标以绘制矩形'
+        }
+      }
+      /* 简单图型结束绘制提示 */
+      L.drawLocal.draw.handlers.simpleshape = {
+        tooltip: {
+          end: '再次点击鼠标结束图型绘制'
+        }
+      }
+    },
+    /**
+     * 从缓存中恢复用户历史添加目标点
+     */
+    recoveryCachedTarget () {
+      /* targetTable中的数据先从LocalStorage中恢复出 */
+      let targetTable = cloneDeep(this.targetTable)
+
+      targetTable.forEach(target => {
+        let node = null
+        if (target.layerType === 'polygon') {
+          /* 绘制多边形 */
+          node = L.polygon([target.latlngArr], {
+            color: '#ff0000',
+            weight: 1
+          }).addTo(this.map)
+            .bindPopup(target.name)
+        } else if (target.layerType === 'rectangle') {
+          /* 绘制正方形 */
+          node = L.rectangle(target.latlngArr, {
+            color: '#ff0000',
+            weight: 1
+          }).addTo(this.map)
+            .bindPopup(target.name)
+        }
+
+        /* 统一target与新绘制node的_leaflet_id */
+        target._leaflet_id = node?._leaflet_id
+        target.description = '缓存中用户框选区域'
+      })
+      store.commit('imagingPlanning/SET_TARGET_LIST', targetTable)
+    },
+    /**
+     * Layer that was just created.
+     * The type of layer this is. One of: `polyline`; `polygon`; `rectangle`; `circle`; `marker`
+     * Triggered when a new vector or marker has been created.
+     */
+    onDrawCreated (e, featureGroup) {
+      /* 将layer添加到featureGroup来获取_leaflet_id */
+      featureGroup.addLayer(e.layer)
+
+      const {
+        layer,
+        layerType,
+        layer: {
+          _leaflet_id: leafletId = null,
+          _latlngs: latlngs
+        }
+      } = e
+      const geoJson = layer.toGeoJSON()
+      geoJson.geometry.coordinates[0].reverse()
+      let newTarget = {}
+      if (['rectangle', 'polygon'].includes(layerType)) {
+        // 画的是 正方形 或者多边形
+        const latlngArr = []
+        latlngs[0].forEach(v => {
+          const newArr = [v.lat, v.lng]
+          latlngArr.push(newArr)
+        })
+        newTarget = {
+          key: this.$fun.getSnowFlakeId(), // 生成一个唯一id
+          _leaflet_id: leafletId,
+          type: '手动框选',
+          name: '临时目标' + leafletId,
+          description: '用户手动框选区域',
+          createTime: this.$dateUtil.getCurrentTime(),
+          latlngArr: latlngArr,
+          layerType,
+          geoJson,
+          userName: this.nickname,
+          timeRange: this.taskTime,
+          orbit: {
+            type: this.orbit.type,
+            data: this.orbit.data
+          }
+        }
+      }
+
+      /* 添加popup */
+      layer.bindPopup(newTarget.name)
+
+      /* 保存数据 */
+      const items = [...this.targetTable, newTarget]
+      store.commit('imagingPlanning/SET_TARGET_LIST', items)
+      this.map.addLayer(layer)
+
+      /* 显示TargetBox */
+      store.commit('taskManagement/TOGGLE_ANALYSIS_BOX_COLLAPSE', true)
+    },
+    /**
+     * List of all layers just removed from the map.
+     * Triggered when layers have been removed (and saved) from the FeatureGroup.
+     */
+    onDrawDeleted (e) {
+      const {
+        layers: { _layers = null }
+      } = e
+      let key = []
+      if (_layers) {
+        for (const keyId in _layers) {
+          if (Object.prototype.hasOwnProperty.call(_layers, keyId)) {
+            key.push(keyId)
+          }
+        }
+        const data = JSON.parse(localStorage.getItem('targetTable')) || []
+        key.forEach(v => {
+          for (let i = 0; i <= data.length; i++) {
+            if (data[i]._leaflet_id === +v) {
+              data.splice(i, 1)
+              store.commit('imagingPlanning/SET_TARGET_LIST', data)
+              localStorage.setItem('targetTable', JSON.stringify(data))
+              break
+            }
+          }
+        })
+      }
+    },
+    /**
+     * List of all layers just edited on the map.
+     * Triggered when layers in the FeatureGroup; initialised with the plugin; have been edited and saved.
+     */
+    onDrawEdited (e) {
+      // 图形移动或者形状改变时对数组里的对应图形数据进行替换
+      const {
+        layers: { _layers = null }
+      } = e
+      let key = ''
+      if (_layers) {
+        for (const keyId in _layers) {
+          key += keyId
+        }
+        const data = JSON.parse(localStorage.getItem('targetTable')) || []
+        const { _latlngs: latlngs = [] } = _layers[key]
+        for (let i = 0; i <= data.length; i++) {
+          if (data[i]._leaflet_id === +key) {
+            // 更新图形的坐标
+            const arr = []
+            latlngs[0].forEach(v => {
+              const newArr = [v.lat, v.lng]
+              arr.push(newArr)
+            })
+            // 获取移动或者改变了大小之后的图形的最新数据进行替换
+            data[i].latlngArr = arr
+            store.commit('imagingPlanning/SET_TARGET_LIST', data)
+            break
+          }
+        }
+      }
+    },
+    /**
+     * 跳转到指定地点
+     */
     onClickLocation (tip) {
       let location = tip.location
       let maxZoom = this.map.getMaxZoom()
@@ -154,439 +277,240 @@ export default {
       // 跳转到指定坐标
       this.map.flyTo(latLng, maxZoom, {})
     },
-    // 地图搜索
-    querySearchAsync (queryString) {
-      const params = {
-        key: 'cafb6f8ddc1be4639341d42f6d85adbe',
-        keywords: this.address,
-        city: '0755',
-        citylimit: true,
-        datatype: 'all',
-        output: 'JSON'
+    /**
+     * 根据_leaflet_id移除地图上的layer
+     */
+    removeLayer (leafletId) {
+      if (!leafletId) {
+        return
       }
-      clearTimeout(this.timeout)
-      this.timeout = setTimeout(async () => {
-        const data = await TargetModel.getAddressSearch(params)
-        const {
-          data: { pois = [] }
-        } = data
-        if (pois.length < 1) {
-          this.$message.warning('要搜索的地址不存在')
-          this.tips = []
+      let layer = this.map.attributionControl._map._layers[leafletId]
+      if (!layer) {
+        return
+      }
+      this.map.removeLayer(layer)
+    },
+    /**
+     * 为AnalysisRoughResult页面绘制成像可见区域
+     */
+    paintRoughVisibleAreas (paintKeys) {
+      // visibleAreaGeoJson最先绘制避免layer优先级高于后两个layer
+      const geoJsonNameArr = ['visibleAreaGeoJson', 'startAreaGeoJson', 'endAreaGeoJson']
+      const colorMap = {
+        startAreaGeoJson: '#99E9F2',
+        endAreaGeoJson: '#99E9F2',
+        visibleAreaGeoJson: '#BAC8FF'
+      }
+      const descriptionMap = {
+        startAreaGeoJson: '开始可见区域',
+        endAreaGeoJson: '结束可见区域',
+        visibleAreaGeoJson: '可见区域区域'
+      }
+
+      let roughList = cloneDeep(this.roughList)
+      roughList.forEach(roughResult => {
+        /* 若数据不需要绘制可见区域则直接返回 */
+        if (!paintKeys.includes(roughResult.key)) {
           return
         }
-        this.tips = pois.slice(0, 5)
-      }, 1000 * Math.random())
-    }, // 初始化地图
-    initMap () {
-      vm.map = L.map('imaging-map', vm.mapOpt)
-      L.drawLocal.draw.handlers.polygon = {
-        tooltip: {
-          start: '点击地图开始绘制多边形',
-          cont: '继续选择',
-          end: '点击起点完成绘制'
+        /* 若数据无可绘制区域则直接返回 */
+        if (!roughResult.visibleDetail) {
+          return
         }
-      }
-      // 加载地图 第一层为底图，第二层为地点说明
-      L.tileLayer(
-        'https://t4.tianditu.gov.cn/DataServer?T=vec_w&x={x}&y={y}&l={z}&tk=d5bfee021b7bd548a4c24cd3fe22031c'
-      ).addTo(vm.map)
-      L.tileLayer(
-        'https://t4.tianditu.gov.cn/DataServer?T=cva_w&x={x}&y={y}&l={z}&tk=d5bfee021b7bd548a4c24cd3fe22031c'
-      ).addTo(vm.map)
-      let drawnItems = new L.FeatureGroup()
-      vm.map.addLayer(drawnItems)
-      // 插件配置
-      let drawControl = new L.Control.Draw({
-        draw: {
-          // 禁用直线 圆形 定位 圆圈
-          polyline: false,
-          marker: false,
-          circle: false,
-          circlemarker: false
-        },
-        edit: {
-          featureGroup: drawnItems
-        }
-      })
-      // 挂载插件
-      vm.map.addControl(drawControl)
-      // 加载后显示保存到本地的图形，一般为用户上次操作留下的图形，用户可进行删除
-      const data = this.targetTable
-      data.forEach(v => {
-        console.log(v)
-        if (v.layerType === 'polygon') {
-          // 绘制多边形
-          const node = L.polygon([v.list], {
-            color: '#ff0000',
-            weight: 1
-          })
-            .addTo(vm.map)
-            .bindPopup(v.targetArea)
-          vm.manualList.push(node)
-        }
-        if (v.layerType === 'rectangle') {
-          // 绘制正方形
-          const node = L.rectangle(v.list, {
-            color: '#ff0000',
-            weight: 1
-          })
-            .addTo(vm.map)
-            .bindPopup(v.targetArea)
-          vm.manualList.push(node)
-        }
-      })
-      store.dispatch('imagingPlanning/setManual', vm.manualList)
 
-      this.initJson()
-      // var polygon = L.polygon(latlngs, {color: 'red'}).addTo(vm.map)
-      // // manualList
-      // vm.map.fitBounds(polygon.getBounds())
-      // 挂载两次，保证绘制事件正常执行
-      vm.map.on(L?.Draw.Event.CREATED, function (event) {
-        let layer = event.layer
-        drawnItems.addLayer(layer)
-      })
-      // 绘制图形结束
-      vm.map.on(L?.Draw.Event.CREATED, function (e) {
-        const {
-          layer,
-          layerType,
-          layer: {
-            _leaflet_id: leafletId = null,
-            _latlngs: latlngs
-          }
-        } = e
-        const geoJson = layer.toGeoJSON()
-        geoJson.geometry.coordinates[0].reverse()
-        let item = {}
-        // 取当前时间 第三方库
-        const createTime = moment().format('YYYY-MM-DD HH:mm:ss')
-        if (layerType === 'rectangle' || layerType === 'polygon') {
-          // 画的是 正方形 或者多边形
-          const arr = []
-          latlngs[0].forEach(v => {
-            const newArr = [v.lat, v.lng]
-            arr.push(newArr)
-          })
-          item = {
-            _leaflet_id: leafletId,
-            targetArea: '临时目标' + leafletId,
-            createTime,
-            list: arr,
-            layerType,
-            geoJson
-          }
-        }
-        vm.manualList.push(layer)
-        store.dispatch('imagingPlanning/setManual', vm.manualList)
-        const data = JSON.parse(localStorage.getItem('targetTable')) || []
-        const items = [...data, item]
-        store.dispatch('imagingPlanning/setTarget', items)
-        vm.map.addLayer(layer)
-      })
-      // 删除地图片事件
-      vm.map.on('draw:deleted', function (e) {
-        console.log(e)
-        const {
-          layers: { _layers = null }
-        } = e
-        let key = []
-        if (_layers) {
-          for (const keyId in _layers) {
-            if (Object.prototype.hasOwnProperty.call(_layers, keyId)) {
-              key.push(keyId)
-            }
-          }
-          const data = JSON.parse(localStorage.getItem('targetTable')) || []
-          const manual = vm.manualList
-          key.forEach(v => {
-            for (let i = 0; i <= data.length; i++) {
-              if (data[i]._leaflet_id === +v) {
-                data.splice(i, 1)
-                manual.splice(i, 1)
-                store.dispatch('imagingPlanning/setManual', manual)
-                store.dispatch('imagingPlanning/setTarget', data)
-                localStorage.setItem('targetTable', JSON.stringify(data))
-                break
-              }
-            }
-          })
-        }
-      })
-      // 图形已编辑并保存
-      vm.map.on('draw:edited', function (e) {
-        // 图形移动或者形状改变时对数组里的对应图形数据进行替换
-        const {
-          layers: { _layers = null }
-        } = e
-        let key = ''
-        if (_layers) {
-          for (const keyId in _layers) {
-            key += keyId
-          }
-          const data = JSON.parse(localStorage.getItem('targetTable')) || []
-          const manual = vm.manualList
-          const { _latlngs: latlngs = [] } = _layers[key]
-          for (let i = 0; i <= data.length; i++) {
-            if (data[i]._leaflet_id === +key) {
-              // 更新图形的坐标
-              const arr = []
-              latlngs[0].forEach(v => {
-                const newArr = [v.lat, v.lng]
-                arr.push(newArr)
-              })
-              // 获取移动或者改变了大小之后的图形的最新数据进行替换
-              data[i].list = arr
-              manual[i] = _layers[key]
-              store.dispatch('imagingPlanning/setManual', manual)
-              store.dispatch('imagingPlanning/setTarget', data)
-              break
-            }
-          }
-        }
-      })
-      store.dispatch('imagingPlanning/setMap', vm.map)
-    },
-    // 删除结果
-    deleteResult (list = []) {
-      const data = cloneDeep(this.resultList)
-      const data1 = cloneDeep(this.resultList)
-      list.forEach(s => {
-        const { id } = s
-        this.resultListAuto.forEach(v => {
-          if (v[id]) {
-            console.log(v[id])
-            v[id].forEach(s => {
-              s?.remove()
-            })
-          }
-        })
-        // const
-        data.forEach((v, index) => {
-          if (v.id === id) {
-            data1.splice(index, 1)
-          }
-        })
-      })
-      store.dispatch('imagingPlanning/setResultList', data1)
-    },
-    initJson () {
-      const data = this.resultList
-      console.log(data, 56)
-      const arr = []
-      const resultList = []
-      if (data.length > 0) {
-        for (let i = 0; i < data.length; i++) {
-          const ids = []
-          const itemObj = {}
-          const itemArr = []
-          const { id } = data[i]
-          for (let j = 0; j < data[i].list.length; j++) {
-            console.log(data[i].list[j])
-            const item = L.geoJSON(data[i].list[j], {
-              style: function (feature) {
-                const color = colors[data[i].key]
+        let layerLeafletIds = []
+        geoJsonNameArr.forEach(geoJsonName => {
+          let geoJson = roughResult.visibleDetail[geoJsonName]
+          /* 绘制开始可见区域、结束可见区域、全局可见区域 */
+          const layer = L.geoJSON(geoJson, {
+              style: () => {
+                const color = colorMap[geoJsonName]
                 return { color }
               }
-            })
-              .bindPopup(function (layer) {
-                return obj[data[i].key]
-              })
-              .addTo(vm.map)
-            const { _leaflet_id: leafletId } = item
-            itemArr.push(item)
-            ids.push(leafletId)
-          }
-          data[i].ids = ids
-          resultList.push(data[i])
-          itemObj.id = this.$fun.getUUID()
-          itemObj.list = itemArr
-          const obj = { [id]: itemArr }
-          arr.push(obj)
-        }
-        store.dispatch('imagingPlanning/setAuto', arr)
-        store.dispatch('imagingPlanning/setResultList', resultList)
-      }
-    },
-    // 显示再分析结果
-    resultGeo (newData = [], id = null) {
-      let index1 = -1
-      const resultListAuto = cloneDeep(this.resultListAuto)
-      resultListAuto.forEach((v, index) => {
-        if (v[id]) {
-          index1 = index
-          v[id].forEach(s => {
-            s?.remove()
-          })
-        }
-      })
-      const data = newData[0]
-      const itemArr = []
-      for (let i = 0; i < data.length; i++) {
-        for (const key in data[i]) {
-          if (Object.prototype.hasOwnProperty.call(data[i], key)) {
-            if (key.indexOf('Json') !== -1) {
-              const item = L.geoJSON(data[i][key], {
-                style: function (feature) {
-                  const color = colors[key]
-                  return { color }
-                }
-              })
-                .bindPopup(function (layer) {
-                  return obj[key]
-                })
-                .addTo(vm.map)
-              const { _leaflet_id: leafletId } = item
-              // 保存分析成功后的绘制ID 用于回显使用
-              item.drawId = leafletId
-              itemArr.push(item)
             }
-          }
-        }
-      }
-      if (index1 >= 0) {
-        resultListAuto[index1][id] = itemArr
-        store.dispatch('imagingPlanning/setAuto', resultListAuto)
-      }
+          ).bindPopup(`${descriptionMap[geoJsonName]}：${roughResult.name}`)
+            .addTo(this.map)
+          const { _leaflet_id: leafletId } = layer
+          layerLeafletIds.push(leafletId)
+        })
+        /* 存储所绘制可见区域的leafletId */
+        roughResult.visibleAreaLeafletIds = layerLeafletIds
+      })
+      store.commit('imagingPlanning/SET_ROUGH_LIST', roughList)
     },
-    scribeGeoJson (datas = []) {
-      console.log(datas)
-      const data = datas[0]
-      const feature = datas[1]
-      if (data.length > 0) {
-        // 获取当前分析结果
-        const resultList = cloneDeep(this.resultList) || []
-        const arr = []
-        for (let i = 0; i < data.length; i++) {
-          const objArr = []
-          const itemArr = []
-          const ids = []
-          for (const key in data[i]) {
-            if (Object.prototype.hasOwnProperty.call(data[i], key)) {
-              if (key.indexOf('Json') !== -1) {
-                const item = L.geoJSON(data[i][key], {
-                  style: function (feature) {
-                    const color = colors[key]
-                    return { color }
-                  }
-                })
-                  .bindPopup(function (layer) {
-                    return obj[key]
-                  })
-                  .addTo(vm.map)
-                const { _leaflet_id: leafletId } = item
-                // 保存分析成功后的绘制ID 用于回显使用
-                item.drawId = leafletId
-                itemArr.push(item)
-                objArr.push(data[i][key])
-                data[i].key = key
-                ids.push(leafletId)
+    /**
+     * 为AnalysisDetailedResult页面绘制成像可见区域
+     */
+    paintDetailedVisibleAreas (paintKeys) {
+      // visibleAreaGeoJson最先绘制避免layer优先级高于后两个layer
+      const geoJsonNameArr = ['visibleAreaGeoJson', 'startAreaGeoJson', 'endAreaGeoJson']
+      const colorMap = {
+        startAreaGeoJson: '#99E9F2',
+        endAreaGeoJson: '#99E9F2',
+        visibleAreaGeoJson: '#BAC8FF'
+      }
+      const descriptionMap = {
+        startAreaGeoJson: '开始可见区域',
+        endAreaGeoJson: '结束可见区域',
+        visibleAreaGeoJson: '可见区域区域'
+      }
+
+      let detailedList = cloneDeep(this.detailedList)
+      detailedList.forEach(detailedResult => {
+        /* 若数据不需要绘制可见区域则直接返回 */
+        if (!paintKeys.includes(detailedResult.key)) {
+          return
+        }
+        /* 若数据无可绘制区域则直接返回 */
+        if (!detailedResult.visibleDetail) {
+          return
+        }
+
+        let layerLeafletIds = []
+        geoJsonNameArr.forEach(geoJsonName => {
+          let geoJson = detailedResult.visibleDetail[geoJsonName]
+          /* 绘制开始可见区域、结束可见区域、全局可见区域 */
+          const layer = L.geoJSON(geoJson, {
+              style: () => {
+                const color = colorMap[geoJsonName]
+                return { color }
               }
             }
-          }
-
-          const id = this.$fun.getUUID()
-          // itemObj.list = itemArr
-          const obj = { [id]: itemArr }
-          arr.push(obj)
-          const createTime = moment().format('YYYY-MM-DD HH:mm:ss')
-          data[i].list = objArr
-          data[i].createTime = createTime
-          data[i].id = id
-          data[i].ids = ids
-          data[i].feature = feature
-          resultList.push(data[i])
-        }
-        // localStorage.setItem('resultList', JSON.stringify(resultList))
-        store.dispatch('imagingPlanning/setResultList', resultList)
-        store.dispatch('imagingPlanning/setAuto', arr)
+          ).bindPopup(`${descriptionMap[geoJsonName]}：${detailedResult.name}`)
+            .addTo(this.map)
+          const { _leaflet_id: leafletId } = layer
+          layerLeafletIds.push(leafletId)
+        })
+        /* 存储所绘制可见区域的leafletId */
+        detailedResult.visibleAreaLeafletIds = layerLeafletIds
+      })
+      store.commit('imagingPlanning/SET_DETAILED_LIST', detailedList)
+    },
+    /**
+     * 为AnalysisFinalResult页面绘制成像可见区域
+     */
+    paintFinalVisibleAreas (paintKeys) {
+      // visibleAreaGeoJson最先绘制避免layer优先级高于后两个layer
+      const geoJsonNameArr = ['visibleAreaGeoJson', 'startAreaGeoJson', 'endAreaGeoJson']
+      const colorMap = {
+        startAreaGeoJson: '#99E9F2',
+        endAreaGeoJson: '#99E9F2',
+        visibleAreaGeoJson: '#BAC8FF'
       }
+      const descriptionMap = {
+        startAreaGeoJson: '开始可见区域',
+        endAreaGeoJson: '结束可见区域',
+        visibleAreaGeoJson: '可见区域区域'
+      }
+
+      let finalList = cloneDeep(this.finalList)
+      finalList.forEach(finalResult => {
+        /* 若数据不需要绘制可见区域则直接返回 */
+        if (!paintKeys.includes(finalResult.key)) {
+          return
+        }
+        /* 若数据无可绘制区域则直接返回 */
+        if (!finalResult.visibleDetail) {
+          return
+        }
+
+        let layerLeafletIds = []
+        geoJsonNameArr.forEach(geoJsonName => {
+          let geoJson = finalResult.visibleDetail[geoJsonName]
+          /* 绘制开始可见区域、结束可见区域、全局可见区域 */
+          const layer = L.geoJSON(geoJson, {
+              style: () => {
+                const color = colorMap[geoJsonName]
+                return { color }
+              }
+            }
+          ).bindPopup(`${descriptionMap[geoJsonName]}：${finalResult.name}`)
+            .addTo(this.map)
+          const { _leaflet_id: leafletId } = layer
+          layerLeafletIds.push(leafletId)
+        })
+        /* 存储所绘制可见区域的leafletId */
+        finalResult.visibleAreaLeafletIds = layerLeafletIds
+      })
+      store.commit('imagingPlanning/SET_FINAL_LIST', finalList)
+    },
+    /**
+     * 通过EventBus对外暴露接口
+     */
+    registerOnEventBus () {
+      this.$EventBus.$on('removeLayer', leafletId => this.removeLayer(leafletId))
+      this.$EventBus.$on('paintRoughVisibleAreas', (paintKeys) => this.paintRoughVisibleAreas(paintKeys))
+      this.$EventBus.$on('paintDetailedVisibleAreas', (paintKeys) => this.paintDetailedVisibleAreas(paintKeys))
+      this.$EventBus.$on('paintFinalVisibleAreas', (paintKeys) => this.paintFinalVisibleAreas(paintKeys))
+    },
+    /**
+     * 销毁EventBus中对外暴露的接口
+     */
+    destroyFromEventBus () {
+      this.$EventBus.$off('removeLayer')
+      this.$EventBus.$off('paintRoughVisibleAreas')
+      this.$EventBus.$off('paintDetailedVisibleAreas')
+      this.$EventBus.$off('paintFinalVisibleAreas')
     }
+  },
+  computed: {
+    ...mapState({
+      nickname: state => state.user.nickname,
+      targetTable: state => state.imagingPlanning.targetList,
+      roughList: state => state.imagingPlanning.roughList,
+      detailedList: state => state.imagingPlanning.detailedList,
+      finalList: state => state.imagingPlanning.finalList,
+      taskTime: state => state.missionPlanning.taskTime,
+      orbit: state => state.missionPlanning.orbit
+    })
   }
 }
 </script>
 
 <style lang="scss">
+$searchBarWidth: 400px;
+
 .map-box {
   width: 100%;
-  height: calc(100% - 116px);
+  height: calc(100% - 68px);
   position: relative;
 
-  #imaging-map {
+  /* 地图容器 */
+  #map-container {
     width: 100%;
     height: 100%;
   }
 
-  .map-input-view {
+  /* 地点搜索框 */
+  .map-box__search-bar {
+    width: $searchBarWidth;
     position: absolute;
-    top: 20px;
-    left: 60px;
+    top: 10px;
+    left: 50px;
     z-index: 999;
-
-    .el-input {
-      width: 320px;
-    }
-  }
-
-  .map-input-list {
-    padding: 0 10px;
-    width: 300px;
-    background-color: #ffffff;
-    border-bottom-right-radius: 14px;
-    border-bottom-left-radius: 14px;
-
-    .map-item {
-      display: flex;
-      align-items: center;
-      overflow: hidden;
-      padding: 10px 0;
-
-      .el-icon-location {
-        font-size: 18px;
-        margin-right: 10px;
-      }
-
-      .map-item-text {
-        .map-item-name {
-          display: block;
-          font-size: 16px;
-          white-space: nowrap;
-          overflow: hidden;
-          text-overflow: ellipsis;
-          font-weight: bold;
-          width: 100%;
-        }
-
-        .map-item-last-info {
-          font-size: 12px;
-          opacity: 0.8;
-          font-weight: 400;
-        }
-      }
-    }
   }
 
   .map-table-view {
     position: absolute;
     top: 0;
     right: 10px;
-    z-index: 999;
+    z-index: 998;
     background-color: rgba(255, 255, 255, 0.6);
-    //box-shadow: 0 0 50px 2px rgba(0, 0, 0, 0.3);
-    //padding: 20px;
     width: 520px;
     transition: all .5s;
+
     .map-table-view-box {
       padding: 20px;
       overflow: hidden;
       max-height: 800px;
       transition: all .5s;
     }
+
     .map-close {
-      padding: 0!important;
-      max-height: 0!important;
+      padding: 0 !important;
+      max-height: 0 !important;
     }
+
     .tab-btn {
       text-align: center;
       background-color: #ffffff;
@@ -594,14 +518,19 @@ export default {
     }
   }
 
-  //.leaflet-control-container {
-  //  .leaflet-left {
-  //    left: calc(100% - 664px);
-  //  }
-  //  .leaflet-top {
-  //    top: 20px;
-  //  }
-  //}
+  /* leaflet相关样式 */
+  .leaflet-control-container {
+    /* leaflet工具栏 */
+    .leaflet-left {
+      left: 0;
+      top: 0;
+    }
+
+    /* 隐藏leaflet商标 */
+    .leaflet-control-attribution {
+      display: none;
+    }
+  }
 }
 
 .sr-only {

@@ -346,8 +346,8 @@ export default {
      * 查询快速序列
      */
     async queryInsSequence () {
-      let promise = await UserModel.querySequenceList(this.satellite.id)
-      this.insSelected.insSequence.sequenceList = promise.data.info
+      // let promise = await UserModel.querySequenceList(this.satellite.id)
+      // this.insSelected.insSequence.sequenceList = promise.data.info
 
       // !!!!!!!!!!!测试数据
       // this.insSelected.insSequence.sequenceList = JSON.parse('{"status":true,"info":[{"id":"1392322326093778945","name":"测试用","content":"1386145808998465536,1386145809136877568,1386145809434673152,1386145809573085184","instructionList":[{"id":"1386145808998465536","code":"K003","name":"星载机主关备开"},{"id":"1386145809136877568","code":"K007","name":"OC指令7（备用）"},{"id":"1386145809434673152","code":"K013","name":"测控相干关"},{"id":"1386145809573085184","code":"K008","name":"测控FPGA复位"}]},{"id":"1392325250962395137","name":"测试用1","content":"1386145808998465536,1386145809136877568,1386145809434673152,1386145809573085184","instructionList":[{"id":"1386145808998465536","code":"K003","name":"星载机主关备开"},{"id":"1386145809136877568","code":"K007","name":"OC指令7（备用）"},{"id":"1386145809434673152","code":"K013","name":"测控相干关"},{"id":"1386145809573085184","code":"K008","name":"测控FPGA复位"}]}]}').info

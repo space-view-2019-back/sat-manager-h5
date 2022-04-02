@@ -11,6 +11,8 @@
             <el-breadcrumb-item>{{ satellite && satellite.cnName }}</el-breadcrumb-item>
           </el-breadcrumb>
         </slot>
+
+        <slot name="others"></slot>
       </el-button>
     </div>
 
@@ -73,6 +75,7 @@ export default {
   width: 100%;
 
   .pager-header-title {
+
     &:hover {
       background-color: #ecf5ff;
     }
@@ -82,6 +85,13 @@ export default {
 
     .pager-header-title-btn {
       width: 100%;
+
+      > /deep/ span {
+        display: flex;
+        flex-direction: row;
+        flex-wrap: nowrap;
+        align-items: center;
+      }
     }
   }
 

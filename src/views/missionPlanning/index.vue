@@ -4,15 +4,23 @@
     <page-header
       class="constellation-container"
       @onSatelliteChange="onSatelliteChange"
-      @onPageHeaderHeightChange="onPageHeaderHeightChange"
-    />
+      @onPageHeaderHeightChange="onPageHeaderHeightChange">
+      <template v-if="conditionBarCollapse" v-slot:others>
+        <ConditionBar class="condition-bar"/>
+      </template>
+    </page-header>
 
     <!-- 任务规划条件 -->
-    <ConditionBar class="condition-bar"/>
+    <ConditionBar
+      v-if="!conditionBarCollapse"
+      class="condition-bar"
+    />
+
     <!-- 成像规划 -->
     <template v-if="taskType === '成像'">
       <imaging-planning :default-page-height="defaultPageHeight"/>
     </template>
+
     <!-- 任务规划区 -->
     <template v-if="taskType !== '成像'">
       <div v-if="satellite" class="planning-container">
@@ -21,24 +29,28 @@
           <MissionDisplay class="mission-display"/>
         </div>
 
-        <ResultDisplay class="result-display" :default-page-height="defaultPageHeight"/>
+        <ResultDisplay
+          class="result-display"
+          :default-page-height="defaultPageHeight"
+        />
       </div>
-
-      <!-- <InstructionChoseDialog v-if="satellite" /> -->
     </template>
+
     <!-- 测控圈次设置 -->
-    <TelemetryPlanSetting v-if="satellite" :key="key.TelemetryPlanSetting"/>
+    <telemetry-plan-setting
+      v-if="satellite"
+      :menu="menu"
+      :permissions="permissions"
+    />
 
     <!-- 数传任务设置 -->
-    <DataTransmissionSetting
-      v-if="satellite"
-      :key="key.dataTransmissionSetting"
-    />
+    <data-transmission-task-setting v-if="satellite"/>
   </div>
 </template>
 
 <script>
 import { mapState } from 'vuex'
+import store from 'store/store'
 import PageHeader from 'components/ConstellationPageHeader'
 import ConditionBar from './components/ConditionBar'
 import TargetSelect from './components/TargetSelect'
@@ -46,41 +58,32 @@ import ResultDisplay from './components/ResultDisplay'
 import MissionDisplay from './components/MissionDisplay'
 import ImagingPlanning from './components/imagingPlanning'
 import TelemetryPlanSetting from './components/settingDialog/TelemetryPlanSetting'
-import DataTransmissionSetting from './components/settingDialog/DataTransmissionSetting'
-import store from 'store/store'
+import DataTransmissionTaskSetting from './components/settingDialog/DataTransmissionTaskSetting'
 
 export default {
+  props: {
+    menu: {
+      type: Object
+    },
+    permissions: {
+      type: Array
+    }
+  },
   components: {
     PageHeader,
     ConditionBar,
     TargetSelect,
     ResultDisplay,
-    MissionDisplay, // InstructionChoseDialog,
+    MissionDisplay,
     ImagingPlanning,
     TelemetryPlanSetting,
-    DataTransmissionSetting
+    DataTransmissionTaskSetting
   },
   data () {
     return {
-      key: {
-        telemetryPlanSetting: 'telemetryPlanSetting',
-        dataTransmissionSetting: 'dataTransmissionSetting'
-      },
       defaultPageHeight: 0,
       path: '/'
     }
-  },
-  mounted () {
-    this.$EventBus.$on('resetTelemetryPlanSetting', () => {
-      this.key.telemetryPlanSetting = this.$fun.getUUID()
-    })
-    this.$EventBus.$on('resetDataTransmissionSetting', () => {
-      this.key.dataTransmissionSetting = this.$fun.getUUID()
-    })
-  },
-  beforeDestroy () {
-    this.$EventBus.$off('resetTelemetryPlanSetting')
-    this.$EventBus.$off('resetDataTransmissionSetting')
   },
   methods: {
     onSatelliteChange (satellite) {
@@ -93,7 +96,8 @@ export default {
   computed: {
     ...mapState({
       satellite: (state) => state.missionPlanning.satellite,
-      taskType: (state) => state.missionPlanning.taskType
+      taskType: (state) => state.missionPlanning.taskType,
+      conditionBarCollapse: state => state.missionPlanning.collapse.conditionBar
     })
   }
 }

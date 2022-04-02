@@ -12,6 +12,12 @@ export default {
     TOGGLE_SIDEBAR: state => {
       state.isCollapse = !state.isCollapse
       Cookies.set('isSidebarCollapse', state.isCollapse)
+    },
+    OPERATE_SIDEBAR: (state, status, cache = false) => {
+      state.isCollapse = status
+      if (cache) {
+        Cookies.set('isSidebarCollapse', status)
+      }
     }
   },
   actions: {},

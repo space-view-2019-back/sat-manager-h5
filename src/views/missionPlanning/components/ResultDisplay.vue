@@ -13,7 +13,7 @@
         <div style="margin-right: 10px">存在冲突的任务</div>
       </div>
 
-      <p v-if="orbit.type === 1">{{ `轨道类型：两行数，两行时间：${orbit.data.tleTime}` }}</p>
+      <p v-if="orbit.type === 1">{{ `轨道类型：两行数，两行时间：${orbit.data && orbit.data.tleTime}` }}</p>
       <p v-if="orbit.type === 2">{{ `轨道类型：自定义两行数` }}</p>
     </div>
 
@@ -151,16 +151,14 @@ export default {
     this.$EventBus.$on('onTelemetryPlanSettingConfirmed', (telemetryPlan, instructions) => {
       let plan = this.resultTable.data.find(item => item.uuid === telemetryPlan.uuid)
       this.$set(plan, 'instructionList', instructions)
-      this.$EventBus.$emit('resetTelemetryPlanSetting')
     })
     /* 当数传任务设置被设定 */
-    this.$EventBus.$on('onDataTransmissionSettingConfirmed', (setting) => {
-      let task = this.resultTable.data.find(item => item.uuid === setting.taskRow.uuid)
-      this.$set(task, 'startTime', setting.taskStartTime)
-      this.$set(task, 'endTime', setting.taskEndTime)
-      this.$set(task, 'settings', setting)
-      this.$set(task, 'instructionTemplate', setting.instructionTemplate)
-      this.$EventBus.$emit('resetDataTransmissionSetting')
+    this.$EventBus.$on('onDataTransmissionSettingConfirmed', (settings) => {
+      let task = this.resultTable.data.find(item => item.uuid === settings.taskRow.uuid)
+      this.$set(task, 'startTime', settings.taskRow.startTime)
+      this.$set(task, 'endTime', settings.taskRow.endTime)
+      this.$set(task, 'settings', settings)
+      this.$set(task, 'instructionTemplate', settings.instructionTemplate)
     })
   },
   beforeDestroy () {
@@ -315,12 +313,8 @@ export default {
       this.resultTable.selectedNum = 0
     },
     editDataTransmissionSetting (row) {
-      /* 打开前先清除一下Component中的数据 */
-      this.$EventBus.$emit('resetDataTransmissionSetting')
       /* 打开设置页 */
-      this.$nextTick(() => {
-        this.$EventBus.$emit('showDataTransmissionSetting', row)
-      })
+      this.$EventBus.$emit('showDataTransmissionSetting', row)
     },
     showConflictDetail (conflictResult) {
       this.$refs.conflictDetail.openDialog(conflictResult)

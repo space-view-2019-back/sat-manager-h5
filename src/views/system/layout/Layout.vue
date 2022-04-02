@@ -20,7 +20,11 @@
 
     <!-- 用户消息推送 -->
     <MessagePusher/>
-    <to-tip />
+
+    <!-- 意见反馈 -->
+    <transition name="to-tip">
+      <to-tip v-if="!isCollapse"/>
+    </transition>
   </el-container>
 </template>
 
@@ -77,7 +81,8 @@ export default {
   },
   computed: {
     ...mapState({
-      permissions: state => state.user.permissions
+      permissions: state => state.user.permissions,
+      isCollapse: state => state.sidebar.isCollapse
     })
   }
 }
@@ -123,10 +128,17 @@ body,
     }
 
     overflow: hidden !important;
-    //background: white;
     margin-left: 5px;
     padding: 0 !important;
     height: calc(100vh - 54px);
   }
+}
+
+.to-tip-enter-active, .to-tip-leave-active {
+  transition: opacity .9s
+}
+
+.to-tip-enter, .to-tip-leave-active {
+  opacity: 0
 }
 </style>

@@ -24,7 +24,6 @@
         :permissions="permissions"
       />
     </div>
-
   </div>
 </template>
 
@@ -32,7 +31,7 @@
 import { mapState } from 'vuex'
 import InstructionPicker from 'components/InstructionPicker'
 import InstructionSelected from './InstructionSelected'
-import InstructionSequence from './InstructionSequence'
+import InstructionSequence from 'components/InstructionSequence'
 
 export default {
   props: {

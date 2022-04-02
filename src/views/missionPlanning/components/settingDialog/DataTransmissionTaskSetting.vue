@@ -5,9 +5,12 @@
     title="数传任务设置"
     :close-on-click-modal="false"
     :visible.sync="isVisible"
-    :custom-class="'main-dialog'">
-    <div class="dialog-body"
-         v-loading="isLoading" element-loading-text="数据加载中，请稍后...">
+    :custom-class="'main-dialog'"
+    append-to-body>
+    <div
+      class="dialog-body"
+      v-loading="isLoading"
+      element-loading-text="数据加载中，请稍后...">
       <div class="plan-select">
         <u-table
           ref="planTable"
@@ -21,7 +24,7 @@
           <u-table-column align="center" label="计划开始" prop="scheduledStartTime" width="95"/>
           <u-table-column align="center" label="计划结束" prop="scheduledEndTime" width="95"/>
           <u-table-column align="center" label="计划时长" prop="scheduledDuration" width="80"/>
-          <u-table-column align="center" label="值班人" width="65">
+          <u-table-column align="center" label="值班人" width="80">
             <template slot-scope="scope">
               <el-tooltip
                 v-if="scope.row.caretakerUser"
@@ -34,7 +37,11 @@
           </u-table-column>
           <u-table-column align="center" label="选择" width="100">
             <template slot-scope="scope">
-              <el-button type="primary" @click="onPlanSelected(scope.row)">选择</el-button>
+              <el-button
+                type="primary"
+                @click="onPlanSelected(scope.row)">
+                选择
+              </el-button>
             </template>
           </u-table-column>
         </u-table>
@@ -46,46 +53,65 @@
         <el-form>
           <el-form-item>
             <el-row>
-              <el-col :span="5">数传时间</el-col>
+              <el-col :span="4">数传时间</el-col>
               <el-col :span="9.5">
                 <el-date-picker
-                  v-model="setting.taskStartTime"
-                  type="datetime" placeholder="开始时间"
-                  value-format="yyyy-MM-dd HH:mm:ss"/>
+                  v-model="setting.taskRow.startTime"
+                  type="datetime"
+                  placeholder="开始时间"
+                  value-format="yyyy-MM-dd HH:mm:ss"
+                />
               </el-col>
-              <el-col :span="9.5">
+              <el-col :span="10.5">
                 <el-date-picker
-                  v-model="setting.taskEndTime"
-                  type="datetime" placeholder="结束时间"
-                  value-format="yyyy-MM-dd HH:mm:ss"/>
+                  v-model="setting.taskRow.endTime"
+                  type="datetime"
+                  placeholder="结束时间"
+                  value-format="yyyy-MM-dd HH:mm:ss"
+                />
               </el-col>
             </el-row>
           </el-form-item>
+
           <el-form-item>
             <el-row>
-              <el-col :span="5">任务模板</el-col>
-              <el-col :span="19">
+              <el-col :span="4">任务模板</el-col>
+              <el-col :span="20">
                 <el-select
                   v-model="template.id"
                   placeholder="请选择任务模板"
                   @change="onTemplateChange">
-                  <el-option v-for="item in template.options"
-                             :key="item.id" :label="item.name" :value="item.id"/>
+                  <el-option
+                    v-for="item in template.options"
+                    :key="item.id"
+                    :label="item.name"
+                    :value="item.id"
+                  />
                 </el-select>
               </el-col>
             </el-row>
           </el-form-item>
         </el-form>
+
         <!-- 模板指令详情设定 -->
         <TemplateDisplay
           v-if="template.detail"
           ref="templateDisplay"
-          :template-detail="template.detail"/>
+          :template-detail="template.detail"
+        />
       </div>
     </div>
+
     <span slot="footer">
-      <el-button @click="isVisible = false">取 消</el-button>
-      <el-button type="primary" @click="onConfirm">确 定</el-button>
+      <el-button
+        @click="isVisible = false">
+        取 消
+      </el-button>
+      <el-button
+        type="primary"
+        @click="onConfirm">
+        确 定
+      </el-button>
     </span>
   </el-dialog>
 </template>
@@ -106,7 +132,7 @@ export default {
     return {
       isVisible: false,
       isLoading: false,
-      taskRow: null, // 当前设置对应的数传任务的uuid
+      taskRow: null, // 当前设置对应的数传任务
       table: {
         data: []
       },
@@ -116,13 +142,10 @@ export default {
         options: [], // 模板的可选项
         timeType: 1, // 模板时间类型 1-任务时长 2-结束时间
         startTime: null, // 任务开始时间
-        endTime: null, // 任务结束时间
-        timeDuration: null // 任务时长
+        endTime: null // 任务结束时间
       },
       setting: {
-        taskRow: null,
-        taskStartTime: null,
-        taskEndTime: null,
+        taskRow: {},
         telemetryPlanId: null,
         template: null,
         templateUserOptions: {}
@@ -131,6 +154,9 @@ export default {
   },
   mounted () {
     this.$EventBus.$on('showDataTransmissionSetting', async (taskRow) => {
+      /* 重置数据 */
+      this.resetData()
+
       this.isLoading = true
       let tempTaskRow = this.$objectUtil.deepClone(taskRow)
       this.setting.taskRow = tempTaskRow
@@ -144,21 +170,19 @@ export default {
     })
   },
   methods: {
-    async showDataTransmissionSetting (taskRow) {
+    async showDataTransmissionSetting () {
       this.isVisible = true
-      this.setting.taskStartTime = taskRow.startTime
-      this.setting.taskEndTime = taskRow.endTime
-      await this.initPlanTable(taskRow)
+      await this.initPlanTable()
       await this.initInstructionTemplates()
+      this.$nextTick(() => {
+        this.$refs.templateDisplay?.resetData()
+      })
     },
-    async initPlanTable (taskRow) {
-      let promise = await TaskPlanModel.getPlansByCondition(
-        this.satellite.id, enums.taskType.TELEMETRY_PLAN.value, this.$dateUtil.formatByDefault(new Date()), taskRow.startTime)
+    async initPlanTable () {
+      let promise = await TaskPlanModel.getPlansByCondition(this.satellite.id,
+        enums.taskType.TELEMETRY_PLAN.value, this.$dateUtil.formatByDefault(new Date()), this.setting.taskRow.startTime)
       this.table.data = promise.data.info
-      try {
-        this.$refs.planTable.reloadData(this.table.data)
-      } catch (e) {
-      }
+      this.$refs.planTable?.reloadData(this.table.data)
     },
     async initInstructionTemplates () {
       let promise = await InstructionTemplateModel.getInstructionTemplateDetails(
@@ -182,7 +206,6 @@ export default {
         this.$toastUtil.showErrorMessage('未选择任务指令模板！')
         return
       }
-      console.log(this.template.detail)
 
       /* 获取用户模板的选项 */
       this.setting.template = tempTemplate
@@ -235,6 +258,12 @@ export default {
       this.$refs.templateDisplay.setUserOptions(templateUserOptions)
       /* show result message */
       this.$toastUtil.showSuccessMessage('数传任务设置已恢复！')
+    },
+    /**
+     * 重置vm.$data中数据
+     */
+    resetData () {
+      Object.assign(this.$data, this.$options.data())
     }
   },
   computed: {
@@ -244,9 +273,16 @@ export default {
     getTableHeight () {
       let containerDom = document.getElementsByClassName('plan-select')
       if (!containerDom.length) {
-        return 500
+        return 615
       }
       return containerDom[0].offsetHegiht
+    }
+  },
+  watch: {
+    'setting.taskRow.startTime': {
+      handler (newVal, oldVal) {
+        this.initPlanTable()
+      }
     }
   }
 }

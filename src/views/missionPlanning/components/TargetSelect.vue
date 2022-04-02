@@ -29,7 +29,7 @@
       </u-table-column>
       <u-table-column align="center" label="运营商" min-width="70">
         <template slot-scope="{row}">
-          <el-tag type="success">{{ row.provider.name }}</el-tag>
+          <el-tag type="success">{{ row.provider ? row.provider.name : '未知' }}</el-tag>
         </template>
       </u-table-column>
       <u-table-column align="center" label="地面站名称" prop="name" min-width="100"/>
@@ -134,7 +134,7 @@ export default {
     },
     setTargetTableData (data) {
       this.stationTargetTable.data = this.$objectUtil.deepClone(data)
-      this.$refs.stationTargetTable.reloadData(data)
+      this.$refs.stationTargetTable?.reloadData(data)
     },
     getTargetList () {
       this.clearSelectedTarget()
