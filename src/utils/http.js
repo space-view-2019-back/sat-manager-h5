@@ -8,6 +8,9 @@ import store from 'store/store'
 import prompt from 'utils/toastUtil'
 import router from 'router/index'
 import auth from 'utils/authUtil'
+import UserModel from 'api/sat-user/UserModel'
+import globalVariable from './globalVariable'
+
 /**
  * 跳转登录页
  * 携带当前页面路由，以期在登录页面完成登录后返回当前页面
@@ -63,14 +66,22 @@ instance.defaults.headers.post['Content-Type'] = 'application/x-www-form-urlenco
 /**
  * 请求拦截器
  */
-instance.interceptors.request.use(config => {
-  /* 判断是否是想服务后端发送请求，若是则header携带token */
+instance.interceptors.request.use(async config => {
+  /* 调用运管平台接口，携带对应token */
   let token = auth.getToken()
-  // 访问高德地图不携带token
-  // if (config.url.indexOf('https://restapi.amap.com') === -1 && token) {
   if (token) {
     config.headers.Authorization = token.replaceAll('"', '')
   }
+
+  /* 调用数据平台接口,则先请求数据平台token */
+  if (config.url.includes(globalVariable.baseUrl.dataPlatform)) {
+    let promise = await UserModel.getPlatformToken()
+    if (promise.data.status) {
+      token = promise.data.info
+      config.headers.Authorization = token.replaceAll('"', '')
+    }
+  }
+
   return config
 }, error => Promise.error(error))
 
@@ -88,6 +99,7 @@ instance.interceptors.response.use(
         msg
       } = data
       if (status === undefined || status) {
+        // do nothing
       } else {
         prompt.showMessage(msg, 'error', 5000)
         switch (code) {

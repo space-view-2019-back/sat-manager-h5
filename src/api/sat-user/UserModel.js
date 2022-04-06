@@ -27,7 +27,7 @@ export default {
     return axios.post(`${globalVariable.baseUrl.satManager}/sat-user/user/getInfo`, {})
   },
   /**
-  /**
+   /**
    * 删除用户
    */
   removeUser (id) {
@@ -109,9 +109,9 @@ export default {
     })
   },
   /**
-  * 新增或修改订阅组
+   * 新增或修改订阅组
    * @param subscribeGroup
-  * */
+   * */
   saveOrUpdateGroup (subscribeGroup) {
     return axios.post(`${BaseUrl}/sat-user/subscribe/saveOrUpdateGroup`, {
       subscribeGroup: JSON.stringify(subscribeGroup)
@@ -144,5 +144,11 @@ export default {
    * */
   deleteAllGroup (ids) {
     return axios.post(`${BaseUrl}/sat-user/subscribe/deleteAllGroup`, { ids })
+  },
+  /**
+   * 通过运管平台查询数据平台token
+   */
+  getPlatformToken () {
+    return axios.post(`${BaseUrl}/sat-user/user/getPlatToken`)
   }
 }

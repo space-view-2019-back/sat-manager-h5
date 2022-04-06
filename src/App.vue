@@ -56,7 +56,7 @@ body,
 }
 
 /* 默认置顶pl-table中的tooltip，解决被dialog覆盖情况 */
-.plTableTooltip {
+.plTableTooltip, .elx-table--tooltip-wrapper {
   z-index: 9999 !important;
 }
 

@@ -92,7 +92,7 @@
         </el-col>
         <el-col class="header-item" :span="6">
           <el-button size="mini" type="primary" @click="preSubmitDemand">提 交</el-button>
-          <el-button size="mini" @click="test">检 索</el-button>
+          <el-button size="mini">检 索</el-button>
         </el-col>
       </el-row>
     </div>

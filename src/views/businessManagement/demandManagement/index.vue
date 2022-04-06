@@ -6,7 +6,7 @@
 
 <script>
 import MapView from './components/MapView'
-import SubscribeModel from 'api/sat-user/SubscribeModel'
+import UserModel from 'api/sat-user/UserModel'
 
 export default {
   components: {
@@ -20,9 +20,13 @@ export default {
   },
   methods: {
     async getUserSubscribeList () {
-      let res = await SubscribeModel.subscribableSatList()
+      let res = await UserModel.queryAuthedSatelliteGroup()
       const { data: { info } } = res
-      this.$store.commit('subscribeInfo/SET_SUBSCRIBED_SATELLITES', info)
+      let satelliteArr = []
+      Object.values(info).forEach(e => {
+        satelliteArr = satelliteArr.concat(e)
+      })
+      this.$store.commit('subscribeInfo/SET_SUBSCRIBED_SATELLITES', satelliteArr)
     }
   }
 }

@@ -7,7 +7,7 @@ export default {
    * @param insertCondition 提交内容
    */
   saveOrUpdate (insertCondition) {
-    return axios.post(`${globalVariable.baseUrl.dataPlatform}/platform-demand/demand/saveDemand`, {
+    return axios.post(`${globalVariable.baseUrl.dataPlatform}/demand/saveDemand`, {
       insertCondition: JSON.stringify(insertCondition)
     })
   },
@@ -16,7 +16,7 @@ export default {
    * @param queryCondition 查询条件
    */
   queryDemandList (queryCondition) {
-    return axios.post(`${globalVariable.baseUrl.dataPlatform}/platform-demand/demand/queryDemand`, {
+    return axios.post(`${globalVariable.baseUrl.dataPlatform}/demand/queryDemand`, {
       queryCondition: JSON.stringify(queryCondition)
     })
   },
@@ -25,7 +25,7 @@ export default {
    * @param demandIds [] 需要删除的需求ID数组
    */
   deleteDemandList (demandIds) {
-    return axios.post(`${globalVariable.baseUrl.dataPlatform}/platform-demand/demand/deleteDemand`, {
+    return axios.post(`${globalVariable.baseUrl.dataPlatform}/demand/deleteDemand`, {
       demandIds: demandIds
     })
   }
