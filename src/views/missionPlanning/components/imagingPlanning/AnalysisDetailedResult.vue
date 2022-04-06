@@ -11,6 +11,14 @@
         <span>
           当前选中了<span class="color">{{ table.selectedNum }}</span>项
         </span>
+
+        <div style="display: flex;align-items: center">
+          <div style="width: 10px;height: 10px;background: #FFD69A;margin-right: 5px"/>
+          <div style="margin-right: 10px">未精密分析任务</div>
+          <div style="width: 10px;height: 10px;background: #FFA2A2;margin-left: 10px ; margin-right: 5px"/>
+          <div style="margin-right: 10px">不可见/存在冲突任务</div>
+        </div>
+
         <span class="tips-buttons">
           <el-button
             class="tips-button"
@@ -35,52 +43,66 @@
     </select-table-header>
 
     <!-- 表单数据 -->
-    <u-table
+    <ux-grid
       ref="detailedTable"
-      :border="false"
+      size="small"
       :data="detailedList"
+      :border="false"
       :height="table.height"
-      show-body-overflow="tooltip"
-      fit beautifyTable size="small"
-      :data-changes-scroll-top="false"
-      @selection-change="onSelectionChange()"
+      show-overflow="tooltip"
+      @selection-change="onSelectionChange"
+      :highlightCurrentRow="false"
+      keep-source
+      :checkboxConfig="{checkField:getRowKey}"
+      stripe beautify-table
       :row-class-name="markTask"
-      :row-key="getRowKey">
-      <u-table-column align="center" type="selection" width="35" reserve-selection/>
-      <u-table-column align="center" type="index" label="序号" width="45"/>
-      <u-table-column align="center" prop="type" label="类型" min-width="65"/>
-      <u-table-column align="center" prop="name" label="目标名称" min-width="100"/>
-      <u-table-column align="center" label="预计开始时间" min-width="120">
+      :edit-config="{trigger: 'click', mode: 'cell'}">
+      <ux-table-column align="center" type="checkbox" width="35"/>
+      <ux-table-column align="center" type="index" title="序号" width="45"/>
+      <ux-table-column align="center" field="type" title="类型" min-width="65"/>
+      <ux-table-column
+        align="center"
+        title="结果名称"
+        min-width="100"
+        :edit-render="{autofocus: '.el-input__inner'}">
+        <template v-slot="{ row }">
+          {{ row.name }}
+        </template>
+        <template v-slot:edit="{row}">
+          <el-input v-model="row.name"/>
+        </template>
+      </ux-table-column>
+      <ux-table-column align="center" title="预计开始时间" min-width="120">
         <template slot-scope="{row}">
           {{ row.visibleDetail ? `${row.visibleDetail.startTime}` : '-' }}
         </template>
-      </u-table-column>
-      <u-table-column align="center" label="预计结束时间" min-width="120">
+      </ux-table-column>
+      <ux-table-column align="center" title="预计结束时间" min-width="120">
         <template slot-scope="{row}">
           {{ row.visibleDetail ? `${row.visibleDetail.endTime}` : '-' }}
         </template>
-      </u-table-column>
-      <u-table-column align="center" label="预计时长" min-width="100">
+      </ux-table-column>
+      <ux-table-column align="center" title="预计时长" min-width="100">
         <template slot-scope="{row}">
           {{ row.visibleDetail ? `${row.visibleDetail.duration}秒` : '-' }}
         </template>
-      </u-table-column>
-      <u-table-column align="center" label="云量要求" width="75">
+      </ux-table-column>
+      <ux-table-column align="center" title="云量要求" width="75">
         <template slot-scope="{row}">
           {{ row.cloudData || '-' }}
         </template>
-      </u-table-column>
-      <u-table-column align="center" label="云量" width="75">
+      </ux-table-column>
+      <ux-table-column align="center" title="云量" width="75">
         <template slot-scope="{row}">
           {{ row.visibleDetail ? `${row.visibleDetail.cloudData.cloud}` : '-' }}
         </template>
-      </u-table-column>
-      <u-table-column align="center" label="太阳高度角" width="95">
+      </ux-table-column>
+      <ux-table-column align="center" title="太阳高度角" width="95">
         <template slot-scope="{row}">
           {{ '-' }}
         </template>
-      </u-table-column>
-      <u-table-column align="center" label="侧摆角" width="105">
+      </ux-table-column>
+      <ux-table-column align="center" title="侧摆角" width="105">
         <template slot-scope="{row}">
           <div
             v-loading="loading.analysisLoadingMap[row.key]"
@@ -98,8 +120,8 @@
             />
           </div>
         </template>
-      </u-table-column>
-      <u-table-column align="center" label="操作" width="130">
+      </ux-table-column>
+      <ux-table-column align="center" title="操作" width="130">
         <template slot-scope="{row}">
           <el-button
             v-if="row.conflictResult && row.conflictResult.isConflicting"
@@ -115,8 +137,8 @@
             删除结果
           </el-button>
         </template>
-      </u-table-column>
-    </u-table>
+      </ux-table-column>
+    </ux-grid>
 
     <conflict-detail ref="conflictDetail"/>
   </div>
@@ -412,12 +434,8 @@ export default {
   }
 }
 
-/deep/ .el-table {
-  .cell {
-    min-width: 35px !important;
-  }
-
-  .el-table__row td div {
+/deep/ .elx-table {
+  .elx-cell {
     padding: 0 !important;
   }
 

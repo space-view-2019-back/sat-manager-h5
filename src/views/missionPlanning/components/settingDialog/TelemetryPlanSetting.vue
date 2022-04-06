@@ -74,19 +74,6 @@
 
       <!-- 已选指令框 -->
       <el-card shadow="never" :body-style="{padding:'0 2% 0 2%',height:'100%'}" class="ins-selected-container">
-        <!-- 选择快速序列 -->
-        <div class="fast-sequence-container">
-          <p>快速指令序列</p>
-          <el-select v-model="insSelected.insSequence.selectedInsSequenceId"
-                     filterable placeholder="请选择快速序列" @change="onInsSequenceChange">
-            <el-option v-for="item in insSelected.insSequence.sequenceList"
-                       :key="item.id" :label="item.label" :value="item.id">
-              <el-tooltip class="item" effect="dark" :content="item.description||'无序列描述'" placement="top">
-                <span>{{ item.label }}</span>
-              </el-tooltip>
-            </el-option>
-          </el-select>
-        </div>
         <!-- 已选指令 -->
         <el-card shadow="never" :body-style="{padding:'0px'}">
           <div>
@@ -98,7 +85,7 @@
               <u-table-column label="指令代号" prop="code" align="center" min-width="70"/>
               <u-table-column label="指令名称" prop="name" align="center" min-width="140"/>
               <u-table-column label="指令数据" prop="content" align="center" min-width="100"/>
-              <u-table-column align="center" label="是否前后判" min-width="125">
+              <u-table-column align="center" label="前后判" min-width="60">
                 <template slot-scope="{row}">
                   <el-switch v-model="row.instructionSendType"/>
                 </template>
@@ -112,42 +99,16 @@
           </div>
         </el-card>
 
-        <!-- 发送与保存为快速序列 -->
+        <!-- 确认 -->
         <div class="send-operation-container">
-          <el-button size="mini" @click="onInsSequenceDialogOpen"
-                     :disabled="!insSelected.table.data.length">保存为快速序列
-          </el-button>
-          <el-button type="primary" size="mini" @click="onConfirm">确认
+          <el-button
+            type="primary"
+            size="mini"
+            @click="onConfirm">
+            确认
           </el-button>
         </div>
       </el-card>
-
-      <!-- 保存为快速序列Dialog   -->
-      <el-dialog title="快速序列" :visible.sync="insSelected.insSequence.isShowDialog" :modal="false">
-        <strong>序列名称：</strong>
-        <el-input placeholder="请输入内容" v-model="insSelected.insSequence.sequenceLabel"/>
-        <el-divider/>
-        <strong>序列描述：</strong>
-        <el-input type="textarea" :autosize="{ minRows: 3, maxRows: 3}" placeholder="请输入内容"
-                  v-model="insSelected.insSequence.sequenceDescription"/>
-        <el-divider/>
-        <strong>序列指令：</strong>
-        <u-table beautifyTable size="small" empty-text="暂无数据..." :data="insSelected.table.data"
-                 :border="false" :excess-rows="0" :row-height="40" :height="400" show-body-overflow="tooltip">
-          <u-table-column label="序号" type="index" align="center" width="50"/>
-          <u-table-column label="指令代号" prop="code" align="center" min-width="60"/>
-          <u-table-column label="指令名称" prop="name" align="center" min-width="100"/>
-          <u-table-column label="指令数据" prop="content" align="center" min-width="100"/>
-          <u-table-column label="指令发送方式" align="center" min-width="100">
-            <template slot-scope="{row}">
-              <el-switch v-model="row.instructionSendType"/>
-            </template>
-          </u-table-column>
-        </u-table>
-        <div style="display: flex;justify-content: flex-end">
-          <el-button @click="saveInsSequence">保存序列</el-button>
-        </div>
-      </el-dialog>
     </div>
   </el-dialog>
 </template>
@@ -156,7 +117,6 @@
 import { mapState } from 'vuex'
 import Sortable from 'sortablejs/modular/sortable.core.esm.js'
 import InstructionModel from 'api/sat-instruction/InstructionModel'
-import UserModel from 'api/sat-user/UserModel'
 
 export default {
   data () {
@@ -195,14 +155,7 @@ export default {
           data: [],
           key: ''
         },
-        insertMethod: 1,
-        insSequence: {
-          sequenceList: [],
-          selectedInsSequenceId: null,
-          isShowDialog: false,
-          sequenceLabel: '',
-          sequenceDescription: ''
-        }
+        insertMethod: 1
       },
       /**
        * 初始化状态的insSelected对象
@@ -227,7 +180,6 @@ export default {
 
       /* 获取指令类型分组与快速序列 */
       await this.queryInstructionGroupBySatelliteId()
-      await this.queryInsSequence()
     })
 
     /* 备份初始状态对象 */
@@ -333,65 +285,6 @@ export default {
       this.isVisible = false
     },
     /**
-     * 快速序列dialog打开触发事件
-     */
-    onInsSequenceDialogOpen () {
-      /* 清空原值 */
-      this.insSelected.insSequence.sequenceLabel = ''
-      this.insSelected.insSequence.sequenceDescription = ''
-      /* 打开Dialog */
-      this.insSelected.insSequence.isShowDialog = true
-    },
-    /**
-     * 查询快速序列
-     */
-    async queryInsSequence () {
-      // let promise = await UserModel.querySequenceList(this.satellite.id)
-      // this.insSelected.insSequence.sequenceList = promise.data.info
-
-      // !!!!!!!!!!!测试数据
-      // this.insSelected.insSequence.sequenceList = JSON.parse('{"status":true,"info":[{"id":"1392322326093778945","name":"测试用","content":"1386145808998465536,1386145809136877568,1386145809434673152,1386145809573085184","instructionList":[{"id":"1386145808998465536","code":"K003","name":"星载机主关备开"},{"id":"1386145809136877568","code":"K007","name":"OC指令7（备用）"},{"id":"1386145809434673152","code":"K013","name":"测控相干关"},{"id":"1386145809573085184","code":"K008","name":"测控FPGA复位"}]},{"id":"1392325250962395137","name":"测试用1","content":"1386145808998465536,1386145809136877568,1386145809434673152,1386145809573085184","instructionList":[{"id":"1386145808998465536","code":"K003","name":"星载机主关备开"},{"id":"1386145809136877568","code":"K007","name":"OC指令7（备用）"},{"id":"1386145809434673152","code":"K013","name":"测控相干关"},{"id":"1386145809573085184","code":"K008","name":"测控FPGA复位"}]}]}').info
-    },
-    /**
-     * 用户选择指令序列时触发
-     */
-    onInsSequenceChange (insSequenceId) {
-      let insSequence = this.insSelected.insSequence.sequenceList.find(item => {
-        return item.id === insSequenceId
-      })
-      /* 防止篡改原数据 */
-      let instructions = []
-      insSequence.userSequenceInstructions.forEach(item => {
-        let tempIns = item.instruction
-        tempIns.instructionSendType = (item.instructionSendType === 1)
-        instructions.push(tempIns)
-      })
-      this.insSelected.table.data = this.$objectUtil.deepClone(instructions)
-    },
-    /**
-     * 保存快速序列事件
-     */
-    async saveInsSequence () {
-      let sequenceInsArr = this.insSelected.table.data.filter(item => {
-        return item.type !== 3
-      })
-      let insList = sequenceInsArr.map(item => {
-        return {
-          instructionId: item.id,
-          instructionSendType: item.instructionSendType ? 1 : 4 // 1-需要前后判 4-不需要前后判
-        }
-      })
-      let promise = await UserModel.addQuickSequence(this.satellite.id, this.insSelected.insSequence.sequenceLabel,
-        this.insSelected.insSequence.sequenceDescription, JSON.stringify(insList))
-      this.insSelected.insSequence.isShowDialog = false
-      if (promise.data.status) {
-        await this.queryInsSequence() // 刷新快速序列
-        this.$toastUtil.showMessage('快速序列保存成功！', 'success')
-        return
-      }
-      this.$toastUtil.showMessage(`快速序列保存失败！原因：${promise.data.desc}`, 'error')
-    },
-    /**
      * 添加自定义注入数据
      */
     addDataBlock () {
@@ -427,7 +320,7 @@ export default {
       return document.body.offsetHeight * 0.60 - 60
     },
     getInsSelectedTableHeight () {
-      return document.body.offsetHeight * 0.60 - 90
+      return document.body.offsetHeight * 0.60 - 50
     }
   }
 }
@@ -536,7 +429,7 @@ export default {
 
     /* 已选指令容器 */
     .el-card {
-      height: 78%;
+      height: 92%;
     }
 
     /* 快速序列 */

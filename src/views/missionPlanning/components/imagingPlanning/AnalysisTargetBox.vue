@@ -32,55 +32,83 @@
     </select-table-header>
 
     <!-- 表单数据 -->
-    <u-table
+    <ux-grid
       ref="targetTable"
-      :border="false"
+      size="small"
       :data="targetList"
+      :border="false"
       :height="table.height"
+      show-overflow="tooltip"
+      @selection-change="onSelectionChange"
+      :highlightCurrentRow="false"
+      keep-source
+      stripe beautify-table
+      :edit-config="{trigger: 'click', mode: 'cell'}"
       v-loading="loading.isLoading"
       :element-loading-text="`目标初步可见性分析中，当前进度 ${loading.progress} ...`"
       element-loading-spinner="el-icon-loading"
-      element-loading-background="rgba(255, 255, 255, 0.9)"
-      show-body-overflow="tooltip"
-      fit stripe beautifyTable size="small"
-      :data-changes-scroll-top="false"
-      @selection-change="onSelectionChange()">
-      <u-table-column align="center" type="selection" width="35"/>
-      <u-table-column align="center" type="index" label="序号" width="45"/>
-      <u-table-column align="center" prop="type" label="类型" min-width="65"/>
-      <u-table-column align="center" prop="name" label="名称" min-width="100"/>
-      <u-table-column align="center" label="描述" min-width="130">
-        <template slot-scope="{row}">
-          {{ row.type === '手动框选' ? row.description : row.demandDesc }}
+      element-loading-background="rgba(255, 255, 255, 0.9)">
+      <ux-table-column align="center" type="checkbox" width="35"/>
+      <ux-table-column align="center" type="index" title="序号" width="45"/>
+      <ux-table-column align="center" field="type" title="类型" min-width="65"/>
+      <ux-table-column
+        align="center"
+        title="名称"
+        min-width="100"
+        :edit-render="{autofocus: '.el-input__inner'}">
+        <template v-slot="{ row }">
+          {{ row.name }}
         </template>
-      </u-table-column>
-      <u-table-column align="center" label="优先级" width="65">
-        <template slot-scope="{row}">
+        <template v-slot:edit="{row}">
+          <el-input v-model="row.name"/>
+        </template>
+      </ux-table-column>
+      <ux-table-column
+        align="center"
+        title="描述"
+        min-width="130"
+        :edit-render="{autofocus: '.el-input__inner'}">
+        <template v-slot="{ row }">
+          {{ row.description }}
+        </template>
+        <template v-slot:edit="{row}">
+          <el-input v-model="row.description"/>
+        </template>
+      </ux-table-column>
+      <ux-table-column align="center" title="优先级" width="65">
+        <template slot-scope="{ row }">
           {{ row.priority || '-' }}
         </template>
-      </u-table-column>
-      <u-table-column align="center" label="频次要求" width="75">
-        <template slot-scope="{row}">
+      </ux-table-column>
+      <ux-table-column align="center" title="频次要求" width="75">
+        <template slot-scope="{ row }">
           {{ row.frequency || '-' }}
         </template>
-      </u-table-column>
-      <u-table-column align="center" label="侧摆要求" width="75">
-        <template slot-scope="{row}">
+      </ux-table-column>
+      <ux-table-column align="center" title="侧摆要求" width="75">
+        <template slot-scope="{ row }">
           {{ row.sideSwing || '-' }}
         </template>
-      </u-table-column>
-      <u-table-column align="center" label="云量要求" width="75">
-        <template slot-scope="{row}">
+      </ux-table-column>
+      <ux-table-column align="center" title="云量要求" width="75">
+        <template slot-scope="{ row }">
           {{ row.cloudData || '-' }}
         </template>
-      </u-table-column>
-      <u-table-column align="center" label="用户" width="75">
-        <template slot-scope="{row}">
+      </ux-table-column>
+      <ux-table-column align="center" title="用户" width="75">
+        <template slot-scope="{ row }">
           {{ row.userName || '-' }}
         </template>
-      </u-table-column>
-      <u-table-column align="center" label="分析时间" width="250">
-        <template slot-scope="{row}">
+      </ux-table-column>
+      <ux-table-column
+        align="center"
+        title="分析时间"
+        min-width="250"
+        :edit-render="{autofocus: '.el-range-input'}">
+        <template v-slot="{ row }">
+          {{ row.timeRange.length === 2 ? `${row.timeRange[0]}至${row.timeRange[1]}` : '未设置' }}
+        </template>
+        <template v-slot:edit="{row}">
           <el-date-picker
             size="mini"
             :clearable="false"
@@ -90,13 +118,11 @@
             start-placeholder="开始时间"
             end-placeholder="结束时间"
             value-format="yyyy-MM-dd HH:mm:ss"
-            @change="handleTimeRangeChange()"
-          >
-          </el-date-picker>
+          />
         </template>
-      </u-table-column>
-      <u-table-column align="center" label="轨道选择" width="75">
-        <template slot-scope="{row}">
+      </ux-table-column>
+      <ux-table-column align="center" title="轨道选择" width="75">
+        <template slot-scope="{ row }">
           <el-button
             size="mini"
             type="text"
@@ -104,9 +130,9 @@
             选择轨道
           </el-button>
         </template>
-      </u-table-column>
-      <u-table-column align="center" label="操作" width="120">
-        <template slot-scope="{row}">
+      </ux-table-column>
+      <ux-table-column align="center" title="操作" width="120">
+        <template slot-scope="{ row }">
           <el-button
             size="mini"
             type="text"
@@ -122,8 +148,8 @@
             添加需求
           </el-button>
         </template>
-      </u-table-column>
-    </u-table>
+      </ux-table-column>
+    </ux-grid>
 
     <!-- 轨道选择页面 -->
     <orbit-select-page/>
@@ -300,12 +326,9 @@ export default {
       })
     },
     onOrbitSelected (orbit) {
-      let targetList = cloneDeep(this.targetList())
+      let targetList = cloneDeep(this.targetList)
       targetList.find(target => target.key === this.table.currentRow.key).orbit = orbit
       store.commit('imagingPlanning/SET_TARGET_LIST', targetList)
-    },
-    handleTimeRangeChange () {
-      store.commit('imagingPlanning/SET_TARGET_LIST', this.targetList)
     },
     getTableHeight () {
       this.$nextTick(() => {
@@ -321,6 +344,17 @@ export default {
       satellite: state => state.missionPlanning.satellite,
       targetList: state => state.imagingPlanning.targetList
     })
+  },
+  watch: {
+    /**
+     * 主要用于数据更新时更新LocalStorage中的缓存
+     */
+    targetList: {
+      deep: true,
+      handler (newVal, oldVal) {
+        store.commit('imagingPlanning/SET_TARGET_LIST', this.targetList)
+      }
+    }
   }
 }
 </script>
@@ -351,12 +385,8 @@ export default {
   }
 }
 
-/deep/ .el-table {
-  .cell {
-    min-width: 35px !important;
-  }
-
-  .el-table__row td div {
+/deep/ .elx-table {
+  .elx-cell {
     padding: 0 !important;
   }
 }
@@ -372,10 +402,6 @@ export default {
 
   .el-range-input {
     width: 110px;
-  }
-
-  .el-range-separator {
-    padding-top: 5px;
   }
 }
 </style>

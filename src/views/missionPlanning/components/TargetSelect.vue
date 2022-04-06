@@ -103,7 +103,7 @@ export default {
         this.$toastUtil.showMessage('未选择可见性分析规划时间！', 'error')
         return
       }
-      if (!this.orbit.type) {
+      if (!this.orbit.data) {
         this.$toastUtil.showMessage('未选择可见性分析轨道！', 'error')
         return
       }

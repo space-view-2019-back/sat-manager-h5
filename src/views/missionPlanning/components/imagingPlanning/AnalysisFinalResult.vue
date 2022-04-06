@@ -11,6 +11,14 @@
         <span>
           当前选中了<span class="color">{{ table.selectedNum }}</span>项
         </span>
+
+        <div style="display: flex;align-items: center">
+          <div style="width: 10px;height: 10px;background: #FFA2A2;margin-right: 5px"/>
+          <div style="margin-right: 10px">存在冲突任务</div>
+          <div style="width: 10px;height: 10px;background: #8FBC8F;margin-left: 10px;margin-right: 5px"/>
+          <div style="margin-right: 10px">完成设置任务</div>
+        </div>
+
         <span class="tips-buttons">
           <el-button
             class="tips-button"
@@ -570,7 +578,7 @@ export default {
 
   /* 已设置的任务 */
   .configured-task {
-    background: #8fbc8f !important;
+    background: #8FBC8F !important;
   }
 
   /* 冲突任务 */
