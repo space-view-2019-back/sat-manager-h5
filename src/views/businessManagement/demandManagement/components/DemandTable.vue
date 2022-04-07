@@ -13,26 +13,37 @@
           width="55">
         </el-table-column>
         <el-table-column
+          align="center"
           prop="name"
           label="需求名称"
-          width="150">
+          width="100">
         </el-table-column>
         <el-table-column
+          align="center"
           prop="frequency"
           label="频次要求"
           width="70">
         </el-table-column>
         <el-table-column
+          align="center"
+          prop="lateralSwingAngle"
+          label="侧摆角要求"
+          width="80">
+        </el-table-column>
+        <el-table-column
+          align="center"
           prop="cloudPercent"
           label="云量限制"
           width="70">
         </el-table-column>
         <el-table-column
+          align="center"
           prop="priority"
           label="任务优先级"
           width="80">
         </el-table-column>
         <el-table-column
+          align="center"
           prop="createTime"
           label="提交时间">
         </el-table-column>

@@ -136,6 +136,10 @@
             </el-option>
           </el-select>
         </el-form-item>
+        <el-form-item label="侧摆角要求" :label-width="formLabelWidth" prop="lateralSwingAngle">
+          <el-input style="width: 90%" v-model.number="demandForm.lateralSwingAngle"
+                    :placeholder="'侧摆角要求'"></el-input>
+        </el-form-item>
         <el-form-item label="云量限制" :label-width="formLabelWidth" prop="cloudPercent">
           <el-input style="width: 90%" v-model.number="demandForm.cloudPercent"
                     :placeholder="'云量百分比，0-100，默认为' + defaultCloudPercent"></el-input>
@@ -222,7 +226,8 @@ export default {
         frequency: '',
         geom: '',
         cloudPercent: '',
-        demandDesc: ''
+        demandDesc: '',
+        lateralSwingAngle: ''
       },
       formLabelWidth: '90px',
       // 需求表单校验规则
@@ -286,7 +291,7 @@ export default {
         this.demandForm.geom = JSON.stringify(this.geoJSONObj.geometry)
       }
     },
-    submitDemand () {
+    async submitDemand () {
       this.demandConfirmDialogVisible = false
       let demand = {}
       let queryParam = {}
@@ -294,14 +299,15 @@ export default {
       demand.startTime = dateUtil.formatByDefault(this.demandForm.timeRange[0])
       demand.endTime = dateUtil.formatByDefault(this.demandForm.timeRange[1])
       demand.priority = this.demandForm.priority !== '' ? this.demandForm.priority : this.defaultPriority // 未填写则取默认值
+      demand.lateralSwingAngle = this.demandForm.lateralSwingAngle
       demand.cloudPercent = this.demandForm.cloudPercent !== '' ? this.demandForm.cloudPercent : this.defaultCloudPercent // 未填写则取默认值
       demand.frequency = this.demandForm.frequency
       demand.geom = this.demandForm.geom
       demand.demandDesc = this.demandForm.demandDesc
       queryParam.demand = demand
       queryParam.satelliteIds = this.demandForm.selectedSatIds
-      DemandModel.saveOrUpdate(queryParam)
-      this.$refs.demandTable.queryDemandList()
+      await DemandModel.saveOrUpdate(queryParam)
+      await this.$refs.demandTable.queryDemandList()
     },
     cancelDemandSubmit () {
       this.demandConfirmDialogVisible = false
