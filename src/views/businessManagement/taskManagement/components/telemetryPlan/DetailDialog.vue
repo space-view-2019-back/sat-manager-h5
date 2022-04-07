@@ -131,6 +131,7 @@ import enums from '../../enums/enums'
 import RealTimeFrame from './RealTimeFrame'
 import InstructionSteps from './InstructionSteps'
 import TelemetryPlanModel from 'api/sat-task/TelemetryPlanModel'
+import TelemetryFrameModel from 'api/sat-telemetry/TelemetryFrameModel'
 import InstructionPicker from 'components/InstructionPicker'
 
 export default {
@@ -162,7 +163,7 @@ export default {
       this.getPlanInstructions()
     },
     async getFrameQuality () {
-      let promise = await TelemetryPlanModel.getFrameQuality(this.plan.id)
+      let promise = await TelemetryFrameModel.getFrameQuality(this.plan.id)
       this.frameQuality.summary = promise.data.info
     },
     async getPlanInstructions () {
