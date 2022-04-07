@@ -79,6 +79,13 @@ instance.interceptors.request.use(async config => {
     if (promise.data.status) {
       token = promise.data.info
       config.headers.Authorization = token.replaceAll('"', '')
+    } else {
+      /* 数据平台token请求失败，取消当前请求 */
+      let source = axios.CancelToken.source()
+      config.cancelToken = source.token
+      source.cancel('请求已取消！')
+      prompt.showErrorMessage('数据平台token获取失败！')
+      return config
     }
   }
 

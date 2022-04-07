@@ -79,13 +79,8 @@ export default {
     },
     async queryDemandList () {
       let queryCondition = {}
-      let demandList = []
       let promise = await DemandModel.queryDemandList(queryCondition)
-      let res = promise.data.info
-      for (let i in res) {
-        demandList = demandList.concat(res[i])
-      }
-      this.demandList = demandList
+      this.demandList = promise.data.info
       this.tableItemKey = Math.random()
     },
     initSelectShp (formerDemandSelection, afterDemandSelection) {
