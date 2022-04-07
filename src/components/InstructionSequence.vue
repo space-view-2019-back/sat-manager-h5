@@ -242,13 +242,16 @@ export default {
     })
   },
   watch: {
-    satellite (newSat, oldSat) {
-      let satId = newSat.id
-      if (!satId) {
-        return
+    satellite: {
+      immediate: true,
+      handler (newSat, oldSat) {
+        let satId = newSat.id
+        if (!satId) {
+          return
+        }
+        /* 更新快速序列 */
+        this.queryInsSequence()
       }
-      /* 更新快速序列 */
-      this.queryInsSequence()
     }
   }
 }
