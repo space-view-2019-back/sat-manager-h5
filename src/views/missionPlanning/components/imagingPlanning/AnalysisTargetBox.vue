@@ -45,7 +45,7 @@
       stripe beautify-table
       :edit-config="{trigger: 'click', mode: 'cell'}"
       v-loading="loading.isLoading"
-      :element-loading-text="`目标初步可见性分析中，当前进度 ${loading.progress} ...`"
+      :element-loading-text="`目标初步可见性分析中...`"
       element-loading-spinner="el-icon-loading"
       element-loading-background="rgba(255, 255, 255, 0.9)">
       <ux-table-column align="center" type="checkbox" width="35"/>
@@ -80,19 +80,19 @@
           {{ row.priority || '-' }}
         </template>
       </ux-table-column>
-      <ux-table-column align="center" title="频次要求" width="75">
+      <ux-table-column align="center" title="频次要求" width="85">
         <template slot-scope="{ row }">
-          {{ row.frequency || '-' }}
+          {{ row.frequency ? `${row.frequency}小时/次` : '-' }}
         </template>
       </ux-table-column>
       <ux-table-column align="center" title="侧摆要求" width="75">
         <template slot-scope="{ row }">
-          {{ row.sideSwing || '-' }}
+          {{ row.lateralSwingAngle ? `${row.lateralSwingAngle}°` : '-' }}
         </template>
       </ux-table-column>
       <ux-table-column align="center" title="云量要求" width="75">
         <template slot-scope="{ row }">
-          {{ row.cloudData || '-' }}
+          {{ row.cloudPercent ? `${row.cloudPercent}%` : '-' }}
         </template>
       </ux-table-column>
       <ux-table-column align="center" title="用户" width="75">
@@ -143,7 +143,7 @@
             size="mini"
             type="text"
             style="margin-left: 6px;"
-            :disabled="!row.type==='手动框选'"
+            :disabled="row.type==='需求目标'"
             @click="saveDemand(row)">
             添加需求
           </el-button>
@@ -179,8 +179,7 @@ export default {
         currentRow: null // 当前正在操作的row
       },
       loading: {
-        isLoading: false, // 是否正在进行粗分析,
-        progress: '0/0' // 可见性分析进度
+        isLoading: false // 是否正在进行粗分析
       }
     }
   },
@@ -249,15 +248,12 @@ export default {
         }
       }
 
-      /* 开始分析 */
+      /* 生成粗分析接口入参 */
       let satelliteId = this.satellite.id
       this.loading.isLoading = true
-      let roughList = [] // 初步分析结果
+      let params = []
       for (let i = 0, len = selectedTargets.length; i < len; i++) {
         const target = selectedTargets[i]
-        // 设置当前分析进度
-        this.setLoadingProgress(i + 1, len)
-
         // 生成 satelliteIdTleMap
         let satelliteIdTleMap = {}
         if (['1', '2'].includes(target.orbit.type.toString())) {
@@ -265,9 +261,9 @@ export default {
             satelliteIdTleMap[satelliteId] = target.orbit.data
           }
         }
-
         // 接口入参
-        let params = {
+        params.push({
+          key: target.key,
           satelliteIds: [satelliteId],
           satelliteIdTleMap: satelliteIdTleMap,
           target: geojsonRewind({
@@ -276,23 +272,30 @@ export default {
           }),
           scheduledStartTime: target.timeRange[0],
           scheduledEndTime: target.timeRange[1]
-        }
+        })
+      }
 
-        // 接口调用
-        const promise = await OrekitModel.analyseAreaVisibilityWidely(params)
-        if (!promise.data.status) {
-          this.$toastUtil.showErrorMessage(`目标“${target.name}”初步分析失败！原因：${promise.data.msg}`)
-          this.loading.isLoading = false
+      /* 接口调用 */
+      const promise = await OrekitModel.analyseAreaVisibilityWidelyBatch(params)
+
+      /* 失败结果处理 */
+      if (!promise.data.status) {
+        this.$toastUtil.showErrorMessage(`初步分析失败！原因：${promise.data.msg}`)
+        this.loading.isLoading = false
+        return
+      }
+
+      /* 返回结果存储与处理 */
+      let targetSatVisibleDetailMap = promise.data.info
+      let roughList = [] // 初步分析结果
+      for (let i = 0, len = selectedTargets.length; i < len; i++) {
+        const target = selectedTargets[i]
+        let satVisibleDetailMap = targetSatVisibleDetailMap[target.key]
+        if (!satVisibleDetailMap) {
           continue
         }
 
-        // 返回结果存储与处理
-        let visibleDetails = promise.data.info[satelliteId]
-        if (!visibleDetails) {
-          this.$toastUtil.showErrorMessage(`目标"${target.name}"不可见`)
-          continue
-        }
-        visibleDetails.forEach((visibleDetail, index) => {
+        satVisibleDetailMap[satelliteId].forEach((visibleDetail, index) => {
           let cloneTarget = cloneDeep(target)
           cloneTarget.key = this.$fun.getSnowFlakeId()
           cloneTarget.targetKey = target.key
@@ -307,10 +310,10 @@ export default {
       this.loading.isLoading = false
       if (!roughList.length) {
         this.$toastUtil.showErrorMessage('所有目标区域不可见！')
-      } else {
-        this.$EventBus.$emit('changeCurrentStep', 1)
-        store.commit('imagingPlanning/SET_ROUGH_LIST', roughList)
+        return
       }
+      this.$EventBus.$emit('changeCurrentStep', 1)
+      store.commit('imagingPlanning/SET_ROUGH_LIST', roughList)
     },
     showOrbitSelectPage (row) {
       if (!row.timeRange || row.timeRange.length !== 2) {
@@ -334,9 +337,6 @@ export default {
       this.$nextTick(() => {
         this.table.height = document.getElementsByClassName('analysis-target-select')[0].offsetHeight - 40
       })
-    },
-    setLoadingProgress (current, total) {
-      this.loading.progress = `${current}/${total}`
     }
   },
   computed: {

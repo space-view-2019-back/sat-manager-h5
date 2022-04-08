@@ -71,6 +71,11 @@
           {{ row.visibleDetail.duration }}秒
         </template>
       </ux-table-column>
+      <ux-table-column align="center" title="升降轨" min-width="120">
+        <template slot-scope="{row}">
+          {{ row.visibleDetail.isRising ? '升轨' : '降轨' }}
+        </template>
+      </ux-table-column>
       <ux-table-column align="center" title="云量要求" min-width="75">
         <template slot-scope="{row}">
           {{ row.cloudData || '-' }}

@@ -4,7 +4,16 @@
     <div id="map-container"/>
 
     <!-- 地点搜索框 -->
-    <search-bar class="map-box__search-bar"/>
+    <search-bar class="search-bar"/>
+
+    <!-- 需求展示 -->
+    <demand-box class="demand-box"/>
+
+    <!-- 经纬度显示 -->
+    <div class="latlng-box">
+      <p>经度：{{ latlng.lng.toFixed(2) }}°</p>
+      <p>纬度：{{ latlng.lat.toFixed(2) }}°</p>
+    </div>
   </div>
 </template>
 
@@ -16,19 +25,25 @@ import L from 'leaflet' // 高德经纬度转化
 import { mapState } from 'vuex'
 import { cloneDeep } from 'lodash'
 import SearchBar from './SearchBar'
+import DemandBox from './DemandBox'
 
 require('leaflet-draw')
 
+let map = null // leaflet挂载对象
+let featureGroup = null // map上的featureGroup
 export default {
   name: 'mapBox',
   components: {
-    SearchBar
+    SearchBar,
+    DemandBox
   },
   data () {
     return {
       isClose: false,
-      map: null, // leaflet挂载对象
-      featureGroup: null, // map上的featureGroup
+      latlng: {
+        lng: 0,
+        lat: 0
+      },
       mapOpt: {
         zoom: 7,
         zoomControl: false, // + -放大缩小图标是否显示
@@ -50,19 +65,18 @@ export default {
      * 初始化地图
      */
     initMap () {
-      this.map = L.map('map-container', this.mapOpt)
+      map = L.map('map-container', this.mapOpt)
 
       /* 设置地图区域选择的提示语 */
       this.setDrawTooltip()
 
       /* 加载地图 第一层为矢量图层，第二层为矢量标注图层 */
-      L.tileLayer(this.$var.baseUrl.tianditu.vec).addTo(this.map)
-      L.tileLayer(this.$var.baseUrl.tianditu.cva).addTo(this.map)
+      L.tileLayer(this.$var.baseUrl.tianditu.vec).addTo(map)
+      L.tileLayer(this.$var.baseUrl.tianditu.cva).addTo(map)
 
       /* 插件配置及挂载 */
-      let featureGroup = new L.FeatureGroup() // 图上已绘制的图型\
-      this.featureGroup = featureGroup
-      this.map.addLayer(featureGroup)
+      featureGroup = new L.FeatureGroup() // 图上已绘制的图型\
+      map.addLayer(featureGroup)
       let drawControl = new L.Control.Draw({
         // 禁用直线 定位点 圆形 圆定位点
         draw: {
@@ -75,19 +89,23 @@ export default {
           featureGroup: featureGroup
         }
       })
-      this.map.addControl(drawControl)
+      map.addControl(drawControl)
 
       /* 恢复用户缓存中历史目标点 */
       /* 存在Bug，缓存中恢复出的target无法edit或delete */
       this.recoveryCachedTarget()
 
+      map.on('mousemove', (e) => {
+        this.latlng = e.latlng
+      })
+
       /* 设置图型绘制触发事件 */
       // 绘制图形结束触发事件
-      this.map.on(L?.Draw.Event.CREATED, e => this.onDrawCreated(e, featureGroup))
+      map.on(L?.Draw.Event.CREATED, e => this.onDrawCreated(e, featureGroup))
       // 删除绘制图型触发事件
-      this.map.on(L?.Draw.Event.DELETED, e => this.onDrawDeleted(e))
+      map.on(L?.Draw.Event.DELETED, e => this.onDrawDeleted(e))
       // 图形已编辑并保存
-      this.map.on(L?.Draw.Event.EDITED, e => this.onDrawEdited(e))
+      map.on(L?.Draw.Event.EDITED, e => this.onDrawEdited(e))
     },
     /**
      * 设置地图区域选择的提示语
@@ -128,25 +146,24 @@ export default {
           layer = L.polygon([target.latlngArr], {
             color: '#ff0000',
             weight: 1
-          }).addTo(this.map)
+          }).addTo(map)
             .bindPopup(target.name)
         } else if (target.layerType === 'rectangle') {
           /* 绘制正方形 */
           layer = L.rectangle(target.latlngArr, {
             color: '#ff0000',
             weight: 1
-          }).addTo(this.map)
+          }).addTo(map)
             .bindPopup(target.name)
         }
 
         /* 将恢复出的图层加到feature，这样才能编辑或删除 */
         if (layer) {
-          this.featureGroup.addLayer(layer)
+          featureGroup.addLayer(layer)
         }
 
         /* 统一target与新绘制node的_leaflet_id */
         target._leaflet_id = layer?._leaflet_id
-        target.description = '缓存中用户框选区域'
       })
       store.commit('imagingPlanning/SET_TARGET_LIST', targetList)
     },
@@ -199,7 +216,7 @@ export default {
       /* 保存数据 */
       const items = [...this.targetList, newTarget]
       store.commit('imagingPlanning/SET_TARGET_LIST', items)
-      this.map.addLayer(layer)
+      map.addLayer(layer)
 
       /* 显示TargetBox */
       store.commit('taskManagement/TOGGLE_ANALYSIS_BOX_COLLAPSE', true)
@@ -256,13 +273,13 @@ export default {
      */
     onClickLocation (tip) {
       let location = tip.location
-      let maxZoom = this.map.getMaxZoom()
+      let maxZoom = map.getMaxZoom()
       let latLng = [location[1], location[0]]
       let marker = L.marker(latLng)
       marker.bindPopup(tip.name).openPopup()
-      marker.addTo(this.map)
+      marker.addTo(map)
       // 跳转到指定坐标
-      this.map.flyTo(latLng, maxZoom, {})
+      map.flyTo(latLng, maxZoom, {})
     },
     /**
      * 根据_leaflet_id移除地图上的layer
@@ -271,11 +288,11 @@ export default {
       if (!leafletId) {
         return
       }
-      let layer = this.map.attributionControl._map._layers[leafletId]
+      let layer = map.attributionControl._map._layers[leafletId]
       if (!layer) {
         return
       }
-      this.map.removeLayer(layer)
+      map.removeLayer(layer)
     },
     /**
      * 为AnalysisRoughResult页面绘制成像可见区域
@@ -316,7 +333,7 @@ export default {
               }
             }
           ).bindPopup(`${descriptionMap[geoJsonName]}：${roughResult.name}`)
-            .addTo(this.map)
+            .addTo(map)
           const { _leaflet_id: leafletId } = layer
           layerLeafletIds.push(leafletId)
         })
@@ -364,7 +381,7 @@ export default {
               }
             }
           ).bindPopup(`${descriptionMap[geoJsonName]}：${detailedResult.name}`)
-            .addTo(this.map)
+            .addTo(map)
           const { _leaflet_id: leafletId } = layer
           layerLeafletIds.push(leafletId)
         })
@@ -412,7 +429,7 @@ export default {
               }
             }
           ).bindPopup(`${descriptionMap[geoJsonName]}：${finalResult.name}`)
-            .addTo(this.map)
+            .addTo(map)
           const { _leaflet_id: leafletId } = layer
           layerLeafletIds.push(leafletId)
         })
@@ -422,6 +439,72 @@ export default {
       store.commit('imagingPlanning/SET_FINAL_LIST', finalList)
     },
     /**
+     * 添加需求目标到targetList
+     */
+    addDemandTarget (demand) {
+      /* 绘制需求框选区域 */
+      const geom = JSON.parse(demand.geom)
+      const geoJson = {
+        type: 'FeatureCollection',
+        features: [geom]
+      }
+      let demandName = demand.name
+      let layer = L.geoJSON(geoJson, {
+          style: () => {
+            return {
+              color: '#92b9f1',
+              weight: 4
+            }
+          }
+        }
+      ).bindPopup(`${demandName}`)
+        .addTo(map)
+
+      /* 组装target */
+      layer = layer._layers[Object.keys(layer._layers)[0]]
+      let {
+        _leaflet_id: leafletId,
+        _latlngs: latlngs
+      } = layer
+      // 获取经纬度数组
+      const latlngArr = []
+      latlngs[0].forEach(v => {
+        const newArr = [v.lat, v.lng]
+        latlngArr.push(newArr)
+      })
+      // 获取layer的GeoJson
+      const layerGeoJson = layer.toGeoJSON()
+      layerGeoJson.geometry.coordinates[0].reverse()
+
+      let newTarget = {
+        key: this.$fun.getSnowFlakeId(), // 生成一个唯一id
+        _leaflet_id: leafletId,
+        type: '需求目标',
+        name: demandName,
+        description: demand.demandDesc,
+        createTime: this.$dateUtil.getCurrentTime(),
+        latlngArr: latlngArr,
+        layerType: layer.feature.geometry.type.toLowerCase(),
+        geoJson: layerGeoJson,
+        userName: this.nickname,
+        timeRange: this.taskTime,
+        orbit: cloneDeep(this.orbit),
+        priority: demand.priority,
+        frequency: demand.frequency,
+        cloudPercent: demand.cloudPercent,
+        lateralSwingAngle: demand.lateralSwingAngle,
+        demandDetail: demand
+      }
+
+      /* 保存数据 */
+      const items = [...this.targetList, newTarget]
+      store.commit('imagingPlanning/SET_TARGET_LIST', items)
+      map.addLayer(layer)
+
+      /* 显示TargetBox */
+      store.commit('taskManagement/TOGGLE_ANALYSIS_BOX_COLLAPSE', true)
+    },
+    /**
      * 通过EventBus对外暴露接口
      */
     registerOnEventBus () {
@@ -429,6 +512,7 @@ export default {
       this.$EventBus.$on('paintRoughVisibleAreas', (paintKeys) => this.paintRoughVisibleAreas(paintKeys))
       this.$EventBus.$on('paintDetailedVisibleAreas', (paintKeys) => this.paintDetailedVisibleAreas(paintKeys))
       this.$EventBus.$on('paintFinalVisibleAreas', (paintKeys) => this.paintFinalVisibleAreas(paintKeys))
+      this.$EventBus.$on('addDemandTarget', (demand) => this.addDemandTarget(demand))
     },
     /**
      * 销毁EventBus中对外暴露的接口
@@ -438,6 +522,7 @@ export default {
       this.$EventBus.$off('paintRoughVisibleAreas')
       this.$EventBus.$off('paintDetailedVisibleAreas')
       this.$EventBus.$off('paintFinalVisibleAreas')
+      this.$EventBus.$off('addDemandTarget')
     }
   },
   computed: {
@@ -454,7 +539,7 @@ export default {
 }
 </script>
 
-<style lang="scss">
+<style rel="stylesheet/scss" lang="scss" scoped>
 $searchBarWidth: 400px;
 
 .map-box {
@@ -469,7 +554,7 @@ $searchBarWidth: 400px;
   }
 
   /* 地点搜索框 */
-  .map-box__search-bar {
+  .search-bar {
     width: $searchBarWidth;
     position: absolute;
     top: 10px;
@@ -477,36 +562,18 @@ $searchBarWidth: 400px;
     z-index: 999;
   }
 
-  .map-table-view {
+  /* 需求展示 */
+  .demand-box {
+    width: $searchBarWidth;
+    height: 400px;
     position: absolute;
-    top: 0;
-    right: 10px;
+    top: 54px;
+    left: 50px;
     z-index: 998;
-    background-color: rgba(255, 255, 255, 0.6);
-    width: 520px;
-    transition: all .5s;
-
-    .map-table-view-box {
-      padding: 20px;
-      overflow: hidden;
-      max-height: 800px;
-      transition: all .5s;
-    }
-
-    .map-close {
-      padding: 0 !important;
-      max-height: 0 !important;
-    }
-
-    .tab-btn {
-      text-align: center;
-      background-color: #ffffff;
-      cursor: pointer;
-    }
   }
 
   /* leaflet相关样式 */
-  .leaflet-control-container {
+  /deep/ .leaflet-control-container {
     /* leaflet工具栏 */
     .leaflet-left {
       left: 0;
@@ -518,6 +585,20 @@ $searchBarWidth: 400px;
       display: none;
     }
   }
+}
+
+.latlng-box {
+  position: absolute;
+  z-index: 1000;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  right: 8px;
+  bottom: 5px;
+  font-size: 13px;
+  background-color: #FFFFFFB5;
+  padding: 2px 8px;
+  border-radius: 3px;
 }
 
 .sr-only {

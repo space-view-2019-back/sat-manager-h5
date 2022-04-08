@@ -28,10 +28,9 @@ export default {
     return axios.postJson(`${globalVariable.baseUrl.satManager}/sat-orekit/orekit/analyseAreaVisibility`, JSON.stringify(params))
   },
   /**
-   * 范围分析区域目标可见性分析接口
+   * 范围分析区域目标可见性分析接口（批量）
    */
-  analyseAreaVisibilityWidely (params) {
-    return axios.postJson(`${globalVariable.baseUrl.satManager}/sat-orekit/orekit/analyseAreaVisibilityWidely`, JSON.stringify(params))
+  analyseAreaVisibilityWidelyBatch (params) {
+    return axios.postJson(`${globalVariable.baseUrl.satManager}/sat-orekit/orekit/analyseAreaVisibilityWidelyBatch`, JSON.stringify(params))
   }
-
 }

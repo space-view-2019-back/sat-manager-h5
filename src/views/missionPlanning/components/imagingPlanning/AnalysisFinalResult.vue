@@ -265,7 +265,8 @@ export default {
             rollAngle: settings?.taskRow.yawAngle,
             headingAngle: settings?.taskRow.headingAngle,
             pitchAngle: settings?.taskRow.pitchAngle,
-            dataTransmissionTaskIds: Array.from(result.dataTransmissionTaskIds).join(',')
+            dataTransmissionTaskIds: result.dataTransmissionTaskIds ? Array.from(result.dataTransmissionTaskIds).join(',') : undefined,
+            demandId: result.demandDetail?.id
           }
           imagingTaskParams.push({
             presetId: result.key,

@@ -102,6 +102,11 @@
           {{ '-' }}
         </template>
       </ux-table-column>
+      <ux-table-column align="center" title="侧摆要求" width="75">
+        <template slot-scope="{ row }">
+          {{ row.lateralSwingAngle ? `${row.lateralSwingAngle}°` : '-' }}
+        </template>
+      </ux-table-column>
       <ux-table-column align="center" title="侧摆角" width="105">
         <template slot-scope="{row}">
           <div
