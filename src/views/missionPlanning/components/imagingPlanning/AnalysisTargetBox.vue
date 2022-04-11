@@ -95,7 +95,7 @@
           {{ row.cloudPercent ? `${row.cloudPercent}%` : '-' }}
         </template>
       </ux-table-column>
-      <ux-table-column align="center" title="用户" width="75">
+      <ux-table-column align="center" title="用户" width="65">
         <template slot-scope="{ row }">
           {{ row.userName || '-' }}
         </template>

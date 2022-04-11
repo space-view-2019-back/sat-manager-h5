@@ -76,7 +76,7 @@ $analysisBoxHeight: 400px;
   width: $analysisBoxWidth;
   height: $analysisBoxHeight;
   position: absolute;
-  bottom: 5px;
+  bottom: 1px;
   z-index: 998;
   left: calc(50% - #{$analysisBoxWidth} / 2);
 }

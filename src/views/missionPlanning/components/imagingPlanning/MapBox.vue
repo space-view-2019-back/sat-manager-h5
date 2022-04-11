@@ -574,7 +574,7 @@ export default {
         geoJson: layerGeoJson,
         userName: this.nickname,
         timeRange: this.taskTime,
-        orbit: cloneDeep(this.orbit),
+        orbit: cloneDeep(this.orbit)
       }
 
       /* 保存数据 */

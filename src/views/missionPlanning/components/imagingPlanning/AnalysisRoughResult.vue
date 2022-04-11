@@ -50,7 +50,7 @@
       <ux-table-column
         align="center"
         title="结果名称"
-        min-width="100"
+        min-width="130"
         :edit-render="{autofocus: '.el-input__inner'}">
         <template v-slot="{ row }">
           {{ row.name }}
@@ -91,7 +91,7 @@
           {{ '-' }}
         </template>
       </ux-table-column>
-      <ux-table-column align="center" title="操作" width="120">
+      <ux-table-column align="center" title="操作" width="90">
         <template slot-scope="{row}">
           <el-button
             size="mini"

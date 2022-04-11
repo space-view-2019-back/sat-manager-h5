@@ -163,10 +163,10 @@ $searchInputML: 18px;
 
   /deep/ .el-input__inner {
     border-radius: 25px;
+  }
 
-    /deep/ .el-input__icon {
-      line-height: 36px;
-    }
+  /deep/ .el-input__icon {
+    line-height: 32px;
   }
 
   .analysis-button {

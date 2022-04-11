@@ -74,6 +74,7 @@ export default {
     padding-top: 5px;
     height: 55px;
     background-color: #E0D7D790;
+    backdrop-filter: blur(1px);
   }
 
   .analysis-box {
