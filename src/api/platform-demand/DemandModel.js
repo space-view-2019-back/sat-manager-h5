@@ -4,18 +4,16 @@ import globalVariable from 'utils/globalVariable'
 export default {
   /**
    * 需求提交或更新，用于用户需求的提交和更新
-   * @param insertCondition 提交内容
+   * @param params 提交内容
    */
-  saveOrUpdate (insertCondition) {
-    return axios.post(`${globalVariable.baseUrl.dataPlatform}/demand/saveDemand`, {
-      insertCondition: JSON.stringify(insertCondition)
-    })
+  saveDemand (params) {
+    return axios.postJson(`${globalVariable.baseUrl.dataPlatform}/demand/saveDemand`, params)
   },
   /**
    * 查询用户提交的任务需求
    * @param queryCondition 查询条件
    */
-  queryDemandList (queryCondition) {
+  queryDemand (queryCondition) {
     return axios.post(`${globalVariable.baseUrl.dataPlatform}/demand/queryDemand`, {
       queryCondition: JSON.stringify(queryCondition)
     })
@@ -24,7 +22,7 @@ export default {
    * 删除用户需求
    * @param demandIds [] 需要删除的需求ID数组
    */
-  deleteDemandList (demandIds) {
+  deleteDemand (demandIds) {
     return axios.post(`${globalVariable.baseUrl.dataPlatform}/demand/deleteDemand`, {
       demandIds: demandIds
     })

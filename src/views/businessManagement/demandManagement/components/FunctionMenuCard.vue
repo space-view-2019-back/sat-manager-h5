@@ -294,7 +294,6 @@ export default {
     async submitDemand () {
       this.demandConfirmDialogVisible = false
       let demand = {}
-      let queryParam = {}
       demand.name = this.demandForm.name
       demand.startTime = dateUtil.formatByDefault(this.demandForm.timeRange[0])
       demand.endTime = dateUtil.formatByDefault(this.demandForm.timeRange[1])
@@ -304,10 +303,9 @@ export default {
       demand.frequency = this.demandForm.frequency
       demand.geom = this.demandForm.geom
       demand.demandDesc = this.demandForm.demandDesc
-      queryParam.demand = demand
-      queryParam.satelliteIds = this.demandForm.selectedSatIds
-      await DemandModel.saveOrUpdate(queryParam)
-      await this.$refs.demandTable.queryDemandList()
+      demand.satelliteIds = this.demandForm.selectedSatIds
+      await DemandModel.saveDemand(demand)
+      await this.$refs.demandTable.queryDemand()
     },
     cancelDemandSubmit () {
       this.demandConfirmDialogVisible = false

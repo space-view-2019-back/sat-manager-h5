@@ -10,10 +10,13 @@
     <demand-box class="demand-box"/>
 
     <!-- 经纬度显示 -->
-    <div class="latlng-box">
+    <div class="latlng-display-box">
       <p>经度：{{ latlng.lng.toFixed(2) }}°</p>
       <p>纬度：{{ latlng.lat.toFixed(2) }}°</p>
     </div>
+
+    <!-- 自定义工具栏—— -->
+    <lat-lng-input-box class="latlng-input-box"/>
   </div>
 </template>
 
@@ -26,16 +29,19 @@ import { mapState } from 'vuex'
 import { cloneDeep } from 'lodash'
 import SearchBar from './SearchBar'
 import DemandBox from './DemandBox'
+import LatLngInputBox from './LatLngInputBox'
+import geojsonRewind from 'geojson-rewind'
 
 require('leaflet-draw')
 
 let map = null // leaflet挂载对象
-let featureGroup = null // map上的featureGroup
+let featureGroup = null // 可被编辑的layer
 export default {
   name: 'mapBox',
   components: {
     SearchBar,
-    DemandBox
+    DemandBox,
+    LatLngInputBox
   },
   data () {
     return {
@@ -101,7 +107,7 @@ export default {
 
       /* 设置图型绘制触发事件 */
       // 绘制图形结束触发事件
-      map.on(L?.Draw.Event.CREATED, e => this.onDrawCreated(e, featureGroup))
+      map.on(L?.Draw.Event.CREATED, e => this.onDrawCreated(e))
       // 删除绘制图型触发事件
       map.on(L?.Draw.Event.DELETED, e => this.onDrawDeleted(e))
       // 图形已编辑并保存
@@ -172,7 +178,7 @@ export default {
      * The type of layer this is. One of: `polyline`; `polygon`; `rectangle`; `circle`; `marker`
      * Triggered when a new vector or marker has been created.
      */
-    onDrawCreated (e, featureGroup) {
+    onDrawCreated (e) {
       /* 将layer添加到featureGroup来获取_leaflet_id */
       featureGroup.addLayer(e.layer)
 
@@ -441,7 +447,7 @@ export default {
     /**
      * 添加需求目标到targetList
      */
-    addDemandTarget (demand) {
+    addDemandTarget (demand, replaceIndex) {
       /* 绘制需求框选区域 */
       const geom = JSON.parse(demand.geom)
       const geoJson = {
@@ -497,9 +503,84 @@ export default {
       }
 
       /* 保存数据 */
+      let targetList = cloneDeep(this.targetList)
+      if (replaceIndex) {
+        /* 替换原有元素 */
+        this.removeLayer(targetList[replaceIndex]._leaflet_id)
+        targetList.splice(replaceIndex, 1, newTarget)
+        store.commit('imagingPlanning/SET_TARGET_LIST', targetList)
+      } else {
+        targetList.push(newTarget)
+        store.commit('imagingPlanning/SET_TARGET_LIST', targetList)
+      }
+      featureGroup.addLayer(layer)
+
+      /* 显示TargetBox */
+      store.commit('taskManagement/TOGGLE_ANALYSIS_BOX_COLLAPSE', true)
+    },
+    /**
+     * 添加自定义目标到targetList
+     * @param lngLatArr 经度在前，纬度在后的经纬度的double[][]数组
+     */
+    addCustomTarget (lngLatArr) {
+      /* 绘制需求框选区域 */
+      const geoJson = geojsonRewind({
+        type: 'Feature',
+        properties: {},
+        geometry: {
+          type: 'Polygon',
+          coordinates: [
+            lngLatArr
+          ]
+        }
+      })
+      let targetName = '自定义区域'
+      let layer = L.geoJSON(geoJson, {
+          style: () => {
+            return {
+              color: '#92b9f1',
+              weight: 4
+            }
+          }
+        }
+      ).bindPopup(`${targetName}`)
+        .addTo(map)
+
+      /* 组装target */
+      layer = layer._layers[Object.keys(layer._layers)[0]]
+      let {
+        _leaflet_id: leafletId,
+        _latlngs: latlngs
+      } = layer
+      // 获取经纬度数组
+      const latlngArr = []
+      latlngs[0].forEach(v => {
+        const newArr = [v.lat, v.lng]
+        latlngArr.push(newArr)
+      })
+      // 获取layer的GeoJson
+      const layerGeoJson = layer.toGeoJSON()
+      layerGeoJson.geometry.coordinates[0].reverse()
+
+      let newTarget = {
+        key: this.$fun.getSnowFlakeId(), // 生成一个唯一id
+        _leaflet_id: leafletId,
+        type: '手动框选',
+        name: targetName,
+        description: '用户自定义输入目标',
+        createTime: this.$dateUtil.getCurrentTime(),
+        latlngArr: latlngArr,
+        layerType: layer.feature.geometry.type.toLowerCase(),
+        geoJson: layerGeoJson,
+        userName: this.nickname,
+        timeRange: this.taskTime,
+        orbit: cloneDeep(this.orbit),
+      }
+
+      /* 保存数据 */
       const items = [...this.targetList, newTarget]
       store.commit('imagingPlanning/SET_TARGET_LIST', items)
-      map.addLayer(layer)
+      featureGroup.addLayer(layer)
 
       /* 显示TargetBox */
       store.commit('taskManagement/TOGGLE_ANALYSIS_BOX_COLLAPSE', true)
@@ -512,7 +593,8 @@ export default {
       this.$EventBus.$on('paintRoughVisibleAreas', (paintKeys) => this.paintRoughVisibleAreas(paintKeys))
       this.$EventBus.$on('paintDetailedVisibleAreas', (paintKeys) => this.paintDetailedVisibleAreas(paintKeys))
       this.$EventBus.$on('paintFinalVisibleAreas', (paintKeys) => this.paintFinalVisibleAreas(paintKeys))
-      this.$EventBus.$on('addDemandTarget', (demand) => this.addDemandTarget(demand))
+      this.$EventBus.$on('addDemandTarget', (demand, index) => this.addDemandTarget(demand, index))
+      this.$EventBus.$on('addCustomTarget', (lngLatArr) => this.addCustomTarget(lngLatArr))
     },
     /**
      * 销毁EventBus中对外暴露的接口
@@ -523,6 +605,7 @@ export default {
       this.$EventBus.$off('paintDetailedVisibleAreas')
       this.$EventBus.$off('paintFinalVisibleAreas')
       this.$EventBus.$off('addDemandTarget')
+      this.$EventBus.$off('addCustomTarget')
     }
   },
   computed: {
@@ -565,7 +648,7 @@ $searchBarWidth: 400px;
   /* 需求展示 */
   .demand-box {
     width: $searchBarWidth;
-    height: 400px;
+    height: 0;
     position: absolute;
     top: 54px;
     left: 50px;
@@ -577,17 +660,22 @@ $searchBarWidth: 400px;
     /* leaflet工具栏 */
     .leaflet-left {
       left: 0;
-      top: 0;
+      top: 30px;
     }
 
     /* 隐藏leaflet商标 */
     .leaflet-control-attribution {
       display: none;
     }
+
+    /* leaflet工具栏 */
+    .leaflet-draw-toolbar {
+      border: 1px solid rgba(0, 0, 0, 0.2);
+    }
   }
 }
 
-.latlng-box {
+.latlng-display-box {
   position: absolute;
   z-index: 1000;
   display: flex;
@@ -599,6 +687,13 @@ $searchBarWidth: 400px;
   background-color: #FFFFFFB5;
   padding: 2px 8px;
   border-radius: 3px;
+}
+
+.latlng-input-box {
+  position: absolute;
+  z-index: 1000;
+  left: 10px;
+  top: 10px;
 }
 
 .sr-only {

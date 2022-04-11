@@ -64,38 +64,51 @@ export default {
       isVisible: false,
       table: {
         data: [],
-        height: 400
+        height: 360
       }
     }
   },
   mounted () {
-
+    this.$EventBus.$on('updateAndAddToTarget', async (targetKey, demand) => {
+      await this.queryDemand()
+      let index = this.targetList.findIndex(e => e.key === targetKey)
+      if (index === -1) {
+        return
+      }
+      let findDemand = this.table.data.find(e => e.startTime === demand.startTime && e.endTime === demand.endTime && e.geom && demand.geom)
+      if (!findDemand) {
+        return
+      }
+      this.addToTarget(findDemand, index)
+    })
   },
   beforeDestroy () {
+    this.$EventBus.$off('updateAndAddToTarget')
   },
   methods: {
     toggleDemandTableVisible () {
       this.isVisible = !this.isVisible
     },
-    async queryDemandList (satelliteId) {
-      let queryCondition = { satelliteId: satelliteId }
-      let promise = await DemandModel.queryDemandList(queryCondition)
+    async queryDemand () {
+      let queryCondition = { satelliteId: this.satellite.id }
+      let promise = await DemandModel.queryDemand(queryCondition)
       this.table.data = promise.data.info
     },
-    addToTarget (row) {
-      this.$EventBus.$emit('addDemandTarget', row)
+    addToTarget (row, index) {
+      this.$EventBus.$emit('addDemandTarget', row, index)
     }
   },
   computed: {
     ...mapState({
-      satellite: state => state.missionPlanning.satellite
+      satellite: state => state.missionPlanning.satellite,
+      targetList: state => state.imagingPlanning.targetList
     })
   },
   watch: {
     'satellite.id': {
       immediate: true,
       handler (newVal, oldVal) {
-        this.queryDemandList(newVal)
+        this.queryDemand()
       }
     }
   }
@@ -104,6 +117,7 @@ export default {
 
 <style rel="stylesheet/scss" lang="scss" scoped>
 $arrowWidth: 18px;
+$tableHeight: 360px;
 
 .demand-box-container {
   position: relative;
@@ -122,7 +136,7 @@ $arrowWidth: 18px;
   }
 
   .hide-arrow {
-    bottom: 0;
+    top: calc(#{$tableHeight} - #{$arrowWidth}) !important;
     transform: rotate(90deg);
     color: white;
   }

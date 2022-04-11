@@ -80,7 +80,7 @@ export default {
     }
   },
   created () {
-    this.queryDemandList()
+    this.queryDemand()
   },
   methods: {
     handleDemandSelectionChange (val) {
@@ -88,9 +88,9 @@ export default {
       this.demandSelection = val
       this.initSelectShp(JSON.parse(formerDemandSelection), val)
     },
-    async queryDemandList () {
+    async queryDemand () {
       let queryCondition = {}
-      let promise = await DemandModel.queryDemandList(queryCondition)
+      let promise = await DemandModel.queryDemand(queryCondition)
       this.demandList = promise.data.info
       this.tableItemKey = Math.random()
     },
@@ -109,7 +109,7 @@ export default {
         this.demandList.splice(this.demandList.indexOf(item), 1)
         deletedIds.push(item.id)
       })
-      DemandModel.deleteDemandList(deletedIds)
+      DemandModel.deleteDemand(deletedIds)
     }
   },
   computed: {

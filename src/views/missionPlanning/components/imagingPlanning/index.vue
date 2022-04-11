@@ -8,11 +8,15 @@
         v-if="collapse.analysisBox"
       />
     </transition>
+
+    <demand-addition-dialog/>
   </div>
 </template>
+
 <script>
 import MapBox from './MapBox.vue'
 import AnalysisBox from './AnalysisBox'
+import DemandAdditionDialog from './DemandAdditionDialog'
 import { mapState } from 'vuex'
 
 export default {
@@ -20,7 +24,8 @@ export default {
   props: ['defaultPageHeight'],
   components: {
     MapBox,
-    AnalysisBox
+    AnalysisBox,
+    DemandAdditionDialog
   },
   mounted () {
     this.onOpen()

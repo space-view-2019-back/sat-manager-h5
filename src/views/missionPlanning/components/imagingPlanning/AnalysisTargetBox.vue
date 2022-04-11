@@ -219,8 +219,8 @@ export default {
       let selectedTargets = this.getSelectedTarget()
       selectedTargets.forEach(target => this.removeTarget(target))
     },
-    saveDemand () {
-      this.$toastUtil.showMessage('功能开发中...')
+    saveDemand (row) {
+      this.$EventBus.$emit('showDemandAdditionDialog', row)
     },
     saveDemandBatch () {
       if (this.loading.isLoading) {
@@ -291,11 +291,12 @@ export default {
       for (let i = 0, len = selectedTargets.length; i < len; i++) {
         const target = selectedTargets[i]
         let satVisibleDetailMap = targetSatVisibleDetailMap[target.key]
-        if (!satVisibleDetailMap) {
+        let visibleDetails = satVisibleDetailMap[satelliteId]
+        if (!satVisibleDetailMap || !visibleDetails) {
           continue
         }
 
-        satVisibleDetailMap[satelliteId].forEach((visibleDetail, index) => {
+        visibleDetails.forEach((visibleDetail, index) => {
           let cloneTarget = cloneDeep(target)
           cloneTarget.key = this.$fun.getSnowFlakeId()
           cloneTarget.targetKey = target.key
