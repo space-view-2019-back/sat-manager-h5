@@ -83,7 +83,7 @@
       </ux-table-column>
       <ux-table-column align="center" title="云量" min-width="75">
         <template slot-scope="{row}">
-          {{ row.visibleDetail.cloudData ? `${row.visibleDetail.cloudData.cloud}%` : '-' }}%
+          {{ row.visibleDetail.cloudData ? `${row.visibleDetail.cloudData.cloud}%` : '-' }}
         </template>
       </ux-table-column>
       <ux-table-column align="center" title="太阳高度角" min-width="95">
