@@ -55,7 +55,9 @@ export default {
     }
   },
   mounted () {
-    this.getAllUserInfos()
+    this.$nextTick(() => {
+      this.getAllUserInfos()
+    })
     this.$EventBus.$on('refreshUserInfo', () => {
       this.getAllUserInfos()
     })
@@ -90,8 +92,7 @@ export default {
   },
   computed: {
     getTableHeight () {
-      let routerViewHeight = document.getElementsByClassName('el-main')[0].offsetHeight
-      return routerViewHeight - 20
+      return document.body.offsetHeight - 68
     }
   }
 }

@@ -15,6 +15,7 @@
           <el-select v-model="form.type">
             <el-option
               v-for="item in form.typeOption"
+              :key="item.type"
               :label="item.description"
               :value="item.type"
             />
