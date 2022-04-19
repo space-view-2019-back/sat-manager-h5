@@ -1,6 +1,6 @@
 <template>
   <div class="common-header-component">
-    <div>
+    <div style="display: flex;justify-content: space-between">
       <div class="put-box"  v-if="isShowButton">
         <slot name="put-box"></slot>
         <div class="put-item">

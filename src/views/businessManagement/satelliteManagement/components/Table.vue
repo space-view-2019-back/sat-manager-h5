@@ -1,14 +1,15 @@
 <template>
-  <div class="satellite-table">
+  <div>
     <u-table
       ref="satelliteTable"
-      height="100%"
+      :height="getTableHeight"
       :data="data"
       v-loading="loading"
       @selection-change="handleSelectionChange"
       :row-height="40"
       style="width: 100%"
-      beautifyTable>
+      beautifyTable
+      size="small">
       <u-table-column type="selection" width="55"/>
       <u-table-column prop="alias" label="卫星代号"/>
       <u-table-column prop="cnName" label="名称" min-width="150"/>
@@ -68,6 +69,11 @@ export default {
       this.data = newData
     }
   },
+  computed: {
+    getTableHeight () {
+      return `${document.body.offsetHeight - 220}px`
+    }
+  },
   data () {
     return {
       checked: true,
@@ -106,7 +112,4 @@ export default {
 </script>
 
 <style>
-.satellite-table {
-  height: calc(100% - 200px);
-}
 </style>
