@@ -8,8 +8,9 @@
       @selection-change="handleSelectionChange"
       :row-height="40"
       style="width: 100%"
+      stripe
       beautifyTable
-      size="small">
+      size="medium">
       <u-table-column type="selection" width="55"/>
       <u-table-column prop="alias" label="卫星代号"/>
       <u-table-column prop="cnName" label="名称" min-width="150"/>
