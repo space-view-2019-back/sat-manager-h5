@@ -226,7 +226,6 @@ export default {
       let searchEndDate = new Date(timeRange[1])
       /* 获取数据总页数 */
       this.chart.page.total = Math.ceil((searchEndDate.getTime() - searchStartDate.getTime()) / (size * 86400000))
-
       /* 根据当前页数计算时间 */
       let startDate = null
       let endDate = null
@@ -238,7 +237,7 @@ export default {
         // 查询查询时间范围
         startDate = searchStartDate
         endDate = this.$dateUtil.getStartOfDay(this.$dateUtil.plusDay(startDate, size))
-        if (searchEndDate.getTime() < endDate.getTime()) {
+        if (endDate.getTime() < searchEndDate.getTime()) {
           /* 如果endTime晚于查询结束时间 */
           endDate = searchEndDate
         }

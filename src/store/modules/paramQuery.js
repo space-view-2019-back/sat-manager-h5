@@ -2,7 +2,7 @@ export default {
   namespaced: true,
   state: {
     satellite: null, // 当前选择的卫星
-    searchCondition: null, // 参数查询或曲线查询的查询条件
+    searchCondition: {}, // 参数查询或曲线查询的查询条件
     displayType: null, // 数据展示形式,table/chart/export
     showGroup: true // 是否不显示分组
   },
