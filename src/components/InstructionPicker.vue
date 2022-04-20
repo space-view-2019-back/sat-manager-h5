@@ -1,5 +1,7 @@
 <template>
   <el-tabs
+    v-loading="isLoading"
+    element-loading-text="拼命加载中..."
     class="tab-container"
     tab-position="left"
     v-model="currentInsType"
@@ -164,6 +166,7 @@ export default {
   },
   data () {
     return {
+      isLoading: false,
       /* 指令类型Arr */
       insTypes: [],
       /* key-指令类型 value-指令Arr 的Map */
@@ -196,6 +199,7 @@ export default {
      * 根据卫星ID获取指令组
      */
     async getInstructionGroup (jumpToFirst = true) {
+      this.isLoading = true
       let res = await InstructionModel.queryInstructionGroupBySatelliteId(this.satelliteId)
       let result = res.data
       if (!result.status) {
@@ -211,6 +215,7 @@ export default {
       }
       this.onCurrentInsTypeChange()
       this.initCategoryOptions()
+      this.isLoading = false
     },
     /**
      * 初始化指令分类
