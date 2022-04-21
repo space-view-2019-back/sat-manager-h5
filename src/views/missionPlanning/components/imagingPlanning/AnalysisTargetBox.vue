@@ -17,12 +17,6 @@
           <el-button
             class="tips-button"
             type="text"
-            @click="saveDemandBatch">
-            添加需求
-          </el-button>
-          <el-button
-            class="tips-button"
-            type="text"
             @click="analysisBatch"
             :loading="loading.loading">
             开始分析
@@ -221,13 +215,6 @@ export default {
     },
     saveDemand (row) {
       this.$EventBus.$emit('showDemandAdditionDialog', row)
-    },
-    saveDemandBatch () {
-      if (this.loading.isLoading) {
-        this.$toastUtil.showErrorMessage('可见性分析中,请勿进行其他操作！')
-        return
-      }
-      this.$toastUtil.showMessage('功能开发中...')
     },
     async analysisBatch () {
       let selectedTargets = this.getSelectedTarget()
