@@ -88,7 +88,7 @@
       </ux-table-column>
       <ux-table-column align="center" title="太阳高度角" min-width="95">
         <template slot-scope="{row}">
-          {{ '-' }}
+          {{ row.visibleDetail.pointSolarInfo ? `${row.visibleDetail.pointSolarInfo.altitude}°` : '-' }}
         </template>
       </ux-table-column>
       <ux-table-column align="center" title="操作" width="90">

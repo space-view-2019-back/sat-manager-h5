@@ -98,6 +98,12 @@ instance.interceptors.request.use(async config => {
 instance.interceptors.response.use(
   // 请求成功
   res => {
+    /* 如果是数据平台请求响应直接放行 */
+    if (res.config.url.includes(globalVariable.baseUrl.dataPlatform)) {
+      return res
+    }
+
+    /* 运管系统请求响应根据返回信息进行处理 */
     if (res.status === 200) {
       let data = res.data
       let {

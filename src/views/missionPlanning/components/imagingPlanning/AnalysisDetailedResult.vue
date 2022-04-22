@@ -94,12 +94,14 @@
       </ux-table-column>
       <ux-table-column align="center" title="云量" width="75">
         <template slot-scope="{row}">
-          {{ row.visibleDetail.cloudData ? `${row.visibleDetail.cloudData.cloud}%` : '-' }}
+          {{ row.visibleDetail && row.visibleDetail.cloudData ? `${row.visibleDetail.cloudData.cloud}%` : '-' }}
         </template>
       </ux-table-column>
       <ux-table-column align="center" title="太阳高度角" width="95">
         <template slot-scope="{row}">
-          {{ '-' }}
+          {{
+            row.visibleDetail && row.visibleDetail.pointSolarInfo ? `${row.visibleDetail.pointSolarInfo.altitude}°` : '-'
+          }}
         </template>
       </ux-table-column>
       <ux-table-column align="center" title="侧摆要求" width="75">
@@ -342,7 +344,7 @@ export default {
      */
     async handleYawAngleChange (row) {
       const rowKey = row.key
-      this.loading.analysisLoadingMap[rowKey] = true
+      this.$set(this.loading.analysisLoadingMap, rowKey, true)
       let detailedList = cloneDeep(this.detailedList)
       let result = detailedList.find(e => e.key === rowKey)
 
@@ -359,9 +361,9 @@ export default {
       satelliteIdYawAngleMap[satelliteId] = result.yawAngle
 
       /* 组装接口入参 */
-      if (result.visibleDetail) {
-        let startTime = this.$dateUtil.formatByDefault(new Date(new Date(result.visibleDetail.startTime).getTime() - 30 * 60 * 1000))
-        let endTime = this.$dateUtil.formatByDefault(new Date(new Date(result.visibleDetail.endTime).getTime() + 30 * 60 * 1000))
+      if (!result.detailedAnalysisTimeRange && result.visibleDetail) {
+        let startTime = this.$dateUtil.formatByDefault(new Date(new Date(result.visibleDetail.startTime).getTime() - 10 * 60 * 1000))
+        let endTime = this.$dateUtil.formatByDefault(new Date(new Date(result.visibleDetail.endTime).getTime() + 10 * 60 * 1000))
         result.detailedAnalysisTimeRange = [startTime, endTime]
       }
 
@@ -383,7 +385,7 @@ export default {
       const promise = await OrekitModel.analyseAreaVisibility(params)
       if (!promise.data.status) {
         this.$toastUtil.showErrorMessage(`目标“${result.name}”详细分析失败！原因：${promise.data.msg}`)
-        this.loading.analysisLoadingMap[rowKey] = false
+        this.$set(this.loading.analysisLoadingMap, rowKey, false)
         return
       }
 
@@ -405,7 +407,7 @@ export default {
       result.isDetailedAnalysis = true
       store.commit('imagingPlanning/SET_DETAILED_LIST', detailedList)
       this.repaintVisibleAreas()
-      this.loading.analysisLoadingMap[rowKey] = false
+      this.$set(this.loading.analysisLoadingMap, rowKey, false)
     }
   },
   computed: {

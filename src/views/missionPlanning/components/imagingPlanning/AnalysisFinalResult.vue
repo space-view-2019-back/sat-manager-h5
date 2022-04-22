@@ -88,7 +88,7 @@
       </u-table-column>
       <u-table-column align="center" label="太阳高度角" width="95">
         <template slot-scope="{row}">
-          {{ '-' }}
+          {{ `${row.visibleDetail.pointSolarInfo.altitude}°` }}
         </template>
       </u-table-column>
       <u-table-column align="center" label="侧摆角" width="105">

@@ -89,7 +89,7 @@ export default {
       this.$refs.missionTable.reloadData(data)
     },
     async getMissionList () {
-      if (!this.taskTime && this.taskTime.length !== 2) {
+      if (!this.taskTime || this.taskTime.length !== 2) {
         return
       }
       let startTime = new Date(this.taskTime[0])
