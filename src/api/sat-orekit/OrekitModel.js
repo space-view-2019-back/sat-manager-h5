@@ -38,5 +38,11 @@ export default {
    */
   analyseFovTrack (condition) {
     return axios.postJson(`${globalVariable.baseUrl.satManager}/sat-orekit/orekit/analyseFovTrack`, JSON.stringify(condition))
+  },
+  /**
+   * 分析卫星对某区域的可见侧摆角范围
+   */
+  analysisLateralSwingAngleRange (condition) {
+    return axios.postJson(`${globalVariable.baseUrl.satManager}/sat-orekit/orekit/analysisLateralSwingAngleRange`, JSON.stringify(condition))
   }
 }

@@ -58,12 +58,12 @@
       :row-class-name="markTask"
       :edit-config="{trigger: 'click', mode: 'cell'}">
       <ux-table-column align="center" type="checkbox" width="35"/>
-      <ux-table-column align="center" type="index" title="序号" width="45"/>
-      <ux-table-column align="center" field="type" title="类型" min-width="65"/>
+      <ux-table-column align="center" type="index" title="序号" width="35"/>
+      <ux-table-column align="center" field="type" title="类型" width="65"/>
       <ux-table-column
         align="center"
         title="结果名称"
-        min-width="100"
+        min-width="120"
         :edit-render="{autofocus: '.el-input__inner'}">
         <template v-slot="{ row }">
           {{ row.name }}
@@ -72,27 +72,27 @@
           <el-input v-model="row.name"/>
         </template>
       </ux-table-column>
-      <ux-table-column align="center" title="预计开始时间" min-width="120">
+      <ux-table-column align="center" title="预计开始时间" width="120">
         <template slot-scope="{row}">
           {{ row.visibleDetail ? `${row.visibleDetail.startTime}` : '-' }}
         </template>
       </ux-table-column>
-      <ux-table-column align="center" title="预计结束时间" min-width="120">
+      <ux-table-column align="center" title="预计结束时间" width="120">
         <template slot-scope="{row}">
           {{ row.visibleDetail ? `${row.visibleDetail.endTime}` : '-' }}
         </template>
       </ux-table-column>
-      <ux-table-column align="center" title="预计时长" min-width="100">
+      <ux-table-column align="center" title="预计时长" width="80">
         <template slot-scope="{row}">
           {{ row.visibleDetail ? `${row.visibleDetail.duration}秒` : '-' }}
         </template>
       </ux-table-column>
-      <ux-table-column align="center" title="云量要求" width="75">
+      <ux-table-column align="center" title="云量要求" width="60">
         <template slot-scope="{row}">
           {{ row.cloudData || '-' }}
         </template>
       </ux-table-column>
-      <ux-table-column align="center" title="云量" width="75">
+      <ux-table-column align="center" title="云量" width="60">
         <template slot-scope="{row}">
           {{ row.visibleDetail && row.visibleDetail.cloudData ? `${row.visibleDetail.cloudData.cloud}%` : '-' }}
         </template>
@@ -104,7 +104,7 @@
           }}
         </template>
       </ux-table-column>
-      <ux-table-column align="center" title="侧摆要求" width="75">
+      <ux-table-column align="center" title="侧摆要求" width="65">
         <template slot-scope="{ row }">
           {{ row.lateralSwingAngle ? `${row.lateralSwingAngle}°` : '-' }}
         </template>
@@ -126,6 +126,11 @@
               @change="debounceHandleYawAngleChange(row)"
             />
           </div>
+        </template>
+      </ux-table-column>
+      <ux-table-column align="center" title="预估侧摆角" width="80">
+        <template slot-scope="{ row }">
+          {{ row.lateralSwingAngleRange }}
         </template>
       </ux-table-column>
       <ux-table-column align="center" title="操作" width="130">

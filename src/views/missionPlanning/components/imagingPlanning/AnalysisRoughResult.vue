@@ -110,6 +110,8 @@ import store from 'store/store'
 import { mapState } from 'vuex'
 import SelectTableHeader from 'components/SelectTableHeader'
 import { cloneDeep } from 'lodash'
+import OrekitModel from 'api/sat-orekit/OrekitModel'
+import geojsonRewind from 'geojson-rewind'
 
 export default {
   name: 'AnalysisRoughResult',
@@ -174,11 +176,45 @@ export default {
         return
       }
       let cloneResults = cloneDeep(selectedResults)
-      cloneResults.forEach(result => {
+      for (let i = 0, len = cloneResults.length; i < len; i++) {
+        let result = cloneResults[i]
         delete result.visibleAreaLeafletIds
-      })
-      store.commit('imagingPlanning/SET_DETAILED_LIST', selectedResults)
+        let promise = await this.analysisLateralSwingAngleRange(result)
+        if (promise.data.status) {
+          result.lateralSwingAngleRange = promise.data.info.join(',')
+        } else {
+          result.lateralSwingAngleRange = '-'
+        }
+      }
+      store.commit('imagingPlanning/SET_DETAILED_LIST', cloneResults)
       this.$EventBus.$emit('changeCurrentStep', 1)
+    },
+    /**
+     * 分析卫星侧摆角范围
+     */
+    async analysisLateralSwingAngleRange (result) {
+      /* 生成 satelliteIdTleMap和satelliteIdYawAngleMap */
+      let tle
+      if (['1', '2'].includes(result.orbit.type.toString())) {
+        tle = result.orbit.data
+      }
+
+      /* 组装接口入参 */
+      const scheduledStartTime = result.visibleDetail.startTime
+      const scheduledEndTime = result.visibleDetail.endTime
+      let params = {
+        satelliteId: this.satellite.id,
+        tle: tle,
+        target: geojsonRewind({
+          type: 'FeatureCollection',
+          features: [result.geoJson]
+        }),
+        scheduledStartTime: scheduledStartTime,
+        scheduledEndTime: scheduledEndTime
+      }
+
+      /* 接口调用 */
+      return await OrekitModel.analysisLateralSwingAngleRange(params)
     },
     stepBack () {
       this.$EventBus.$emit('changeCurrentStep', -1)

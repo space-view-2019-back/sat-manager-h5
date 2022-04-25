@@ -337,16 +337,27 @@ export default {
      */
     resetData () {
       Object.assign(this.$data, this.$options.data())
+    },
+    /**
+     * 展开全部指令模板
+     */
+    activeAllCollapseItem () {
+      if (arrayUtil.isNotEmpty(this.templateDetail.blockCategoryList)) {
+        this.activeCollapseItems = this.templateDetail.blockCategoryList.map(item => item.id)
+      }
     }
   },
   watch: {
     /**
      * 模板发送变化后清空用户之前所设置选项
      */
-    templateDetail (newVal, oldVal) {
-      /* 默认全部展开 */
-      if (arrayUtil.isNotEmpty(newVal.blockCategoryList)) {
-        this.activeCollapseItems = newVal.blockCategoryList.map(item => item.id)
+    templateDetail: {
+      immediate: true,
+      handler (newVal, oldVal) {
+        /* 默认全部展开 */
+        setTimeout(() => {
+          this.activeAllCollapseItem()
+        }, 300)
       }
     }
   }

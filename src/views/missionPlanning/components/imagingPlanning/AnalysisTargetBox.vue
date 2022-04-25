@@ -104,6 +104,7 @@
         </template>
         <template v-slot:edit="{row}">
           <el-date-picker
+            @change="onTimeRangeChange($event,row)"
             size="mini"
             :clearable="false"
             type="datetimerange"
@@ -318,8 +319,25 @@ export default {
     },
     onOrbitSelected (orbit) {
       let targetList = cloneDeep(this.targetList)
-      targetList.find(target => target.key === this.table.currentRow.key).orbit = orbit
+      let currentTarget = targetList.find(target => target.key === this.table.currentRow.key)
+      currentTarget.orbit = orbit
       store.commit('imagingPlanning/SET_TARGET_LIST', targetList)
+      this.$refs.targetTable.toggleRowSelection([{
+        row: currentTarget,
+        selected: true
+      }])
+    },
+    /**
+     * 任务规划时间变更触发事件
+     */
+    onTimeRangeChange (value, row) {
+      let targetList = cloneDeep(this.targetList)
+      let currentTarget = targetList.find(target => target.key === row.key)
+      store.commit('imagingPlanning/SET_TARGET_LIST', targetList)
+      this.$refs.targetTable.toggleRowSelection([{
+        row: currentTarget,
+        selected: true
+      }])
     },
     getTableHeight () {
       this.$nextTick(() => {
