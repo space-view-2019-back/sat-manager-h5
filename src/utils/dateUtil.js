@@ -100,6 +100,27 @@ export default {
     return this.plusDay(date, dayToMinus * -1)
   },
   /**
+   * 加n秒
+   * @param date 初始日期，可为字符串或Date对象
+   * @param secToPlus 需要加的秒数
+   * @param outputType string/object，输出类型可为字符串或Date对象
+   */
+  plusSecond (date, secToPlus, outputType = 'object') {
+    if (!['string', 'object'].includes(outputType)) {
+      throw new Error(`不存在的输出类型${outputType}`)
+    }
+
+    if (typeof date === 'string') {
+      date = new Date(date)
+    }
+    let resultDate = new Date(date.getTime() + secToPlus * 1000)
+    if (outputType === 'object') {
+      return resultDate
+    } else if (outputType === 'string') {
+      return this.formatByDefault(resultDate)
+    }
+  },
+  /**
    * 获取两时间的差值
    * @param date1 时间1
    * @param date2 时间2

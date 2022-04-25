@@ -54,16 +54,18 @@
           <el-form-item>
             <el-row>
               <el-col :span="4">成像时间</el-col>
-              <el-col :span="9.5">
+              <el-col :span="7">
                 <el-date-picker
+                  :disabled="true"
                   v-model="setting.taskRow.startTime"
                   type="datetime"
                   placeholder="开始时间"
                   value-format="yyyy-MM-dd HH:mm:ss"
                 />
               </el-col>
-              <el-col :span="10.5">
+              <el-col :span="7">
                 <el-date-picker
+                  :disabled="true"
                   v-model="setting.taskRow.endTime"
                   type="datetime"
                   placeholder="结束时间"
@@ -75,6 +77,7 @@
               <el-col :span="4">侧摆角</el-col>
               <el-col :span="4">
                 <el-input
+                  :disabled="true"
                   placeholder="侧摆角"
                   v-model="setting.taskRow.yawAngle"
                   clearable>
@@ -329,6 +332,10 @@ export default {
   width: 1500px !important;
   margin-top: 10vh !important;
   height: 80vh !important;
+
+  .el-date-editor {
+    width: unset;
+  }
 
   .dialog-body {
     display: flex;

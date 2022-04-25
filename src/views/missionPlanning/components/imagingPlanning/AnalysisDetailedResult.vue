@@ -362,8 +362,8 @@ export default {
 
       /* 组装接口入参 */
       if (!result.detailedAnalysisTimeRange && result.visibleDetail) {
-        let startTime = this.$dateUtil.formatByDefault(new Date(new Date(result.visibleDetail.startTime).getTime() - 10 * 60 * 1000))
-        let endTime = this.$dateUtil.formatByDefault(new Date(new Date(result.visibleDetail.endTime).getTime() + 10 * 60 * 1000))
+        let startTime = this.$dateUtil.formatByDefault(new Date(new Date(result.visibleDetail.startTime).getTime() - 5 * 60 * 1000))
+        let endTime = this.$dateUtil.formatByDefault(new Date(new Date(result.visibleDetail.endTime).getTime() + 5 * 60 * 1000))
         result.detailedAnalysisTimeRange = [startTime, endTime]
       }
 

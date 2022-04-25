@@ -24,13 +24,19 @@ export default {
   /**
    * 精确分析区域目标可见性分析接口
    */
-  analyseAreaVisibility (params) {
-    return axios.postJson(`${globalVariable.baseUrl.satManager}/sat-orekit/orekit/analyseAreaVisibility`, JSON.stringify(params))
+  analyseAreaVisibility (condition) {
+    return axios.postJson(`${globalVariable.baseUrl.satManager}/sat-orekit/orekit/analyseAreaVisibility`, JSON.stringify(condition))
   },
   /**
    * 范围分析区域目标可见性分析接口（批量）
    */
-  analyseAreaVisibilityWidelyBatch (params) {
-    return axios.postJson(`${globalVariable.baseUrl.satManager}/sat-orekit/orekit/analyseAreaVisibilityWidelyBatch`, JSON.stringify(params))
+  analyseAreaVisibilityWidelyBatch (conditions) {
+    return axios.postJson(`${globalVariable.baseUrl.satManager}/sat-orekit/orekit/analyseAreaVisibilityWidelyBatch`, JSON.stringify(conditions))
+  },
+  /**
+   * 获取某时间段内卫星视场轨迹
+   */
+  analyseFovTrack (condition) {
+    return axios.postJson(`${globalVariable.baseUrl.satManager}/sat-orekit/orekit/analyseFovTrack`, JSON.stringify(condition))
   }
 }

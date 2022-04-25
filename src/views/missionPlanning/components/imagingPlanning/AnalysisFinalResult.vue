@@ -49,59 +49,130 @@
     </select-table-header>
 
     <!-- 表单数据 -->
-    <u-table
+    <ux-grid
       ref="finalTable"
-      :border="false"
+      size="small"
       :data="finalList"
+      :border="false"
       :height="table.height"
-      show-body-overflow="tooltip"
-      fit beautifyTable size="small"
-      :data-changes-scroll-top="false"
+      show-overflow="tooltip"
       @selection-change="onSelectionChange()"
+      :highlightCurrentRow="false"
+      keep-source
+      :checkboxConfig="{checkField:getRowKey}"
+      stripe beautify-table
       :row-class-name="markTask"
-      :row-key="getRowKey">
-      <u-table-column width="35" type="expand">
-        <template slot-scope="{row}">
-          <div>关联成像任务</div>
-          <div
-            class="associated-tasks-block"
-            v-for="task in row.associatedTasks"
-            :key="task.key">
-            <div class="item"><span>类型：</span>{{ task.type }}</div>
-            <div class="item"><span>名称：</span>{{ task.name }}</div>
-            <div class="item"><span>开始时间：</span>{{ task.visibleDetail.startTime }}</div>
-            <div class="item"><span>结束时间：</span>{{ task.visibleDetail.endTime }}</div>
-            <div class="item"><span>时长：</span>{{ task.visibleDetail.duration }}秒</div>
+      :edit-config="{trigger: 'click', mode: 'cell'}">
+      <ux-table-column width="35" type="expand">
+        <template v-slot:content="{ row }">
+          <template>
+            <div>关联成像任务</div>
+            <div
+              class="associated-tasks-block"
+              v-for="task in row.associatedTasks"
+              :key="task.key">
+              <div class="item"><span>类型：</span>{{ task.type }}</div>
+              <div class="item"><span>名称：</span>{{ task.name }}</div>
+              <div class="item"><span>开始时间：</span>{{ task.visibleDetail.startTime }}</div>
+              <div class="item"><span>结束时间：</span>{{ task.visibleDetail.endTime }}</div>
+              <div class="item"><span>时长：</span>{{ task.visibleDetail.duration }}秒</div>
+            </div>
+          </template>
+        </template>
+      </ux-table-column>
+      <ux-table-column align="center" type="checkbox" width="35"/>
+      <ux-table-column align="center" type="index" title="序号" width="45"/>
+      <ux-table-column align="center" field="type" title="类型" min-width="65"/>
+      <ux-table-column align="center" field="name" title="目标名称" min-width="100"/>
+      <ux-table-column
+        align="center"
+        title="预计开始时间"
+        width="160"
+        :edit-render="{autofocus: '.el-input__inner'}">
+        <template v-slot="{ row }">
+          <div class="result-time">
+            <span>{{ row.visibleDetail.startTime }}</span>
+            <el-input-number
+              v-if="row.type!=='数传任务'"
+              size="small"
+              v-model="row.timeCounter"
+              controls-position="right"
+              @click.stop.native=""
+              @change="changeResultTime(arguments,'startTime',row)"
+            />
           </div>
         </template>
-      </u-table-column>
-      <u-table-column align="center" type="selection" width="35" reserve-selection/>
-      <u-table-column align="center" type="index" label="序号" width="45"/>
-      <u-table-column align="center" prop="type" label="类型" min-width="65"/>
-      <u-table-column align="center" prop="name" label="目标名称" min-width="100"/>
-      <u-table-column align="center" prop="visibleDetail.startTime" label="预计开始时间" min-width="120"/>
-      <u-table-column align="center" prop="visibleDetail.endTime" label="预计结束时间" min-width="120"/>
-      <u-table-column align="center" label="预计时长" min-width="100">
+        <template v-slot:edit="{row}">
+          <span v-if="row.type==='数传任务'">
+            {{ row.visibleDetail.startTime }}
+          </span>
+          <el-date-picker
+            v-else
+            type="datetime"
+            size="mini"
+            v-model="row.visibleDetail.startTime"
+            placeholder="开始时间"
+            value-format="yyyy-MM-dd HH:mm:ss"
+            :clearable="false"
+            @change="onResultTimeChange($event,'startTime',row)"
+          />
+        </template>
+      </ux-table-column>
+      <ux-table-column
+        align="center"
+        title="预计结束时间"
+        width="160"
+        :edit-render="{autofocus: '.el-input__inner'}">
+        <template v-slot="{ row }">
+          <div class="result-time">
+            <span>{{ row.visibleDetail.endTime }}</span>
+            <el-input-number
+              v-if="row.type!=='数传任务'"
+              size="small"
+              v-model="row.timeCounter"
+              controls-position="right"
+              @click.stop.native=""
+              @change="changeResultTime(arguments,'endTime',row)"
+            />
+          </div>
+        </template>
+        <template v-slot:edit="{row}">
+          <span v-if="row.type==='数传任务'">
+            {{ row.visibleDetail.endTime }}
+          </span>
+          <el-date-picker
+            v-else
+            type="datetime"
+            size="mini"
+            v-model="row.visibleDetail.endTime"
+            placeholder="开始时间"
+            value-format="yyyy-MM-dd HH:mm:ss"
+            :clearable="false"
+            @change="onResultTimeChange($event,'endTime',row)"
+          />
+        </template>
+      </ux-table-column>
+      <ux-table-column align="center" title="预计时长" min-width="100">
         <template slot-scope="{row}">
           {{ `${row.visibleDetail.duration}秒` }}
         </template>
-      </u-table-column>
-      <u-table-column align="center" label="太阳高度角" width="95">
+      </ux-table-column>
+      <ux-table-column align="center" title="太阳高度角" width="95">
         <template slot-scope="{row}">
-          {{ `${row.visibleDetail.pointSolarInfo.altitude}°` }}
+          {{ row.visibleDetail.pointSolarInfo ? `${row.visibleDetail.pointSolarInfo.altitude}°` : '-' }}
         </template>
-      </u-table-column>
-      <u-table-column align="center" label="侧摆角" width="105">
+      </ux-table-column>
+      <ux-table-column align="center" title="侧摆角" width="105">
         <template slot-scope="{row}">
           {{ row.yawAngle ? `${row.yawAngle}°` : '-' }}
         </template>
-      </u-table-column>
-      <u-table-column align="center" label="任务间隔" width="75">
+      </ux-table-column>
+      <ux-table-column align="center" title="任务间隔" width="75">
         <template slot-scope="{row}">
           {{ row.intervalTime ? `${row.intervalTime}分` : '-' }}
         </template>
-      </u-table-column>
-      <u-table-column align="center" label="操作" width="150">
+      </ux-table-column>
+      <ux-table-column align="center" title="操作" width="150">
         <template slot-scope="{row}">
           <el-button
             size="mini"
@@ -116,8 +187,8 @@
             详细设置
           </el-button>
         </template>
-      </u-table-column>
-    </u-table>
+      </ux-table-column>
+    </ux-grid>
 
     <task-planning-dialog ref="taskPlanningDialog"/>
     <imaging-task-setting/>
@@ -135,7 +206,7 @@ import OrekitModel from 'api/sat-orekit/OrekitModel'
 import TaskPlanModel from 'api/sat-task/TaskPlanModel'
 import DataTransmissionTaskModel from 'api/sat-task/DataTransmissionTaskModel'
 import ImagingTaskModel from 'api/sat-task/ImagingTaskModel'
-import geojsonRewind from 'geojson-rewind'
+import dateUtil from 'utils/dateUtil'
 
 export default {
   name: 'AnalysisFinalResult',
@@ -154,7 +225,8 @@ export default {
       loading: {
         conflictLoading: false,
         analysisLoadingMap: {}
-      }
+      },
+      timeCounter: 0 // 计数器，用于单秒变更
     }
   },
   mounted () {
@@ -370,64 +442,6 @@ export default {
     showConflictDetail (row) {
       this.$refs.conflictDetail.openDialog(row.conflictResult)
     },
-    async handleYawAngleChange (row) {
-      const rowKey = row.key
-      let finalList = cloneDeep(this.finalList)
-      let result = finalList.find(e => e.key === rowKey)
-
-      const satelliteId = this.satellite.id
-      this.loading.analysisLoadingMap[rowKey] = true
-
-      /* 生成 satelliteIdTleMap和satelliteIdYawAngleMap */
-      let satelliteIdTleMap = {}
-      if (['1', '2'].includes(result.orbit.type.toString())) {
-        if (satelliteId === result.orbit.satelliteId) {
-          satelliteIdTleMap[satelliteId] = result.orbit.data
-        }
-      }
-      let satelliteIdYawAngleMap = {}
-      satelliteIdYawAngleMap[satelliteId] = result.yawAngle
-
-      /* 组装接口入参 */
-      if (result.visibleDetail) {
-        let startTime = this.$dateUtil.formatByDefault(new Date(new Date(result.visibleDetail.startTime).getTime() - 30 * 60 * 1000))
-        let scheduledEndTime = this.$dateUtil.formatByDefault(new Date(new Date(result.visibleDetail.endTime).getTime() + 30 * 60 * 1000))
-        result.detailedAnalysisTimeRange = [startTime, scheduledEndTime]
-      }
-
-      let params = {
-        satelliteIds: [satelliteId],
-        satelliteIdTleMap: satelliteIdTleMap,
-        satelliteIdYawAngleMap: satelliteIdYawAngleMap,
-        target: geojsonRewind({
-          type: 'FeatureCollection',
-          features: [result.geoJson]
-        }),
-        scheduledStartTime: result.detailedAnalysisTimeRange[0],
-        scheduledEndTime: result.detailedAnalysisTimeRange[1]
-      }
-
-      /* 接口调用 */
-      const promise = await OrekitModel.analyseAreaVisibility(params)
-      if (!promise.data.status) {
-        this.$toastUtil.showErrorMessage(`目标“${result.name}”详细分析失败！原因：${promise.data.msg}`)
-        this.loading.analysisLoadingMap[rowKey] = false
-        return
-      }
-
-      let visibleDetails = promise.data.info[satelliteId]
-      if (!visibleDetails.length) {
-        result.isInvisible = true
-        delete result.visibleDetail
-      } else {
-        result.isInvisible = false
-        result.visibleDetail = visibleDetails[0]
-      }
-      result.isDetailedAnalysis = true
-      store.commit('imagingPlanning/SET_FINAL_LIST', finalList)
-      this.repaintVisibleAreas()
-      this.loading.analysisLoadingMap[rowKey] = false
-    },
     /**
      * 显示数传任务规划页面
      */
@@ -494,7 +508,7 @@ export default {
       task.taskDetail.settings = settings
       task.visibleDetail.startTime = task.taskDetail.startTime = settings.taskRow.startTime
       task.visibleDetail.endTime = task.taskDetail.endTime = settings.taskRow.endTime
-      task.visibleDetail.duration = task.taskDetail.duration = this.$dateUtil.duration(settings.taskRow.startTime, settings.taskRow.endTime)
+      task.visibleDetail.duration = task.taskDetail.duration = dateUtil.duration(settings.taskRow.startTime, settings.taskRow.endTime)
       store.commit('imagingPlanning/SET_FINAL_LIST', finalList)
     },
     /**
@@ -510,7 +524,7 @@ export default {
       task.yawAngle = settings.taskRow.yawAngle
       task.visibleDetail.startTime = settings.taskRow.startTime
       task.visibleDetail.endTime = settings.taskRow.endTime
-      task.visibleDetail.duration = this.$dateUtil.duration(settings.taskRow.startTime, settings.taskRow.endTime)
+      task.visibleDetail.duration = dateUtil.duration(settings.taskRow.startTime, settings.taskRow.endTime)
       task.taskDetail = {
         settings: settings,
         startTime: task.visibleDetail.startTime,
@@ -521,6 +535,75 @@ export default {
         headingAngle: settings.taskRow.headingAngle
       }
       store.commit('imagingPlanning/SET_FINAL_LIST', finalList)
+    },
+    /**
+     * 结果预计开始时间/结束时间改变触发事件
+     * @param newTime 新设置的时间
+     * @param type 改变的是预计开始时间还是预计结束时间，startTime/endTime
+     * @param row 触发事件的当前行
+     */
+    async onResultTimeChange (newTime, type, row) {
+      const rowKey = row.key
+      let finalList = cloneDeep(this.finalList)
+      let task = finalList.find(e => e.key === rowKey)
+      let durationSec = dateUtil.duration(row.visibleDetail.startTime, row.visibleDetail.endTime)
+      task.visibleDetail.duration = durationSec
+      if (durationSec <= 0) {
+        this.$toastUtil.showErrorMessage(`任务${row.name}预计任务时长为负！`)
+        return
+      }
+
+      /* 删除旧可见数据 */
+      delete task.visibleDetail.startArea
+      delete task.visibleDetail.startAreaGeoJson
+      delete task.visibleDetail.endArea
+      delete task.visibleDetail.endAreaGeoJson
+      delete task.visibleDetail.visibleArea
+      delete task.visibleDetail.visibleAreaGeoJson
+
+      /* 获取新可见数据 */
+      const satelliteId = this.satellite.id
+      // 生成 satelliteIdTleMap和satelliteIdYawAngleMap
+      let satelliteIdTleMap = {}
+      if (['1', '2'].includes(task.orbit.type.toString())) {
+        if (satelliteId === task.orbit.satelliteId) {
+          satelliteIdTleMap[satelliteId] = task.orbit.data
+        }
+      }
+      let satelliteIdYawAngleMap = {}
+      satelliteIdYawAngleMap[satelliteId] = task.yawAngle
+      let params = {
+        satelliteIds: [satelliteId],
+        satelliteIdTleMap: satelliteIdTleMap,
+        satelliteIdYawAngleMap: satelliteIdYawAngleMap,
+        scheduledStartTime: row.visibleDetail.startTime,
+        scheduledEndTime: row.visibleDetail.endTime,
+        intervalSecond: 5
+      }
+      // 接口调用
+      const promise = await OrekitModel.analyseFovTrack(params)
+      if (!promise.data.status) {
+        this.$toastUtil.showErrorMessage(`目标“${task.name}”轨迹分析失败！原因：${promise.data.msg}`)
+        return
+      }
+      task.visibleDetail.visibleAreaGeoJson = promise.data.info[satelliteId]
+      store.commit('imagingPlanning/SET_FINAL_LIST', finalList)
+      this.repaintVisibleAreas()
+    },
+    /**
+     * 单秒更变任务预计开始时间
+     */
+    changeResultTime (args, type, row) {
+      const newVal = args[0]
+      const oldVal = args[1] || 0
+      const isIncrease = newVal > oldVal // 是否增加时间
+
+      let finalList = cloneDeep(this.finalList)
+      let task = finalList.find(e => e.key === row.key)
+      let plusSec = isIncrease ? 1 : -1
+      task.visibleDetail[type] = dateUtil.plusSecond(task.visibleDetail[type], plusSec, 'string')
+      store.commit('imagingPlanning/SET_FINAL_LIST', finalList)
+      this.onResultTimeChange(task.visibleDetail[type], type, row)
     },
     /**
      * 通过EventBus对外暴露接口
@@ -568,13 +651,15 @@ export default {
   }
 }
 
-/deep/ .el-table {
-  .cell {
-    min-width: 35px !important;
+/deep/ .elx-table {
+  .elx-cell {
+    padding: 0 !important;
   }
 
-  .el-table__row td div {
-    padding: 0 !important;
+  .col--expand .elx-cell {
+    display: flex;
+    align-items: center;
+    justify-content: center;
   }
 
   /* 已设置的任务 */
@@ -588,7 +673,7 @@ export default {
   }
 
   /* 隐藏成像任务的任务展开箭头 */
-  .imaging-task .el-table__expand-icon {
+  .imaging-task .elx-table--expanded {
     display: none;
   }
 
@@ -608,6 +693,41 @@ export default {
       &:nth-of-type(1) {
         margin-left: 24px;
       }
+    }
+  }
+
+  /* 任务预计开始/结束时间展示样式 */
+  .result-time {
+    display: flex;
+    align-items: center;
+    justify-content: space-around;
+
+    .el-input-number {
+      width: 32px !important;
+      height: 30px;
+
+      .el-input-number__decrease, .el-input-number__increase {
+        border: unset;
+        line-height: 12px;
+      }
+
+      .el-input {
+        display: none;
+      }
+    }
+  }
+
+  /* 调整时间选择器样式 */
+  .el-date-editor {
+    width: unset;
+
+    .el-input__prefix {
+      display: none;
+    }
+
+    .el-input__inner {
+      text-align: center;
+      padding: 0;
     }
   }
 
