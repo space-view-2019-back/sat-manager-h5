@@ -1,12 +1,14 @@
 <template>
-  <el-menu router
-           class="sidebar__main-menu"
-           :default-active="$route.path"
-           :collapse="isCollapse"
-           background-color="#FFFFFF"
-           text-color="#696969"
-           active-text-color="#409EFF"
-           :default-openeds="getDefaultOpenedIndexArr">
+  <el-menu
+    ref="elMenu"
+    router
+    class="sidebar__main-menu"
+    :default-active="$route.path"
+    :collapse="isCollapse"
+    background-color="#FFFFFF"
+    text-color="#696969"
+    active-text-color="#409EFF"
+    :default-openeds="getDefaultOpenedIndexArr">
     <SidebarItem :menus="menus"/>
   </el-menu>
 </template>
@@ -24,10 +26,18 @@ export default {
       menus: state => state.permission.menus
     }),
     getDefaultOpenedIndexArr () {
-      let menuIndexArr = this.menus.filter(menu => {
+      return this.menus.filter(menu => {
         return menu.children && menu.children.length
       }).map(item => item.id.toString())
-      return menuIndexArr
+    }
+  },
+  watch: {
+    isCollapse (newVal, oldVal) {
+      if (!this.isCollapse) {
+        this.getDefaultOpenedIndexArr.forEach(index => {
+          this.$refs.elMenu.open(index)
+        })
+      }
     }
   }
 }
@@ -49,8 +59,9 @@ export default {
     /* 菜单栏（折叠态） */
     &.el-menu--collapse {
       width: 37px;
+
       .el-submenu__title i {
-        display: none!important;
+        display: none !important;
       }
     }
   }
