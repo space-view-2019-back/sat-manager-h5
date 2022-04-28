@@ -56,7 +56,7 @@
           {{ row.name }}
         </template>
         <template v-slot:edit="{row}">
-          <el-input v-model="row.name"/>
+          <el-input v-model="row.name" @change="onNameChange($event,row)"/>
         </template>
       </ux-table-column>
       <ux-table-column align="center" title="优先级" width="65">
@@ -246,6 +246,14 @@ export default {
       let paintKeys = this.getSelectedData().map(e => e.key)
       /* 绘制可见区域 */
       this.$EventBus.$emit('paintRoughVisibleAreas', paintKeys)
+    },
+    /**
+     * 结果名称变更触发事件
+     */
+    onNameChange (newName, row) {
+      row.visibleAreaLeafletIds?.forEach(leafletId => {
+        this.$EventBus.$emit('changePopup', leafletId, newName)
+      })
     }
   },
   computed: {

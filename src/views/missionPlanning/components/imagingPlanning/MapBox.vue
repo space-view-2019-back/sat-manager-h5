@@ -34,6 +34,17 @@ import geojsonRewind from 'geojson-rewind'
 
 require('leaflet-draw')
 
+const defaultDrawOptions = {
+  stroke: true,
+  color: '#3388ff',
+  weight: 4,
+  opacity: 0.5,
+  fill: true,
+  fillColor: null,
+  fillOpacity: 0.2,
+  clickable: true
+}
+
 let map = null // leaflet挂载对象
 let featureGroup = null // 可被编辑的layer
 export default {
@@ -149,17 +160,13 @@ export default {
         let layer = null
         if (target.layerType === 'polygon') {
           /* 绘制多边形 */
-          layer = L.polygon([target.latlngArr], {
-            color: '#ff0000',
-            weight: 1
-          }).addTo(map)
+          layer = L.polygon([target.latlngArr], defaultDrawOptions)
+            .addTo(map)
             .bindPopup(target.name)
         } else if (target.layerType === 'rectangle') {
           /* 绘制正方形 */
-          layer = L.rectangle(target.latlngArr, {
-            color: '#ff0000',
-            weight: 1
-          }).addTo(map)
+          layer = L.rectangle(target.latlngArr, defaultDrawOptions)
+            .addTo(map)
             .bindPopup(target.name)
         }
 
@@ -288,17 +295,83 @@ export default {
       map.flyTo(latLng, maxZoom, {})
     },
     /**
+     * 根据leafletId找到layer
+     */
+    getLayer (leafletId) {
+      if (!leafletId) {
+        return null
+      }
+      return map.attributionControl._map._layers[leafletId]
+    },
+
+    /**
      * 根据_leaflet_id移除地图上的layer
      */
     removeLayer (leafletId) {
-      if (!leafletId) {
-        return
-      }
-      let layer = map.attributionControl._map._layers[leafletId]
+      let layer = this.getLayer(leafletId)
       if (!layer) {
         return
       }
       map.removeLayer(layer)
+    },
+    /**
+     * 重绘layer
+     */
+    repaintLayer (leafletId, options) {
+      let layer = this.getLayer(leafletId)
+      if (!layer) {
+        return
+      }
+      this.removeLayer(leafletId)
+      const geoJson = layer.toGeoJSON()
+      const newLayer = L.geoJSON(geoJson, options)
+        .bindPopup(layer._popup._content)
+        .addTo(map)
+      return newLayer._leaflet_id
+    },
+    /**
+     * 改变某layer的popup内容
+     * @param leafletId layer的leafletId
+     * @param newPopup 新popup内容
+     */
+    changePopup (leafletId, newPopup) {
+      let layer = this.getLayer(leafletId)
+      if (!layer) {
+        return
+      }
+      layer.bindPopup(newPopup)
+    },
+    /**
+     * 高亮某layer
+     * @param leafletId leafletId
+     * @param newPopup
+     */
+    highlightLayer (leafletId, isHighLight = true) {
+      const highlightDrawOptions = {
+        stroke: true,
+        color: '#ff0000',
+        weight: 4,
+        opacity: 0.5,
+        fill: true,
+        fillColor: null,
+        fillOpacity: 0.2,
+        clickable: true
+      }
+
+      return this.repaintLayer(leafletId, isHighLight ? highlightDrawOptions : defaultDrawOptions)
+    },
+    /**
+     * 高亮某layer
+     */
+    highlightLayerByType (type, row, isHighLight) {
+      switch (type) {
+        case 'targetList': {
+          let target = this.targetList.find(target => target.key === row.key)
+          target._leaflet_id = this.highlightLayer(target._leaflet_id, isHighLight)
+          store.commit('imagingPlanning/SET_TARGET_LIST', this.targetList)
+        }
+          break
+      }
     },
     /**
      * 为AnalysisRoughResult页面绘制成像可见区域
@@ -447,7 +520,7 @@ export default {
     /**
      * 添加需求目标到targetList
      */
-    addDemandTarget (demand, replaceIndex) {
+    addDemandTarget (demand, replaceIndex = null) {
       /* 绘制需求框选区域 */
       const geom = JSON.parse(demand.geom)
       const geoJson = {
@@ -504,7 +577,7 @@ export default {
 
       /* 保存数据 */
       let targetList = cloneDeep(this.targetList)
-      if (replaceIndex) {
+      if (replaceIndex !== null) {
         /* 替换原有元素 */
         this.removeLayer(targetList[replaceIndex]._leaflet_id)
         targetList.splice(replaceIndex, 1, newTarget)
@@ -595,6 +668,8 @@ export default {
       this.$EventBus.$on('paintFinalVisibleAreas', (paintKeys) => this.paintFinalVisibleAreas(paintKeys))
       this.$EventBus.$on('addDemandTarget', (demand, index) => this.addDemandTarget(demand, index))
       this.$EventBus.$on('addCustomTarget', (lngLatArr) => this.addCustomTarget(lngLatArr))
+      this.$EventBus.$on('changePopup', (leafletId, newPopup) => this.changePopup(leafletId, newPopup))
+      this.$EventBus.$on('highlightLayerByType', (type, row, isHighLight) => this.highlightLayerByType(type, row, isHighLight))
     },
     /**
      * 销毁EventBus中对外暴露的接口
@@ -606,6 +681,8 @@ export default {
       this.$EventBus.$off('paintFinalVisibleAreas')
       this.$EventBus.$off('addDemandTarget')
       this.$EventBus.$off('addCustomTarget')
+      this.$EventBus.$off('changePopup')
+      this.$EventBus.$off('highlightLayerByType')
     }
   },
   computed: {

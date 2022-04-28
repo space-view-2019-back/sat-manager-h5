@@ -34,9 +34,14 @@
       :height="table.height"
       show-overflow="tooltip"
       @selection-change="onSelectionChange"
+      @cell-mouse-enter="onCellMouseEnter"
+      @cell-mouse-leave="onCellMouseLeave"
       :highlightCurrentRow="false"
       keep-source
+      :rowId="'key'"
+      row-key
       stripe beautify-table
+      :checkboxConfig="{checkField:getRowKey}"
       :edit-config="{trigger: 'click', mode: 'cell'}"
       v-loading="loading.isLoading"
       :element-loading-text="`目标初步可见性分析中...`"
@@ -54,7 +59,7 @@
           {{ row.name }}
         </template>
         <template v-slot:edit="{row}">
-          <el-input v-model="row.name"/>
+          <el-input v-model="row.name" @change="onNameChange($event,row)"/>
         </template>
       </ux-table-column>
       <ux-table-column
@@ -184,6 +189,12 @@ export default {
   methods: {
     onSelectionChange () {
       this.table.selectedNum = this.getSelectedTarget().length
+    },
+    onCellMouseEnter (row) {
+      this.$EventBus.$emit('highlightLayerByType', 'targetList', row, true)
+    },
+    onCellMouseLeave (row) {
+      this.$EventBus.$emit('highlightLayerByType', 'targetList', row, false)
     },
     getSelectedTarget () {
       return this.$refs.targetTable.getCheckboxRecords()
@@ -339,6 +350,12 @@ export default {
         selected: true
       }])
     },
+    /**
+     * 结果名称变更触发事件
+     */
+    onNameChange (newName, row) {
+      this.$EventBus.$emit('changePopup', row._leaflet_id, newName)
+    },
     getTableHeight () {
       this.$nextTick(() => {
         this.table.height = document.getElementsByClassName('analysis-target-select')[0].offsetHeight - 40
@@ -349,7 +366,12 @@ export default {
     ...mapState({
       satellite: state => state.missionPlanning.satellite,
       targetList: state => state.imagingPlanning.targetList
-    })
+    }),
+    getRowKey () {
+      return function (row) {
+        return row.key
+      }
+    }
   },
   watch: {
     /**

@@ -29,20 +29,26 @@
           :data-changes-scroll-top="false">
           <u-table-column align="center" type="index" label="序号" width="35"/>
           <u-table-column align="center" prop="name" label="名称" min-width="85"/>
-          <u-table-column align="center" prop="priority" label="优先级" min-width="55"/>
-          <u-table-column align="center" label="频次要求" width="min-width">
+          <u-table-column align="center" prop="priority" label="优先级" width="55"/>
+          <u-table-column align="center" label="频次要求" width="60">
             <template v-slot="{ row }">
               {{ `${row.frequency}小时/次` }}
             </template>
           </u-table-column>
-          <u-table-column align="center" prop="nickname" label="需求用户" min-width="65"/>
-          <u-table-column align="center" label="操作" min-width="65">
+          <u-table-column align="center" prop="nickname" label="需求用户" width="65"/>
+          <u-table-column align="center" label="操作" width="75">
             <template v-slot="{ row }">
               <el-button
                 size="mini"
                 type="text"
                 @click="addToTarget(row)">
-                添加目标
+                分析
+              </el-button>
+              <el-button
+                size="mini"
+                type="text"
+                @click="removeDemands(row)">
+                删除
               </el-button>
             </template>
           </u-table-column>
@@ -90,12 +96,21 @@ export default {
       this.isVisible = !this.isVisible
     },
     async queryDemand () {
-      let queryCondition = { satelliteId: this.satellite.id }
+      let queryCondition = { satelliteIds: [this.satellite.id] }
       let promise = await DemandModel.queryDemand(queryCondition)
       this.table.data = promise.data.info
     },
     addToTarget (row, index) {
       this.$EventBus.$emit('addDemandTarget', row, index)
+    },
+    async removeDemands (row) {
+      let promise = await DemandModel.deleteDemand([row.id])
+      if (promise.data.status) {
+        this.$toastUtil.showSuccessMessage('需求删除成功！')
+      } else {
+        this.$toastUtil.showErrorMessage(`需求删除失败！原因：${promise.data.msg}}`)
+      }
+      await this.queryDemand()
     }
   },
   computed: {
