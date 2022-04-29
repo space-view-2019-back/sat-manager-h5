@@ -52,7 +52,7 @@ export default {
         let blockCategoryDesc = match[1]
         let insDesc = match[2]
         let insContent = match[3]
-        let blockCategory = blockCategoryDesc === '数据块' ? 3 : 4
+        let blockCategory = blockCategoryDesc === '数据块' ? 4 : 3
 
         planInstructions.push({
           instructionType: blockCategory,
