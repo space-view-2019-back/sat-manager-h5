@@ -1,5 +1,5 @@
 <template>
-  <div class="map-box">
+  <div class="map-box" :style="getMapBoxHeight()">
     <!-- 地图容器 -->
     <div id="map-container"/>
 
@@ -54,6 +54,7 @@ export default {
     DemandBox,
     LatLngInputBox
   },
+  props: ['defaultPageHeight'],
   data () {
     return {
       isClose: false,
@@ -78,6 +79,9 @@ export default {
     this.destroyFromEventBus()
   },
   methods: {
+    getMapBoxHeight () {
+      return `height: calc(100% - 68px - ${this.defaultPageHeight}px)`
+    },
     /**
      * 初始化地图
      */

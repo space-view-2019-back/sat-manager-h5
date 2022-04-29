@@ -18,7 +18,9 @@
 
     <!-- 成像规划 -->
     <template v-if="taskType === '成像'">
-      <imaging-planning :default-page-height="defaultPageHeight"/>
+      <imaging-planning
+        :default-page-height="defaultPageHeight"
+      />
     </template>
 
     <!-- 任务规划区 -->

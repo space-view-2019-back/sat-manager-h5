@@ -355,9 +355,7 @@ export default {
       immediate: true,
       handler (newVal, oldVal) {
         /* 默认全部展开 */
-        setTimeout(() => {
-          this.activeAllCollapseItem()
-        }, 300)
+        this.activeAllCollapseItem()
       }
     }
   }
