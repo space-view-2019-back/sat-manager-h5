@@ -307,7 +307,6 @@ export default {
       }
       return map.attributionControl._map._layers[leafletId]
     },
-
     /**
      * 根据_leaflet_id移除地图上的layer
      */
@@ -319,21 +318,6 @@ export default {
       map.removeLayer(layer)
     },
     /**
-     * 重绘layer
-     */
-    repaintLayer (leafletId, options) {
-      let layer = this.getLayer(leafletId)
-      if (!layer) {
-        return
-      }
-      this.removeLayer(leafletId)
-      const geoJson = layer.toGeoJSON()
-      const newLayer = L.geoJSON(geoJson, options)
-        .bindPopup(layer._popup._content)
-        .addTo(map)
-      return newLayer._leaflet_id
-    },
-    /**
      * 改变某layer的popup内容
      * @param leafletId layer的leafletId
      * @param newPopup 新popup内容
@@ -343,12 +327,12 @@ export default {
       if (!layer) {
         return
       }
-      layer.bindPopup(newPopup)
+      layer.setPopupContent(newPopup)
     },
     /**
      * 高亮某layer
      * @param leafletId leafletId
-     * @param newPopup
+     * @param isHighLight 是否高亮展示
      */
     highlightLayer (leafletId, isHighLight = true) {
       const highlightDrawOptions = {
@@ -361,21 +345,8 @@ export default {
         fillOpacity: 0.2,
         clickable: true
       }
-
-      return this.repaintLayer(leafletId, isHighLight ? highlightDrawOptions : defaultDrawOptions)
-    },
-    /**
-     * 高亮某layer
-     */
-    highlightLayerByType (type, row, isHighLight) {
-      switch (type) {
-        case 'targetList': {
-          let target = this.targetList.find(target => target.key === row.key)
-          target._leaflet_id = this.highlightLayer(target._leaflet_id, isHighLight)
-          store.commit('imagingPlanning/SET_TARGET_LIST', this.targetList)
-        }
-          break
-      }
+      let layer = this.getLayer(leafletId)
+      layer.setStyle(isHighLight ? highlightDrawOptions : defaultDrawOptions)
     },
     /**
      * 为AnalysisRoughResult页面绘制成像可见区域
@@ -673,7 +644,7 @@ export default {
       this.$EventBus.$on('addDemandTarget', (demand, index) => this.addDemandTarget(demand, index))
       this.$EventBus.$on('addCustomTarget', (lngLatArr) => this.addCustomTarget(lngLatArr))
       this.$EventBus.$on('changePopup', (leafletId, newPopup) => this.changePopup(leafletId, newPopup))
-      this.$EventBus.$on('highlightLayerByType', (type, row, isHighLight) => this.highlightLayerByType(type, row, isHighLight))
+      this.$EventBus.$on('highlightLayer', (leafletId, isHighLight) => this.highlightLayer(leafletId, isHighLight))
     },
     /**
      * 销毁EventBus中对外暴露的接口
@@ -686,7 +657,7 @@ export default {
       this.$EventBus.$off('addDemandTarget')
       this.$EventBus.$off('addCustomTarget')
       this.$EventBus.$off('changePopup')
-      this.$EventBus.$off('highlightLayerByType')
+      this.$EventBus.$off('highlightLayer')
     }
   },
   computed: {

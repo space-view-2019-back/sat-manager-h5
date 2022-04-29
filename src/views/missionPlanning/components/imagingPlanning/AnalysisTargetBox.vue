@@ -191,10 +191,10 @@ export default {
       this.table.selectedNum = this.getSelectedTarget().length
     },
     onCellMouseEnter (row) {
-      this.$EventBus.$emit('highlightLayerByType', 'targetList', row, true)
+      this.$EventBus.$emit('highlightLayer', row._leaflet_id, true)
     },
     onCellMouseLeave (row) {
-      this.$EventBus.$emit('highlightLayerByType', 'targetList', row, false)
+      this.$EventBus.$emit('highlightLayer', row._leaflet_id, false)
     },
     getSelectedTarget () {
       return this.$refs.targetTable.getCheckboxRecords()
