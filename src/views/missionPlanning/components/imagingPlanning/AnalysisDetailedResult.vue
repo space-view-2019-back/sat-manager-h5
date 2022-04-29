@@ -51,6 +51,8 @@
       :height="table.height"
       show-overflow="tooltip"
       @selection-change="onSelectionChange"
+      @cell-mouse-enter="onCellMouseEnter"
+      @cell-mouse-leave="onCellMouseLeave"
       :highlightCurrentRow="false"
       keep-source
       :checkboxConfig="{checkField:getRowKey}"
@@ -201,6 +203,20 @@ export default {
       this.table.selectedNum = this.getSelectedData().length
       /* 选项变更时重绘可见区域 */
       this.repaintVisibleAreas()
+    },
+    onCellMouseEnter (row) {
+      row.visibleAreaLeafletIds?.forEach(leafletId => {
+        this.$EventBus.$emit('highlightLayer', leafletId, true)
+      })
+    },
+    onCellMouseLeave (row) {
+      row.visibleAreaLeafletIds?.forEach(leafletId => {
+        this.$EventBus.$emit('highlightLayer', leafletId, false, {
+          stroke: true,
+          color: '#FF8F00',
+          opacity: 0.5
+        })
+      })
     },
     getSelectedData () {
       return this.$refs.detailedTable.getCheckboxRecords()

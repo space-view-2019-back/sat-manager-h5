@@ -333,9 +333,11 @@ export default {
      * 高亮某layer
      * @param leafletId leafletId
      * @param isHighLight 是否高亮展示
+     * @param highlightStyle  高亮样式
+     * @param defaultStyle  取消高亮样式
      */
-    highlightLayer (leafletId, isHighLight = true) {
-      const highlightDrawOptions = {
+    highlightLayer (leafletId, isHighLight = true, highlightStyle = null, defaultStyle = null) {
+      const defaultHighlightStyle = {
         stroke: true,
         color: '#ff0000',
         weight: 4,
@@ -345,8 +347,19 @@ export default {
         fillOpacity: 0.2,
         clickable: true
       }
-      let layer = this.getLayer(leafletId)
-      layer.setStyle(isHighLight ? highlightDrawOptions : defaultDrawOptions)
+      let style
+      if (isHighLight) {
+        style = highlightStyle || defaultHighlightStyle
+      } else {
+        style = defaultStyle || defaultDrawOptions
+      }
+
+      this.getLayer(leafletId).setStyle(style)
+    },
+    createGeoJsonLayer (map, geoJson, style, popup) {
+      return L.geoJSON(geoJson, style)
+        .bindPopup(popup)
+        .addTo(map)
     },
     /**
      * 为AnalysisRoughResult页面绘制成像可见区域
@@ -354,11 +367,13 @@ export default {
     paintRoughVisibleAreas (paintKeys) {
       // visibleAreaGeoJson最先绘制避免layer优先级高于后两个layer
       const geoJsonNameArr = ['visibleAreaGeoJson', 'startAreaGeoJson', 'endAreaGeoJson']
-      const colorMap = {
-        startAreaGeoJson: '#99E9F2',
-        endAreaGeoJson: '#99E9F2',
-        visibleAreaGeoJson: '#BAC8FF'
+
+      const style = {
+        stroke: true,
+        color: '#FF8F00',
+        opacity: 0.5
       }
+
       const descriptionMap = {
         startAreaGeoJson: '开始可见区域',
         endAreaGeoJson: '结束可见区域',
@@ -380,16 +395,8 @@ export default {
         geoJsonNameArr.forEach(geoJsonName => {
           let geoJson = roughResult.visibleDetail[geoJsonName]
           /* 绘制开始可见区域、结束可见区域、全局可见区域 */
-          const layer = L.geoJSON(geoJson, {
-              style: () => {
-                const color = colorMap[geoJsonName]
-                return { color }
-              }
-            }
-          ).bindPopup(`${descriptionMap[geoJsonName]}：${roughResult.name}`)
-            .addTo(map)
-          const { _leaflet_id: leafletId } = layer
-          layerLeafletIds.push(leafletId)
+          const layer = this.createGeoJsonLayer(map, geoJson, style, `${descriptionMap[geoJsonName]}：${roughResult.name}`)
+          layerLeafletIds.push(layer._leaflet_id)
         })
         /* 存储所绘制可见区域的leafletId */
         roughResult.visibleAreaLeafletIds = layerLeafletIds
@@ -402,11 +409,13 @@ export default {
     paintDetailedVisibleAreas (paintKeys) {
       // visibleAreaGeoJson最先绘制避免layer优先级高于后两个layer
       const geoJsonNameArr = ['visibleAreaGeoJson', 'startAreaGeoJson', 'endAreaGeoJson']
-      const colorMap = {
-        startAreaGeoJson: '#99E9F2',
-        endAreaGeoJson: '#99E9F2',
-        visibleAreaGeoJson: '#BAC8FF'
+
+      const style = {
+        stroke: true,
+        color: '#FF8F00',
+        opacity: 0.5
       }
+
       const descriptionMap = {
         startAreaGeoJson: '开始可见区域',
         endAreaGeoJson: '结束可见区域',
@@ -428,16 +437,8 @@ export default {
         geoJsonNameArr.forEach(geoJsonName => {
           let geoJson = detailedResult.visibleDetail[geoJsonName]
           /* 绘制开始可见区域、结束可见区域、全局可见区域 */
-          const layer = L.geoJSON(geoJson, {
-              style: () => {
-                const color = colorMap[geoJsonName]
-                return { color }
-              }
-            }
-          ).bindPopup(`${descriptionMap[geoJsonName]}：${detailedResult.name}`)
-            .addTo(map)
-          const { _leaflet_id: leafletId } = layer
-          layerLeafletIds.push(leafletId)
+          const layer = this.createGeoJsonLayer(map, geoJson, style, `${descriptionMap[geoJsonName]}：${detailedResult.name}`)
+          layerLeafletIds.push(layer._leaflet_id)
         })
         /* 存储所绘制可见区域的leafletId */
         detailedResult.visibleAreaLeafletIds = layerLeafletIds
@@ -450,11 +451,13 @@ export default {
     paintFinalVisibleAreas (paintKeys) {
       // visibleAreaGeoJson最先绘制避免layer优先级高于后两个layer
       const geoJsonNameArr = ['visibleAreaGeoJson', 'startAreaGeoJson', 'endAreaGeoJson']
-      const colorMap = {
-        startAreaGeoJson: '#99E9F2',
-        endAreaGeoJson: '#99E9F2',
-        visibleAreaGeoJson: '#BAC8FF'
+
+      const style = {
+        stroke: true,
+        color: '#FF8F00',
+        opacity: 0.5
       }
+
       const descriptionMap = {
         startAreaGeoJson: '开始可见区域',
         endAreaGeoJson: '结束可见区域',
@@ -476,16 +479,8 @@ export default {
         geoJsonNameArr.forEach(geoJsonName => {
           let geoJson = finalResult.visibleDetail[geoJsonName]
           /* 绘制开始可见区域、结束可见区域、全局可见区域 */
-          const layer = L.geoJSON(geoJson, {
-              style: () => {
-                const color = colorMap[geoJsonName]
-                return { color }
-              }
-            }
-          ).bindPopup(`${descriptionMap[geoJsonName]}：${finalResult.name}`)
-            .addTo(map)
-          const { _leaflet_id: leafletId } = layer
-          layerLeafletIds.push(leafletId)
+          const layer = this.createGeoJsonLayer(map, geoJson, style, `${descriptionMap[geoJsonName]}：${finalResult.name}`)
+          layerLeafletIds.push(layer._leaflet_id)
         })
         /* 存储所绘制可见区域的leafletId */
         finalResult.visibleAreaLeafletIds = layerLeafletIds
@@ -503,16 +498,7 @@ export default {
         features: [geom]
       }
       let demandName = demand.name
-      let layer = L.geoJSON(geoJson, {
-          style: () => {
-            return {
-              color: '#92b9f1',
-              weight: 4
-            }
-          }
-        }
-      ).bindPopup(`${demandName}`)
-        .addTo(map)
+      let layer = this.createGeoJsonLayer(map, geoJson, defaultDrawOptions, `需求目标：${demandName}`)
 
       /* 组装target */
       layer = layer._layers[Object.keys(layer._layers)[0]]
@@ -583,16 +569,7 @@ export default {
         }
       })
       let targetName = '自定义区域'
-      let layer = L.geoJSON(geoJson, {
-          style: () => {
-            return {
-              color: '#92b9f1',
-              weight: 4
-            }
-          }
-        }
-      ).bindPopup(`${targetName}`)
-        .addTo(map)
+      let layer = this.createGeoJsonLayer(map, geoJson, defaultDrawOptions, targetName)
 
       /* 组装target */
       layer = layer._layers[Object.keys(layer._layers)[0]]
@@ -644,7 +621,7 @@ export default {
       this.$EventBus.$on('addDemandTarget', (demand, index) => this.addDemandTarget(demand, index))
       this.$EventBus.$on('addCustomTarget', (lngLatArr) => this.addCustomTarget(lngLatArr))
       this.$EventBus.$on('changePopup', (leafletId, newPopup) => this.changePopup(leafletId, newPopup))
-      this.$EventBus.$on('highlightLayer', (leafletId, isHighLight) => this.highlightLayer(leafletId, isHighLight))
+      this.$EventBus.$on('highlightLayer', (leafletId, isHighLight, defaultStyle) => this.highlightLayer(leafletId, isHighLight, null, defaultStyle))
     },
     /**
      * 销毁EventBus中对外暴露的接口
