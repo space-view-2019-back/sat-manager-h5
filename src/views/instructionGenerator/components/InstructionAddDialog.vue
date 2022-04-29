@@ -25,6 +25,7 @@
       ref="planSelectPage"
       :satelliteId="Number(satellite.id)"
       :missionType="1"
+      :can-select-passed="false"
       @onPlanSelected="onPlanSelected"/>
   </el-dialog>
 </template>

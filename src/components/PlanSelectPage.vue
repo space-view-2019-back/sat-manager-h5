@@ -65,6 +65,10 @@ export default {
     },
     targetId: {
       type: Number
+    },
+    canSelectPassed: {
+      type: Boolean,
+      default: true
     }
   },
   data () {
@@ -98,6 +102,13 @@ export default {
       this.isVisible = false
     },
     onPlanSelected (plan) {
+      if (!this.canSelectPassed) {
+        if (plan.actualEndTime) {
+          this.$toastUtil.showErrorMessage('不可选择已过境测控圈次！')
+          return
+        }
+      }
+
       this.$emit('onPlanSelected', plan)
       this.closePlanSelectPage()
     }

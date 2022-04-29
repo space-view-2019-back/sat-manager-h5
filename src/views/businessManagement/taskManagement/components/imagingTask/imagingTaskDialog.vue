@@ -142,10 +142,11 @@
       <el-button type="primary" @click="onConfirm">确定</el-button>
     </span>
 
-    <PlanSelectPage
+    <plan-select-page
       ref="PlanSelectPage"
       :missionType="1"
       :satelliteId="satellite && Number(satellite.id)"
+      :can-select-passed="false"
       @onPlanSelected="onPlanSelected"/>
   </el-dialog>
 </template>
