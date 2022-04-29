@@ -15,7 +15,7 @@ export default {
    *   "taskType": 1,                                  //任务类型
    *   "caretakerUserId": 2,                           //值班人员ID
    *   "detailList":{
-   *      "type": 1,                                   //1-直接指令 2-间接指令 3-程控数据块 4-程控指令块;
+   *      "type": 1,                                   //1-直接指令 2-间接指令 3-程控指令块 4-程控数据块
    *      "insId": 20000001,                           //指令ID
    *      "dataBlock": {                               //自定义数据块
    *          "content": "XXXXXXX",                    //数据块内容
@@ -44,7 +44,7 @@ export default {
    *   "taskType": 1,                                  //任务类型
    *   "caretakerUserId": 2,                           //值班人员ID
    *   "detailList":{
-   *      "type": 1,                                   //1-直接指令 2-间接指令 3-程控数据块 4-程控指令块
+   *      "type": 1,                                   //1-直接指令 2-间接指令 3-程控指令块 4-程控数据块
    *      "insId": 20000001,                           //指令ID
    *      "dataBlock": {                               //自定义数据块
    *          "content": "XXXXXXX",                    //数据块内容

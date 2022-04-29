@@ -53,8 +53,8 @@
             <el-form label-width="75px" size="mini">
               <el-form-item label="数据类型:">
                 <el-select v-model="insChose.dataBlock.type">
-                  <el-option :key="3" label="程控数据块" :value="3"/>
-                  <el-option :key="4" label="程控指令块" :value="4"/>
+                  <el-option :key="3" label="程控指令块" :value="3"/>
+                  <el-option :key="4" label="程控数据块" :value="4"/>
                 </el-select>
               </el-form-item>
               <el-form-item label="数据描述:">
