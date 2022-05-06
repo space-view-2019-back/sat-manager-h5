@@ -343,6 +343,8 @@ export default {
   flex-direction: column;
   align-items: center;
   flex-shrink: 0;
+  height: 100%;
+  position: relative;
 
   /* 仿真分析结果标题 */
   & > .title {
@@ -383,6 +385,9 @@ export default {
     width: 99%;
     display: flex;
     justify-content: right;
+    position: absolute;
+    bottom: 1%;
+    right: 1%;
   }
 
   /* 已配置完成的圈次/任务 */

@@ -124,13 +124,13 @@ export default {
   & > .planning-container {
     margin-top: 3px;
     width: 100%;
-    height: 100%;
+    height: calc(100% - 8% - 50px);
     background-color: #f1f1f1;
     display: flex;
+    overflow: hidden;
 
     & > .left {
       width: 35%;
-      //box-shadow: 0 2px 1px 0 rgba(0, 0, 0, 0.1);
       border: 1px solid #ebeef5;
       display: flex;
       flex-direction: column;
@@ -143,12 +143,13 @@ export default {
 
       /* 目标列表 */
       .target-select {
+        height: 55%;
         background-color: white;
       }
 
       /* 已规划任务列表 */
       .mission-display {
-        //height: calc(45% - 10px);
+        height: 45%;
       }
     }
 
