@@ -28,78 +28,17 @@
       <span>{{ `当前查询 ${searchCondition.selectedParams.length} 个参数` }}</span>
     </div>
 
-    <ux-grid
+    <vxe-grid
       size="small"
-      use-virtual
-      beautifyTable
       ref="paramDataTable"
       :height="getTableHeight"
-      show-body-overflow="tooltip"
+      show-overflow="tooltip"
+      show-header-overflow="tooltip"
       class="data-table"
-      v-loading.body="isLoading"
       element-loading-background="rgba(255, 255, 255, 0.8)"
       element-loading-spinner="el-icon-loading"
-      element-loading-text="参数查询中...">
-      <ux-table-column
-        align="center"
-        min-width="60"
-        title="序号"
-        type="index"/>
-
-      <ux-table-column
-        v-if="searchCondition.timeType===1"
-        align="center"
-        field="satelliteTime"
-        min-width="150"
-        title="星上时间"/>
-
-      <ux-table-column
-        v-if="searchCondition.timeType===2"
-        align="center"
-        field="insertTime"
-        min-width="150"
-        title="插入时间"/>
-      <template v-for="param in searchCondition.selectedParams">
-        <ux-table-column
-          resizable
-          align="center"
-          :key="param.id"
-          :title="param.paraName"
-          :min-width="getColumnWidth(param.paraName)">
-          <template slot-scope="{ row }">
-            <div
-              :style="{'text-align':param.paraName==='指令上注信息'?'left':'center',...getParaValueStyle(row,param.id)}"
-              style="white-space: pre-wrap"
-              v-html="getParaValue(row,param.id)">
-            </div>
-          </template>
-        </ux-table-column>
-
-        <ux-table-column
-          v-if="searchCondition.timeType===1 && options.showInsertTime && param.paraName!=='指令上注信息'"
-          resizable
-          align="center"
-          :key="'insertTime_'+param.id"
-          :title="`${param.paraName.split('_')[0]}_插入时间`"
-          :min-width="getColumnWidth(`${param.paraName.split('_')[0]}_插入时间`)">
-          <template slot-scope="{ row }">
-            <div v-text="row[param.id]&&row[param.id].insertTime"/>
-          </template>
-        </ux-table-column>
-
-        <ux-table-column
-          v-if="searchCondition.timeType===2 && options.showSatelliteTime && param.paraName!=='指令上注信息'"
-          resizable
-          align="center"
-          :key="'satelliteTime_'+param.id"
-          :title="`${param.paraName.split('_')[0]}_星上时间`"
-          :min-width="getColumnWidth(`${param.paraName.split('_')[0]}_星上时间`)">
-          <template slot-scope="{ row }">
-            <div v-text="row[param.id]&&row[param.id].satelliteTime"/>
-          </template>
-        </ux-table-column>
-      </template>
-    </ux-grid>
+      element-loading-text="参数查询中..."
+    />
 
     <div class="pagination-container">
       <el-pagination
@@ -108,7 +47,8 @@
         :total="page.total"
         background
         layout="total,prev, pager, next,jumper"
-        @current-change="queryByCondition(page.current)"/>
+        @current-change="queryByCondition(page.current)"
+      />
     </div>
   </div>
 </template>
@@ -141,9 +81,11 @@ export default {
       }
     }
   },
-  created () {
+  mounted () {
     this.$EventBus.$on('onParamTableQuery', () => {
-      this.queryByCondition(1)
+      this.$nextTick(() => {
+        this.queryByCondition(1)
+      })
     })
   },
   beforeDestroy () {
@@ -151,10 +93,111 @@ export default {
   },
   methods: {
     /**
+     * 生产表格列
+     */
+    produceColumns () {
+      const cols = []
+      /* 序号列 */
+      cols.push({
+        title: '序号',
+        type: 'seq',
+        align: 'center',
+        minWidth: '60',
+        resizable: true
+      })
+      /* 根据搜索条件决定第二列是显示星上时间还是插入时间 */
+      const timeType = this.searchCondition.timeType
+      if (timeType === 1) {
+        cols.push({
+          title: '星上时间',
+          field: 'satelliteTime',
+          align: 'center',
+          minWidth: '150',
+          resizable: true
+        })
+      } else if (timeType === 2) {
+        cols.push({
+          title: '插入时间',
+          field: 'insertTime',
+          align: 'center',
+          minWidth: '150',
+          resizable: true
+        })
+      }
+      /* 生产参数信息列 */
+      this.searchCondition.selectedParams.forEach(param => {
+        const paraName = param.paraName
+        /* 参数或指令内容 */
+        cols.push({
+          align: 'center',
+          minWidth: this.getColumnWidth(paraName),
+          resizable: true,
+          title: paraName,
+          slots: {
+            default: ({
+                        row,
+                        column
+                      }) => {
+              return [
+                <div
+                  style={this.getParaValueStyle(row, param)}
+                  domPropsInnerHTML={this.getParaValue(row, param.id)}
+                />
+              ]
+            }
+          }
+        })
+
+        /* 参数或指令插入时间 */
+        if (paraName !== '指令上注信息' && timeType === 1 && this.options.showInsertTime) {
+          const title = `${param.paraName}_插入时间`
+          cols.push({
+            align: 'center',
+            minWidth: this.getColumnWidth(title),
+            resizable: true,
+            title: title,
+            slots: {
+              default: ({
+                          row,
+                          column
+                        }) => {
+                return [
+                  <div>{row[param.id] && row[param.id].insertTime}</div>
+                ]
+              }
+            }
+          })
+        }
+
+        /* 参数或指令星上时间 */
+        if (paraName !== '指令上注信息' && timeType === 2 && this.options.showSatelliteTime) {
+          const title = `${param.paraName}_星上时间`
+          cols.push({
+            align: 'center',
+            minWidth: this.getColumnWidth(title),
+            resizable: true,
+            title: title,
+            slots: {
+              default: ({
+                          row,
+                          column
+                        }) => {
+                return [
+                  <div>{row[param.id] && row[param.id].satelliteTime}</div>
+                ]
+              }
+            }
+          })
+        }
+      })
+      this.$refs.paramDataTable.loadColumn(cols)
+    },
+    /**
      * 查询表格数据
      */
     async queryByCondition (current) {
       this.$EventBus.$emit('switchLoading', 'table', true)
+      this.produceColumns()
       this.isLoading = true
       this.page.current = current
       let size = this.page.size
@@ -227,7 +270,6 @@ export default {
         this.$toastUtil.showMessage(`${this.$dateUtil.formatByDefault(startDate)}到${this.$dateUtil.formatByDefault(endDate)}之间无历史参数数据！`, 'warning', 10000)
       }
       this.$refs.paramDataTable.reloadData(data)
-      this.$refs.paramDataTable.doLayout(true)
       this.isLoading = false
       this.$EventBus.$emit('switchLoading', 'table', false)
     }
@@ -288,13 +330,16 @@ export default {
      * 为异常的参数工程值添加标识
      */
     getParaValueStyle () {
-      return function (rowData, paramId) {
+      return function (rowData, param) {
+        const paramId = param.id
         let paramData = rowData[paramId]
         if (!paramData) {
           return ''
         }
         let errorFlag = paramData.errorFlag
         let style = {}
+        style.whiteSpace = 'pre-wrap'
+        style.textAlign = param.paraName === '指令上注信息' ? 'left' : 'center'
         if (errorFlag) {
           style.color = 'rgba(255, 0, 0, 0.63)'
         }
@@ -321,6 +366,14 @@ export default {
     getTableHeight () {
       let routerViewContainer = this.innerHeight
       return routerViewContainer - (250 + this.defaultPageHeight)
+    }
+  },
+  watch: {
+    options: {
+      deep: true,
+      handler (newVal, oldVal) {
+        this.produceColumns()
+      }
     }
   }
 }
@@ -353,7 +406,7 @@ export default {
 .data-table {
   max-height: calc(100vh - 255px) !important;
   /* 取消设置table中td最高高度 */
-  /deep/ .elx-cell {
+  /deep/ .vxe-cell {
     max-height: unset !important;
   }
 }

@@ -45,6 +45,8 @@ import listen23Promise from 'utils/listen23Promise'
 import '@/assets/css/iconfont.css'
 /* 前端更新提示 femessage/update-popup */
 // import '@femessage/update-popup/app/main'
+/* 系统全局样式引入 */
+import 'styles/index.scss'
 
 // window.CESIUM_BASE_URL = '/Cesium'
 
