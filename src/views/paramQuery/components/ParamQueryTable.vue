@@ -35,6 +35,7 @@
       show-overflow="tooltip"
       show-header-overflow="tooltip"
       class="data-table"
+      v-loading.body="isLoading"
       element-loading-background="rgba(255, 255, 255, 0.8)"
       element-loading-spinner="el-icon-loading"
       element-loading-text="参数查询中..."
@@ -60,6 +61,7 @@ import pakoUtil from 'utils/pakoUtil'
 import dateUtil from 'utils/dateUtil'
 import ParamDataModel from 'api/sat-telemetry/ParamDataModel'
 import heightMinix from 'utils/heightMinix'
+import threadUtil from 'utils/threadUtil'
 
 export default {
   mixins: [heightMinix],
@@ -190,7 +192,7 @@ export default {
           })
         }
       })
-      this.$refs.paramDataTable.loadColumn(cols)
+      this.$refs.paramDataTable.reloadColumn(cols)
     },
     /**
      * 查询表格数据
@@ -270,6 +272,8 @@ export default {
         this.$toastUtil.showMessage(`${this.$dateUtil.formatByDefault(startDate)}到${this.$dateUtil.formatByDefault(endDate)}之间无历史参数数据！`, 'warning', 10000)
       }
       this.$refs.paramDataTable.reloadData(data)
+      await threadUtil.sleep(100)
+      this.$refs.paramDataTable.scrollTo(0, 0)
       this.isLoading = false
       this.$EventBus.$emit('switchLoading', 'table', false)
     }
