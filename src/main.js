@@ -23,12 +23,13 @@ import dateUtil from 'utils/dateUtil'
 import storageUtil from 'utils/storageUtil'
 import echartsUtil from 'utils/echartsUtil'
 import threadUtil from 'utils/threadUtil'
+/* Vxe-table */
+import 'xe-utils'
+import VXETable from 'vxe-table'
+import 'vxe-table/lib/style.css'
 /* UmyUi */
 import UmyUi from 'umy-ui'
 import 'umy-ui/lib/theme-chalk/index.css' // 引入样式
-/* Tree-Transfer */
-import WlTreeTransfer from 'wl-tree-transfer'
-import 'wl-tree-transfer/lib/wl-tree-transfer.css'
 /* SlideVerify */
 import SlideVerify from 'vue-monoplasty-slide-verify'
 /* animate.css */
@@ -49,8 +50,8 @@ import '@/assets/css/iconfont.css'
 
 Vue.use(directives)
 Vue.use(ElementUI)
+Vue.use(VXETable)
 Vue.use(UmyUi)
-Vue.use(WlTreeTransfer)
 Vue.use(SlideVerify)
 Vue.use(animated)
 Vue.use(VueCesium, {

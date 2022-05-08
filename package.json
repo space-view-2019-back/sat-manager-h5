@@ -50,8 +50,7 @@
     "vue-router": "^3.5.2",
     "vuedraggable": "^2.24.3",
     "vuex": "^3.6.2",
-    "vxe-table": "^3.4.11",
-    "wl-tree-transfer": "^1.2.1",
+    "vxe-table": "3.5.6",
     "xe-utils": "^3.5.1"
   },
   "devDependencies": {
