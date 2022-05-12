@@ -326,7 +326,6 @@ export default {
         })
       }
       let blockCategoryList = this.templateDetail.blockCategoryList
-      console.log(blockCategoryList)
       let blockIndex = blockCategoryList.findIndex(item => item.id === blockCategory.id)
       blockCategoryList.splice(blockIndex, 1, blockCategory)
       this.$toastUtil.showSuccessMessage('指令模板临时变更成功！')
@@ -337,6 +336,7 @@ export default {
      */
     resetData () {
       Object.assign(this.$data, this.$options.data())
+      this.activeAllCollapseItem()
     },
     /**
      * 展开全部指令模板

@@ -7,7 +7,9 @@
       <p>仿真分析结果</p>
 
       <div style="display: flex;align-items: center">
-        <div style="width: 10px;height: 10px;background: darkseagreen; margin-right: 5px"/>
+        <div style="width: 10px;height: 10px;background: moccasin; margin-right: 5px"/>
+        <div style="margin-right: 10px">已选择任务</div>
+        <div style="width: 10px;height: 10px;background: darkseagreen;margin-left:10px ; margin-right: 5px"/>
         <div style="margin-right: 10px">已设置指令的任务</div>
         <div style="width: 10px;height: 10px;background: #FFA2A2;margin-left:10px ; margin-right: 5px"/>
         <div style="margin-right: 10px">存在冲突的任务</div>
@@ -172,6 +174,15 @@ export default {
     onResultTableSelectChange (selection) {
       this.resultTable.selectedNum = selection.length
       this.resultTable.selectedData = selection
+
+      /* 清空所有数据的已选标志位 */
+      this.resultTable.data.forEach(item => {
+        item.selected = false
+      })
+      /* 标记已选数据 */
+      selection.forEach(item => {
+        item.selected = true
+      })
     },
     async setResultTableData (data) {
       this.resultTable.isLoading = true
@@ -296,16 +307,20 @@ export default {
     },
     markTask (data) {
       let row = data.row
+      let classArr = []
+      if (row.selected) {
+        classArr.push('selected-task')
+      }
       if (arrayUtil.isNotEmpty(row.instructionList)) {
-        return 'configured-telemetry-plan'
+        classArr.push('configured-telemetry-plan')
       }
       if (row.settings) {
-        return 'configured-data-transmission-task'
+        classArr.push('configured-data-transmission-task')
       }
       if (row.conflictResult?.isConflicting) {
-        return 'conflicting-task'
+        classArr.push('conflicting-task')
       }
-      return ''
+      return classArr.join(' ')
     },
     clearResultTableData () {
       this.resultTable.data = []
@@ -390,11 +405,17 @@ export default {
     right: 1%;
   }
 
+  /* 已选任务 */
+  .selected-task {
+    background: moccasin !important;
+  }
+
   /* 已配置完成的圈次/任务 */
   .configured-telemetry-plan, .configured-data-transmission-task {
     background: darkseagreen !important;
   }
 
+  /* 存在冲突的任务 */
   .conflicting-task {
     background: #FFA2A2 !important;
   }
