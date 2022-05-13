@@ -223,7 +223,6 @@ export default {
     // 保存Tcp配置信息
     saveEditSaveTcpFun (params) {
       TcpServerModel.addOrUpdateTcpServe(params).then(res => {
-        console.log(res);
         const {
           data: {
             status
