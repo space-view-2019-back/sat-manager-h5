@@ -88,9 +88,7 @@
             <el-link
               type="primary"
               @click.stop="openPlanSelectPage">
-              {{
-                `${currentTask.telemetryPlan ? currentTask.telemetryPlan.code + ' ' + currentTask.telemetryPlan.station : '圈次选择'}`
-              }}
+              {{ getTelemetryPlanDescription(currentTask) }}
             </el-link>
           </el-form-item>
 
@@ -398,7 +396,19 @@ export default {
   computed: {
     ...mapState({
       satellite: state => state.taskManagement.satellite
-    })
+    }),
+    getTelemetryPlanDescription () {
+      return (task) => {
+        let desc = '圈次选择'
+        if (task.telemetryPlan) {
+          desc = task.telemetryPlan.code
+          if (task.telemetryPlan.receiveStation) {
+            desc = ' ' + task.telemetryPlan.receiveStation.name
+          }
+        }
+        return desc
+      }
+    }
   }
 }
 </script>

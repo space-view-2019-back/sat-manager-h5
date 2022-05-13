@@ -1,7 +1,8 @@
 <!-- 数传任务的设置界面 -->
 <template>
   <el-dialog
-    width="30%"
+    width="1600px"
+    top="10vh"
     title="数传任务设置"
     :close-on-click-modal="false"
     :visible.sync="isVisible"
@@ -18,13 +19,12 @@
           fit highlight-current-row beautifyTable
           :row-class-name="markSelectedPlan">
           <u-table-column align="center" type="index" label="序号" width="50"/>
-          <u-table-column align="center" label="代号" prop="code" width="90"/>
-          <u-table-column align="center" label="所属卫星" prop="satellite.cnName" width="80"/>
-          <u-table-column align="center" label="站点" prop="stationInfo.name" width="70"/>
+          <u-table-column align="center" label="代号" prop="code" min-width="90"/>
+          <u-table-column align="center" label="所属卫星" prop="satellite.cnName" min-width="80"/>
+          <u-table-column align="center" label="站点" prop="receiveStation.name" min-width="110"/>
           <u-table-column align="center" label="计划开始" prop="scheduledStartTime" width="95"/>
           <u-table-column align="center" label="计划结束" prop="scheduledEndTime" width="95"/>
-          <u-table-column align="center" label="计划时长" prop="scheduledDuration" width="80"/>
-          <u-table-column align="center" label="值班人" width="80">
+          <u-table-column align="center" label="值班人" min-width="80">
             <template slot-scope="scope">
               <el-tooltip
                 v-if="scope.row.caretakerUser"
@@ -35,7 +35,7 @@
               <span v-else style="color: gray" v-text="'暂未设定'"/>
             </template>
           </u-table-column>
-          <u-table-column align="center" label="选择" width="100">
+          <u-table-column align="center" label="选择" min-width="100">
             <template slot-scope="scope">
               <el-button
                 type="primary"
@@ -271,11 +271,7 @@ export default {
       satellite: state => state.missionPlanning.satellite
     }),
     getTableHeight () {
-      let containerDom = document.getElementsByClassName('plan-select')
-      if (!containerDom.length) {
-        return 615
-      }
-      return containerDom[0].offsetHegiht
+      return document.body.clientHeight * 0.8 - 190
     }
   },
   watch: {
@@ -290,21 +286,20 @@ export default {
 
 <style rel="stylesheet/scss" lang="scss" scoped>
 /deep/ .main-dialog {
-  width: 1500px !important;
-  margin-top: 10vh !important;
   height: 80vh !important;
 
   .dialog-body {
     display: flex;
-    height: 62vh;
+    height: calc(80vh - 190px);
   }
 
   .plan-select {
-    width: 730px;
+    width: 820px;
+    height: 100%;
   }
 
   .template-select {
-    width: 720px;
+    width: calc(1600px - 10px - 820px);
     height: 100%;
     margin-left: 10px;
     overflow: scroll;

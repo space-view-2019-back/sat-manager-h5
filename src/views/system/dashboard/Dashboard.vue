@@ -175,29 +175,6 @@ export default {
         width: 100%;
         height: calc((100vh - 64px) / 2) !important;
       }
-
-      .vue-horizontal-timeline {
-        background-color: transparent;
-        box-shadow: transparent;
-        position: absolute;
-        left: 0;
-        bottom: 0;
-
-        .time {
-          background-color: transparent !important;
-          padding: 0;
-          color: #FFFFFF;
-        }
-
-        .timeline {
-          height: 80px;
-          padding: 5px !important;
-
-          ol {
-            padding: 40px 0 !important;
-          }
-        }
-      }
     }
   }
 }
