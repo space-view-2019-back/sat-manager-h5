@@ -40,6 +40,7 @@
       :is-visible.sync="isVisible"
       :option="option"
       :options="options"
+      :providerOptions="providerOptions"
       :robot-data="robotData"
       :satellite-id="satelliteId"
       :station-options="stationOptions"
@@ -56,6 +57,7 @@ import CommonHeader from 'components/CommonHeader'
 import satelliteModel from 'api/sat-satellite/SatelliteModel'
 // 获取地面站
 import StationModel from 'api/sat-station/StationModel'
+import TcpServerModel from 'api/sat-information/TcpServerModel'
 import { cloneDeep } from 'lodash'
 
 let vm
@@ -75,6 +77,7 @@ export default {
       isVisible: false,
       query: {},
       options: [],
+      providerOptions:[],
       // 用户操作 true为新增
       option: true,
       isLoading: false,
@@ -102,7 +105,8 @@ export default {
         // 修改
         edit: 'getSatelliteDetail',
         // 保存
-        save: 'saveEditFun',
+        saveSatellite: 'saveEditSaveSatelliteFun',
+        saveTcp: 'saveEditSaveTcpFun',
         change: 'changeFun',
         // 重置表格多选
         cancelCurrent: 'cancelCurrentFun',
@@ -122,7 +126,8 @@ export default {
       Promise.all([
         satelliteModel.getSatelliteList(vm.query),
         satelliteModel.getConstellationList(),
-        StationModel.getStationList({})
+        StationModel.getStationList({}),
+        StationModel.getProviderList()
       ]).then(res => {
         if (res[0].data.status) {
           const { data: { info } } = res[0]
@@ -140,6 +145,10 @@ export default {
             }
           })
           vm.stationOptions = info
+        }
+        if (res[3].data.info) {
+          const { data: { info } } = res[3]
+          vm.providerOptions = info
         }
       }).finally(() => {
         vm.isLoading = false
@@ -195,8 +204,8 @@ export default {
     satelliteAsRobotFun (params = []) {
       vm.robotIdList = params
     },
-    // 保存模态框信息
-    saveEditFun () {
+    // 保存基本配置信息
+    saveEditSaveSatelliteFun () {
       // 新增或修改
       satelliteModel.addOrUpdateSatellite(vm.form).then(res => {
         const {
@@ -210,6 +219,23 @@ export default {
         }
       })
       // 卫星关联机器人
+    },
+    // 保存Tcp配置信息
+    saveEditSaveTcpFun (params) {
+      TcpServerModel.addOrUpdateTcpServe(params).then(res => {
+        console.log(res);
+        const {
+          data: {
+            status
+          }
+        } = res
+        if (status) {
+          vm.$message.success('配置成功!')
+          vm.isVisible = false
+        } else {
+          vm.$message.error('配置失败!')
+        }
+      })
     },
     // 启用禁用
     onChangeStatus (status) {
