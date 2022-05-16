@@ -117,7 +117,17 @@ export default {
       },
       // 选中卫星ID
       satelliteIds: '',
-      satelliteId: ''
+      satelliteId: '',
+      tcpObj: {
+        // 当前卫星所关联Tcp配置列表
+        tcpList: null
+      }
+    }
+  },
+  provide() {
+    return {
+      //向TcpPane.vue传递当前卫星的tcp配置数据
+      tcpData: this.tcpObj 
     }
   },
   methods: {
@@ -162,7 +172,7 @@ export default {
         console.error('该事件不存在')
       }
     },
-    addFun (params) {
+    addFun () {
       vm.option = true
       vm.isLoading = true
       vm.form = {}
@@ -189,6 +199,7 @@ export default {
       const { id } = params
       this.satelliteId = id
       this.getRobotDetail(id)
+      this.getTcpListBySatelliteId(id)
     },
     // 获取卫星下属钉钉机器人
     getRobotDetail (satelliteId) {
@@ -196,6 +207,17 @@ export default {
       satelliteModel.getSatelliteRobotInfo({ satelliteId }).then(res => {
         const { data: { info } } = res
         if (res.status === 200) vm.robotData = info
+      }).finally(() => {
+        vm.isVisible = true
+        vm.isLoading = false
+      })
+    },
+    // 获取当前卫星所关联的Tcp列表
+    getTcpListBySatelliteId (satelliteId) {
+      vm.isLoading = true
+      TcpServerModel.listTcpServer(satelliteId).then(res => {
+        const { status, data: { info } } = res
+        if (status === 200) vm.tcpObj.tcpList = info || []
       }).finally(() => {
         vm.isVisible = true
         vm.isLoading = false

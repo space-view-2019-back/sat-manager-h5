@@ -3,8 +3,19 @@
     <el-form ref="formTcp" :model="formTcp" :rules="rulesTcp" label-position="top" label-width="100px">
       <el-row :gutter="20">
         <el-col :span="8">
-          <el-form-item label="连接名" prop="name">
-            <el-input v-model="formTcp.name" clearable></el-input>
+          <el-form-item label="使用类型" prop="type">
+            <el-select v-model="formTcp.type" @change="changeType" placeholder="使用类型" style="width: 100%">
+              <el-option v-for="item in typeOptions" :key="item.id" :label="item.name" :value="item.id">
+              </el-option>
+            </el-select>
+          </el-form-item>
+        </el-col>
+        <el-col :span="8">
+          <el-form-item label="供应商" prop="providerId">
+            <el-select v-model="formTcp.providerId"  @change="changeProviderId" placeholder="请选择地面站" style="width: 100%">
+              <el-option v-for="item in providerOptions" :key="item.id" :label="item.name" :value="item.id">
+              </el-option>
+            </el-select>
           </el-form-item>
         </el-col>
         <el-col :span="8">
@@ -12,18 +23,10 @@
             <el-input :value="formData.cnName" disabled></el-input>
           </el-form-item>
         </el-col>
-        <el-col :span="8">
-          <el-form-item label="供应商" prop="providerId">
-            <el-select v-model="formTcp.providerId" clearable placeholder="请选择地面站" style="width: 100%">
-              <el-option v-for="item in providerOptions" :key="item.id" :label="item.name" :value="item.id">
-              </el-option>
-            </el-select>
-          </el-form-item>
-        </el-col>
       </el-row>
       <el-row :gutter="20">
         <el-col :span="8">
-          <el-form-item label="域名" prop="host">
+          <el-form-item label="IP" prop="host">
             <el-input v-model="formTcp.host" clearable></el-input>
           </el-form-item>
         </el-col>
@@ -33,17 +36,14 @@
           </el-form-item>
         </el-col>
         <el-col :span="8">
-          <el-form-item label="使用类型" prop="type">
-            <el-select v-model="formTcp.type" clearable placeholder="使用类型" style="width: 100%">
-              <el-option v-for="item in typeOptions" :key="item.id" :label="item.name" :value="item.id">
-              </el-option>
-            </el-select>
+          <el-form-item label="连接名" prop="name">
+            <el-input v-model="formTcp.name" clearable></el-input>
           </el-form-item>
         </el-col>
       </el-row>
       <el-row :gutter="20">
         <el-col :span="8">
-          <el-form-item label="两行编号" prop="catalogNumber">
+          <el-form-item label="卫星标识" prop="catalogNumber">
             <el-input v-model="formTcp.catalogNumber" clearable></el-input>
           </el-form-item>
         </el-col>
@@ -71,8 +71,9 @@
     </el-form>
   </div>
 </template>
-
 <script>
+import { cloneDeep } from 'lodash'
+
 export default {
   name: "TcpPane",
   props: {
@@ -85,9 +86,18 @@ export default {
     providerOptions: {
       type: Array,
       default: () => {
-        return []
+        return {}
       }
     },
+  },
+  inject: {
+    tcpData: {
+      default: () => {
+        return {
+          tcpList: []
+        }
+      }
+    }
   },
   data() {
     const rulesTcp = {
@@ -118,21 +128,27 @@ export default {
       }],
     }
     return {
+      //父级表单
       formData: this.form,
+      //表单校验规则
       rulesTcp: rulesTcp,
+      //tcp表单
       formTcp: {
         satelliteId: '',
-        providerId: '',
+        providerId: '1',
         name: '',
         host: '',
         port: '',
         isDisable: false,
         isTest: false,
-        type: '',
+        type: '1',
         tcpDesc: '',
         catalogNumber: '',
         isServer: false
       },
+      //tcp配置列表
+      tcpList: [],
+      //使用类型
       typeOptions: [{
         id: '1',
         name: '遥测帧接收'
@@ -143,13 +159,44 @@ export default {
         id: '3',
         name: '实时数传接收'
       }],
-    };
+    }
+  },
+  methods: {
+    //修改使用类型
+    changeType() {
+      this.filterTcp(this.tcpList)
+    },
+    //修改供应商
+    changeProviderId() {
+      this.filterTcp(this.tcpList)
+    },
+    //根据使用类型和供应商过滤tcp
+    filterTcp(tcpList) {
+      const currentTcp =  tcpList.filter(item => {
+        return item.type == this.formTcp.type && item.providerId == this.formTcp.providerId
+      })
+      this.formTcp.name = currentTcp[0]?.name
+      this.formTcp.host = currentTcp[0]?.host
+      this.formTcp.port = currentTcp[0]?.port
+      this.formTcp.isDisable = currentTcp[0]?.isDisable
+      this.formTcp.isTest = currentTcp[0]?.isTest
+      this.formTcp.tcpDesc = currentTcp[0]?.tcpDesc
+      this.formTcp.catalogNumber = currentTcp[0]?.catalogNumber
+      this.formTcp.isServer = currentTcp[0]?.isServer
+    }
   },
   watch: {
     form(newData) {
       this.formData = newData
       this.formTcp.satelliteId = newData.id
     },
+    tcpData: {
+      handler (newValue) {
+        this.tcpList =  cloneDeep(newValue.tcpList)
+        this.filterTcp(this.tcpList)
+      },
+      deep: true
+    }
   }
-};
+}
 </script>

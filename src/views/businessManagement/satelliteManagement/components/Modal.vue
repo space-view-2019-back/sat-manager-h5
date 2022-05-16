@@ -87,18 +87,18 @@
                 <el-table ref="robotTable" :data="robotList" :loading="loading">
                   <el-table-column label="机器人名称" prop="remark">
                     <template slot-scope="{row}">
-                      <span> {{ row.robotInfo.remark }} </span>
+                      <span> {{ row.robotInfo ? row.robotInfo.remark : '' }} </span>
                     </template>
                   </el-table-column>
                   <el-table-column label="机器人webhook" prop="webhook">
                     <template slot-scope="{row}">
-                      <span> {{ row.robotInfo.webhook }} </span>
+                      <span> {{ row.robotInfo ? row.robotInfo.webhook : '' }} </span>
                     </template>
                   </el-table-column>
                   >
                   <el-table-column label="机器人自签signKey" prop="signKey">
                     <template slot-scope="{row}">
-                      <span> {{ row.robotInfo.signKey }} </span>
+                      <span> {{ row.robotInfo ? row.robotInfo.signKey : '' }} </span>
                     </template>
                   </el-table-column>
                   >
