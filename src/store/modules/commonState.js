@@ -1,4 +1,4 @@
-import { setStorage, getAllStorage } from 'utils/satelliteStorage'
+import { getAllStorage, setStorage } from 'utils/satelliteStorage'
 
 export default {
   // 通用组件保存选择的卫星
@@ -17,7 +17,10 @@ export default {
     }
   },
   actions: {
-    async setSatellite ({ commit }, { satellite, path }) {
+    async setSatellite ({ commit }, {
+      satellite,
+      path
+    }) {
       await setStorage(path, satellite)
       commit('SET_SATELLITE', { satellite })
     },

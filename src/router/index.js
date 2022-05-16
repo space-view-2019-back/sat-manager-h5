@@ -101,7 +101,7 @@ export const constantRouterMap = [
         /* 数据管理 */
         path: '/dataManagement',
         name: '数据管理',
-        component: _import('systemManagement/dataManagement/index')
+        component: _import('businessManagement/dataManagement/index')
       },
       {
         /* 数据管理 */

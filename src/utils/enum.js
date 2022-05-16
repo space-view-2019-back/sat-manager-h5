@@ -34,6 +34,23 @@ export class Enum {
   }
 
   /**
+   * 根据枚举value获取其field
+   * @param value 枚举值
+   */
+  getFieldByValue (value) {
+    if (value == null) {
+      throw new Error('传入的枚举值为空')
+    }
+    for (let i in this) {
+      let e = this[i]
+      if (e && e.value === value) {
+        return i
+      }
+    }
+    throw new Error(`不存在对应枚举值(${value})`)
+  }
+
+  /**
    * 根据枚举label获取其value
    * @param label 标签
    */

@@ -111,5 +111,31 @@ export default {
         canRun = true
       }, ms)
     }
+  },
+  /**
+   * 将单位为Byte文件大小转为MB或GB
+   */
+  convertFileSize (byte) {
+    /* 转MB */
+    let size = (byte / 1024.0 / 1024.0).toFixed(2)
+
+    /* 判断是否还需要转GB */
+    let unit
+    if (size > 1024.0) {
+      size = (size / 1024.0).toFixed(2)
+      unit = 'GB'
+    } else {
+      unit = 'MB'
+    }
+
+    /* 去除多余的0和. */
+    while (size.charAt(size.length - 1) === '0') {
+      size = size.substr(0, size.length - 1)
+    }
+    if (size.charAt(size.length - 1) === '.') {
+      size = size.replace('.', '')
+    }
+
+    return `${size}${unit}`
   }
 }

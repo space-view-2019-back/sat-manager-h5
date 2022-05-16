@@ -16,7 +16,7 @@ const baseUrl = {
   /**
    * 数据平台URL
    */
-  dataPlatform: 'http://183.238.25.134:7000',
+  dataPlatform: 'https://backend.qxsjcloud.com',
   // dataPlatform: 'http://192.168.10.108:7000',
   /**
    * 天地图
@@ -24,14 +24,7 @@ const baseUrl = {
   tianditu: {
     vec: 'https://t4.tianditu.gov.cn/DataServer?T=vec_w&x={x}&y={y}&l={z}&tk=d5bfee021b7bd548a4c24cd3fe22031c', // 矢量图层
     cva: 'https://t4.tianditu.gov.cn/DataServer?T=cva_w&x={x}&y={y}&l={z}&tk=d5bfee021b7bd548a4c24cd3fe22031c' // 矢量标注图层
-  },
-  /**
-   * MockURL
-   */
-  mockUrl: 'http://yapi.qxsjcloud.com/mock/11/sat-manager', // mock地址
-  mockUrl1: 'http://192.168.10.108:7000', // mock地址,
-  mockUrl3: 'http://192.168.10.106:8041', // mock地址,
-  mockUrl2: 'http://192.168.10.118:7000'
+  }
 }
 
 /**
