@@ -18,6 +18,7 @@
       <template v-for="option in selectedConfig.options">
         <el-form-item required :label="option.name" :key="option.name">
           <handle-config-component-adapter
+            :key="`${openUniqueId}_${taskData.id}_${option.name}`"
             :component="option.component"
             :value.sync="option.selected"
             :options="option.options"
@@ -47,6 +48,8 @@ export default {
       visible: false,
       /* 被处理的任务数据 */
       taskData: null,
+      /* open unique id，每次打开dialog生成的唯一id，用于刷新HandleConfigComponentAdapter */
+      openUniqueId: '',
       /* form表格数据 */
       form: {
         handleType: null
@@ -72,6 +75,7 @@ export default {
     openDialog (taskData, configOptions) {
       this.taskData = taskData
       this.configOptions = configOptions
+      this.openUniqueId = this.$fun.getSnowFlakeId()
 
       /* 默认选择第一种处理方式 */
       this.selectedConfig = this.configOptions[0]
