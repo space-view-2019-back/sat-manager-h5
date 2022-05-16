@@ -116,8 +116,7 @@ export default {
           size: 50,
           total: 0,
           current: 0
-        },
-        expandRowKeys: []
+        }
       },
       handleConfigs: []
     }
@@ -125,7 +124,7 @@ export default {
   async mounted () {
     await this.initData()
     await threadUtil.sleep(5000)
-    // await this.updateTableDataRegularly()
+    await this.updateTableDataRegularly()
   },
   methods: {
     /**
