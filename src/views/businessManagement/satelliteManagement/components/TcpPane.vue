@@ -175,14 +175,14 @@ export default {
       const currentTcp =  tcpList.filter(item => {
         return item.type == this.formTcp.type && item.providerId == this.formTcp.providerId
       })
-      this.formTcp.name = currentTcp[0]?.name
-      this.formTcp.host = currentTcp[0]?.host
-      this.formTcp.port = currentTcp[0]?.port
-      this.formTcp.isDisable = currentTcp[0]?.isDisable
-      this.formTcp.isTest = currentTcp[0]?.isTest
-      this.formTcp.tcpDesc = currentTcp[0]?.tcpDesc
-      this.formTcp.catalogNumber = currentTcp[0]?.catalogNumber
-      this.formTcp.isServer = currentTcp[0]?.isServer
+      this.formTcp.name = currentTcp[0] ? currentTcp[0].name : ''
+      this.formTcp.host = currentTcp[0]? currentTcp[0].host : ''
+      this.formTcp.port = currentTcp[0]? currentTcp[0].port : ''
+      this.formTcp.isDisable = currentTcp[0] ? currentTcp[0].isDisable : false
+      this.formTcp.isTest = currentTcp[0] ? currentTcp[0].isTest : false
+      this.formTcp.tcpDesc = currentTcp[0] ? currentTcp[0].tcpDesc : ''
+      this.formTcp.catalogNumber = currentTcp[0] ? currentTcp[0].catalogNumber : ''
+      this.formTcp.isServer = currentTcp[0]? currentTcp[0].isServer : false
     }
   },
   watch: {
