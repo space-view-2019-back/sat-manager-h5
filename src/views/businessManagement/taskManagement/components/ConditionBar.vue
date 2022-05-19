@@ -45,6 +45,15 @@
     </div>
 
     <el-button
+      v-if="permissions.includes(`${menu.id}:manage`)&&condition.taskType === enums.taskType.TELEMETRY_PLAN.value"
+      size="small"
+      type="primary"
+      style="margin-right: 10px"
+      @click="openUploadInstructionDialog">
+      上注管理
+    </el-button>
+
+    <el-button
       v-if="permissions.includes(`${menu.id}:manage`)&&condition.taskType === enums.taskType.TELEMETRY_PLAN.value && !isMergeMode"
       size="small"
       type="primary"
@@ -136,6 +145,9 @@ export default {
       } else if (taskType === enums.taskType.IMAGING_TASK.value) {
         this.$EventBus.$emit('imagingTaskEditDialog')
       }
+    },
+    openUploadInstructionDialog () {
+      this.$EventBus.$emit('openUploadInstructionDialog')
     },
     enableTelemetryPlanMergeMode () {
       this.isMergeMode = true

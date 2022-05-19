@@ -11,6 +11,11 @@
             <el-input type="text" v-model="currentPlan.code" disabled/>
           </el-form-item>
 
+          <el-form-item label="数据上注圈次" required>
+            <el-switch
+              v-model="currentPlan.uploadFlag"/>
+          </el-form-item>
+
           <el-form-item label="遥测接收地面站" required>
             <el-select v-model="currentPlan.receiveStationId" placeholder="遥测接收地面站">
               <el-option v-for="item in option.stations" :key="item.id"
@@ -61,15 +66,21 @@
 
           <el-form-item label="卫星型号" required>
             <el-select v-model="currentPlan.satelliteId" placeholder="请选择卫星型号" :disabled="mode==='update'">
-              <el-option v-for="item in option.satellites" :key="item.id"
-                         :label="item.cnName" :value="item.id"/>
+              <el-option
+                v-for="item in option.satellites"
+                :key="item.id"
+                :label="item.cnName"
+                :value="item.id"/>
             </el-select>
           </el-form-item>
 
           <el-form-item label="值班人员" required>
             <el-select v-model="currentPlan.caretakerUserId" placeholder="值班人员">
-              <el-option v-for="item in option.caretakers" :key="item.id"
-                         :label="item.nickname" :value="item.id"/>
+              <el-option
+                v-for="item in option.caretakers"
+                :key="item.id"
+                :label="item.nickname"
+                :value="item.id"/>
             </el-select>
           </el-form-item>
         </el-form>
@@ -248,7 +259,8 @@ export default {
         scheduledStartTime,
         scheduledEndTime,
         scheduledDuration,
-        caretakerUserId
+        caretakerUserId,
+        uploadFlag
       } = this.currentPlan
       let plan = {
         satelliteId: satelliteId,
@@ -259,7 +271,8 @@ export default {
         scheduledStartTime: scheduledStartTime,
         scheduledEndTime: scheduledEndTime,
         taskType: 1,
-        caretakerUserId: caretakerUserId
+        caretakerUserId: caretakerUserId,
+        uploadFlag: uploadFlag || false
       }
       /* 参数校验 */
       let fieldNames = Object.keys(plan)
@@ -309,7 +322,8 @@ export default {
         actualEndTime,
         scheduledDuration,
         caretakerUserId,
-        dutyLog
+        dutyLog,
+        uploadFlag = false
       } = this.currentPlan
       let plan = {
         id: id,
@@ -327,7 +341,8 @@ export default {
         caretakerUserId: caretakerUserId,
         detailList: [],
         dutyLog: dutyLog,
-        errorLog: systemLogTemp ? JSON.stringify(systemLogTemp) : ''
+        errorLog: systemLogTemp ? JSON.stringify(systemLogTemp) : '',
+        uploadFlag: uploadFlag || false
       }
 
       /* 参数校验 */

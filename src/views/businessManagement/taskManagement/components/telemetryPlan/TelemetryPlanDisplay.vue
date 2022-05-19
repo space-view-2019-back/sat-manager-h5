@@ -31,6 +31,7 @@
       <u-table-column align="center" label="圈次类型" width="90">
         <template slot-scope="{row}">
           <el-tag type="warning" v-if="row.mergeDetail">合并圈次</el-tag>
+          <el-tag type="warning" v-if="row.uploadFlag">数据上注</el-tag>
           <el-tag v-else>普通圈次</el-tag>
         </template>
       </u-table-column>
@@ -116,6 +117,9 @@
     <PlanEditDialog/>
     <DetailDialog ref="detailDialog"/>
     <PlanMergeDialog v-if="isMergeMode" ref="planMergeDialog"/>
+
+    <!-- 数据上注指令dialog -->
+    <upload-instruction-dialog v-if="satellite"/>
   </div>
 </template>
 
@@ -126,6 +130,7 @@ import TableExpandBlock from './TableExpandBlock'
 import DetailDialog from './DetailDialog'
 import PlanEditDialog from './PlanEditDialog'
 import PlanMergeDialog from './PlanMergeDialog'
+import UploadInstructionDialog from './UploadInstructionDialog'
 import TaskPlanModel from 'api/sat-task/TaskPlanModel'
 import heightMinix from 'utils/heightMinix'
 
@@ -134,7 +139,8 @@ export default {
     TableExpandBlock,
     PlanEditDialog,
     DetailDialog,
-    PlanMergeDialog
+    PlanMergeDialog,
+    UploadInstructionDialog
   },
   mixins: [heightMinix],
   props: {
