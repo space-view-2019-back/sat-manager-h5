@@ -67,7 +67,6 @@ import TelemetryPlanModel from '@/api/sat-task/TelemetryPlanModel'
 import PlanInstructionTable from './PlanInstructionTable'
 import InstructionPicker from 'components/InstructionPicker'
 import eventBusMinix from '@/mixins/eventBusMinix'
-import { cloneDeep } from 'lodash'
 
 export default {
   mixins: [eventBusMinix],
@@ -102,10 +101,16 @@ export default {
     }
   },
   methods: {
-    showDialog () {
+    async showDialog () {
       this.visible = true
       this.initCategoryOptions()
-      this.initPlanInstructions()
+      while (true) {
+        if (!this.visible) {
+          break
+        }
+        await this.initPlanInstructions()
+        await this.$threadUtil.sleep(1300)
+      }
     },
     /**
      * 文件超出个数限制时的钩子

@@ -146,7 +146,6 @@ export default {
    * 接收数据上注指令excel
    */
   handleUploadInstructionExcel (form) {
-    console.log(process.env)
     return axios.postFile(`${globalVariable.baseUrl.satManager}/sat-instruction/instruction/handleUploadInstructionExcel`, form)
   }
 }
