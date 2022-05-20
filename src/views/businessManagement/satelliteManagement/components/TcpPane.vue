@@ -1,5 +1,10 @@
 <template>
   <div>
+    <div>
+      <span style="margin-right:10px">Tcp状态:</span>
+      <el-tag type="success" v-if="isUpdate">更新状态</el-tag>
+      <el-tag v-else>新增状态</el-tag>
+    </div>
     <el-form ref="formTcp" :model="formTcp" :rules="rulesTcp" label-position="top" label-width="100px">
       <el-row :gutter="20">
         <el-col :span="8">
@@ -128,6 +133,8 @@ export default {
       }],
     }
     return {
+      //tcp状态
+      isUpdate:true,
       //父级表单
       formData: this.form,
       //表单校验规则
@@ -172,9 +179,16 @@ export default {
     },
     //根据使用类型和供应商过滤tcp
     filterTcp(tcpList) {
+      console.log(tcpList);
       const currentTcp =  tcpList.filter(item => {
         return item.type == this.formTcp.type && item.providerId == this.formTcp.providerId
       })
+      if(!!currentTcp[0]?.id){
+        this.isUpdate = true
+        this.formTcp.id = currentTcp[0] ? currentTcp[0].id : ''
+      }else{
+        this.isUpdate = false
+      }
       this.formTcp.name = currentTcp[0] ? currentTcp[0].name : ''
       this.formTcp.host = currentTcp[0]? currentTcp[0].host : ''
       this.formTcp.port = currentTcp[0]? currentTcp[0].port : ''
