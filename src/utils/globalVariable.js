@@ -8,8 +8,7 @@ const baseUrl = {
   // webSocket: '127.0.0.1:30000',
   // satManager: 'http://127.0.0.1:7000',
   webSocket: 'websocket.satmanager.qxsjcloud.com',
-  // satManager: 'https://backend.satmanager.qxsjcloud.com',
-  satManager: 'http://10.67.206.86:7000',
+  satManager: 'https://backend.satmanager.qxsjcloud.com',
   /**
    * 短连接服务URL
    */
