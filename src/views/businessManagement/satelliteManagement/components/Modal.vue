@@ -4,6 +4,7 @@
       :before-close="handleClose"
       :title="title"
       :visible.sync="isVisible"
+      :close-on-click-modal="false"
       :width="width"
       class="table-dialog"
     >
@@ -654,12 +655,8 @@ export default {
             this.$emit('sonEvent', 'saveSatellite', this.satelliteAsRobot)
           }
         })
-      }else if (this.activeName === 'three') {
-        this.$refs.formTcpFather.$refs.formTcp.validate(valid => {
-          if (valid) {
-            this.$emit('sonEvent', 'saveTcp', this.$refs.formTcpFather.formTcp)
-          }
-        })
+      }else {
+        this.$emit('sonEvent', 'close')
       }
     }, 
     

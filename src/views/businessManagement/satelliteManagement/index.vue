@@ -98,6 +98,8 @@ export default {
         del: 'delFun',
         // 启用
         enable: 'enableFun',
+        // 关闭对话框
+        close: 'closeDialogFun',
         // 禁用
         unEnable: 'unEnableFun',
         // 查询
@@ -106,7 +108,6 @@ export default {
         edit: 'getSatelliteDetail',
         // 保存
         saveSatellite: 'saveEditSaveSatelliteFun',
-        saveTcp: 'saveEditSaveTcpFun',
         change: 'changeFun',
         // 重置表格多选
         cancelCurrent: 'cancelCurrentFun',
@@ -118,16 +119,6 @@ export default {
       // 选中卫星ID
       satelliteIds: '',
       satelliteId: '',
-      tcpObj: {
-        // 当前卫星所关联Tcp配置列表
-        tcpList: null
-      }
-    }
-  },
-  provide() {
-    return {
-      //向TcpPane.vue传递当前卫星的tcp配置数据
-      tcpData: this.tcpObj 
     }
   },
   methods: {
@@ -199,7 +190,6 @@ export default {
       const { id } = params
       this.satelliteId = id
       this.getRobotDetail(id)
-      this.getTcpListBySatelliteId(id)
     },
     // 获取卫星下属钉钉机器人
     getRobotDetail (satelliteId) {
@@ -207,17 +197,6 @@ export default {
       satelliteModel.getSatelliteRobotInfo({ satelliteId }).then(res => {
         const { data: { info } } = res
         if (res.status === 200) vm.robotData = info
-      }).finally(() => {
-        vm.isVisible = true
-        vm.isLoading = false
-      })
-    },
-    // 获取当前卫星所关联的Tcp列表
-    getTcpListBySatelliteId (satelliteId) {
-      vm.isLoading = true
-      TcpServerModel.listTcpServer(satelliteId).then(res => {
-        const { status, data: { info } } = res
-        if (status === 200) vm.tcpObj.tcpList = info || []
       }).finally(() => {
         vm.isVisible = true
         vm.isLoading = false
@@ -242,22 +221,6 @@ export default {
       })
       // 卫星关联机器人
     },
-    // 保存Tcp配置信息
-    saveEditSaveTcpFun (params) {
-      TcpServerModel.addOrUpdateTcpServe(params).then(res => {
-        const {
-          data: {
-            status
-          }
-        } = res
-        if (status) {
-          vm.$message.success('配置成功!')
-          vm.isVisible = false
-        } else {
-          vm.$message.error('配置失败!')
-        }
-      })
-    },
     // 启用禁用
     onChangeStatus (status) {
       const satelliteIds = vm.satelliteIds
@@ -280,6 +243,10 @@ export default {
     // 启用
     enableFun (params) {
       this.onChangeStatus(true)
+    },
+    //关闭对话框
+    closeDialogFun() {
+      vm.isVisible = false
     },
     // 禁用
     unEnableFun (params) {
