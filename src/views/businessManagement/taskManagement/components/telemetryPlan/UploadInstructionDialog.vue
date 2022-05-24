@@ -38,7 +38,9 @@
 
     <div class="title">上注列表</div>
     <plan-instruction-table
-      :data="planInstructions"
+      v-loading="planInstructions.loading"
+      element-loading-text="拼命加载中..."
+      :data="planInstructions.data"
       @refreshData="initPlanInstructions()"
     />
     <span class="add-task-ins" @click="instructionPicker.isVisible=true">
@@ -67,6 +69,7 @@ import TelemetryPlanModel from '@/api/sat-task/TelemetryPlanModel'
 import PlanInstructionTable from './PlanInstructionTable'
 import InstructionPicker from 'components/InstructionPicker'
 import eventBusMinix from '@/mixins/eventBusMinix'
+import pakoUtil from '@/utils/pakoUtil'
 
 export default {
   mixins: [eventBusMinix],
@@ -83,7 +86,10 @@ export default {
         category: '' // 指令上传到的指令分组
       },
       /* 数据上注指令 */
-      planInstructions: [],
+      planInstructions: {
+        loading: false,
+        data: []
+      },
       /* 下拉框选项 */
       options: {
         categories: []
@@ -102,14 +108,20 @@ export default {
   },
   methods: {
     async showDialog () {
+      Object.assign(this.$data, this.$options.data())
       this.visible = true
-      this.initCategoryOptions()
+      /* 初始化上注数据指令 */
+      this.planInstructions.loading = true
+      await this.initCategoryOptions()
+      this.planInstructions.loading = false
+
+      /* 自动更新上注数据指令 */
       while (true) {
         if (!this.visible) {
           break
         }
-        await this.initPlanInstructions()
         await this.$threadUtil.sleep(1300)
+        await this.initPlanInstructions()
       }
     },
     /**
@@ -214,7 +226,7 @@ export default {
       if (!promise.data.status) {
         return
       }
-      this.planInstructions = promise.data.info
+      this.planInstructions.data = JSON.parse(pakoUtil.unzip(promise.data.info))
     },
     /**
      * 圈次指令添加回调函数

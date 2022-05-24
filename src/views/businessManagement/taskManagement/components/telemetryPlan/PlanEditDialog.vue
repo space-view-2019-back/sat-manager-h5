@@ -278,7 +278,7 @@ export default {
       let fieldNames = Object.keys(plan)
       for (let i = 0, len = fieldNames.length; i < len; i++) {
         let fieldName = fieldNames[i]
-        if (!plan[fieldName]) {
+        if (this.$objectUtil.isNull(plan[fieldName])) {
           this.$toastUtil.showMessage(`${fieldName}为空！`, 'error')
           return
         }
@@ -355,7 +355,7 @@ export default {
       let fieldNames = Object.keys(fieldsToValidate)
       for (let i = 0, len = fieldNames.length; i < len; i++) {
         let fieldName = fieldNames[i]
-        if (!plan[fieldName]) {
+        if (this.$objectUtil.isNull(plan[fieldName])) {
           this.$toastUtil.showMessage(`${fieldName}为空！`, 'error')
           return
         }

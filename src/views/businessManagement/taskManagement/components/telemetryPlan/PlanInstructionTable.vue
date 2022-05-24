@@ -4,16 +4,19 @@
     :data="data"
     stripe
     show-overflow="tooltip"
-    :height="500"
+    :height="600"
     :scroll-y="{gt: 30}"
     :row-config="{height:130}"
     empty-text="暂无数据...">
-    <vxe-column title="序号" type="seq" width="50"/>
+    <vxe-column title="序号" type="seq" width="60"/>
     <vxe-column title="指令名称" field="description" width="300" align="center"/>
     <vxe-column title="指令内容" field="content" width="340" align="center"/>
     <vxe-column title="发送进度" min-width="600" align="center">
       <template #default="{ row }">
-        <InstructionSteps :instruction="row"/>
+        <InstructionSteps
+          :key="row.id"
+          :instruction="row"
+        />
       </template>
     </vxe-column>
     <vxe-column title="操作" width="80" align="center">
