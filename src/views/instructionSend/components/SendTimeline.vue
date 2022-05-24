@@ -253,8 +253,8 @@ export default {
         /* 自动聚焦 */
         timeLineContainer.animate({
           scrollTop: $(scrollToContainer).offset().top - $(timeLineContainer).offset().top + $(timeLineContainer).scrollTop()
-        }, 200)
-      }, 1000)
+        }, 100)
+      }, 300)
     },
     /**
      * 鼠标滚动发送进度栏时自动暂停
