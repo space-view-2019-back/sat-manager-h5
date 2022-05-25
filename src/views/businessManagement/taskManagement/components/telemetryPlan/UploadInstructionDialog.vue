@@ -33,7 +33,13 @@
         <div class="el-upload__tip" slot="tip">只能上传xlsx文件，且不超过20M</div>
       </el-upload>
       <br/>
-      <el-button size="small" type="primary" @click="uploadFile">立即上传</el-button>
+      <el-button
+        :loading="upload.loading"
+        size="small"
+        type="primary"
+        @click="uploadFile">
+        立即上传
+      </el-button>
     </div>
 
     <div class="title">上注列表</div>
@@ -81,6 +87,7 @@ export default {
     return {
       visible: false,
       upload: {
+        loading: false,
         limitNum: 1, // 上传excel时，同时允许上传的最大数
         fileList: [], // excel文件列表
         category: '' // 指令上传到的指令分组
@@ -190,6 +197,8 @@ export default {
         return
       }
 
+      this.upload.loading = true
+      await this.$threadUtil.sleep(100)
       let form = new FormData()
       form.append('file', fileList[0])
       form.append('satelliteId', this.satellite.id)
@@ -199,6 +208,7 @@ export default {
         await this.initCategoryOptions()
         this.$toastUtil.showSuccessMessage('上注数据指令上传成功！')
       }
+      this.upload.loading = false
     },
     /**
      * 初始化指令分类

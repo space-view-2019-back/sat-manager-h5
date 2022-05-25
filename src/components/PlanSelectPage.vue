@@ -6,6 +6,7 @@
       <u-table-column align="center" label="圈次类型" width="90">
         <template slot-scope="{row}">
           <el-tag type="warning" v-if="row.mergeDetail">合并圈次</el-tag>
+          <el-tag type="warning" v-if="row.uploadFlag">数据上注</el-tag>
           <el-tag v-else>普通圈次</el-tag>
         </template>
       </u-table-column>
