@@ -1,6 +1,6 @@
 import Vue from 'vue'
 import VueRouter from 'vue-router'
-
+console.log(process.env.NODE_ENV);
 const _import = require(`router/_import_${process.env.NODE_ENV}`)
 
 Vue.use(VueRouter)

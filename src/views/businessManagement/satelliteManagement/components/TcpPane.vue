@@ -55,14 +55,14 @@
             icon="el-icon-info"
             icon-color="red"
             title="是否确认删除?"
-            @confirm="removeDingRobot(row.id)"
+            @confirm="removeTcp(row.id)"
           >
             <el-button slot="reference" type="text" style="margin-left:5px">删除</el-button>
           </el-popconfirm>
         </template>
       </el-table-column>
     </el-table>
-    <span class="add-robot" @click="addTcp()">
+    <span class="add-tcp" @click="addTcp()">
       ＋Tcp配置
     </span>
     <!-- 编辑对话框 -->
@@ -212,7 +212,7 @@ export default {
       //编辑对话框
       visible: false,
       //tcp状态
-      isUpdate:true,
+      isUpdate: true,
       //父级表单
       formData: this.form,
       //表单校验规则
@@ -265,24 +265,23 @@ export default {
       })
     },
     //新增Tcp
-    addTcp(){
+    addTcp () {
       this.visible = true
       this.isDisabled = false
       this.isUpdate = false
       this.formTcp = this.$options.data().formTcp
     },
     //根据使用类型和供应商过滤tcp
-    filterTcp(tcpList) {
+    filterTcp (tcpList) {
       const currentTcp =  tcpList.filter(item => {
         return item.type == this.formTcp.type && item.providerId == this.formTcp.providerId
       })
 
-      if(!!currentTcp[0]?.id) {
+      if (!!currentTcp[0]?.id) {
         //更新状态
-        console.log('更新');
         this.isUpdate = true
         this.formTcp = cloneDeep(currentTcp[0])
-      }else {
+      } else {
         //新增状态
         delete this.formTcp.id
         this.isUpdate = false
@@ -298,15 +297,15 @@ export default {
       }      
     },
     //修改Tcp
-    updateTcp(row) {
+    updateTcp (row) {
       this.formTcp = cloneDeep(row)
       this.isDisabled = true
       this.visible = true
       this.isUpdate = true
     },
     //删除
-    async removeDingRobot(id) {
-      const { data : { status }} = await TcpServerModel.removeTcpServe(id)
+    async removeTcp (id) {
+      const { data : { status } } = await TcpServerModel.removeTcpServe(id)
       if (status) {
         this.$message.success('删除成功!')
         this.getTcpListBySatelliteId(this.formTcp.satelliteId)
@@ -319,15 +318,15 @@ export default {
       this.visible = false
     },
     //修改使用类型
-    changeType() {
+    changeType () {
       this.filterTcp(this.tcpList)
     },
     //修改供应商
-    changeProviderId() {
+    changeProviderId () {
       this.filterTcp(this.tcpList)
     },
     //保存Tcp
-    saveTcp(){
+    saveTcp () {
       this.$refs.formTcp.validate(async (valid) => {
         if (valid) {
           const { data: { status } } =  await TcpServerModel.addOrUpdateTcpServe(this.formTcp)
@@ -342,7 +341,6 @@ export default {
           return false;
         }
       });
-      console.log(this.formTcp);
     },
     
   },
@@ -351,7 +349,6 @@ export default {
       handler (newValue) {
         this.formData = newValue
         this.formTcp.satelliteId = newValue.id
-        console.log(this.formTcp.satelliteId);
         this.getTcpListBySatelliteId(this.formTcp.satelliteId)
       },
       deep: true,
@@ -359,7 +356,6 @@ export default {
     },
     providerOptions: {
       handler (newValue) {
-        console.log(newValue);
         newValue?.forEach(item => {
           this.providerKeyVal[item.id] = item.name
         });
@@ -372,7 +368,7 @@ export default {
 </script>
 
 <style scoped lang="scss">
-.add-robot {
+.add-tcp {
   margin: 20px 0;
   display: block;
   text-align: center;
