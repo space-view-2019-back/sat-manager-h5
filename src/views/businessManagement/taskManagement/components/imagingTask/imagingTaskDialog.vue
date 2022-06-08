@@ -403,7 +403,7 @@ export default {
         if (task.telemetryPlan) {
           desc = task.telemetryPlan.code
           if (task.telemetryPlan.receiveStation) {
-            desc = ' ' + task.telemetryPlan.receiveStation.name
+            desc = desc + '_' + task.telemetryPlan.receiveStation.name
           }
         }
         return desc
