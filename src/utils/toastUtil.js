@@ -17,6 +17,15 @@ export default {
     })
   },
   /**
+   * 显示消息，Warning
+   * @param msg 消息内容
+   * @param duration 消息显示时长，单位ms
+   * @param closable 消息是否可关闭
+   */
+  showWarningMessage (msg, duration = 5000, closable = true) {
+    this.showMessage(msg, 'warning', duration, closable)
+  },
+  /**
    * 显示消息，Error
    * @param msg 消息内容
    * @param duration 消息显示时长，单位ms

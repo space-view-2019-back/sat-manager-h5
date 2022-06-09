@@ -5,6 +5,20 @@ import { cloneDeep } from 'lodash'
  */
 export default {
   /**
+   * 对象判空
+   * @param obj 对象
+   */
+  isNull (obj) {
+    return obj === null || obj === undefined
+  },
+  /**
+   * 对象判非空
+   * @param obj 对象
+   */
+  isNotNull (obj) {
+    return !this.isNull(obj)
+  },
+  /**
    * 对象深拷贝
    */
   deepClone (obj) {

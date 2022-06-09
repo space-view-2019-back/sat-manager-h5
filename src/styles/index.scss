@@ -137,7 +137,7 @@ select {
   vertical-align: middle !important;
 }
 
-/* vue-table样式 */
+/* vxe-table样式 */
 .vxe-table {
   /* 滚动条样式调整 */
   & *::-webkit-scrollbar-thumb {
@@ -156,5 +156,10 @@ select {
   .vxe-table--body-wrapper::-webkit-scrollbar {
     display: unset;
   }
+}
+
+/* vxe-table中tooltip样式 */
+.vxe-table--tooltip-wrapper {
+  z-index: 3000 !important;
 }
 

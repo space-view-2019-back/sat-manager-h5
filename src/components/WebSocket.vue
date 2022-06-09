@@ -75,12 +75,15 @@ export default {
         /* gzip压缩过的消息处理 */
         const reader = new FileReader()
         reader.onload = (event) => {
-          if (event.target.readyState === FileReader.DONE) {
-            msg = pako.inflate(reader.result, { to: 'string' })
-            this.$parent.onWSMessage(JSON.parse(msg))
+          let arrayBuffer = reader.result
+          try {
+            let data = pako.ungzip(new Uint8Array(arrayBuffer), { to: 'string' })
+            this.$parent.onWSMessage(JSON.parse(data))
+          } catch (err) {
+            console.log('Error ' + err)
           }
         }
-        reader.readAsBinaryString(msg)
+        reader.readAsArrayBuffer(msg)
       } else {
         /* 正常字符串消息处理 */
         this.$parent.onWSMessage(JSON.parse(msg))

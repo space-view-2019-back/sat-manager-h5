@@ -100,5 +100,26 @@ export default {
     return axios.post(`${globalVariable.baseUrl.satManager}/sat-task/telemetryPlan/removePlanIns`, {
       planInsId: planInsId
     })
+  },
+  /**
+   * 获取数据上注指令
+   *
+   * @param satelliteId 卫星id
+   */
+  getUploadInstructions (satelliteId) {
+    return axios.post(`${globalVariable.baseUrl.satManager}/sat-task/telemetryPlan/getUploadInstructions`, {
+      satelliteId
+    })
+  },
+  /**
+   * 保存数据上注指令
+   * @param satelliteId 卫星id
+   * @param insId 指令id
+   */
+  saveUploadInstruction (satelliteId, insId) {
+    return axios.postJson(`${globalVariable.baseUrl.satManager}/sat-task/telemetryPlan/saveUploadInstruction`, {
+      satelliteId: satelliteId,
+      instructionId: insId
+    })
   }
 }

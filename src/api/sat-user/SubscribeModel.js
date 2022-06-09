@@ -3,8 +3,6 @@ import globalVariable from 'utils/globalVariable'
 
 const urlPath = globalVariable.baseUrl.satManager
 
-// const urlPath = globalVariable.baseUrl.mockUrl1
-
 class UserProfileModel {
   /**
    * 获取用户订阅信息，查询用户订阅了哪些参数/哪些卫星或某参数有哪些用户订阅

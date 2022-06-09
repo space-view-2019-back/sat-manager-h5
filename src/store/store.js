@@ -1,25 +1,27 @@
 import Vue from 'vue'
 import Vuex from 'vuex'
-import user from 'store/modules/user'
-import sidebar from 'store/modules/sidebar'
-import permission from 'store/modules/permission'
-import instructionSend from 'store/modules/instructionSend'
-import realTimeDisplay from 'store/modules/realTimeDisplay'
-import paramQuery from 'store/modules/paramQuery'
-import missionPlanning from 'store/modules/missionPlanning'
-import taskManagement from 'store/modules/taskManagement'
-import subscribeInfo from 'store/modules/subscribeInfo'
-import leafletMap from 'store/modules/leafletMap'
-import instructionGenerator from 'store/modules/instructionGenerator'
-import monitorCenter from 'store/modules/monitorCenter'
-import imagingPlanning from 'store/modules/imagingPlanning'
-import commonState from 'store/modules/commonState'
 import getters from 'store/getters'
+import commonState from './modules/commonState'
+import user from './modules/user'
+import sidebar from './modules/sidebar'
+import permission from './modules/permission'
+import instructionSend from './modules/instructionSend'
+import realTimeDisplay from './modules/realTimeDisplay'
+import paramQuery from './modules/paramQuery'
+import missionPlanning from './modules/missionPlanning'
+import taskManagement from './modules/taskManagement'
+import subscribeInfo from './modules/subscribeInfo'
+import leafletMap from './modules/leafletMap'
+import instructionGenerator from './modules/instructionGenerator'
+import monitorCenter from './modules/monitorCenter'
+import imagingPlanning from './modules/imagingPlanning'
+import dataManagement from './modules/dataManagement'
 
 Vue.use(Vuex)
 
 export default new Vuex.Store({
   modules: {
+    commonState,
     user,
     sidebar,
     permission,
@@ -33,7 +35,7 @@ export default new Vuex.Store({
     instructionGenerator,
     monitorCenter,
     imagingPlanning,
-    commonState
+    dataManagement
   },
   getters
 })

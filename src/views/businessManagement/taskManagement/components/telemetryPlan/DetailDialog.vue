@@ -1,6 +1,7 @@
 <template>
   <el-dialog
     v-if="plan"
+    top="5vh"
     width="90%"
     title="圈次详情"
     :visible.sync="isVisible">
@@ -29,44 +30,15 @@
       :satellite-id="this.satellite.id"/>
 
     <p class="title">指令详情</p>
-    <u-table
+    <plan-instruction-table
       :data="insList"
-      stripe
-      beautifyTable
-      :border="false"
-      empty-text="暂无数据..."
-      show-body-overflow="ellipsis">
-      <u-table-column label="序号" type="index" align="center" width="50"/>
-      <u-table-column label="指令名称" align="center" width="300" prop="description"/>
-      <u-table-column label="指令内容" align="center" width="340">
-        <template slot-scope="{row}">
-          <el-popover
-            placement="top"
-            width="600"
-            trigger="hover"
-            :content="row.content">
-            <div slot="reference" style="max-width: 320px;overflow: hidden;text-overflow: ellipsis">
-              {{ row.content }}
-            </div>
-          </el-popover>
-        </template>
-      </u-table-column>
-      <u-table-column label="发送进度" align="center" min-width="600">
-        <template slot-scope="{row}">
-          <InstructionSteps :instruction="row"/>
-        </template>
-      </u-table-column>
-      <u-table-column label="操作" align="center" width="80">
-        <template slot-scope="{row}">
-          <el-button type="text" @click="removePlanIns(row.id)">删除</el-button>
-        </template>
-      </u-table-column>
-    </u-table>
+      @refreshData="getPlanInstructions()"
+    />
 
     <el-dialog
+      top="5vh"
       title="新增圈次指令"
       append-to-body
-      custom-class="instruction-picker-dialog"
       :visible.sync="instructionPicker.isVisible">
       <instruction-picker
         v-if="satellite"
@@ -129,16 +101,16 @@
 import { mapState } from 'vuex'
 import enums from '../../enums/enums'
 import RealTimeFrame from './RealTimeFrame'
-import InstructionSteps from './InstructionSteps'
 import TelemetryPlanModel from 'api/sat-task/TelemetryPlanModel'
 import TelemetryFrameModel from 'api/sat-telemetry/TelemetryFrameModel'
 import InstructionPicker from 'components/InstructionPicker'
+import PlanInstructionTable from './PlanInstructionTable'
 
 export default {
   components: {
     RealTimeFrame,
-    InstructionSteps,
-    InstructionPicker
+    InstructionPicker,
+    PlanInstructionTable
   },
   data () {
     return {
@@ -191,16 +163,6 @@ export default {
         this.instructionPicker.isVisible = false
         await this.getPlanInstructions()
       }
-    },
-    /**
-     * 删除圈次指令
-     */
-    async removePlanIns (id) {
-      let promise = await TelemetryPlanModel.removePlanIns(id)
-      if (promise.data.status) {
-        this.$toastUtil.showSuccessMessage('圈次指令删除成功!')
-        await this.getPlanInstructions()
-      }
     }
   },
   computed: {
@@ -215,10 +177,6 @@ export default {
 </script>
 
 <style rel="stylesheet/scss" lang="scss" scoped>
-/deep/ .el-dialog {
-  margin-top: 5vh !important;
-}
-
 /deep/ .el-dialog__body {
   height: 80vh;
   padding: 20px 50px;
