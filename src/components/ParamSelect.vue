@@ -2,6 +2,7 @@
   <div class="main-container">
     <el-tabs
       v-model="selectedPackageName"
+      v-loading="loading"
       style="height: 100%;overflow-y: scroll" tab-position="left">
       <el-tab-pane
         v-for="pkgName in Object.keys(packageNameBParamsMap)"
@@ -84,6 +85,7 @@ export default {
   props: ['satellite'],
   data () {
     return {
+      loading:false,
       satIdPackageNameBParamsMaps: null,
       packageNameBParamsMap: {},
       selectedPackageName: '',
@@ -264,11 +266,11 @@ export default {
       if (!this.$refs.paramTable) {
         return
       }
-      this.$refs.paramTable[0].clearSelection()
+      this.$refs.paramTable[0]?.clearSelection()
       /* 组件显示时,勾选已选择的参数 */
       let selectedParamIds = this.selectedParams.map(param => param.id)
       this.$nextTick(() => {
-        this.packageNameBParamsMap[this.selectedPackageName].forEach(row => {
+        this.packageNameBParamsMap[this.selectedPackageName]?.forEach(row => {
           if (selectedParamIds.includes(row.id)) {
             this.$refs.paramTable[0].toggleRowSelection(row, true)
           }
@@ -309,7 +311,9 @@ export default {
      * 查询用户可选择参数
      */
     async getParamOptions (satId) {
-      this.packageNameBParamsMap = merge(await this.getCustomPackageData(satId), this.satIdPackageNameBParamsMaps[satId])
+      const customPackageData = await this.getCustomPackageData(satId)
+      const satIdPackageNameBParamsMaps = this.satIdPackageNameBParamsMaps[satId]
+      this.packageNameBParamsMap = merge(customPackageData, satIdPackageNameBParamsMaps)
       if (!this.packageNameBParamsMap) {
         this.$message.warning('您无此卫星参数查询权限！')
         this.packageNameBParamsMap = {}
@@ -359,8 +363,13 @@ export default {
         this.selectedSearchCondition = ''
 
         /* 获取用户可查询参数 */
-        await this.queryAuthedParamGroup()
-        await this.getParamOptions(newSat.id)
+        this.loading = true
+        try {
+          await this.queryAuthedParamGroup()
+          await this.getParamOptions(newSat.id)
+        } finally {
+          this.loading = false
+        }
       }
     },
     /**
