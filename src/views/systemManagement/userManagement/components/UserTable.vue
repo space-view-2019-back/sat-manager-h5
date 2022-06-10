@@ -98,7 +98,7 @@ export default {
 }
 </script>
 
-<style rel="stylesheet/scss" lang="scss">
+<style rel="stylesheet/scss" lang="scss" scoped>
 .user-management-user-table {
   &__avatar {
     background-color: #3e7eff !important;

@@ -1,12 +1,14 @@
 <template>
   <div class="user-profile-right-container">
     <el-tabs v-model="activeTab">
+      <!-- 通知中心 -->
       <el-tab-pane name="notification-center">
         <template #label>
           <span>通知中心</span>
         </template>
         <notification-center></notification-center>
       </el-tab-pane>
+      <!-- 订阅配置 -->
       <el-tab-pane label="订阅配置" name="subscription-configuration">
         <div class="user-configuration-container">
           <div class="configuration-item">
@@ -132,68 +134,90 @@
           </div>
         </div>
       </el-tab-pane>
+      <!-- 权限申请 -->
       <el-tab-pane label="权限申请" name="permission-application">
         <div class="permission-container scroll-main">
           <el-form ref="permissionForm" :model="form" class="permission-form" label-width="80px">
-            <template v-for="(item, index) in form.permissionLists">
-              <div :key="index" class="permission-form-item">
-                <div class="img-hover-btn">
-                  <el-button size="small" @click="delPersonItem(index)">删除</el-button>
-                </div>
-                <el-form-item :prop="'permissionLists.' + index + '.satelliteId'" :rules="rules.satelliteId"
-                              label="选择卫星">
-                  <el-select v-model="item.satelliteId" placeholder="请选择">
-                    <el-option-group
-                      v-for="group in satelliteList"
-                      :key="group.name"
-                      :label="group.name">
-                      <el-option
-                        v-for="item1 in group.options"
-                        :key="item1.id"
-                        :label="item1.cnName"
-                        :value="item1.id">
-                      </el-option>
-                    </el-option-group>
-                  </el-select>
-                </el-form-item>
-                <el-form-item :prop="'permissionLists.' + index + '.roleIds'"
-                              :rules="rules.roleIds"
-                              label="角色申请"
-                >
-                  <el-select v-model="item.roleIds" multiple placeholder="请选择角色" @change="rolesChange(item)">
-                    <el-option
-                      v-for="item2 in roleOptions"
-                      :key="item2.id"
-                      :label="item2.roleName"
-                      :value="item2.id">
-                    </el-option>
-                  </el-select>
-                </el-form-item>
-                <el-form-item :prop="'permissionLists.' + index + '.permissionIds'" :rules="rules.permissionIds"
-                              label="权限选择">
-                  <el-select v-model="item.permissionIds" multiple placeholder="请选择权限">
-                    <el-option
-                      v-for="item3 in item.permissionList"
-                      :key="item3.id"
-                      :label="item3.permissionName"
-                      :value="item3.id">
-                    </el-option>
-                  </el-select>
-                </el-form-item>
-                <el-form-item label="申请说明" prop="applicationDesc">
-                  <el-input v-model="item.applicationDesc" type="textarea"></el-input>
-                </el-form-item>
+            <el-form-item label="申请类型" required>
+              <el-select v-model="applyType" placeholder="请选择申请类型">
+                <el-option
+                  v-for="item in applyTypeOptions"
+                  :key="item.value"
+                  :label="item.label"
+                  :value="item.value">
+                </el-option>
+              </el-select>
+            </el-form-item>
+            <el-form-item label="申请详情" required>
+              <div v-show="applyType === '1'">
+                <vxe-table
+                  resizable
+                  max-height="400"
+                  :tree-config="{transform: true, rowField: 'id', parentField: 'parentId'}"
+                  :data="satelliteResourceTable"
+                  :checkbox-config="{labelField: 'id', highlight: true}"
+                  @checkbox-change="selectResourceEvent">
+                  <vxe-column type="checkbox" title="参数ID" width="280" tree-node></vxe-column>
+                  <vxe-column field="name" title="参数名"></vxe-column>
+                </vxe-table>
               </div>
-            </template>
-            <el-form-item>
-              <el-button class="add-person-apply" icon="el-icon-plus" @click="addPersonList">新增批量申请</el-button>
+              <div v-show="applyType === '2'" class="satellite-select">
+                <el-select v-model="satelliteValue" placeholder="请选择卫星" multiple collapse-tags  v-loading="isSatelliteOptionsLoading">
+                  <el-option-group
+                    v-for="group in satelliteOptions"
+                    :key="group.id"
+                    :label="group.label">
+                    <el-option
+                      v-for="item in group.children"
+                      :key="item.id"
+                      :label="item.label"
+                      :value="item.id">
+                    </el-option>
+                  </el-option-group>
+                </el-select>
+                <el-button type="primary" :disabled="satelliteValue.length === 0" @click="queryPkgInfo" style="margin-left:20px">确定</el-button>
+              </div>
+               <vxe-table
+                  v-show="isShowParams && applyType === '2'"
+                  resizable
+                  max-height="400"
+                  :tree-config="{transform: true, rowField: 'id', parentField: 'parentId'}"
+                  :data="satelliteResourceTable"
+                  :checkbox-config="{labelField: 'id', highlight: true}"
+                  @checkbox-change="selectResourceEvent">
+                  <vxe-column type="checkbox" title="参数ID" width="280" tree-node></vxe-column>
+                  <vxe-column field="name" title="参数名"></vxe-column>
+                </vxe-table>
+                <div v-show="applyType === '3'">
+                <vxe-table
+                  resizable
+                  max-height="400"
+                  :tree-config="{transform: true, rowField: 'id', parentField: 'parentId'}"
+                  :data="satelliteResourceTable"
+                  :checkbox-config="{labelField: 'id', highlight: true}"
+                  @checkbox-change="selectResourceEvent">
+                  <vxe-column type="checkbox" title="参数ID" width="280" tree-node></vxe-column>
+                  <vxe-column field="name" title="参数名"></vxe-column>
+                </vxe-table>
+              </div>
+            </el-form-item>
+            <el-form-item label="申请说明" required>
+              <el-input
+                type="textarea"
+                :rows="4"
+                placeholder="请输入内容"
+                v-model="applyDesc">
+              </el-input>
             </el-form-item>
             <el-form-item>
-              <el-button @click="resetForm">重置</el-button>
-              <el-button type="primary" @click="personSubmit">立即创建</el-button>
+              <el-button type="primary" @click="personSubmit">发起申请</el-button>
             </el-form-item>
           </el-form>
         </div>
+      </el-tab-pane>
+      <!-- 申请记录 -->
+      <el-tab-pane label="申请记录" name="application-record">
+        <application-record/>
       </el-tab-pane>
     </el-tabs>
     <el-dialog :visible.sync="subParamsVisible" title="订阅参数">
@@ -250,7 +274,9 @@ import { uniqBy } from 'lodash'
 import userProfileModel from 'api/sat-user/SubscribeModel'
 import SatelliteModel from 'api/sat-satellite/SatelliteModel'
 import notificationCenter from './notificationCenter'
+import applicationRecord from './applicationRecord'
 import UserModel from 'api/sat-user/UserModel'
+
 
 export default {
   name: 'rightComponent',
@@ -264,6 +290,46 @@ export default {
     }
     return {
       activeTab: 'notification-center', // 权限申请列表
+      applyTypeOptions: [{
+        value: '1',
+        label: '角色申请'
+      }, {
+        value: '2',
+        label: '资源申请'
+      }, {
+        value: '3',
+        label: '卫星/参数申请'
+      }],
+      applyType: '1',
+      applyDesc: '',
+      //已选卫星
+      satelliteValue: [],
+      //卫星可选列表加载状态
+      isSatelliteOptionsLoading: false,
+      //是否显示参数选择列表
+      isShowParams: false,
+      //卫星可选列表
+      satelliteOptions: [],
+      satelliteResourceTable: [
+        { id: 10000, parentId: null, name: 'test abc1' },
+        { id: 10050, parentId: null, name: 'Test2' },
+        { id: 24300, parentId: 10050, name: 'Test3' },
+        { id: 20045, parentId: 24300, name: 'test abc4' },
+        { id: 10053, parentId: 24300, name: 'test abc96' },
+        { id: 24330, parentId: 10053, name: 'test abc5' },
+        { id: 21011, parentId: 10053, name: 'Test6' },
+        { id: 22200, parentId: 10053, name: 'Test7' },
+        { id: 23666, parentId: null, name: 'Test8' },
+        { id: 23677, parentId: 23666, name: 'Test7' },
+        { id: 23671, parentId: 23677, name: 'Test7' },
+        { id: 23672, parentId: 23677, name: 'Test7' },
+        { id: 23688, parentId: 23666, name: 'Test7' },
+        { id: 23681, parentId: 23688, name: 'Test7' },
+        { id: 23682, parentId: 23688, name: 'Test7' },
+        { id: 24555, parentId: null, name: 'test abc9' },
+        { id: 24566, parentId: 24555, name: 'Test7' },
+        { id: 24577, parentId: 24555, name: 'Test7' }
+      ],
       form: {
         permissionLists: [{
           satelliteId: null,
@@ -318,10 +384,13 @@ export default {
     this.getData()
     this.getSubData()
     this.queryGroupList()
+    this.getSatelliteTree()
   },
   methods: {
-    resetForm () {
-      this.$refs.permissionForm.resetFields()
+    /* 勾选的资源节点 */
+    selectResourceEvent ({ $table }) {
+      this.satResourceCheckRecords = $table.getCheckboxRecords(true)
+      console.info(this.satResourceCheckRecords)
     },
     // 查询用户订阅组信息及其下参数信息
     async getSubData () {
@@ -335,6 +404,37 @@ export default {
       if (status) {
         this.subList = info
       }
+    },
+    /* 获取卫星可选列表 */
+    async getSatelliteTree () {
+      this.isSatelliteOptionsLoading = true
+      let { status, data: { info } } = await SatelliteModel.querySatelliteGroup()
+      if (status) {
+        const satelliteSelectTreeData = []
+        Object.keys(info).forEach(constellationName => {
+          const constellationNode = {
+            id: constellationName,
+            label: constellationName,
+            children: []
+          }
+          let satelliteInfo = info[constellationName]
+          satelliteInfo.forEach(satellite => {
+            const satelliteNode = {
+              id: satellite.id,
+              label: satellite.labelName,
+            }
+            constellationNode.children.push(satelliteNode)
+          })
+          satelliteSelectTreeData.push(constellationNode)
+          this.satelliteOptions = satelliteSelectTreeData
+        })
+      }
+      this.isSatelliteOptionsLoading = false
+    },
+    /* 根据卫星获取包信息 */
+    queryPkgInfo(){
+      console.log(this.satelliteValue);
+      this.isShowParams = true
     },
     async getData () {
       // 获取卫星列表
@@ -368,7 +468,7 @@ export default {
       const res = await userProfileModel.subscribableSatList()
       if (res.data.status) {
         const { data: { info } } = res
-        this.subscribeData = info
+        this.subscribeData = Array.isArray(info) ? info : []
       }
     }, // 用户已订阅参数
     async userAlreadyParam () {
@@ -678,7 +778,8 @@ export default {
     }
   },
   components: {
-    notificationCenter
+    notificationCenter,
+    applicationRecord
   }
 }
 </script>
@@ -842,7 +943,11 @@ export default {
 
     .permission-form {
       margin-top: 20px;
-
+      .satellite-select {
+        display: flex;
+        align-items: center;
+        margin-bottom: 10px;
+      }
       .permission-form-item {
         border-bottom: 1px solid #E8E8E8;
         margin-bottom: 20px;

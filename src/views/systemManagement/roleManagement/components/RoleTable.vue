@@ -1,0 +1,63 @@
+<template>
+  <div>
+    <vxe-table
+      show-overflow
+      ref="roleListTableRef"
+      stripe
+      align="center"
+      :height="getHeight"
+      :data="tableData"
+      :style="{ height: getHeight + 'px' }"
+      :row-config="{ isHover: true, height: 80 }"
+      :sort-config="{ trigger: 'cell' }"
+    >
+      <vxe-column type="seq" width="160"></vxe-column>
+      <vxe-column field="name" title="角色名称" width="200"></vxe-column>
+      <vxe-column field="description" title="角色描述" min-width="300"></vxe-column>
+      <vxe-column title="管理" width="220">
+        <template #default="{ row }">
+          <el-button type="primary" @click="showModifyDialog('modify', row)"
+            >编辑</el-button
+          >
+        </template>
+      </vxe-column>
+    </vxe-table>
+  </div>
+</template>
+
+<script>
+import RoleModel from "api/sat-user/RoleModel";
+
+export default {
+  data() {
+    return {
+      tableData: [],
+    };
+  },
+  mounted() {
+    this.$nextTick(() => {
+      this.getAllUserInfos();
+    });
+  },
+  methods: {
+    /* 获取所有的角色信息 */
+    async getAllUserInfos() {
+      let { data: { info: { records } } } = await RoleModel.getRoleListByPage();
+      this.tableData = records
+    },
+    /* 显示角色编辑框 */
+    showModifyDialog(mode, roleInfo) {
+      console.log(mode, roleInfo);
+      this.$EventBus.$emit("showModifyDialog", mode, roleInfo);
+    },
+  },
+  computed: {
+    getHeight() {
+      return document.body.offsetHeight - 60;
+    },
+  },
+};
+</script>
+
+<style rel="stylesheet/scss" lang="scss" scoped>
+</style>

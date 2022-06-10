@@ -7,5 +7,53 @@ export default {
    */
   getAllRoles () {
     return axios.post(`${globalVariable.baseUrl.satManager}/sat-user/role/getAllRoles`, {})
-  }
+  },
+
+  /**
+   * 获取用户来源列表
+   */
+  getUserSourceList () {
+    return axios.get(`${globalVariable.baseUrl.satManagerTest}/sat-user/user/getUserSourceList`)
+  },
+
+  /**
+   * 获取角色列表
+   */
+  getRoleAssignInfo (userId) {
+    return axios.get(`${globalVariable.baseUrl.satManagerTest}/sat-user/role/getRoleAssignInfo`,{
+      userId
+    })
+  },
+
+  /**
+   * 获取角色列表分页
+   */
+  getRoleListByPage () {
+    return axios.postJson(`${globalVariable.baseUrl.satManagerTest}/sat-user/role/getRoleListByPage`, {
+      size: 5000,
+      current: 1
+    })
+  },
+
+  /**
+   * 添加或修改角色
+   */
+  saveOrUpdate (params) {
+    return axios.postJson(`${globalVariable.baseUrl.satManagerTest}/sat-user/role/saveOrUpdate`, params)
+  },
+
+  /**
+   * 角色参数分配
+   */
+  assignParams (params) {
+    return axios.postJson(`${globalVariable.baseUrl.satManagerTest}/sat-user/role/assignParams`, params)
+  },
+
+  /**
+   * 角色资源分配
+   */
+  assignResource (params) {
+    return axios.postJson(`${globalVariable.baseUrl.satManagerTest}/sat-user/role/assignResource`, params)
+  },
+
 }

@@ -1,6 +1,7 @@
 <template>
   <div>
-    <UserTable class="user-management__user-table"/>
+    <!-- <UserTable class="user-management__user-table"/> -->
+    <UserTableTest/>
     <!-- 修改角色 -->
     <UserModifyDialog/>
     <!-- 添加角色 -->
@@ -12,6 +13,7 @@
 import UserTable from './components/UserTable'
 import CornerButton from 'components/CornerButton'
 import UserModifyDialog from './components/UserModifyDialog'
+import UserTableTest from './components/UserTableTest'
 
 export default {
   props: {
@@ -25,7 +27,8 @@ export default {
   components: {
     UserTable,
     UserModifyDialog,
-    CornerButton
+    CornerButton,
+    UserTableTest
   },
   data () {
     return {}

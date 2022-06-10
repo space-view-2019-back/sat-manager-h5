@@ -78,10 +78,13 @@ export default {
     })
   },
   /**
-   * 获取所有用户的信息(id、账号、昵称、手机号、头像、状态、角色)
+   * 获取所有用户的信息(id、用户名、昵称、部门、手机号、座机、email、状态、角色)
    */
   getAllUserInfos () {
-    return axios.post(`${globalVariable.baseUrl.satManager}/sat-user/user/getAllUserInfos`, {})
+    return axios.postJson(`${globalVariable.baseUrl.satManagerTest}/sat-user/user/getUserListByPage`, {
+      size: 5000,
+      current: 1
+    })
   },
   /**
    * 修改用户启用状态
@@ -150,5 +153,11 @@ export default {
    */
   getPlatformToken () {
     return axios.post(`${BaseUrl}/sat-user/user/getPlatToken`)
-  }
+  },
+  /**
+   * 获取用户分配参数信息
+   */
+  getParamAssignInfo (params) {
+    return axios.post(`${globalVariable.baseUrl.satManagerTest}/sat-user/param/getParamAssignInfo`, params)
+  },
 }
