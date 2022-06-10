@@ -133,10 +133,8 @@ export default {
    * 新增或修改参数判读规则
    * @param: paramRule
    */
-  saveOrUpdateParamRule (paramRule) {
-    return axios.post(`${urlPath}/sat-satellite/paramRule/saveOrUpdateParamRule`, {
-      paramRule: JSON.stringify(paramRule)
-    })
+  saveOrUpdateParamRule (params) {
+    return axios.postJson(`${urlPath}/sat-satellite/paramRule/saveOrUpdateParamRule`, params)
   },
   /**
    * 删除参数判读规则

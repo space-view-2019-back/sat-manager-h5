@@ -4,6 +4,7 @@
       :before-close="handleClose"
       :title="title"
       :visible.sync="isVisible"
+      :close-on-click-modal="false"
       :width="width"
       class="table-dialog"
     >
@@ -87,18 +88,18 @@
                 <el-table ref="robotTable" :data="robotList" :loading="loading">
                   <el-table-column label="机器人名称" prop="remark">
                     <template slot-scope="{row}">
-                      <span> {{ row.robotInfo.remark }} </span>
+                      <span> {{ row.robotInfo ? row.robotInfo.remark : '' }} </span>
                     </template>
                   </el-table-column>
                   <el-table-column label="机器人webhook" prop="webhook">
                     <template slot-scope="{row}">
-                      <span> {{ row.robotInfo.webhook }} </span>
+                      <span> {{ row.robotInfo ? row.robotInfo.webhook : '' }} </span>
                     </template>
                   </el-table-column>
                   >
                   <el-table-column label="机器人自签signKey" prop="signKey">
                     <template slot-scope="{row}">
-                      <span> {{ row.robotInfo.signKey }} </span>
+                      <span> {{ row.robotInfo ? row.robotInfo.signKey : '' }} </span>
                     </template>
                   </el-table-column>
                   >
@@ -147,7 +148,8 @@
                      border
                      height="440"
                      keep-source
-                     row-id="fakeId"
+                     row-id="id"
+                     v-loading="tableLoading"
                      show-overflow>
               <template slot="empty">
                 <span>暂无数据</span>
@@ -171,12 +173,11 @@
                 </template>
                 <template v-slot="{ row }">{{ getLabel(row.ruleType) }}</template>
               </ux-table-column>
-              <ux-table-column edit-render field="ruleDesc" min-width="120" title="判读描述">
+              <ux-table-column edit-render field="ruleDesc" min-width="200" title="判读描述">
                 <template v-slot:edit="scope">
                   <template v-if="scope.row.procId === 77">
                     <el-select
                       v-model="scope.row.ruleDesc"
-                      collapse-tags
                       :multiple="scope.row.ruleType === 2 || scope.row.ruleType === 3">
                       <el-option
                         v-for="item in paramProcDesc(scope.row)"
@@ -225,7 +226,7 @@
                   </template>
                 </template>
               </ux-table-column>
-              <ux-table-column min-width="200" title="关联判读规则">
+              <ux-table-column min-width="160" title="关联判读规则">
                 <template v-slot="{row}">
                   <template v-if="row.isAssociated">
                     <el-button @click="addAssociated(row)">新增关联</el-button>
@@ -486,6 +487,7 @@ export default {
         value: 9
       }]
     return {
+      tableLoading: false,//表格加载动画
       rules: rules,
       paramVisible: false,
       activeName: 'first',
@@ -595,8 +597,6 @@ export default {
      * 点击保存
      */
     async saveEvent (row, index) {
-      const copyRow = cloneDeep(row)
-      delete copyRow?._XID
       // 判断是否发生改变
       // 局部保存，并将行数据恢复到初始状态（如果 第二个参数record 为空则不改动行数据，只恢复状态）
       // 必须执行这个，不然下次点击保存，还是保存成功哦！状态没改变哦
@@ -605,17 +605,30 @@ export default {
       if (!row.satelliteId) {
         row.satelliteId = this.formData.id
       }
-      if (!row.ruleType || (!row.ruleDesc || row.ruleDesc.length < 1)) {
+      const ruleType = (row.ruleType === 4) || (row.ruleType === 5) || (row.ruleType === 6) 
+      if (!row.ruleType || (!ruleType && (!row.ruleDesc || row.ruleDesc.length < 1))) {
         this.$message.warning('判读规则及描述为必选项！')
         return
       }
       this.$set(row, 'loading', true)
-      const ruleDesc = cloneDeep(row.ruleDesc)
-      if (isArray(ruleDesc)) {
-        row.ruleDesc = ruleDesc.join()
+      const copyRow = cloneDeep(row)
+      if (isArray(copyRow.ruleDesc)) {
+        copyRow.ruleDesc = copyRow.ruleDesc?.join()
+      }
+      if(copyRow.associateRules && copyRow.associateRules.length > 0){
+        copyRow.associateRules.forEach(rule => {
+          if(isArray(rule.ruleDesc)){
+            rule.ruleDesc = rule.ruleDesc.join()
+          }
+        })
+      }
+      const isBackStorage = row?.id?.length > 15
+      if(!isBackStorage){
+        //新增不需要传id
+        this.removeIds(copyRow)
       }
       try {
-        const res = await satelliteModel.saveOrUpdateParamRule(row)
+        const res = await satelliteModel.saveOrUpdateParamRule(copyRow)
         const { data: { status } } = res
         if (status) {
           this.$message({
@@ -623,15 +636,17 @@ export default {
             type: 'success'
           })
         }
-
-        if (isArray(ruleDesc)) {
-          row.ruleDesc = ruleDesc.slice(',')
-        }
       } catch (e) {
-        this.$message.warning('被关联对象必须选择判读规则，请注意检查!')
+        console.log(e);
       }
       this.$set(row, 'loading', false)
-      console.log(this.currentPage)
+    },
+    //移除id
+    removeIds(row){
+      delete row.id
+      row.associateRules?.forEach(rule => {
+         delete rule.id
+      })
     },
     saveChange () {
       if (this.activeName === 'first') {
@@ -640,12 +655,8 @@ export default {
             this.$emit('sonEvent', 'saveSatellite', this.satelliteAsRobot)
           }
         })
-      }else if (this.activeName === 'three') {
-        this.$refs.formTcpFather.$refs.formTcp.validate(valid => {
-          if (valid) {
-            this.$emit('sonEvent', 'saveTcp', this.$refs.formTcpFather.formTcp)
-          }
-        })
+      }else {
+        this.$emit('sonEvent', 'close')
       }
     }, 
     
@@ -698,8 +709,10 @@ export default {
         hasChild
       } = row
       let { visibleData } = this.$refs.plxTable.getTableData()
-      if (hasChild) {
-        visibleData = this.filterNode(visibleData, row, 'fakeId')
+      const isBackStorage = id?.length > 15
+      if (!isBackStorage || hasChild) {
+        // 该规则尚未保存到后台,父级id=row_12,子级id=1652932642218
+        visibleData = this.filterNode(visibleData, row, 'id')
         // 获取之前已经展开的
         let eExpand = this.$refs.plxTable.getTreeExpandRecords()
         // 获取之前滚动的位置
@@ -714,12 +727,8 @@ export default {
           // 注意树表格改变数据源滚动条滚动到顶部，你设置dataChangesScrollTop为false是一样滚动到顶部的，所以你还是用下面的方式滚动回去吧！
           this.$refs.plxTable.pagingScrollTopLeft(scrollTop)
         })
-        return
       }
-      if (!id) {
-        // 该规则尚未保存到后台
-        console.log(row.id)
-      } else {
+      if (isBackStorage) {
         // 该规则存在后台
         const res = await satelliteModel.deleteParamRule(id)
         const { data } = res
@@ -735,40 +744,54 @@ export default {
       return newData
     },
     async getData () {
+      this.tableLoading = true
       this.pageSize = 10
       this.currentPage = 1
       this.isAdd = false
       this.query.satelliteId = this.satelliteId
-      const res = await satelliteModel.queryAllRule(this.query)
-      const {
-        data: {
-          status = false,
-          info = []
+      try {
+        const res = await satelliteModel.queryAllRule(this.query)
+        const {
+          data: {
+            status = false,
+            info = []
+          }
+        } = res
+        if (status) {
+          // this.$refs.plxTable.reloadData(info)
+          this.total = info.length
+          // info.forEach(v => {
+          //   v._id = v.id || this.$fun.getUUID()
+          // })
+          info.forEach(v => {
+            if (v.associateRules && v.associateRules.length > 0) {
+              v.associateRules.forEach(item => {
+                item.hasChild = true
+              })
+            }
+          })
+          // this.$refs.plxTable.reloadData(info)
+          this.tableData = cloneDeep(info)
+          this.tableData.forEach(v => {
+            if (v.procId === 77 && (v.ruleType === 2 || v.ruleType === 3)) {
+              v.ruleDesc = v.ruleDesc.split(',')
+            }
+            //遍历associateRules
+            if(v.associateRules?.length > 0){
+              v.associateRules.forEach(v => {
+                if (v.procId === 77 && (v.ruleType === 2 || v.ruleType === 3)) {
+                  v.ruleDesc = v.ruleDesc.split(',')
+                }
+              })
+            }
+          })
+        } else {
+          this.isSuccess = false
         }
-      } = res
-      if (status) {
-        // this.$refs.plxTable.reloadData(info)
-        this.total = info.length
-        // info.forEach(v => {
-        //   v._id = v.id || this.$fun.getUUID()
-        // })
-        info.forEach(v => {
-          if (v.associateRules && v.associateRules.length > 0) {
-            v.associateRules.forEach(item => {
-              item.hasChild = true
-            })
-          }
-        })
-        // this.$refs.plxTable.reloadData(info)
-        this.tableData = cloneDeep(info)
-        this.tableData.forEach(v => {
-          if (v.procId === 77 && (v.ruleType === 2 || v.ruleType === 3)) {
-            const data = cloneDeep(v.ruleDesc)
-            v.ruleDesc = data.split(',')
-          }
-        })
-      } else {
-        this.isSuccess = false
+      } catch (error) {
+        this.$message.error('配置获取失败')
+      } finally {
+        this.tableLoading = false
       }
     },
     /**
@@ -808,8 +831,15 @@ export default {
             const data = cloneDeep(v.ruleDesc)
             v.ruleDesc = data.split(',')
           }
+          //遍历associateRules
+          if(v.associateRules?.length > 0){
+            v.associateRules.forEach(v => {
+              if (v.procId === 77 && (v.ruleType === 2 || v.ruleType === 3)) {
+                v.ruleDesc = v.ruleDesc.split(',')
+              }
+            })
+          }
         })
-        // this.$refs.plxTable.reloadData(info)
       } else {
         this.isSuccess = false
       }
@@ -838,7 +868,7 @@ export default {
     },
     async getInfo () {
       // this.pageSize = 1000
-      this.showTip = true
+      // this.showTip = false
       this.currentPage = 1
       const params = this.$refs.paramSelect.getSelectedParams()
       params.forEach(v => {
@@ -851,6 +881,7 @@ export default {
           v.fakeId = new Date().getTime() + random(1111, 9999999)
           v.isAssociated = false
           v.paramProcDesc = v.procDesc
+          v.ruleType = 1, //默认是1, 阈值
           v.ruleDesc = null
           delete v.procDesc
         })
@@ -860,7 +891,7 @@ export default {
         // this.$refs.plxTable.reloadData(params)
       } else {
         // 新增被关联规则
-        if (params.length > 1) {
+        if (params?.length > 1 || params?.length === 0) {
           this.$message.warning('一次只能关联一条规则!')
           return
         }
@@ -874,6 +905,7 @@ export default {
         this.$set(this.rowRule, 'paraCode', paraCode)
         this.$set(this.rowRule, 'paraName', paraName)
         this.$set(this.rowRule, 'paramId', paramId)
+        this.$set(this.rowRule, 'ruleDesc', null)
         this.$set(this.rowRule, 'paramProcDesc', procDesc)
         this.$set(this.rowRule, 'procId', procId)
       }
@@ -909,16 +941,9 @@ export default {
       const arr = this.getArr(str, row)
       if (row.procId === 77 && (row.ruleType === 2 || row.ruleType === 3)) {
         if (arr.length > 0 && isArray(row.ruleDesc)) {
-          const label = arr.filter(v => v.value === row.ruleDesc[0])
-          if (label && label.length > 0) {
-            if (row.ruleDesc.length <= 1) {
-              return label[0].label
-            } else {
-              return label[0].label + '+' + (row.ruleDesc.length - 1)
-            }
-          } else {
-            return null
-          }
+          const labelArr = arr.filter(v => row.ruleDesc.includes(v.value))
+          const labels = labelArr.map(v => v.label).join(' / ')
+          return labels
         } else {
           return row.ruleDesc
         }
@@ -939,9 +964,8 @@ export default {
       this.robotForm = {}
       this.visible = true
     },
-    // 修改机器人
+    // 修改机器人addAssociated
     updateRobot (row) {
-      console.log(row.robotInfo)
       const data = cloneDeep(row.robotInfo)
       data.msgTypes = data.msgTypes.split(',').map(Number).filter(v => v)
       this.robotForm = data
@@ -969,10 +993,13 @@ export default {
       arr.push({
         hasChild: true,
         status: true,
-        fakeId
+        ruleType: 1,//默认是1,阈值
+        ruleDesc: null,
+        fakeId,
+        id: fakeId
       })
+      row['associateRules'] = arr
       this.$refs.plxTable.setTreeExpand(row, true)
-      this.$set(row, 'associateRules', arr)
     },
     addChildRule (row) {
       this.rowRule = row

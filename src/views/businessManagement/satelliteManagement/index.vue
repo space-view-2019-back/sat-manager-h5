@@ -98,6 +98,8 @@ export default {
         del: 'delFun',
         // 启用
         enable: 'enableFun',
+        // 关闭对话框
+        close: 'closeDialogFun',
         // 禁用
         unEnable: 'unEnableFun',
         // 查询
@@ -106,7 +108,6 @@ export default {
         edit: 'getSatelliteDetail',
         // 保存
         saveSatellite: 'saveEditSaveSatelliteFun',
-        saveTcp: 'saveEditSaveTcpFun',
         change: 'changeFun',
         // 重置表格多选
         cancelCurrent: 'cancelCurrentFun',
@@ -117,7 +118,7 @@ export default {
       },
       // 选中卫星ID
       satelliteIds: '',
-      satelliteId: ''
+      satelliteId: '',
     }
   },
   methods: {
@@ -162,7 +163,7 @@ export default {
         console.error('该事件不存在')
       }
     },
-    addFun (params) {
+    addFun () {
       vm.option = true
       vm.isLoading = true
       vm.form = {}
@@ -220,22 +221,6 @@ export default {
       })
       // 卫星关联机器人
     },
-    // 保存Tcp配置信息
-    saveEditSaveTcpFun (params) {
-      TcpServerModel.addOrUpdateTcpServe(params).then(res => {
-        const {
-          data: {
-            status
-          }
-        } = res
-        if (status) {
-          vm.$message.success('配置成功!')
-          vm.isVisible = false
-        } else {
-          vm.$message.error('配置失败!')
-        }
-      })
-    },
     // 启用禁用
     onChangeStatus (status) {
       const satelliteIds = vm.satelliteIds
@@ -258,6 +243,10 @@ export default {
     // 启用
     enableFun (params) {
       this.onChangeStatus(true)
+    },
+    //关闭对话框
+    closeDialogFun() {
+      vm.isVisible = false
     },
     // 禁用
     unEnableFun (params) {
