@@ -1,13 +1,15 @@
 <template>
   <el-dialog
     class="edit-dialog"
+    width="60%"
     :title="`${modeMap[mode]}任务`"
-    :visible.sync="visible"
-    :close-on-click-modal="false">
-    <el-tabs v-model="activeTabName">
+    :visible.sync="visible">
+    <el-tabs
+      v-model="activeTabName"
+      v-loading="loading"
+      element-loading-text="数据加载中，请稍后...">
       <el-tab-pane label="任务管理" name="1">
         <el-form label-position="right" label-width="120px" style='width: 100%; margin-left:50px;'>
-
           <el-form-item label="卫星型号" required>
             <el-select
               :value="this.satellite.id"
@@ -81,7 +83,10 @@
           </el-form-item>
 
           <el-form-item label="指定测控圈次" required>
-            <el-switch v-model="currentTask.isNeedTelemetryPlan" @change="onNeedTelemetryPlanChange"/>
+            <el-switch
+              v-model="currentTask.isNeedTelemetryPlan"
+              @change="onNeedTelemetryPlanChange"
+            />
           </el-form-item>
 
           <el-form-item v-if="!!currentTask.isNeedTelemetryPlan" label="测控圈次" required>
@@ -122,7 +127,8 @@
       slot="footer"
       class="dialog-footer">
       <el-popconfirm
-        title="是否确认删除当前任务？"
+        v-if="mode==='update'"
+        title="确认删除当前任务？"
         confirm-button-text='确认'
         cancel-button-text='取消'
         icon="el-icon-info"
@@ -130,14 +136,19 @@
         @confirm="removeCurrentTask">
         <el-button
           type="danger"
-          v-if="isShowButton"
           style="float: left"
           slot="reference">
           删除任务
         </el-button>
       </el-popconfirm>
       <el-button @click="visible = false">取消</el-button>
-      <el-button type="primary" @click="onConfirm">确定</el-button>
+      <el-button
+        type="primary"
+        :disabled="loading"
+        :loading="requesting"
+        @click="onConfirm">
+        确定
+      </el-button>
     </span>
 
     <plan-select-page
@@ -157,7 +168,6 @@ import PlanSelectPage from 'components/PlanSelectPage'
 import TemplateDisplay from 'views/missionPlanning/components/settingDialog/TemplateDisplay'
 
 import SatelliteModel from 'api/sat-satellite/SatelliteModel'
-import SatelliteStationModel from 'api/sat-satellite/SatelliteStationModel'
 import ImagingTaskModel from 'api/sat-task/ImagingTaskModel'
 import InstructionTemplateModel from 'api/sat-instruction/InstructionTemplateModel'
 import { cloneDeep } from 'lodash'
@@ -171,6 +181,8 @@ export default {
   data () {
     return {
       visible: false,
+      loading: false,
+      requesting: false,
       mode: 'create',
       activeTabName: '1',
       modeMap: {
@@ -180,7 +192,6 @@ export default {
       option: {
         satellites: [],
         templates: [],
-        stations: [],
         type: [
           {
             value: '1',
@@ -196,14 +207,21 @@ export default {
           }
         ]
       },
-      currentTask: {},
-      isShowButton: true
+      currentTask: {}
     }
   },
   mounted () {
     this.$EventBus.$on('imagingTaskEditDialog', async (row) => {
+      /* 重置数据 */
+      Object.assign(this.$data, this.$options.data())
+      /* 展示窗体 */
+      this.loading = true
+      this.visible = true
+      /* 获取指令模板 */
       await this.getInstructionTemplates()
-      this.mode = 'create'
+      /* 获取卫星和可用地面站 */
+      await this.getSatelliteOptions()
+      /* 如果传入任务数据则为编辑任务 */
       if (row) {
         this.mode = 'update'
         const tempTask = cloneDeep(row)
@@ -225,20 +243,12 @@ export default {
             this.$nextTick(() => {
               let templateOptions = JSON.parse(this.currentTask.templateConfig || {})
               this.currentTask.templateOptions = templateOptions
-              setTimeout(() => {
-                if (templateOptions) this.$refs.templateDisplay.setUserOptions(templateOptions)
-              }, 1000)
+              this.$refs.templateDisplay.setUserOptions(templateOptions)
             })
           }
         }
-        this.isShowButton = true
-      } else {
-        this.currentTask = {}
-        this.isShowButton = false
       }
-      this.visible = true
-      await this.getSatelliteOptions()
-      await this.getStationOptions()
+      this.loading = false
     })
   },
   beforeDestroy () {
@@ -278,15 +288,9 @@ export default {
         this.currentTask.telemetryPlan = null
         this.currentTask.templateId = null
         this.currentTask.templateOptions = null
-        this.$set(this.currentTask, 'isNeedInstruction', false)
+        this.currentTask.isNeedInstruction = false
+        this.$set(this, 'currentTask', this.currentTask)
       }
-    },
-    /**
-     * 获取数传可用地面站
-     */
-    async getStationOptions () {
-      let promise = await SatelliteStationModel.getStationBySatelliteIdAndFunction(this.satellite.id, '数传')
-      this.option.stations = promise.data.info
     },
     /**
      * 指令模板切换时触发
@@ -338,12 +342,14 @@ export default {
         this.visible = false
       }
     },
-    onConfirm () {
+    async onConfirm () {
+      this.requesting = true
       if (this.mode === 'create') {
-        this.createTask()
+        await this.createTask()
       } else {
-        this.updateTask()
+        await this.updateTask()
       }
+      this.requesting = false
     },
     async updateTask () {
       let {
@@ -415,10 +421,6 @@ export default {
 
 <style lang="scss" rel="stylesheet/scss" scoped>
 .edit-dialog {
-  /deep/ .el-dialog {
-    width: 1050px !important;
-  }
-
   /deep/ .el-dialog__body {
     height: 60vh;
 
