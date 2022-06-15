@@ -1,7 +1,7 @@
 <template>
   <div>
     <!-- 菜单列表 -->
-    <MenuTable/>
+    <MenuTable class="menu-management"/>
     <!-- 修改菜单 -->
     <MenuModifyDialog/>
     <!-- 添加菜单 -->
@@ -27,3 +27,9 @@ export default {
   }
 }
 </script>
+<style rel="stylesheet/scss" lang="scss" scoped>
+.menu-management {
+  width: 100%;
+  height: 100%;
+}
+</style>
