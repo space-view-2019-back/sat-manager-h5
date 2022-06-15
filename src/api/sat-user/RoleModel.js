@@ -43,17 +43,16 @@ export default {
   },
 
   /**
-   * 角色参数分配
+   * 更新角色参数分配
    */
   assignParams (params) {
     return axios.postJson(`${globalVariable.baseUrl.satManagerTest}/sat-user/role/assignParams`, params)
   },
 
   /**
-   * 角色资源分配
+   * 更新角色资源分配信息
    */
   assignResource (params) {
     return axios.postJson(`${globalVariable.baseUrl.satManagerTest}/sat-user/role/assignResource`, params)
-  },
-
+},
 }
