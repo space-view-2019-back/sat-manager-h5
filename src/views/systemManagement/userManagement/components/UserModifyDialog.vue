@@ -48,7 +48,6 @@
 
 <script>
 
-import pakoUtil from 'utils/pakoUtil'
 import RoleModel from 'api/sat-user/RoleModel'
 import SatelliteModel from 'api/sat-satellite/SatelliteModel'
 import UserModel from 'api/sat-user/UserModel'
@@ -108,8 +107,7 @@ export default {
     },
     async getParamSelectTreeData () {
       let promise = await SatelliteModel.queryConstellationParamGroup()
-      let gzipData = promise.data.info
-      let constellationParamGroup = JSON.parse(pakoUtil.unzip(gzipData))
+      let constellationParamGroup = promise.data.info
       let paramSelectTreeData = []
       Object.keys(constellationParamGroup).forEach(constellationName => {
         let constellationNode = {

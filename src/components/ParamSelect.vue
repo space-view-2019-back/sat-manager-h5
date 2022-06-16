@@ -77,7 +77,6 @@
 
 <script>
 
-import pakoUtil from 'utils/pakoUtil'
 import UserModel from 'api/sat-user/UserModel'
 import { merge, uniqBy } from 'lodash'
 
@@ -128,7 +127,7 @@ export default {
      */
     async queryAuthedParamGroup () {
       let res = await UserModel.queryAuthedParamGroup()
-      this.satIdPackageNameBParamsMaps = JSON.parse(pakoUtil.unzip(res.data.info))
+      this.satIdPackageNameBParamsMaps = res.data.info
     },
     /**
      * 参数包全选触发事件

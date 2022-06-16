@@ -57,7 +57,6 @@
 <script>
 
 import { mapState } from 'vuex'
-import pakoUtil from 'utils/pakoUtil'
 import dateUtil from 'utils/dateUtil'
 import ParamDataModel from 'api/sat-telemetry/ParamDataModel'
 import heightMinix from 'utils/heightMinix'
@@ -267,7 +266,7 @@ export default {
         this.$toastUtil.showMessage(`参数历史查询失败，原因：${promise.data.msg}`)
         return
       }
-      let data = JSON.parse(pakoUtil.unzip(promise.data.info))
+      let data = promise.data.info
       if (!Object.keys(data).length) {
         this.$toastUtil.showMessage(`${this.$dateUtil.formatByDefault(startDate)}到${this.$dateUtil.formatByDefault(endDate)}之间无历史参数数据！`, 'warning', 10000)
       }

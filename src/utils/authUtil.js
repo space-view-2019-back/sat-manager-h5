@@ -1,25 +1,15 @@
 import storageUtil from 'utils/storageUtil'
 
-const tokenKey = 'token'
-const refreshTokenKey = 'refreshToken'
+const TOKEN_KEY = 'token'
 
 export default {
   getToken () {
-    return storageUtil.getLocalStorage(tokenKey).replaceAll('"', '')
+    return storageUtil.getLocalStorage(TOKEN_KEY).replaceAll('"', '')
   },
   setToken (value) {
-    storageUtil.setLocalStorage(tokenKey, value)
+    storageUtil.setLocalStorage(TOKEN_KEY, value)
   },
   removeToken () {
-    storageUtil.removeLocalStorage(tokenKey)
-  },
-  getRefreshTokenKey () {
-    return storageUtil.getLocalStorage(refreshTokenKey)
-  },
-  setRefreshTokenKey (value) {
-    storageUtil.setLocalStorage(refreshTokenKey, value)
-  },
-  removeRefreshTokenKey () {
-    storageUtil.removeLocalStorage(refreshTokenKey)
+    storageUtil.removeLocalStorage(TOKEN_KEY)
   }
 }
