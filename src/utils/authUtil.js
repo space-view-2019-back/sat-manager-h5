@@ -4,7 +4,8 @@ const TOKEN_KEY = 'token'
 
 export default {
   getToken () {
-    return storageUtil.getLocalStorage(TOKEN_KEY).replaceAll('"', '')
+    let token = storageUtil.getLocalStorage(TOKEN_KEY)
+    return token ? token.replaceAll('"', '') : token
   },
   setToken (value) {
     storageUtil.setLocalStorage(TOKEN_KEY, value)

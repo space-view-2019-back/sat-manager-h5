@@ -85,7 +85,6 @@ export default {
       let result = promise.data
       if (result.status) {
         auth.setToken(result.info.token)
-        auth.setRefreshTokenKey(result.info.refreshToken)
         this.verify.msg = '人机验证成功,正在跳转到登录页...'
         await this.$router.push({ path: '/' })
       } else {
@@ -97,7 +96,6 @@ export default {
      */
     onFail () {
       this.verify.msg = '人机验证失败，请重新验证！'
-      // this.$refs.verify.reset() // 不需要，失败了会自动重置slider-verify
     },
     /**
      * 刷新验证码
@@ -148,7 +146,6 @@ export default {
     height: 100%;
     display: flex;
     flex-direction: column;
-    /*justify-content: center;*/
     align-items: center;
   }
 
