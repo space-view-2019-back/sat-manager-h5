@@ -19,7 +19,7 @@ export default {
      */
     onWSOpen () {
       this.$refs.webSocket.sendMessage(JSON.stringify({
-        params: authUtil.getToken().replaceAll('"', ''),
+        params: authUtil.getToken(),
         type: 'user'
       }))
     },

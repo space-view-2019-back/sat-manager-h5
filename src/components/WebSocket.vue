@@ -4,6 +4,7 @@
 
 <script>
 import pako from 'pako'
+import authUtil from '@/utils/authUtil'
 import threadUtil from '@/utils/threadUtil'
 
 export default {
@@ -37,7 +38,9 @@ export default {
         this.safeClose()
       }
       /* 各页面的url都是此格式，仅根据连接成功后发送的消息类型，表达当前连接类型 */
-      const url = `${this.$var.config.enableSecureWSS ? 'wss' : 'ws'}://${this.$var.baseUrl.webSocket}/infoWebSocket/${this.$fun.getUUID()}`
+      let Secure = this.$var.baseUrl.webSocket.includes('qxsjcloud') ? 'wss' : 'ws'
+      let token = authUtil.getToken()
+      const url = `${Secure}://${this.$var.baseUrl.webSocket}/infoWebSocket/${this.$fun.getUUID()}/${token}`
       this.wsObj = new WebSocket(url)
       this.wsObj.onmessage = this.onMessage
       this.wsObj.onopen = this.onOpen

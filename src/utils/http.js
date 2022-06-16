@@ -70,7 +70,7 @@ instance.interceptors.request.use(async config => {
   /* 调用运管平台接口，携带对应token */
   let token = auth.getToken()
   if (token) {
-    config.headers.Authorization = token.replaceAll('"', '')
+    config.headers.Authorization = token
   }
 
   /* 调用数据平台接口,则先请求数据平台token */

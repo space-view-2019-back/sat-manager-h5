@@ -5,7 +5,7 @@ const refreshTokenKey = 'refreshToken'
 
 export default {
   getToken () {
-    return storageUtil.getLocalStorage(tokenKey)
+    return storageUtil.getLocalStorage(tokenKey).replaceAll('"', '')
   },
   setToken (value) {
     storageUtil.setLocalStorage(tokenKey, value)
