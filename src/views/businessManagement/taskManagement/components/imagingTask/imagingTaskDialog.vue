@@ -236,6 +236,11 @@ export default {
         this.currentTask = {}
         this.isShowButton = false
       }
+
+      if (!this.currentTask.type) {
+        this.$set(this.currentTask, 'type', ['2'])
+      }
+
       this.visible = true
       await this.getSatelliteOptions()
       await this.getStationOptions()
