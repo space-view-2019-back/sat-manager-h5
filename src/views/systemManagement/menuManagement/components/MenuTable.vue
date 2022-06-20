@@ -30,7 +30,8 @@
         </template>
       </vxe-column>
       <vxe-column field="code" title="权限标识"></vxe-column>
-      <vxe-column field="url" title="组件"></vxe-column>
+      <vxe-column field="component" title="组件"></vxe-column>
+      <vxe-column field="url" title="地址"></vxe-column>
       <vxe-column field="sort" title="排序"></vxe-column>
       <vxe-column field="status" title="状态">
         <template #default="{ row }">
@@ -108,7 +109,6 @@ export default {
     },
     /* 显示用户编辑框 */
     showModifyDialog(mode, menuInfo) {
-      console.log(mode, menuInfo)
       this.$EventBus.$emit('showModifyDialog', mode, menuInfo)
     },
     /* 扁平化菜单 */

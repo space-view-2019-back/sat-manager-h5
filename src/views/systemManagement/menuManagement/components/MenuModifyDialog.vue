@@ -136,6 +136,14 @@
       >
         <el-input type="text" v-model.trim="currentMenuInfo.url" />
       </el-form-item>
+      <el-form-item
+        label="组件"
+        v-if="menuType === 2"
+        :prop="menuType === 2 ? 'component' : ''"
+        :key="menuType"
+      >
+        <el-input type="text" v-model.trim="currentMenuInfo.component" />
+      </el-form-item>
       <el-form-item label="是否外链" v-if="menuType === 2">
         <el-radio-group v-model="currentMenuInfo.external" size="medium">
           <el-radio-button :label="true">是</el-radio-button>
@@ -222,6 +230,9 @@ export default {
         ],
         icon: [{ required: true, trigger: 'blur', message: '图标不能为空' }],
         url: [{ required: true, trigger: 'blur', message: '地址不能为空' }],
+        component: [
+          { required: true, trigger: 'blur', message: '组件不能为空' },
+        ],
       },
       //上级目录可选
       parentCatalogueOptions: [],
