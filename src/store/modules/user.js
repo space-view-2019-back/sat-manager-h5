@@ -46,30 +46,6 @@ export default {
       store.commit('user/SET_USER', userInfo)
       /* 获取根据用户信息（存储在shiro中的用户信息）生成菜单树 */
       await store.dispatch('user/getMenus')
-      // promise = await MenuModel.getMenuTreeByPermissions()
-      // let menuTree = promise.data.info
-      // menuTree[4].children.unshift({
-      //   icon: "#iconyonghuguanli",
-      //   id: "10040",
-      //   name: "菜单管理",
-      //   parentId: "5",
-      //   sort: 0,
-      //   status: true,
-      //   url: "/menuManagement",
-      //   userId: "1514416006873948162"
-      // })
-      // //临时添加角色管理
-      // menuTree[4].children.unshift({
-      //   icon: "#iconyonghuguanli",
-      //   id: "10041",
-      //   name: "角色管理",
-      //   parentId: "5",
-      //   sort: 0,
-      //   status: true,
-      //   url: "/roleManagement",
-      //   userId: "1514416006873948162"
-      // })
-      // store.commit('permission/SET_MENU_TREE', menuTree)
     },
     /**
      * 获取菜单列表
