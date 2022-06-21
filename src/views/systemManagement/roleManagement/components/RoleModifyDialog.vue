@@ -64,13 +64,13 @@
             ref="paramRef"
             class="vxe-table-param"
             resizable
-            max-height="400px"
+            border="inner"
+            height="450px"
+            :scroll-y="{ gt: 20 }"
             :loading="paramTreeLoading"
             :row-config="{ keyField: 'id' }"
             :tree-config="{
               transform: true,
-              rowField: 'id',
-              parentField: 'parentId',
             }"
             :data="satelliteParamsTree"
             :checkbox-config="{
@@ -83,8 +83,8 @@
             <vxe-column type="checkbox" title="参数名" tree-node></vxe-column>
             <vxe-column title="状态" width="100" align="center">
               <template #default="{ row }">
-                <el-tag :type="getParamTagType(row.status)">{{
-                  getParamStatusLabel(row.status)
+                <el-tag :type="getTagType(row.editStatus)">{{
+                  getStatusLabel(row.editStatus)
                 }}</el-tag>
               </template>
             </vxe-column>
@@ -100,7 +100,9 @@
         <vxe-table
           ref="resourceRef"
           resizable
-          max-height="400px"
+          border="inner"
+          height="450px"
+          :scroll-y="{ gt: 20 }"
           :loading="resourceTreeLoading"
           :row-config="{ keyField: 'id' }"
           :tree-config="{
@@ -119,8 +121,8 @@
           <vxe-column type="checkbox" title="参数名" tree-node></vxe-column>
           <vxe-column title="状态" width="100" align="center">
             <template #default="{ row }">
-              <el-tag :type="getParamTagType(row.status)">{{
-                getParamStatusLabel(row.status)
+              <el-tag :type="getTagType(row.editStatus)">{{
+                getStatusLabel(row.editStatus)
               }}</el-tag>
             </template>
           </vxe-column>
@@ -150,10 +152,11 @@
 import RoleModel from 'api/sat-user/RoleModel'
 import SatelliteModel from 'api/sat-satellite/SatelliteModel'
 import UserModel from 'api/sat-user/UserModel'
-import { mapState } from 'vuex'
 import { cloneDeep } from 'lodash'
+import systemManagement from '@/mixins/systemManagement'
 
 export default {
+  mixins: [systemManagement],
   data() {
     return {
       visible: false,
@@ -186,11 +189,6 @@ export default {
       satResourceCheckRecords: [], //勾选的卫星资源节点
     }
   },
-  computed: {
-    ...mapState({
-      userId: (state) => state.user.id,
-    }),
-  },
   mounted() {
     this.$EventBus.$on('showModifyDialog', (mode, roleInfo) => {
       this.activeTab = 'info'
@@ -198,14 +196,11 @@ export default {
       this.visible = true
       this.roleInfo = cloneDeep(roleInfo)
       if (!!this.roleInfo.satIds) {
-        this.satelliteCheckKeys = this.roleInfo.satIds?.split(',')
-      } else {
-        this.satelliteCheckKeys = []
+        this.satelliteCheckKeys = this.roleInfo.satIds.split(',')
       }
-      this.satelliteParamsTree = []
       this.getSatelliteTree()
       this.getParamAssignInfo()
-      this.getResourceAssignInfo()
+      // this.getResourceAssignInfo()
     })
     this.$EventBus.$on('showCreateDialog', (mode) => {
       this.activeTab = 'info'
@@ -213,10 +208,6 @@ export default {
       this.visible = true
       this.roleInfo = this.$options.data().roleInfo
       this.satelliteCheckKeys = []
-      this.assignParams = []
-      this.satelliteParamsTree = []
-      this.satelliteResourceTree = []
-      this.assignResource = []
       this.getSatelliteTree()
       this.getParamAssignInfo()
     })
@@ -226,57 +217,13 @@ export default {
     this.$EventBus.$off('showCreateDialog')
   },
   methods: {
-    getParamTagType(status) {
-      switch (status) {
-        case 0:
-          return 'info'
-        case 1:
-          return 'success'
-        case 2:
-          return 'danger'
-        default:
-          break
-      }
-    },
-    getParamStatusLabel(status) {
-      switch (status) {
-        case 0:
-          return '正常'
-        case 1:
-          return '新增'
-        case 2:
-          return '删除'
-        default:
-          break
-      }
-    },
     /**
      * 切换tab
      */
     tabClick() {
-      if (this.activeTab === 'resource' && this.mode === 'create') {
+      if (this.activeTab === 'resource') {
         this.getResourceAssignInfo()
       }
-    },
-    /**
-     * 设置参数缺省勾选状态
-     */
-    setParamsDefaultCheck() {
-      let checkRows = []
-      this.assignParams.forEach((id) => {
-        checkRows.push(this.$refs.paramRef.getRowById(id))
-      })
-      this.$refs.paramRef.setCheckboxRow(checkRows, true)
-    },
-    /**
-     * 设置资源缺省勾选状态
-     */
-    setResourceDefaultCheck() {
-      let checkRows = []
-      this.assignResource.forEach((id) => {
-        checkRows.push(this.$refs.resourceRef.getRowById(id))
-      })
-      this.$refs.resourceRef.setCheckboxRow(checkRows, true)
     },
     /**
      * 获取卫星可选列表
@@ -313,6 +260,8 @@ export default {
      * 获取角色分配参数信息
      */
     async getParamAssignInfo() {
+      this.assignParams = []
+      this.satelliteParamsTree = []
       if (!this.satelliteCheckKeys.length) return
       const params = {
         satelliteIds: this.satelliteCheckKeys,
@@ -328,7 +277,7 @@ export default {
         this.assignParams = assignParams
         this.satelliteParamsTree = allParams
         this.$nextTick(() => {
-          this.mode === 'modify' && this.setParamsDefaultCheck()
+          this.mode === 'modify' && this.setParamsDefaultCheck('paramRef')
         })
       } finally {
         this.paramTreeLoading = false
@@ -339,6 +288,8 @@ export default {
      */
     async getResourceAssignInfo() {
       this.resourceTreeLoading = true
+      this.assignResource = []
+      this.satelliteResourceTree = []
       const params = {
         roleIds: this.roleInfo.id,
         satelliteIds: this.satelliteCheckKeys,
@@ -352,38 +303,10 @@ export default {
         this.assignResource = assignResource
         this.satelliteResourceTree = allResource
         this.$nextTick(() => {
-          this.mode === 'modify' && this.setResourceDefaultCheck()
+          this.mode === 'modify' && this.setResourceDefaultCheck('resourceRef')
         })
       } finally {
         this.resourceTreeLoading = false
-      }
-    },
-    /**
-     * 勾选参数节点事件
-     */
-    selectParamsEvent({ checked, row }) {
-      this.updateRowState(row, checked, 'assignParams')
-    },
-    /**
-     * 勾选资源节点事件
-     */
-    selectResourceEvent({ checked, row }) {
-      this.updateRowState(row, checked, 'assignResource')
-    },
-    /**
-     * 递归卫星参数行状态
-     * @param {'assignParams'|'assignResource'} type
-     */
-    updateRowState(row, checked, type) {
-      if (this[type]?.includes(row.id)) {
-        row.status = checked ? 0 : 2
-      } else {
-        row.status = checked ? 1 : 0
-      }
-      if (row.children?.length) {
-        row.children?.forEach((item) => {
-          this.updateRowState(item, checked, type)
-        })
       }
     },
     /**
@@ -403,7 +326,10 @@ export default {
     async saveOrUpdateParams(roleId) {
       this.roleParamInfo.roleId = roleId
       this.roleParamInfo.satList = this.satelliteCheckKeys
-      const { addList, removeList } = this.getAddOrDelIds('satelliteParamsTree')
+      const { addList, removeList } = this.getAddOrDelIds(
+        'satelliteParamsTree',
+        'editStatus'
+      )
       this.roleParamInfo.addList = addList
       this.roleParamInfo.removeList = removeList
       await RoleModel.assignParams(this.roleParamInfo)
@@ -414,7 +340,8 @@ export default {
     async saveOrUpdateResource(roleId) {
       this.roleParamInfo.roleId = roleId
       const { addList, removeList } = this.getAddOrDelIds(
-        'satelliteResourceTree'
+        'satelliteResourceTree',
+        'editStatus'
       )
       this.roleParamInfo.addList = addList
       this.roleParamInfo.removeList = removeList
@@ -423,14 +350,15 @@ export default {
     /**
      * 获取新增和删除的参数或资源id
      * @param {'satelliteParamsTree'|'satelliteResourceTree'} tree
+     * @param {'status'|'editStatus'} status
      */
-    getAddOrDelIds(tree) {
+    getAddOrDelIds(tree, status) {
       let addList = []
       let removeList = []
       this[tree].forEach((item) => {
-        if (item.status === 1) {
+        if (item[status] === 1) {
           addList.push(item.id)
-        } else if (item.status === 2) {
+        } else if (item[status] === 2) {
           removeList.push(item.id)
         }
       })
@@ -444,11 +372,14 @@ export default {
         if (valid) {
           const { info: roleId, status } = await this.saveOrUpdate()
           if (status) {
-            await this.saveOrUpdateParams(roleId)
-            await this.saveOrUpdateResource(roleId)
-            this.$toastUtil.showMessage(`角色信息设置成功`, 'success')
-            this.visible = false
-            this.$EventBus.$emit('updateRoleTable')
+            Promise.all([
+              this.saveOrUpdateParams(roleId),
+              this.saveOrUpdateResource(roleId),
+            ]).then(() => {
+              this.$toastUtil.showMessage(`角色信息设置成功`, 'success')
+              this.visible = false
+              this.$EventBus.$emit('updateRoleTable')
+            })
           }
         } else {
           this.$message.warning('请补充完整角色信息')
@@ -463,19 +394,22 @@ export default {
 <style rel="stylesheet/scss" lang="scss" scoped>
 .role-modify-dialog__main-container {
   .role-info-form {
-    width: 70%;
+    width: 65%;
     max-width: 400px;
     margin-top: 1%;
     margin-left: 5%;
-    height: 46vh;
   }
-  .el-dialog__body {
-    height: 55vh;
-    .el-tabs__content {
-      height: 46vh;
-      overflow: scroll;
-      .vxe-table-param {
-        margin-top: 15px;
+  /deep/.el-dialog {
+    max-width: 700px;
+    margin-top: 10vh !important;
+    .el-dialog__body {
+      padding-bottom: 0px !important;
+      .el-tabs__content {
+        height: 520px;
+        overflow: scroll;
+        .vxe-table-param {
+          margin-top: 15px;
+        }
       }
     }
   }

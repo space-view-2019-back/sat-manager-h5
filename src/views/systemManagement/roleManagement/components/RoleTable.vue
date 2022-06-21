@@ -61,7 +61,6 @@ export default {
     },
     /* 显示角色编辑框 */
     showModifyDialog(mode, roleInfo) {
-      console.log(mode, roleInfo)
       this.$EventBus.$emit('showModifyDialog', mode, roleInfo)
     },
   },
