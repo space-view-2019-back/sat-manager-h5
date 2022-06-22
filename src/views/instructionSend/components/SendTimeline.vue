@@ -129,8 +129,9 @@ export default {
   data () {
     return {
       enums: enums,
-      isAutoFocus: true, // 否是自动聚焦到当前正发送指令
+      isAutoFocus: true, // 是否自动聚焦到当前正发送指令
       autoFocusTimeoutId: null, // 自动启用聚焦功能的定时器
+      isExit: false, // 是否退出自动聚焦
       /**
        * 圈次状态
        * 0-中止 1-暂停 2-正常 3-未过境
@@ -154,6 +155,9 @@ export default {
   async mounted () {
     this.startAutoFocusOnCurrentIns()
     this.smartSuspendAutoFocus()
+  },
+  beforeDestroy () {
+    this.isExit = true
   },
   methods: {
     /**
@@ -240,21 +244,27 @@ export default {
     /**
      * 自动聚焦到当前正发送指令
      */
-    startAutoFocusOnCurrentIns () {
-      setInterval(() => {
-        if (!this.isAutoFocus) {
-          return
+    async startAutoFocusOnCurrentIns () {
+      while (true) {
+        if (this.isExit) {
+          break
         }
-        const timeLineContainer = $($('.send-time-line__time-line-container')[0])
-        let scrollToContainer = timeLineContainer.find('#currentSendingInstruction')
-        if (!scrollToContainer.length) {
-          return
+
+        if (this.isAutoFocus) {
+          const timeLineContainer = $($('.send-time-line__time-line-container')[0])
+          let scrollToContainer = timeLineContainer.find('#currentSendingInstruction')
+          if (!scrollToContainer.length) {
+            await this.$threadUtil.sleep(300)
+            continue
+          }
+          /* 自动聚焦 */
+          timeLineContainer.animate({
+            scrollTop: $(scrollToContainer).offset().top - $(timeLineContainer).offset().top + $(timeLineContainer).scrollTop()
+          }, 100)
         }
-        /* 自动聚焦 */
-        timeLineContainer.animate({
-          scrollTop: $(scrollToContainer).offset().top - $(timeLineContainer).offset().top + $(timeLineContainer).scrollTop()
-        }, 100)
-      }, 300)
+
+        await this.$threadUtil.sleep(300)
+      }
     },
     /**
      * 鼠标滚动发送进度栏时自动暂停
