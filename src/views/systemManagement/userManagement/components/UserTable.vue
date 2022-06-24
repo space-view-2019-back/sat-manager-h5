@@ -19,15 +19,21 @@
         </vxe-select>
       </div>
       <div class="user-list__toolbar-right">
-        <el-button
-          class="share-button"
-          type="primary"
-          @click="showCreateDialog('create')"
+        <el-button type="primary" @click="showCreateDialog('create')"
           >添加用户</el-button
         >
-        <el-badge is-dot class="item">
-          <el-button class="share-button" type="primary">权限审批</el-button>
+        <el-badge
+          v-if="pendingApprovalList.length"
+          :value="pendingApprovalList.length"
+          class="el-badge-item"
+        >
+          <el-button type="primary" @click="showPermListDialog"
+            >权限审批</el-button
+          >
         </el-badge>
+        <el-button type="primary" @click="showPermListDialog" v-else
+          >权限审批</el-button
+        >
       </div>
     </div>
     <vxe-table
@@ -85,7 +91,7 @@
                 v-for="item in statusOptions.slice(1)"
                 :command="item.value"
                 :key="item.value"
-                >{{item.label}}</el-dropdown-item
+                >{{ item.label }}</el-dropdown-item
               >
             </el-dropdown-menu>
           </el-dropdown>
@@ -97,6 +103,7 @@
 
 <script>
 import UserModel from 'api/sat-user/UserModel'
+import PermissionModel from 'api/sat-user/PermissionModel'
 import XEUtils from 'xe-utils'
 
 export default {
@@ -131,11 +138,12 @@ export default {
         },
       ],
       tableData: [],
+      allUserApplyList: [], //所有用户权限申请列表
+      pendingApprovalList: [], //待审批列表
     }
   },
   created() {
-    // this.roleFilters = this.statusOptions
-    // this.getAllRoleInfos()
+    this.queryAllUserList()
   },
   mounted() {
     this.$nextTick(() => {
@@ -145,9 +153,14 @@ export default {
     this.$EventBus.$on('refreshUserInfo', () => {
       this.getAllUserInfos()
     })
+    this.$EventBus.$on('refreshQueryAllUserList', async () => {
+      await this.queryAllUserList()
+      this.$EventBus.$emit('showPermListDialog', this.allUserApplyList)
+    })
   },
   beforeDestroy() {
     this.$EventBus.$off('refreshUserInfo')
+    this.$EventBus.$off('refreshQueryAllUserList')
   },
   methods: {
     /* 获取所有的角色信息 */
@@ -278,21 +291,37 @@ export default {
     /**
      * 切换用户状态
      */
-    async changeUserStatus(status, row){
-      if(status === row.status) return
+    async changeUserStatus(status, row) {
+      if (status === row.status) return
       const promise = await UserModel.toggleUserStatus({
         userId: row.id,
-        status
+        status,
       })
-      if(promise.data.status) {
+      if (promise.data.status) {
         this.$toastUtil.showMessage('状态修改成功!', 'success')
         this.getAllUserInfos()
       }
-    }
+    },
+    /**
+     * 获取权限申请列表_管理员
+     */
+    async queryAllUserList() {
+      const promise = await PermissionModel.queryAllUserList()
+      this.allUserApplyList = promise.data.info?.records
+      this.pendingApprovalList = this.allUserApplyList.filter((item) => {
+        return item.handleStatus === 0
+      })
+    },
+    /**
+     * 展示权限申请列表对话框
+     */
+    showPermListDialog() {
+      this.$EventBus.$emit('showPermListDialog', this.allUserApplyList)
+    },
   },
   computed: {
     getHeight() {
-      return document.body.offsetHeight - 112
+      return document.body.offsetHeight - 122
     },
   },
 }
@@ -304,7 +333,7 @@ export default {
     display: flex;
     align-items: center;
     padding: 0 50px;
-    height: 48px;
+    height: 58px;
     margin-bottom: 3px;
     background-color: #fff;
     &-left {
@@ -328,6 +357,10 @@ export default {
       }
       .el-badge {
         margin-left: 20px;
+        .el-badge-item {
+          margin-top: 10px;
+          margin-right: 40px;
+        }
       }
     }
   }
@@ -350,15 +383,15 @@ export default {
   }
 
   /deep/.row-green {
-    background-color: #0f06 !important;
+    background-color: #00ff0018 !important;
   }
 
   /deep/.row-red {
-    background-color: #f006 !important;
+    background-color: #ff000018 !important;
   }
 
   /deep/.row-yellow {
-    background-color: #ff08 !important;
+    background-color: #ffff0019 !important;
   }
 }
 </style>

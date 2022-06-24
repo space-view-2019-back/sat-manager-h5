@@ -114,7 +114,7 @@
           }"
           @checkbox-change="selectRoleEvent"
         >
-          <vxe-column type="checkbox" title="参数名" tree-node></vxe-column>
+          <vxe-column type="checkbox" title="参数" tree-node></vxe-column>
           <vxe-column title="状态" width="100" align="center">
             <template #default="{ row }">
               <el-tag :type="getTagType(row.editStatus)">{{
@@ -180,7 +180,7 @@
             }"
             @checkbox-change="selectParamsEvent"
           >
-            <vxe-column type="checkbox" title="参数名" tree-node></vxe-column>
+            <vxe-column type="checkbox" title="参数" tree-node></vxe-column>
             <vxe-column title="状态" width="100" align="center">
               <template #default="{ row }">
                 <el-tag :type="getTagType(row.status)">{{
@@ -226,7 +226,7 @@
           }"
           @checkbox-change="selectResourceEvent"
         >
-          <vxe-column type="checkbox" title="参数名" tree-node></vxe-column>
+          <vxe-column type="checkbox" title="参数" tree-node></vxe-column>
           <vxe-column title="状态" width="120" align="center">
             <template #default="{ row }">
               <el-tag :type="getTagType(row.status)">{{
@@ -344,6 +344,7 @@ export default {
       isSatelliteOptionsLoading: false, // 是否参数显示树正加载
       assignRoles: [], //已选角色
       satelliteOptions: [], //卫星可选列表
+      assignParams: [], //用户已分配参数信息
     }
   },
   mounted() {
@@ -376,25 +377,12 @@ export default {
       this.getRoleAssignInfo()
       this.getUserSourceList()
     })
-    ///////////////
   },
   beforeDestroy() {
     this.$EventBus.$off('showModifyDialog')
     this.$EventBus.$off('showCreateDialog')
   },
   methods: {
-    getRoleStatusLabel(status) {
-      switch (status) {
-        case 0:
-          return '角色参数'
-        case 1:
-          return '自定义新增'
-        case 2:
-          return '自定义删除'
-        default:
-          break
-      }
-    },
     /**
      * 根据手机号获取部门信息
      */
@@ -434,12 +422,6 @@ export default {
         ...new Set([...satArr, ...this.satelliteCheckKeys]),
       ]
     },
-    /**
-     * 勾选参数节点事件
-     */
-    selectRoleEvent({ checked, row }) {
-      this.updateRowState(row, checked, 'assignRoles')
-    },
     /* 获取用户来源列表 */
     async getUserSourceList() {
       let {
@@ -471,16 +453,6 @@ export default {
       } finally {
         this.roleTreeLoading = false
       }
-    },
-    /**
-     * 设置角色缺省勾选状态
-     */
-    setRoleDefaultCheck(refName) {
-      let checkRows = []
-      this.assignRoles.forEach((id) => {
-        checkRows.push(this.$refs[refName].getRowById(id))
-      })
-      this.$refs[refName].setCheckboxRow(checkRows, true)
     },
     /**
      * 获取卫星自定义模板
@@ -557,12 +529,12 @@ export default {
     async getResourceAssignInfo() {
       this.assignResource = []
       this.satelliteResourceTree = []
-      this.resourceTreeLoading = true
       const params = {
         userId: this.currentUser.id,
         satelliteIds: this.satelliteCheckKeys,
       }
       if (!this.satelliteCheckKeys.length) return
+      this.resourceTreeLoading = true
       try {
         const {
           data: {
