@@ -30,11 +30,15 @@ export default {
    * 获取当前登录用户的所有信息(id、userCode、nickname、roles、menus、permissions）
    */
   getInfo() {
-    return axios.post(
-      `${globalVariable.baseUrl.satManager}/sat-user/user/getInfo`,
-      {}
+    return axios.get(
+      `${globalVariable.baseUrl.satManagerTest}/sat-user/user/getUserInfo`
     )
   },
+  // getInfo() {
+  //   return axios.post(
+  //     `${globalVariable.baseUrl.satManagerTest}/sat-user/user/getInfo`
+  //   )
+  // },
   /**
    /**
    * 删除用户
