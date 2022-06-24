@@ -15,15 +15,15 @@
           <el-tag size="small">{{ row.station ? row.station.name : '未设置' }}</el-tag>
         </template>
       </u-table-column>
+      <u-table-column align="center" label="计划开始时间" min-width="135" prop="scheduledStartTime"/>
+      <u-table-column align="center" label="计划结束时间" min-width="135" prop="scheduledEndTime"/>
+      <u-table-column align="center" label="计划时长（秒）" min-width="105" prop="scheduledDuration"/>
       <u-table-column align="center" label="计划上注圈次" width="150">
         <template slot-scope="{row}">
           <el-link v-if="row.telemetryPlan" type="primary" v-text="row.telemetryPlan.code"/>
           <span v-else v-text="'未设定'"/>
         </template>
       </u-table-column>
-      <u-table-column align="center" label="计划开始时间" min-width="135" prop="scheduledStartTime"/>
-      <u-table-column align="center" label="计划结束时间" min-width="135" prop="scheduledEndTime"/>
-      <u-table-column align="center" label="计划时长（秒）" min-width="105" prop="scheduledDuration"/>
       <u-table-column align="center" label="数传帧质量" min-width="90" prop="datFileQuality ">
         <template slot-scope="{row}">
           {{ row.datFileQualityDetail ? getDatFileQualityDetail(row.datFileQualityDetail) : '暂无' }}
