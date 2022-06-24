@@ -1,7 +1,7 @@
 <template>
   <div>
     <!-- 角色列表 -->
-    <RoleTable class="role-management"/>
+    <RoleTable/>
     <!-- 修改角色 -->
     <RoleModifyDialog/>
     <!-- 添加角色 -->
@@ -27,10 +27,3 @@ export default {
   }
 }
 </script>
-
-<style rel="stylesheet/scss" lang="scss" scoped>
-.role-management {
-  width: 100%;
-  height: 100%;
-}
-</style>

@@ -10,11 +10,22 @@ export default {
     nickname: '',
     roles: [],
     menus: [],
-    permissions: []
+    permissions: [],
+    satellites: '',
   },
   mutations: {
     SET_USER: (state, userInfo) => {
-      let { id, userCode, nickname, mobile, avatar, roleList, menuIdSet, permissionCodeSet } = userInfo
+      let {
+        id,
+        userCode,
+        nickname,
+        mobile,
+        avatar,
+        roleList,
+        menuIdSet,
+        permissionCodeSet,
+        satellites,
+      } = userInfo
       state.id = id
       state.userCode = userCode
       state.nickname = nickname
@@ -23,6 +34,7 @@ export default {
       state.roles = roleList
       state.menus = menuIdSet
       state.permissions = permissionCodeSet
+      state.satellites = satellites
     },
     RESET_USER: (state) => {
       state.id = null
@@ -33,13 +45,13 @@ export default {
       state.roles = []
       state.menus = []
       state.permissions = []
-    }
+    },
   },
   actions: {
     /**
      * 获取当前登录用户的所有信息 包含 id userCode nickname roles menus permissions
      */
-    async GetInfo () {
+    async GetInfo() {
       let promise = await UserModel.getInfo()
       /* 储存用户信息 */
       let userInfo = promise.data.info
@@ -50,11 +62,11 @@ export default {
     /**
      * 获取菜单列表
      */
-    async getMenus () {
+    async getMenus() {
       const promise = await MenuModel.getSelectMenuList()
       let menuTree = promise.data.info
       store.commit('permission/SET_MENU_TREE', menuTree)
-    }
+    },
   },
-  getters: {}
+  getters: {},
 }

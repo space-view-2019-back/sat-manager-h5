@@ -80,7 +80,7 @@
             }"
             @checkbox-change="selectParamsEvent"
           >
-            <vxe-column type="checkbox" title="参数名" tree-node></vxe-column>
+            <vxe-column type="checkbox" title="参数" tree-node></vxe-column>
             <vxe-column title="状态" width="100" align="center">
               <template #default="{ row }">
                 <el-tag :type="getTagType(row.editStatus)">{{
@@ -107,8 +107,6 @@
           :row-config="{ keyField: 'id' }"
           :tree-config="{
             transform: true,
-            rowField: 'id',
-            parentField: 'parentId',
           }"
           :data="satelliteResourceTree"
           :checkbox-config="{
@@ -118,7 +116,7 @@
           }"
           @checkbox-change="selectResourceEvent"
         >
-          <vxe-column type="checkbox" title="参数名" tree-node></vxe-column>
+          <vxe-column type="checkbox" title="参数" tree-node></vxe-column>
           <vxe-column title="状态" width="100" align="center">
             <template #default="{ row }">
               <el-tag :type="getTagType(row.editStatus)">{{

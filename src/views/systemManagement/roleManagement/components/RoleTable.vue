@@ -1,13 +1,12 @@
 <template>
-  <div>
+  <div class="role-list">
     <vxe-table
       show-overflow
       ref="roleListTableRef"
       stripe
       align="center"
-      :height="getHeight"
+      height="100%"
       :data="tableData"
-      :style="{ height: getHeight + 'px' }"
       :row-config="{ isHover: true, height: 80 }"
       :sort-config="{ trigger: 'cell' }"
     >
@@ -64,10 +63,10 @@ export default {
       this.$EventBus.$emit('showModifyDialog', mode, roleInfo)
     },
   },
-  computed: {
-    getHeight() {
-      return document.body.offsetHeight - 60
-    },
-  },
 }
 </script>
+<style lang="scss" scoped>
+.role-list {
+  height: calc(100vh - 62px);
+}
+</style>
