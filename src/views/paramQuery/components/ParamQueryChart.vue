@@ -81,7 +81,6 @@
 
 <script>
 import { mapGetters, mapState } from 'vuex'
-import pakoUtil from 'utils/pakoUtil'
 import ParamDataModel from 'api/sat-telemetry/ParamDataModel'
 import EchartComponent from 'views/paramQuery/components/EchartComponent'
 import { cloneDeep } from 'lodash'
@@ -264,7 +263,7 @@ export default {
         this.$EventBus.$emit('switchLoading', 'chart', false)
         return
       }
-      let data = JSON.parse(pakoUtil.unzip(promise.data.info))
+      let data = promise.data.info
       this.appendDataToChart(data)
 
       if (this.chart.page.current < this.chart.page.total) {

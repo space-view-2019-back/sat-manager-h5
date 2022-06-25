@@ -175,7 +175,6 @@
 </template>
 
 <script>
-import pakoUtil from 'utils/pakoUtil'
 import enums from '../../enums/enums'
 import QualityChart from '../common/QualityChart'
 import ChannelQualityChart from './ChannelQualityChart'
@@ -213,7 +212,7 @@ export default {
     },
     async getVirtualChannelQuality (taskId) {
       let promise = await DataTransmissionTaskModel.getVirtualChannelQuality(taskId)
-      this.virtualChannelQuality = JSON.parse(pakoUtil.unzip(promise.data.info))
+      this.virtualChannelQuality = promise.data.info
     }
   }
 }

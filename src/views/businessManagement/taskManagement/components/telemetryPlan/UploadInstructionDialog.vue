@@ -75,7 +75,6 @@ import TelemetryPlanModel from '@/api/sat-task/TelemetryPlanModel'
 import PlanInstructionTable from './PlanInstructionTable'
 import InstructionPicker from 'components/InstructionPicker'
 import eventBusMinix from '@/mixins/eventBusMinix'
-import pakoUtil from '@/utils/pakoUtil'
 
 export default {
   mixins: [eventBusMinix],
@@ -236,7 +235,7 @@ export default {
       if (!promise.data.status) {
         return
       }
-      this.planInstructions.data = JSON.parse(pakoUtil.unzip(promise.data.info))
+      this.planInstructions.data = promise.data.info
     },
     /**
      * 圈次指令添加回调函数

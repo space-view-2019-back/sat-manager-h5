@@ -5,9 +5,9 @@ const baseUrl = {
   /**
    * 后端微服务URL
    */
-  // webSocket: '127.0.0.1:30000',
+  // webSocket: '127.0.0.1:7000',
+  webSocket: 'backend.satmanager.qxsjcloud.com',
   // satManager: 'http://127.0.0.1:7000',
-  webSocket: 'websocket.satmanager.qxsjcloud.com',
   satManager: 'https://backend.satmanager.qxsjcloud.com',
   satManagerTest: 'http://10.67.206.75:7000',
   /**
@@ -36,15 +36,7 @@ const key = {
   amapWebApiKey: 'cafb6f8ddc1be4639341d42f6d85adbe'
 }
 
-/**
- * 系统全局Config
- */
-const config = {
-  enableSecureWSS: baseUrl.webSocket.includes('qxsjcloud')
-}
-
 export default {
   baseUrl,
-  key,
-  config
+  key
 }
