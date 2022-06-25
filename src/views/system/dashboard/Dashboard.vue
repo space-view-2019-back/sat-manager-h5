@@ -58,6 +58,7 @@ import RealTable from './components/RealTable'
 import RealTimeData from './components/RealTimeData'
 import TleModel from 'api/sat-satellite/TleModel'
 import SubscribeModel from 'api/sat-user/SubscribeModel'
+import { isArray } from 'xe-utils'
 
 export default {
   props: {
@@ -96,6 +97,7 @@ export default {
       const res = await SubscribeModel.subscribableSatList()
       const { data: { info } } = res
       const arr = []
+      if(!isArray(info)) return
       info.forEach(v => {
         arr.push(v.id)
       })

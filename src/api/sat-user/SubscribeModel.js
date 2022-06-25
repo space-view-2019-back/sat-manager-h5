@@ -28,7 +28,7 @@ class UserProfileModel {
    * */
 
   getUserInfo () {
-    return axios.post(`${urlPath}/sat-user/user/getInfo`, {})
+    return axios.get(`${globalVariable.baseUrl.satManagerTest}/sat-user/user/getUserInfo`)
   }
 
   /**

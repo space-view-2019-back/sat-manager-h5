@@ -13,6 +13,12 @@ export const constantRouterMap = [
     hidden: true
   },
   {
+    name: '注册页',
+    path: '/register',
+    component: _import('system/login/Register'),
+    hidden: true
+  },
+  {
     name: '404',
     path: '/404',
     component: _import('system/404/404'),
@@ -86,6 +92,16 @@ export const constantRouterMap = [
         component: _import('businessManagement/demandManagement/index')
       },
       /* ============================== 系统管理 =================================== */
+      {
+        name: '角色管理',
+        path: '/roleManagement',
+        component: _import('systemManagement/roleManagement/index')
+      },
+      {
+        name: '菜单管理',
+        path: '/menuManagement',
+        component: _import('systemManagement/menuManagement/index')
+      },
       {
         name: '用户管理',
         path: '/userManagement',
