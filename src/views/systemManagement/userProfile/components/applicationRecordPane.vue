@@ -33,15 +33,23 @@
       </vxe-column>
       <vxe-column title="操作">
         <template #default="{ row }">
-          <el-button
-            type="text"
-            @click="revokeApply(row.id)"
-            :disabled="row.handleStatus !== 0"
-            >撤销</el-button
+          <el-popconfirm
+            cancel-button-text="取消"
+            confirm-button-text="确定"
+            icon="el-icon-info"
+            icon-color="red"
+            title="是否确认撤回?"
+            @confirm="revokeApply(row)"
+            style="margin-left: 6px"
           >
+            <el-button slot="reference" type="text" :disabled="row.handleStatus !== 0"
+              >撤回</el-button
+            >
+          </el-popconfirm>
         </template>
       </vxe-column>
     </vxe-table>
+    <!-- 查看详情对话框 -->
     <el-dialog
       width="50%"
       class="approval-details"
@@ -83,9 +91,7 @@
         </vxe-column>
         <vxe-column title="编辑状态" width="100" align="center">
           <template #default="{ row }">
-            <el-tag :type="getTagType(row.editStatus)">{{
-              getStatusLabel(row.editStatus)
-            }}</el-tag>
+            <el-tag :type="getTagType(row.editStatus)">{{ getStatusLabel(row.editStatus) }}</el-tag>
           </template>
         </vxe-column>
       </vxe-table>
@@ -101,6 +107,7 @@ export default {
   mixins: [systemManagement],
   data() {
     return {
+      showTip: false,
       tableData: [],
       applyTypeDesc: '',
       visible: false, //审批详情dialog
@@ -181,8 +188,9 @@ export default {
     /**
      * 处理申请
      */
-    async revokeApply(id) {
-      const promise = await PermissionModel.cancelApply(id)
+    async revokeApply(row) {
+      if (row.handleStatus !== 0) return
+      const promise = await PermissionModel.cancelApply(row.id)
       if (promise.data.status) {
         this.$message.success('撤销成功')
         this.queryUserList()

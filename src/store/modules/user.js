@@ -51,13 +51,13 @@ export default {
     /**
      * 获取当前登录用户的所有信息 包含 id userCode nickname roles menus permissions
      */
-    async GetInfo() {
+    async GetInfo({ commit, dispatch, state }) {
       let promise = await UserModel.getInfo()
       /* 储存用户信息 */
       let userInfo = promise.data.info
-      store.commit('user/SET_USER', userInfo)
+      commit('SET_USER', userInfo)
       /* 获取根据用户信息（存储在shiro中的用户信息）生成菜单树 */
-      await store.dispatch('user/getMenus')
+      await dispatch('getMenus')
     },
     /**
      * 获取菜单列表

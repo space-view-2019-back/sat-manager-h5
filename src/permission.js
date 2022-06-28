@@ -5,7 +5,7 @@ import UserModel from 'api/sat-user/UserModel'
 import NProgress from 'nprogress'
 import 'nprogress/nprogress.css'
 
-const whiteList = ['/login', '/404', '/register', '/roleManagement', '/menuManagement'] // 白名单,不需要登录的路由
+const whiteList = ['/login', '/404', '/register'] // 白名单,不需要登录的路由
 
 router.beforeEach(async (to, from, next) => {
   /* 进度条显示 */
@@ -39,12 +39,13 @@ router.beforeEach(async (to, from, next) => {
     }
 
     /* 其余菜单，校验权限后访问 */
-    let promise = await UserModel.isPass(toPath)
-    if (promise.data.status) {
-      next()
-      return
-    }
-
+    // let promise = await UserModel.isPass(toPath)
+    // if (promise.data.status || true) {
+    //   next()
+    //   return
+    // }
+    next()
+    return
     /* 其余未考虑到的情况一律404 */
     next('/404')
   }

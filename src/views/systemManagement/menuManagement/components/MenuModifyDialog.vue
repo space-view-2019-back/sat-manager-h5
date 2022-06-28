@@ -15,19 +15,13 @@
     >
       <el-form-item :label="getTypeLabel + '类型'">
         <el-radio-group v-model="menuType" size="medium">
-          <el-radio-button
-            :label="1"
-            :disabled="mode === 'modify' && menuType !== 1"
+          <el-radio-button :label="1" :disabled="mode === 'modify' && menuType !== 1"
             >目录</el-radio-button
           >
-          <el-radio-button
-            :label="2"
-            :disabled="mode === 'modify' && menuType !== 2"
+          <el-radio-button :label="2" :disabled="mode === 'modify' && menuType !== 2"
             >菜单</el-radio-button
           >
-          <el-radio-button
-            :label="3"
-            :disabled="mode === 'modify' && menuType !== 3"
+          <el-radio-button :label="3" :disabled="mode === 'modify' && menuType !== 3"
             >资源</el-radio-button
           >
         </el-radio-group>
@@ -40,15 +34,12 @@
           placeholder="请选择上级目录"
           v-model="currentMenuInfo.parentId"
           :options="parentCatalogueOptions"
+          :props="{ checkStrictly: true }"
           clearable
           style="width: 100%"
         ></el-cascader>
       </el-form-item>
-      <el-form-item
-        label="上级菜单"
-        v-else
-        :prop="menuType === 3 ? 'menuId' : ''"
-      >
+      <el-form-item label="上级菜单" v-else :prop="menuType === 3 ? 'menuId' : ''">
         <el-cascader
           :props="{ value: 'id', label: 'name' }"
           placeholder="请选择上级菜单"
@@ -61,11 +52,7 @@
       <el-form-item :label="getTypeLabel + '排序'" prop="sort">
         <el-input type="text" v-model.trim="currentMenuInfo.sort" />
       </el-form-item>
-      <el-form-item
-        label="资源标识"
-        v-if="menuType === 3"
-        :prop="menuType === 3 ? 'code' : ''"
-      >
+      <el-form-item label="资源标识" v-if="menuType === 3" :prop="menuType === 3 ? 'code' : ''">
         <el-input type="text" v-model.trim="currentMenuInfo.code" />
       </el-form-item>
       <el-form-item
@@ -73,18 +60,10 @@
         v-if="menuType === 3"
         :prop="menuType === 3 ? 'interfaceUrlArr' : ''"
       >
-        <el-button
-          icon="el-icon-plus"
-          type="success"
-          size="mini"
-          @click="addUrlNode"
+        <el-button icon="el-icon-plus" type="success" size="mini" @click="addUrlNode"
           >添加</el-button
         >
-        <el-table
-          :data="currentMenuInfo.interfaceUrlArr"
-          align="center"
-          style="width: 100%"
-        >
+        <el-table :data="currentMenuInfo.interfaceUrlArr" align="center" style="width: 100%">
           <el-table-column label="资源列表" width="280">
             <template slot-scope="scope">
               <el-form-item
@@ -111,29 +90,17 @@
           </el-table-column>
         </el-table>
       </el-form-item>
-      <el-form-item
-        :label="getTypeLabel + '图标'"
-        v-else
-        :prop="menuType !== 3 ? 'icon' : ''"
-      >
+      <el-form-item :label="getTypeLabel + '图标'" v-else :prop="menuType !== 3 ? 'icon' : ''">
         <el-input type="text" v-model.trim="currentMenuInfo.icon">
           <template slot="append">
             <span v-show="!currentMenuInfo.icon">图标预览</span>
-            <svg
-              v-show="currentMenuInfo.icon"
-              class="append-icon"
-              aria-hidden="true"
-            >
+            <svg v-show="currentMenuInfo.icon" class="append-icon" aria-hidden="true">
               <use :xlink:href="currentMenuInfo.icon" />
             </svg>
           </template>
         </el-input>
       </el-form-item>
-      <el-form-item
-        label="菜单地址"
-        v-if="menuType === 2"
-        :prop="menuType === 2 ? 'url' : ''"
-      >
+      <el-form-item label="菜单地址" v-if="menuType === 2" :prop="menuType === 2 ? 'url' : ''">
         <el-input type="text" v-model.trim="currentMenuInfo.url" />
       </el-form-item>
       <el-form-item
@@ -163,10 +130,7 @@
         </el-radio-group>
       </el-form-item>
       <el-form-item label="与卫星关联" v-if="menuType === 2">
-        <el-radio-group
-          v-model="currentMenuInfo.satelliteRelated"
-          size="medium"
-        >
+        <el-radio-group v-model="currentMenuInfo.satelliteRelated" size="medium">
           <el-radio-button :label="true">是</el-radio-button>
           <el-radio-button :label="false">否</el-radio-button>
         </el-radio-group>
@@ -182,12 +146,7 @@
       >
         创 建
       </el-button>
-      <el-button
-        v-else
-        type="primary"
-        :disabled="isOperating"
-        @click="createOrModifyMenu"
-      >
+      <el-button v-else type="primary" :disabled="isOperating" @click="createOrModifyMenu">
         修 改
       </el-button>
     </div>
@@ -212,9 +171,7 @@ export default {
       menuType: 1,
       rules: {
         name: [{ required: true, trigger: 'blur', message: '名称不能为空' }],
-        menuId: [
-          { required: true, trigger: 'change', message: '上级菜单不能为空' },
-        ],
+        menuId: [{ required: true, trigger: 'change', message: '上级菜单不能为空' }],
         sort: [{ required: true, trigger: 'blur', message: '排序不能为空' }],
         code: [{ required: true, trigger: 'blur', message: '标识不能为空' }],
         interfaceUrlArr: [
@@ -225,14 +182,10 @@ export default {
             message: '资源接口不能为空',
           },
         ],
-        interfaceUrl: [
-          { required: true, trigger: 'blur', message: 'url不能为空' },
-        ],
+        interfaceUrl: [{ required: true, trigger: 'blur', message: 'url不能为空' }],
         icon: [{ required: true, trigger: 'blur', message: '图标不能为空' }],
         url: [{ required: true, trigger: 'blur', message: '地址不能为空' }],
-        component: [
-          { required: true, trigger: 'blur', message: '组件不能为空' },
-        ],
+        component: [{ required: true, trigger: 'blur', message: '组件不能为空' }],
       },
       //上级目录可选
       parentCatalogueOptions: [],
@@ -248,6 +201,7 @@ export default {
         menuId: [],
         parentId: [],
         url: '',
+        icon: '#iconziyuanguanli',
         hidden: false,
         external: false,
         status: true,
@@ -267,6 +221,7 @@ export default {
   },
   computed: {
     getTypeLabel() {
+      this.$refs.menuFormRef?.clearValidate()
       switch (this.menuType) {
         case 1:
           return '目录'
@@ -328,9 +283,7 @@ export default {
       const {
         data: { info },
       } = await MenuModel.getCatalogueList()
-      this.parentCatalogueOptions = this.removeNullChildren(
-        cloneDeep(info) || []
-      )
+      this.parentCatalogueOptions = this.removeNullChildren(cloneDeep(info) || [])
     },
     /* 获取菜单选择列表 */
     async getSelectMenuList() {
@@ -354,10 +307,7 @@ export default {
         data: { status },
       } = await MenuModel.saveOrUpdateCatalogue(this.currentMenuInfo)
       if (status) {
-        this.$toastUtil.showMessage(
-          `${this.modeDescMap[this.mode]}成功`,
-          'success'
-        )
+        this.$message.success(`${this.modeDescMap[this.mode]}成功`)
         this.visible = false
         await store.dispatch('user/getMenus')
       }
@@ -369,10 +319,7 @@ export default {
         data: { status },
       } = await MenuModel.saveOrUpdateMenu(this.currentMenuInfo)
       if (status) {
-        this.$toastUtil.showMessage(
-          `${this.modeDescMap[this.mode]}成功`,
-          'success'
-        )
+        this.$message.success(`${this.modeDescMap[this.mode]}成功`)
         this.visible = false
         await store.dispatch('user/getMenus')
       }
@@ -390,10 +337,7 @@ export default {
         data: { status },
       } = await MenuModel.saveOrUpdateResource(params)
       if (status) {
-        this.$toastUtil.showMessage(
-          `${this.modeDescMap[this.mode]}成功`,
-          'success'
-        )
+        this.$message.success(`${this.modeDescMap[this.mode]}成功`)
         this.visible = false
         await store.dispatch('user/getMenus')
       }

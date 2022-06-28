@@ -31,7 +31,15 @@
       </vxe-column>
       <vxe-column field="code" title="权限标识"></vxe-column>
       <vxe-column field="component" title="组件"></vxe-column>
-      <vxe-column field="url" title="地址"></vxe-column>
+      <vxe-column title="地址">
+        <template #default="{ row }">
+          <ul>
+            <li v-for="(item, index) in getUrlArr(row)" :key="index">
+              {{ item }}
+            </li>
+          </ul>
+        </template>
+      </vxe-column>
       <vxe-column field="sort" title="排序"></vxe-column>
       <vxe-column field="status" title="状态">
         <template #default="{ row }">
@@ -45,7 +53,7 @@
       </vxe-column>
       <vxe-column field="operate" title="操作" min-width="180">
         <template #default="{ row }">
-          <el-button type="primary" @click="showModifyDialog('modify', row)"
+          <el-button type="primary" @click="showModifyDialog('modify', row)" v-if="row.sort !== -1"
             >修改</el-button
           >
           <el-popconfirm
@@ -57,7 +65,7 @@
             @confirm="delMenu(row)"
             style="margin-left: 6px"
           >
-            <el-button slot="reference">删除</el-button>
+            <el-button slot="reference" type="danger" v-if="row.sort !== -1">删除</el-button>
           </el-popconfirm>
         </template>
       </vxe-column>
@@ -124,6 +132,10 @@ export default {
           this.flatMenu.push(menu)
         }
       })
+    },
+    /* 获取url数组 */
+    getUrlArr(row) {
+      return row.url?.split(',')
     },
     /* 删除菜单 */
     async delMenu(row) {

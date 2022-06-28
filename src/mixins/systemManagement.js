@@ -12,7 +12,6 @@ export default {
         case 2:
           return '自定义删除'
         default:
-          console.log(status)
           return '未知'
       }
     },

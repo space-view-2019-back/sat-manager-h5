@@ -254,7 +254,7 @@ export default {
   created() {
     this.getSatelliteTree()
     this.getRoleAssignInfo(this.userId)
-    this.satelliteCheckKeys = this.satelliteIds?.split(',')
+    this.satelliteCheckKeys = this.satelliteIds?.split(',') || []
   },
   methods: {
     getRoleStatusLabel(status) {
@@ -409,7 +409,7 @@ export default {
         satelliteIds: this.satelliteCheckKeys,
       }
       if (!this.satelliteCheckKeys.length) {
-        this.$message.warning('请在"卫星/参数申请中选择卫星后继续..."')
+        this.$message.warning('请在"卫星/参数申请中选择卫星后继续...')
         return
       }
       this.resourceTreeLoading = true
