@@ -20,11 +20,7 @@
             <el-input type="text" v-model="roleInfo.name" />
           </el-form-item>
           <el-form-item label="描述" prop="description">
-            <el-input
-              type="textarea"
-              :rows="6"
-              v-model="roleInfo.description"
-            ></el-input>
+            <el-input type="textarea" :rows="6" v-model="roleInfo.description"></el-input>
           </el-form-item>
         </el-form>
       </el-tab-pane>
@@ -39,11 +35,7 @@
             collapse-tags
             v-loading="isSatelliteOptionsLoading"
           >
-            <el-option-group
-              v-for="group in satelliteOptions"
-              :key="group.id"
-              :label="group.label"
-            >
+            <el-option-group v-for="group in satelliteOptions" :key="group.id" :label="group.label">
               <el-option
                 v-for="item in group.children"
                 :key="item.id"
@@ -64,6 +56,7 @@
             ref="paramRef"
             class="vxe-table-param"
             resizable
+            show-overflow
             border="inner"
             height="450px"
             :scroll-y="{ gt: 20 }"
@@ -92,14 +85,11 @@
         </template>
       </el-tab-pane>
       <!-- 角色资源 -->
-      <el-tab-pane
-        label="角色资源"
-        name="resource"
-        :disabled="satelliteCheckKeys.length === 0"
-      >
+      <el-tab-pane label="角色资源" name="resource" :disabled="satelliteCheckKeys.length === 0">
         <vxe-table
           ref="resourceRef"
           resizable
+          show-overflow
           border="inner"
           height="450px"
           :scroll-y="{ gt: 20 }"
@@ -136,11 +126,7 @@
         @click="createOrModifyRole"
         >创 建
       </el-button>
-      <el-button
-        v-else
-        type="primary"
-        :disabled="isOperating"
-        @click="createOrModifyRole"
+      <el-button v-else type="primary" :disabled="isOperating" @click="createOrModifyRole"
         >修 改
       </el-button>
     </div>
@@ -166,9 +152,7 @@ export default {
       activeTab: 'info',
       rules: {
         name: [{ required: true, message: '请输入角色名', trigger: 'blur' }],
-        description: [
-          { required: true, message: '请输入描述', trigger: 'blur' },
-        ],
+        description: [{ required: true, message: '请输入描述', trigger: 'blur' }],
       },
       paramTreeLoading: false,
       resourceTreeLoading: false,
@@ -324,10 +308,7 @@ export default {
     async saveOrUpdateParams(roleId) {
       this.roleParamInfo.roleId = roleId
       this.roleParamInfo.satList = this.satelliteCheckKeys
-      const { addList, removeList } = this.getAddOrDelIds(
-        'satelliteParamsTree',
-        'editStatus'
-      )
+      const { addList, removeList } = this.getAddOrDelIds('satelliteParamsTree', 'editStatus')
       this.roleParamInfo.addList = addList
       this.roleParamInfo.removeList = removeList
       await RoleModel.assignParams(this.roleParamInfo)
@@ -337,10 +318,7 @@ export default {
      */
     async saveOrUpdateResource(roleId) {
       this.roleParamInfo.roleId = roleId
-      const { addList, removeList } = this.getAddOrDelIds(
-        'satelliteResourceTree',
-        'editStatus'
-      )
+      const { addList, removeList } = this.getAddOrDelIds('satelliteResourceTree', 'editStatus')
       this.roleParamInfo.addList = addList
       this.roleParamInfo.removeList = removeList
       await RoleModel.assignResource(this.roleParamInfo)
@@ -370,14 +348,13 @@ export default {
         if (valid) {
           const { info: roleId, status } = await this.saveOrUpdate()
           if (status) {
-            Promise.all([
-              this.saveOrUpdateParams(roleId),
-              this.saveOrUpdateResource(roleId),
-            ]).then(() => {
-              this.$toastUtil.showMessage(`角色信息设置成功`, 'success')
-              this.visible = false
-              this.$EventBus.$emit('updateRoleTable')
-            })
+            Promise.all([this.saveOrUpdateParams(roleId), this.saveOrUpdateResource(roleId)]).then(
+              () => {
+                this.$toastUtil.showMessage(`角色信息设置成功`, 'success')
+                this.visible = false
+                this.$EventBus.$emit('updateRoleTable')
+              }
+            )
           }
         } else {
           this.$message.warning('请补充完整角色信息')
