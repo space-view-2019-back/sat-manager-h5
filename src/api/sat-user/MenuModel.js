@@ -37,54 +37,45 @@ export default {
     })
   },
   /**
-   * 通过url找到Menu对象
-   * @param url 菜单url
-   */
-  getMenuByUrl (url) {
-    return axios.post(`${globalVariable.baseUrl.satManager}/sat-user/menu/getMenuByUrl`, {
-      url: url
-    })
-  },
-  /**
    * 添加或修改目录
    */
   saveOrUpdateCatalogue (params) {
-    return axios.postJson(`${globalVariable.baseUrl.satManagerTest}/sat-user/menu/saveOrUpdateCatalogue`, params)
+    return axios.postJson(`${globalVariable.baseUrl.satManager}/sat-user/menu/saveOrUpdateCatalogue`, params)
   },
   /**
    * 添加或修改菜单
    */
   saveOrUpdateMenu (params) {
-    return axios.postJson(`${globalVariable.baseUrl.satManagerTest}/sat-user/menu/saveOrUpdateMenu`, params)
+    return axios.postJson(`${globalVariable.baseUrl.satManager}/sat-user/menu/saveOrUpdateMenu`, params)
   },
   /**
    * 添加或修改资源
    */
   saveOrUpdateResource (params) {
-    return axios.postJson(`${globalVariable.baseUrl.satManagerTest}/sat-user/menu/saveOrUpdateResource`, params)
+    return axios.postJson(`${globalVariable.baseUrl.satManager}/sat-user/menu/saveOrUpdateResource`, params)
   },
   /**
    * 获取目录列表
    */
   getCatalogueList () {
-    return axios.get(`${globalVariable.baseUrl.satManagerTest}/sat-user/menu/getCatalogueList`)
+    return axios.get(`${globalVariable.baseUrl.satManager}/sat-user/menu/getCatalogueList`)
   },
   /**
    * 获取菜单列表
    */
   getMenuList () {
-    return axios.get(`${globalVariable.baseUrl.satManagerTest}/sat-user/menu/getMenuList`)
+    return axios.get(`${globalVariable.baseUrl.satManager}/sat-user/menu/getMenuList`)
   },
-    /**
+  /**
    * 获取菜单选择列表
    */
   getSelectMenuList () {
-    return axios.get(`${globalVariable.baseUrl.satManagerTest}/sat-user/menu/getSelectMenuList`)
+    return axios.get(`${globalVariable.baseUrl.satManager}/sat-user/menu/getSelectMenuList`)
   },
   /**
    * 删除菜单
    */
   removeMenuOrResource (params) {
-    return axios.postJson(`${globalVariable.baseUrl.satManagerTest}/sat-user/menu/removeMenu`, params)
+    return axios.postJson(`${globalVariable.baseUrl.satManager}/sat-user/menu/removeMenu`, params)
   },
 }

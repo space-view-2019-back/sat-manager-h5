@@ -23,7 +23,7 @@ export default {
   computed: {
     ...mapState({
       isCollapse: state => state.sidebar.isCollapse,
-      menus: state => state.permission.menus
+      menus: state => state.user.menuTrees
     }),
     getDefaultOpenedIndexArr () {
       return this.menus.filter(menu => {

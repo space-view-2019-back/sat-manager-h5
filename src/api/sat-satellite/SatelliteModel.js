@@ -75,7 +75,7 @@ export default {
    * 查询星座卫星信息
    */
   querySatelliteGroup () {
-    return axios.post(`${globalVariable.baseUrl.satManagerTest}/sat-user/satellite/querySatelliteGroup`, {})
+    return axios.post(`${globalVariable.baseUrl.satManager}/sat-user/satellite/querySatelliteGroup`, {})
   },
   /**
    * 获取对应卫星的遥测包类型与参数

@@ -1,72 +1,40 @@
-import UserModel from 'api/sat-user/UserModel'
-import MenuModel from 'api/sat-user/MenuModel'
 import store from '../store'
+import { cloneDeep } from 'lodash'
+import UserModel from 'api/sat-user/UserModel'
+
+let state = {
+  id: null,
+  nickname: '',
+  satellites: '',
+  menuTrees: [],
+  routers: []
+}
+let stateBackup = cloneDeep(state)
 
 export default {
   namespaced: true,
-  state: {
-    id: null,
-    userCode: '',
-    nickname: '',
-    roles: [],
-    menus: [],
-    permissions: [],
-    satellites: '',
-  },
+  state: state,
   mutations: {
     SET_USER: (state, userInfo) => {
-      let {
-        id,
-        userCode,
-        nickname,
-        mobile,
-        avatar,
-        roleList,
-        menuIdSet,
-        permissionCodeSet,
-        satellites,
-      } = userInfo
-      state.id = id
-      state.userCode = userCode
-      state.nickname = nickname
-      state.mobile = mobile
-      state.avatar = avatar
-      state.roles = roleList
-      state.menus = menuIdSet
-      state.permissions = permissionCodeSet
-      state.satellites = satellites
+      state.id = userInfo.id
+      state.nickname = userInfo.nickname
+      state.satellites = userInfo.satellites
+      state.menuTrees = userInfo.menuTrees
+      state.routers = userInfo.routers
     },
     RESET_USER: (state) => {
-      state.id = null
-      state.userCode = ''
-      state.nickname = ''
-      state.mobile = ''
-      state.avatar = ''
-      state.roles = []
-      state.menus = []
-      state.permissions = []
-    },
+      state = cloneDeep(stateBackup)
+    }
   },
   actions: {
     /**
-     * 获取当前登录用户的所有信息 包含 id userCode nickname roles menus permissions
+     * 获取当前登录用户的所有信息
      */
-    async GetInfo() {
+    async GetInfo () {
       let promise = await UserModel.getInfo()
-      /* 储存用户信息 */
       let userInfo = promise.data.info
       store.commit('user/SET_USER', userInfo)
-      /* 获取根据用户信息（存储在shiro中的用户信息）生成菜单树 */
-      await store.dispatch('user/getMenus')
-    },
-    /**
-     * 获取菜单列表
-     */
-    async getMenus() {
-      const promise = await MenuModel.getSelectMenuList()
-      let menuTree = promise.data.info
-      store.commit('permission/SET_MENU_TREE', menuTree)
-    },
+    }
   },
-  getters: {},
+  getters: {}
 }

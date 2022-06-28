@@ -18,22 +18,25 @@
           <el-radio-button
             :label="1"
             :disabled="mode === 'modify' && menuType !== 1"
-            >目录</el-radio-button
+          >目录
+          </el-radio-button
           >
           <el-radio-button
             :label="2"
             :disabled="mode === 'modify' && menuType !== 2"
-            >菜单</el-radio-button
+          >菜单
+          </el-radio-button
           >
           <el-radio-button
             :label="3"
             :disabled="mode === 'modify' && menuType !== 3"
-            >资源</el-radio-button
+          >资源
+          </el-radio-button
           >
         </el-radio-group>
       </el-form-item>
       <el-form-item :label="getTypeLabel + '名称'" prop="name">
-        <el-input type="text" v-model.trim="currentMenuInfo.name" />
+        <el-input type="text" v-model.trim="currentMenuInfo.name"/>
       </el-form-item>
       <el-form-item label="上级目录" v-if="menuType !== 3">
         <el-cascader
@@ -59,14 +62,14 @@
         ></el-cascader>
       </el-form-item>
       <el-form-item :label="getTypeLabel + '排序'" prop="sort">
-        <el-input type="text" v-model.trim="currentMenuInfo.sort" />
+        <el-input type="text" v-model.trim="currentMenuInfo.sort"/>
       </el-form-item>
       <el-form-item
         label="资源标识"
         v-if="menuType === 3"
         :prop="menuType === 3 ? 'code' : ''"
       >
-        <el-input type="text" v-model.trim="currentMenuInfo.code" />
+        <el-input type="text" v-model.trim="currentMenuInfo.code"/>
       </el-form-item>
       <el-form-item
         label="资源接口"
@@ -78,7 +81,8 @@
           type="success"
           size="mini"
           @click="addUrlNode"
-          >添加</el-button
+        >添加
+        </el-button
         >
         <el-table
           :data="currentMenuInfo.interfaceUrlArr"
@@ -91,7 +95,7 @@
                 :prop="`interfaceUrlArr.${scope.$index}.interfaceUrl`"
                 :rules="rules.interfaceUrl"
               >
-                <el-input v-model.trim="scope.row.interfaceUrl" />
+                <el-input v-model.trim="scope.row.interfaceUrl"/>
               </el-form-item>
             </template>
           </el-table-column>
@@ -124,7 +128,7 @@
               class="append-icon"
               aria-hidden="true"
             >
-              <use :xlink:href="currentMenuInfo.icon" />
+              <use :xlink:href="currentMenuInfo.icon"/>
             </svg>
           </template>
         </el-input>
@@ -134,7 +138,7 @@
         v-if="menuType === 2"
         :prop="menuType === 2 ? 'url' : ''"
       >
-        <el-input type="text" v-model.trim="currentMenuInfo.url" />
+        <el-input type="text" v-model.trim="currentMenuInfo.url"/>
       </el-form-item>
       <el-form-item
         label="组件"
@@ -142,7 +146,7 @@
         :prop="menuType === 2 ? 'component' : ''"
         :key="menuType"
       >
-        <el-input type="text" v-model.trim="currentMenuInfo.component" />
+        <el-input type="text" v-model.trim="currentMenuInfo.component"/>
       </el-form-item>
       <el-form-item label="是否外链" v-if="menuType === 2">
         <el-radio-group v-model="currentMenuInfo.external" size="medium">
@@ -200,50 +204,82 @@ import { cloneDeep } from 'lodash'
 import { mapState } from 'vuex'
 
 export default {
-  data() {
+  data () {
     return {
       visible: false,
       mode: 'create',
       modeDescMap: {
         create: '菜单添加',
-        modify: '菜单编辑',
+        modify: '菜单编辑'
       },
-      //菜单类型
+      // 菜单类型
       menuType: 1,
       rules: {
-        name: [{ required: true, trigger: 'blur', message: '名称不能为空' }],
+        name: [{
+          required: true,
+          trigger: 'blur',
+          message: '名称不能为空'
+        }],
         menuId: [
-          { required: true, trigger: 'change', message: '上级菜单不能为空' },
+          {
+            required: true,
+            trigger: 'change',
+            message: '上级菜单不能为空'
+          }
         ],
-        sort: [{ required: true, trigger: 'blur', message: '排序不能为空' }],
-        code: [{ required: true, trigger: 'blur', message: '标识不能为空' }],
+        sort: [{
+          required: true,
+          trigger: 'blur',
+          message: '排序不能为空'
+        }],
+        code: [{
+          required: true,
+          trigger: 'blur',
+          message: '标识不能为空'
+        }],
         interfaceUrlArr: [
           {
             type: 'array',
             required: true,
             trigger: 'change',
-            message: '资源接口不能为空',
-          },
+            message: '资源接口不能为空'
+          }
         ],
         interfaceUrl: [
-          { required: true, trigger: 'blur', message: 'url不能为空' },
+          {
+            required: true,
+            trigger: 'blur',
+            message: 'url不能为空'
+          }
         ],
-        icon: [{ required: true, trigger: 'blur', message: '图标不能为空' }],
-        url: [{ required: true, trigger: 'blur', message: '地址不能为空' }],
+        icon: [{
+          required: true,
+          trigger: 'blur',
+          message: '图标不能为空'
+        }],
+        url: [{
+          required: true,
+          trigger: 'blur',
+          message: '地址不能为空'
+        }],
         component: [
-          { required: true, trigger: 'blur', message: '组件不能为空' },
-        ],
+          {
+            required: true,
+            trigger: 'blur',
+            message: '组件不能为空'
+          }
+        ]
       },
-      //上级目录可选
+      // 上级目录可选
       parentCatalogueOptions: [],
-      //上级菜单可选
+      // 上级菜单可选
       parentMenuOptions: [],
-      //当前编辑的菜单
+      // 当前编辑的菜单
       currentMenuInfo: {
         interfaceUrlArr: [
           {
-            interfaceUrl: '',
-          },
+            interfaceUrl: ''
+          }
         ],
         menuId: [],
         parentId: [],
@@ -251,13 +287,13 @@ export default {
         hidden: false,
         external: false,
         status: true,
-        satelliteRelated: false,
+        satelliteRelated: false
       },
       // 是否正在执行操作
-      isOperating: false,
+      isOperating: false
     }
   },
-  mounted() {
+  mounted () {
     this.$EventBus.$on('showModifyDialog', (mode, menuInfo) => {
       this.showModifyDialog(mode, menuInfo)
     })
@@ -266,7 +302,7 @@ export default {
     })
   },
   computed: {
-    getTypeLabel() {
+    getTypeLabel () {
       switch (this.menuType) {
         case 1:
           return '目录'
@@ -279,16 +315,16 @@ export default {
       }
     },
     ...mapState({
-      menus: (state) => state.permission.menus,
-    }),
+      menus: (state) => state.permission.menus
+    })
   },
-  beforeDestroy() {
+  beforeDestroy () {
     this.$EventBus.$off('showModifyDialog')
     this.$EventBus.$off('showCreateDialog')
   },
   methods: {
     /* 编辑菜单对话框 */
-    showModifyDialog(mode, menuInfo) {
+    showModifyDialog (mode, menuInfo) {
       this.mode = mode
       this.visible = true
       let info = cloneDeep(menuInfo)
@@ -305,7 +341,7 @@ export default {
       this.getSelectMenuList()
     },
     /* 创建菜单对话框 */
-    showCreateDialog(mode) {
+    showCreateDialog (mode) {
       this.mode = mode
       this.visible = true
       this.currentMenuInfo = this.$options.data().currentMenuInfo
@@ -313,7 +349,7 @@ export default {
       this.getSelectMenuList()
     },
     /* 移除空children */
-    removeNullChildren(list) {
+    removeNullChildren (list) {
       list.forEach((item) => {
         if (item.children && item.children.length === 0) {
           delete item.children
@@ -324,34 +360,34 @@ export default {
       return list
     },
     /* 获取目录列表 */
-    async getCatalogueList() {
+    async getCatalogueList () {
       const {
-        data: { info },
+        data: { info }
       } = await MenuModel.getCatalogueList()
       this.parentCatalogueOptions = this.removeNullChildren(
         cloneDeep(info) || []
       )
     },
     /* 获取菜单选择列表 */
-    async getSelectMenuList() {
+    async getSelectMenuList () {
       const {
-        data: { info },
+        data: { info }
       } = await MenuModel.getSelectMenuList()
       this.parentMenuOptions = this.removeNullChildren(cloneDeep(info) || [])
     },
     /* 添加资源接口 */
-    addUrlNode() {
+    addUrlNode () {
       this.currentMenuInfo.interfaceUrlArr.push({ interfaceUrl: '' })
     },
     /* 删除指定资源接口 */
-    delUrlNode(index) {
+    delUrlNode (index) {
       this.currentMenuInfo.interfaceUrlArr.splice(index, 1)
     },
     /* 保存或更新目录 */
-    async saveOrUpdateCatalogue() {
-      this.currentMenuInfo.parentId = this.currentMenuInfo.parentId[0]
+    async saveOrUpdateCatalogue () {
+      this.currentMenuInfo.parentId = this.currentMenuInfo?.parentId[0]
       const {
-        data: { status },
+        data: { status }
       } = await MenuModel.saveOrUpdateCatalogue(this.currentMenuInfo)
       if (status) {
         this.$toastUtil.showMessage(
@@ -363,10 +399,10 @@ export default {
       }
     },
     /* 保存或更新菜单 */
-    async saveOrUpdateMenu() {
-      this.currentMenuInfo.parentId = this.currentMenuInfo.parentId[0]
+    async saveOrUpdateMenu () {
+      this.currentMenuInfo.parentId = this.currentMenuInfo?.parentId[0]
       const {
-        data: { status },
+        data: { status }
       } = await MenuModel.saveOrUpdateMenu(this.currentMenuInfo)
       if (status) {
         this.$toastUtil.showMessage(
@@ -378,7 +414,7 @@ export default {
       }
     },
     /* 保存或更新资源 */
-    async saveOrUpdateResource() {
+    async saveOrUpdateResource () {
       const params = cloneDeep(this.currentMenuInfo)
       params.interfaceUrl = []
       params.interfaceUrlArr.forEach((item) => {
@@ -387,7 +423,7 @@ export default {
       params.interfaceUrl = params.interfaceUrl.join(',')
       params.menuId = params.menuId[params.menuId.length - 1]
       const {
-        data: { status },
+        data: { status }
       } = await MenuModel.saveOrUpdateResource(params)
       if (status) {
         this.$toastUtil.showMessage(
@@ -399,7 +435,7 @@ export default {
       }
     },
     /* 保存或更新事件 */
-    createOrModifyMenu() {
+    createOrModifyMenu () {
       this.$refs.menuFormRef.validate((value) => {
         if (value) {
           switch (this.menuType) {
@@ -417,8 +453,8 @@ export default {
           }
         }
       })
-    },
-  },
+    }
+  }
 }
 </script>
 
@@ -426,6 +462,7 @@ export default {
 .menu-modify-dialog__main-container {
   margin: 0 auto;
   width: 80%;
+
   .menu-info-form {
     width: 80%;
     max-width: 560px;
@@ -433,6 +470,7 @@ export default {
     margin-left: 5%;
     height: 45vh;
     overflow: scroll;
+
     .append-icon {
       width: 20px;
       height: 20px;

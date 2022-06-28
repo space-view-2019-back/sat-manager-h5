@@ -23,7 +23,6 @@ export default {
     $route (to, from) {
       this.documentPath = to.path
       this.documentName = to.name
-      store.dispatch('commonState/setSatelliteInfo', null).then()
     },
     satelliteInfo (newData) {
       if (path.includes(this.documentPath) && newData) {

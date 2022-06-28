@@ -75,7 +75,6 @@ export default {
     async onSatelliteChange (satellite) {
       /* 设置Vuex中的当前卫星 */
       store.commit('instructionSend/SET_SATELLITE', satellite)
-      await store.dispatch('commonState/setSatelliteInfo', satellite)
       /* 获取新卫星的上一圈测控圈次或当前正过境测控圈次 */
       let promise = await SatelliteModel.preTelemetryPlan(satellite.id)
       let planInfo = promise.data.info

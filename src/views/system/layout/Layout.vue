@@ -31,7 +31,6 @@
 <script>
 import Navbar from './components/Navbar'
 import Sidebar from './components/Sidebar'
-import MenuModel from 'api/sat-user/MenuModel'
 import MessagePusher from './components/MessagePusher'
 import ToTip from 'components/ToTip'
 import { mapState } from 'vuex'
@@ -47,21 +46,13 @@ export default {
   data () {
     return {
       path: '/',
-      menu: {}
+      menu: null
     }
-  },
-  created () {
-    this.getMenuByUrl()
   },
   mounted () {
     this.initAppMainContentContainerHeight()
   },
   methods: {
-    async getMenuByUrl () {
-      let path = this.$route.path
-      let promise = await MenuModel.getMenuByUrl(path)
-      this.menu = promise.data.info
-    },
     initAppMainContentContainerHeight () {
       const headerHeight = 54
       const appMainPadding = 5
@@ -73,7 +64,6 @@ export default {
      * 监听路由变化
      */
     $route (to, from) {
-      this.getMenuByUrl()
       this.$nextTick(() => {
         this.initAppMainContentContainerHeight()
       })

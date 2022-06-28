@@ -39,6 +39,7 @@
 import Hamburger from './Hamburger'
 import { mapState } from 'vuex'
 import auth from 'utils/authUtil'
+import UserModel from '@/api/sat-user/UserModel'
 
 export default {
   name: 'Navbar',
@@ -52,7 +53,7 @@ export default {
   },
   methods: {
     async logout () {
-      // await UserModel.logout()
+      await UserModel.logout()
       auth.removeToken()
       setTimeout(() => {
         location.reload() // 为了重新实例化vue-router对象 避免bug

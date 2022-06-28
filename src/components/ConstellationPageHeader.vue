@@ -49,11 +49,7 @@ export default {
   methods: {
     async onSatelliteChange (satellite) {
       /* 设置Vuex中的当前卫星 */
-      await store.dispatch('commonState/setSatelliteInfo', satellite)
-      await store.dispatch('commonState/setSatellite', {
-        satellite,
-        path: this.path
-      })
+      await store.dispatch('commonState/setSatellite', satellite)
       this.$emit('onSatelliteChange', satellite)
     },
     toggleOpen () {

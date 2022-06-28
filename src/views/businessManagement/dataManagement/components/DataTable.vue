@@ -62,10 +62,10 @@
       <vxe-column title="任务代号" min-width="165" align="center">
         <template #default="{ row }">
           <div v-if="!row.parentId && row.taskType===enums.taskTypeEnum.TELEMETRY_PLAN.value">
-            <el-button type="text">{{ row.telemetryPlan.code }}</el-button>
+            <el-button type="text">{{ row.telemetryPlan ? row.telemetryPlan.code : '-' }}</el-button>
           </div>
           <div v-if="!row.parentId && row.taskType===enums.taskTypeEnum.DATA_TRANSMISSION_TASK.value">
-            <el-button type="text">{{ row.dataTransmissionTask.code }}</el-button>
+            <el-button type="text">{{ row.dataTransmissionTask ? row.dataTransmissionTask.code : '-' }}</el-button>
           </div>
         </template>
       </vxe-column>

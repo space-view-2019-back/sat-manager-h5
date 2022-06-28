@@ -13,14 +13,14 @@ export default {
    * 获取用户来源列表
    */
   getUserSourceList () {
-    return axios.get(`${globalVariable.baseUrl.satManagerTest}/sat-user/user/getUserSourceList`)
+    return axios.get(`${globalVariable.baseUrl.satManager}/sat-user/user/getUserSourceList`)
   },
 
   /**
    * 获取角色列表
    */
   getRoleAssignInfo (userId) {
-    return axios.get(`${globalVariable.baseUrl.satManagerTest}/sat-user/role/getRoleAssignInfo`,{
+    return axios.get(`${globalVariable.baseUrl.satManager}/sat-user/role/getRoleAssignInfo`, {
       userId
     })
   },
@@ -29,7 +29,7 @@ export default {
    * 获取角色列表分页
    */
   getRoleListByPage () {
-    return axios.postJson(`${globalVariable.baseUrl.satManagerTest}/sat-user/role/getRoleListByPage`, {
+    return axios.postJson(`${globalVariable.baseUrl.satManager}/sat-user/role/getRoleListByPage`, {
       size: 5000,
       current: 1
     })
@@ -39,20 +39,20 @@ export default {
    * 添加或修改角色
    */
   saveOrUpdate (params) {
-    return axios.postJson(`${globalVariable.baseUrl.satManagerTest}/sat-user/role/saveOrUpdate`, params)
+    return axios.postJson(`${globalVariable.baseUrl.satManager}/sat-user/role/saveOrUpdate`, params)
   },
 
   /**
    * 更新角色参数分配
    */
   assignParams (params) {
-    return axios.postJson(`${globalVariable.baseUrl.satManagerTest}/sat-user/role/assignParams`, params)
+    return axios.postJson(`${globalVariable.baseUrl.satManager}/sat-user/role/assignParams`, params)
   },
 
   /**
    * 更新角色资源分配信息
    */
   assignResource (params) {
-    return axios.postJson(`${globalVariable.baseUrl.satManagerTest}/sat-user/role/assignResource`, params)
-},
+    return axios.postJson(`${globalVariable.baseUrl.satManager}/sat-user/role/assignResource`, params)
+  },
 }
