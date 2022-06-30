@@ -103,13 +103,10 @@
           :row-config="{ keyField: 'id' }"
           :tree-config="{
             transform: true,
-            rowField: 'id',
-            parentField: 'parentId',
           }"
           :data="userRoleTree"
           :checkbox-config="{
             labelField: 'name',
-            highlight: true,
             showHeader: false,
           }"
           @checkbox-change="selectRoleEvent"
@@ -171,11 +168,12 @@
             :row-config="{ keyField: 'id' }"
             :tree-config="{
               transform: true,
+              keyField: 'id',
             }"
             :data="satelliteParamsTree"
             :checkbox-config="{
+              checkField: 'checked',
               labelField: 'name',
-              highlight: true,
               showHeader: false,
             }"
             @checkbox-change="selectParamsEvent"
@@ -212,16 +210,14 @@
           height="450px"
           :scroll-y="{ gt: 20 }"
           :loading="resourceTreeLoading"
-          :row-config="{ keyField: 'id' }"
           :tree-config="{
             transform: true,
-            rowField: 'id',
-            parentField: 'parentId',
+            keyField: 'id',
           }"
           :data="satelliteResourceTree"
           :checkbox-config="{
+            checkField: 'checked',
             labelField: 'name',
-            highlight: true,
             showHeader: false,
           }"
           @checkbox-change="selectResourceEvent"
@@ -492,63 +488,6 @@ export default {
         })
       }
       this.isSatelliteOptionsLoading = false
-    },
-    /**
-     * 获取用户分配参数信息
-     */
-    async getParamAssignInfo() {
-      this.assignParams = []
-      this.satelliteParamsTree = []
-      if (!this.satelliteCheckKeys.length) return
-      const params = {
-        satelliteIds: this.satelliteCheckKeys,
-        userId: this.currentUser.id,
-      }
-      this.paramTreeLoading = true
-      try {
-        const {
-          data: {
-            info: { allParams, assignParams },
-          },
-        } = await UserModel.getParamAssignInfo(params)
-        this.assignParams = assignParams
-        this.satelliteParamsTree = allParams
-        this.$nextTick(() => {
-          this.mode === 'modify' && this.setParamsDefaultCheck('paramRef')
-        })
-        // this.$refs.paramRef.reloadData(this.satelliteParamsTree).then(() => {
-        //   this.mode === 'modify' && this.setParamsDefaultCheck('paramRef')
-        // })
-      } finally {
-        this.paramTreeLoading = false
-      }
-    },
-    /**
-     * 获取用户分配资源信息
-     */
-    async getResourceAssignInfo() {
-      this.assignResource = []
-      this.satelliteResourceTree = []
-      const params = {
-        userId: this.currentUser.id,
-        satelliteIds: this.satelliteCheckKeys,
-      }
-      if (!this.satelliteCheckKeys.length) return
-      this.resourceTreeLoading = true
-      try {
-        const {
-          data: {
-            info: { allResource, assignResource },
-          },
-        } = await UserModel.getResourceAssignInfo(params)
-        this.assignResource = assignResource
-        this.satelliteResourceTree = allResource
-        this.$nextTick(() => {
-          this.mode === 'modify' && this.setResourceDefaultCheck('resourceRef')
-        })
-      } finally {
-        this.resourceTreeLoading = false
-      }
     },
     /**
      * 获取新增和删除的参数或资源id

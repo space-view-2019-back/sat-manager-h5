@@ -61,14 +61,14 @@
             height="450px"
             :scroll-y="{ gt: 20 }"
             :loading="paramTreeLoading"
-            :row-config="{ keyField: 'id' }"
             :tree-config="{
               transform: true,
+              keyField: 'id',
             }"
             :data="satelliteParamsTree"
             :checkbox-config="{
+              checkField: 'checked',
               labelField: 'name',
-              highlight: true,
               showHeader: false,
             }"
             @checkbox-change="selectParamsEvent"
@@ -94,20 +94,20 @@
           height="450px"
           :scroll-y="{ gt: 20 }"
           :loading="resourceTreeLoading"
-          :row-config="{ keyField: 'id' }"
           :tree-config="{
             transform: true,
+            keyField: 'id',
           }"
           :data="satelliteResourceTree"
           :checkbox-config="{
+            checkField: 'checked',
             labelField: 'name',
-            highlight: true,
             showHeader: false,
           }"
           @checkbox-change="selectResourceEvent"
         >
           <vxe-column type="checkbox" title="参数" tree-node></vxe-column>
-          <vxe-column title="状态" width="100" align="center">
+          <vxe-column title="状态" width="120" align="center">
             <template #default="{ row }">
               <el-tag :type="getTagType(row.editStatus)">{{
                 getStatusLabel(row.editStatus)
@@ -135,7 +135,6 @@
 <script>
 import RoleModel from 'api/sat-user/RoleModel'
 import SatelliteModel from 'api/sat-satellite/SatelliteModel'
-import UserModel from 'api/sat-user/UserModel'
 import { cloneDeep } from 'lodash'
 import systemManagement from '@/mixins/systemManagement'
 
@@ -172,7 +171,7 @@ export default {
     }
   },
   mounted() {
-    this.$EventBus.$on('showModifyDialog', (mode, roleInfo) => {
+    this.$EventBus.$on('showModifyDialog', async (mode, roleInfo) => {
       this.activeTab = 'info'
       this.mode = mode
       this.visible = true
@@ -182,7 +181,6 @@ export default {
       }
       this.getSatelliteTree()
       this.getParamAssignInfo()
-      // this.getResourceAssignInfo()
     })
     this.$EventBus.$on('showCreateDialog', (mode) => {
       this.activeTab = 'info'
@@ -237,59 +235,6 @@ export default {
         })
       }
       this.isSatelliteOptionsLoading = false
-    },
-    /**
-     * 获取角色分配参数信息
-     */
-    async getParamAssignInfo() {
-      this.assignParams = []
-      this.satelliteParamsTree = []
-      if (!this.satelliteCheckKeys.length) return
-      const params = {
-        satelliteIds: this.satelliteCheckKeys,
-        roleId: this.roleInfo.id,
-      }
-      this.paramTreeLoading = true
-      try {
-        const {
-          data: {
-            info: { allParams, assignParams },
-          },
-        } = await UserModel.getParamAssignInfo(params)
-        this.assignParams = assignParams
-        this.satelliteParamsTree = allParams
-        this.$nextTick(() => {
-          this.mode === 'modify' && this.setParamsDefaultCheck('paramRef')
-        })
-      } finally {
-        this.paramTreeLoading = false
-      }
-    },
-    /**
-     * 获取角色分配资源信息
-     */
-    async getResourceAssignInfo() {
-      this.resourceTreeLoading = true
-      this.assignResource = []
-      this.satelliteResourceTree = []
-      const params = {
-        roleIds: this.roleInfo.id,
-        satelliteIds: this.satelliteCheckKeys,
-      }
-      try {
-        const {
-          data: {
-            info: { allResource, assignResource },
-          },
-        } = await UserModel.getResourceAssignInfo(params)
-        this.assignResource = assignResource
-        this.satelliteResourceTree = allResource
-        this.$nextTick(() => {
-          this.mode === 'modify' && this.setResourceDefaultCheck('resourceRef')
-        })
-      } finally {
-        this.resourceTreeLoading = false
-      }
     },
     /**
      * 新增或修改角色信息

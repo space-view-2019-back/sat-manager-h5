@@ -2,7 +2,7 @@
   <div class="permission-container scroll-main">
     <el-form
       :rules="rules"
-      ref="permissionForm"
+      ref="permissionFormRef"
       :model="form"
       class="permission-form"
       label-width="80px"
@@ -34,13 +34,10 @@
             :row-config="{ keyField: 'id' }"
             :tree-config="{
               transform: true,
-              rowField: 'id',
-              parentField: 'parentId',
             }"
             :data="userRoleTree"
             :checkbox-config="{
               labelField: 'name',
-              highlight: true,
               showHeader: false,
               checkMethod: canCheckOrNot,
             }"
@@ -98,14 +95,14 @@
             height="400px"
             :loading="paramTreeLoading"
             :scroll-y="{ gt: 20 }"
-            :row-config="{ keyField: 'id' }"
             :tree-config="{
               transform: true,
+              keyField: 'id',
             }"
             :data="satelliteParamsTree"
             :checkbox-config="{
+              checkField: 'checked',
               labelField: 'name',
-              highlight: true,
               showHeader: false,
               checkMethod: canCheckOrNot,
             }"
@@ -143,14 +140,14 @@
             height="400px"
             :scroll-y="{ gt: 20 }"
             :loading="resourceTreeLoading"
-            :row-config="{ keyField: 'id' }"
             :tree-config="{
               transform: true,
+              keyField: 'id',
             }"
             :data="satelliteResourceTree"
             :checkbox-config="{
+              checkField: 'checked',
               labelField: 'name',
-              highlight: true,
               showHeader: false,
               checkMethod: canCheckOrNot,
             }"
@@ -192,7 +189,6 @@
 <script>
 import RoleModel from 'api/sat-user/RoleModel'
 import SatelliteModel from 'api/sat-satellite/SatelliteModel'
-import UserModel from 'api/sat-user/UserModel'
 import systemManagement from '@/mixins/systemManagement'
 import PermissionModel from 'api/sat-user/PermissionModel'
 import { mapState } from 'vuex'
@@ -274,6 +270,7 @@ export default {
      * @param { 1 | 2 | 3 } type
      */
     changeType(type) {
+      this.$refs.permissionFormRef.clearValidate()
       switch (type) {
         case 1:
           this.getRoleAssignInfo(this.userId)
@@ -345,7 +342,6 @@ export default {
      * 根据卫星获取包信息
      */
     queryPkgInfo() {
-      console.log(this.satelliteCheckKeys)
       this.getParamAssignInfo()
     },
     /**
@@ -372,63 +368,6 @@ export default {
       }
     },
     /**
-     * 获取用户分配参数信息
-     */
-    async getParamAssignInfo() {
-      this.assignParams = []
-      this.satelliteParamsTree = []
-      if (!this.satelliteCheckKeys.length) return
-      const params = {
-        satelliteIds: this.satelliteCheckKeys,
-        userId: this.userId,
-      }
-      this.paramTreeLoading = true
-      try {
-        const {
-          data: {
-            info: { allParams, assignParams },
-          },
-        } = await UserModel.getParamAssignInfo(params)
-        this.assignParams = assignParams
-        this.satelliteParamsTree = allParams
-        this.$nextTick(() => {
-          this.setParamsDefaultCheck('paramRef')
-        })
-      } finally {
-        this.paramTreeLoading = false
-      }
-    },
-    /**
-     * 获取用户分配资源信息
-     */
-    async getResourceAssignInfo() {
-      this.assignResource = []
-      this.satelliteResourceTree = []
-      const params = {
-        userId: this.userId,
-        satelliteIds: this.satelliteCheckKeys,
-      }
-      if (!this.satelliteCheckKeys.length) {
-        this.$message.warning('请在"卫星/参数申请中选择卫星后继续...')
-        return
-      }
-      this.resourceTreeLoading = true
-      try {
-        const {
-          data: {
-            info: { allResource, assignResource },
-          },
-        } = await UserModel.getResourceAssignInfo(params)
-        this.assignResource = assignResource
-        this.satelliteResourceTree = allResource
-        this.$nextTick(() => {
-          this.setResourceDefaultCheck('resourceRef')
-        })
-      } finally {
-        this.resourceTreeLoading = false
-      }
-    },
-    /**
      * 获取新增的applyParamList
      * @param {'userRoleTree'|'satelliteParamsTree'|'satelliteResourceTree'} tree
      */
@@ -445,7 +384,7 @@ export default {
      * 用户发起申请
      */
     personSubmit() {
-      this.$refs.permissionForm.validate(async (valid) => {
+      this.$refs.permissionFormRef.validate(async (valid) => {
         if (valid) {
           let rows = []
           let tree = ''

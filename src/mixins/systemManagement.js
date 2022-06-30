@@ -1,6 +1,13 @@
+import _ from 'lodash'
+import threadUtil from '@/utils/threadUtil'
+import pakoUtil from 'utils/pakoUtil'
+import UserModel from 'api/sat-user/UserModel'
+
 export default {
   data() {
-    return {}
+    return {
+      treeIndeterminates: [], //处于半选状态的行集合
+    }
   },
   methods: {
     getRoleStatusLabel(status) {
@@ -166,7 +173,10 @@ export default {
       this.assignParams.forEach((id) => {
         checkRows.push(this.$refs[refName].getRowById(id))
       })
+      const startTime = new Date()
       this.$refs[refName].setCheckboxRow(checkRows, true)
+      console.log(`勾选耗时${new Date() - startTime}ms`)
+      console.log(checkRows)
     },
     /**
      * 设置资源缺省勾选状态
@@ -202,6 +212,117 @@ export default {
           return !this.assignResource.includes(row.id)
         default:
           break
+      }
+    },
+    /**
+     * 处理勾选状态
+     */
+    async handleCheckAction(tree, assignIds, refName) {
+      let group = _.groupBy(tree, 'parentId') // 分组
+      let treeData = group[undefined] || group[null] //没有parentId的拿出来
+      await threadUtil.sleep(20)
+      this.handleChildCheck(treeData, null, assignIds) // 处理选中状态
+      this.$refs[refName].treeIndeterminates = this.treeIndeterminates
+    },
+    /**
+     * 处理选中和半选
+     */
+    handleChildCheck(treeData, parent, assignData) {
+      _.forEach(treeData, (item) => {
+        if (item.children && item.children.length > 0) {
+          //  处理选中的值
+          item.checked = this.handleChildCheck(item.children, item, assignData)
+        } else {
+          // 判断叶子接点是否为选中状态
+          if (assignData.includes(item.id)) {
+            //满足条件的全部为叶子结点
+            item.checked = true
+          }
+        }
+        // 处理半选中的状态
+        if (
+          (!item.checked && _.some(item.children, { checked: true })) ||
+          _.some(item.children, { indeterminate: true })
+        ) {
+          item.indeterminate = true //半选中
+          this.treeIndeterminates.push(item)
+        } else {
+          item.indeterminate = false //不选中
+        }
+      })
+      return parent && _.every(parent.children, { checked: true })
+    },
+    /**
+     * 获取用户或角色参数分配信息
+     */
+    async getParamAssignInfo() {
+      this.assignParams = []
+      this.satelliteParamsTree = []
+      if (!this.satelliteCheckKeys.length) return
+      const params = {
+        satelliteIds: this.satelliteCheckKeys,
+        roleId: this.roleInfo?.id, //角色管理
+        userId: this.currentUser?.id || this.userId, //用户管理 || 权限申请
+      }
+      this.paramTreeLoading = true
+      try {
+        const {
+          data: { gzipped, info, status },
+        } = await UserModel.getParamAssignInfo(params)
+        let result = null
+        if (!status) return
+        if (!gzipped) {
+          result = info
+        } else if (gzipped) {
+          result = JSON.parse(pakoUtil.unzip(info))
+        }
+        let { assignParams, allParams } = result
+        this.assignParams = assignParams
+        allParams?.forEach((item) => {
+          item.checked = false
+        })
+        this.satelliteParamsTree = allParams
+        if (this.mode === 'create') return
+        this.handleCheckAction(this.satelliteParamsTree, this.assignParams, 'paramRef')
+      } finally {
+        this.paramTreeLoading = false
+      }
+    },
+    /**
+     * 获取用户或角色资源分配信息
+     */
+    async getResourceAssignInfo() {
+      this.resourceTreeLoading = true
+      this.assignResource = []
+      this.satelliteResourceTree = []
+      const params = {
+        roleIds: this.roleInfo?.id, //角色管理
+        userId: this.currentUser?.id || this.userId, //用户管理
+        satelliteIds: this.satelliteCheckKeys,
+      }
+      try {
+        const {
+          data: { gzipped, info, status },
+        } = await UserModel.getResourceAssignInfo(params)
+        if (status && !gzipped) {
+          let { assignResource, allResource } = info
+          this.assignResource = assignResource
+          allResource?.forEach((item) => {
+            item.checked = false
+          })
+          this.satelliteResourceTree = allResource
+        } else if (status && gzipped) {
+          let { assignResource, allResource } = JSON.parse(pakoUtil.unzip(info))
+          this.assignResource = assignResource
+          allResource?.forEach((item) => {
+            item.checked = false
+          })
+          this.satelliteResourceTree = allResource
+        }
+        if (this.mode === 'create') return
+        this.handleCheckAction(this.satelliteResourceTree, this.assignResource, 'resourceRef')
+      } finally {
+        this.resourceTreeLoading = false
       }
     },
   },

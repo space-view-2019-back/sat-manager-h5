@@ -21,11 +21,7 @@
         </template>
       </vxe-column>
       <vxe-column field="applyTime" title="申请时间" width="160"></vxe-column>
-      <vxe-column
-        field="applyDesc"
-        title="申请说明"
-        min-width="160"
-      ></vxe-column>
+      <vxe-column field="applyDesc" title="申请说明" min-width="160"></vxe-column>
       <vxe-column title="状态" width="80">
         <template #default="{ row }">
           <el-tag :type="getHandleType(row.handleStatus)">{{
@@ -59,14 +55,14 @@
         height="400px"
         :loading="treeLoading"
         :scroll-y="{ gt: 20 }"
-        :row-config="{ keyField: 'id' }"
         :tree-config="{
           transform: true,
+          keyField: 'id',
         }"
         :data="detailsTree"
         :checkbox-config="{
+          checkField: 'checked',
           labelField: 'name',
-          highlight: true,
           showHeader: false,
           checkMethod: canCheckOrNot,
         }"
@@ -82,41 +78,26 @@
         </vxe-column>
         <vxe-column title="编辑状态" width="100" align="center">
           <template #default="{ row }">
-            <el-tag :type="getTagType(row.editStatus)">{{
-              getStatusLabel(row.editStatus)
-            }}</el-tag>
+            <el-tag :type="getTagType(row.editStatus)">{{ getStatusLabel(row.editStatus) }}</el-tag>
           </template>
         </vxe-column>
       </vxe-table>
       <el-form>
         <el-form-item label="备注" required>
-          <el-input
-            type="textarea"
-            :rows="1"
-            placeholder="备注"
-            v-model="applyInfo.description"
-          >
+          <el-input type="textarea" :rows="1" placeholder="备注" v-model="applyInfo.description">
           </el-input>
         </el-form-item>
       </el-form>
       <div slot="footer" class="dialog-footer" v-if="handleStatus === 0">
         <div>
           <span style="color: #409eff">{{ getApprovedRatio }}</span>
-          <el-checkbox v-model="checkedAll" style="margin-left: 10px"
-            >全部通过</el-checkbox
-          >
+          <el-checkbox v-model="checkedAll" style="margin-left: 10px">全选</el-checkbox>
         </div>
         <div>
-          <el-button
-            @click="handlePermission(false)"
-            type="danger"
-            :disabled="handleStatus !== 0"
+          <el-button @click="handlePermission(false)" type="danger" :disabled="handleStatus !== 0"
             >拒绝</el-button
           >
-          <el-button
-            @click="handlePermission(true)"
-            type="primary"
-            :disabled="handleStatus !== 0"
+          <el-button @click="handlePermission(true)" type="primary" :disabled="handleStatus !== 0"
             >确定</el-button
           >
         </div>
@@ -200,7 +181,7 @@ export default {
       return list
     },
     /**
-     * 获取批准的条数
+     * 根据批准条数判断是否全选
      */
     getApproved() {
       let list = []
@@ -238,7 +219,6 @@ export default {
      * 处理申请, 查看申请详情
      */
     async handleApply(row) {
-      console.log(row)
       this.innerVisible = true
       this.treeLoading = true
       this.detailsTree = []
@@ -246,47 +226,54 @@ export default {
       this.applyType = row.applyType
       this.applyInfo.description = row.handleDesc
       const {
-        data: { info, status },
+        data: { gzipped, info, status },
       } = await PermissionModel.showApplyInfo({
         applyType: row.applyType,
         applyId: row.id,
       })
-      if (status) {
-        switch (row.applyType) {
-          case 1:
-            this.allRoles = info.allRoles
-            this.assignRoles = info.assignRoles
-            this.detailsTree = this.allRoles
-            this.applyTypeDesc = '角色申请'
-            this.$nextTick(() => {
-              this.setRoleDefaultCheck('detailsRef')
-            })
-            break
-          case 2:
-            this.allParams = info.allParams
-            this.assignParams = info.assignParams
-            this.detailsTree = this.allParams
-            this.applyTypeDesc = '卫星/参数申请'
-            this.$nextTick(() => {
-              this.setParamsDefaultCheck('detailsRef')
-            })
-            break
-          case 3:
-            this.allResource = info.allResource
-            this.assignResource = info.assignResource
-            this.detailsTree = this.allResource
-            this.applyTypeDesc = '资源申请'
-            this.$nextTick(() => {
-              this.setResourceDefaultCheck('detailsRef')
-            })
-            break
-          default:
-            break
-        }
-        this.applyInfo.applyId = row.id
-        this.getAllApprove()
-        this.getApproved()
+      let result = null
+      if (!status) return
+      if (!gzipped) {
+        result = info
+      } else if (gzipped) {
+        result = JSON.parse(pakoUtil.unzip(info))
       }
+      switch (row.applyType) {
+        case 1:
+          this.allRoles = result.allRoles
+          this.assignRoles = result.assignRoles
+          this.detailsTree = this.allRoles
+          this.applyTypeDesc = '角色申请'
+          this.$nextTick(() => {
+            this.setRoleDefaultCheck('detailsRef')
+          })
+          break
+        case 2:
+          result.allParams?.forEach((item) => {
+            item.checked = false
+          })
+          this.allParams = result.allParams
+          this.assignParams = result.assignParams
+          this.detailsTree = this.allParams
+          this.applyTypeDesc = '卫星/参数申请'
+          this.handleCheckAction(this.detailsTree, this.assignParams, 'detailsRef')
+          break
+        case 3:
+          result.allResource?.forEach((item) => {
+            item.checked = false
+          })
+          this.allResource = result.allResource
+          this.assignResource = result.assignResource
+          this.detailsTree = this.allResource
+          this.applyTypeDesc = '资源申请'
+          this.handleCheckAction(this.detailsTree, this.assignResource, 'detailsRef')
+          break
+        default:
+          break
+      }
+      this.applyInfo.applyId = row.id
+      this.getAllApprove()
+      this.getApproved()
       this.treeLoading = false
     },
 

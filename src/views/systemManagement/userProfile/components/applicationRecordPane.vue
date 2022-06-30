@@ -66,14 +66,14 @@
         max-height="450px"
         :loading="treeLoading"
         :scroll-y="{ gt: 20 }"
-        :row-config="{ keyField: 'id' }"
         :tree-config="{
           transform: true,
+          keyField: 'id',
         }"
         :data="detailsTree"
         :checkbox-config="{
+          checkField: 'checked',
           labelField: 'name',
-          highlight: true,
           showHeader: false,
           checkMethod: () => {
             return false
@@ -131,50 +131,56 @@ export default {
      * 查看申请详情
      */
     async showDetails(row) {
-      console.log(row)
       this.visible = true
       this.treeLoading = true
       this.detailsTree = []
       this.handleStatus = row.handleStatus
       this.applyType = row.applyType
       const {
-        data: { info, status },
+        data: { gzipped, info, status },
       } = await PermissionModel.showApplyInfo({
         applyType: row.applyType,
         applyId: row.id,
       })
-      if (status) {
-        switch (row.applyType) {
-          case 1:
-            this.allRoles = info.allRoles
-            this.assignRoles = info.assignRoles
-            this.detailsTree = this.allRoles
-            this.applyTypeDesc = '角色申请'
-            this.$nextTick(() => {
-              this.setRoleDefaultCheck('detailsRef')
-            })
-            break
-          case 2:
-            this.allParams = info.allParams
-            this.assignParams = info.assignParams
-            this.detailsTree = this.allParams
-            this.applyTypeDesc = '卫星/参数申请'
-            this.$nextTick(() => {
-              this.setParamsDefaultCheck('detailsRef')
-            })
-            break
-          case 3:
-            this.allResource = info.allResource
-            this.assignResource = info.assignResource
-            this.detailsTree = this.allResource
-            this.applyTypeDesc = '资源申请'
-            this.$nextTick(() => {
-              this.setResourceDefaultCheck('detailsRef')
-            })
-            break
-          default:
-            break
-        }
+      let result = null
+      if (!status) return
+      if (!gzipped) {
+        result = info
+      } else if (gzipped) {
+        result = JSON.parse(pakoUtil.unzip(info))
+      }
+      switch (row.applyType) {
+        case 1:
+          this.allRoles = result.allRoles
+          this.assignRoles = result.assignRoles
+          this.detailsTree = this.allRoles
+          this.applyTypeDesc = '角色申请'
+          this.$nextTick(() => {
+            this.setRoleDefaultCheck('detailsRef')
+          })
+          break
+        case 2:
+          result.allParams?.forEach((item) => {
+            item.checked = false
+          })
+          this.allParams = result.allParams
+          this.assignParams = result.assignParams
+          this.detailsTree = this.allParams
+          this.applyTypeDesc = '卫星/参数申请'
+          this.handleCheckAction(this.detailsTree, this.assignParams, 'detailsRef')
+          break
+        case 3:
+          result.allResource?.forEach((item) => {
+            item.checked = false
+          })
+          this.allResource = result.allResource
+          this.assignResource = result.assignResource
+          this.detailsTree = this.allResource
+          this.applyTypeDesc = '资源申请'
+          this.handleCheckAction(this.detailsTree, this.assignResource, 'detailsRef')
+          break
+        default:
+          break
       }
       this.treeLoading = false
     },
