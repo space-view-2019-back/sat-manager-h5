@@ -55,46 +55,9 @@
       class="approval-details"
       :title="applyTypeDesc"
       :close-on-click-modal="false"
-      :visible.sync="visible"
+      :visible.sync="detailsVisible"
     >
-      <vxe-table
-        ref="detailsRef"
-        class="vxe-table-param"
-        show-overflow
-        resizable
-        border="inner"
-        max-height="450px"
-        :loading="treeLoading"
-        :scroll-y="{ gt: 20 }"
-        :tree-config="{
-          transform: true,
-          keyField: 'id',
-        }"
-        :data="detailsTree"
-        :checkbox-config="{
-          checkField: 'checked',
-          labelField: 'name',
-          showHeader: false,
-          checkMethod: () => {
-            return false
-          },
-        }"
-        @checkbox-change="selectEvent"
-      >
-        <vxe-column type="checkbox" title="参数名" tree-node></vxe-column>
-        <vxe-column title="状态" width="120" align="center">
-          <template #default="{ row }">
-            <el-tag :type="getApplyTagType(row.status)">{{
-              getApplyStatusLabel(row.status)
-            }}</el-tag>
-          </template>
-        </vxe-column>
-        <vxe-column title="编辑状态" width="100" align="center">
-          <template #default="{ row }">
-            <el-tag :type="getTagType(row.editStatus)">{{ getStatusLabel(row.editStatus) }}</el-tag>
-          </template>
-        </vxe-column>
-      </vxe-table>
+      <CommonVxeTable ref="fatherDetailsRef" v-bind="detailTableConfig" @sonEvent="sonEvent" />
     </el-dialog>
   </div>
 </template>
@@ -102,19 +65,25 @@
 <script>
 import PermissionModel from 'api/sat-user/PermissionModel'
 import systemManagement from '@/mixins/systemManagement'
+import CommonVxeTable from 'components/CommonVxeTable'
+import { detailTableConfig } from './config/config'
 
 export default {
   mixins: [systemManagement],
+  components: {
+    CommonVxeTable,
+  },
   data() {
     return {
       showTip: false,
       tableData: [],
       applyTypeDesc: '',
-      visible: false, //审批详情dialog
+      detailsVisible: false, //审批详情dialog
       treeLoading: false,
       detailsTree: [],
       handleStatus: 0, //0-审批中，1-部分同意，2-同意，3-拒绝，4-撤销
       applyType: null,
+      detailTableConfig,
     }
   },
   created() {
@@ -128,12 +97,39 @@ export default {
   },
   methods: {
     /**
+     * 子传父事件
+     */
+    sonEvent(event, params) {
+      try {
+        this[event](params)
+      } catch (err) {
+        console.error(event + '该事件不存在')
+      }
+    },
+    selectEvent(params) {
+      let assignName
+      switch (this.applyType) {
+        case '1':
+          assignName = 'assignRoles'
+          break
+        case '2':
+          assignName = 'assignParams'
+          break
+        case '3':
+          assignName = 'assignResource'
+          break
+        default:
+          break
+      }
+      this.selectEventAction(params, assignName, false)
+    },
+    /**
      * 查看申请详情
      */
     async showDetails(row) {
-      this.visible = true
-      this.treeLoading = true
-      this.detailsTree = []
+      this.detailsVisible = true
+      this.detailTableConfig.loading = true
+      this.detailTableConfig.tableData = []
       this.handleStatus = row.handleStatus
       this.applyType = row.applyType
       const {
@@ -151,38 +147,54 @@ export default {
       }
       switch (row.applyType) {
         case 1:
-          this.allRoles = result.allRoles
-          this.assignRoles = result.assignRoles
-          this.detailsTree = this.allRoles
-          this.applyTypeDesc = '角色申请'
-          this.$nextTick(() => {
-            this.setRoleDefaultCheck('detailsRef')
+          result.allRoles?.forEach((item) => {
+            item.checked = false
           })
+          this.detailTableConfig.tableData = result.allRoles
+          this.detailsTree = result.allRoles
+          this.assignRoles = result.assignRoles
+          this.applyTypeDesc = '角色申请'
+          this.handleCheckAction(
+            result.allRoles,
+            this.assignRoles,
+            'fatherDetailsRef',
+            'detailsRef'
+          )
           break
         case 2:
           result.allParams?.forEach((item) => {
             item.checked = false
           })
-          this.allParams = result.allParams
+          this.detailTableConfig.tableData = result.allParams
           this.assignParams = result.assignParams
-          this.detailsTree = this.allParams
+          this.detailsTree = result.allParams
           this.applyTypeDesc = '卫星/参数申请'
-          this.handleCheckAction(this.detailsTree, this.assignParams, 'detailsRef')
+          this.handleCheckAction(
+            result.allParams,
+            this.assignParams,
+            'fatherDetailsRef',
+            'detailsRef'
+          )
           break
         case 3:
           result.allResource?.forEach((item) => {
             item.checked = false
           })
-          this.allResource = result.allResource
+          this.detailTableConfig.tableData = result.allResource
           this.assignResource = result.assignResource
-          this.detailsTree = this.allResource
+          this.detailsTree = result.allResource
           this.applyTypeDesc = '资源申请'
-          this.handleCheckAction(this.detailsTree, this.assignResource, 'detailsRef')
+          this.handleCheckAction(
+            result.allResource,
+            this.assignResource,
+            'fatherDetailsRef',
+            'detailsRef'
+          )
           break
         default:
           break
       }
-      this.treeLoading = false
+      this.detailTableConfig.loading = false
     },
     /**
      * 获取表格数据
@@ -200,24 +212,6 @@ export default {
       if (promise.data.status) {
         this.$message.success('撤销成功')
         this.queryUserList()
-      }
-    },
-    /**
-     * checkbox框勾选事件
-     */
-    selectEvent({ checked, row }) {
-      switch (this.applyType) {
-        case 1:
-          this.selectRoleEvent({ checked, row }, true)
-          break
-        case 2:
-          this.selectParamsEvent({ checked, row }, true)
-          break
-        case 3:
-          this.selectResourceEvent({ checked, row }, true)
-          break
-        default:
-          break
       }
     },
   },

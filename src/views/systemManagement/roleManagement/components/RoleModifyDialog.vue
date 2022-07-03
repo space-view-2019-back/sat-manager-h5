@@ -52,69 +52,12 @@
             style="margin-left: 20px"
             >确定</el-button
           >
-          <vxe-table
-            ref="paramRef"
-            class="vxe-table-param"
-            resizable
-            show-overflow
-            border="inner"
-            height="450px"
-            :scroll-y="{ gt: 20 }"
-            :loading="paramTreeLoading"
-            :tree-config="{
-              transform: true,
-              keyField: 'id',
-            }"
-            :data="satelliteParamsTree"
-            :checkbox-config="{
-              checkField: 'checked',
-              labelField: 'name',
-              showHeader: false,
-            }"
-            @checkbox-change="selectParamsEvent"
-          >
-            <vxe-column type="checkbox" title="参数" tree-node></vxe-column>
-            <vxe-column title="状态" width="100" align="center">
-              <template #default="{ row }">
-                <el-tag :type="getTagType(row.editStatus)">{{
-                  getStatusLabel(row.editStatus)
-                }}</el-tag>
-              </template>
-            </vxe-column>
-          </vxe-table>
+          <CommonVxeTable ref="fatherParamRef" v-bind="paramTableConfig" @sonEvent="sonEvent" />
         </template>
       </el-tab-pane>
       <!-- 角色资源 -->
       <el-tab-pane label="角色资源" name="resource" :disabled="satelliteCheckKeys.length === 0">
-        <vxe-table
-          ref="resourceRef"
-          resizable
-          show-overflow
-          border="inner"
-          height="450px"
-          :scroll-y="{ gt: 20 }"
-          :loading="resourceTreeLoading"
-          :tree-config="{
-            transform: true,
-            keyField: 'id',
-          }"
-          :data="satelliteResourceTree"
-          :checkbox-config="{
-            checkField: 'checked',
-            labelField: 'name',
-            showHeader: false,
-          }"
-          @checkbox-change="selectResourceEvent"
-        >
-          <vxe-column type="checkbox" title="参数" tree-node></vxe-column>
-          <vxe-column title="状态" width="120" align="center">
-            <template #default="{ row }">
-              <el-tag :type="getTagType(row.editStatus)">{{
-                getStatusLabel(row.editStatus)
-              }}</el-tag>
-            </template>
-          </vxe-column>
-        </vxe-table>
+        <CommonVxeTable ref="fatherResourceRef" v-bind="resourceTableConfig" @sonEvent="sonEvent" />
       </el-tab-pane>
     </el-tabs>
     <div slot="footer">
@@ -137,11 +80,18 @@ import RoleModel from 'api/sat-user/RoleModel'
 import SatelliteModel from 'api/sat-satellite/SatelliteModel'
 import { cloneDeep } from 'lodash'
 import systemManagement from '@/mixins/systemManagement'
+import CommonVxeTable from 'components/CommonVxeTable'
+import { paramTableConfig, resourceTableConfig } from './config/config'
 
 export default {
   mixins: [systemManagement],
+  components: {
+    CommonVxeTable,
+  },
   data() {
     return {
+      paramTableConfig,
+      resourceTableConfig,
       visible: false,
       mode: 'create',
       modeDescMap: {
@@ -164,14 +114,12 @@ export default {
       satelliteCheckKeys: [], //已选卫星
       assignParams: [], //默认选中的参数行id
       assignResource: [], //默认选中的资源行id
-      satelliteParamsTree: [], //参数树
-      satelliteResourceTree: [], //资源树
       satParamsCheckRecords: [], //当前选中的卫星参数节点
       satResourceCheckRecords: [], //勾选的卫星资源节点
     }
   },
   mounted() {
-    this.$EventBus.$on('showModifyDialog', async (mode, roleInfo) => {
+    this.$EventBus.$on('showModifyDialog', (mode, roleInfo) => {
       this.activeTab = 'info'
       this.mode = mode
       this.visible = true
@@ -179,6 +127,7 @@ export default {
       if (!!this.roleInfo.satIds) {
         this.satelliteCheckKeys = this.roleInfo.satIds.split(',')
       }
+      this.resourceTableConfig.tableData = []
       this.getSatelliteTree()
       this.getParamAssignInfo()
     })
@@ -188,6 +137,7 @@ export default {
       this.visible = true
       this.roleInfo = this.$options.data().roleInfo
       this.satelliteCheckKeys = []
+      this.resourceTableConfig.tableData = []
       this.getSatelliteTree()
       this.getParamAssignInfo()
     })
@@ -197,6 +147,30 @@ export default {
     this.$EventBus.$off('showCreateDialog')
   },
   methods: {
+    /**
+     * 子传父事件
+     */
+    sonEvent(event, params) {
+      try {
+        this[event](params)
+      } catch (err) {
+        console.error(event + '该事件不存在')
+      }
+    },
+    selectEvent(params) {
+      let assignName
+      switch (this.activeTab) {
+        case 'param':
+          assignName = 'assignParams'
+          break
+        case 'resource':
+          assignName = 'assignResource'
+          break
+        default:
+          break
+      }
+      this.selectEventAction(params, assignName, false)
+    },
     /**
      * 切换tab
      */
@@ -253,7 +227,7 @@ export default {
     async saveOrUpdateParams(roleId) {
       this.roleParamInfo.roleId = roleId
       this.roleParamInfo.satList = this.satelliteCheckKeys
-      const { addList, removeList } = this.getAddOrDelIds('satelliteParamsTree', 'editStatus')
+      const { addList, removeList } = this.getAddOrDelIds('paramTableConfig', 'editStatus')
       this.roleParamInfo.addList = addList
       this.roleParamInfo.removeList = removeList
       await RoleModel.assignParams(this.roleParamInfo)
@@ -263,27 +237,10 @@ export default {
      */
     async saveOrUpdateResource(roleId) {
       this.roleParamInfo.roleId = roleId
-      const { addList, removeList } = this.getAddOrDelIds('satelliteResourceTree', 'editStatus')
+      const { addList, removeList } = this.getAddOrDelIds('resourceTableConfig', 'editStatus')
       this.roleParamInfo.addList = addList
       this.roleParamInfo.removeList = removeList
       await RoleModel.assignResource(this.roleParamInfo)
-    },
-    /**
-     * 获取新增和删除的参数或资源id
-     * @param {'satelliteParamsTree'|'satelliteResourceTree'} tree
-     * @param {'status'|'editStatus'} status
-     */
-    getAddOrDelIds(tree, status) {
-      let addList = []
-      let removeList = []
-      this[tree].forEach((item) => {
-        if (item[status] === 1) {
-          addList.push(item.id)
-        } else if (item[status] === 2) {
-          removeList.push(item.id)
-        }
-      })
-      return { addList, removeList }
     },
     /**
      * 保存或修改
