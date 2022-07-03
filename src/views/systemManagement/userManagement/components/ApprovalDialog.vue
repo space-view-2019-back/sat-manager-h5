@@ -156,7 +156,6 @@ export default {
       }
     },
     selectEvent(params) {
-      console.log(1222232);
       let assignName
       switch (this.applyType) {
         case '1':
@@ -172,6 +171,7 @@ export default {
           break
       }
       this.selectEventAction(params, assignName, false)
+      this.getApproved()
     },
     /**
      * 全选按钮点击事件
