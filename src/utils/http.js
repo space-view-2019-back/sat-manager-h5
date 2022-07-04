@@ -6,7 +6,6 @@ import qs from 'qs'
 import axios from 'axios'
 import store from 'store/store'
 import prompt from 'utils/toastUtil'
-import router from 'router/index'
 import auth from 'utils/authUtil'
 import UserModel from 'api/sat-user/UserModel'
 import globalVariable from './globalVariable'
@@ -22,6 +21,9 @@ let instance = axios.create({
  * 请求拦截器
  */
 instance.interceptors.request.use(async config => {
+  /* 请求时标明自身来源 */
+  config.headers.SystemTag = 'SatManager'
+
   /* 调用运管平台接口，携带对应token */
   let token = auth.getToken()
   if (token) {
@@ -30,6 +32,7 @@ instance.interceptors.request.use(async config => {
 
   /* 调用数据平台接口,则先请求数据平台token */
   if (config.url.includes(globalVariable.baseUrl.dataPlatform)) {
+    delete config.headers.SystemTag
     let promise = await UserModel.getPlatformToken()
     if (promise.data.status) {
       token = promise.data.info
@@ -100,6 +103,9 @@ const handleResponseError = (status, other = '') => {
  */
 const handleSuccessResponse = (res) => {
   let data = res.data
+  if (data instanceof String) {
+    data = JSON.parse(data)
+  }
   let {
     status,
     code,
@@ -126,13 +132,10 @@ const handleSuccessResponse = (res) => {
   /* 状态错误，进行对应处理 */
   prompt.showMessage(msg, 'error', 5000)
   switch (code) {
-    case '20011': // 登陆已过期,请重新登陆
+    case '500': // 登陆已过期,请重新登陆
       store.commit('user/RESET_USER')
       auth.removeToken()
       location.reload()// 为了重新实例化vue-router对象 避免bug
-      break
-    case '501': // 登陆已过期,请重新登陆
-      router.push({ path: '/404' })
       break
     default:
   }
