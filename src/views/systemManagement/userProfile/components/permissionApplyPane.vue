@@ -2,17 +2,13 @@
   <div class="permission-container scroll-main">
     <el-form
       :rules="rules"
-      ref="permissionForm"
+      ref="permissionFormRef"
       :model="form"
       class="permission-form"
       label-width="80px"
     >
       <el-form-item label="申请类型" required>
-        <el-select
-          v-model="form.applyType"
-          placeholder="请选择申请类型"
-          @change="changeType"
-        >
+        <el-select v-model="form.applyType" placeholder="请选择申请类型" @change="changeType">
           <el-option
             v-for="item in applyTypeOptions"
             :key="item.value"
@@ -25,36 +21,7 @@
       <el-form-item label="申请详情" required>
         <!-- 角色申请 -->
         <div v-if="form.applyType === 1" :key="form.applyType">
-          <vxe-table
-            ref="userRoleRef"
-            resizable
-            height="400px"
-            :loading="roleTreeLoading"
-            :scroll-y="{ gt: 20 }"
-            :row-config="{ keyField: 'id' }"
-            :tree-config="{
-              transform: true,
-              rowField: 'id',
-              parentField: 'parentId',
-            }"
-            :data="userRoleTree"
-            :checkbox-config="{
-              labelField: 'name',
-              highlight: true,
-              showHeader: false,
-              checkMethod: canCheckOrNot,
-            }"
-            @checkbox-change="selectRoleEvent($event, true)"
-          >
-            <vxe-column type="checkbox" title="角色名" tree-node></vxe-column>
-            <vxe-column title="状态" width="100" align="center">
-              <template #default="{ row }">
-                <el-tag :type="getTagType(row.editStatus)">{{
-                  getStatusLabel(row.editStatus)
-                }}</el-tag>
-              </template>
-            </vxe-column>
-          </vxe-table>
+          <CommonVxeTable ref="fatherRoleRef" v-bind="roleTableConfig" @sonEvent="sonEvent" />
         </div>
         <!-- 参数申请 -->
         <div v-if="form.applyType === 2" :key="form.applyType">
@@ -66,11 +33,7 @@
             v-loading="isSatelliteOptionsLoading"
             style="width: calc(100% - 90px)"
           >
-            <el-option-group
-              v-for="group in satelliteOptions"
-              :key="group.id"
-              :label="group.label"
-            >
+            <el-option-group v-for="group in satelliteOptions" :key="group.id" :label="group.label">
               <el-option
                 v-for="item in group.children"
                 :key="item.id"
@@ -91,96 +54,19 @@
             style="margin-left: 20px"
             >确定</el-button
           >
-          <vxe-table
-            ref="paramRef"
-            style="margin-top: 10px"
-            resizable
-            height="400px"
-            :loading="paramTreeLoading"
-            :scroll-y="{ gt: 20 }"
-            :row-config="{ keyField: 'id' }"
-            :tree-config="{
-              transform: true,
-            }"
-            :data="satelliteParamsTree"
-            :checkbox-config="{
-              labelField: 'name',
-              highlight: true,
-              showHeader: false,
-              checkMethod: canCheckOrNot,
-            }"
-            @checkbox-change="selectParamsEvent($event, true)"
-          >
-            <vxe-column type="checkbox" title="参数名" tree-node></vxe-column>
-            <vxe-column title="状态" width="100" align="center" field="status">
-              <template #default="{ row }">
-                <el-tag :type="getTagType(row.status)">{{
-                  getRoleStatusLabel(row.status)
-                }}</el-tag>
-              </template>
-            </vxe-column>
-            <vxe-column
-              title="编辑状态"
-              :key="2"
-              width="100"
-              align="center"
-              field="editStatus"
-            >
-              <template #default="{ row }">
-                <el-tag :type="getTagType(row.editStatus)">{{
-                  getStatusLabel(row.editStatus)
-                }}</el-tag>
-              </template>
-            </vxe-column>
-          </vxe-table>
+          <CommonVxeTable ref="fatherParamRef" v-bind="paramTableConfig" @sonEvent="sonEvent" />
         </div>
         <!-- 资源申请 -->
         <div v-if="form.applyType === 3" :key="form.applyType">
-          <vxe-table
-            resizable
-            show-overflow
-            ref="resourceRef"
-            height="400px"
-            :scroll-y="{ gt: 20 }"
-            :loading="resourceTreeLoading"
-            :row-config="{ keyField: 'id' }"
-            :tree-config="{
-              transform: true,
-            }"
-            :data="satelliteResourceTree"
-            :checkbox-config="{
-              labelField: 'name',
-              highlight: true,
-              showHeader: false,
-              checkMethod: canCheckOrNot,
-            }"
-            @checkbox-change="selectResourceEvent($event, true)"
-          >
-            <vxe-column type="checkbox" title="资源名" tree-node></vxe-column>
-            <vxe-column title="状态" width="120" align="center">
-              <template #default="{ row }">
-                <el-tag :type="getTagType(row.status)">{{
-                  getRoleStatusLabel(row.status)
-                }}</el-tag>
-              </template>
-            </vxe-column>
-            <vxe-column title="编辑状态" width="100" align="center">
-              <template #default="{ row }">
-                <el-tag :type="getTagType(row.editStatus)">{{
-                  getStatusLabel(row.editStatus)
-                }}</el-tag>
-              </template>
-            </vxe-column>
-          </vxe-table>
+          <CommonVxeTable
+            ref="fatherResourceRef"
+            v-bind="resourceTableConfig"
+            @sonEvent="sonEvent"
+          />
         </div>
       </el-form-item>
       <el-form-item label="申请说明" prop="applyDesc">
-        <el-input
-          type="textarea"
-          :rows="4"
-          placeholder="请输入内容"
-          v-model="form.applyDesc"
-        >
+        <el-input type="textarea" :rows="4" placeholder="请输入内容" v-model="form.applyDesc">
         </el-input>
       </el-form-item>
       <el-form-item>
@@ -192,14 +78,19 @@
 <script>
 import RoleModel from 'api/sat-user/RoleModel'
 import SatelliteModel from 'api/sat-satellite/SatelliteModel'
-import UserModel from 'api/sat-user/UserModel'
 import systemManagement from '@/mixins/systemManagement'
 import PermissionModel from 'api/sat-user/PermissionModel'
+import CommonVxeTable from 'components/CommonVxeTable'
 import { mapState } from 'vuex'
+import { roleTableConfig, paramTableConfig, resourceTableConfig } from './config/config'
 
+let that
 export default {
   mixins: [systemManagement],
   name: 'permissionApplyPane',
+  components: {
+    CommonVxeTable,
+  },
   computed: {
     ...mapState({
       userId: (state) => state.user.id,
@@ -207,6 +98,18 @@ export default {
     }),
   },
   data() {
+    function canCheckOrNot({ row }) {
+      switch (that.form.applyType) {
+        case 1:
+          return !that.assignRoles.includes(row.id)
+        case 2:
+          return !that.assignParams.includes(row.id)
+        case 3:
+          return !that.assignResource.includes(row.id)
+        default:
+          break
+      }
+    }
     return {
       rules: {
         applyDesc: [
@@ -237,26 +140,78 @@ export default {
         },
       ],
       roleTreeLoading: false,
-      userRoleTree: [],
       resourceTreeLoading: false,
-      satelliteResourceTree: [], //所有资源树信息
       satelliteCheckKeys: [], //已选卫星
       isSatelliteOptionsLoading: false, //卫星可选列表加载状态
       satelliteOptions: [], //卫星可选列表
       paramTreeLoading: false,
-      satelliteParamsTree: [], //所有参数树信息
       originSatelliteIds: [],
       assignRoles: [],
       assignParams: [],
       assignResource: [],
+      roleTableConfig: {
+        ...roleTableConfig,
+        checkboxConfig: {
+          checkField: 'checked',
+          labelField: 'name',
+          showHeader: false,
+          checkMethod: canCheckOrNot,
+        },
+      },
+      paramTableConfig: {
+        ...paramTableConfig,
+        checkboxConfig: {
+          checkField: 'checked',
+          labelField: 'name',
+          showHeader: false,
+          checkMethod: canCheckOrNot,
+        },
+      },
+      resourceTableConfig: {
+        ...resourceTableConfig,
+        checkboxConfig: {
+          checkField: 'checked',
+          labelField: 'name',
+          showHeader: false,
+          checkMethod: canCheckOrNot,
+        },
+      },
     }
   },
   created() {
+    that = this
     this.getSatelliteTree()
     this.getRoleAssignInfo(this.userId)
     this.satelliteCheckKeys = this.satelliteIds?.split(',') || []
   },
   methods: {
+    /**
+     * 子传父事件
+     */
+    sonEvent(event, params) {
+      try {
+        this[event](params)
+      } catch (err) {
+        console.error(event + '该事件不存在')
+      }
+    },
+    selectEvent(params) {
+      let assignName
+      switch (this.activeTab) {
+        case 'role':
+          assignName = 'assignRoles'
+          break
+        case 'param':
+          assignName = 'assignParams'
+          break
+        case 'resource':
+          assignName = 'assignResource'
+          break
+        default:
+          break
+      }
+      this.selectEventAction(params, assignName, false)
+    },
     getRoleStatusLabel(status) {
       switch (status) {
         case 0:
@@ -274,12 +229,12 @@ export default {
      * @param { 1 | 2 | 3 } type
      */
     changeType(type) {
+      this.$refs.permissionFormRef.clearValidate()
       switch (type) {
         case 1:
           this.getRoleAssignInfo(this.userId)
           break
         case 2:
-          this.satelliteParamsTree = []
           this.getParamAssignInfo()
           break
         case 3:
@@ -345,96 +300,15 @@ export default {
      * 根据卫星获取包信息
      */
     queryPkgInfo() {
-      console.log(this.satelliteCheckKeys)
       this.getParamAssignInfo()
     },
     /**
-     * 获取用户角角色分配信息
-     * @param {String|Undefined} id
-     */
-    async getRoleAssignInfo(id) {
-      this.userRoleTree = []
-      this.assignRoles = []
-      this.roleTreeLoading = true
-      try {
-        const {
-          data: {
-            info: { allRoles, assignRoles },
-          },
-        } = await RoleModel.getRoleAssignInfo(id)
-        this.assignRoles = assignRoles
-        this.userRoleTree = allRoles
-        this.$nextTick(() => {
-          this.setRoleDefaultCheck('userRoleRef')
-        })
-      } finally {
-        this.roleTreeLoading = false
-      }
-    },
-    /**
-     * 获取用户分配参数信息
-     */
-    async getParamAssignInfo() {
-      this.assignParams = []
-      this.satelliteParamsTree = []
-      if (!this.satelliteCheckKeys.length) return
-      const params = {
-        satelliteIds: this.satelliteCheckKeys,
-        userId: this.userId,
-      }
-      this.paramTreeLoading = true
-      try {
-        const {
-          data: {
-            info: { allParams, assignParams },
-          },
-        } = await UserModel.getParamAssignInfo(params)
-        this.assignParams = assignParams
-        this.satelliteParamsTree = allParams
-        this.$nextTick(() => {
-          this.setParamsDefaultCheck('paramRef')
-        })
-      } finally {
-        this.paramTreeLoading = false
-      }
-    },
-    /**
-     * 获取用户分配资源信息
-     */
-    async getResourceAssignInfo() {
-      this.assignResource = []
-      this.satelliteResourceTree = []
-      const params = {
-        userId: this.userId,
-        satelliteIds: this.satelliteCheckKeys,
-      }
-      if (!this.satelliteCheckKeys.length) {
-        this.$message.warning('请在"卫星/参数申请中选择卫星后继续...')
-        return
-      }
-      this.resourceTreeLoading = true
-      try {
-        const {
-          data: {
-            info: { allResource, assignResource },
-          },
-        } = await UserModel.getResourceAssignInfo(params)
-        this.assignResource = assignResource
-        this.satelliteResourceTree = allResource
-        this.$nextTick(() => {
-          this.setResourceDefaultCheck('resourceRef')
-        })
-      } finally {
-        this.resourceTreeLoading = false
-      }
-    },
-    /**
      * 获取新增的applyParamList
-     * @param {'userRoleTree'|'satelliteParamsTree'|'satelliteResourceTree'} tree
+     * @param {'roleTableConfig' | 'paramTableConfig' | 'resourceTableConfig'} tree
      */
     getAddedApplyParamList(tree) {
       let applyParamList = []
-      this[tree].forEach((item) => {
+      this[tree].tableData.forEach((item) => {
         if (item.editStatus === 1) {
           applyParamList.push(item.id)
         }
@@ -445,22 +319,22 @@ export default {
      * 用户发起申请
      */
     personSubmit() {
-      this.$refs.permissionForm.validate(async (valid) => {
+      this.$refs.permissionFormRef.validate(async (valid) => {
         if (valid) {
           let rows = []
           let tree = ''
           switch (this.form.applyType) {
             case 1:
-              rows = this.$refs.userRoleRef.getCheckboxRecords()
-              tree = 'userRoleTree'
+              rows = this.$refs.fatherRoleRef.$refs.roleRef.getCheckboxRecords()
+              tree = 'roleTableConfig'
               break
             case 2:
-              rows = this.$refs.paramRef.getCheckboxRecords()
-              tree = 'satelliteParamsTree'
+              rows = this.$refs.fatherParamRef.$refs.paramRef.getCheckboxRecords()
+              tree = 'paramTableConfig'
               break
             case 3:
-              rows = this.$refs.resourceRef.getCheckboxRecords()
-              tree = 'satelliteResourceTree'
+              rows = this.$refs.fatherResourceRef.$refs.resourceRef.getCheckboxRecords()
+              tree = 'resourceTableConfig'
               break
             default:
               break
@@ -469,7 +343,6 @@ export default {
             this.$message.warning('申请参数不能为空')
             return
           }
-          this.$EventBus.$emit('refreshUserList')
           this.form.applyParamList = this.getAddedApplyParamList(tree)
           const promise = await PermissionModel.addApplyPermission(this.form)
           if (promise.data.status) {

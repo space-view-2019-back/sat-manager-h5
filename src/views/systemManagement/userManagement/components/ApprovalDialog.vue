@@ -21,11 +21,7 @@
         </template>
       </vxe-column>
       <vxe-column field="applyTime" title="申请时间" width="160"></vxe-column>
-      <vxe-column
-        field="applyDesc"
-        title="申请说明"
-        min-width="160"
-      ></vxe-column>
+      <vxe-column field="applyDesc" title="申请说明" min-width="160"></vxe-column>
       <vxe-column title="状态" width="80">
         <template #default="{ row }">
           <el-tag :type="getHandleType(row.handleStatus)">{{
@@ -47,78 +43,29 @@
       class="approval-details"
       :title="applyTypeDesc"
       :close-on-click-modal="false"
-      :visible.sync="innerVisible"
+      :visible.sync="detailsVisible"
       append-to-body
     >
-      <vxe-table
-        ref="detailsRef"
-        class="vxe-table-param"
-        show-overflow
-        resizable
-        border="inner"
-        height="400px"
-        :loading="treeLoading"
-        :scroll-y="{ gt: 20 }"
-        :row-config="{ keyField: 'id' }"
-        :tree-config="{
-          transform: true,
-        }"
-        :data="detailsTree"
-        :checkbox-config="{
-          labelField: 'name',
-          highlight: true,
-          showHeader: false,
-          checkMethod: canCheckOrNot,
-        }"
-        @checkbox-change="selectEvent"
-      >
-        <vxe-column type="checkbox" title="参数名" tree-node></vxe-column>
-        <vxe-column title="状态" width="120" align="center">
-          <template #default="{ row }">
-            <el-tag :type="getApplyTagType(row.status)">{{
-              getApplyStatusLabel(row.status)
-            }}</el-tag>
-          </template>
-        </vxe-column>
-        <vxe-column title="编辑状态" width="100" align="center">
-          <template #default="{ row }">
-            <el-tag :type="getTagType(row.editStatus)">{{
-              getStatusLabel(row.editStatus)
-            }}</el-tag>
-          </template>
-        </vxe-column>
-      </vxe-table>
-      <el-form>
-        <el-form-item label="备注" required>
-          <el-input
-            type="textarea"
-            :rows="1"
-            placeholder="备注"
-            v-model="applyInfo.description"
-          >
+      <CommonVxeTable ref="fatherDetailsRef" v-bind="detailTableConfig" @sonEvent="sonEvent" />
+      <el-form class="approval-details-describe">
+        <el-form-item label="申请理由">
+          <el-input type="textarea" :rows="1" :value="applyInfo.applyDesc" disabled> </el-input>
+        </el-form-item>
+        <el-form-item label="备注" required width="100%">
+          <el-input type="textarea" :rows="1" placeholder="备注" v-model="applyInfo.description">
           </el-input>
         </el-form-item>
       </el-form>
       <div slot="footer" class="dialog-footer" v-if="handleStatus === 0">
         <div>
           <span style="color: #409eff">{{ getApprovedRatio }}</span>
-          <el-checkbox v-model="checkedAll" style="margin-left: 10px"
-            >全部通过</el-checkbox
+          <el-checkbox v-model="checkedAll" style="margin-left: 10px" @change="changeAllCheck"
+            >全选</el-checkbox
           >
         </div>
         <div>
-          <el-button
-            @click="handlePermission(false)"
-            type="danger"
-            :disabled="handleStatus !== 0"
-            >拒绝</el-button
-          >
-          <el-button
-            @click="handlePermission(true)"
-            type="primary"
-            :disabled="handleStatus !== 0"
-            >确定</el-button
-          >
+          <el-button @click="handlePermission(false)" type="danger">拒绝</el-button>
+          <el-button @click="handlePermission(true)" type="primary">确定</el-button>
         </div>
       </div>
     </el-dialog>
@@ -127,14 +74,40 @@
 <script>
 import systemManagement from '@/mixins/systemManagement'
 import PermissionModel from 'api/sat-user/PermissionModel'
-
+import CommonVxeTable from 'components/CommonVxeTable'
+import { detailTableConfig } from './config/config'
+let that
 export default {
   mixins: [systemManagement],
+  components: {
+    CommonVxeTable,
+  },
   data() {
+    function canCheckOrNot({ row }) {
+      switch (that.applyType) {
+        case 1:
+          return !that.assignRoles.includes(row.id)
+        case 2:
+          return !that.assignParams.includes(row.id)
+        case 3:
+          return !that.assignResource.includes(row.id)
+        default:
+          break
+      }
+    }
     return {
+      detailTableConfig: {
+        ...detailTableConfig,
+        checkboxConfig: {
+          checkField: 'checked',
+          labelField: 'name',
+          showHeader: false,
+          checkMethod: canCheckOrNot,
+        },
+      },
       visible: false,
       applyList: [],
-      innerVisible: false, //审批详情dialog
+      detailsVisible: false, //审批详情dialog
       allRoles: [],
       assignRoles: [],
       allParams: [],
@@ -142,7 +115,6 @@ export default {
       allResource: [],
       assignResource: [],
       treeLoading: false,
-      detailsTree: [],
       applyType: null,
       applyTypeDesc: '',
       allApprove: 0,
@@ -158,6 +130,7 @@ export default {
     }
   },
   mounted() {
+    that = this
     this.$EventBus.$on('showPermListDialog', (allUserApplyList) => {
       this.visible = true
       this.applyList = allUserApplyList
@@ -171,26 +144,55 @@ export default {
       return this.approved + ' / ' + this.allApprove
     },
   },
-  watch: {
-    checkedAll(isAll) {
+  methods: {
+    /**
+     * 子传父事件
+     */
+    sonEvent(event, params) {
+      try {
+        this[event](params)
+      } catch (err) {
+        console.error(event + '该事件不存在')
+      }
+    },
+    selectEvent(params) {
+      let assignName
+      switch (this.applyType) {
+        case '1':
+          assignName = 'assignRoles'
+          break
+        case '2':
+          assignName = 'assignParams'
+          break
+        case '3':
+          assignName = 'assignResource'
+          break
+        default:
+          break
+      }
+      this.selectEventAction(params, assignName, false)
+      this.getApproved()
+    },
+    /**
+     * 全选按钮点击事件
+     */
+    changeAllCheck(isAll) {
       if (isAll) {
         let list = this.getAllApprove(isAll)
         this.approved = this.allApprove
-        this.$refs.detailsRef.setCheckboxRow(list, true)
+        this.$refs.fatherDetailsRef.$refs.detailsRef.setCheckboxRow(list, true)
       } else {
         let list = this.getAllApprove(isAll)
         this.approved = 0
-        this.$refs.detailsRef.setCheckboxRow(list, false)
+        this.$refs.fatherDetailsRef.$refs.detailsRef.setCheckboxRow(list, false)
       }
     },
-  },
-  methods: {
     /**
      * 获取所有待批准
      */
     getAllApprove(isAll) {
       let list = []
-      this.detailsTree.forEach((item) => {
+      this.detailTableConfig.tableData.forEach((item) => {
         if (item.status === 1 && item.id.includes('_')) {
           item.editStatus = isAll ? 1 : 0
           list.push(item)
@@ -200,11 +202,11 @@ export default {
       return list
     },
     /**
-     * 获取批准的条数
+     * 根据批准条数判断是否全选
      */
     getApproved() {
       let list = []
-      this.detailsTree.forEach((item) => {
+      this.detailTableConfig.tableData.forEach((item) => {
         if (item.editStatus === 1 && item.id.includes('_')) {
           list.push(item.id)
         }
@@ -222,7 +224,7 @@ export default {
     setApplyAndRejectList() {
       let applyList = []
       let rejectList = []
-      this.detailsTree.forEach((item) => {
+      this.detailTableConfig.tableData.forEach((item) => {
         if (item.status === 1 && item.id.includes('_')) {
           if (item.editStatus === 1) {
             applyList.push(item.aliasId)
@@ -238,56 +240,76 @@ export default {
      * 处理申请, 查看申请详情
      */
     async handleApply(row) {
-      console.log(row)
-      this.innerVisible = true
-      this.treeLoading = true
-      this.detailsTree = []
+      this.detailsVisible = true
+      this.detailTableConfig.loading = true
+      this.detailTableConfig.tableData = []
       this.handleStatus = row.handleStatus
       this.applyType = row.applyType
       this.applyInfo.description = row.handleDesc
+      this.applyInfo.applyDesc = row.applyDesc
       const {
-        data: { info, status },
+        data: { gzipped, info, status },
       } = await PermissionModel.showApplyInfo({
         applyType: row.applyType,
         applyId: row.id,
       })
-      if (status) {
-        switch (row.applyType) {
-          case 1:
-            this.allRoles = info.allRoles
-            this.assignRoles = info.assignRoles
-            this.detailsTree = this.allRoles
-            this.applyTypeDesc = '角色申请'
-            this.$nextTick(() => {
-              this.setRoleDefaultCheck('detailsRef')
-            })
-            break
-          case 2:
-            this.allParams = info.allParams
-            this.assignParams = info.assignParams
-            this.detailsTree = this.allParams
-            this.applyTypeDesc = '卫星/参数申请'
-            this.$nextTick(() => {
-              this.setParamsDefaultCheck('detailsRef')
-            })
-            break
-          case 3:
-            this.allResource = info.allResource
-            this.assignResource = info.assignResource
-            this.detailsTree = this.allResource
-            this.applyTypeDesc = '资源申请'
-            this.$nextTick(() => {
-              this.setResourceDefaultCheck('detailsRef')
-            })
-            break
-          default:
-            break
-        }
-        this.applyInfo.applyId = row.id
-        this.getAllApprove()
-        this.getApproved()
+      let result = null
+      if (!status) return
+      if (!gzipped) {
+        result = info
+      } else if (gzipped) {
+        result = JSON.parse(pakoUtil.unzip(info))
       }
-      this.treeLoading = false
+      switch (row.applyType) {
+        case 1:
+          result.allRoles?.forEach((item) => {
+            item.checked = false
+          })
+          this.detailTableConfig.tableData = result.allRoles
+          this.assignRoles = result.assignRoles
+          this.applyTypeDesc = '角色申请'
+          this.handleCheckAction(
+            result.allRoles,
+            this.assignRoles,
+            'fatherDetailsRef',
+            'detailsRef'
+          )
+          break
+        case 2:
+          result.allParams?.forEach((item) => {
+            item.checked = false
+          })
+          this.detailTableConfig.tableData = result.allParams
+          this.assignParams = result.assignParams
+          this.applyTypeDesc = '卫星/参数申请'
+          this.handleCheckAction(
+            result.allParams,
+            this.assignParams,
+            'fatherDetailsRef',
+            'detailsRef'
+          )
+          break
+        case 3:
+          result.allResource?.forEach((item) => {
+            item.checked = false
+          })
+          this.detailTableConfig.tableData = result.allResource
+          this.assignResource = result.assignResource
+          this.applyTypeDesc = '资源申请'
+          this.handleCheckAction(
+            result.allResource,
+            this.assignResource,
+            'fatherDetailsRef',
+            'detailsRef'
+          )
+          break
+        default:
+          break
+      }
+      this.applyInfo.applyId = row.id
+      this.getAllApprove()
+      this.getApproved()
+      this.detailTableConfig.loading = false
     },
 
     /**
@@ -308,12 +330,10 @@ export default {
         } else {
           this.applyInfo.status = 3
         }
-        console.log(this.applyInfo)
-
         const promise = await PermissionModel.applyPermission(this.applyInfo)
         if (promise.data.status) {
           this.$message.success('状态更新成功')
-          this.innerVisible = false
+          this.detailsVisible = false
           this.$EventBus.$emit('refreshQueryAllUserList')
         }
       } else {
@@ -321,29 +341,10 @@ export default {
         const promise = await PermissionModel.applyPermission(this.applyInfo)
         if (promise.data.status) {
           this.$message.success('状态更新成功')
-          this.innerVisible = false
+          this.detailsVisible = false
           this.$EventBus.$emit('refreshQueryAllUserList')
         }
       }
-    },
-    /**
-     * checkbox框勾选事件
-     */
-    selectEvent({ checked, row }) {
-      switch (this.applyType) {
-        case 1:
-          this.selectRoleEvent({ checked, row }, true)
-          break
-        case 2:
-          this.selectParamsEvent({ checked, row }, true)
-          break
-        case 3:
-          this.selectResourceEvent({ checked, row }, true)
-          break
-        default:
-          break
-      }
-      this.getApproved()
     },
   },
 }
@@ -367,12 +368,20 @@ export default {
     align-items: center;
     padding: 0 20px;
   }
+  &-describe {
+    display: flex;
+    justify-content: space-between;
+    .el-form-item {
+      flex: 1;
+      padding: 0 10px;
+    }
+  }
   /deep/.el-dialog__body {
     height: 500px;
-    padding: 10px 30px 20px !important;
+    padding: 10px 30px 10px !important;
   }
   /deep/.el-textarea__inner {
-    margin-top: 20px;
+    margin-top: 0px;
     max-height: 52px;
   }
 }

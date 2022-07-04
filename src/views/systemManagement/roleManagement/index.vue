@@ -13,7 +13,6 @@
 import CornerButton from 'components/CornerButton'
 import RoleModifyDialog from './components/RoleModifyDialog'
 import RoleTable from './components/RoleTable'
-
 export default {
   components: {
     RoleModifyDialog,

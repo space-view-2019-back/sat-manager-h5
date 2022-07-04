@@ -26,11 +26,7 @@
             />
           </el-form-item>
           <el-form-item label="用户名" prop="username">
-            <el-input
-              type="text"
-              v-model="currentUser.username"
-              :disabled="mode === 'modify'"
-            />
+            <el-input type="text" v-model="currentUser.username" :disabled="mode === 'modify'" />
           </el-form-item>
           <el-form-item label="昵称" prop="nickname">
             <el-input type="text" v-model="currentUser.nickname" />
@@ -52,10 +48,7 @@
             />
           </el-form-item>
           <el-form-item label="性别" prop="gender">
-            <el-select
-              v-model="currentUser.gender"
-              placeholder="请选择用户性别"
-            >
+            <el-select v-model="currentUser.gender" placeholder="请选择用户性别">
               <el-option
                 v-for="role in genderOptions"
                 :key="role.id"
@@ -93,155 +86,44 @@
       </el-tab-pane>
       <!-- 用户角色 -->
       <el-tab-pane label="用户角色" name="role">
-        <vxe-table
-          ref="userRoleRef"
-          resizable
-          border="inner"
-          height="450px"
-          :loading="roleTreeLoading"
-          :scroll-y="{ gt: 20 }"
-          :row-config="{ keyField: 'id' }"
-          :tree-config="{
-            transform: true,
-            rowField: 'id',
-            parentField: 'parentId',
-          }"
-          :data="userRoleTree"
-          :checkbox-config="{
-            labelField: 'name',
-            highlight: true,
-            showHeader: false,
-          }"
-          @checkbox-change="selectRoleEvent"
-        >
-          <vxe-column type="checkbox" title="参数" tree-node></vxe-column>
-          <vxe-column title="状态" width="100" align="center">
-            <template #default="{ row }">
-              <el-tag :type="getTagType(row.editStatus)">{{
-                getStatusLabel(row.editStatus)
-              }}</el-tag>
-            </template>
-          </vxe-column>
-        </vxe-table>
+        <CommonVxeTable ref="fatherRoleRef" v-bind="roleTableConfig" @sonEvent="sonEvent" />
       </el-tab-pane>
       <!-- 用户参数 -->
       <el-tab-pane label="用户参数" name="param">
-        <template>
-          <span>卫星选择：</span>
-          <el-select
-            v-model="satelliteCheckKeys"
-            placeholder="请选择卫星"
-            multiple
-            collapse-tags
-            v-loading="isSatelliteOptionsLoading"
-          >
-            <el-option-group
-              v-for="group in satelliteOptions"
-              :key="group.id"
-              :label="group.label"
+        <span>卫星选择：</span>
+        <el-select
+          v-model="satelliteCheckKeys"
+          placeholder="请选择卫星"
+          multiple
+          collapse-tags
+          v-loading="isSatelliteOptionsLoading"
+        >
+          <el-option-group v-for="group in satelliteOptions" :key="group.id" :label="group.label">
+            <el-option
+              v-for="item in group.children"
+              :key="item.id"
+              :label="item.label"
+              :value="item.id"
             >
-              <el-option
-                v-for="item in group.children"
-                :key="item.id"
-                :label="item.label"
-                :value="item.id"
-              >
-                <span style="float: left">{{ item.label }}</span>
-                <span style="float: right; color: #8492a6; font-size: 13px">{{
-                  resetLabel(item.id)
-                }}</span>
-              </el-option>
-            </el-option-group>
-          </el-select>
-          <el-button
-            type="primary"
-            :disabled="satelliteCheckKeys.length === 0"
-            @click="getParamAssignInfo"
-            style="margin-left: 20px"
-            >确定</el-button
-          >
-          <vxe-table
-            ref="paramRef"
-            class="vxe-table-param"
-            resizable
-            border="inner"
-            height="450px"
-            :loading="paramTreeLoading"
-            :scroll-y="{ gt: 20 }"
-            :row-config="{ keyField: 'id' }"
-            :tree-config="{
-              transform: true,
-            }"
-            :data="satelliteParamsTree"
-            :checkbox-config="{
-              labelField: 'name',
-              highlight: true,
-              showHeader: false,
-            }"
-            @checkbox-change="selectParamsEvent"
-          >
-            <vxe-column type="checkbox" title="参数" tree-node></vxe-column>
-            <vxe-column title="状态" width="100" align="center">
-              <template #default="{ row }">
-                <el-tag :type="getTagType(row.status)">{{
-                  getRoleStatusLabel(row.status)
-                }}</el-tag>
-              </template>
-            </vxe-column>
-            <vxe-column title="编辑状态" width="100" align="center">
-              <template #default="{ row }">
-                <el-tag :type="getTagType(row.editStatus)">{{
-                  getStatusLabel(row.editStatus)
-                }}</el-tag>
-              </template>
-            </vxe-column>
-          </vxe-table>
-        </template>
+              <span style="float: left">{{ item.label }}</span>
+              <span style="float: right; color: #8492a6; font-size: 13px">{{
+                resetLabel(item.id)
+              }}</span>
+            </el-option>
+          </el-option-group>
+        </el-select>
+        <el-button
+          type="primary"
+          :disabled="satelliteCheckKeys.length === 0"
+          @click="getParamAssignInfo"
+          style="margin-left: 20px"
+          >确定</el-button
+        >
+        <CommonVxeTable ref="fatherParamRef" v-bind="paramTableConfig" @sonEvent="sonEvent" />
       </el-tab-pane>
       <!-- 用户资源 -->
-      <el-tab-pane
-        label="用户资源"
-        name="resource"
-        :disabled="satelliteCheckKeys.length === 0"
-      >
-        <vxe-table
-          border="inner"
-          resizable
-          show-overflow
-          ref="resourceRef"
-          height="450px"
-          :scroll-y="{ gt: 20 }"
-          :loading="resourceTreeLoading"
-          :row-config="{ keyField: 'id' }"
-          :tree-config="{
-            transform: true,
-            rowField: 'id',
-            parentField: 'parentId',
-          }"
-          :data="satelliteResourceTree"
-          :checkbox-config="{
-            labelField: 'name',
-            highlight: true,
-            showHeader: false,
-          }"
-          @checkbox-change="selectResourceEvent"
-        >
-          <vxe-column type="checkbox" title="参数" tree-node></vxe-column>
-          <vxe-column title="状态" width="120" align="center">
-            <template #default="{ row }">
-              <el-tag :type="getTagType(row.status)">{{
-                getRoleStatusLabel(row.status)
-              }}</el-tag>
-            </template>
-          </vxe-column>
-          <vxe-column title="编辑状态" width="100" align="center">
-            <template #default="{ row }">
-              <el-tag :type="getTagType(row.editStatus)">{{
-                getStatusLabel(row.editStatus)
-              }}</el-tag>
-            </template>
-          </vxe-column>
-        </vxe-table>
+      <el-tab-pane label="用户资源" name="resource" :disabled="satelliteCheckKeys.length === 0">
+        <CommonVxeTable ref="fatherResourceRef" v-bind="resourceTableConfig" @sonEvent="sonEvent" />
       </el-tab-pane>
     </el-tabs>
     <!-- 底部按钮 -->
@@ -263,9 +145,14 @@ import UserModel from 'api/sat-user/UserModel'
 import { checkUsername, validateEmail } from '@/utils/validate'
 import { cloneDeep } from 'lodash'
 import systemManagement from '@/mixins/systemManagement'
+import CommonVxeTable from 'components/CommonVxeTable'
+import { roleTableConfig, paramTableConfig, resourceTableConfig } from './config/config'
 
 export default {
   mixins: [systemManagement],
+  components: {
+    CommonVxeTable,
+  },
   data() {
     const validateMobile = (_, value, callback) => {
       if (!value) {
@@ -294,23 +181,13 @@ export default {
       isSatelliteOptionsLoading: false,
       resourceTreeLoading: false,
       rules: {
-        username: [
-          { required: true, validator: checkUsername, trigger: 'blur' },
-        ],
-        nickname: [
-          { required: true, trigger: 'blur', message: '昵称不能为空' },
-        ],
-        mobile: [
-          { required: true, validator: validateMobile, trigger: 'blur' },
-        ],
+        username: [{ required: true, validator: checkUsername, trigger: 'blur' }],
+        nickname: [{ required: true, trigger: 'blur', message: '昵称不能为空' }],
+        mobile: [{ required: true, validator: validateMobile, trigger: 'blur' }],
         gender: [{ required: true, trigger: 'blur', message: '性别不能为空' }],
         email: [{ required: true, validator: validateEmail, trigger: 'blur' }],
-        department: [
-          { required: true, trigger: 'blur', message: '部门不能为空' },
-        ],
-        position: [
-          { required: true, trigger: 'blur', message: '职位不能为空' },
-        ],
+        department: [{ required: true, trigger: 'blur', message: '部门不能为空' }],
+        position: [{ required: true, trigger: 'blur', message: '职位不能为空' }],
       },
       currentUser: {}, // 当前编辑页的用户
       userRoleInfo: {}, // 用户角色信息
@@ -318,8 +195,6 @@ export default {
       userResourceInfo: {}, //用户资源信息
       roleOptions: [], // 获取角色全部可选项
       userRoleTree: [], //用户角色树
-      satelliteParamsTree: [], //用户参数树
-      satelliteResourceTree: [], //用户资源树
       originMobile: '', //初始状态手机号
       originSatelliteIds: [], //初始状态卫星
       satelliteCheckKeys: [], //选中的卫星
@@ -345,6 +220,10 @@ export default {
       assignRoles: [], //已选角色
       satelliteOptions: [], //卫星可选列表
       assignParams: [], //用户已分配参数信息
+      assignResource: [],
+      roleTableConfig,
+      paramTableConfig,
+      resourceTableConfig,
     }
   },
   mounted() {
@@ -353,7 +232,8 @@ export default {
       this.mode = mode
       this.visible = true
       this.currentUser = cloneDeep(userInfo)
-      this.satelliteParamsTree = []
+      this.paramTableConfig.tableData = []
+      this.resourceTableConfig.tableData = []
       if (!!this.currentUser.satellites) {
         this.satelliteCheckKeys = this.currentUser.satellites.split(',')
       } else {
@@ -372,7 +252,8 @@ export default {
       this.currentUser = this.$options.data().currentUser
       this.satelliteCheckKeys = []
       this.originMobile = ''
-      this.satelliteResourceTree = []
+      this.paramTableConfig.tableData = []
+      this.resourceTableConfig.tableData = []
       this.getSatelliteTree()
       this.getRoleAssignInfo()
       this.getUserSourceList()
@@ -383,6 +264,33 @@ export default {
     this.$EventBus.$off('showCreateDialog')
   },
   methods: {
+    /**
+     * 子传父事件
+     */
+    sonEvent(event, params) {
+      try {
+        this[event](params)
+      } catch (err) {
+        console.error(event + '该事件不存在')
+      }
+    },
+    selectEvent(params) {
+      let assignName
+      switch (this.activeTab) {
+        case 'role':
+          assignName = 'assignRoles'
+          break
+        case 'param':
+          assignName = 'assignParams'
+          break
+        case 'resource':
+          assignName = 'assignResource'
+          break
+        default:
+          break
+      }
+      this.selectEventAction(params, assignName, false)
+    },
     /**
      * 根据手机号获取部门信息
      */
@@ -397,8 +305,10 @@ export default {
      * 切换tab
      */
     tabClick() {
+      this.paramTableConfig.tableData = []
+      this.resourceTableConfig.tableData = []
       if (this.activeTab === 'param') {
-        const satellites = this.$refs.userRoleRef.getCheckboxRecords(true)
+        const satellites = this.$refs.fatherRoleRef.$refs.roleRef.getCheckboxRecords(true)
         this.getSatelliteIds(satellites)
         this.getParamAssignInfo()
       }
@@ -418,9 +328,7 @@ export default {
         .map((item) => {
           return item.id.split('_')[1]
         })
-      this.satelliteCheckKeys = [
-        ...new Set([...satArr, ...this.satelliteCheckKeys]),
-      ]
+      this.satelliteCheckKeys = [...new Set([...satArr, ...this.satelliteCheckKeys])]
     },
     /* 获取用户来源列表 */
     async getUserSourceList() {
@@ -432,35 +340,10 @@ export default {
       })
     },
     /**
-     * 获取用户角角色分配信息
-     * @param {String|Undefined} id
-     */
-    async getRoleAssignInfo(id) {
-      this.userRoleTree = []
-      this.assignRoles = []
-      this.roleTreeLoading = true
-      try {
-        const {
-          data: {
-            info: { allRoles, assignRoles },
-          },
-        } = await RoleModel.getRoleAssignInfo(id)
-        this.assignRoles = assignRoles
-        this.userRoleTree = allRoles
-        this.$nextTick(() => {
-          this.mode === 'modify' && this.setRoleDefaultCheck('userRoleRef')
-        })
-      } finally {
-        this.roleTreeLoading = false
-      }
-    },
-    /**
      * 获取卫星自定义模板
      */
     resetLabel(id) {
-      return this.mode === 'modify' && this.originSatelliteIds.includes(id)
-        ? '已设'
-        : ''
+      return this.mode === 'modify' && this.originSatelliteIds.includes(id) ? '已设' : ''
     },
     /**
      * 获取卫星可选列表
@@ -494,87 +377,6 @@ export default {
       this.isSatelliteOptionsLoading = false
     },
     /**
-     * 获取用户分配参数信息
-     */
-    async getParamAssignInfo() {
-      this.assignParams = []
-      this.satelliteParamsTree = []
-      if (!this.satelliteCheckKeys.length) return
-      const params = {
-        satelliteIds: this.satelliteCheckKeys,
-        userId: this.currentUser.id,
-      }
-      this.paramTreeLoading = true
-      try {
-        const {
-          data: {
-            info: { allParams, assignParams },
-          },
-        } = await UserModel.getParamAssignInfo(params)
-        this.assignParams = assignParams
-        this.satelliteParamsTree = allParams
-        this.$nextTick(() => {
-          this.mode === 'modify' && this.setParamsDefaultCheck('paramRef')
-        })
-        // this.$refs.paramRef.reloadData(this.satelliteParamsTree).then(() => {
-        //   this.mode === 'modify' && this.setParamsDefaultCheck('paramRef')
-        // })
-      } finally {
-        this.paramTreeLoading = false
-      }
-    },
-    /**
-     * 获取用户分配资源信息
-     */
-    async getResourceAssignInfo() {
-      this.assignResource = []
-      this.satelliteResourceTree = []
-      const params = {
-        userId: this.currentUser.id,
-        satelliteIds: this.satelliteCheckKeys,
-      }
-      if (!this.satelliteCheckKeys.length) return
-      this.resourceTreeLoading = true
-      try {
-        const {
-          data: {
-            info: { allResource, assignResource },
-          },
-        } = await UserModel.getResourceAssignInfo(params)
-        this.assignResource = assignResource
-        this.satelliteResourceTree = allResource
-        this.$nextTick(() => {
-          this.mode === 'modify' && this.setResourceDefaultCheck('resourceRef')
-        })
-      } finally {
-        this.resourceTreeLoading = false
-      }
-    },
-    /**
-     * 获取新增和删除的参数或资源id
-     * @param {'userRoleTree'|'satelliteParamsTree'} tree
-     */
-    getAddOrDelIds(tree) {
-      let addList = []
-      let removeList = []
-      this[tree].forEach((item) => {
-        if (item.editStatus === 1) {
-          addList.push(item.id)
-        } else if (item.editStatus === 2) {
-          removeList.push(item.id)
-        }
-      })
-      return { addList, removeList }
-    },
-    /**
-     * 是否勾选了角色ID
-     */
-    // hasRoleOrNot(satellites) {
-    //   return satellites.some((item) => {
-    //     return item.parentId === undefined
-    //   })
-    // },
-    /**
      * 新增或修改用户信息
      */
     async saveOrUpdate() {
@@ -590,7 +392,7 @@ export default {
      */
     async saveOrUpdateRoles(userId) {
       this.userRoleInfo.userId = userId || this.currentUser.id
-      const { addList, removeList } = this.getAddOrDelIds('userRoleTree')
+      const { addList, removeList } = this.getAddOrDelIds('roleTableConfig', 'editStatus')
       this.userRoleInfo.addList = addList
       this.userRoleInfo.removeList = removeList
       await UserModel.assignRoles(this.userRoleInfo)
@@ -601,7 +403,7 @@ export default {
     async saveOrUpdateParams(userId) {
       this.userParamInfo.userId = userId || this.currentUser.id
       this.userParamInfo.satList = this.satelliteCheckKeys
-      const { addList, removeList } = this.getAddOrDelIds('satelliteParamsTree')
+      const { addList, removeList } = this.getAddOrDelIds('paramTableConfig', 'editStatus')
       this.userParamInfo.addList = addList
       this.userParamInfo.removeList = removeList
       await UserModel.assignParams(this.userParamInfo)
@@ -623,13 +425,8 @@ export default {
      */
     async saveOrUpdateResource(userId) {
       this.userResourceInfo.userId = userId || this.currentUser.id
-      const { addList, removeList } = this.getAddOrDelIds(
-        'satelliteResourceTree'
-      )
-      const { addListFilter, removeListFilter } = this.filterResourceBySat(
-        addList,
-        removeList
-      )
+      const { addList, removeList } = this.getAddOrDelIds('resourceTableConfig', 'editStatus')
+      const { addListFilter, removeListFilter } = this.filterResourceBySat(addList, removeList)
       this.userResourceInfo.addList = addListFilter
       this.userResourceInfo.removeList = removeListFilter
       await UserModel.assignResource(this.userResourceInfo)
@@ -638,7 +435,7 @@ export default {
      * 保存或修改
      */
     createOrModifyUser() {
-      const satellites = this.$refs.userRoleRef.getCheckboxRecords(true)
+      const satellites = this.$refs.fatherRoleRef.$refs.roleRef.getCheckboxRecords(true)
       if (!satellites.length) {
         this.$message.warning('至少选择一个角色')
         return
