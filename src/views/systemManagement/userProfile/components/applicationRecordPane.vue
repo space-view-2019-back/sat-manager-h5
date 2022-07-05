@@ -27,8 +27,9 @@
       <vxe-column title="当前状态">
         <template #default="{ row }">
           <el-tag :type="getHandleType(row.handleStatus)">{{
-            getHandleStatus(row.handleStatus)
-          }}</el-tag>
+              getHandleStatus(row.handleStatus)
+            }}
+          </el-tag>
         </template>
       </vxe-column>
       <vxe-column title="操作">
@@ -43,7 +44,8 @@
             style="margin-left: 6px"
           >
             <el-button slot="reference" type="text" :disabled="row.handleStatus !== 0"
-              >撤回</el-button
+            >撤回
+            </el-button
             >
           </el-popconfirm>
         </template>
@@ -57,7 +59,7 @@
       :close-on-click-modal="false"
       :visible.sync="detailsVisible"
     >
-      <CommonVxeTable ref="fatherDetailsRef" v-bind="detailTableConfig" @sonEvent="sonEvent" />
+      <CommonVxeTable ref="fatherDetailsRef" v-bind="detailTableConfig" @sonEvent="sonEvent"/>
     </el-dialog>
   </div>
 </template>
@@ -73,7 +75,7 @@ export default {
   components: {
     CommonVxeTable,
   },
-  data() {
+  data () {
     return {
       showTip: false,
       tableData: [],
@@ -86,27 +88,27 @@ export default {
       detailTableConfig,
     }
   },
-  created() {
+  created () {
     this.queryUserList()
   },
-  mounted() {
+  mounted () {
     this.$EventBus.$on('refreshUserList', this.queryUserList)
   },
-  beforeDestroy() {
+  beforeDestroy () {
     this.$EventBus.$off('refreshUserList')
   },
   methods: {
     /**
      * 子传父事件
      */
-    sonEvent(event, params) {
+    sonEvent (event, params) {
       try {
         this[event](params)
       } catch (err) {
         console.error(event + '该事件不存在')
       }
     },
-    selectEvent(params) {
+    selectEvent (params) {
       let assignName
       switch (this.applyType) {
         case '1':
@@ -126,25 +128,23 @@ export default {
     /**
      * 查看申请详情
      */
-    async showDetails(row) {
+    async showDetails (row) {
       this.detailsVisible = true
       this.detailTableConfig.loading = true
       this.detailTableConfig.tableData = []
       this.handleStatus = row.handleStatus
       this.applyType = row.applyType
       const {
-        data: { gzipped, info, status },
+        data: {
+          info,
+          status
+        },
       } = await PermissionModel.showApplyInfo({
         applyType: row.applyType,
         applyId: row.id,
       })
-      let result = null
       if (!status) return
-      if (!gzipped) {
-        result = info
-      } else if (gzipped) {
-        result = JSON.parse(pakoUtil.unzip(info))
-      }
+      let result = info
       switch (row.applyType) {
         case 1:
           result.allRoles?.forEach((item) => {
@@ -199,14 +199,14 @@ export default {
     /**
      * 获取表格数据
      */
-    async queryUserList() {
+    async queryUserList () {
       const promise = await PermissionModel.queryUserList()
       this.tableData = promise.data.info?.records
     },
     /**
      * 处理申请
      */
-    async revokeApply(row) {
+    async revokeApply (row) {
       if (row.handleStatus !== 0) return
       const promise = await PermissionModel.cancelApply(row.id)
       if (promise.data.status) {
@@ -222,6 +222,7 @@ export default {
 .application-record-pane {
   height: calc(100vh - 122px);
   background-color: pink;
+
   .approval-details {
     .dialog-footer {
       display: flex;
@@ -229,11 +230,13 @@ export default {
       align-items: center;
       padding: 0 20px;
     }
-    /deep/.el-dialog__body {
+
+    /deep/ .el-dialog__body {
       height: 500px;
       padding: 10px 30px 20px !important;
     }
-    /deep/.el-textarea__inner {
+
+    /deep/ .el-textarea__inner {
       margin-top: 20px;
       max-height: 52px;
     }

@@ -25,15 +25,17 @@
       <vxe-column title="状态" width="80">
         <template #default="{ row }">
           <el-tag :type="getHandleType(row.handleStatus)">{{
-            getHandleStatus(row.handleStatus)
-          }}</el-tag>
+              getHandleStatus(row.handleStatus)
+            }}
+          </el-tag>
         </template>
       </vxe-column>
       <vxe-column title="操作" min-width="80">
         <template #default="{ row }">
           <el-button type="text" @click="handleApply(row)">{{
-            row.handleStatus === 0 ? '审批' : '查看'
-          }}</el-button>
+              row.handleStatus === 0 ? '审批' : '查看'
+            }}
+          </el-button>
         </template>
       </vxe-column>
     </vxe-table>
@@ -46,10 +48,10 @@
       :visible.sync="detailsVisible"
       append-to-body
     >
-      <CommonVxeTable ref="fatherDetailsRef" v-bind="detailTableConfig" @sonEvent="sonEvent" />
+      <CommonVxeTable ref="fatherDetailsRef" v-bind="detailTableConfig" @sonEvent="sonEvent"/>
       <el-form class="approval-details-describe">
         <el-form-item label="申请理由">
-          <el-input type="textarea" :rows="1" :value="applyInfo.applyDesc" disabled> </el-input>
+          <el-input type="textarea" :rows="1" :value="applyInfo.applyDesc" disabled></el-input>
         </el-form-item>
         <el-form-item label="备注" required width="100%">
           <el-input type="textarea" :rows="1" placeholder="备注" v-model="applyInfo.description">
@@ -60,7 +62,8 @@
         <div>
           <span style="color: #409eff">{{ getApprovedRatio }}</span>
           <el-checkbox v-model="checkedAll" style="margin-left: 10px" @change="changeAllCheck"
-            >全选</el-checkbox
+          >全选
+          </el-checkbox
           >
         </div>
         <div>
@@ -76,14 +79,15 @@ import systemManagement from '@/mixins/systemManagement'
 import PermissionModel from 'api/sat-user/PermissionModel'
 import CommonVxeTable from 'components/CommonVxeTable'
 import { detailTableConfig } from './config/config'
+
 let that
 export default {
   mixins: [systemManagement],
   components: {
     CommonVxeTable,
   },
-  data() {
-    function canCheckOrNot({ row }) {
+  data () {
+    function canCheckOrNot ({ row }) {
       switch (that.applyType) {
         case 1:
           return !that.assignRoles.includes(row.id)
@@ -95,6 +99,7 @@ export default {
           break
       }
     }
+
     return {
       detailTableConfig: {
         ...detailTableConfig,
@@ -129,18 +134,18 @@ export default {
       handleStatus: 0, //0-审批中，1-部分同意，2-同意，3-拒绝，4-撤销
     }
   },
-  mounted() {
+  mounted () {
     that = this
     this.$EventBus.$on('showPermListDialog', (allUserApplyList) => {
       this.visible = true
       this.applyList = allUserApplyList
     })
   },
-  beforeDestroy() {
+  beforeDestroy () {
     this.$EventBus.$off('showPermListDialog')
   },
   computed: {
-    getApprovedRatio() {
+    getApprovedRatio () {
       return this.approved + ' / ' + this.allApprove
     },
   },
@@ -148,14 +153,14 @@ export default {
     /**
      * 子传父事件
      */
-    sonEvent(event, params) {
+    sonEvent (event, params) {
       try {
         this[event](params)
       } catch (err) {
         console.error(event + '该事件不存在')
       }
     },
-    selectEvent(params) {
+    selectEvent (params) {
       let assignName
       switch (this.applyType) {
         case '1':
@@ -176,7 +181,7 @@ export default {
     /**
      * 全选按钮点击事件
      */
-    changeAllCheck(isAll) {
+    changeAllCheck (isAll) {
       if (isAll) {
         let list = this.getAllApprove(isAll)
         this.approved = this.allApprove
@@ -190,7 +195,7 @@ export default {
     /**
      * 获取所有待批准
      */
-    getAllApprove(isAll) {
+    getAllApprove (isAll) {
       let list = []
       this.detailTableConfig.tableData.forEach((item) => {
         if (item.status === 1 && item.id.includes('_')) {
@@ -204,7 +209,7 @@ export default {
     /**
      * 根据批准条数判断是否全选
      */
-    getApproved() {
+    getApproved () {
       let list = []
       this.detailTableConfig.tableData.forEach((item) => {
         if (item.editStatus === 1 && item.id.includes('_')) {
@@ -221,7 +226,7 @@ export default {
     /**
      * 获取批准和拒绝列表
      */
-    setApplyAndRejectList() {
+    setApplyAndRejectList () {
       let applyList = []
       let rejectList = []
       this.detailTableConfig.tableData.forEach((item) => {
@@ -239,7 +244,7 @@ export default {
     /**
      * 处理申请, 查看申请详情
      */
-    async handleApply(row) {
+    async handleApply (row) {
       this.detailsVisible = true
       this.detailTableConfig.loading = true
       this.detailTableConfig.tableData = []
@@ -248,18 +253,16 @@ export default {
       this.applyInfo.description = row.handleDesc
       this.applyInfo.applyDesc = row.applyDesc
       const {
-        data: { gzipped, info, status },
+        data: {
+          info,
+          status
+        },
       } = await PermissionModel.showApplyInfo({
         applyType: row.applyType,
         applyId: row.id,
       })
-      let result = null
       if (!status) return
-      if (!gzipped) {
-        result = info
-      } else if (gzipped) {
-        result = JSON.parse(pakoUtil.unzip(info))
-      }
+      let result = info
       switch (row.applyType) {
         case 1:
           result.allRoles?.forEach((item) => {
@@ -316,7 +319,7 @@ export default {
      * 通过审批
      * status:2全部通过; 1部分通过; 3拒绝
      */
-    async handlePermission(isApproval) {
+    async handlePermission (isApproval) {
       if (!this.applyInfo.description) {
         this.$message.warning('请填写备注信息')
         return
@@ -352,15 +355,17 @@ export default {
 
 <style rel="stylesheet/scss" lang="scss" scoped>
 .permission-approval-dialog__main-container {
-  /deep/.el-dialog {
+  /deep/ .el-dialog {
     max-width: 1000px;
     width: 70vw;
     margin-top: 20vh !important;
+
     .el-dialog__body {
       padding: 10px 30px 30px !important;
     }
   }
 }
+
 .approval-details {
   .dialog-footer {
     display: flex;
@@ -368,19 +373,23 @@ export default {
     align-items: center;
     padding: 0 20px;
   }
+
   &-describe {
     display: flex;
     justify-content: space-between;
+
     .el-form-item {
       flex: 1;
       padding: 0 10px;
     }
   }
-  /deep/.el-dialog__body {
+
+  /deep/ .el-dialog__body {
     height: 500px;
     padding: 10px 30px 10px !important;
   }
-  /deep/.el-textarea__inner {
+
+  /deep/ .el-textarea__inner {
     margin-top: 0px;
     max-height: 52px;
   }

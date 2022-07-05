@@ -1,17 +1,16 @@
 import _ from 'lodash'
 import threadUtil from '@/utils/threadUtil'
-import pakoUtil from 'utils/pakoUtil'
 import UserModel from 'api/sat-user/UserModel'
 import RoleModel from 'api/sat-user/RoleModel'
 
 export default {
-  data() {
+  data () {
     return {
       treeIndeterminates: [], //处于半选状态的行集合
     }
   },
   methods: {
-    getRoleStatusLabel(status) {
+    getRoleStatusLabel (status) {
       switch (status) {
         case 0:
           return '原始状态'
@@ -23,7 +22,7 @@ export default {
           return '未知'
       }
     },
-    getTagType(status) {
+    getTagType (status) {
       switch (status) {
         case 0:
           return 'info'
@@ -35,7 +34,7 @@ export default {
           break
       }
     },
-    getStatusLabel(status) {
+    getStatusLabel (status) {
       switch (status) {
         case 0:
           return '正常'
@@ -47,7 +46,7 @@ export default {
           break
       }
     },
-    getApplyTagType(status) {
+    getApplyTagType (status) {
       switch (status) {
         case 0:
           return 'info'
@@ -61,7 +60,7 @@ export default {
           return ''
       }
     },
-    getApplyStatusLabel(status) {
+    getApplyStatusLabel (status) {
       switch (status) {
         case 0:
           return '默认'
@@ -79,7 +78,7 @@ export default {
      * 获取申请种类
      * @param {1|2|3} applyType
      */
-    getApplyType(applyType) {
+    getApplyType (applyType) {
       switch (applyType) {
         case 1:
           return '角色申请'
@@ -91,7 +90,7 @@ export default {
           return '未知类型'
       }
     },
-    getHandleType(handleStatus) {
+    getHandleType (handleStatus) {
       switch (handleStatus) {
         case 0:
           return ''
@@ -111,7 +110,7 @@ export default {
      * 获取审批结果
      * @param {0|1|2|3|4} handleStatus
      */
-    getHandleStatus(handleStatus) {
+    getHandleStatus (handleStatus) {
       switch (handleStatus) {
         case 0:
           return '审批中'
@@ -130,7 +129,10 @@ export default {
     /**
      * 复选框勾选更新状态
      */
-    selectEventAction({ checked, row }, assignName, noChange) {
+    selectEventAction ({
+                         checked,
+                         row
+                       }, assignName, noChange) {
       this.updateRowState(row, checked, assignName, noChange)
     },
     /**
@@ -138,7 +140,7 @@ export default {
      * @param { 'assignRoles' | 'assignParams' | 'assignResource' } type
      * @param { Boolean | undefined} noChange 为true时，已经存在的不允许修改状态
      */
-    updateRowState(row, checked, type, noChange) {
+    updateRowState (row, checked, type, noChange) {
       if (this[type]?.includes(row.id)) {
         noChange || (row.editStatus = checked ? 0 : 2)
       } else {
@@ -153,7 +155,7 @@ export default {
     /**
      * 设置参数缺省勾选状态
      */
-    setParamsDefaultCheck(refName) {
+    setParamsDefaultCheck (refName) {
       let checkRows = []
       this.assignParams.forEach((id) => {
         checkRows.push(this.$refs[refName].getRowById(id))
@@ -166,7 +168,7 @@ export default {
     /**
      * 设置资源缺省勾选状态
      */
-    setResourceDefaultCheck(refName) {
+    setResourceDefaultCheck (refName) {
       let checkRows = []
       this.assignResource.forEach((id) => {
         checkRows.push(this.$refs[refName].getRowById(id))
@@ -177,7 +179,7 @@ export default {
     /**
      * 设置角色缺省勾选状态
      */
-    setRoleDefaultCheck(refName) {
+    setRoleDefaultCheck (refName) {
       let checkRows = []
       this.assignRoles.forEach((id) => {
         checkRows.push(this.$refs[refName].getRowById(id))
@@ -187,7 +189,7 @@ export default {
     /**
      * 设置禁止勾选
      */
-    canCheckOrNot({ row }) {
+    canCheckOrNot ({ row }) {
       switch (this.applyType) {
         case 1:
           return !this.assignRoles.includes(row.id)
@@ -202,7 +204,7 @@ export default {
     /**
      * 处理勾选状态
      */
-    async handleCheckAction(tree, assignIds, fatherRefName, refName) {
+    async handleCheckAction (tree, assignIds, fatherRefName, refName) {
       let group = _.groupBy(tree, 'parentId') // 分组
       let treeData = group[undefined] || group[null] //没有parentId的拿出来
       await threadUtil.sleep(20)
@@ -212,7 +214,7 @@ export default {
     /**
      * 处理选中和半选
      */
-    handleChildCheck(treeData, parent, assignData) {
+    handleChildCheck (treeData, parent, assignData) {
       _.forEach(treeData, (item) => {
         if (item.children && item.children.length > 0) {
           //  处理选中的值
@@ -242,7 +244,7 @@ export default {
      * @param {'roleTableConfig'|'paramTableConfig'|'resourceTableConfig'} tree
      * @param {'status'|'editStatus'} status
      */
-    getAddOrDelIds(tree, status) {
+    getAddOrDelIds (tree, status) {
       let addList = []
       let removeList = []
       this[tree].tableData.forEach((item) => {
@@ -252,20 +254,26 @@ export default {
           removeList.push(item.id)
         }
       })
-      return { addList, removeList }
+      return {
+        addList,
+        removeList
+      }
     },
     /**
      * 获取用户角角色分配信息
      * @param {String | Undefined} id
      */
-    async getRoleAssignInfo(id) {
+    async getRoleAssignInfo (id) {
       this.roleTableConfig.tableData = []
       this.assignRoles = []
       this.roleTableConfig.loading = true
       try {
         const {
           data: {
-            info: { allRoles, assignRoles },
+            info: {
+              allRoles,
+              assignRoles
+            },
           },
         } = await RoleModel.getRoleAssignInfo(id)
         this.assignRoles = assignRoles
@@ -282,7 +290,7 @@ export default {
     /**
      * 获取用户或角色参数分配信息
      */
-    async getParamAssignInfo() {
+    async getParamAssignInfo () {
       this.assignParams = []
       this.paramTableConfig.tableData = []
       if (!this.satelliteCheckKeys.length) return
@@ -294,16 +302,17 @@ export default {
       this.paramTableConfig.loading = true
       try {
         const {
-          data: { gzipped, info, status },
+          data: {
+            info,
+            status
+          },
         } = await UserModel.getParamAssignInfo(params)
-        let result = null
         if (!status) return
-        if (!gzipped) {
-          result = info
-        } else if (gzipped) {
-          result = JSON.parse(pakoUtil.unzip(info))
-        }
-        let { assignParams, allParams } = result
+        let result = info
+        let {
+          assignParams,
+          allParams
+        } = result
         this.assignParams = assignParams
         allParams?.forEach((item) => {
           item.checked = false
@@ -318,7 +327,7 @@ export default {
     /**
      * 获取用户或角色资源分配信息
      */
-    async getResourceAssignInfo() {
+    async getResourceAssignInfo () {
       this.resourceTableConfig.loading = true
       this.assignResource = []
       this.resourceTableConfig.tableData = []
@@ -329,16 +338,17 @@ export default {
       }
       try {
         const {
-          data: { gzipped, info, status },
+          data: {
+            info,
+            status
+          },
         } = await UserModel.getResourceAssignInfo(params)
-        let result = null
         if (!status) return
-        if (!gzipped) {
-          result = info
-        } else if (gzipped) {
-          result = JSON.parse(pakoUtil.unzip(info))
-        }
-        let { assignResource, allResource } = result
+        let result = info
+        let {
+          assignResource,
+          allResource
+        } = result
         this.assignResource = assignResource
         allResource?.forEach((item) => {
           item.checked = false
