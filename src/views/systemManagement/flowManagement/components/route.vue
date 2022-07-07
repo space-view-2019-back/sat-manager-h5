@@ -9,7 +9,13 @@
     </div>
     <div class="bottom-h-line"></div>
     <div class="bottom-v-line"></div>
-    <i class="el-icon-circle-plus-outline add-node-btn"></i>
+    <el-tooltip placement="right">
+      <div slot="content">
+        <el-button type="text">操作</el-button>
+        <el-button type="text">分支</el-button>
+      </div>
+      <i class="el-icon-circle-plus-outline add-node-btn"></i>
+    </el-tooltip>
   </div>
 </template>
 <script>
@@ -23,8 +29,7 @@ export default {
     data: Object,
   },
   data() {
-    return {
-    }
+    return {}
   },
   watch: {},
   computed: {},

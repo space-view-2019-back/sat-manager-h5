@@ -3,7 +3,8 @@
     <div class="flow-editor-node-container">
       <div v-if="handleCondition(data)">
         <div class="larkflowpath node-card" style="background: rgb(51, 112, 255)">
-          <span class="guanbi">
+          <!-- 隐藏第一个卡片，第一个卡片设置特殊stepId:'t' -->
+          <span class="guanbi" v-if="data.stepId !== 't'">
             <i class="el-icon-close filter-close" @click="delCard"></i>
           </span>
           <div class="steps-ui-card-head">
@@ -36,7 +37,14 @@
     </div>
 
     <div class="bottom-v-line"></div>
-    <i class="el-icon-circle-plus-outline add-node-btn"></i>
+    <el-tooltip placement="right">
+      <div slot="content">
+        <el-button type="text">操作</el-button>
+        <el-button type="text">分支</el-button>
+      </div>
+      <i class="el-icon-circle-plus-outline add-node-btn"></i>
+    </el-tooltip>
+    
   </div>
 </template>
 <script>
@@ -63,4 +71,5 @@ export default {
   mounted() {},
 }
 </script>
-<style lang="scss" scoped></style>
+<style lang="scss" scoped>
+</style>

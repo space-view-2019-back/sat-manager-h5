@@ -57,19 +57,19 @@ export default {
       }
     },
     findByCard(item, id) {
-      console.log(item, id)
+      // console.log(item, id)
       this.deleteByType(item, id)
     },
     findByFilter(item, id) {
-      console.log(item, id)
+      // console.log(item, id)
       this.deleteByType(item, id)
     },
     findByRoute(item, id) {
-      console.log(item, id)
+      // console.log(item, id)
       this.deleteByType(item, id)
     },
     findByBranch(item, id) {
-      console.log(item, id)
+      // console.log(item, id)
       this.deleteByType(item, id)
     },
   },
