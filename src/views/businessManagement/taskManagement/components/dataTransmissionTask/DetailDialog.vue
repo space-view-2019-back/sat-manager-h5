@@ -28,8 +28,19 @@
       <el-descriptions-item label="实际结束时间">
         {{ task.actualEndTime || '无' }}
       </el-descriptions-item>
-
+      
       <!-- line2 -->
+      <el-descriptions-item :span="4" label="值班日志">
+        <el-input
+          class="description-journal"
+          type="textarea"
+          :rows="4"
+          readonly
+          style="width:800px"
+          :value="task.dutyLog || '无'"
+        >
+        </el-input>
+      </el-descriptions-item>
       <el-descriptions-item :span="4" label="任务指令">
         <u-table :data="task.planInstructions" stripe empty-text="暂无数据..." size="small" beautifyTable
                  :border="false" show-body-overflow="tooltip" style="width: 70vw;">
@@ -46,7 +57,7 @@
       <el-descriptions
         class="description"
         title="数传数据详情"
-        :column="3">
+        :column="4">
         <el-descriptions-item v-if="task.datFilePath" :span="3" label="文件名">
           {{ task.datFilePath.substr(task.datFilePath.lastIndexOf('/') + 1) }}
         </el-descriptions-item>
@@ -57,6 +68,9 @@
 
         <el-descriptions-item label="文件大小">
           {{ (task.datFileSize / 1024 / 1024).toFixed(2) }}MB
+        </el-descriptions-item>
+        <el-descriptions-item label="预计文件大小">
+          {{ task.actualDuration * task.codeRate * 0.125 || '未知' }}MB
         </el-descriptions-item>
         <el-descriptions-item label="处理情况">
           <span v-if="task.datFileParseFlag===enums.datFileParseFlag.NOT_HANDLE.value" style="color: darkred">

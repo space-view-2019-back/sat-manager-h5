@@ -8,8 +8,8 @@
       <el-tab-pane label="任务管理" name="1">
         <el-form
           label-position="right"
-          label-width="120px"
-          style="width: 100%; margin-left:50px;"
+          label-width="140px"
+          style="width: 100%; margin-left:40px;"
         >
           <el-form-item label="卫星型号" required>
             <el-select
@@ -89,6 +89,22 @@
               v-model="currentTask.description"
             />
           </el-form-item>
+          
+          <el-form-item label="数传码数率(Mbps)" required>
+            <el-select 
+              filterable
+              allow-create
+              default-first-option
+              v-model="currentTask.codeRate"
+            >
+              <el-option
+                v-for="item in option.codeRates"
+                :key="item.id"
+                :label="item.label"
+                :value="item.id"
+              />
+            </el-select>
+          </el-form-item>
 
           <el-form-item label="指定测控圈次" required>
             <el-switch v-model="currentTask.isNeedTelemetryPlan" @change="onNeedTelemetryPlanChange"/>
@@ -136,6 +152,25 @@
             v-if="currentTask.isNeedInstruction"
             :template-detail="currentTask.templateDetail"
           />
+        </el-form>
+      </el-tab-pane>
+      <el-tab-pane label="值班日志" name="2">
+        <el-form
+          label-position="right"
+          label-width="120px"
+          style="width: 100%; margin-left: 40px"
+        >
+          <el-form-item label="值班日志">
+            <el-input
+              class="tab-journal"
+               multiple
+              type="textarea"
+              :rows="8"
+              placeholder="请输入内容"
+              v-model="currentTask.dutyLog"
+            >
+            </el-input>
+          </el-form-item>
         </el-form>
       </el-tab-pane>
     </el-tabs>
@@ -203,7 +238,29 @@ export default {
       option: {
         satellites: [],
         templates: [],
-        stations: []
+        stations: [],
+        codeRates:[
+          {
+            id: 4,
+            label: '4'
+          },
+          {
+            id: 10,
+            label: '10'
+          },
+          {
+            id: 25,
+            label: '25'
+          },
+          {
+            id: 300,
+            label: '300'
+          },
+          {
+            id: 450,
+            label: '450'
+          },
+        ]
       },
       currentTask: {},
       isShowButton: true
@@ -429,6 +486,12 @@ export default {
       .el-collapse {
         input {
           width: 97%;
+        }
+      }
+      .tab-journal {
+        width: 400px;
+        textarea {
+          width: 100%;
         }
       }
     }
