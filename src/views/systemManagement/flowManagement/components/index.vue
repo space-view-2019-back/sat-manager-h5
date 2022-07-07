@@ -1,0 +1,496 @@
+<template>
+  <div class="flow-container">
+    <div class="root-node-wrap">
+      <div class="flow-editor-node branch">
+        <div class="nodes">
+          <div>
+            <div class="larkflow-steps-bizname">
+              <div class="larkflow-steps-flowname" style="box-sizing: content-box; height: 20px">
+                <span class="larkflow-steps-flowname-text">{{ records.name }}</span
+                ><span class="icon iconfont rightarrow"></span>
+              </div>
+            </div>
+          </div>
+          <flow-editor-node
+            :data="item"
+            v-for="item in records.items"
+            :key="item.stepId"
+          ></flow-editor-node>
+          <div class="larkflow-path-endnode">结束</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</template>
+<script>
+import data from './data.json'
+import FlowEditorNode from './flow-editor-node'
+
+export default {
+  components: { FlowEditorNode },
+  mixins: [],
+  props: {},
+  data() {
+    return {
+      records: data.data,
+    }
+  },
+  watch: {},
+  computed: {},
+  methods: {},
+  created() {
+    console.log(this.records)
+  },
+  mounted() {},
+}
+</script>
+<style lang="scss">
+.flow-container {
+  width: calc(100vw - 220px);
+  height: calc(100vh - 60px);
+  overflow: auto !important;
+  background-color: #f5f6f7;
+  /* 设置滚动条的样式 */
+  &::-webkit-scrollbar {
+    width: 12px;
+    height: 12px;
+    background-color: #f5f5f5;
+    display: unset !important;
+  }
+  /* 滚动槽 */
+  &::-webkit-scrollbar-track {
+    border-radius: 5px;
+  }
+  /* 滚动条滑块 */
+  &::-webkit-scrollbar-thumb {
+    border-radius: 5px;
+    background: rgba(0, 0, 0, 0.1);
+  }
+  .root-node-wrap {
+    display: flex;
+    padding-top: 30px;
+    .flow-editor-node {
+      margin: 0 auto;
+
+      div {
+        box-sizing: border-box;
+      }
+
+      &.branch {
+        position: relative;
+        display: inline-flex;
+        flex-direction: column;
+        align-items: center;
+        padding: 0 50px;
+        min-height: 100%;
+      }
+
+      .nodes {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+      }
+
+      .larkflow-steps-bizname {
+        margin-bottom: 48px;
+        display: flex;
+        justify-content: center;
+      }
+
+      .larkflow-steps-flowname {
+        display: flex;
+        width: 280px;
+        height: 48px;
+        box-sizing: content-box;
+        line-height: 20px;
+        padding: 12px;
+        padding-left: 16px;
+        border-radius: 8px;
+        border: solid 1px #dee0e3;
+        background-color: #ffffff;
+        height: 20px;
+        font-size: 14px;
+        color: #3e4759;
+        cursor: pointer;
+        transition: 0.3s border-color;
+      }
+
+      .flow-editor-node {
+        margin: 0 auto;
+
+        .add-node-btn {
+          font-size: 27px;
+          color: #3370ff;
+          border-radius: 50%;
+          background-color: #fff;
+          cursor: pointer;
+        }
+
+        .bottom-line-mask,
+        .top-line-mask {
+          display: block;
+          position: absolute;
+          width: 50%;
+          height: 2px;
+          background-color: #f5f6f7;
+        }
+
+        // .bottom-v-line {
+        //   position: absolute;
+        //   bottom: 0;
+        //   left: 154px;
+        //   width: 2px;
+        //   background-color: #c2c5cc;
+        // }
+
+        &.approval {
+          height: 218px;
+          width: 310px;
+          position: relative;
+          .flow-editor-node-container {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 310px;
+            z-index: 2;
+            background-color: #5b91fe;
+            .larkflow-steps-empty-card {
+              width: 310px;
+              height: 158px;
+              border-radius: 8px;
+              background-color: #ffffff;
+              padding: 16px;
+              padding-top: 12px;
+              position: relative;
+              border: 1px solid white;
+              transition: all 0.3s;
+              cursor: pointer;
+              .larkflow-steps-empty-card-title {
+                height: 20px;
+                line-height: 20px;
+                font-size: 14px;
+                color: #1f2329;
+                margin-bottom: 12px;
+              }
+              .guanbi {
+                color: #646a73;
+              }
+            }
+            .larkflow-steps-empty-card-area {
+              width: 276px;
+              height: 98px;
+              display: flex;
+              justify-content: center;
+              align-items: center;
+              border: 1px dotted #8b8b8b;
+              border-radius: 5px;
+              .el-button {
+                border: 5px solid #d6e4ff !important;
+              }
+              .el-icon-plus {
+                font-size: 20px !important;
+              }
+            }
+          }
+
+          .bottom-v-line {
+            height: 218px;
+            position: absolute;
+            bottom: 0;
+            left: 154px;
+            width: 2px;
+            background-color: #c2c5cc;
+          }
+
+          .add-node-btn {
+            position: absolute;
+            bottom: 17px;
+            left: 141px;
+          }
+        }
+
+        &.route {
+          display: flex;
+          flex-direction: column;
+
+          > .branches {
+            display: flex;
+            justify-content: center;
+          }
+
+          > .top-h-line {
+            height: 2px;
+            background-color: #c2c5cc;
+            margin-top: 13px;
+            margin-bottom: -15px;
+          }
+
+          > .bottom-h-line {
+            height: 2px;
+            background-color: #c2c5cc;
+          }
+
+          > .bottom-v-line {
+            height: 60px;
+            width: 2px;
+            background-color: #c2c5cc;
+            align-self: center;
+          }
+
+          .add-branch {
+            align-self: center;
+            margin-bottom: 16px;
+            z-index: 1;
+          }
+
+          > .add-node-btn {
+            margin-top: -43px;
+            margin-bottom: 15px;
+            align-self: center;
+          }
+
+          .flow-editor-node.branch:first-child > .top-line-mask {
+            top: -31px;
+            left: 0;
+          }
+
+          .flow-editor-node.branch:last-child > .top-line-mask {
+            top: -31px;
+            right: 0;
+          }
+
+          .flow-editor-node.branch:first-child > .bottom-line-mask {
+            bottom: -2px;
+            left: 0;
+          }
+
+          .flow-editor-node.branch:last-child > .bottom-line-mask {
+            bottom: -2px;
+            right: 0;
+          }
+
+          .flow-editor-node.branch > .bottom-v-line {
+            display: block;
+            width: 2px;
+            background-color: #c2c5cc;
+            flex-grow: 1;
+          }
+        }
+
+        &.condition {
+          position: relative;
+          width: 310px;
+          height: 170px;
+
+          .flow-editor-node-container {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 310px;
+            z-index: 2;
+
+            background: #fff;
+
+            .node-condition {
+              width: 310px;
+              height: 100px;
+              position: relative;
+
+              .larkflow-filter-container {
+                box-sizing: border-box;
+                padding: 20px 34px 20px 16px;
+                border-radius: 8px;
+                border: 1px solid transparent;
+                box-shadow: 0 4px 16px 0 rgba(31, 35, 41, 0.1);
+                background-color: #ffffff;
+                cursor: pointer;
+                transition: border-color 0.3s;
+              }
+
+              .node-condition-con {
+                height: 60px;
+                font-size: 14px;
+                line-height: 20px;
+                color: #1f2329;
+                overflow: hidden;
+              }
+
+              .filter-close {
+                width: 14px;
+                height: 14px;
+                font-size: 18px;
+                line-height: 13px;
+                cursor: pointer;
+                position: absolute;
+                right: 16px;
+                top: 16px;
+                color: #646a73;
+                transition: 0.3s opacity;
+              }
+
+              .node-condition-con-empty {
+                display: flex;
+                flex-direction: column;
+                justify-content: center;
+                align-items: center;
+                .node-condition-con-empty-btn {
+                  margin-top: 8px;
+                }
+              }
+            }
+          }
+
+          .bottom-v-line {
+            height: 160px;
+
+            position: absolute;
+            bottom: 0;
+            left: 154px;
+            width: 2px;
+            background-color: #c2c5cc;
+          }
+
+          .add-node-btn {
+            position: absolute;
+            bottom: 17px;
+            left: 141px;
+          }
+        }
+
+        &.branch {
+          & > .top-v-line {
+            display: block;
+            position: absolute;
+            top: -31px;
+            left: calc(50% - 1px);
+            width: 2px;
+            height: 31px;
+            background-color: #c2c5cc;
+          }
+
+          :first-child > .bottom-line-mask {
+            bottom: -2px;
+            left: 0;
+          }
+
+          :first-child > .top-line-mask {
+            top: -31px;
+            left: 0;
+          }
+        }
+      }
+
+      .flow-editor-node-container {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        width: 200px;
+        border-radius: 8px;
+        .guanbi {
+          width: 14px;
+          height: 14px;
+          font-size: 13px;
+          line-height: 13px;
+          cursor: pointer;
+          position: absolute;
+          right: 16px;
+          top: 16px;
+          color: #ffffff;
+          transition: 0.3s opacity;
+          .el-icon-close {
+            font-size: 18px;
+          }
+        }
+      }
+
+      .node-card {
+        width: 310px;
+        height: 158px;
+        border-radius: 8px;
+        box-shadow: 0 5px 20px 0 rgba(#000, 0.04);
+        position: relative;
+
+        .steps-ui-card-head {
+          padding: 16px;
+          height: 79px;
+          box-sizing: border-box;
+          display: flex;
+
+          .steps-ui-card-head-img-wrap {
+            width: 50px;
+            height: 50px;
+            border-radius: 4px;
+            background-color: white;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+
+            img {
+              width: 44px;
+              height: 44px;
+              border-radius: 4px;
+            }
+          }
+
+          .h3 {
+            height: 50px;
+            line-height: 50px;
+            padding-left: 12px;
+            font-size: 18px;
+            font-weight: 500;
+            color: #ffffff;
+            overflow: hidden;
+            white-space: nowrap;
+            text-overflow: ellipsis;
+          }
+        }
+
+        .sel-wrap-uicard {
+          background: rgba(0, 0, 0, 0.04);
+          height: 79px;
+          box-sizing: border-box;
+          border-radius: 0 0 8px 8px;
+          display: flex;
+          justify-content: center;
+          align-items: center;
+          .sel-wrap-uicard-sel {
+            display: flex;
+            align-items: center;
+
+            width: 278px;
+            height: 44px;
+            padding: 11px;
+            border-radius: 4px;
+            background-color: #ffffff;
+            cursor: pointer;
+            border: 1px solid white;
+            transition: all 0.3s;
+
+            .Action {
+              color: #646a73;
+              width: 21px;
+              font-size: 24px;
+            }
+
+            .text {
+              flex: 1;
+              padding-left: 14px;
+              font-size: 14px;
+              color: #1f2329;
+              overflow: hidden;
+              white-space: nowrap;
+              text-overflow: ellipsis;
+            }
+
+            .rightarrow {
+              color: #646a73;
+              width: 14px;
+              font-size: 16px;
+            }
+          }
+        }
+      }
+    }
+  }
+}
+</style>

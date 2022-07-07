@@ -124,6 +124,12 @@ export const constantRouterMap = [
         path: '/instructionManagement',
         name: '指令模板管理',
         component: _import('instructionManagement/index')
+      },
+      {
+        /* 捷径 */
+        path: '/flowManagement',
+        name: '捷径',
+        component: _import('systemManagement/flowManagement/index')
       }
     ]
   }
