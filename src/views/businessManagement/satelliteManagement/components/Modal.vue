@@ -154,14 +154,14 @@
               <template slot="empty">
                 <span>暂无数据</span>
               </template>
-              <ux-table-column type="index" width="80">
+              <ux-table-column type="index" width="80" align="center">
                 <template v-slot="{ row, rowIndex }">
                   <span> {{ row.hasChild ? '' : rowIndex }} </span>
                 </template>
               </ux-table-column>
-              <ux-table-column field="paraName" min-width="140" title="参数名" tree-node/>
-              <ux-table-column field="paraCode" min-width="60" title="参数代号"/>
-              <ux-table-column edit-render field="ruleType" title="判读规则" width="120">
+              <ux-table-column field="paraName" min-width="140" title="参数名" tree-node align="center"/>
+              <ux-table-column field="paraCode" min-width="60" title="参数代号" align="center"/>
+              <ux-table-column edit-render field="ruleType" title="判读规则" width="120" align="center">
                 <template v-slot:edit="scope">
                   <el-select v-model="scope.row.ruleType" @change="changeType(scope.row)">
                     <el-option
@@ -173,7 +173,7 @@
                 </template>
                 <template v-slot="{ row }">{{ getLabel(row.ruleType) }}</template>
               </ux-table-column>
-              <ux-table-column edit-render field="ruleDesc" min-width="200" title="判读描述">
+              <ux-table-column edit-render field="ruleDesc" min-width="200" title="判读描述" align="center">
                 <template v-slot:edit="scope">
                   <template v-if="scope.row.procId === 77">
                     <el-select
@@ -194,12 +194,12 @@
                   {{ getParamProcDescLabel(row) }}
                 </template>
               </ux-table-column>
-              <ux-table-column edit-render field="errorRange" min-width="100" title="允许最小偏差范围">
+              <ux-table-column edit-render field="errorRange" min-width="100" title="允许最小偏差范围" align="center">
                 <template v-slot:edit="scope">
                   <el-input v-model="scope.row.errorRange"></el-input>
                 </template>
               </ux-table-column>
-              <ux-table-column field="isAssociated" min-width="80" title="是否关联判读规则">
+              <ux-table-column field="isAssociated" min-width="80" title="是否被关联判读" align="center">
                 <template v-slot="{row}">
                   <template v-if="row.hasChild">
                     <span>未关联</span>
@@ -212,7 +212,7 @@
                   </el-switch>
                 </template>
               </ux-table-column>
-              <ux-table-column field="status" min-width="60" title="是否启用">
+              <ux-table-column field="status" min-width="60" title="是否启用"  align="center">
                 <template v-slot="{row}">
                   <template v-if="row.hasChild">
                     <span>默认</span>
@@ -226,7 +226,7 @@
                   </template>
                 </template>
               </ux-table-column>
-              <ux-table-column min-width="160" title="关联判读规则">
+              <ux-table-column min-width="140" title="关联判读规则"  align="center">
                 <template v-slot="{row}">
                   <template v-if="row.isAssociated">
                     <el-button @click="addAssociated(row)">新增关联</el-button>
@@ -241,7 +241,7 @@
                   </template>
                 </template>
               </ux-table-column>
-              <ux-table-column title="操作" width="180">
+              <ux-table-column title="操作" width="180"  align="center">
                 <template v-slot="{ row, rowIndex }">
                   <el-button v-if="!row.hasChild" :loading="row.loading" @click="saveEvent(row, rowIndex)">{{
                       row.loading ? '保存中' : '保存'

@@ -37,7 +37,7 @@
           :rows="4"
           readonly
           style="width:800px"
-          :value="task.dutyLog || '无'"
+          :value="task.dutyLog"
         >
         </el-input>
       </el-descriptions-item>
@@ -57,7 +57,7 @@
       <el-descriptions
         class="description"
         title="数传数据详情"
-        :column="4">
+        :column="3">
         <el-descriptions-item v-if="task.datFilePath" :span="3" label="文件名">
           {{ task.datFilePath.substr(task.datFilePath.lastIndexOf('/') + 1) }}
         </el-descriptions-item>
@@ -70,7 +70,7 @@
           {{ (task.datFileSize / 1024 / 1024).toFixed(2) }}MB
         </el-descriptions-item>
         <el-descriptions-item label="预计文件大小">
-          {{ task.actualDuration * task.codeRate * 0.125 || '未知' }}MB
+          {{ task.actualDuration * task.codeRate ? task.actualDuration * task.codeRate* 0.125 + 'MB' : '未知' }}
         </el-descriptions-item>
         <el-descriptions-item label="处理情况">
           <span v-if="task.datFileParseFlag===enums.datFileParseFlag.NOT_HANDLE.value" style="color: darkred">

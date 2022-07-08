@@ -90,11 +90,12 @@
             />
           </el-form-item>
           
-          <el-form-item label="数传码数率(Mbps)" required>
+          <el-form-item label="数传码速率(Mbps)" required>
             <el-select 
               filterable
               allow-create
               default-first-option
+              placeholder="请输入数值"
               v-model="currentTask.codeRate"
             >
               <el-option
@@ -239,28 +240,7 @@ export default {
         satellites: [],
         templates: [],
         stations: [],
-        codeRates:[
-          {
-            id: 4,
-            label: '4'
-          },
-          {
-            id: 10,
-            label: '10'
-          },
-          {
-            id: 25,
-            label: '25'
-          },
-          {
-            id: 300,
-            label: '300'
-          },
-          {
-            id: 450,
-            label: '450'
-          },
-        ]
+        codeRates: []
       },
       currentTask: {},
       isShowButton: true
@@ -271,6 +251,7 @@ export default {
     this.getStationOptions()
     this.$EventBus.$on('showDataTransmissionTaskEditDialog', async (task) => {
       await this.getInstructionTemplates()
+      this.option.codeRates = this.satellite.codeRateConfig && JSON.parse(this.satellite.codeRateConfig)
       this.mode = 'create'
       this.currentTask = {
         satelliteId: this.satellite.id
@@ -279,6 +260,7 @@ export default {
         this.mode = 'update'
         let tempTask = this.$objectUtil.deepClone(task)
         this.$set(this, 'currentTask', tempTask)
+        this.currentTask.codeRate = this.currentTask.codeRate?.toFixed(2)
         /* 恢复设置 */
         if (tempTask.stationId) {
           this.currentTask.targetId = tempTask.stationId
@@ -399,12 +381,17 @@ export default {
       let {
         telemetryPlan,
         templateId,
-        targetId
+        targetId,
       } = this.currentTask
       this.currentTask.satelliteId = this.satellite.id
       this.currentTask.telemetryPlanId = telemetryPlan?.id
       this.currentTask.stationId = targetId
-
+      this.currentTask.codeRate = parseFloat(this.currentTask.codeRate).toFixed(2)
+      if(this.currentTask.codeRate === 'NaN') {
+        this.$message.warning('码速率仅支持数值')
+        this.currentTask.codeRate = null
+        return
+      }
       let task = {
         isNeedInstruction: this.currentTask.isNeedInstruction,
         dataTransmissionTask: this.currentTask,

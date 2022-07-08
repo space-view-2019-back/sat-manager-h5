@@ -91,6 +91,26 @@
               </el-col>
             </el-row>
           </el-form-item>
+          <el-form-item>
+            <el-row>
+              <el-col :span="4">数传码速率(Mbps)</el-col>
+              <el-col :span="20">
+                <el-select 
+                  filterable
+                  allow-create
+                  default-first-option
+                  v-model="template.codeRate"
+                >
+                  <el-option
+                    v-for="item in codeRates"
+                    :key="item.id"
+                    :label="item.label"
+                    :value="item.id"
+                  />
+                </el-select>
+              </el-col>
+            </el-row>
+          </el-form-item>
         </el-form>
 
         <!-- 模板指令详情设定 -->
@@ -142,8 +162,10 @@ export default {
         options: [], // 模板的可选项
         timeType: 1, // 模板时间类型 1-任务时长 2-结束时间
         startTime: null, // 任务开始时间
-        endTime: null // 任务结束时间
+        endTime: null, // 任务结束时间
+        codeRate: null // 数传码速率
       },
+      codeRates: [], //码速率可选
       setting: {
         taskRow: {},
         telemetryPlanId: null,
@@ -156,7 +178,8 @@ export default {
     this.$EventBus.$on('showDataTransmissionSetting', async (taskRow) => {
       /* 重置数据 */
       this.resetData()
-
+      this.codeRates = this.satellite.codeRateConfig && JSON.parse(this.satellite.codeRateConfig)
+      this.template.codeRate = this.codeRate && this.codeRates[0]?.id
       this.isLoading = true
       let tempTaskRow = this.$objectUtil.deepClone(taskRow)
       this.setting.taskRow = tempTaskRow
