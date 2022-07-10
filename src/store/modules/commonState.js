@@ -1,9 +1,10 @@
-import { getAllStorage, setStorage } from 'utils/satelliteStorage'
+import storageUtil from '@/utils/storageUtil'
 
+const SATELLITE_KEY = 'satellite'
 export default {
   namespaced: true,
   state: {
-    satellite: getAllStorage() || {}, // 当前选择的卫星
+    satellite: storageUtil.getLocalStorage(SATELLITE_KEY), // 当前选择的卫星
     routers: {} // 当前路由
   },
   mutations: {
@@ -13,7 +14,7 @@ export default {
   },
   actions: {
     async setSatellite ({ commit }, satellite) {
-      await setStorage(satellite)
+      await storageUtil.setLocalStorage(SATELLITE_KEY, satellite)
       commit('SET_SATELLITE', satellite)
     }
   },

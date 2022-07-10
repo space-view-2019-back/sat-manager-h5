@@ -1,5 +1,4 @@
 import { mapGetters } from 'vuex'
-import store from 'store/store'
 // 需要动态更改文档标题的页面
 const path = ['/instructionSend', '/instructionGenerator', '/realTimeTelemetry', '/paramQuery', '/dataManager']
 
@@ -13,7 +12,7 @@ export default {
     }
   },
   computed: {
-    ...mapGetters(['satelliteInfo'])
+    ...mapGetters(['satellite'])
   },
   mounted () {
     this.documentPath = this.$route.path
@@ -24,7 +23,7 @@ export default {
       this.documentPath = to.path
       this.documentName = to.name
     },
-    satelliteInfo (newData) {
+    satellite (newData) {
       if (path.includes(this.documentPath) && newData) {
         window.document.title = this.documentName + ' | ' + newData.cnName
       }

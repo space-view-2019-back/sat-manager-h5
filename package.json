@@ -18,7 +18,7 @@
     "core-js": "^3.17.2",
     "crypto-js": "^4.1.1",
     "echarts": "^5.2.1",
-    "element-ui": "^2.15.6",
+    "element-ui": "^2.15.9",
     "file-saver": "^2.0.5",
     "gcoord": "^0.3.2",
     "geojson-rewind": "^0.3.1",

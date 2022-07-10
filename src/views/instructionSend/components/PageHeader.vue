@@ -6,7 +6,7 @@
       <div class="operate-div">
         <!-- Tcp管理  -->
         <el-link
-          v-if="permissions.includes(`${menu.id}:tcpManage`) && satellite && currentPlan"
+          v-if="auth('tcpManage',$route,satellite) && satellite && currentPlan"
           type="primary"
           @click="showTcpManageDialog">
           Tcp管理
@@ -14,7 +14,7 @@
 
         <!-- 地面站切换 -->
         <PlanStationSelect
-          v-if="permissions.includes(`${menu.id}:stationManage`) && satellite && currentPlan"
+          v-if="auth('stationManage',$route,satellite) && satellite && currentPlan"
           ref="planStationSelect"
           class="plan-station-select"
           :satellite-id="satellite.id"
@@ -51,16 +51,10 @@ import PlanStationSelect from './PlanStationSelect'
 import TcpManageDialog from './TcpManageDialog'
 import StationModel from 'api/sat-station/StationModel'
 import SatelliteModel from 'api/sat-satellite/SatelliteModel'
+import authMixin from '@/mixins/authMixin'
 
 export default {
-  props: {
-    menu: {
-      type: Object
-    },
-    permissions: {
-      type: Array
-    }
-  },
+  mixins: [authMixin],
   components: {
     PageHeader,
     PlanSelectPage,
@@ -68,13 +62,10 @@ export default {
     TcpManageDialog
   },
   data () {
-    return {
-    }
+    return {}
   },
   methods: {
     async onSatelliteChange (satellite) {
-      /* 设置Vuex中的当前卫星 */
-      store.commit('instructionSend/SET_SATELLITE', satellite)
       /* 获取新卫星的上一圈测控圈次或当前正过境测控圈次 */
       let promise = await SatelliteModel.preTelemetryPlan(satellite.id)
       let planInfo = promise.data.info
@@ -113,7 +104,7 @@ export default {
   },
   computed: {
     ...mapState({
-      satellite: state => state.instructionSend.satellite,
+      satellite: state => state.commonState.satellite,
       currentPlan: state => state.instructionSend.currentPlan
     })
   }
@@ -130,7 +121,10 @@ export default {
   .operate-div {
     position: absolute;
     right: 20px;
-    top: 2px
+    top: 6px;
+    display: flex;
+    align-items: center;
+    height: 40px;
   }
 
   /* 地面站选择 */

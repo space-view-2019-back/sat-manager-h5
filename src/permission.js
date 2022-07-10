@@ -10,9 +10,6 @@ router.beforeEach(async (to, from, next) => {
   /* 进度条显示 */
   NProgress.start()
 
-  /* 校验路由是否存在 */
-  checkUnknownRouter(to, next)
-
   /* 变更页面标题为跳转到的页面 */
   document.title = to.name || '未知页面'
 
@@ -21,6 +18,17 @@ router.beforeEach(async (to, from, next) => {
 
   /* 权限校验->用户已登录逻辑 */
   if (auth.getToken()) {
+    /* 缓存中无用户信息重新获取用户信息后跳转页面，重新触发登录拦截 */
+    if (!store.state.user.id) {
+      store.dispatch('user/GetInfo').then(() => {
+        next({ path: toPath })
+      })
+      return
+    }
+
+    /* 校验路由是否存在 */
+    checkUnknownRouter(to, next)
+
     /* 若用于已处于登录状态，访问登录页直接跳转回首页 */
     if (toPath === '/login') {
       next({ path: '/' })
@@ -30,14 +38,6 @@ router.beforeEach(async (to, from, next) => {
     /* 除“登录页”以外的白名单直接放行 */
     if (whiteList.indexOf(toPath) !== -1) {
       next()
-      return
-    }
-
-    /* 缓存中无用户信息重新获取用户信息后跳转页面，重新触发登录拦截 */
-    if (!store.state.user.id) {
-      store.dispatch('user/GetInfo').then(() => {
-        next({ path: toPath })
-      })
       return
     }
 

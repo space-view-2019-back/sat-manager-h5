@@ -8,8 +8,6 @@
     <!-- 任务规划条件 -->
     <condition-bar
       v-if="isMounted"
-      :menu="menu"
-      :permissions="permissions"
       class="condition-bar"
     />
 
@@ -40,14 +38,6 @@ export default {
     DataTable,
     HandleConfigDialog,
     DetailDialog
-  },
-  props: {
-    menu: {
-      type: Object
-    },
-    permissions: {
-      type: Array
-    }
   },
   data () {
     return {

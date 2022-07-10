@@ -45,7 +45,7 @@
     </div>
 
     <el-button
-      v-if="permissions.includes(`${menu.id}:manage`)&&condition.taskType === enums.taskType.TELEMETRY_PLAN.value"
+      v-if="auth('manage',$route,satellite) && condition.taskType === enums.taskType.TELEMETRY_PLAN.value"
       size="small"
       type="primary"
       style="margin-right: 10px"
@@ -54,7 +54,7 @@
     </el-button>
 
     <el-button
-      v-if="permissions.includes(`${menu.id}:manage`)&&condition.taskType === enums.taskType.TELEMETRY_PLAN.value && !isMergeMode"
+      v-if="auth('manage',$route,satellite) && condition.taskType === enums.taskType.TELEMETRY_PLAN.value && !isMergeMode"
       size="small"
       type="primary"
       style="margin-right: 10px"
@@ -71,7 +71,7 @@
     </el-button>
 
     <el-button
-      v-if="permissions.includes(`${menu.id}:manage`)"
+      v-if="auth('manage',$route,satellite)"
       size="small"
       type="primary"
       style="margin-right: 40px"
@@ -85,16 +85,10 @@
 import store from 'store/store'
 import { mapState } from 'vuex'
 import enums from 'views/businessManagement/taskManagement/enums/enums'
+import authMixin from '@/mixins/authMixin'
 
 export default {
-  props: {
-    menu: {
-      type: Object
-    },
-    permissions: {
-      type: Array
-    }
-  },
+  mixins: [authMixin],
   data () {
     return {
       enums: enums,
@@ -160,7 +154,7 @@ export default {
   },
   computed: {
     ...mapState({
-      satellite: state => state.taskManagement.satellite
+      satellite: state => state.commonState.satellite
     })
   },
   watch: {
@@ -186,7 +180,6 @@ export default {
   display: flex;
   flex-shrink: 0;
   align-items: center;
-  //box-shadow: 0 2px 12px 0 rgba(0, 0, 0, 0.1);
   border: 1px solid #ebeef5;
   background-color: #FFF;
   margin-top: 3px;

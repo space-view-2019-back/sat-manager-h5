@@ -64,11 +64,13 @@ export default {
   },
   /**
    * 查询用户拥有权限的的星座卫星信息
+   * @param menuId 可选，若传入，则传入对应页面用户拥有权限的星座卫星信息
    */
-  queryAuthedSatelliteGroup () {
+  queryAuthedSatelliteGroup (menuId = null) {
     return axios.post(
-      `${globalVariable.baseUrl.satManager}/sat-user/user/queryAuthedSatelliteGroup`,
-      {}
+      `${globalVariable.baseUrl.satManager}/sat-user/user/queryAuthedSatelliteGroup`, {
+        menuId: menuId
+      }
     )
   },
   /**
@@ -125,11 +127,11 @@ export default {
   /**
    * 根据角色名称查询角色用户
    */
-  getUsersByRoleName (roleName) {
+  getUsersByRoleName (satelliteId, roleName) {
     return axios.post(
-      `${globalVariable.baseUrl.satManager}/sat-user/user/getUsersByRoleName`,
-      {
-        roleName
+      `${globalVariable.baseUrl.satManager}/sat-user/user/getUsersByRoleName`, {
+        satelliteId: satelliteId,
+        roleName: roleName
       }
     )
   },

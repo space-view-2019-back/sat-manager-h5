@@ -1,11 +1,7 @@
 <template>
   <div class="instruction-send__main-container">
     <!-- 星座选择头 -->
-    <page-header
-      class="constellation-container"
-      :menu="menu"
-      :permissions="permissions"
-    />
+    <page-header class="constellation-container"/>
 
     <!-- 遥测内容container -->
     <div class="telemetry-container">
@@ -27,18 +23,10 @@
     <!-- 指令内容container -->
     <div class="instruction-container">
       <!-- 指令选择框 -->
-      <InstructionChose
-        class="instruction-chose"
-        :menu="menu"
-        :permissions="permissions"
-      />
+      <InstructionChose class="instruction-chose"/>
 
       <!-- 指令进度队列 -->
-      <SendTimeLine
-        class="send-time-line"
-        :menu="menu"
-        :permissions="permissions"
-      />
+      <SendTimeLine class="send-time-line"/>
     </div>
   </div>
 </template>
@@ -53,14 +41,6 @@ import SendTimeLine from './components/SendTimeline'
 import store from 'store/store'
 
 export default {
-  props: {
-    menu: {
-      type: Object
-    },
-    permissions: {
-      type: Array
-    }
-  },
   components: {
     PageHeader,
     TaskProgress,

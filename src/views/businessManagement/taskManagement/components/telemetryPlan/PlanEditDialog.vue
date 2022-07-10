@@ -232,7 +232,7 @@ export default {
       this.option.satellites = satelliteOptions
     },
     async getCaretakerOptions () {
-      let promise = await UserModel.getUsersByRoleName('运管人员')
+      let promise = await UserModel.getUsersByRoleName(this.satellite.id, '运管人员')
       this.option.caretakers = promise.data.info
     },
     async getStationOptions () {
@@ -426,7 +426,7 @@ export default {
   },
   computed: {
     ...mapState({
-      satellite: state => state.taskManagement.satellite
+      satellite: state => state.commonState.satellite
     })
   }
 }

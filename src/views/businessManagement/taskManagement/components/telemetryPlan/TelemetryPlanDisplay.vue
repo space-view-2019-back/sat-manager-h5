@@ -87,7 +87,7 @@
       </u-table-column>
 
       <u-table-column
-        v-if="permissions.includes(`${menu.id}:manage`)"
+        v-if="auth('manage',$route,satellite)"
         label="任务详情" align="center" min-width="80">
         <template slot-scope="{row}">
           <el-link type="primary" @click="showDetailDialog(row)">查看详情</el-link>
@@ -95,7 +95,7 @@
       </u-table-column>
 
       <u-table-column
-        v-if="permissions.includes(`${menu.id}:manage`)"
+        v-if="auth('manage',$route,satellite)"
         align="center" label="操作" min-width="95">
         <template slot-scope="scope">
           <el-button type="primary" @click="editTelemetryPlan(scope.row)">管理</el-button>
@@ -133,8 +133,10 @@ import PlanMergeDialog from './PlanMergeDialog'
 import UploadInstructionDialog from './UploadInstructionDialog'
 import TaskPlanModel from 'api/sat-task/TaskPlanModel'
 import heightMinix from 'utils/heightMinix'
+import authMixin from '@/mixins/authMixin'
 
 export default {
+  mixins: [authMixin, heightMinix],
   components: {
     TableExpandBlock,
     PlanEditDialog,
@@ -142,19 +144,12 @@ export default {
     PlanMergeDialog,
     UploadInstructionDialog
   },
-  mixins: [heightMinix],
   props: {
     defaultPageHeight: {
       type: Number,
       default: () => {
         return 0
       }
-    },
-    menu: {
-      type: Object
-    },
-    permissions: {
-      type: Array
     }
   },
   data () {
@@ -263,7 +258,7 @@ export default {
   },
   computed: {
     ...mapState({
-      satellite: state => state.taskManagement.satellite,
+      satellite: state => state.commonState.satellite,
       condition: state => state.taskManagement.condition
     }),
     getTableHeight () {

@@ -61,14 +61,6 @@ import SubscribeModel from 'api/sat-user/SubscribeModel'
 import { isArray } from 'xe-utils'
 
 export default {
-  props: {
-    menu: {
-      type: Object
-    },
-    permissions: {
-      type: Array
-    }
-  },
   data () {
     const example1 = {
       content: '准备起飞了'

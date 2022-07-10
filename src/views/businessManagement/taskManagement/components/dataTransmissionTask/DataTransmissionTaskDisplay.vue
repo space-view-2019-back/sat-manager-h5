@@ -66,7 +66,7 @@
       <u-table-column align="center" label="描述" min-width="210" prop="description"/>
 
       <u-table-column
-        v-if="permissions.includes(`${menu.id}:manage`)"
+        v-if="auth('manage',$route,satellite)"
         align="center"
         label="任务详情"
         min-width="80">
@@ -80,7 +80,7 @@
       </u-table-column>
 
       <u-table-column
-        v-if="permissions.includes(`${menu.id}:manage`)"
+        v-if="auth('manage',$route,satellite)"
         align="center"
         label="操作"
         min-width="90">
@@ -117,9 +117,11 @@ import arrayUtil from 'utils/arrayUtil'
 import DetailDialog from './DetailDialog'
 import TaskEditDialog from './TaskEditDialog'
 import DataTransmissionTaskModel from 'api/sat-task/DataTransmissionTaskModel'
+import authMixin from '@/mixins/authMixin'
 import heightMinix from 'utils/heightMinix'
 
 export default {
+  mixins: [authMixin, heightMinix],
   components: {
     DetailDialog,
     TaskEditDialog
@@ -130,15 +132,8 @@ export default {
       default: () => {
         return 0
       }
-    },
-    menu: {
-      type: Object
-    },
-    permissions: {
-      type: Array
     }
   },
-  mixins: [heightMinix],
   data () {
     return {
       enums: enums,
@@ -197,7 +192,7 @@ export default {
   },
   computed: {
     ...mapState({
-      satellite: state => state.taskManagement.satellite,
+      satellite: state => state.commonState.satellite,
       condition: state => state.taskManagement.condition
     }),
     getTableHeight () {

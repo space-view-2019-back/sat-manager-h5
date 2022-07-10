@@ -39,11 +39,7 @@
     </template>
 
     <!-- 测控圈次设置 -->
-    <telemetry-plan-setting
-      v-if="satellite"
-      :menu="menu"
-      :permissions="permissions"
-    />
+    <telemetry-plan-setting v-if="satellite"/>
 
     <!-- 数传任务设置 -->
     <data-transmission-task-setting v-if="satellite"/>
@@ -63,14 +59,6 @@ import TelemetryPlanSetting from './components/settingDialog/TelemetryPlanSettin
 import DataTransmissionTaskSetting from './components/settingDialog/DataTransmissionTaskSetting'
 
 export default {
-  props: {
-    menu: {
-      type: Object
-    },
-    permissions: {
-      type: Array
-    }
-  },
   components: {
     PageHeader,
     ConditionBar,

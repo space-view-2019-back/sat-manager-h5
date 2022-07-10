@@ -18,30 +18,20 @@
       <instruction-sequence/>
 
       <!-- 已选指令 -->
-      <instruction-selected
-        ref="instructionSelected"
-        :menu="menu"
-        :permissions="permissions"
-      />
+      <instruction-selected ref="instructionSelected"/>
     </div>
   </div>
 </template>
 
 <script>
 import { mapState } from 'vuex'
+import authMixin from '@/mixins/authMixin'
 import InstructionPicker from 'components/InstructionPicker'
 import InstructionSelected from './InstructionSelected'
 import InstructionSequence from 'components/InstructionSequence'
 
 export default {
-  props: {
-    menu: {
-      type: Object
-    },
-    permissions: {
-      type: Array
-    }
-  },
+  mixins: [authMixin],
   components: {
     InstructionSequence,
     InstructionSelected,
@@ -57,13 +47,13 @@ export default {
   },
   computed: {
     ...mapState({
-      satellite: state => state.instructionSend.satellite
+      satellite: state => state.commonState.satellite
     }),
     getInsChoseTableHeight () {
       return document.body.offsetHeight * 0.595 - 95
     },
     isShowInstructionContent () {
-      return this.permissions.includes(`${this.menu.id}:manage`)
+      return this.auth('manage', this.$route, this.satellite)
     }
   }
 }

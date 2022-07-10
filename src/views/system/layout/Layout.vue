@@ -14,7 +14,7 @@
 
       <!-- 页面内容container -->
       <el-main class="app__main">
-        <router-view ref="contentContainer" :menu="menu" :permissions="permissions"/>
+        <router-view ref="contentContainer"/>
       </el-main>
     </el-container>
 
@@ -71,7 +71,6 @@ export default {
   },
   computed: {
     ...mapState({
-      permissions: state => state.user.permissions,
       isCollapse: state => state.sidebar.isCollapse
     })
   }
