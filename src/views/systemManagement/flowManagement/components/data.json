@@ -1,0 +1,1230 @@
+{
+  "code": 0,
+  "msg": "success",
+  "data": {
+    "description": "当你所在的群组内有人@你时，自动通过飞书捷径向你发送一条备忘消息。一次性集中处理零散消息，不再眼👁神回复",
+    "items": [
+      {
+        "behavior": {
+          "behaviorId": "6909068913447878658",
+          "behaviorName": "@我的群聊消息",
+          "behaviors": [
+            {
+              "behaviorId": "6909068913447878658",
+              "behaviorName": "@我的群聊消息",
+              "behaviorType": 258,
+              "description": "收到@我的群聊消息时（仅支持文本消息）",
+              "form": [
+                {
+                  "dependOut": false,
+                  "effect": false,
+                  "formId": "chatGroupID",
+                  "hint": "",
+                  "isRequired": true,
+                  "multi": true,
+                  "placeholder": "",
+                  "readonly": false,
+                  "rest": "",
+                  "rules": ["required"],
+                  "title": "选择群组",
+                  "type": "chatGroupNew",
+                  "value": "{\"inOrg\":true,\"outOrg\":true,\"assign\":false,\"assignData\":[]}"
+                },
+                {
+                  "dependOut": false,
+                  "effect": false,
+                  "formId": "chatFromID",
+                  "hint": "",
+                  "isRequired": false,
+                  "multi": true,
+                  "payload": { "dependForm": [{ "formId": "chatGroupID", "title": "选择群组" }] },
+                  "placeholder": "",
+                  "readonly": false,
+                  "rest": "",
+                  "rules": [],
+                  "title": "发送人",
+                  "type": "contactNew",
+                  "value": "{\"inOrg\":true,\"outOrg\":true,\"assign\":false,\"assignData\":[]}"
+                },
+                {
+                  "dependOut": false,
+                  "effect": false,
+                  "formId": "chatKeywords",
+                  "hint": "",
+                  "isRequired": false,
+                  "placeholder": "输入关键字",
+                  "readonly": false,
+                  "rest": "",
+                  "rules": [],
+                  "title": "消息内容包含关键字",
+                  "type": "keywords",
+                  "value": ""
+                }
+              ],
+              "role": 1
+            },
+            {
+              "behaviorId": "6909068913527537665",
+              "behaviorName": "@机器人的群聊消息",
+              "behaviorType": 259,
+              "description": "当机器人收到@的群聊消息时触发",
+              "form": [
+                {
+                  "dependOut": false,
+                  "effect": false,
+                  "formId": "chatGroupID",
+                  "hint": "",
+                  "isRequired": true,
+                  "multi": true,
+                  "placeholder": "",
+                  "readonly": false,
+                  "rest": "",
+                  "rules": ["required"],
+                  "title": "选择群组",
+                  "type": "chatGroupNew",
+                  "value": ""
+                },
+                {
+                  "dependOut": false,
+                  "effect": false,
+                  "formId": "imChatMentionedRobot",
+                  "hint": "",
+                  "isRequired": true,
+                  "payload": { "dependForm": [{ "formId": "chatGroupID", "title": "选择群组" }] },
+                  "placeholder": "",
+                  "readonly": false,
+                  "rest": "",
+                  "rules": ["required"],
+                  "title": "机器人",
+                  "type": "asyncSelectMulti",
+                  "value": ""
+                },
+                {
+                  "dependOut": false,
+                  "effect": false,
+                  "formId": "chatFromID",
+                  "hint": "",
+                  "isRequired": false,
+                  "multi": true,
+                  "payload": { "dependForm": [{ "formId": "chatGroupID", "title": "选择群组" }] },
+                  "placeholder": "",
+                  "readonly": false,
+                  "rest": "",
+                  "rules": [],
+                  "title": "发送人",
+                  "type": "contactNew",
+                  "value": ""
+                },
+                {
+                  "dependOut": false,
+                  "effect": false,
+                  "formId": "chatKeywords",
+                  "hint": "",
+                  "isRequired": false,
+                  "placeholder": "输入关键字",
+                  "readonly": false,
+                  "rest": "",
+                  "rules": [],
+                  "title": "消息内容包含关键字",
+                  "type": "keywords",
+                  "value": ""
+                }
+              ],
+              "role": 1
+            },
+            {
+              "behaviorId": "6909068913661739009",
+              "behaviorName": "单聊消息",
+              "behaviorType": 257,
+              "description": "收到单聊消息时（仅支持文本消息）",
+              "form": [
+                {
+                  "dependOut": false,
+                  "effect": false,
+                  "formId": "chatFromID",
+                  "hint": "",
+                  "isRequired": true,
+                  "multi": true,
+                  "placeholder": "",
+                  "readonly": false,
+                  "rest": "",
+                  "rules": ["required"],
+                  "title": "发送人",
+                  "type": "contactNew",
+                  "value": ""
+                },
+                {
+                  "dependOut": false,
+                  "effect": false,
+                  "formId": "chatKeywords",
+                  "hint": "",
+                  "isRequired": false,
+                  "placeholder": "输入关键字",
+                  "readonly": false,
+                  "rest": "",
+                  "rules": [],
+                  "title": "消息内容包含关键字",
+                  "type": "keywords",
+                  "value": ""
+                }
+              ],
+              "role": 1
+            },
+            {
+              "behaviorId": "6909068913254858753",
+              "behaviorName": "红包消息",
+              "behaviorType": 256,
+              "description": "我所在的群内有成员发红包",
+              "form": [
+                {
+                  "dependOut": false,
+                  "effect": false,
+                  "formId": "chatGroupID",
+                  "hint": "",
+                  "isRequired": true,
+                  "multi": true,
+                  "placeholder": "",
+                  "readonly": false,
+                  "rest": "{\"disableInOrg\":false,\"disableOutOrg\":true}",
+                  "rules": ["required"],
+                  "title": "选择群组",
+                  "type": "chatGroupNew",
+                  "value": ""
+                }
+              ],
+              "role": 1
+            }
+          ]
+        },
+        "group": {
+          "groupDescription": "",
+          "groupIcon": "http://sf1-ttcdn-tos.pstatp.com/obj/appbuilder/icon/lark_flow_message.png",
+          "groupId": "6909068912944562178",
+          "groupName": "飞书消息",
+          "groupNumber": 0,
+          "groupTheme": "#3370ff",
+          "groupType": 3
+        },
+        "stepId": "t",
+        "type": "card"
+      },
+      {
+        "items": [
+          [
+            {
+              "form": {
+                "filters": "[[{\"variable\":\"{{t.chatFromName}}\",\"condition\":\"contains\",\"value\":\"as\"}]]"
+              },
+              "stepId": "front1591656985695469",
+              "type": "filter"
+            },
+            {
+              "items": [
+                [
+                  {
+                    "form": { "filters": "[]" },
+                    "stepId": "front1731656986520735",
+                    "type": "filter"
+                  }
+                ],
+                [
+                  {
+                    "form": { "filters": "[]" },
+                    "stepId": "front1751656986520735",
+                    "type": "filter"
+                  }
+                ]
+              ],
+              "stepId": "front1721656986520735",
+              "type": "route"
+            },
+            {
+              "behavior": {
+                "behaviorId": "6909068913158520834",
+                "behaviorName": "通过飞书捷径机器人发送消息",
+                "behaviors": [
+                  {
+                    "behaviorId": "6909068913087152130",
+                    "behaviorName": "自定义机器人发消息",
+                    "behaviorType": 90,
+                    "description": "通过自定义机器人发送消息",
+                    "form": [
+                      {
+                        "dependOut": false,
+                        "effect": false,
+                        "formId": "chatToHeadline",
+                        "hint": "",
+                        "isRequired": false,
+                        "placeholder": "",
+                        "readonly": false,
+                        "rest": "",
+                        "rules": [],
+                        "title": "消息标题",
+                        "type": "template",
+                        "value": ""
+                      },
+                      {
+                        "dependOut": false,
+                        "effect": false,
+                        "formId": "chatToContent",
+                        "hint": "",
+                        "isRequired": true,
+                        "placeholder": "",
+                        "readonly": false,
+                        "rest": "",
+                        "rules": ["required"],
+                        "title": "消息内容",
+                        "type": "template",
+                        "value": ""
+                      },
+                      {
+                        "dependOut": false,
+                        "effect": false,
+                        "formId": "imChatToCustomRobot",
+                        "hint": "",
+                        "isRequired": true,
+                        "placeholder": "请选择自定义机器人",
+                        "readonly": false,
+                        "rest": "{\"account\":{\"addText\":\"添加机器人\"}}",
+                        "rules": ["required"],
+                        "title": "自定义机器人",
+                        "type": "account",
+                        "value": ""
+                      },
+                      {
+                        "dependOut": false,
+                        "effect": false,
+                        "formId": "imChatToCustomReceiver",
+                        "hint": "",
+                        "isRequired": true,
+                        "payload": {
+                          "dependForm": [
+                            { "formId": "imChatToCustomRobot", "title": "自定义机器人" }
+                          ]
+                        },
+                        "placeholder": "请选择发送人",
+                        "readonly": false,
+                        "rest": "",
+                        "rules": ["required"],
+                        "title": "发送至",
+                        "type": "asyncSelect",
+                        "value": ""
+                      },
+                      {
+                        "dependOut": false,
+                        "effect": false,
+                        "formId": "chatToButton",
+                        "hint": "",
+                        "isRequired": false,
+                        "placeholder": "",
+                        "readonly": false,
+                        "rest": "",
+                        "rules": [],
+                        "title": "消息按钮",
+                        "type": "addButton",
+                        "value": "{\"url\":\"\",\"title\":\"\"}"
+                      }
+                    ],
+                    "role": 2
+                  },
+                  {
+                    "behaviorId": "6909068913158520834",
+                    "behaviorName": "通过飞书捷径机器人发送消息",
+                    "behaviorType": 1,
+                    "description": "通过飞书捷径机器人给自己发送消息",
+                    "form": [
+                      {
+                        "dependOut": false,
+                        "effect": false,
+                        "formId": "chatToHeadline",
+                        "hint": "",
+                        "isRequired": false,
+                        "placeholder": "",
+                        "readonly": false,
+                        "rest": "",
+                        "rules": [],
+                        "title": "消息标题",
+                        "type": "template",
+                        "value": ""
+                      },
+                      {
+                        "dependOut": false,
+                        "effect": false,
+                        "formId": "chatToContent",
+                        "hint": "",
+                        "isRequired": true,
+                        "placeholder": "",
+                        "readonly": false,
+                        "rest": "",
+                        "rules": ["required"],
+                        "title": "消息内容",
+                        "type": "template",
+                        "value": "asas"
+                      },
+                      {
+                        "dependOut": false,
+                        "effect": false,
+                        "formId": "chatToButton",
+                        "hint": "",
+                        "isRequired": false,
+                        "placeholder": "",
+                        "readonly": false,
+                        "rest": "",
+                        "rules": [],
+                        "title": "消息按钮",
+                        "type": "addButton",
+                        "value": "{\"url\":\"\",\"title\":\"\"}"
+                      }
+                    ],
+                    "role": 2
+                  }
+                ]
+              },
+              "group": {
+                "groupDescription": "",
+                "groupIcon": "http://sf1-ttcdn-tos.pstatp.com/obj/appbuilder/icon/lark_flow_message.png",
+                "groupId": "6909068912944562178",
+                "groupName": "飞书消息",
+                "groupNumber": 0,
+                "groupTheme": "#3370ff",
+                "groupType": 3
+              },
+              "stepId": "front71657068193487",
+              "type": "card"
+            },
+            {
+              "items": [
+                [
+                  { "form": { "filters": "[]" }, "stepId": "front91657068195263", "type": "filter" }
+                ],
+                [
+                  {
+                    "form": { "filters": "[]" },
+                    "stepId": "front111657068195263",
+                    "type": "filter"
+                  }
+                ]
+              ],
+              "stepId": "front81657068195263",
+              "type": "route"
+            }
+          ],
+          [
+            { "form": { "filters": "[]" }, "stepId": "front1611656985695469", "type": "filter" },
+            {
+              "behavior": {
+                "behaviorId": "6909068913158520834",
+                "behaviorName": "通过飞书捷径机器人发送消息",
+                "behaviors": [
+                  {
+                    "behaviorId": "6909068913087152130",
+                    "behaviorName": "自定义机器人发消息",
+                    "behaviorType": 90,
+                    "description": "通过自定义机器人发送消息",
+                    "form": [
+                      {
+                        "dependOut": false,
+                        "effect": false,
+                        "formId": "chatToHeadline",
+                        "hint": "",
+                        "isRequired": false,
+                        "placeholder": "",
+                        "readonly": false,
+                        "rest": "",
+                        "rules": [],
+                        "title": "消息标题",
+                        "type": "template",
+                        "value": ""
+                      },
+                      {
+                        "dependOut": false,
+                        "effect": false,
+                        "formId": "chatToContent",
+                        "hint": "",
+                        "isRequired": true,
+                        "placeholder": "",
+                        "readonly": false,
+                        "rest": "",
+                        "rules": ["required"],
+                        "title": "消息内容",
+                        "type": "template",
+                        "value": ""
+                      },
+                      {
+                        "dependOut": false,
+                        "effect": false,
+                        "formId": "imChatToCustomRobot",
+                        "hint": "",
+                        "isRequired": true,
+                        "placeholder": "请选择自定义机器人",
+                        "readonly": false,
+                        "rest": "{\"account\":{\"addText\":\"添加机器人\"}}",
+                        "rules": ["required"],
+                        "title": "自定义机器人",
+                        "type": "account",
+                        "value": ""
+                      },
+                      {
+                        "dependOut": false,
+                        "effect": false,
+                        "formId": "imChatToCustomReceiver",
+                        "hint": "",
+                        "isRequired": true,
+                        "payload": {
+                          "dependForm": [
+                            { "formId": "imChatToCustomRobot", "title": "自定义机器人" }
+                          ]
+                        },
+                        "placeholder": "请选择发送人",
+                        "readonly": false,
+                        "rest": "",
+                        "rules": ["required"],
+                        "title": "发送至",
+                        "type": "asyncSelect",
+                        "value": ""
+                      },
+                      {
+                        "dependOut": false,
+                        "effect": false,
+                        "formId": "chatToButton",
+                        "hint": "",
+                        "isRequired": false,
+                        "placeholder": "",
+                        "readonly": false,
+                        "rest": "",
+                        "rules": [],
+                        "title": "消息按钮",
+                        "type": "addButton",
+                        "value": "{\"url\":\"\",\"title\":\"\"}"
+                      }
+                    ],
+                    "role": 2
+                  },
+                  {
+                    "behaviorId": "6909068913158520834",
+                    "behaviorName": "通过飞书捷径机器人发送消息",
+                    "behaviorType": 1,
+                    "description": "通过飞书捷径机器人给自己发送消息",
+                    "form": [
+                      {
+                        "dependOut": false,
+                        "effect": false,
+                        "formId": "chatToHeadline",
+                        "hint": "",
+                        "isRequired": false,
+                        "placeholder": "",
+                        "readonly": false,
+                        "rest": "",
+                        "rules": [],
+                        "title": "消息标题",
+                        "type": "template",
+                        "value": "zxc"
+                      },
+                      {
+                        "dependOut": false,
+                        "effect": false,
+                        "formId": "chatToContent",
+                        "hint": "",
+                        "isRequired": true,
+                        "placeholder": "",
+                        "readonly": false,
+                        "rest": "",
+                        "rules": ["required"],
+                        "title": "消息内容",
+                        "type": "template",
+                        "value": "zczx"
+                      },
+                      {
+                        "dependOut": false,
+                        "effect": false,
+                        "formId": "chatToButton",
+                        "hint": "",
+                        "isRequired": false,
+                        "placeholder": "",
+                        "readonly": false,
+                        "rest": "",
+                        "rules": [],
+                        "title": "消息按钮",
+                        "type": "addButton",
+                        "value": "{\"url\":\"\",\"title\":\"\"}"
+                      }
+                    ],
+                    "role": 2
+                  }
+                ]
+              },
+              "group": {
+                "groupDescription": "",
+                "groupIcon": "http://sf1-ttcdn-tos.pstatp.com/obj/appbuilder/icon/lark_flow_message.png",
+                "groupId": "6909068912944562178",
+                "groupName": "飞书消息",
+                "groupNumber": 0,
+                "groupTheme": "#3370ff",
+                "groupType": 3
+              },
+              "stepId": "front1791656987983199",
+              "type": "card"
+            },
+            {
+              "items": [
+                [
+                  { "form": { "filters": "[]" }, "stepId": "front21657067989375", "type": "filter" }
+                ],
+                [{ "form": { "filters": "[]" }, "stepId": "front41657067989375", "type": "filter" }]
+              ],
+              "stepId": "front11657067989375",
+              "type": "route"
+            },
+            {
+              "behavior": {
+                "behaviorId": "6909068913158520834",
+                "behaviorName": "通过飞书捷径机器人发送消息",
+                "behaviors": [
+                  {
+                    "behaviorId": "6909068913087152130",
+                    "behaviorName": "自定义机器人发消息",
+                    "behaviorType": 90,
+                    "description": "通过自定义机器人发送消息",
+                    "form": [
+                      {
+                        "dependOut": false,
+                        "effect": false,
+                        "formId": "chatToHeadline",
+                        "hint": "",
+                        "isRequired": false,
+                        "placeholder": "",
+                        "readonly": false,
+                        "rest": "",
+                        "rules": [],
+                        "title": "消息标题",
+                        "type": "template",
+                        "value": ""
+                      },
+                      {
+                        "dependOut": false,
+                        "effect": false,
+                        "formId": "chatToContent",
+                        "hint": "",
+                        "isRequired": true,
+                        "placeholder": "",
+                        "readonly": false,
+                        "rest": "",
+                        "rules": ["required"],
+                        "title": "消息内容",
+                        "type": "template",
+                        "value": ""
+                      },
+                      {
+                        "dependOut": false,
+                        "effect": false,
+                        "formId": "imChatToCustomRobot",
+                        "hint": "",
+                        "isRequired": true,
+                        "placeholder": "请选择自定义机器人",
+                        "readonly": false,
+                        "rest": "{\"account\":{\"addText\":\"添加机器人\"}}",
+                        "rules": ["required"],
+                        "title": "自定义机器人",
+                        "type": "account",
+                        "value": ""
+                      },
+                      {
+                        "dependOut": false,
+                        "effect": false,
+                        "formId": "imChatToCustomReceiver",
+                        "hint": "",
+                        "isRequired": true,
+                        "payload": {
+                          "dependForm": [
+                            { "formId": "imChatToCustomRobot", "title": "自定义机器人" }
+                          ]
+                        },
+                        "placeholder": "请选择发送人",
+                        "readonly": false,
+                        "rest": "",
+                        "rules": ["required"],
+                        "title": "发送至",
+                        "type": "asyncSelect",
+                        "value": ""
+                      },
+                      {
+                        "dependOut": false,
+                        "effect": false,
+                        "formId": "chatToButton",
+                        "hint": "",
+                        "isRequired": false,
+                        "placeholder": "",
+                        "readonly": false,
+                        "rest": "",
+                        "rules": [],
+                        "title": "消息按钮",
+                        "type": "addButton",
+                        "value": "{\"url\":\"\",\"title\":\"\"}"
+                      }
+                    ],
+                    "role": 2
+                  },
+                  {
+                    "behaviorId": "6909068913158520834",
+                    "behaviorName": "通过飞书捷径机器人发送消息",
+                    "behaviorType": 1,
+                    "description": "通过飞书捷径机器人给自己发送消息",
+                    "form": [
+                      {
+                        "dependOut": false,
+                        "effect": false,
+                        "formId": "chatToHeadline",
+                        "hint": "",
+                        "isRequired": false,
+                        "placeholder": "",
+                        "readonly": false,
+                        "rest": "",
+                        "rules": [],
+                        "title": "消息标题",
+                        "type": "template",
+                        "value": ""
+                      },
+                      {
+                        "dependOut": false,
+                        "effect": false,
+                        "formId": "chatToContent",
+                        "hint": "",
+                        "isRequired": true,
+                        "placeholder": "",
+                        "readonly": false,
+                        "rest": "",
+                        "rules": ["required"],
+                        "title": "消息内容",
+                        "type": "template",
+                        "value": "asas"
+                      },
+                      {
+                        "dependOut": false,
+                        "effect": false,
+                        "formId": "chatToButton",
+                        "hint": "",
+                        "isRequired": false,
+                        "placeholder": "",
+                        "readonly": false,
+                        "rest": "",
+                        "rules": [],
+                        "title": "消息按钮",
+                        "type": "addButton",
+                        "value": "{\"url\":\"\",\"title\":\"\"}"
+                      }
+                    ],
+                    "role": 2
+                  }
+                ]
+              },
+              "group": {
+                "groupDescription": "",
+                "groupIcon": "http://sf1-ttcdn-tos.pstatp.com/obj/appbuilder/icon/lark_flow_message.png",
+                "groupId": "6909068912944562178",
+                "groupName": "飞书消息",
+                "groupNumber": 0,
+                "groupTheme": "#3370ff",
+                "groupType": 3
+              },
+              "stepId": "front131657068226231",
+              "type": "card"
+            },
+            {
+              "items": [
+                [
+                  {
+                    "form": { "filters": "[]" },
+                    "stepId": "front21657073695358",
+                    "type": "filter"
+                  },
+                  {
+                    "behavior": {
+                      "behaviorId": "6909068913158520834",
+                      "behaviorName": "通过飞书捷径机器人发送消息",
+                      "behaviors": [
+                        {
+                          "behaviorId": "6909068913087152130",
+                          "behaviorName": "自定义机器人发消息",
+                          "behaviorType": 90,
+                          "description": "通过自定义机器人发送消息",
+                          "form": [
+                            {
+                              "dependOut": false,
+                              "effect": false,
+                              "formId": "chatToHeadline",
+                              "hint": "",
+                              "isRequired": false,
+                              "placeholder": "",
+                              "readonly": false,
+                              "rest": "",
+                              "rules": [],
+                              "title": "消息标题",
+                              "type": "template",
+                              "value": ""
+                            },
+                            {
+                              "dependOut": false,
+                              "effect": false,
+                              "formId": "chatToContent",
+                              "hint": "",
+                              "isRequired": true,
+                              "placeholder": "",
+                              "readonly": false,
+                              "rest": "",
+                              "rules": ["required"],
+                              "title": "消息内容",
+                              "type": "template",
+                              "value": ""
+                            },
+                            {
+                              "dependOut": false,
+                              "effect": false,
+                              "formId": "imChatToCustomRobot",
+                              "hint": "",
+                              "isRequired": true,
+                              "placeholder": "请选择自定义机器人",
+                              "readonly": false,
+                              "rest": "{\"account\":{\"addText\":\"添加机器人\"}}",
+                              "rules": ["required"],
+                              "title": "自定义机器人",
+                              "type": "account",
+                              "value": ""
+                            },
+                            {
+                              "dependOut": false,
+                              "effect": false,
+                              "formId": "imChatToCustomReceiver",
+                              "hint": "",
+                              "isRequired": true,
+                              "payload": {
+                                "dependForm": [
+                                  { "formId": "imChatToCustomRobot", "title": "自定义机器人" }
+                                ]
+                              },
+                              "placeholder": "请选择发送人",
+                              "readonly": false,
+                              "rest": "",
+                              "rules": ["required"],
+                              "title": "发送至",
+                              "type": "asyncSelect",
+                              "value": ""
+                            },
+                            {
+                              "dependOut": false,
+                              "effect": false,
+                              "formId": "chatToButton",
+                              "hint": "",
+                              "isRequired": false,
+                              "placeholder": "",
+                              "readonly": false,
+                              "rest": "",
+                              "rules": [],
+                              "title": "消息按钮",
+                              "type": "addButton",
+                              "value": "{\"url\":\"\",\"title\":\"\"}"
+                            }
+                          ],
+                          "role": 2
+                        },
+                        {
+                          "behaviorId": "6909068913158520834",
+                          "behaviorName": "通过飞书捷径机器人发送消息",
+                          "behaviorType": 1,
+                          "description": "通过飞书捷径机器人给自己发送消息",
+                          "form": [
+                            {
+                              "dependOut": false,
+                              "effect": false,
+                              "formId": "chatToHeadline",
+                              "hint": "",
+                              "isRequired": false,
+                              "placeholder": "",
+                              "readonly": false,
+                              "rest": "",
+                              "rules": [],
+                              "title": "消息标题",
+                              "type": "template",
+                              "value": ""
+                            },
+                            {
+                              "dependOut": false,
+                              "effect": false,
+                              "formId": "chatToContent",
+                              "hint": "",
+                              "isRequired": true,
+                              "placeholder": "",
+                              "readonly": false,
+                              "rest": "",
+                              "rules": ["required"],
+                              "title": "消息内容",
+                              "type": "template",
+                              "value": "1"
+                            },
+                            {
+                              "dependOut": false,
+                              "effect": false,
+                              "formId": "chatToButton",
+                              "hint": "",
+                              "isRequired": false,
+                              "placeholder": "",
+                              "readonly": false,
+                              "rest": "",
+                              "rules": [],
+                              "title": "消息按钮",
+                              "type": "addButton",
+                              "value": "{\"url\":\"\",\"title\":\"\"}"
+                            }
+                          ],
+                          "role": 2
+                        }
+                      ]
+                    },
+                    "group": {
+                      "groupDescription": "",
+                      "groupIcon": "http://sf1-ttcdn-tos.pstatp.com/obj/appbuilder/icon/lark_flow_message.png",
+                      "groupId": "6909068912944562178",
+                      "groupName": "飞书消息",
+                      "groupNumber": 0,
+                      "groupTheme": "#3370ff",
+                      "groupType": 3
+                    },
+                    "stepId": "front31657073695358",
+                    "type": "card"
+                  }
+                ],
+                [
+                  {
+                    "form": { "filters": "[]" },
+                    "stepId": "front41657073695358",
+                    "type": "filter"
+                  },
+                  {
+                    "behavior": {
+                      "behaviorId": "6909068913158520834",
+                      "behaviorName": "通过飞书捷径机器人发送消息",
+                      "behaviors": [
+                        {
+                          "behaviorId": "6909068913087152130",
+                          "behaviorName": "自定义机器人发消息",
+                          "behaviorType": 90,
+                          "description": "通过自定义机器人发送消息",
+                          "form": [
+                            {
+                              "dependOut": false,
+                              "effect": false,
+                              "formId": "chatToHeadline",
+                              "hint": "",
+                              "isRequired": false,
+                              "placeholder": "",
+                              "readonly": false,
+                              "rest": "",
+                              "rules": [],
+                              "title": "消息标题",
+                              "type": "template",
+                              "value": ""
+                            },
+                            {
+                              "dependOut": false,
+                              "effect": false,
+                              "formId": "chatToContent",
+                              "hint": "",
+                              "isRequired": true,
+                              "placeholder": "",
+                              "readonly": false,
+                              "rest": "",
+                              "rules": ["required"],
+                              "title": "消息内容",
+                              "type": "template",
+                              "value": ""
+                            },
+                            {
+                              "dependOut": false,
+                              "effect": false,
+                              "formId": "imChatToCustomRobot",
+                              "hint": "",
+                              "isRequired": true,
+                              "placeholder": "请选择自定义机器人",
+                              "readonly": false,
+                              "rest": "{\"account\":{\"addText\":\"添加机器人\"}}",
+                              "rules": ["required"],
+                              "title": "自定义机器人",
+                              "type": "account",
+                              "value": ""
+                            },
+                            {
+                              "dependOut": false,
+                              "effect": false,
+                              "formId": "imChatToCustomReceiver",
+                              "hint": "",
+                              "isRequired": true,
+                              "payload": {
+                                "dependForm": [
+                                  { "formId": "imChatToCustomRobot", "title": "自定义机器人" }
+                                ]
+                              },
+                              "placeholder": "请选择发送人",
+                              "readonly": false,
+                              "rest": "",
+                              "rules": ["required"],
+                              "title": "发送至",
+                              "type": "asyncSelect",
+                              "value": ""
+                            },
+                            {
+                              "dependOut": false,
+                              "effect": false,
+                              "formId": "chatToButton",
+                              "hint": "",
+                              "isRequired": false,
+                              "placeholder": "",
+                              "readonly": false,
+                              "rest": "",
+                              "rules": [],
+                              "title": "消息按钮",
+                              "type": "addButton",
+                              "value": "{\"url\":\"\",\"title\":\"\"}"
+                            }
+                          ],
+                          "role": 2
+                        },
+                        {
+                          "behaviorId": "6909068913158520834",
+                          "behaviorName": "通过飞书捷径机器人发送消息",
+                          "behaviorType": 1,
+                          "description": "通过飞书捷径机器人给自己发送消息",
+                          "form": [
+                            {
+                              "dependOut": false,
+                              "effect": false,
+                              "formId": "chatToHeadline",
+                              "hint": "",
+                              "isRequired": false,
+                              "placeholder": "",
+                              "readonly": false,
+                              "rest": "",
+                              "rules": [],
+                              "title": "消息标题",
+                              "type": "template",
+                              "value": "1"
+                            },
+                            {
+                              "dependOut": false,
+                              "effect": false,
+                              "formId": "chatToContent",
+                              "hint": "",
+                              "isRequired": true,
+                              "placeholder": "",
+                              "readonly": false,
+                              "rest": "",
+                              "rules": ["required"],
+                              "title": "消息内容",
+                              "type": "template",
+                              "value": "1"
+                            },
+                            {
+                              "dependOut": false,
+                              "effect": false,
+                              "formId": "chatToButton",
+                              "hint": "",
+                              "isRequired": false,
+                              "placeholder": "",
+                              "readonly": false,
+                              "rest": "",
+                              "rules": [],
+                              "title": "消息按钮",
+                              "type": "addButton",
+                              "value": "{\"url\":\"\",\"title\":\"\"}"
+                            }
+                          ],
+                          "role": 2
+                        }
+                      ]
+                    },
+                    "group": {
+                      "groupDescription": "",
+                      "groupIcon": "http://sf1-ttcdn-tos.pstatp.com/obj/appbuilder/icon/lark_flow_message.png",
+                      "groupId": "6909068912944562178",
+                      "groupName": "飞书消息",
+                      "groupNumber": 0,
+                      "groupTheme": "#3370ff",
+                      "groupType": 3
+                    },
+                    "stepId": "front51657073695358",
+                    "type": "card"
+                  }
+                ]
+              ],
+              "stepId": "front11657073695358",
+              "type": "route"
+            },
+            {
+              "items": [
+                [
+                  { "form": { "filters": "[]" }, "stepId": "front71657073719756", "type": "filter" }
+                ],
+                [{ "form": { "filters": "[]" }, "stepId": "front91657073719756", "type": "filter" }]
+              ],
+              "stepId": "front61657073719756",
+              "type": "route"
+            }
+          ]
+        ],
+        "stepId": "front1581656985695469",
+        "type": "route"
+      },
+      {
+        "behavior": {
+          "behaviorId": "6909068913158520834",
+          "behaviorName": "通过飞书捷径机器人发送消息",
+          "behaviors": [
+            {
+              "behaviorId": "6909068913087152130",
+              "behaviorName": "自定义机器人发消息",
+              "behaviorType": 90,
+              "description": "通过自定义机器人发送消息",
+              "form": [
+                {
+                  "dependOut": false,
+                  "effect": false,
+                  "formId": "chatToHeadline",
+                  "hint": "",
+                  "isRequired": false,
+                  "placeholder": "",
+                  "readonly": false,
+                  "rest": "",
+                  "rules": [],
+                  "title": "消息标题",
+                  "type": "template",
+                  "value": ""
+                },
+                {
+                  "dependOut": false,
+                  "effect": false,
+                  "formId": "chatToContent",
+                  "hint": "",
+                  "isRequired": true,
+                  "placeholder": "",
+                  "readonly": false,
+                  "rest": "",
+                  "rules": ["required"],
+                  "title": "消息内容",
+                  "type": "template",
+                  "value": ""
+                },
+                {
+                  "dependOut": false,
+                  "effect": false,
+                  "formId": "imChatToCustomRobot",
+                  "hint": "",
+                  "isRequired": true,
+                  "placeholder": "请选择自定义机器人",
+                  "readonly": false,
+                  "rest": "{\"account\":{\"addText\":\"添加机器人\"}}",
+                  "rules": ["required"],
+                  "title": "自定义机器人",
+                  "type": "account",
+                  "value": ""
+                },
+                {
+                  "dependOut": false,
+                  "effect": false,
+                  "formId": "imChatToCustomReceiver",
+                  "hint": "",
+                  "isRequired": true,
+                  "payload": {
+                    "dependForm": [{ "formId": "imChatToCustomRobot", "title": "自定义机器人" }]
+                  },
+                  "placeholder": "请选择发送人",
+                  "readonly": false,
+                  "rest": "",
+                  "rules": ["required"],
+                  "title": "发送至",
+                  "type": "asyncSelect",
+                  "value": ""
+                },
+                {
+                  "dependOut": false,
+                  "effect": false,
+                  "formId": "chatToButton",
+                  "hint": "",
+                  "isRequired": false,
+                  "placeholder": "",
+                  "readonly": false,
+                  "rest": "",
+                  "rules": [],
+                  "title": "消息按钮",
+                  "type": "addButton",
+                  "value": "{\"url\":\"\",\"title\":\"\"}"
+                }
+              ],
+              "role": 2
+            },
+            {
+              "behaviorId": "6909068913158520834",
+              "behaviorName": "通过飞书捷径机器人发送消息",
+              "behaviorType": 1,
+              "description": "通过飞书捷径机器人给自己发送消息",
+              "form": [
+                {
+                  "dependOut": false,
+                  "effect": false,
+                  "formId": "chatToHeadline",
+                  "hint": "",
+                  "isRequired": false,
+                  "placeholder": "",
+                  "readonly": false,
+                  "rest": "",
+                  "rules": [],
+                  "title": "消息标题",
+                  "type": "template",
+                  "value": "有新的群消息@你"
+                },
+                {
+                  "dependOut": false,
+                  "effect": false,
+                  "formId": "chatToContent",
+                  "hint": "",
+                  "isRequired": true,
+                  "placeholder": "",
+                  "readonly": false,
+                  "rest": "",
+                  "rules": ["required"],
+                  "title": "消息内容",
+                  "type": "template",
+                  "value": "群名称：{{t.chatGroupName}}\n发送人：{{t.chatFromName}}\n消息内容：{{t.chatContent}}\n发送时间：{{t.chatFromTime}}"
+                },
+                {
+                  "dependOut": false,
+                  "effect": false,
+                  "formId": "chatToButton",
+                  "hint": "",
+                  "isRequired": false,
+                  "placeholder": "",
+                  "readonly": false,
+                  "rest": "",
+                  "rules": [],
+                  "title": "消息按钮",
+                  "type": "addButton",
+                  "value": "{\"url\":\"{{t.chatPosition}}\",\"title\":\"立即查看\"}"
+                }
+              ],
+              "role": 2
+            }
+          ]
+        },
+        "group": {
+          "groupDescription": "",
+          "groupIcon": "http://sf1-ttcdn-tos.pstatp.com/obj/appbuilder/icon/lark_flow_message.png",
+          "groupId": "6909068912944562178",
+          "groupName": "飞书消息",
+          "groupNumber": 0,
+          "groupTheme": "#3370ff",
+          "groupType": 3
+        },
+        "stepId": "a",
+        "type": "card"
+      }
+    ],
+    "name": "订阅所有群里@我的消息"
+  }
+}

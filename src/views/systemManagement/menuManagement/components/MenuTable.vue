@@ -23,7 +23,7 @@
         </template>
       </vxe-column>
       <vxe-column field="icon" title="图标">
-        <template #default="{ row }">
+        <template #default="{ row }" v-if="row.type !== 3">
           <svg class="icon" aria-hidden="true">
             <use :xlink:href="row.icon || '#iconziyuanguanli'" />
           </svg>
