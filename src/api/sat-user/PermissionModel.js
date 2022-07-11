@@ -5,63 +5,63 @@ export default {
   /**
    * 用户发起权限申请
    */
-  addApplyPermission(user) {
+  addApplyPermission (user) {
     return axios.postJson(
-      `${globalVariable.baseUrl.satManagerTest}/sat-user/userPermission/addApplyPermission`,
+      `${globalVariable.baseUrl.satManager}/sat-user/userPermission/addApplyPermission`,
       user
     )
   },
   /**
    * 获取权限申请列表_用户
    */
-  queryUserList() {
+  queryUserList () {
     return axios.postJson(
-      `${globalVariable.baseUrl.satManagerTest}/sat-user/userPermission/queryUserList`,
+      `${globalVariable.baseUrl.satManager}/sat-user/userPermission/queryUserList`,
       {
         current: 1,
-        size: 5000,
+        size: 5000
       }
     )
   },
   /**
    * 获取权限申请列表_管理员
    */
-  queryAllUserList() {
+  queryAllUserList () {
     return axios.postJson(
-      `${globalVariable.baseUrl.satManagerTest}/sat-user/userPermission/queryAllUserList`,
+      `${globalVariable.baseUrl.satManager}/sat-user/userPermission/queryAllUserList`,
       {
         current: 1,
-        size: 5000,
+        size: 5000
       }
     )
   },
   /**
    * 用户撤销权限申请
    */
-  cancelApply(id) {
+  cancelApply (id) {
     return axios.post(
-      `${globalVariable.baseUrl.satManagerTest}/sat-user/userPermission/cancelApply`,
+      `${globalVariable.baseUrl.satManager}/sat-user/userPermission/cancelApply`,
       {
-        id,
+        id
       }
     )
   },
   /**
    * 权限申请详情
    */
-  showApplyInfo(applyInfo) {
+  showApplyInfo (applyInfo) {
     return axios.postJson(
-      `${globalVariable.baseUrl.satManagerTest}/sat-user/userPermission/showApplyInfo`,
+      `${globalVariable.baseUrl.satManager}/sat-user/userPermission/showApplyInfo`,
       applyInfo
     )
   },
   /**
    * 管理员权限审批
    */
-  applyPermission(applyInfo) {
+  applyPermission (applyInfo) {
     return axios.postJson(
-      `${globalVariable.baseUrl.satManagerTest}/sat-user/userPermission/applyPermission`,
+      `${globalVariable.baseUrl.satManager}/sat-user/userPermission/applyPermission`,
       applyInfo
     )
-  },
+  }
 }
