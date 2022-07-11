@@ -82,24 +82,24 @@ export default {
      */
     async onSuccess () {
       /* 测试 */
-      const token = 'eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX25hbWUiOiJ3YW5nc2VuIiwic2NvcGUiOlsiYWxsIl0sImlkIjoxNTE0MTI2NDM4NzEwODQ1NDQxLCJleHAiOjE2NTU3ODQ5OTYsImF1dGhvcml0aWVzIjpbIjEiXSwianRpIjoiYTliMmNjN2EtZmQ1ZC00ZGU0LTg5ODgtOTZjNGViYjEwMzVhIiwiY2xpZW50X2lkIjoic2F0LW1hbmFnZXIifQ.Ft_NVQLH-00yo8luiMEYtIiAfiZHpA8LChW0wmp-z4LA1Eqa1lk9sWguo9j9hH4-WAWytCEb8JtxEx2h7yKtk9RrRzJoq5d1F0s6-aRQDmFlF4qtoDuZucswjy3Jn92nLWlS3tEGdYCeTlJfTm-9dzwMwzz7sGfjklJJ9oRkeO2PK0MPMUtGm6UVDDdsUEE0c0giQnt6vm7VofE8V59Y4-_N3sKLeZBfPqSvWwoGHaQwPMvcaBQfjKGHQcGnCeG6MMhnLJ9RAvSnaM18nr_A1QIbYE9cZjff90rTrn2E3hSq25g_Q63lKPX8GBLv9jzu6NYAYJAGyln6LzcKtGOgLQ'
-      auth.setToken(token)
-      auth.setRefreshTokenKey(token)
-      this.$router.push({ path: '/' })
-      // let {
-      //   username,
-      //   password
-      // } = this.form
-      // let promise = await UserModel.doLogin(username, password)
-      // let result = promise.data
-      // if (result.status) {
-      //   auth.setToken(result.info.token)
-      //   auth.setRefreshTokenKey(result.info.refreshToken)
-      //   this.verify.msg = '人机验证成功,正在跳转到登录页...'
-      //   await this.$router.push({ path: '/' })
-      // } else {
-      //   this.$refs.verify.reset()
-      // }
+      // const token = 'eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX25hbWUiOiJ3YW5nc2VuIiwic2NvcGUiOlsiYWxsIl0sImlkIjoxNTE0MTI2NDM4NzEwODQ1NDQxLCJleHAiOjE2NTU3ODQ5OTYsImF1dGhvcml0aWVzIjpbIjEiXSwianRpIjoiYTliMmNjN2EtZmQ1ZC00ZGU0LTg5ODgtOTZjNGViYjEwMzVhIiwiY2xpZW50X2lkIjoic2F0LW1hbmFnZXIifQ.Ft_NVQLH-00yo8luiMEYtIiAfiZHpA8LChW0wmp-z4LA1Eqa1lk9sWguo9j9hH4-WAWytCEb8JtxEx2h7yKtk9RrRzJoq5d1F0s6-aRQDmFlF4qtoDuZucswjy3Jn92nLWlS3tEGdYCeTlJfTm-9dzwMwzz7sGfjklJJ9oRkeO2PK0MPMUtGm6UVDDdsUEE0c0giQnt6vm7VofE8V59Y4-_N3sKLeZBfPqSvWwoGHaQwPMvcaBQfjKGHQcGnCeG6MMhnLJ9RAvSnaM18nr_A1QIbYE9cZjff90rTrn2E3hSq25g_Q63lKPX8GBLv9jzu6NYAYJAGyln6LzcKtGOgLQ'
+      // auth.setToken(token)
+      // auth.setRefreshTokenKey(token)
+      // this.$router.push({ path: '/' })
+      let {
+        username,
+        password
+      } = this.form
+      let promise = await UserModel.doLogin(username, password)
+      let result = promise.data
+      if (result.status) {
+        auth.setToken(result.info.token)
+        auth.setRefreshTokenKey(result.info.refreshToken)
+        this.verify.msg = '人机验证成功,正在跳转到登录页...'
+        await this.$router.push({ path: '/' })
+      } else {
+        this.$refs.verify.reset()
+      }
     },
     /**
      * 验证码验证失败

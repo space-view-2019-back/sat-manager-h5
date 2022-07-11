@@ -58,7 +58,6 @@
       <el-form-item
         label="资源接口"
         v-if="menuType === 3"
-        :prop="menuType === 3 ? 'interfaceUrlArr' : ''"
       >
         <el-button icon="el-icon-plus" type="success" size="mini" @click="addUrlNode"
           >添加</el-button
@@ -67,7 +66,6 @@
           <el-table-column label="资源列表" width="280">
             <template slot-scope="scope">
               <el-form-item
-                :prop="`interfaceUrlArr.${scope.$index}.interfaceUrl`"
                 :rules="rules.interfaceUrl"
               >
                 <el-input v-model.trim="scope.row.interfaceUrl" />
@@ -77,7 +75,6 @@
           <el-table-column width="30">
             <template slot-scope="scope">
               <el-form-item
-                :prop="`interfaceUrlArr.${scope.$index}.interfaceUrl`"
                 v-if="scope.$index !== 0"
               >
                 <el-button
@@ -174,14 +171,6 @@ export default {
         menuId: [{ required: true, trigger: 'change', message: '上级菜单不能为空' }],
         sort: [{ required: true, trigger: 'blur', message: '排序不能为空' }],
         code: [{ required: true, trigger: 'blur', message: '标识不能为空' }],
-        interfaceUrlArr: [
-          {
-            type: 'array',
-            required: true,
-            trigger: 'change',
-            message: '资源接口不能为空',
-          },
-        ],
         interfaceUrl: [{ required: true, trigger: 'blur', message: 'url不能为空' }],
         icon: [{ required: true, trigger: 'blur', message: '图标不能为空' }],
         url: [{ required: true, trigger: 'blur', message: '地址不能为空' }],
