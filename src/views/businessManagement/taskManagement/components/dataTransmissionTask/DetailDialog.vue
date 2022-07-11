@@ -28,8 +28,11 @@
       <el-descriptions-item label="实际结束时间">
         {{ task.actualEndTime || '无' }}
       </el-descriptions-item>
-
+      
       <!-- line2 -->
+      <el-descriptions-item :span="4" label="值班日志">
+        <span style="display:block; width:90%;"> {{ task.dutyLog }} </span>
+      </el-descriptions-item>
       <el-descriptions-item :span="4" label="任务指令">
         <u-table :data="task.planInstructions" stripe empty-text="暂无数据..." size="small" beautifyTable
                  :border="false" show-body-overflow="tooltip" style="width: 70vw;">
@@ -57,6 +60,9 @@
 
         <el-descriptions-item label="文件大小">
           {{ (task.datFileSize / 1024 / 1024).toFixed(2) }}MB
+        </el-descriptions-item>
+        <el-descriptions-item label="预计文件大小">
+          {{ task.actualDuration * task.codeRate ? task.actualDuration * task.codeRate* 0.125 + 'MB' : '未知' }}
         </el-descriptions-item>
         <el-descriptions-item label="处理情况">
           <span v-if="task.datFileParseFlag===enums.datFileParseFlag.NOT_HANDLE.value" style="color: darkred">

@@ -8,8 +8,8 @@
       <el-tab-pane label="任务管理" name="1">
         <el-form
           label-position="right"
-          label-width="120px"
-          style="width: 100%; margin-left:50px;"
+          label-width="140px"
+          style="width: 100%; margin-left:40px;"
         >
           <el-form-item label="卫星型号" required>
             <el-select
@@ -89,6 +89,23 @@
               v-model="currentTask.description"
             />
           </el-form-item>
+          
+          <el-form-item label="数传码速率(Mbps)" required>
+            <el-select 
+              filterable
+              allow-create
+              default-first-option
+              placeholder="请输入数值"
+              v-model="currentTask.codeRate"
+            >
+              <el-option
+                v-for="item in option.codeRates"
+                :key="item.id"
+                :label="item.label"
+                :value="item.id"
+              />
+            </el-select>
+          </el-form-item>
 
           <el-form-item label="指定测控圈次" required>
             <el-switch v-model="currentTask.isNeedTelemetryPlan" @change="onNeedTelemetryPlanChange"/>
@@ -136,6 +153,25 @@
             v-if="currentTask.isNeedInstruction"
             :template-detail="currentTask.templateDetail"
           />
+        </el-form>
+      </el-tab-pane>
+      <el-tab-pane label="值班日志" name="2">
+        <el-form
+          label-position="right"
+          label-width="120px"
+          style="width: 100%; margin-left: 40px"
+        >
+          <el-form-item label="值班日志">
+            <el-input
+              class="tab-journal"
+               multiple
+              type="textarea"
+              :rows="8"
+              placeholder="请输入内容"
+              v-model="currentTask.dutyLog"
+            >
+            </el-input>
+          </el-form-item>
         </el-form>
       </el-tab-pane>
     </el-tabs>
@@ -203,7 +239,8 @@ export default {
       option: {
         satellites: [],
         templates: [],
-        stations: []
+        stations: [],
+        codeRates: []
       },
       currentTask: {},
       isShowButton: true
@@ -214,6 +251,7 @@ export default {
     this.getStationOptions()
     this.$EventBus.$on('showDataTransmissionTaskEditDialog', async (task) => {
       await this.getInstructionTemplates()
+      this.option.codeRates = this.satellite.codeRateConfig && JSON.parse(this.satellite.codeRateConfig)
       this.mode = 'create'
       this.currentTask = {
         satelliteId: this.satellite.id
@@ -222,6 +260,8 @@ export default {
         this.mode = 'update'
         let tempTask = this.$objectUtil.deepClone(task)
         this.$set(this, 'currentTask', tempTask)
+        let codeRate = this.currentTask.codeRate?.toFixed(2)
+        this.$set(this.currentTask, 'codeRate', codeRate)
         /* 恢复设置 */
         if (tempTask.stationId) {
           this.currentTask.targetId = tempTask.stationId
@@ -342,19 +382,23 @@ export default {
       let {
         telemetryPlan,
         templateId,
-        targetId
+        targetId,
       } = this.currentTask
       this.currentTask.satelliteId = this.satellite.id
       this.currentTask.telemetryPlanId = telemetryPlan?.id
       this.currentTask.stationId = targetId
-
+      this.currentTask.codeRate = parseFloat(this.currentTask.codeRate).toFixed(2)
+      if(this.currentTask.codeRate === 'NaN') {
+        this.$message.warning('码速率仅支持数值')
+        this.currentTask.codeRate = null
+        return
+      }
       let task = {
         isNeedInstruction: this.currentTask.isNeedInstruction,
         dataTransmissionTask: this.currentTask,
         instructionTemplate: this.currentTask.templateDetail,
         templateOptions: templateId ? this.$refs.templateDisplay.getUserOptions() : {}
       }
-
       let promise
       if (this.mode === 'create') {
         promise = await DataTransmissionTaskModel.saveBatch([task])
@@ -429,6 +473,12 @@ export default {
       .el-collapse {
         input {
           width: 97%;
+        }
+      }
+      .tab-journal {
+        width: 400px;
+        textarea {
+          width: 100%;
         }
       }
     }
