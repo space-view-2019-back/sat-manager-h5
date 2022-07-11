@@ -31,15 +31,7 @@
       
       <!-- line2 -->
       <el-descriptions-item :span="4" label="值班日志">
-        <el-input
-          class="description-journal"
-          type="textarea"
-          :rows="4"
-          readonly
-          style="width:800px"
-          :value="task.dutyLog"
-        >
-        </el-input>
+        <span style="display:block; width:90%;"> {{ task.dutyLog }} </span>
       </el-descriptions-item>
       <el-descriptions-item :span="4" label="任务指令">
         <u-table :data="task.planInstructions" stripe empty-text="暂无数据..." size="small" beautifyTable

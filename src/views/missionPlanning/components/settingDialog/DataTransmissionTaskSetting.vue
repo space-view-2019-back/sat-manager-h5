@@ -179,7 +179,7 @@ export default {
       /* 重置数据 */
       this.resetData()
       this.codeRates = this.satellite.codeRateConfig && JSON.parse(this.satellite.codeRateConfig)
-      this.template.codeRate = this.codeRate && this.codeRates[0]?.id
+      this.template.codeRate = this.codeRates && this.codeRates[0]?.id
       this.isLoading = true
       let tempTaskRow = this.$objectUtil.deepClone(taskRow)
       this.setting.taskRow = tempTaskRow

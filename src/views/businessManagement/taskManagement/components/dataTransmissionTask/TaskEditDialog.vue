@@ -260,7 +260,8 @@ export default {
         this.mode = 'update'
         let tempTask = this.$objectUtil.deepClone(task)
         this.$set(this, 'currentTask', tempTask)
-        this.currentTask.codeRate = this.currentTask.codeRate?.toFixed(2)
+        let codeRate = this.currentTask.codeRate?.toFixed(2)
+        this.$set(this.currentTask, 'codeRate', codeRate)
         /* 恢复设置 */
         if (tempTask.stationId) {
           this.currentTask.targetId = tempTask.stationId
@@ -398,7 +399,6 @@ export default {
         instructionTemplate: this.currentTask.templateDetail,
         templateOptions: templateId ? this.$refs.templateDisplay.getUserOptions() : {}
       }
-
       let promise
       if (this.mode === 'create') {
         promise = await DataTransmissionTaskModel.saveBatch([task])

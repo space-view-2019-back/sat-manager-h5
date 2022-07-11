@@ -323,7 +323,8 @@ export default {
             telemetryPlanId: settings?.telemetryPlanId,
             imagingTaskIds: result.associatedTasks.map(e => e.key).join(','),
             minElevation: taskDetail.minElevation,
-            maxElevation: taskDetail.maxElevation
+            maxElevation: taskDetail.maxElevation,
+            codeRate: result.visibleDetail.codeRate
           }
           dataTransmissionTaskParams.push({
             presetId: taskDetail.id,
@@ -524,6 +525,7 @@ export default {
       task.taskDetail.settings = settings
       task.visibleDetail.startTime = task.taskDetail.startTime = settings.taskRow.startTime
       task.visibleDetail.endTime = task.taskDetail.endTime = settings.taskRow.endTime
+      task.visibleDetail.codeRate = task.taskDetail.codeRate = settings.template.codeRate
       task.visibleDetail.duration = task.taskDetail.duration = dateUtil.duration(settings.taskRow.startTime, settings.taskRow.endTime)
       store.commit('imagingPlanning/SET_FINAL_LIST', finalList)
     },
