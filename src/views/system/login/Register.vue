@@ -15,7 +15,7 @@
           </el-input>
         </el-form-item>
         <el-form-item label="密码" prop="password">
-          <el-input placeholder="8位及以上, 数字、字母和特殊字符任两种组合"
+          <el-input placeholder="6位及以上, 数字、字母和特殊字符任两种组合"
                     show-password
                     v-model.trim="registerForm.password">
           </el-input>
@@ -27,7 +27,7 @@
           </el-input>
         </el-form-item>
         <el-form-item label="昵称" prop="nickname">
-          <el-input placeholder="昵称必须为汉字"
+          <el-input placeholder="请输入昵称"
                     v-model.trim="registerForm.nickname">
           </el-input>
         </el-form-item>
@@ -113,14 +113,14 @@ export default {
       if (value === '') {
         return callback(new Error('请输入密码'))
       }
-      const pattern =  /^(?![\d]+$)(?![a-zA-Z]+$)(?![^\da-zA-Z]+$).{8,}$/
+      const pattern =  /^(?![\d]+$)(?![a-zA-Z]+$)(?![^\da-zA-Z]+$).{6,}$/
       if (pattern.test(value)) {
         if (this.registerForm.checkPassword !== '') {
           this.$refs.registerRef.validateField('checkPassword')
         }
         callback()
       } else {
-        callback(new Error('必须为数字、字母、特殊字符任意两种组合'))
+        callback(new Error('必须为数字、字母、特殊字符任意两种组合，且至少6位'))
       }
     }
     const validatePass2 = (_, value, callback) => {

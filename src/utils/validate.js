@@ -14,6 +14,34 @@ export const checkUsername = (_, value, callback) => {
 }
 
 /**
+ * 昵称校验，全部为中文
+ */
+ export const checkNickname = (_, value, callback) => {
+  if (!value) {
+    return callback(new Error('昵称不能为空'));
+  }
+  const pattern =  /^[\u4e00-\u9fa5]+$/
+  if (pattern.test(value)) {
+    callback();
+  } else {
+    callback(new Error('昵称必须全部为中文'));
+  }
+}
+/**
+ * 昵称校验，全部为中文
+ */
+export const validatePassword = (_, value, callback) => {
+  if (value === '') {
+    return callback(new Error('请输入密码'))
+  }
+  const pattern =  /^(?![\d]+$)(?![a-zA-Z]+$)(?![^\da-zA-Z]+$).{6,}$/
+  if (pattern.test(value)) {
+    callback()
+  } else {
+    callback(new Error('必须为数字、字母、特殊字符任意两种组合，且至少6位'))
+  }
+}
+/**
  * 手机号校验
  */
 export const validateMobile = (_, value, callback) => {

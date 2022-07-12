@@ -34,17 +34,30 @@
           <el-form-item label="手机号" prop="mobile">
             <el-input type="text" v-model.trim="currentUser.mobile" />
           </el-form-item>
-          <el-form-item label="座机号">
+          <el-form-item label="座机号" prop="telephone">
             <el-input type="text" v-model="currentUser.telephone" />
           </el-form-item>
           <el-form-item
-            :label="mode === 'create' ? '密码' : '新密码'"
-            :required="mode === 'create'"
+            v-if="mode === 'create'"
+            key="create"
+            label="密码"
+            prop="password"
           >
             <el-input
               show-password
               v-model="currentUser.password"
-              :placeholder="mode === 'create' ? '' : '不填则表示不修改'"
+              placeholder="请输入密码"
+            />
+          </el-form-item>
+          <el-form-item
+            v-else
+            key="modify"
+            label="新密码"
+          >
+            <el-input
+              show-password
+              v-model="currentUser.password"
+              placeholder="不填则表示不修改"
             />
           </el-form-item>
           <el-form-item label="性别" prop="gender">
@@ -142,7 +155,7 @@
 import RoleModel from 'api/sat-user/RoleModel'
 import SatelliteModel from 'api/sat-satellite/SatelliteModel'
 import UserModel from 'api/sat-user/UserModel'
-import { checkUsername, validateEmail } from '@/utils/validate'
+import { checkUsername, checkNickname, validateEmail, validatePassword } from '@/utils/validate'
 import { cloneDeep } from 'lodash'
 import systemManagement from '@/mixins/systemManagement'
 import CommonVxeTable from 'components/CommonVxeTable'
@@ -168,6 +181,17 @@ export default {
         callback(new Error('请输入正确的手机号'))
       }
     }
+    const validateTelephone = (_, value, callback) => {
+      if (!value) {
+        return callback()
+      }
+      const pattern =  /^[0-9]{0,10}$/
+      if (pattern.test(value)) {
+        callback()
+      } else {
+        callback(new Error('座机号只能为数字，不超过10位'))
+      }
+    }
     return {
       visible: false,
       mode: 'create',
@@ -182,8 +206,10 @@ export default {
       resourceTreeLoading: false,
       rules: {
         username: [{ required: true, validator: checkUsername, trigger: 'blur' }],
-        nickname: [{ required: true, trigger: 'blur', message: '昵称不能为空' }],
+        nickname: [{ required: true, validator: checkNickname, trigger: 'blur' }],
         mobile: [{ required: true, validator: validateMobile, trigger: 'blur' }],
+        telephone: [{ validator: validateTelephone, trigger: 'blur' }],
+        password: [{ required: true, validator: validatePassword, trigger: 'blur' }],
         gender: [{ required: true, trigger: 'blur', message: '性别不能为空' }],
         email: [{ required: true, validator: validateEmail, trigger: 'blur' }],
         department: [{ required: true, trigger: 'blur', message: '部门不能为空' }],
@@ -231,6 +257,7 @@ export default {
       this.activeTab = 'info'
       this.mode = mode
       this.visible = true
+      this.$refs.userInfoRef?.clearValidate()
       this.currentUser = cloneDeep(userInfo)
       this.paramTableConfig.tableData = []
       this.resourceTableConfig.tableData = []
@@ -249,6 +276,7 @@ export default {
       this.activeTab = 'info'
       this.mode = mode
       this.visible = true
+      this.$refs.userInfoRef?.clearValidate()
       this.currentUser = this.$options.data().currentUser
       this.satelliteCheckKeys = []
       this.originMobile = ''

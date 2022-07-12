@@ -29,6 +29,12 @@ export default {
     return axios.post(`${globalVariable.baseUrl.satManager}/sat-user/user/getUserDetail`)
   },
   /**
+   * 获取权限菜单列表（左侧导航栏）
+   */
+  getAuthMenuList () {
+    return axios.get(`${globalVariable.baseUrl.satManager}/sat-user/user/getAuthMenuList`)
+  },
+  /**
    /**
    * 删除用户
    */

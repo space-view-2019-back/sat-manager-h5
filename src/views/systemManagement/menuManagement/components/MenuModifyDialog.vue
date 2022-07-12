@@ -14,7 +14,7 @@
       class="menu-info-form"
     >
       <el-form-item :label="getTypeLabel + '类型'">
-        <el-radio-group v-model="menuType" size="medium">
+        <el-radio-group v-model="menuType" size="medium" @change="changeRadio">
           <el-radio-button :label="1" :disabled="mode === 'modify' && menuType !== 1"
             >目录</el-radio-button
           >
@@ -39,7 +39,7 @@
           style="width: 100%"
         ></el-cascader>
       </el-form-item>
-      <el-form-item label="上级菜单" v-else :prop="menuType === 3 ? 'menuId' : ''">
+      <el-form-item label="上级菜单" v-else :key="'上级菜单' + menuType" :prop="menuType === 3 ? 'menuId' : ''">
         <el-cascader
           :props="{ value: 'id', label: 'name' }"
           placeholder="请选择上级菜单"
@@ -49,10 +49,10 @@
           style="width: 100%"
         ></el-cascader>
       </el-form-item>
-      <el-form-item :label="getTypeLabel + '排序'" prop="sort">
+      <el-form-item :label="getTypeLabel + '排序'" :key="'排序' + menuType" prop="sort">
         <el-input type="text" v-model.trim="currentMenuInfo.sort" />
       </el-form-item>
-      <el-form-item label="资源标识" v-if="menuType === 3" :prop="menuType === 3 ? 'code' : ''">
+      <el-form-item label="资源标识" v-if="menuType === 3" :key="'标识' + menuType" :prop="menuType === 3 ? 'code' : ''">
         <el-input type="text" v-model.trim="currentMenuInfo.code" />
       </el-form-item>
       <el-form-item
@@ -87,7 +87,7 @@
           </el-table-column>
         </el-table>
       </el-form-item>
-      <el-form-item :label="getTypeLabel + '图标'" v-else :prop="menuType !== 3 ? 'icon' : ''">
+      <el-form-item :label="getTypeLabel + '图标'" :key="'图标' + menuType" v-else :prop="menuType !== 3 ? 'icon' : ''">
         <el-input type="text" v-model.trim="currentMenuInfo.icon">
           <template slot="append">
             <span v-show="!currentMenuInfo.icon">图标预览</span>
@@ -235,6 +235,7 @@ export default {
     showModifyDialog(mode, menuInfo) {
       this.mode = mode
       this.visible = true
+      this.$refs.menuFormRef?.clearValidate()
       let info = cloneDeep(menuInfo)
       info.parentId = info.parentId ? [info.parentId] : []
       this.menuType = info.type
@@ -252,6 +253,7 @@ export default {
     showCreateDialog(mode) {
       this.mode = mode
       this.visible = true
+      this.$refs.menuFormRef?.clearValidate()
       this.currentMenuInfo = this.$options.data().currentMenuInfo
       this.getCatalogueList()
       this.getSelectMenuList()
@@ -266,6 +268,10 @@ export default {
         }
       })
       return list
+    },
+    /* 切换菜单类型时刷新校验 */
+    changeRadio() {
+      this.$refs.menuFormRef.clearValidate()
     },
     /* 获取目录列表 */
     async getCatalogueList() {
@@ -298,7 +304,8 @@ export default {
       if (status) {
         this.$message.success(`${this.modeDescMap[this.mode]}成功`)
         this.visible = false
-        await store.dispatch('user/getMenus')
+        this.$EventBus.$emit('updateMenu')
+        store.dispatch('user/GetInfo')
       }
     },
     /* 保存或更新菜单 */
@@ -310,7 +317,8 @@ export default {
       if (status) {
         this.$message.success(`${this.modeDescMap[this.mode]}成功`)
         this.visible = false
-        await store.dispatch('user/getMenus')
+        this.$EventBus.$emit('updateMenu')
+        store.dispatch('user/GetInfo')
       }
     },
     /* 保存或更新资源 */
@@ -328,7 +336,8 @@ export default {
       if (status) {
         this.$message.success(`${this.modeDescMap[this.mode]}成功`)
         this.visible = false
-        await store.dispatch('user/getMenus')
+        this.$EventBus.$emit('updateMenu')
+        store.dispatch('user/GetInfo')
       }
     },
     /* 保存或更新事件 */

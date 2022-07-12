@@ -4,6 +4,7 @@
       resizable
       border="inner"
       align="center"
+      ref="menuRef"
       :height="getHeight"
       :style="{ height: getHeight + 'px' }"
       :tree-config="{ transform: true }"
@@ -16,22 +17,23 @@
         tree-node
         header-align="center"
         align="left"
+        width="200"
       ></vxe-column>
-      <vxe-column field="type" title="类型">
+      <vxe-column field="type" title="类型" width="120">
         <template #default="{ row }">
           {{ getTypeLabel(row) }}
         </template>
       </vxe-column>
-      <vxe-column field="icon" title="图标">
-        <template #default="{ row }" v-if="row.type !== 3">
-          <svg class="icon" aria-hidden="true">
+      <vxe-column field="icon" title="图标" width="120">
+        <template #default="{ row }">
+          <svg class="icon" aria-hidden="true" v-if="row.type !== 3">
             <use :xlink:href="row.icon || '#iconziyuanguanli'" />
           </svg>
         </template>
       </vxe-column>
-      <vxe-column field="code" title="权限标识"></vxe-column>
-      <vxe-column field="component" title="组件"></vxe-column>
-      <vxe-column title="地址">
+      <vxe-column field="code" title="权限标识" width="120"></vxe-column>
+      <vxe-column field="component" title="组件" min-width="220"></vxe-column>
+      <vxe-column title="地址" min-width="200">
         <template #default="{ row }">
           <ul>
             <li v-for="(item, index) in getUrlArr(row)" :key="index">
@@ -40,8 +42,8 @@
           </ul>
         </template>
       </vxe-column>
-      <vxe-column field="sort" title="排序"></vxe-column>
-      <vxe-column field="status" title="状态">
+      <vxe-column field="sort" title="排序" width="120"></vxe-column>
+      <vxe-column field="status" title="状态" width="120">
         <template #default="{ row }">
           <el-tag
             v-if="row.type !== 3"
@@ -51,7 +53,7 @@
           </el-tag>
         </template>
       </vxe-column>
-      <vxe-column field="operate" title="操作" min-width="180">
+      <vxe-column field="operate" title="操作" width="220">
         <template #default="{ row }">
           <el-button type="primary" @click="showModifyDialog('modify', row)" v-if="row.sort !== -1"
             >修改</el-button
@@ -74,7 +76,6 @@
 </template>
 
 <script>
-import { mapState } from 'vuex'
 import MenuModel from 'api/sat-user/MenuModel'
 import store from 'store/store'
 import { cloneDeep } from 'lodash'
@@ -84,26 +85,22 @@ export default {
     getHeight() {
       return document.body.offsetHeight - 60
     },
-    ...mapState({
-      menus: (state) => state.permission.menus,
-    }),
   },
   data() {
     return {
       flatMenu: [],
       treeData: [],
+      expandMenuRows: [],//默认展开的行
     }
   },
   created() {
     this.getMenuList()
   },
-  watch: {
-    menus: {
-      handler() {
-        this.getMenuList()
-      },
-      deep: true,
-    },
+  mounted() {
+    this.$EventBus.$on('updateMenu', () => this.getMenuList())
+  },
+  beforeDestroy() {
+    this.$EventBus.$off('updateMenu')
   },
   methods: {
     /* 获取菜单列表 */
@@ -114,6 +111,10 @@ export default {
       this.flatMenu = []
       this.flatMultiLevelMenus(info || [])
       this.treeData = this.flatMenu
+      this.expandMenuRows = this.treeData.filter(e => e.type === 1)
+      this.$nextTick(() => {
+        this.$refs.menuRef.setTreeExpand(this.expandMenuRows, true)
+      })
     },
     /* 显示用户编辑框 */
     showModifyDialog(mode, menuInfo) {
@@ -128,7 +129,7 @@ export default {
           this.flatMenu.push(tempFather)
           this.flatMultiLevelMenus(menu.children)
         } else {
-          delete menu.children
+          menu.children && delete menu.children
           this.flatMenu.push(menu)
         }
       })
