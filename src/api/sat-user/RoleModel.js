@@ -43,6 +43,13 @@ export default {
   },
 
   /**
+   * 删除角色
+   */
+  removeRoleById (roleId) {
+    return axios.post(`${globalVariable.baseUrl.satManager}/sat-user/role/remove`, { roleId })
+  },
+
+  /**
    * 更新角色参数分配
    */
   assignParams (params) {

@@ -144,9 +144,10 @@
       <el-button @click="visible = false">取 消</el-button>
       <el-button
         :type="mode === 'create' ? 'success' : 'primary'"
+        :loading="isOperating"
         :disabled="isOperating"
         @click="createOrModifyUser"
-        >{{ mode === 'create' ? '创建' : '修改' }}
+        >{{ mode === 'create' ? '创 建' : '修 改' }}
       </el-button>
     </div>
   </el-dialog>
@@ -157,12 +158,12 @@ import SatelliteModel from 'api/sat-satellite/SatelliteModel'
 import UserModel from 'api/sat-user/UserModel'
 import { checkUsername, checkNickname, validateEmail, validatePassword } from '@/utils/validate'
 import { cloneDeep } from 'lodash'
-import systemManagement from '@/mixins/systemManagement'
+import systemManagementMixin from '@/mixins/systemManagementMixin'
 import CommonVxeTable from 'components/CommonVxeTable'
 import { roleTableConfig, paramTableConfig, resourceTableConfig } from './config/config'
 
 export default {
-  mixins: [systemManagement],
+  mixins: [systemManagementMixin],
   components: {
     CommonVxeTable,
   },
@@ -423,7 +424,7 @@ export default {
       const { addList, removeList } = this.getAddOrDelIds('roleTableConfig', 'editStatus')
       this.userRoleInfo.addList = addList
       this.userRoleInfo.removeList = removeList
-      await UserModel.assignRoles(this.userRoleInfo)
+      return await UserModel.assignRoles(this.userRoleInfo)
     },
     /**
      * 新增或修改参数
@@ -434,7 +435,7 @@ export default {
       const { addList, removeList } = this.getAddOrDelIds('paramTableConfig', 'editStatus')
       this.userParamInfo.addList = addList
       this.userParamInfo.removeList = removeList
-      await UserModel.assignParams(this.userParamInfo)
+      return await UserModel.assignParams(this.userParamInfo)
     },
     /**
      * 过滤掉新增或移除的id不在卫星列表中的
@@ -457,7 +458,7 @@ export default {
       const { addListFilter, removeListFilter } = this.filterResourceBySat(addList, removeList)
       this.userResourceInfo.addList = addListFilter
       this.userResourceInfo.removeList = removeListFilter
-      await UserModel.assignResource(this.userResourceInfo)
+      return await UserModel.assignResource(this.userResourceInfo)
     },
     /**
      * 保存或修改
@@ -470,20 +471,19 @@ export default {
       }
       this.$refs.userInfoRef.validate(async (valid) => {
         if (valid) {
-          this.isOperating = false
+          this.isOperating = true
           const { info: userId, status } = await this.saveOrUpdate()
           if (status) {
-            Promise.all([
-              this.saveOrUpdateRoles(userId),
-              this.saveOrUpdateParams(userId),
-              this.saveOrUpdateResource(userId),
-            ]).then(() => {
+            const promiseRole = await this.saveOrUpdateRoles(userId)
+            const promiseParam = await this.saveOrUpdateParams(userId)
+            const promiseResource = await this.saveOrUpdateResource(userId)
+            if (promiseRole.data.status && promiseParam.data.status && promiseResource.data.status) {
               this.$toastUtil.showMessage('用户信息设置成功!', 'success')
-              this.visible = false
-              this.$EventBus.$emit('refreshUserInfo')
-              this.isOperating = false
-            })
+            }
+            this.visible = false
+            this.$EventBus.$emit('refreshUserInfo')
           }
+          this.isOperating = false
         } else {
           this.$message.warning('请补充完整用户信息')
           return false

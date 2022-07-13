@@ -75,14 +75,14 @@
   </el-dialog>
 </template>
 <script>
-import systemManagement from '@/mixins/systemManagement'
+import systemManagementMixin from '@/mixins/systemManagementMixin'
 import PermissionModel from 'api/sat-user/PermissionModel'
 import CommonVxeTable from 'components/CommonVxeTable'
 import { detailTableConfig } from './config/config'
 
 let that
 export default {
-  mixins: [systemManagement],
+  mixins: [systemManagementMixin],
   components: {
     CommonVxeTable,
   },

@@ -63,14 +63,11 @@
     <div slot="footer">
       <el-button @click="visible = false">取 消</el-button>
       <el-button
-        v-if="mode === 'create'"
-        type="success"
+        :type="mode === 'create' ? 'success' : 'primary'"
+        :loading="isOperating"
         :disabled="isOperating"
         @click="createOrModifyRole"
-        >创 建
-      </el-button>
-      <el-button v-else type="primary" :disabled="isOperating" @click="createOrModifyRole"
-        >修 改
+        >{{ mode === 'create' ? '创 建' : '修 改' }}
       </el-button>
     </div>
   </el-dialog>
@@ -79,12 +76,12 @@
 import RoleModel from 'api/sat-user/RoleModel'
 import SatelliteModel from 'api/sat-satellite/SatelliteModel'
 import { cloneDeep } from 'lodash'
-import systemManagement from '@/mixins/systemManagement'
+import systemManagementMixin from '@/mixins/systemManagementMixin'
 import CommonVxeTable from 'components/CommonVxeTable'
 import { paramTableConfig, resourceTableConfig } from './config/config'
 
 export default {
-  mixins: [systemManagement],
+  mixins: [systemManagementMixin],
   components: {
     CommonVxeTable,
   },
@@ -174,9 +171,15 @@ export default {
     /**
      * 切换tab
      */
-    tabClick() {
+    async tabClick() {
       if (this.activeTab === 'resource') {
-        this.getResourceAssignInfo()
+        await this.getResourceAssignInfo()
+        /* 创建时，默认选中首页 */
+        if(this.mode === 'create'){
+          const home = this.resourceTableConfig.tableData.find(e => e.name === '首页')
+          home && this.selectEventAction({checked: true, row: home}, 'assignResource', false)
+          home && this.$refs.fatherResourceRef.$refs.resourceRef.setCheckboxRow(home, true)
+        }
       }
     },
     /**
@@ -230,7 +233,7 @@ export default {
       const { addList, removeList } = this.getAddOrDelIds('paramTableConfig', 'editStatus')
       this.roleParamInfo.addList = addList
       this.roleParamInfo.removeList = removeList
-      await RoleModel.assignParams(this.roleParamInfo)
+      return await RoleModel.assignParams(this.roleParamInfo)
     },
     /**
      * 保存或修改角色资源
@@ -240,7 +243,7 @@ export default {
       const { addList, removeList } = this.getAddOrDelIds('resourceTableConfig', 'editStatus')
       this.roleParamInfo.addList = addList
       this.roleParamInfo.removeList = removeList
-      await RoleModel.assignResource(this.roleParamInfo)
+      return await RoleModel.assignResource(this.roleParamInfo)
     },
     /**
      * 保存或修改
@@ -248,16 +251,18 @@ export default {
     createOrModifyRole() {
       this.$refs.roleFormRef.validate(async (valid) => {
         if (valid) {
+          this.isOperating = true
           const { info: roleId, status } = await this.saveOrUpdate()
           if (status) {
-            Promise.all([this.saveOrUpdateParams(roleId), this.saveOrUpdateResource(roleId)]).then(
-              () => {
-                this.$toastUtil.showMessage(`角色信息设置成功`, 'success')
-                this.visible = false
-                this.$EventBus.$emit('updateRoleTable')
-              }
-            )
+            const promiseParam = await this.saveOrUpdateParams(roleId)
+            const promiseResource = await this.saveOrUpdateResource(roleId)
+            if (promiseParam.data.status && promiseResource.data.status) {
+              this.$toastUtil.showMessage(`角色信息设置成功`, 'success')
+            }
+            this.visible = false
+            this.$EventBus.$emit('updateRoleTable')
           }
+          this.isOperating = false
         } else {
           this.$message.warning('请补充完整角色信息')
           return false

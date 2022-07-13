@@ -108,6 +108,12 @@
       >
         <el-input type="text" v-model.trim="currentMenuInfo.component" />
       </el-form-item>
+      <el-form-item label="是否布局内" v-if="menuType === 2">
+        <el-radio-group v-model="currentMenuInfo.layoutContent" size="medium">
+          <el-radio-button :label="true">是</el-radio-button>
+          <el-radio-button :label="false">否</el-radio-button>
+        </el-radio-group>
+      </el-form-item>
       <el-form-item label="是否外链" v-if="menuType === 2">
         <el-radio-group v-model="currentMenuInfo.external" size="medium">
           <el-radio-button :label="true">是</el-radio-button>
@@ -191,6 +197,7 @@ export default {
         parentId: [],
         url: '',
         icon: '#iconziyuanguanli',
+        layoutContent: true,
         hidden: false,
         external: false,
         status: true,

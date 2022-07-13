@@ -19,9 +19,18 @@
       ></vxe-column>
       <vxe-column title="管理" width="220">
         <template #default="{ row }">
-          <el-button type="primary" @click="showModifyDialog('modify', row)"
-            >编辑</el-button
+          <el-button type="primary" @click="showModifyDialog('modify', row)">编辑</el-button>
+          <el-popconfirm
+            cancel-button-text="取消"
+            confirm-button-text="确定"
+            icon="el-icon-info"
+            icon-color="red"
+            title="是否确认删除?"
+            @confirm="delRole(row.id)"
+            style="margin-left: 6px"
           >
+            <el-button slot="reference" type="danger">删除</el-button>
+          </el-popconfirm>
         </template>
       </vxe-column>
     </vxe-table>
@@ -62,6 +71,14 @@ export default {
     showModifyDialog(mode, roleInfo) {
       this.$EventBus.$emit('showModifyDialog', mode, roleInfo)
     },
+    /* 删除角色 */
+    async delRole(id) {
+      const promise = await RoleModel.removeRoleById(id)
+      if(promise.data.status) {
+        this.$message.success('角色删除成功')
+        this.getAllRoleInfos()
+      }
+    }
   },
 }
 </script>

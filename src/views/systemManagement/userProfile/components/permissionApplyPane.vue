@@ -78,7 +78,7 @@
 <script>
 import RoleModel from 'api/sat-user/RoleModel'
 import SatelliteModel from 'api/sat-satellite/SatelliteModel'
-import systemManagement from '@/mixins/systemManagement'
+import systemManagementMixin from '@/mixins/systemManagementMixin'
 import PermissionModel from 'api/sat-user/PermissionModel'
 import CommonVxeTable from 'components/CommonVxeTable'
 import { mapState } from 'vuex'
@@ -86,7 +86,7 @@ import { roleTableConfig, paramTableConfig, resourceTableConfig } from './config
 
 let that
 export default {
-  mixins: [systemManagement],
+  mixins: [systemManagementMixin],
   name: 'permissionApplyPane',
   components: {
     CommonVxeTable,

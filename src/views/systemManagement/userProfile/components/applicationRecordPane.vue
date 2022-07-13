@@ -66,12 +66,12 @@
 
 <script>
 import PermissionModel from 'api/sat-user/PermissionModel'
-import systemManagement from '@/mixins/systemManagement'
+import systemManagementMixin from '@/mixins/systemManagementMixin'
 import CommonVxeTable from 'components/CommonVxeTable'
 import { detailTableConfig } from './config/config'
 
 export default {
-  mixins: [systemManagement],
+  mixins: [systemManagementMixin],
   components: {
     CommonVxeTable,
   },
