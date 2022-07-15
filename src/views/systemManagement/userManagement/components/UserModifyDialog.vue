@@ -128,7 +128,7 @@
         <el-button
           type="primary"
           :disabled="satelliteCheckKeys.length === 0"
-          @click="getParamAssignInfo"
+          @click="updateParamAssignInfo"
           style="margin-left: 20px"
           >确定</el-button
         >
@@ -157,7 +157,7 @@ import RoleModel from 'api/sat-user/RoleModel'
 import SatelliteModel from 'api/sat-satellite/SatelliteModel'
 import UserModel from 'api/sat-user/UserModel'
 import { checkUsername, checkNickname, validateEmail, validatePassword } from '@/utils/validate'
-import { cloneDeep } from 'lodash'
+import _ from 'lodash'
 import systemManagementMixin from '@/mixins/systemManagementMixin'
 import CommonVxeTable from 'components/CommonVxeTable'
 import { roleTableConfig, paramTableConfig, resourceTableConfig } from './config/config'
@@ -259,7 +259,7 @@ export default {
       this.mode = mode
       this.visible = true
       this.$refs.userInfoRef?.clearValidate()
-      this.currentUser = cloneDeep(userInfo)
+      this.currentUser = _.cloneDeep(userInfo)
       this.paramTableConfig.tableData = []
       this.resourceTableConfig.tableData = []
       if (!!this.currentUser.satellites) {
@@ -267,8 +267,8 @@ export default {
       } else {
         this.satelliteCheckKeys = []
       }
-      this.originSatelliteIds = cloneDeep(this.satelliteCheckKeys)
-      this.originMobile = cloneDeep(this.currentUser.mobile)
+      this.originSatelliteIds = _.cloneDeep(this.satelliteCheckKeys)
+      this.originMobile = _.cloneDeep(this.currentUser.mobile)
       this.getRoleAssignInfo(this.currentUser.id)
       this.getSatelliteTree()
       this.getUserSourceList()
@@ -321,6 +321,16 @@ export default {
       this.selectEventAction(params, assignName, false)
     },
     /**
+     * 
+     */
+    async updateParamAssignInfo() {
+      await this.getParamAssignInfo()
+      if(this.mode === 'create'){
+        this.$refs.fatherParamRef.$refs.paramRef.setAllCheckboxRow(true)
+        this.paramTableConfig.tableData.forEach(e => e.editStatus = 1)
+      }
+    },
+    /**
      * 根据手机号获取部门信息
      */
     async getUserDepartmentInfo(mobile) {
@@ -333,23 +343,51 @@ export default {
     /**
      * 切换tab
      */
-    tabClick() {
+    async tabClick() {
       this.paramTableConfig.tableData = []
       this.resourceTableConfig.tableData = []
       if (this.activeTab === 'param') {
         const satellites = this.$refs.fatherRoleRef.$refs.roleRef.getCheckboxRecords(true)
         this.getSatelliteIds(satellites)
-        this.getParamAssignInfo()
+        await this.getParamAssignInfo()
+        if (this.mode === 'create') {
+          this.$refs.fatherParamRef.$refs.paramRef.setAllCheckboxRow(true)
+          this.paramTableConfig.tableData.forEach(e => e.editStatus = 1)
+        }
       }
       if (this.activeTab === 'resource') {
-        this.getResourceAssignInfo()
+        await this.getResourceAssignInfo()
+        const { addSatellites, removeSatellites } = this.arrayDifference(this.originSatelliteIds, this.satelliteCheckKeys)
+        if (this.mode === 'create') {
+          this.$refs.fatherResourceRef.$refs.resourceRef.setAllCheckboxRow(true)
+          this.resourceTableConfig.tableData.forEach(e => e.editStatus = 1)
+        } else if(addSatellites.length || removeSatellites.length) {
+          this.resourceTableConfig.tableData.forEach(e => {
+            if (!this.assignResource.includes(e.id)) {
+              if(addSatellites.includes(e.id.split('_')[1])) {
+                e.editStatus = 1
+                e.checked = true
+              }
+            } else if(removeSatellites.includes(e.id.split('_')[1])) {
+              e.editStatus = 2
+              e.checked = false
+            }
+          })
+          this.handleCheckAction(this.resourceTableConfig.tableData, this.assignResource, 'fatherResourceRef', 'resourceRef')
+        }
       }
     },
-    /**
-     * 获取所有卫星id并去重
-     * @param {Array} satellites
-     */
-    getSatelliteIds(satellites) {
+    sleep (time) {
+      return new Promise((resolve) => setTimeout(resolve, time))
+    },
+    /* 判断力两个一维数组是否元素相同 */
+    arrayDifference(arr1, arr2){
+      const addSatellites = _.difference(arr2, arr1)
+      const removeSatellites = _.difference(arr1, arr2)
+      return { addSatellites, removeSatellites }
+    },
+    /* 获取勾选的卫星id */
+    getCheckSatellites(satellites) {
       const satArr = satellites
         .filter((item) => {
           return item.parentId
@@ -357,6 +395,16 @@ export default {
         .map((item) => {
           return item.id.split('_')[1]
         })
+        //去重并去除undefined
+        let arrDedup = [...new Set(satArr)].filter(e => e !== undefined)
+      return arrDedup
+    },
+    /**
+     * 获取所有卫星id并去重
+     * @param {Array} satellites
+     */
+    getSatelliteIds(satellites) {
+      let satArr = this.getCheckSatellites(satellites)
       this.satelliteCheckKeys = [...new Set([...satArr, ...this.satelliteCheckKeys])]
     },
     /* 获取用户来源列表 */
@@ -514,7 +562,7 @@ export default {
     .el-dialog__body {
       padding-bottom: 0px !important;
       .el-tabs__content {
-        height: 520px;
+        height: 500px;
         overflow: scroll;
         .vxe-table-param {
           margin-top: 15px;

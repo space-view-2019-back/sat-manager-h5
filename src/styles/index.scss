@@ -64,6 +64,13 @@ select {
   background-color: #fff
 }
 
+/* 水平和垂直居中 */
+.flex-center {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
 * {
   /* 隐藏FireFox滚动条 */
   scrollbar-width: none !important;

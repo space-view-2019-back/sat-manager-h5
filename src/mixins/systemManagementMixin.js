@@ -221,7 +221,7 @@ export default {
           item.checked = this.handleChildCheck(item.children, item, assignData)
         } else {
           // 判断叶子接点是否为选中状态
-          if (assignData.includes(item.id)) {
+          if (assignData.includes(item.id) && item.editStatus !== 2) {
             //满足条件的全部为叶子结点
             item.checked = true
           }

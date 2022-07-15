@@ -33,7 +33,7 @@ export const roleTableConfig = {
   getStatusLabel,
 }
 export const paramTableConfig = {
-  height: 450,
+  height: 440,
   refs: 'paramRef',
   loading: false,
   tableData: [],
