@@ -51,7 +51,7 @@ export default {
      * 删除分支（条件）
      */
     delBranch() {
-      this.$EventBus.$emit('delBranch', this.data.stepId)
+      this.$EventBus.$emit('delBranch', this.data)
     },
   },
   created() {},

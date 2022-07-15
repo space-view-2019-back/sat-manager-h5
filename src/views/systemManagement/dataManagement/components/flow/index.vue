@@ -1,5 +1,5 @@
 <template>
-  <div class="flow-container">
+  <div class="flow-container1">
     <div class="root-node-wrap">
       <div class="flow-editor-node branch">
         <div class="nodes">
@@ -12,8 +12,8 @@
             </div>
           </div>
           <flow-editor-node
-            :data="item"
             v-for="item in records.items"
+            :data="item"
             :key="item.stepId"
           ></flow-editor-node>
           <div class="larkflow-path-endnode">结束</div>
@@ -24,7 +24,7 @@
 </template>
 <script>
 import data from './data.json'
-import FlowEditorNode from './flow-editor-node'
+import FlowEditorNode from './flow-editor-node.vue'
 
 export default {
   components: { FlowEditorNode },
@@ -37,18 +37,60 @@ export default {
   },
   watch: {},
   computed: {},
-  methods: {},
+  methods: {
+    delBranch(id) {
+      console.log(id)
+      // this.records.items?.forEach((item) => {
+      //   this.deleteByType(item, id)
+      // })
+    },
+    deleteByType(item, id) {
+      let type = item.type
+      if (type === 'card') {
+        this.findByCard(item, id)
+      } else if (type == 'filter') {
+        this.findByFilter(item, id)
+      } else if (type == 'route') {
+        this.findByRoute(item, id)
+      } else if (this.data instanceof Array) {
+        this.findByBranch(item, id)
+      }
+    },
+    findByCard(item, id) {
+      // console.log(item, id)
+      this.deleteByType(item, id)
+    },
+    findByFilter(item, id) {
+      // console.log(item, id)
+      this.deleteByType(item, id)
+    },
+    findByRoute(item, id) {
+      // console.log(item, id)
+      this.deleteByType(item, id)
+    },
+    findByBranch(item, id) {
+      // console.log(item, id)
+      this.deleteByType(item, id)
+    },
+  },
   created() {
     console.log(this.records)
   },
-  mounted() {},
+  mounted() {
+    this.$EventBus.$on('delBranch', (id) => {
+      this.delBranch(id)
+    })
+  },
+  beforeDestroy() {
+    this.$EventBus.$off('delBranch')
+  },
 }
 </script>
 <style lang="scss">
-.flow-container {
-  width: calc(100vw - 220px);
-  height: calc(100vh - 60px);
-  overflow: auto !important;
+.flow-container1 {
+  // width: calc(100vw - 220px);
+  // height: calc(100vh - 60px);
+  // overflow: auto !important;
   background-color: #f5f6f7;
   /* 设置滚动条的样式 */
   &::-webkit-scrollbar {

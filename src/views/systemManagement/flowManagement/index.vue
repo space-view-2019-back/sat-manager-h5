@@ -12,8 +12,8 @@
             </div>
           </div>
           <flow-editor-node
-            :data="item"
             v-for="item in records.items"
+            :data="item"
             :key="item.stepId"
           ></flow-editor-node>
           <div class="larkflow-path-endnode">结束</div>
@@ -40,9 +40,9 @@ export default {
   methods: {
     delBranch(id) {
       console.log(id)
-      this.records.items?.forEach((item) => {
-        this.deleteByType(item, id)
-      })
+      // this.records.items?.forEach((item) => {
+      //   this.deleteByType(item, id)
+      // })
     },
     deleteByType(item, id) {
       let type = item.type
