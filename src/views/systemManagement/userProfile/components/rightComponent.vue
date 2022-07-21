@@ -322,7 +322,7 @@ export default {
     }
   },
   created() {
-    this.getData()
+    // this.getData()
     this.getSubData()
     this.queryGroupList()
   },

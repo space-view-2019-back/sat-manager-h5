@@ -58,8 +58,34 @@ export const detailTableConfig = {
   tableData: [],
   isShowStatus: true,
   isShowEditStatus: true,
-  getStatusType,
-  getStatusLabel,
+  getStatusType: (status) => {
+    switch (status) {
+      case 0:
+        return 'info'
+      case 1:
+        return ''
+      case 2:
+        return 'success'
+      case 3:
+        return 'danger'
+      default:
+        return ''
+    }
+  },
+  getStatusLabel: (status) => {
+    switch (status) {
+      case 0:
+        return '默认'
+      case 1:
+        return '未审批'
+      case 2:
+        return '通过'
+      case 3:
+        return '拒绝'
+      default:
+        return '未知'
+    }
+  },
   checkboxConfig: {
     checkField: 'checked',
     labelField: 'name',

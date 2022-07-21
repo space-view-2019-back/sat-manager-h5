@@ -197,20 +197,20 @@ export default {
     },
     selectEvent(params) {
       let assignName
-      switch (this.activeTab) {
-        case 'role':
+      switch (this.form.applyType) {
+        case 1:
           assignName = 'assignRoles'
           break
-        case 'param':
+        case 2:
           assignName = 'assignParams'
           break
-        case 'resource':
+        case 3:
           assignName = 'assignResource'
           break
         default:
           break
       }
-      this.selectEventAction(params, assignName, false)
+      this.selectEventAction(params, assignName, true)
     },
     getRoleStatusLabel(status) {
       switch (status) {
