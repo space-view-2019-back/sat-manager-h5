@@ -142,9 +142,13 @@ export default {
      */
     updateRowState (row, checked, type, noChange) {
       if (this[type]?.includes(row.id)) {
-        noChange || (row.editStatus = checked ? 0 : 2)
+        if(this.mode === 'create') {
+          noChange || (row.editStatus = checked ? 1 : 0) // 新增 ： 正常
+        } else {
+          noChange || (row.editStatus = checked ? 0 : 2) // 正常 ： 删除
+        }
       } else {
-        row.editStatus = checked ? 1 : 0
+        row.editStatus = checked ? 1 : 0 // 新增 ：正常
       }
       if (row.children?.length) {
         row.children?.forEach((item) => {
@@ -218,12 +222,25 @@ export default {
       _.forEach(treeData, (item) => {
         if (item.children && item.children.length > 0) {
           //  处理选中的值
-          item.checked = this.handleChildCheck(item.children, item, assignData)
+          if (this.mode === 'create' && item.required) {
+            item.checked = true
+            item.editStatus = 1
+            item.children.forEach(e => {
+              e.checked = true
+              e.editStatus = 1
+            })
+          } else {
+            item.checked = this.handleChildCheck(item.children, item, assignData)
+          }
         } else {
           // 判断叶子接点是否为选中状态
-          if (assignData.includes(item.id) && item.editStatus !== 2) {
+          if ((assignData.includes(item.id) && item.editStatus !== 2) || item.required) {
             //满足条件的全部为叶子结点
             item.checked = true
+            if(this.mode === 'create') {
+              //创建用户时，标记为新增
+              item.editStatus = 1
+            }
           }
         }
         // 处理半选中的状态
@@ -289,14 +306,15 @@ export default {
     },
     /**
      * 获取用户或角色参数分配信息
+     * @param { Array } roleIds  
      */
-    async getParamAssignInfo () {
+    async getParamAssignInfo (roleIds) {
       this.assignParams = []
       this.paramTableConfig.tableData = []
       if (!this.satelliteCheckKeys.length) return
       const params = {
         satelliteIds: this.satelliteCheckKeys,
-        roleId: this.roleInfo?.id, //角色管理
+        roleIds: roleIds || [this.roleInfo?.id], //角色管理
         userId: this.currentUser?.id || this.userId, //用户管理 || 权限申请
       }
       this.paramTableConfig.loading = true
@@ -318,7 +336,6 @@ export default {
           item.checked = false
         })
         this.paramTableConfig.tableData = allParams
-        if (this.mode === 'create') return
         this.handleCheckAction(allParams, this.assignParams, 'fatherParamRef', 'paramRef')
       } finally {
         this.paramTableConfig.loading = false
@@ -326,19 +343,20 @@ export default {
     },
     /**
      * 获取用户或角色资源分配信息
+     * @param { Boolean } cancelCheckAction
      */
-    async getResourceAssignInfo () {
+    async getResourceAssignInfo (roleIds, cancelCheckAction = false) {
       this.resourceTableConfig.loading = true
       this.assignResource = []
       this.resourceTableConfig.tableData = []
       const params = {
-        roleIds: this.roleInfo?.id, //角色管理
+        roleIds: roleIds || [this.roleInfo?.id], //角色管理
         userId: this.currentUser?.id || this.userId, //用户管理
         satelliteIds: this.satelliteCheckKeys,
       }
       try {
         const {
-          data: {
+          data: { 
             info,
             status
           },
@@ -354,7 +372,7 @@ export default {
           item.checked = false
         })
         this.resourceTableConfig.tableData = allResource
-        if (this.mode === 'create') return
+        if (cancelCheckAction) return
         this.handleCheckAction(allResource, this.assignResource, 'fatherResourceRef', 'resourceRef')
       } finally {
         this.resourceTableConfig.loading = false

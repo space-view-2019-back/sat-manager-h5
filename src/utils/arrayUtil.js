@@ -76,5 +76,12 @@ export default {
       deletedItems: deletedItems,
       addedItems: addedItems
     }
+  },
+  /**
+   * 获取两个数组的补集 [1, 2, 3]和[1, 3, 5] -> [2, 5]
+   * 可用于两个数组元素值是否相等的判断相等返回[]
+   */
+  getArrayByComplement (arr1, arr2) {
+    return [...arr1.filter(item => !(new Set(arr2)).has(item)), ...arr2.filter(item => !(new Set(arr1)).has(item))]
   }
 }
