@@ -24,7 +24,7 @@ function getStatusLabel(status) {
 }
 
 export const paramTableConfig = {
-  height: 450,
+  height: 420,
   refs: 'paramRef',
   loading: false,
   tableData: [],
@@ -34,7 +34,7 @@ export const paramTableConfig = {
 }
 
 export const resourceTableConfig = {
-  height: 450,
+  height: 420,
   refs: 'resourceRef',
   loading: false,
   tableData: [],

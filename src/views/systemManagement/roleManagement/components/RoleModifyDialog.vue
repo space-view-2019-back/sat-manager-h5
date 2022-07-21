@@ -48,7 +48,7 @@
           <el-button
             type="primary"
             :disabled="satelliteCheckKeys.length === 0"
-            @click="getParamAssignInfo"
+            @click="updateParamAssignInfo"
             style="margin-left: 20px"
             >确定</el-button
           >
@@ -169,16 +169,36 @@ export default {
       this.selectEventAction(params, assignName, false)
     },
     /**
+     * 更新参数分配信息
+     */
+    async updateParamAssignInfo() {
+      await this.getParamAssignInfo()
+    },
+    /**
      * 切换tab
      */
     async tabClick() {
       if (this.activeTab === 'resource') {
-        await this.getResourceAssignInfo()
-        /* 创建时，默认选中首页 */
-        if(this.mode === 'create'){
-          const home = this.resourceTableConfig.tableData.find(e => e.name === '首页')
-          home && this.selectEventAction({checked: true, row: home}, 'assignResource', false)
-          home && this.$refs.fatherResourceRef.$refs.resourceRef.setCheckboxRow(home, true)
+        /* 创建时，默认选中required为true的选项 */
+        if (this.mode === 'create') {
+          await this.getResourceAssignInfo(null, true)
+          let checkedRowsIds = []
+          let checkedRows = this.resourceTableConfig.tableData.filter(e => {
+            if (e.required) {
+              e.editStatus = 1
+              checkedRowsIds.push(e.id)
+              return true
+            }
+          })
+          /* 设置required为true的条目的子级状态为新增 */
+          this.resourceTableConfig.tableData.forEach(e => {
+            if (checkedRowsIds.includes(e.parentId)) {
+              e.editStatus = 1
+            }
+          })
+          this.$refs.fatherResourceRef.$refs.resourceRef.setCheckboxRow(checkedRows, true)
+        } else {
+          await this.getResourceAssignInfo()
         }
       }
     },
@@ -227,8 +247,8 @@ export default {
     /**
      * 新增或修改角色参数分配
      */
-    async saveOrUpdateParams(roleId) {
-      this.roleParamInfo.roleId = roleId
+    async saveOrUpdateParams(roleIds) {
+      this.roleParamInfo.roleIds = roleIds
       this.roleParamInfo.satList = this.satelliteCheckKeys
       const { addList, removeList } = this.getAddOrDelIds('paramTableConfig', 'editStatus')
       this.roleParamInfo.addList = addList
@@ -238,8 +258,8 @@ export default {
     /**
      * 保存或修改角色资源
      */
-    async saveOrUpdateResource(roleId) {
-      this.roleParamInfo.roleId = roleId
+    async saveOrUpdateResource(roleIds) {
+      this.roleParamInfo.roleIds = roleIds
       const { addList, removeList } = this.getAddOrDelIds('resourceTableConfig', 'editStatus')
       this.roleParamInfo.addList = addList
       this.roleParamInfo.removeList = removeList
@@ -252,10 +272,10 @@ export default {
       this.$refs.roleFormRef.validate(async (valid) => {
         if (valid) {
           this.isOperating = true
-          const { info: roleId, status } = await this.saveOrUpdate()
+          const { info: roleIds, status } = await this.saveOrUpdate()
           if (status) {
-            const promiseParam = await this.saveOrUpdateParams(roleId)
-            const promiseResource = await this.saveOrUpdateResource(roleId)
+            const promiseParam = await this.saveOrUpdateParams(roleIds)
+            const promiseResource = await this.saveOrUpdateResource(roleIds)
             if (promiseParam.data.status && promiseResource.data.status) {
               this.$toastUtil.showMessage(`角色信息设置成功`, 'success')
             }
@@ -287,7 +307,7 @@ export default {
     .el-dialog__body {
       padding-bottom: 0px !important;
       .el-tabs__content {
-        height: 520px;
+        height: 490px;
         overflow: scroll;
         .vxe-table-param {
           margin-top: 15px;
