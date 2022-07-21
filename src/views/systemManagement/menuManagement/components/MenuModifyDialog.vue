@@ -55,6 +55,12 @@
       <el-form-item label="资源标识" v-if="menuType === 3" :key="'标识' + menuType" :prop="menuType === 3 ? 'code' : ''">
         <el-input type="text" v-model.trim="currentMenuInfo.code" />
       </el-form-item>
+      <el-form-item label="是否必选" v-if="menuType === 3">
+        <el-radio-group v-model="currentMenuInfo.require" size="medium">
+          <el-radio-button :label="true">是</el-radio-button>
+          <el-radio-button :label="false">否</el-radio-button>
+        </el-radio-group>
+      </el-form-item>
       <el-form-item
         label="资源接口"
         v-if="menuType === 3"
@@ -197,6 +203,7 @@ export default {
         parentId: [],
         url: '',
         icon: '#iconziyuanguanli',
+        require: false,
         layoutContent: true,
         hidden: false,
         external: false,
