@@ -1,0 +1,34 @@
+{
+  "id": 1001,
+  "type": "branch",
+  "data": "分支1001",
+  "logic": "",
+  "children": [
+    {
+      "id": 10011,
+      "type": "condition",
+      "data": "条件10011",
+      "logic": "and"
+    },
+    {
+      "id": 10013,
+      "type": "branch",
+      "data": "分支10013",
+      "logic": "and / or",
+      "children": [
+        {
+          "id": 100131,
+          "type": "condition",
+          "data": "条件100131",
+          "logic": "and"
+        },
+        {
+          "id": 100132,
+          "type": "condition",
+          "data": "条件100132",
+          "logic": "and / or"
+        }
+      ]
+    }
+  ]
+}

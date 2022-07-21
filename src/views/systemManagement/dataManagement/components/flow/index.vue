@@ -1,5 +1,5 @@
 <template>
-  <div class="flow-container1">
+  <div class="flow-container">
     <div class="root-node-wrap">
       <div class="flow-editor-node branch">
         <div class="nodes">
@@ -20,14 +20,16 @@
         </div>
       </div>
     </div>
+    <Application />
   </div>
 </template>
 <script>
 import data from './data.json'
 import FlowEditorNode from './flow-editor-node.vue'
+import Application from './application/index.vue'
 
 export default {
-  components: { FlowEditorNode },
+  components: { FlowEditorNode, Application },
   mixins: [],
   props: {},
   data() {
@@ -87,7 +89,7 @@ export default {
 }
 </script>
 <style lang="scss">
-.flow-container1 {
+.flow-container {
   // width: calc(100vw - 220px);
   // height: calc(100vh - 60px);
   // overflow: auto !important;

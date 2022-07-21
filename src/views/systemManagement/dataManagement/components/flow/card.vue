@@ -14,7 +14,7 @@
             <div class="h3">{{ data.group && data.group.groupName }}</div>
           </div>
           <div class="sel-wrap-uicard">
-            <div class="sel-wrap-uicard-sel">
+            <div class="sel-wrap-uicard-sel" @click="handleCard">
               <i class="el-icon-setting Action"></i>
               <span class="text">{{ data.behavior && data.behavior.behaviorName }}</span
               ><i class="el-icon-arrow-right rightarrow"></i>
@@ -62,6 +62,9 @@ export default {
   methods: {
     handleCondition(data) {
       return !!data.group.groupName
+    },
+    handleCard() {
+      this.$EventBus.$emit('showApplication')
     },
     delCard() {
       console.log('删除卡片', this.data)

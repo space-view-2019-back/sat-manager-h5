@@ -6,29 +6,26 @@
       @onSatelliteChange="onSatelliteChange"
       @onPageHeaderHeightChange="onPageHeaderHeightChange"
     />
-    <div 
-      :class="{'template-container': !isExpand, 'template-container-small': isExpand}
-    ">
-      <div v-show="!isFlowing">
+    <!-- 中间内容区域 -->
+    <div :class="{'template-container': !isExpand, 'template-container-small': isExpand}">
+      <div v-if="!isFlowing">
         <!-- 常用模板 -->
         <TemplateList />
         <!-- 已配置规则 -->
         <ConfigureRuleList />
-        <!-- 创建新规则 -->
       </div>
-      <div v-show="isFlowing">
+      <div v-else>
+        <!-- 流程 -->
         <Flow />
-        
       </div>
     </div>
+    <!-- 功能按钮 -->
     <div class="flow-btns" v-if="isFlowing" :style="{ top: isExpand * 116 + 50 + 'px'}">
       <el-button class="reset-flow">重置</el-button>
       <el-button class="save-flow" type="primary">保存</el-button>
     </div>
     <CornerButton v-if="!isFlowing" key="1" :icons="['/png/save.png']" :click-event-names="['goFlow']"/>
-    <CornerButton v-else key="2" class="corner-button"
-      :icons="['/png/back.png']" :click-event-names="['goTemplate']"
-      />
+    <CornerButton v-else key="2" class="corner-button" :icons="['/png/back.png']" :click-event-names="['goTemplate']"/>
   </div>
 </template>
 
@@ -50,7 +47,7 @@ export default {
     ConfigureRuleList,
     CornerButton,
     Flow
-  },
+},
   data () {
     return {
       isFlowing: false,
@@ -103,7 +100,7 @@ export default {
   .flow-btns {
     position: absolute;
     left: 20px;
-    z-index: 9999;
+    z-index: 999;
   }
   .template-container {
     height: calc(100vh - 106px);
@@ -132,7 +129,7 @@ export default {
     overflow: scroll;
   }
   .corner-button {
-    z-index: 9999;
+    z-index: 999;
   }
 }
 </style>
