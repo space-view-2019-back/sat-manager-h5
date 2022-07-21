@@ -67,8 +67,10 @@
           >
         </div>
         <div>
-          <el-button @click="handlePermission(false)" type="danger">拒绝</el-button>
-          <el-button @click="handlePermission(true)" type="primary">确定</el-button>
+          <el-button @click="handlePermission(false)" type="danger"
+            :loading="isRejecting" :disabled="isRejecting">拒绝</el-button>
+          <el-button @click="handlePermission(true)" type="primary" 
+            :loading="isConfirming" :disabled="isConfirming">确定</el-button>
         </div>
       </div>
     </el-dialog>
@@ -99,7 +101,6 @@ export default {
           break
       }
     }
-
     return {
       detailTableConfig: {
         ...detailTableConfig,
@@ -132,6 +133,8 @@ export default {
         rejectList: [],
       },
       handleStatus: 0, //0-审批中，1-部分同意，2-同意，3-拒绝，4-撤销
+      isRejecting: false,
+      isConfirming: false
     }
   },
   mounted () {
@@ -163,19 +166,19 @@ export default {
     selectEvent (params) {
       let assignName
       switch (this.applyType) {
-        case '1':
+        case 1:
           assignName = 'assignRoles'
           break
-        case '2':
+        case 2:
           assignName = 'assignParams'
           break
-        case '3':
+        case 3:
           assignName = 'assignResource'
           break
         default:
           break
       }
-      this.selectEventAction(params, assignName, false)
+      this.selectEventAction(params, assignName, true)
       this.getApproved()
     },
     /**
@@ -325,6 +328,7 @@ export default {
         return
       }
       if (isApproval) {
+        this.isConfirming =  true
         this.setApplyAndRejectList()
         if (this.approved === this.allApprove && this.approved) {
           this.applyInfo.status = 2
@@ -338,15 +342,20 @@ export default {
           this.$message.success('状态更新成功')
           this.detailsVisible = false
           this.$EventBus.$emit('refreshQueryAllUserList')
+          this.$EventBus.$emit('refreshUserInfo')
         }
+        this.isConfirming =  false
       } else {
+        this.isRejecting = true
         this.applyInfo.status = 3
         const promise = await PermissionModel.applyPermission(this.applyInfo)
         if (promise.data.status) {
           this.$message.success('状态更新成功')
           this.detailsVisible = false
           this.$EventBus.$emit('refreshQueryAllUserList')
+          this.$EventBus.$emit('refreshUserInfo')
         }
+        this.isRejecting = false
       }
     },
   },

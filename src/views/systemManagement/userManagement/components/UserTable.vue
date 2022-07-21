@@ -317,6 +317,7 @@ export default {
      */
     showPermListDialog() {
       this.$EventBus.$emit('showPermListDialog', this.allUserApplyList)
+      this.queryAllUserList()
     },
   },
   computed: {

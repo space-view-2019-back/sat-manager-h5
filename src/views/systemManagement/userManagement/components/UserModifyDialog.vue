@@ -100,6 +100,9 @@
       <!-- 用户角色 -->
       <el-tab-pane label="用户角色" name="role">
         <CommonVxeTable ref="fatherRoleRef" v-bind="roleTableConfig" @sonEvent="sonEvent" />
+        <div style="text-align: left; margin: 5px 20px 0">
+          <el-button type="primary" @click="getRoleIdsAndSatelliteIds">应用</el-button>
+        </div>
       </el-tab-pane>
       <!-- 用户参数 -->
       <el-tab-pane label="用户参数" name="param">
@@ -110,6 +113,7 @@
           multiple
           collapse-tags
           v-loading="isSatelliteOptionsLoading"
+          @visible-change="updateParamAssignInfo"
         >
           <el-option-group v-for="group in satelliteOptions" :key="group.id" :label="group.label">
             <el-option
@@ -125,17 +129,11 @@
             </el-option>
           </el-option-group>
         </el-select>
-        <el-button
-          type="primary"
-          :disabled="satelliteCheckKeys.length === 0"
-          @click="updateParamAssignInfo"
-          style="margin-left: 20px"
-          >确定</el-button
-        >
         <CommonVxeTable ref="fatherParamRef" v-bind="paramTableConfig" @sonEvent="sonEvent" />
       </el-tab-pane>
       <!-- 用户资源 -->
-      <el-tab-pane label="用户资源" name="resource" :disabled="satelliteCheckKeys.length === 0">
+      <el-tab-pane label="用户资源" name="resource" 
+        :disabled="satelliteCheckKeys.length === 0">
         <CommonVxeTable ref="fatherResourceRef" v-bind="resourceTableConfig" @sonEvent="sonEvent" />
       </el-tab-pane>
     </el-tabs>
@@ -145,7 +143,7 @@
       <el-button
         :type="mode === 'create' ? 'success' : 'primary'"
         :loading="isOperating"
-        :disabled="isOperating"
+        :disabled="activeTab !== 'resource' || isOperating"
         @click="createOrModifyUser"
         >{{ mode === 'create' ? '创 建' : '修 改' }}
       </el-button>
@@ -225,6 +223,7 @@ export default {
       originMobile: '', //初始状态手机号
       originSatelliteIds: [], //初始状态卫星
       satelliteCheckKeys: [], //选中的卫星
+      preSatelliteCheckKeys: [], //前一次选中的卫星
       genderOptions: [
         {
           id: 0,
@@ -248,13 +247,17 @@ export default {
       satelliteOptions: [], //卫星可选列表
       assignParams: [], //用户已分配参数信息
       assignResource: [],
+      checkedRoleIds: [], // 勾选的角色id
+      preCheckedRoleIds: [],// 前一次请求的角色id
+      paramUpdateAble: false,
+      resourceUpdateAble: false,
       roleTableConfig,
       paramTableConfig,
       resourceTableConfig,
     }
   },
   mounted() {
-    this.$EventBus.$on('showModifyDialog', (mode, userInfo) => {
+    this.$EventBus.$on('showModifyDialog', async (mode, userInfo) => {
       this.activeTab = 'info'
       this.mode = mode
       this.visible = true
@@ -267,10 +270,13 @@ export default {
       } else {
         this.satelliteCheckKeys = []
       }
+      this.checkedRoleIds = []
+      this.preSatelliteCheckKeys = []
+      this.preCheckedRoleIds = []
       this.originSatelliteIds = _.cloneDeep(this.satelliteCheckKeys)
       this.originMobile = _.cloneDeep(this.currentUser.mobile)
-      this.getRoleAssignInfo(this.currentUser.id)
-      this.getSatelliteTree()
+      await this.getRoleAssignInfo(this.currentUser.id)
+      await this.getSatelliteTree()
       this.getUserSourceList()
     })
     this.$EventBus.$on('showCreateDialog', (mode) => {
@@ -281,6 +287,10 @@ export default {
       this.currentUser = this.$options.data().currentUser
       this.satelliteCheckKeys = []
       this.originMobile = ''
+      this.originSatelliteIds = []
+      this.checkedRoleIds = []
+      this.preSatelliteCheckKeys = []
+      this.preCheckedRoleIds = []
       this.paramTableConfig.tableData = []
       this.resourceTableConfig.tableData = []
       this.getSatelliteTree()
@@ -303,6 +313,10 @@ export default {
         console.error(event + '该事件不存在')
       }
     },
+    /**
+     * 手动点击复选框事件
+     * @param { Event } params 
+     */
     selectEvent(params) {
       let assignName
       switch (this.activeTab) {
@@ -321,13 +335,33 @@ export default {
       this.selectEventAction(params, assignName, false)
     },
     /**
-     * 
+     * 监听卫星或角色是否变化, 如变化之后，设置参数和资源的可刷新状态为true
      */
-    async updateParamAssignInfo() {
-      await this.getParamAssignInfo()
-      if(this.mode === 'create'){
-        this.$refs.fatherParamRef.$refs.paramRef.setAllCheckboxRow(true)
-        this.paramTableConfig.tableData.forEach(e => e.editStatus = 1)
+    satellitesOrRolesChangeOrNot() {
+      let satellitesChange = this.$arrayUtil.getArrayByComplement(this.satelliteCheckKeys, this.preSatelliteCheckKeys)
+      let rolesChange = this.$arrayUtil.getArrayByComplement(this.checkedRoleIds, this.preCheckedRoleIds)
+      let changeStatus = Boolean(satellitesChange.length || rolesChange.length)
+      if (changeStatus) {
+        this.paramUpdateAble = true
+        this.resourceUpdateAble = true
+        return { paramUpdateAble: true, resourceUpdateAble: true }
+      } else {
+        return { paramUpdateAble: this.paramUpdateAble, resourceUpdateAble: this.resourceUpdateAble }
+      }
+    },
+    /**
+     * 卫星发生变化，且下拉框消失时(e为false)，请求参数分配信息
+     * @param { Boolean } e
+     */
+    async updateParamAssignInfo(e) {
+      if (!e) {
+        let { paramUpdateAble } = this.satellitesOrRolesChangeOrNot()
+        if (paramUpdateAble) {
+          await this.getParamAssignInfo(this.checkedRoleIds)
+          this.paramUpdateAble = false
+          this.preSatelliteCheckKeys = _.cloneDeep(this.satelliteCheckKeys)
+          this.preCheckedRoleIds = _.cloneDeep(this.checkedRoleIds)
+        }
       }
     },
     /**
@@ -341,71 +375,48 @@ export default {
       }
     },
     /**
-     * 切换tab
+     * 切换tab时
      */
     async tabClick() {
-      this.paramTableConfig.tableData = []
-      this.resourceTableConfig.tableData = []
       if (this.activeTab === 'param') {
-        const satellites = this.$refs.fatherRoleRef.$refs.roleRef.getCheckboxRecords(true)
-        this.getSatelliteIds(satellites)
-        await this.getParamAssignInfo()
-        if (this.mode === 'create') {
-          this.$refs.fatherParamRef.$refs.paramRef.setAllCheckboxRow(true)
-          this.paramTableConfig.tableData.forEach(e => e.editStatus = 1)
-        }
+        let { paramUpdateAble } = this.satellitesOrRolesChangeOrNot()
+        if (!paramUpdateAble) return
+        await this.getParamAssignInfo(this.checkedRoleIds)
+        this.paramUpdateAble = false
+        this.preSatelliteCheckKeys = _.cloneDeep(this.satelliteCheckKeys)
+        this.preCheckedRoleIds = _.cloneDeep(this.checkedRoleIds)
+      } else if (this.activeTab === 'resource') {
+        let { resourceUpdateAble } = this.satellitesOrRolesChangeOrNot()
+        if (!resourceUpdateAble) return
+        await this.getResourceAssignInfo(this.checkedRoleIds, false)
+        this.resourceUpdateAble = false
+        this.preSatelliteCheckKeys = _.cloneDeep(this.satelliteCheckKeys)
+        this.preCheckedRoleIds = _.cloneDeep(this.checkedRoleIds)
       }
-      if (this.activeTab === 'resource') {
-        await this.getResourceAssignInfo()
-        const { addSatellites, removeSatellites } = this.arrayDifference(this.originSatelliteIds, this.satelliteCheckKeys)
-        if (this.mode === 'create') {
-          this.$refs.fatherResourceRef.$refs.resourceRef.setAllCheckboxRow(true)
-          this.resourceTableConfig.tableData.forEach(e => e.editStatus = 1)
-        } else if(addSatellites.length || removeSatellites.length) {
-          this.resourceTableConfig.tableData.forEach(e => {
-            if (!this.assignResource.includes(e.id)) {
-              if(addSatellites.includes(e.id.split('_')[1])) {
-                e.editStatus = 1
-                e.checked = true
-              }
-            } else if(removeSatellites.includes(e.id.split('_')[1])) {
-              e.editStatus = 2
-              e.checked = false
-            }
-          })
-          this.handleCheckAction(this.resourceTableConfig.tableData, this.assignResource, 'fatherResourceRef', 'resourceRef')
-        }
-      }
-    },
-    sleep (time) {
-      return new Promise((resolve) => setTimeout(resolve, time))
-    },
-    /* 判断力两个一维数组是否元素相同 */
-    arrayDifference(arr1, arr2){
-      const addSatellites = _.difference(arr2, arr1)
-      const removeSatellites = _.difference(arr1, arr2)
-      return { addSatellites, removeSatellites }
-    },
-    /* 获取勾选的卫星id */
-    getCheckSatellites(satellites) {
-      const satArr = satellites
-        .filter((item) => {
-          return item.parentId
-        })
-        .map((item) => {
-          return item.id.split('_')[1]
-        })
-        //去重并去除undefined
-        let arrDedup = [...new Set(satArr)].filter(e => e !== undefined)
-      return arrDedup
     },
     /**
-     * 获取所有卫星id并去重
-     * @param {Array} satellites
+     * 获取用户角色tab所选的角色id和卫星id
      */
-    getSatelliteIds(satellites) {
-      let satArr = this.getCheckSatellites(satellites)
-      this.satelliteCheckKeys = [...new Set([...satArr, ...this.satelliteCheckKeys])]
+    async getRoleIdsAndSatelliteIds() {
+      if (!this.$refs.fatherRoleRef?.$refs.roleRef) {
+        return
+      }
+      let allChecked = this.$refs.fatherRoleRef?.$refs.roleRef?.getCheckboxRecords(true)
+      let roleIds = []
+      let satelliteIds = []
+      allChecked.forEach(e => {
+        if(e.parentId && e.id){
+          satelliteIds.push(e.id.split('_')[1])
+          roleIds.push(e.parentId)
+        }
+      })
+      this.satelliteCheckKeys = [...new Set(satelliteIds)]
+      //只记录首次卫星id列表
+      if (!this.originSatelliteIds.length) {
+        this.originSatelliteIds =  _.cloneDeep(this.satelliteCheckKeys)
+      }
+      //记录角色id
+      this.checkedRoleIds = [...new Set(roleIds)]
     },
     /* 获取用户来源列表 */
     async getUserSourceList() {
@@ -512,11 +523,6 @@ export default {
      * 保存或修改
      */
     createOrModifyUser() {
-      const satellites = this.$refs.fatherRoleRef.$refs.roleRef.getCheckboxRecords(true)
-      if (!satellites.length) {
-        this.$message.warning('至少选择一个角色')
-        return
-      }
       this.$refs.userInfoRef.validate(async (valid) => {
         if (valid) {
           this.isOperating = true
@@ -562,7 +568,7 @@ export default {
     .el-dialog__body {
       padding-bottom: 0px !important;
       .el-tabs__content {
-        height: 500px;
+        height: 480px;
         overflow: scroll;
         .vxe-table-param {
           margin-top: 15px;

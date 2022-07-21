@@ -24,7 +24,7 @@ function getStatusLabel(status) {
 }
 
 export const roleTableConfig = {
-  height: 450,
+  height: 420,
   refs: 'roleRef',
   loading: false,
   tableData: [],
@@ -33,7 +33,7 @@ export const roleTableConfig = {
   getStatusLabel,
 }
 export const paramTableConfig = {
-  height: 440,
+  height: 430,
   refs: 'paramRef',
   loading: false,
   tableData: [],
@@ -43,7 +43,7 @@ export const paramTableConfig = {
   getStatusLabel,
 }
 export const resourceTableConfig = {
-  height: 450,
+  height: 430,
   refs: 'resourceRef',
   loading: false,
   tableData: [],
@@ -59,6 +59,32 @@ export const detailTableConfig = {
   tableData: [],
   isShowStatus: true,
   isShowEditStatus: true,
-  getStatusType,
-  getStatusLabel,
+  getStatusType: (status) => {
+    switch (status) {
+      case 0:
+        return 'info'
+      case 1:
+        return ''
+      case 2:
+        return 'success'
+      case 3:
+        return 'danger'
+      default:
+        return ''
+    }
+  },
+  getStatusLabel: (status) => {
+    switch (status) {
+      case 0:
+        return '默认'
+      case 1:
+        return '未审批'
+      case 2:
+        return '通过'
+      case 3:
+        return '拒绝'
+      default:
+        return '未知'
+    }
+  }
 }
