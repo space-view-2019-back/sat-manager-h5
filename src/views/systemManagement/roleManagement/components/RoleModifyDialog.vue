@@ -34,6 +34,7 @@
             multiple
             collapse-tags
             v-loading="isSatelliteOptionsLoading"
+            @visible-change="updateParamAssignInfo"
           >
             <el-option-group v-for="group in satelliteOptions" :key="group.id" :label="group.label">
               <el-option
@@ -45,13 +46,6 @@
               </el-option>
             </el-option-group>
           </el-select>
-          <el-button
-            type="primary"
-            :disabled="satelliteCheckKeys.length === 0"
-            @click="updateParamAssignInfo"
-            style="margin-left: 20px"
-            >确定</el-button
-          >
           <CommonVxeTable ref="fatherParamRef" v-bind="paramTableConfig" @sonEvent="sonEvent" />
         </template>
       </el-tab-pane>
@@ -108,7 +102,10 @@ export default {
       isRoleTreeLoading: false, //是否角色显示树正加载
       isSatelliteOptionsLoading: false, // 是否参数显示树正加载
       satelliteOptions: [], //卫星可选列表
+      preSatelliteCheckKeys: [], //前一次请求时选中的卫星
       satelliteCheckKeys: [], //已选卫星
+      paramUpdateAble: false,
+      resourceUpdateAble: false,
       assignParams: [], //默认选中的参数行id
       assignResource: [], //默认选中的资源行id
       satParamsCheckRecords: [], //当前选中的卫星参数节点
@@ -168,11 +165,29 @@ export default {
       }
       this.selectEventAction(params, assignName, false)
     },
+    satellitesChangeOrNot() {
+      let satellitesChange = this.$arrayUtil.getArrayByComplement(this.satelliteCheckKeys, this.preSatelliteCheckKeys)
+      if (satellitesChange.length) {
+        this.paramUpdateAble = true
+        this.resourceUpdateAble = true
+        return { paramUpdateAble: true, resourceUpdateAble: true }
+      } else {
+        return { paramUpdateAble: this.paramUpdateAble, resourceUpdateAble: this.resourceUpdateAble }
+      }
+    },
     /**
-     * 更新参数分配信息
+     * 卫星发生变化，且下拉框消失时(e为false)，请求参数分配信息
+     * @param { Boolean } e 下拉框消失(false)
      */
-    async updateParamAssignInfo() {
-      await this.getParamAssignInfo()
+    async updateParamAssignInfo(e) {
+      if (!e) {
+        let { paramUpdateAble } = this.satellitesChangeOrNot()
+        if (paramUpdateAble) {
+          await this.getParamAssignInfo()
+          this.paramUpdateAble = false
+          this.preSatelliteCheckKeys = _.cloneDeep(this.satelliteCheckKeys)
+        }
+      }
     },
     /**
      * 切换tab
@@ -181,7 +196,11 @@ export default {
       if (this.activeTab === 'resource') {
         /* 创建时，默认选中required为true的选项 */
         if (this.mode === 'create') {
+          let { resourceUpdateAble } = this.satellitesChangeOrNot()
+          if (!resourceUpdateAble) return
           await this.getResourceAssignInfo(null, true)
+          this.resourceUpdateAble = false
+          this.preSatelliteCheckKeys = _.cloneDeep(this.satelliteCheckKeys)
           let checkedRowsIds = []
           let checkedRows = this.resourceTableConfig.tableData.filter(e => {
             if (e.required) {
@@ -198,7 +217,11 @@ export default {
           })
           this.$refs.fatherResourceRef.$refs.resourceRef.setCheckboxRow(checkedRows, true)
         } else {
+          let { resourceUpdateAble } = this.satellitesChangeOrNot()
+          if (!resourceUpdateAble) return
           await this.getResourceAssignInfo()
+          this.resourceUpdateAble = false
+          this.preSatelliteCheckKeys = _.cloneDeep(this.satelliteCheckKeys)
         }
       }
     },
