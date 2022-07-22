@@ -122,6 +122,8 @@ export default {
         this.satelliteCheckKeys = this.roleInfo.satIds.split(',')
       }
       this.resourceTableConfig.tableData = []
+      this.paramUpdateAble = true
+      this.resourceUpdateAble = true
       this.getSatelliteTree()
       this.getParamAssignInfo()
     })
@@ -132,6 +134,8 @@ export default {
       this.roleInfo = this.$options.data().roleInfo
       this.satelliteCheckKeys = []
       this.resourceTableConfig.tableData = []
+      this.paramUpdateAble = true
+      this.resourceUpdateAble = true
       this.getSatelliteTree()
       this.getParamAssignInfo()
     })

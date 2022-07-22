@@ -18,7 +18,7 @@
         <svg class="icon" aria-hidden="true">
           <use xlink:href="#iconuser"></use>
         </svg>
-        无
+        用户名: {{ form.username || '无'}}
         <svg class="icon" aria-hidden="true">
           <use xlink:href="#iconedit"></use>
         </svg>
@@ -27,7 +27,7 @@
         <svg class="icon" aria-hidden="true">
           <use xlink:href="#icontipsdepartmentup"></use>
         </svg>
-        无
+        部门: {{ form.department || '无'}}
         <svg class="icon" aria-hidden="true">
           <use xlink:href="#iconedit"></use>
         </svg>
@@ -40,7 +40,7 @@
         <svg class="icon" aria-hidden="true">
           <use xlink:href="#icontels"></use>
         </svg>
-        座机:无
+        座机: {{ form.telephone || '无'}}
         <svg class="icon" aria-hidden="true">
           <use xlink:href="#iconedit"></use>
         </svg>

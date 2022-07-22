@@ -273,6 +273,8 @@ export default {
       this.checkedRoleIds = []
       this.preSatelliteCheckKeys = []
       this.preCheckedRoleIds = []
+      this.paramUpdateAble = true
+      this.resourceUpdateAble = true
       this.originSatelliteIds = _.cloneDeep(this.satelliteCheckKeys)
       this.originMobile = _.cloneDeep(this.currentUser.mobile)
       await this.getRoleAssignInfo(this.currentUser.id)
@@ -293,6 +295,8 @@ export default {
       this.preCheckedRoleIds = []
       this.paramTableConfig.tableData = []
       this.resourceTableConfig.tableData = []
+      this.paramUpdateAble = true
+      this.resourceUpdateAble = true
       this.getSatelliteTree()
       this.getRoleAssignInfo()
       this.getUserSourceList()
