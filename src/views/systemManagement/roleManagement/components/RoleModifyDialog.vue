@@ -247,8 +247,8 @@ export default {
     /**
      * 新增或修改角色参数分配
      */
-    async saveOrUpdateParams(roleIds) {
-      this.roleParamInfo.roleIds = roleIds
+    async saveOrUpdateParams(roleId) {
+      this.roleParamInfo.roleId = roleId
       this.roleParamInfo.satList = this.satelliteCheckKeys
       const { addList, removeList } = this.getAddOrDelIds('paramTableConfig', 'editStatus')
       this.roleParamInfo.addList = addList
@@ -258,8 +258,8 @@ export default {
     /**
      * 保存或修改角色资源
      */
-    async saveOrUpdateResource(roleIds) {
-      this.roleParamInfo.roleIds = roleIds
+    async saveOrUpdateResource(roleId) {
+      this.roleParamInfo.roleId = roleId
       const { addList, removeList } = this.getAddOrDelIds('resourceTableConfig', 'editStatus')
       this.roleParamInfo.addList = addList
       this.roleParamInfo.removeList = removeList
@@ -272,10 +272,10 @@ export default {
       this.$refs.roleFormRef.validate(async (valid) => {
         if (valid) {
           this.isOperating = true
-          const { info: roleIds, status } = await this.saveOrUpdate()
+          const { info: roleId, status } = await this.saveOrUpdate()
           if (status) {
-            const promiseParam = await this.saveOrUpdateParams(roleIds)
-            const promiseResource = await this.saveOrUpdateResource(roleIds)
+            const promiseParam = await this.saveOrUpdateParams(roleId)
+            const promiseResource = await this.saveOrUpdateResource(roleId)
             if (promiseParam.data.status && promiseResource.data.status) {
               this.$toastUtil.showMessage(`角色信息设置成功`, 'success')
             }
