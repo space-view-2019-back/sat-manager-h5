@@ -28,7 +28,7 @@ export const paramTableConfig = {
   refs: 'paramRef',
   loading: false,
   tableData: [],
-  isShowEditStatus: true,
+  isShowStatus: true,
   getStatusType,
   getStatusLabel,
 }
@@ -38,7 +38,7 @@ export const resourceTableConfig = {
   refs: 'resourceRef',
   loading: false,
   tableData: [],
-  isShowEditStatus: true,
+  isShowStatus: true,
   getStatusType,
   getStatusLabel,
 }

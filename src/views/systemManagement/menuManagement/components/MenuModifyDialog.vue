@@ -163,7 +163,6 @@
 </template>
 <script>
 import MenuModel from 'api/sat-user/MenuModel'
-import store from 'store/store'
 import { cloneDeep } from 'lodash'
 import { mapState } from 'vuex'
 
@@ -319,7 +318,6 @@ export default {
         this.$message.success(`${this.modeDescMap[this.mode]}成功`)
         this.visible = false
         this.$EventBus.$emit('updateMenu')
-        store.dispatch('user/GetInfo')
       }
     },
     /* 保存或更新菜单 */
@@ -332,7 +330,6 @@ export default {
         this.$message.success(`${this.modeDescMap[this.mode]}成功`)
         this.visible = false
         this.$EventBus.$emit('updateMenu')
-        store.dispatch('user/GetInfo')
       }
     },
     /* 保存或更新资源 */
@@ -351,7 +348,6 @@ export default {
         this.$message.success(`${this.modeDescMap[this.mode]}成功`)
         this.visible = false
         this.$EventBus.$emit('updateMenu')
-        store.dispatch('user/GetInfo')
       }
     },
     /* 保存或更新事件 */

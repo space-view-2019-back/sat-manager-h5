@@ -70,13 +70,25 @@
         </el-input>
       </el-form-item>
       <el-form-item>
-        <el-button type="primary" @click="personSubmit">发起申请</el-button>
+        <el-button type="primary" @click="personSubmit" :loading="isOperating">发起申请</el-button>
       </el-form-item>
     </el-form>
+    <!-- 申请成功对话框 -->
+    <el-dialog 
+      class="permission-container__result"
+      :visible.sync="applyResultVisible"
+      :close-on-click-modal="false"
+      :show-close="false"
+      width="45%"
+    >
+      <i class="el-icon-success"></i>
+      <span class="apply-status">申请成功</span>
+      <el-button @click="toApplicationRecord" type="primary">查看申请记录</el-button>
+      <el-button @click="applyAgain">关闭 / 继续申请</el-button>
+    </el-dialog>
   </div>
 </template>
 <script>
-import RoleModel from 'api/sat-user/RoleModel'
 import SatelliteModel from 'api/sat-satellite/SatelliteModel'
 import systemManagementMixin from '@/mixins/systemManagementMixin'
 import PermissionModel from 'api/sat-user/PermissionModel'
@@ -111,6 +123,7 @@ export default {
       }
     }
     return {
+      isOperating: false,
       rules: {
         applyDesc: [
           {
@@ -149,6 +162,7 @@ export default {
       assignRoles: [],
       assignParams: [],
       assignResource: [],
+      applyResultVisible: false,
       roleTableConfig: {
         ...roleTableConfig,
         checkboxConfig: {
@@ -309,7 +323,7 @@ export default {
     getAddedApplyParamList(tree) {
       let applyParamList = []
       this[tree].tableData.forEach((item) => {
-        if (item.editStatus === 1) {
+        if (item.editStatus === 1 && item.id.includes('P_')) {
           applyParamList.push(item.id)
         }
       })
@@ -321,6 +335,7 @@ export default {
     personSubmit() {
       this.$refs.permissionFormRef.validate(async (valid) => {
         if (valid) {
+          this.isOperating = true
           let rows = []
           let tree = ''
           switch (this.form.applyType) {
@@ -339,19 +354,35 @@ export default {
             default:
               break
           }
-          if (!rows.length) {
-            this.$message.warning('申请参数不能为空')
+          this.form.applyParamList = this.getAddedApplyParamList(tree)
+          if (!this.form.applyParamList.length) {
+            this.$message.warning('无新增或修改内容，请求中断')
             return
           }
-          this.form.applyParamList = this.getAddedApplyParamList(tree)
           const promise = await PermissionModel.addApplyPermission(this.form)
           if (promise.data.status) {
-            this.$EventBus.$emit('refreshUserList')
-            this.$message.success('申请成功')
+            this.$EventBus.$emit('refreshUserList') // 刷新申请记录列表
+            this.changeType(this.form.applyType) // 刷新当前权限申请列表
+            this.form.applyDesc = '' //清空申请说明
+            this.applyResultVisible = true
           }
+          this.isOperating = false
         }
       })
     },
+    /**
+     * 查看申请记录
+     */
+    toApplicationRecord() {
+      this.applyResultVisible = false
+      this.$EventBus.$emit('changeTab', 'application-record')
+    },
+    /**
+     * 关闭/继续申请
+     */
+    applyAgain() {
+      this.applyResultVisible = false
+    }
   },
 }
 </script>
@@ -359,7 +390,8 @@ export default {
 <style rel="stylesheet/scss" lang="scss" scoped>
 .permission-container {
   text-align: center;
-  width: 75%;
+  width: 100%;
+  max-width: 660px;
   margin: 0 auto;
 
   .permission-form {
@@ -403,6 +435,28 @@ export default {
 
   .el-select {
     width: 100%;
+  }
+  &__result {
+    margin-left: 620px;
+    /deep/.el-dialog__body {
+      height: 240px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 60px;
+      .el-icon-success {
+        color: #55d187;
+        font-size: 70px;
+      }
+      .apply-status {
+        font-size: 24px;
+      }
+      .el-button {
+        width: 160px;
+        margin: 0;
+      }
+    }
   }
 }
 .scroll-main {

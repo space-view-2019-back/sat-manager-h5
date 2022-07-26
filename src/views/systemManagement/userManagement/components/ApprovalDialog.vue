@@ -51,10 +51,11 @@
       <CommonVxeTable ref="fatherDetailsRef" v-bind="detailTableConfig" @sonEvent="sonEvent"/>
       <el-form class="approval-details-describe">
         <el-form-item label="申请理由">
-          <el-input type="textarea" :rows="1" :value="applyInfo.applyDesc" disabled></el-input>
+          <el-input type="textarea" :rows="1" :value="applyInfo.applyDesc" readonly></el-input>
         </el-form-item>
         <el-form-item label="备注" required width="100%">
-          <el-input type="textarea" :rows="1" placeholder="备注" v-model="applyInfo.description">
+          <el-input type="textarea" :rows="1" placeholder="备注" 
+            v-model="applyInfo.description" :readonly="handleStatus !== 0">
           </el-input>
         </el-form-item>
       </el-form>
@@ -235,9 +236,9 @@ export default {
       this.detailTableConfig.tableData.forEach((item) => {
         if (item.status === 1 && item.id.includes('_')) {
           if (item.editStatus === 1) {
-            applyList.push(item.aliasId)
+            item.aliasId && applyList.push(item.aliasId)
           } else {
-            rejectList.push(item.aliasId)
+            item.aliasId && rejectList.push(item.aliasId)
           }
         }
       })
@@ -313,7 +314,8 @@ export default {
           break
       }
       this.applyInfo.applyId = row.id
-      this.getAllApprove()
+      // this.getAllApprove()
+       this.changeAllCheck(true) // 默认全选
       this.getApproved()
       this.detailTableConfig.loading = false
     },

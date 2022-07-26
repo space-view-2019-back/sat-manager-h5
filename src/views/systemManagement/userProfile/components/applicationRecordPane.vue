@@ -224,6 +224,9 @@ export default {
   background-color: pink;
 
   .approval-details {
+    /deep/.el-dialog {
+      max-width: 700px;
+    }
     .dialog-footer {
       display: flex;
       justify-content: space-between;

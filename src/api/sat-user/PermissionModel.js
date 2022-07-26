@@ -26,9 +26,10 @@ export default {
   /**
    * 获取权限申请列表_管理员
    */
-  queryAllUserList () {
+  queryUserApplyPermissionList () {
     return axios.postJson(
-      `${globalVariable.baseUrl.satManager}/sat-user/userPermission/queryAllUserList`,
+      `${globalVariable.baseUrl.satManager}/sat-user/userPermission/queryUserApplyPermissionList
+      `,
       {
         current: 1,
         size: 5000

@@ -13,7 +13,12 @@
       :checkbox-config="checkboxConfig"
       @checkbox-change="selectEvent"
     >
-      <vxe-column type="checkbox" title="参数" tree-node></vxe-column>
+      <vxe-column type="checkbox" title="参数" tree-node min-width="280">
+        <template #default="{ row }">
+          <span> {{ row.name }} </span>
+          <span v-if="row.customized" :class="{ custom_name: row.customized }">(自定义)</span>
+        </template>
+      </vxe-column>
       <vxe-column title="状态" width="120" align="center" v-if="isShowStatus">
         <template #default="{ row }">
           <el-tag :type="getStatusType(row.status)">{{ getStatusLabel(row.status) }}</el-tag>
@@ -21,9 +26,7 @@
       </vxe-column>
       <vxe-column title="编辑状态" width="100" align="center" v-if="isShowEditStatus">
         <template #default="{ row }">
-          <el-tag :type="getStatusType(row.editStatus)">{{
-            getStatusLabel(row.editStatus)
-          }}</el-tag>
+          <el-tag :type="getStatusType(row.editStatus)">{{ getStatusLabel(row.editStatus) }}</el-tag>
         </template>
       </vxe-column>
     </vxe-table>
@@ -122,3 +125,8 @@ export default {
   },
 }
 </script>
+<style lang="scss" scoped>
+.custom_name {
+  color: #f00;
+}
+</style>>

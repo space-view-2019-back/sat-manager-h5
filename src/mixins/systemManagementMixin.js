@@ -129,10 +129,7 @@ export default {
     /**
      * 复选框勾选更新状态
      */
-    selectEventAction ({
-                         checked,
-                         row
-                       }, assignName, noChange) {
+    selectEventAction ({checked, row}, assignName, noChange) {
       this.updateRowState(row, checked, assignName, noChange)
     },
     /**
@@ -142,12 +139,16 @@ export default {
      */
     updateRowState (row, checked, type, noChange) {
       if (this[type]?.includes(row.id)) {
+        /* assignxx数组中包含id */
         if(this.mode === 'create') {
-          noChange || (row.editStatus = checked ? 1 : 0) // 新增 ： 正常
+          //新建状态时
+          noChange || (row.editStatus = checked ? 1 : 2) // 新增 ： 删除
         } else {
+          //编辑状态时
           noChange || (row.editStatus = checked ? 0 : 2) // 正常 ： 删除
         }
       } else {
+        /* assignxx数组中不包含id */
         row.editStatus = checked ? 1 : 0 // 新增 ：正常
       }
       if (row.children?.length) {
@@ -225,7 +226,7 @@ export default {
           if (this.mode === 'create' && item.required) {
             item.checked = true
             item.editStatus = 1
-            item.children.forEach(e => {
+            item.children?.forEach(e => {
               e.checked = true
               e.editStatus = 1
             })
@@ -234,7 +235,7 @@ export default {
           }
         } else {
           // 判断叶子接点是否为选中状态
-          if ((assignData.includes(item.id) && item.editStatus !== 2) || item.required) {
+          if ((assignData.includes(item.id) && item.editStatus !== 2)) {
             //满足条件的全部为叶子结点
             item.checked = true
             if(this.mode === 'create') {
@@ -259,15 +260,16 @@ export default {
     /**
      * 获取新增和删除的参数或资源id
      * @param {'roleTableConfig'|'paramTableConfig'|'resourceTableConfig'} tree
-     * @param {'status'|'editStatus'} status
+     * @param {'editStatus'} status
      */
     getAddOrDelIds (tree, status) {
       let addList = []
       let removeList = []
       this[tree].tableData.forEach((item) => {
-        if (item[status] === 1) {
+        /* 满足新增(1)或移除(2)且为叶子结点(P_开头)的数据，作为请求参数 */
+        if (item[status] === 1 && item.id.includes('P_')) {
           addList.push(item.id)
-        } else if (item[status] === 2) {
+        } else if (item[status] === 2 && item.id.includes('P_')) {
           removeList.push(item.id)
         }
       })

@@ -77,7 +77,6 @@
 
 <script>
 import MenuModel from 'api/sat-user/MenuModel'
-import store from 'store/store'
 import { cloneDeep } from 'lodash'
 
 export default {
@@ -144,7 +143,7 @@ export default {
         data: { status },
       } = await MenuModel.removeMenuOrResource(row)
       if (status) this.$toastUtil.showMessage('删除成功!', 'success')
-      await store.dispatch('user/getMenus')
+      this.getMenuList()
     },
     /* 获取类型 */
     getTypeLabel(row) {

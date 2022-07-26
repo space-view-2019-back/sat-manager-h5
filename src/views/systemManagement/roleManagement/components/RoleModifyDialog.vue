@@ -69,6 +69,7 @@
 <script>
 import RoleModel from 'api/sat-user/RoleModel'
 import SatelliteModel from 'api/sat-satellite/SatelliteModel'
+import store from 'store/store'
 import { cloneDeep } from 'lodash'
 import systemManagementMixin from '@/mixins/systemManagementMixin'
 import CommonVxeTable from 'components/CommonVxeTable'
@@ -98,6 +99,7 @@ export default {
       resourceTreeLoading: false,
       roleInfo: {}, // 当前编辑的角色信息
       roleParamInfo: {}, // 当前角色参数分配信息
+      roleResourceInfo: {}, // 当前角色参数分配信息
       isOperating: false, // 是否正在执行操作
       isRoleTreeLoading: false, //是否角色显示树正加载
       isSatelliteOptionsLoading: false, // 是否参数显示树正加载
@@ -124,6 +126,7 @@ export default {
       this.resourceTableConfig.tableData = []
       this.paramUpdateAble = true
       this.resourceUpdateAble = true
+      this.originSatelliteIds = cloneDeep(this.satelliteCheckKeys)
       this.getSatelliteTree()
       this.getParamAssignInfo()
     })
@@ -136,6 +139,7 @@ export default {
       this.resourceTableConfig.tableData = []
       this.paramUpdateAble = true
       this.resourceUpdateAble = true
+       this.originSatelliteIds = []
       this.getSatelliteTree()
       this.getParamAssignInfo()
     })
@@ -280,39 +284,57 @@ export default {
       const { addList, removeList } = this.getAddOrDelIds('paramTableConfig', 'editStatus')
       this.roleParamInfo.addList = addList
       this.roleParamInfo.removeList = removeList
-      return await RoleModel.assignParams(this.roleParamInfo)
+      let satellitesChange = this.$arrayUtil.getArrayByComplement(this.satelliteCheckKeys, this.originSatelliteIds)
+      // 没有卫星变化或参数新增或参数删除时，不调用接口
+      if (satellitesChange.length || addList.length || removeList.length) {
+        let res = await RoleModel.assignParams(this.roleParamInfo)
+        return res.data.status
+      } else {
+        return true
+      }
     },
     /**
      * 保存或修改角色资源
      */
     async saveOrUpdateResource(roleId) {
-      this.roleParamInfo.roleId = roleId
+      this.roleResourceInfo.roleId = roleId
       const { addList, removeList } = this.getAddOrDelIds('resourceTableConfig', 'editStatus')
-      this.roleParamInfo.addList = addList
-      this.roleParamInfo.removeList = removeList
-      return await RoleModel.assignResource(this.roleParamInfo)
+      this.roleResourceInfo.addList = addList
+      this.roleResourceInfo.removeList = removeList
+      // 没有资源新增或资源删除时，不调用接口
+      if (addList.length || removeList.length) {
+        let res = await RoleModel.assignResource(this.roleResourceInfo)
+        store.dispatch('user/GetInfo')
+        return res.data.status
+      } else {
+        return true
+      }
     },
     /**
      * 保存或修改
      */
     createOrModifyRole() {
       this.$refs.roleFormRef.validate(async (valid) => {
-        if (valid) {
+        if (!valid) {
+          this.$message.warning('请补充完整角色信息')
+          return
+        }
+        try {
           this.isOperating = true
           const { info: roleId, status } = await this.saveOrUpdate()
           if (status) {
             const promiseParam = await this.saveOrUpdateParams(roleId)
             const promiseResource = await this.saveOrUpdateResource(roleId)
-            if (promiseParam.data.status && promiseResource.data.status) {
+            if (promiseParam && promiseResource) {
               this.$toastUtil.showMessage(`角色信息设置成功`, 'success')
             }
             this.visible = false
-            this.$EventBus.$emit('updateRoleTable')
           }
+        } catch (e) {
+          this.$message.error(e)
+        } finally {
+          this.$EventBus.$emit('updateRoleTable')
           this.isOperating = false
-        } else {
-          this.$message.warning('请补充完整角色信息')
-          return false
         }
       })
     },

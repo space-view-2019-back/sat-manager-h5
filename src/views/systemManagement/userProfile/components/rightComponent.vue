@@ -323,8 +323,16 @@ export default {
   },
   created() {
     // this.getData()
-    this.getSubData()
-    this.queryGroupList()
+    // this.getSubData()
+    // this.queryGroupList()
+  },
+  mounted() {
+    this.$EventBus.$on('changeTab', (tabName) => {
+      this.activeTab = tabName
+    })
+  },
+  beforeDestroy() {
+    this.$EventBus.$off('changeTab')
   },
   methods: {
     // 查询用户订阅组信息及其下参数信息

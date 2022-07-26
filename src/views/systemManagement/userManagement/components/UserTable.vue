@@ -143,7 +143,7 @@ export default {
     }
   },
   created() {
-    this.queryAllUserList()
+    this.queryUserApplyPermissionList()
   },
   mounted() {
     this.$nextTick(() => {
@@ -153,9 +153,8 @@ export default {
     this.$EventBus.$on('refreshUserInfo', () => {
       this.getAllUserInfos()
     })
-    this.$EventBus.$on('refreshQueryAllUserList', async () => {
-      await this.queryAllUserList()
-      this.$EventBus.$emit('showPermListDialog', this.allUserApplyList)
+    this.$EventBus.$on('refreshQueryAllUserList', () => {
+      this.showPermListDialog()
     })
   },
   beforeDestroy() {
@@ -305,8 +304,8 @@ export default {
     /**
      * 获取权限申请列表_管理员
      */
-    async queryAllUserList() {
-      const promise = await PermissionModel.queryAllUserList()
+    async queryUserApplyPermissionList() {
+      const promise = await PermissionModel.queryUserApplyPermissionList()
       this.allUserApplyList = promise.data.info?.records
       this.pendingApprovalList = this.allUserApplyList.filter((item) => {
         return item.handleStatus === 0
@@ -315,9 +314,9 @@ export default {
     /**
      * 展示权限申请列表对话框
      */
-    showPermListDialog() {
+    async showPermListDialog() {
+      await this.queryUserApplyPermissionList()
       this.$EventBus.$emit('showPermListDialog', this.allUserApplyList)
-      this.queryAllUserList()
     },
   },
   computed: {

@@ -28,7 +28,7 @@ export const roleTableConfig = {
   refs: 'roleRef',
   loading: false,
   tableData: [],
-  isShowEditStatus: true,
+  isShowStatus: true,
   getStatusType,
   getStatusLabel,
 }
@@ -38,7 +38,7 @@ export const paramTableConfig = {
   loading: false,
   tableData: [],
   isShowStatus: true,
-  isShowEditStatus: true,
+  isShowEditStatus: false,
   getStatusType,
   getStatusLabel,
 }
@@ -48,7 +48,7 @@ export const resourceTableConfig = {
   loading: false,
   tableData: [],
   isShowStatus: true,
-  isShowEditStatus: true,
+  isShowEditStatus: false,
   getStatusType,
   getStatusLabel,
 }
@@ -58,7 +58,7 @@ export const detailTableConfig = {
   loading: false,
   tableData: [],
   isShowStatus: true,
-  isShowEditStatus: true,
+  isShowEditStatus: false,
   getStatusType: (status) => {
     switch (status) {
       case 0:

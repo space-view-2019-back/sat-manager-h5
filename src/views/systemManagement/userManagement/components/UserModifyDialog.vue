@@ -143,7 +143,7 @@
       <el-button
         :type="mode === 'create' ? 'success' : 'primary'"
         :loading="isOperating"
-        :disabled="activeTab !== 'resource' || isOperating"
+        :disabled="isOperating || (mode ==='create' && activeTab !== 'resource')"
         @click="createOrModifyUser"
         >{{ mode === 'create' ? '创 建' : '修 改' }}
       </el-button>
@@ -154,6 +154,7 @@
 import RoleModel from 'api/sat-user/RoleModel'
 import SatelliteModel from 'api/sat-satellite/SatelliteModel'
 import UserModel from 'api/sat-user/UserModel'
+import store from 'store/store'
 import { checkUsername, checkNickname, validateEmail, validatePassword } from '@/utils/validate'
 import _ from 'lodash'
 import systemManagementMixin from '@/mixins/systemManagementMixin'
@@ -487,7 +488,13 @@ export default {
       const { addList, removeList } = this.getAddOrDelIds('roleTableConfig', 'editStatus')
       this.userRoleInfo.addList = addList
       this.userRoleInfo.removeList = removeList
-      return await UserModel.assignRoles(this.userRoleInfo)
+      // 没有新增或删除时，不调用接口
+      if (addList.length || removeList.length) {
+        let res = await UserModel.assignRoles(this.userRoleInfo)
+        return res.data.status
+      } else {
+        return true
+      }
     },
     /**
      * 新增或修改参数
@@ -498,19 +505,14 @@ export default {
       const { addList, removeList } = this.getAddOrDelIds('paramTableConfig', 'editStatus')
       this.userParamInfo.addList = addList
       this.userParamInfo.removeList = removeList
-      return await UserModel.assignParams(this.userParamInfo)
-    },
-    /**
-     * 过滤掉新增或移除的id不在卫星列表中的
-     */
-    filterResourceBySat(addList, removeList) {
-      const addListFilter = addList.filter((item) => {
-        return this.satelliteCheckKeys.includes(item.split('_')[1])
-      })
-      const removeListFilter = removeList.filter((item) => {
-        return this.satelliteCheckKeys.includes(item.split('_')[1])
-      })
-      return { addListFilter, removeListFilter }
+      let satellitesChange = this.$arrayUtil.getArrayByComplement(this.satelliteCheckKeys, this.originSatelliteIds)
+      // 没有卫星变化或参数新增或参数删除时，不调用接口
+      if (satellitesChange.length || addList.length || removeList.length) {
+        let res = await UserModel.assignParams(this.userParamInfo)
+        return res.data.status
+      } else {
+        return true
+      }
     },
     /**
      * 新增或修改资源
@@ -518,33 +520,43 @@ export default {
     async saveOrUpdateResource(userId) {
       this.userResourceInfo.userId = userId || this.currentUser.id
       const { addList, removeList } = this.getAddOrDelIds('resourceTableConfig', 'editStatus')
-      const { addListFilter, removeListFilter } = this.filterResourceBySat(addList, removeList)
-      this.userResourceInfo.addList = addListFilter
-      this.userResourceInfo.removeList = removeListFilter
-      return await UserModel.assignResource(this.userResourceInfo)
+      this.userResourceInfo.addList = addList
+      this.userResourceInfo.removeList = removeList
+      // 没有资源新增或资源删除时，不调用接口
+      if (addList.length || removeList.length) {
+        let res = await UserModel.assignResource(this.userResourceInfo)
+        store.dispatch('user/GetInfo')
+        return res.data.status
+      } else {
+        return true
+      }
     },
     /**
      * 保存或修改
      */
     createOrModifyUser() {
       this.$refs.userInfoRef.validate(async (valid) => {
-        if (valid) {
+        if (!valid) {
+          this.$message.warning('请补充完整用户信息')
+          return
+        }
+        try {
           this.isOperating = true
           const { info: userId, status } = await this.saveOrUpdate()
           if (status) {
             const promiseRole = await this.saveOrUpdateRoles(userId)
             const promiseParam = await this.saveOrUpdateParams(userId)
             const promiseResource = await this.saveOrUpdateResource(userId)
-            if (promiseRole.data.status && promiseParam.data.status && promiseResource.data.status) {
+            if (promiseRole && promiseParam && promiseResource) {
               this.$toastUtil.showMessage('用户信息设置成功!', 'success')
             }
             this.visible = false
-            this.$EventBus.$emit('refreshUserInfo')
           }
+        } catch (e) {
+          this.$message.error(e)
+        } finally {
+          this.$EventBus.$emit('refreshUserInfo')
           this.isOperating = false
-        } else {
-          this.$message.warning('请补充完整用户信息')
-          return false
         }
       })
     },
