@@ -57,6 +57,20 @@ export const validateMobile = (_, value, callback) => {
 }
 
 /**
+ * 电话号码验证，纯数字，可为空，最多10位
+ */
+export const validateTelephone = (_, value, callback) => {
+  if (!value) {
+    return callback()
+  }
+  const pattern =  /^[0-9]{0,10}$/
+  if (pattern.test(value)) {
+    callback()
+  } else {
+    callback(new Error('座机号只能为数字，不超过10位'))
+  }
+}
+/**
  * 邮箱校验
  */
 export const validateEmail = (_, value, callback) => {
