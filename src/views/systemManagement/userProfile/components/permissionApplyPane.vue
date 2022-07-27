@@ -39,6 +39,7 @@
                 :key="item.id"
                 :label="item.label"
                 :value="item.id"
+                :disabled="item.disabled"
               >
                 <span style="float: left">{{ item.label }}</span>
                 <span style="float: right; color: #8492a6; font-size: 13px">{{
@@ -142,14 +143,17 @@ export default {
         {
           value: 1,
           label: '角色申请',
+          disabled: false
         },
         {
           value: 2,
           label: '卫星/参数申请',
+          disabled: false
         },
         {
           value: 3,
           label: '资源申请',
+          disabled: false
         },
       ],
       roleTreeLoading: false,
@@ -196,6 +200,7 @@ export default {
     that = this
     this.getSatelliteTree()
     this.getRoleAssignInfo(this.userId)
+    this.getApplyTypeDisable()
     this.satelliteCheckKeys = this.satelliteIds?.split(',') || []
   },
   methods: {
@@ -237,6 +242,19 @@ export default {
         default:
           break
       }
+    },
+    async getApplyTypeDisable() {
+      //重置
+      this.applyTypeOptions.forEach(e => {
+        e.disabled = false
+      })
+      const promise = await PermissionModel.queryUserList()
+      let applicationRecords = promise.data.info?.records
+      applicationRecords?.forEach(e => {
+        if(e.handleStatus === 0) {
+          this.applyTypeOptions[e.applyType]['disabled'] = true
+        }
+      })
     },
     /**
      * 改变类型时触发
@@ -336,19 +354,15 @@ export default {
       this.$refs.permissionFormRef.validate(async (valid) => {
         if (valid) {
           this.isOperating = true
-          let rows = []
           let tree = ''
           switch (this.form.applyType) {
             case 1:
-              rows = this.$refs.fatherRoleRef.$refs.roleRef.getCheckboxRecords()
               tree = 'roleTableConfig'
               break
             case 2:
-              rows = this.$refs.fatherParamRef.$refs.paramRef.getCheckboxRecords()
               tree = 'paramTableConfig'
               break
             case 3:
-              rows = this.$refs.fatherResourceRef.$refs.resourceRef.getCheckboxRecords()
               tree = 'resourceTableConfig'
               break
             default:
