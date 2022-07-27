@@ -3,7 +3,11 @@
     <div class="top-line-mask"></div>
     <div class="top-v-line"></div>
     <div class="nodes">
-      <flow-editor-node :data="item" v-for="item in data" :key="item.stepId"></flow-editor-node>
+      <flow-editor-node
+        :data="item"
+        v-for="item in data"
+        :key="item.stepId"
+      ></flow-editor-node>
     </div>
     <div class="bottom-v-line"></div>
     <div class="bottom-line-mask"></div>
@@ -11,8 +15,8 @@
 </template>
 <script>
 export default {
-  name: 'Branch',
-  components: { FlowEditorNode: () => import('./flow-editor-node') },
+  name: 'FlowBranch',
+  components: { FlowEditorNode: () => import('./FlowEditorNode') },
   mixins: [],
   props: {
     data: Array,
