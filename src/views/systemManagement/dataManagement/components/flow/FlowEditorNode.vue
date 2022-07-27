@@ -1,15 +1,15 @@
 <template>
-  <component :is="compName" :data="data"> </component>
+  <component :is="compName" :data="data"></component>
 </template>
 <script>
-import Card from './card'
-import Route from './route'
-import Branch from './branch'
-import Condition from './condition'
+import FlowCard from './FlowCard'
+import FlowRoute from './FlowRoute'
+import FlowBranch from './FlowBranch'
+import FlowCondition from './FlowCondition'
 export default {
   name: 'FlowEditorNode',
   componentName: 'FlowEditorNode',
-  components: { Card, Route, Branch, Condition },
+  components: { FlowCard, FlowRoute, FlowBranch, FlowCondition },
   mixins: [],
   props: {
     data: [Array, Object],
@@ -22,17 +22,17 @@ export default {
     compName() {
       let type = this.data.type
       if (type === 'card') {
-        console.log(type);
-        return 'Card'
+        // console.log(type)
+        return 'FlowCard'
       } else if (type == 'filter') {
-        console.log(type);
-        return 'Condition'
+        // console.log(type)
+        return 'FlowCondition'
       } else if (type == 'route') {
-        console.log(type);
-        return 'Route'
+        // console.log(type)
+        return 'FlowRoute'
       } else if (this.data instanceof Array) {
-        console.log('array');
-        return 'Branch'
+        // console.log('array')
+        return 'FlowBranch'
       }
     },
   },

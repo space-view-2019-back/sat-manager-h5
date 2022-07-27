@@ -20,7 +20,7 @@
       </div>
     </div>
     <!-- 功能按钮 -->
-    <div class="flow-btns" v-if="isFlowing" :style="{ top: isExpand * 116 + 50 + 'px'}">
+    <div class="flow-btns" v-if="isFlowing" :style="{ top: isExpand * height + 50 + 'px'}">
       <el-button class="reset-flow">重置</el-button>
       <el-button class="save-flow" type="primary">保存</el-button>
     </div>
@@ -51,7 +51,8 @@ export default {
   data () {
     return {
       isFlowing: false,
-      isExpand: false
+      isExpand: false,
+      height: 0,
     }
   },
   created () {
@@ -64,6 +65,7 @@ export default {
 
     // 获取pager-header的高度
     onPageHeaderHeightChange (height) {
+      this.height = height
       if (height > 0) {
         this.isExpand = true
       } else {

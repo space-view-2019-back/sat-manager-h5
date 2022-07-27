@@ -155,7 +155,7 @@ import RoleModel from 'api/sat-user/RoleModel'
 import SatelliteModel from 'api/sat-satellite/SatelliteModel'
 import UserModel from 'api/sat-user/UserModel'
 import store from 'store/store'
-import { checkUsername, checkNickname, validateEmail, validatePassword } from '@/utils/validate'
+import { validateTelephone, checkNickname, validateEmail, validatePassword } from '@/utils/validate'
 import _ from 'lodash'
 import systemManagementMixin from '@/mixins/systemManagementMixin'
 import CommonVxeTable from 'components/CommonVxeTable'
@@ -167,6 +167,22 @@ export default {
     CommonVxeTable,
   },
   data() {
+    const checkUsername = async (_, value, callback) => {
+      if (!value) {
+        return callback(new Error('用户名不能为空'));
+      }
+      const pattern =  /^[a-zA-Z0-9_-]{4,16}$/
+      if (pattern.test(value)) {
+        const { status, info } = await this.usernameExistOrNot(value)
+        if (status && info) {
+          callback(new Error('用户名已存在'))
+        } else {
+          callback()
+        }
+      } else {
+        callback(new Error('4到16位 (字母, 数字, 下划线, 减号)'))
+      }
+    }
     const validateMobile = (_, value, callback) => {
       if (!value) {
         return callback(new Error('手机号不能为空'))
@@ -179,17 +195,6 @@ export default {
         callback()
       } else {
         callback(new Error('请输入正确的手机号'))
-      }
-    }
-    const validateTelephone = (_, value, callback) => {
-      if (!value) {
-        return callback()
-      }
-      const pattern =  /^[0-9]{0,10}$/
-      if (pattern.test(value)) {
-        callback()
-      } else {
-        callback(new Error('座机号只能为数字，不超过10位'))
       }
     }
     return {
@@ -338,6 +343,13 @@ export default {
           break
       }
       this.selectEventAction(params, assignName, false)
+    },
+    /**
+     * 用户名是否存在
+     */
+    async usernameExistOrNot(username) {
+      const { data: { status, info } } = await UserModel.checkUser(username)
+      return { status, info }
     },
     /**
      * 监听卫星或角色是否变化, 如变化之后，设置参数和资源的可刷新状态为true

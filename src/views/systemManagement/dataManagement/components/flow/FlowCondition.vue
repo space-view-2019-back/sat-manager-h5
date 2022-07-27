@@ -6,15 +6,24 @@
           <i class="el-icon-close filter-close" @click="delBranch"></i>
           <div class="node-condition-con">
             <p v-if="handleCondition(data)" class="p">
-              <em class="em">发送人</em><span class="span">(文本)包含</span
-              ><span class="span">as</span>
+              <em class="em">发送人</em>
+              <span class="span">(文本)包含</span>
+              <span class="span">as</span>
             </p>
 
             <div v-else class="node-condition-con-empty">
-              <p class="p" title="工作流可进入该分支，无条件限制">工作流可进入该分支，无条件限制</p>
-              <el-button class="node-condition-con-empty-btn" type="primary" plain round size="mini"
-                >设置条件</el-button
+              <p class="p" title="工作流可进入该分支，无条件限制">
+                工作流可进入该分支，无条件限制
+              </p>
+              <el-button
+                class="node-condition-con-empty-btn"
+                type="primary"
+                plain
+                round
+                size="mini"
               >
+                设置条件
+              </el-button>
             </div>
           </div>
         </div>

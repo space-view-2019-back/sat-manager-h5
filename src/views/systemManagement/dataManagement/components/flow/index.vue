@@ -5,9 +5,12 @@
         <div class="nodes">
           <div>
             <div class="larkflow-steps-bizname">
-              <div class="larkflow-steps-flowname" style="box-sizing: content-box; height: 20px">
-                <span class="larkflow-steps-flowname-text">{{ records.name }}</span
-                ><span class="icon iconfont rightarrow"></span>
+              <div
+                class="larkflow-steps-flowname"
+                style="box-sizing: content-box; height: 20px"
+              >
+                <span class="larkflow-steps-flowname-text">{{ records.name }}</span>
+                <span class="icon iconfont rightarrow"></span>
               </div>
             </div>
           </div>
@@ -25,7 +28,7 @@
 </template>
 <script>
 import data from './data.json'
-import FlowEditorNode from './flow-editor-node.vue'
+import FlowEditorNode from './FlowEditorNode.vue'
 import Application from './application/index.vue'
 
 export default {

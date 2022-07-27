@@ -236,12 +236,23 @@ export default {
     )
   },
   /**
-   * 新增或更新用户资源信息
+   * 根据手机号获取部门信息
    */
   getUserDepartmentInfo (mobile) {
     return axios.get(
       `${globalVariable.baseUrl.satManager}/sat-user/user/getUserDepartmentInfo`,
       mobile
+    )
+  },
+  /**
+   * 验证用户名是否已存在
+   */
+   checkUser (username) {
+    return axios.post(
+      `${globalVariable.baseUrl.satManager}/sat-user/user/checkUser`,
+      {
+        username
+      }
     )
   }
 }

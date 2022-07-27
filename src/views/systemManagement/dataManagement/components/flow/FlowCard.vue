@@ -16,8 +16,8 @@
           <div class="sel-wrap-uicard">
             <div class="sel-wrap-uicard-sel" @click="handleCard">
               <i class="el-icon-setting Action"></i>
-              <span class="text">{{ data.behavior && data.behavior.behaviorName }}</span
-              ><i class="el-icon-arrow-right rightarrow"></i>
+              <span class="text">{{ data.behavior && data.behavior.behaviorName }}</span>
+              <i class="el-icon-arrow-right rightarrow"></i>
             </div>
           </div>
         </div>
@@ -44,7 +44,6 @@
       </div>
       <i class="el-icon-circle-plus-outline add-node-btn"></i>
     </el-tooltip>
-    
   </div>
 </template>
 <script>
@@ -74,5 +73,4 @@ export default {
   mounted() {},
 }
 </script>
-<style lang="scss" scoped>
-</style>
+<style lang="scss" scoped></style>

@@ -5,7 +5,7 @@
       >添加分支</el-button
     >
     <div class="branches">
-      <branch :data="item" v-for="item in data.items" :key="item.stepId"></branch>
+      <flow-branch :data="item" v-for="item in data.items" :key="item.stepId"></flow-branch>
     </div>
     <div class="bottom-h-line"></div>
     <div class="bottom-v-line"></div>
@@ -19,11 +19,11 @@
   </div>
 </template>
 <script>
-import Branch from './branch'
+import FlowBranch from './FlowBranch'
 import globalFunction from 'utils/globalFunction'
 export default {
-  name: 'Route',
-  components: { Branch },
+  name: 'FlowRoute',
+  components: { FlowBranch },
   mixins: [],
   props: {
     data: Object,
