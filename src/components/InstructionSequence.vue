@@ -100,7 +100,7 @@
 <script>
 import { mapState } from 'vuex'
 import { Enum } from 'utils/enum'
-import UserSequenceModel from 'api/sat-user/UserSequenceModel'
+import UserSequenceModel from 'api/sat-basic/UserSequenceModel'
 
 export default {
   data () {

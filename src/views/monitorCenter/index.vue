@@ -49,8 +49,8 @@ import ConstellationState from './components/ConstellationState'
 import SatelliteState from './components/SatelliteState'
 import ImgSlider from 'views/monitorCenter/components/ImgSlider'
 
-import SubscribeModel from 'api/sat-user/SubscribeModel'
-import UserModel from 'api/sat-user/UserModel'
+import SubscribeModel from 'api/sat-basic/SubscribeModel'
+import UserModel from 'api/sat-basic/UserModel'
 
 export default {
   components: {

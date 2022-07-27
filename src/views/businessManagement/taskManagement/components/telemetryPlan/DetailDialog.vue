@@ -101,7 +101,7 @@
 import { mapState } from 'vuex'
 import enums from '../../enums/enums'
 import RealTimeFrame from './RealTimeFrame'
-import TelemetryPlanModel from 'api/sat-task/TelemetryPlanModel'
+import TelemetryPlanModel from 'api/sat-basic/TelemetryPlanModel'
 import TelemetryFrameModel from 'api/sat-telemetry/TelemetryFrameModel'
 import InstructionPicker from 'components/InstructionPicker'
 import PlanInstructionTable from './PlanInstructionTable'

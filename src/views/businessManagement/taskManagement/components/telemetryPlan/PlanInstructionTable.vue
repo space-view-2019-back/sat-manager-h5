@@ -28,7 +28,7 @@
 </template>
 
 <script>
-import TelemetryPlanModel from '@/api/sat-task/TelemetryPlanModel'
+import TelemetryPlanModel from '@/api/sat-basic/TelemetryPlanModel'
 import InstructionSteps from './InstructionSteps'
 
 export default {

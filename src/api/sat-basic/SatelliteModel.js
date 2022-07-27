@@ -12,7 +12,7 @@ export default {
                       constellationId,
                       cnName
                     }) {
-    return axios.post(`${urlPath}/sat-satellite/satellite/list`, {
+    return axios.post(`${urlPath}/sat-basic/satellite/list`, {
       condition: JSON.stringify({
         constellationId,
         cnName
@@ -23,19 +23,19 @@ export default {
    * 获取星座列表
    */
   getConstellationList () {
-    return axios.post(`${urlPath}/sat-satellite/constellation/queryAllConstellation`, {})
+    return axios.post(`${urlPath}/sat-basic/constellation/queryAllConstellation`, {})
   },
   /**
    * 查询卫星所绑定的钉钉机器人
    */
   getSatelliteRobotInfo ({ satelliteId = null }) {
-    return axios.post(`${urlPath}/sat-satellite/satelliteDingRobot/listRelation`, { satelliteId })
+    return axios.post(`${urlPath}/sat-basic/satelliteDingRobot/listRelation`, { satelliteId })
   },
   /**
    * 新增或修改卫星
    */
   addOrUpdateSatellite (params) {
-    return axios.post(`${urlPath}/sat-satellite/satellite/saveOrUpdateSatellite`, {
+    return axios.post(`${urlPath}/sat-basic/satellite/saveOrUpdateSatellite`, {
       satellite: JSON.stringify(params)
     })
   },
@@ -43,13 +43,13 @@ export default {
    * 指定卫星与钉钉机器人的关联
    */
   addRelation (params) {
-    return axios.postJson(`${urlPath}/sat-satellite/satelliteDingRobot/addRelation`, params)
+    return axios.postJson(`${urlPath}/sat-basic/satelliteDingRobot/addRelation`, params)
   },
   /**
    * 添加或者修改钉钉机器人
    */
   addOrUpdateRobot (params) {
-    return axios.post(`${urlPath}/sat-satellite/dingRobot/saveOrUpdate`, {
+    return axios.post(`${urlPath}/sat-basic/dingRobot/saveOrUpdate`, {
       condition: JSON.stringify(params)
     })
   },
@@ -60,7 +60,7 @@ export default {
                            satelliteIds,
                            status
                          }) {
-    return axios.post(`${urlPath}/sat-satellite/satellite/toggleSatelliteStatusBatch`, {
+    return axios.post(`${urlPath}/sat-basic/satellite/toggleSatelliteStatusBatch`, {
       satelliteIds,
       status
     })
@@ -69,20 +69,20 @@ export default {
    * 批量删除卫星
    */
   delSatellite ({ satelliteIds }) {
-    return axios.post(`${urlPath}/sat-satellite/satellite/deleteInfo`, { bSatelliteIds: satelliteIds })
+    return axios.post(`${urlPath}/sat-basic/satellite/deleteInfo`, { bSatelliteIds: satelliteIds })
   },
   /**
    * 查询星座卫星信息
    */
   querySatelliteGroup () {
-    return axios.post(`${globalVariable.baseUrl.satManager}/sat-user/satellite/querySatelliteGroup`, {})
+    return axios.post(`${globalVariable.baseUrl.satManager}/sat-basic/satellite/querySatelliteGroup`, {})
   },
   /**
    * 获取对应卫星的遥测包类型与参数
    * @param satelliteId 卫星id，可不传
    */
   queryParamGroup (satelliteId) {
-    return axios.post(`${urlPath}/sat-satellite/satellite/queryParamGroup`, {
+    return axios.post(`${urlPath}/sat-basic/satellite/queryParamGroup`, {
       satelliteId: satelliteId
     })
   },
@@ -90,13 +90,13 @@ export default {
    * 获取星座、卫星对应的包信息和参数信息
    */
   queryConstellationParamGroup () {
-    return axios.post(`${urlPath}/sat-satellite/satellite/queryConstellationParamGroup`, {})
+    return axios.post(`${urlPath}/sat-basic/satellite/queryConstellationParamGroup`, {})
   },
   /**
    * 根据卫星获取过境时间信息
    */
   telemetryPlan (satelliteId) {
-    return axios.post(`${urlPath}/sat-satellite/satellite/telemetryPlan`, {
+    return axios.post(`${urlPath}/sat-basic/satellite/telemetryPlan`, {
       satelliteId: satelliteId
     })
   },
@@ -104,7 +104,7 @@ export default {
    * 获取上一圈测控圈次或当前正过境测控圈次
    */
   preTelemetryPlan (satelliteId) {
-    return axios.post(`${urlPath}/sat-satellite/satellite/preTelemetryPlan`, {
+    return axios.post(`${urlPath}/sat-basic/satellite/preTelemetryPlan`, {
       satelliteId: satelliteId
     })
   },
@@ -114,7 +114,7 @@ export default {
    */
   // TODO 更改接口地址，接口应该为查询卫星固定属性接口，而不是查询卫星在轨时长。querySatelliteLifeTime > querySatelliteInfo
   getSatelliteInfo (satelliteId) {
-    return axios.post(`${urlPath}/sat-satellite/satellite/querySatelliteLifeTime`, {
+    return axios.post(`${urlPath}/sat-basic/satellite/querySatelliteLifeTime`, {
       satelliteId: satelliteId
     })
   },
@@ -125,8 +125,10 @@ export default {
    * @param: current 页码
    */
   queryAllRule ({ satelliteId, size, current }) {
-    return axios.post(`${urlPath}/sat-satellite/paramRule/queryAllRule`, {
-      satelliteId, size, current
+    return axios.post(`${urlPath}/sat-basic/paramRule/queryAllRule`, {
+      satelliteId,
+      size,
+      current
     })
   },
   /**
@@ -134,59 +136,59 @@ export default {
    * @param: paramRule
    */
   saveOrUpdateParamRule (params) {
-    return axios.postJson(`${urlPath}/sat-satellite/paramRule/saveOrUpdateParamRule`, params)
+    return axios.postJson(`${urlPath}/sat-basic/paramRule/saveOrUpdateParamRule`, params)
   },
   /**
    * 删除参数判读规则
    * @param: paramRule
    */
   deleteParamRule (ids) {
-    return axios.post(`${urlPath}/sat-satellite/paramRule/deleteParamRule`, {
+    return axios.post(`${urlPath}/sat-basic/paramRule/deleteParamRule`, {
       ids
     })
   },
 
   /**
    * 根据条件查询判读规则
-   * /sat-satellite/paramRule/queryParamRuleByCondition
+   * /sat-basic/paramRule/queryParamRuleByCondition
    * @param: satelliteId 卫星ID
    * @param: name 搜索name
    * */
   queryParamRuleByCondition (parasm) {
-    return axios.post(`${urlPath}/sat-satellite/paramRule/queryParamRuleByCondition`, parasm)
+    return axios.post(`${urlPath}/sat-basic/paramRule/queryParamRuleByCondition`, parasm)
   },
   /**
    * 删除卫星与机器人关联
    * @param params 卫星
    * */
   removeRobot (params) {
-    return axios.post(`${urlPath}/sat-satellite/satelliteDingRobot/remove`, { data: JSON.stringify(params) })
+    return axios.post(`${urlPath}/sat-basic/satelliteDingRobot/remove`, { data: JSON.stringify(params) })
   },
   /**
    * 删除机器人关联
    * @param rRobotId 机器人ID
    * */
   removeDingRobot (rRobotId) {
-    return axios.post(`${urlPath}/sat-satellite/satelliteDingRobot/remove`, { rRobotId })
+    return axios.post(`${urlPath}/sat-basic/satelliteDingRobot/remove`, { rRobotId })
   },
   /**
    *  查询待添加参数情况
    */
   subscribedParamRule (params) {
-    return axios.post(`${urlPath}/sat-satellite/paramRule/subscribedParamRule`, params)
+    return axios.post(`${urlPath}/sat-basic/paramRule/subscribedParamRule`, params)
   },
   /**
    *  获取卫星指令虚拟信道识别字
    * @param: satelliteId 卫星ID
    */
   getInstructionVirtualChannel (satelliteId) {
-    return axios.post(`${urlPath}/sat-satellite/satellite/getInstructionVirtualChannel`, { satelliteId })
+    return axios.post(`${urlPath}/sat-basic/satellite/getInstructionVirtualChannel`, { satelliteId })
   },
   /**
    *  获取卫星指令虚拟信道识别字
    * @param: satelliteId 卫星ID
    */
   msgTypeList () {
-    return axios.post(`${urlPath}/sat-satellite/dingRobot/msgTypeList`, {})
+    return axios.post(`${urlPath}/sat-basic/dingRobot/msgTypeList`, {})
   }
 }

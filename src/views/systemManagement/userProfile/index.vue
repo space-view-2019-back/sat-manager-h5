@@ -12,10 +12,9 @@
 </template>
 
 <script>
-import userProfileModel from 'api/sat-user/SubscribeModel'
 import rightComponent from './components/rightComponent'
 import leftComponent from './components/leftComponent'
-import UserModel from 'api/sat-user/UserModel'
+import UserModel from 'api/sat-basic/UserModel'
 
 let vm
 export default {

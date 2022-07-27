@@ -56,8 +56,8 @@
 
 <script>
 import { mapState } from 'vuex'
-import SatelliteStationModel from 'api/sat-satellite/SatelliteStationModel'
-import TelemetryPlanModel from 'api/sat-task/TelemetryPlanModel'
+import SatelliteStationModel from 'api/sat-basic/SatelliteStationModel'
+import TelemetryPlanModel from 'api/sat-basic/TelemetryPlanModel'
 
 export default {
   data () {

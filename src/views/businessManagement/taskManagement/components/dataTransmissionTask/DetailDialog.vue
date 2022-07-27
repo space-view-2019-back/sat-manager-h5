@@ -28,7 +28,7 @@
       <el-descriptions-item label="实际结束时间">
         {{ task.actualEndTime || '无' }}
       </el-descriptions-item>
-      
+
       <!-- line2 -->
       <el-descriptions-item :span="4" label="值班日志">
         <span style="display:block; width:90%;"> {{ task.dutyLog }} </span>
@@ -184,7 +184,7 @@
 import enums from '../../enums/enums'
 import QualityChart from '../common/QualityChart'
 import ChannelQualityChart from './ChannelQualityChart'
-import DataTransmissionTaskModel from 'api/sat-task/DataTransmissionTaskModel'
+import DataTransmissionTaskModel from 'api/sat-basic/DataTransmissionTaskModel'
 
 export default {
   components: {

@@ -7,7 +7,7 @@ export default {
    */
   addApplyPermission (user) {
     return axios.postJson(
-      `${globalVariable.baseUrl.satManager}/sat-user/userPermission/addApplyPermission`,
+      `${globalVariable.baseUrl.satManager}/sat-basic/userPermission/addApplyPermission`,
       user
     )
   },
@@ -16,7 +16,7 @@ export default {
    */
   queryUserList () {
     return axios.postJson(
-      `${globalVariable.baseUrl.satManager}/sat-user/userPermission/queryUserList`,
+      `${globalVariable.baseUrl.satManager}/sat-basic/userPermission/queryUserList`,
       {
         current: 1,
         size: 5000
@@ -28,7 +28,7 @@ export default {
    */
   queryUserApplyPermissionList () {
     return axios.postJson(
-      `${globalVariable.baseUrl.satManager}/sat-user/userPermission/queryUserApplyPermissionList
+      `${globalVariable.baseUrl.satManager}/sat-basic/userPermission/queryUserApplyPermissionList
       `,
       {
         current: 1,
@@ -41,7 +41,7 @@ export default {
    */
   cancelApply (id) {
     return axios.post(
-      `${globalVariable.baseUrl.satManager}/sat-user/userPermission/cancelApply`,
+      `${globalVariable.baseUrl.satManager}/sat-basic/userPermission/cancelApply`,
       {
         id
       }
@@ -52,7 +52,7 @@ export default {
    */
   showApplyInfo (applyInfo) {
     return axios.postJson(
-      `${globalVariable.baseUrl.satManager}/sat-user/userPermission/showApplyInfo`,
+      `${globalVariable.baseUrl.satManager}/sat-basic/userPermission/showApplyInfo`,
       applyInfo
     )
   },
@@ -61,7 +61,7 @@ export default {
    */
   applyPermission (applyInfo) {
     return axios.postJson(
-      `${globalVariable.baseUrl.satManager}/sat-user/userPermission/applyPermission`,
+      `${globalVariable.baseUrl.satManager}/sat-basic/userPermission/applyPermission`,
       applyInfo
     )
   }

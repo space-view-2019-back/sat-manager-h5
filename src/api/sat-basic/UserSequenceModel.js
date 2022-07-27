@@ -8,18 +8,18 @@ export default {
    * 查询用户指令序列
    */
   list (satelliteId) {
-    return axios.post(`${BaseUrl}/sat-user/userSequence/list`, { satelliteId })
+    return axios.post(`${BaseUrl}/sat-basic/userSequence/list`, { satelliteId })
   },
   /**
    * 添加或修改用户指令序列
    */
   saveOrUpdate (userSequence) {
-    return axios.postJson(`${BaseUrl}/sat-user/userSequence/saveOrUpdate`, userSequence)
+    return axios.postJson(`${BaseUrl}/sat-basic/userSequence/saveOrUpdate`, userSequence)
   },
   /**
    * 删除用户指令序列
    */
   remove (id) {
-    return axios.post(`${BaseUrl}/sat-user/userSequence/remove`, { id })
+    return axios.post(`${BaseUrl}/sat-basic/userSequence/remove`, { id })
   }
 }

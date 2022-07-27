@@ -95,7 +95,7 @@
             <el-row>
               <el-col :span="4">数传码速率(Mbps)</el-col>
               <el-col :span="20">
-                <el-select 
+                <el-select
                   filterable
                   allow-create
                   default-first-option
@@ -141,7 +141,7 @@ import { mapState } from 'vuex'
 import threadUtil from 'utils/threadUtil'
 import enums from 'views/missionPlanning/enums/enums'
 import TemplateDisplay from './TemplateDisplay'
-import TaskPlanModel from 'api/sat-task/TaskPlanModel'
+import TaskPlanModel from 'api/sat-basic/TaskPlanModel'
 import InstructionTemplateModel from 'api/sat-instruction/InstructionTemplateModel'
 
 export default {

@@ -6,7 +6,7 @@ export default {
    * 分页查询指定时间段内的两行数
    */
   queryListByPaging (satelliteId, tleTimeStart, tleTimeEnd, insertTimeStart, insertTimeEnd, current, size) {
-    return axios.post(`${globalVariable.baseUrl.satManager}/sat-satellite/tle/queryListByPaging`, {
+    return axios.post(`${globalVariable.baseUrl.satManager}/sat-basic/tle/queryListByPaging`, {
       queryCondition: JSON.stringify({
         satelliteId: satelliteId,
         tleTimeStart: tleTimeStart,
@@ -25,7 +25,7 @@ export default {
    * @param satelliteIds 需要获取CZML的卫星id数组
    */
   getCzmlByCondition (satelliteIds) {
-    return axios.post(`${globalVariable.baseUrl.satManager}/sat-satellite/tle/getCzmlByCondition`, {
+    return axios.post(`${globalVariable.baseUrl.satManager}/sat-basic/tle/getCzmlByCondition`, {
       satelliteIds: satelliteIds
     })
   }

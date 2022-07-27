@@ -352,7 +352,7 @@
 </template>
 
 <script>
-import satelliteModel from 'api/sat-satellite/SatelliteModel'
+import satelliteModel from 'api/sat-basic/SatelliteModel'
 import paramSelect from 'components/ParamSelect'
 import TcpPane from './TcpPane'
 import { cloneDeep, isArray, random } from 'lodash'
@@ -428,7 +428,7 @@ export default {
     }
   },
   data () {
-    const rules = { 
+    const rules = {
       cnName: [{
         required: true,
         message: '请输入卫星名称',
@@ -605,7 +605,7 @@ export default {
       if (!row.satelliteId) {
         row.satelliteId = this.formData.id
       }
-      const ruleType = (row.ruleType === 4) || (row.ruleType === 5) || (row.ruleType === 6) 
+      const ruleType = (row.ruleType === 4) || (row.ruleType === 5) || (row.ruleType === 6)
       if (!row.ruleType || (!ruleType && (!row.ruleDesc || row.ruleDesc.length < 1))) {
         this.$message.warning('判读规则及描述为必选项！')
         return
@@ -655,11 +655,11 @@ export default {
             this.$emit('sonEvent', 'saveSatellite', this.satelliteAsRobot)
           }
         })
-      }else {
+      } else {
         this.$emit('sonEvent', 'close')
       }
-    }, 
-    
+    },
+
     // 多选
     // handleSelectionChange (e) {
     //   const arr = []

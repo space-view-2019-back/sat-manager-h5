@@ -1,6 +1,6 @@
 <template>
   <div class="user-profile-right-container">
-    <el-tabs v-model="activeTab">
+    <el-tabs v-model="activeTab" @tab-click="tabClick">
       <!-- 通知中心 -->
       <el-tab-pane name="notification-center">
         <template #label>
@@ -255,16 +255,16 @@
 
 <script>
 import { uniqBy } from 'lodash'
-import userProfileModel from 'api/sat-user/SubscribeModel'
-import SatelliteModel from 'api/sat-satellite/SatelliteModel'
+import userProfileModel from 'api/sat-basic/SubscribeModel'
+import SatelliteModel from 'api/sat-basic/SatelliteModel'
 import notificationCenter from './notificationCenter'
-import UserModel from 'api/sat-user/UserModel'
+import UserModel from 'api/sat-basic/UserModel'
 import permissionApplyPane from './permissionApplyPane'
 import applicationRecordPane from './applicationRecordPane'
 
 export default {
   name: 'rightComponent',
-  data() {
+  data () {
     const roleValid = (_, value, callback) => {
       if (value && value.length > 0) {
         callback()
@@ -335,6 +335,14 @@ export default {
     this.$EventBus.$off('changeTab')
   },
   methods: {
+    /**
+     * 切换tab时
+     */
+    async tabClick() {
+      if (this.activeTab === 'permission-application') {
+        this.$EventBus.$emit('initPermissionApplication')
+      }
+    },
     // 查询用户订阅组信息及其下参数信息
     async getSubData() {
       const res = await UserModel.queryAllGroup()

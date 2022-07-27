@@ -95,7 +95,7 @@
 <script>
 import { mapState } from 'vuex'
 import enums from '../enums/enums'
-import TaskDataModel from '@/api/sat-task/TaskDataModel'
+import TaskDataModel from '@/api/sat-basic/TaskDataModel'
 import { cloneDeep } from 'lodash'
 import threadUtil from '@/utils/threadUtil'
 

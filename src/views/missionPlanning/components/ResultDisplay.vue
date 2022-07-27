@@ -113,9 +113,9 @@ import { mapState } from 'vuex'
 import MessageLabel from 'components/MessageLabel'
 import ConflictDetail from './ConflictDetail'
 import arrayUtil from 'utils/arrayUtil'
-import TelemetryPlanModel from 'api/sat-task/TelemetryPlanModel'
-import DataTransmissionTaskModel from 'api/sat-task/DataTransmissionTaskModel'
-import TaskPlanModel from 'api/sat-task/TaskPlanModel'
+import TelemetryPlanModel from 'api/sat-basic/TelemetryPlanModel'
+import DataTransmissionTaskModel from 'api/sat-basic/DataTransmissionTaskModel'
+import TaskPlanModel from 'api/sat-basic/TaskPlanModel'
 import heightMinix from 'utils/heightMinix'
 
 export default {

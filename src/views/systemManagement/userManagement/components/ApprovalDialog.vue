@@ -54,8 +54,8 @@
           <el-input type="textarea" :rows="1" :value="applyInfo.applyDesc" readonly></el-input>
         </el-form-item>
         <el-form-item label="备注" required width="100%">
-          <el-input type="textarea" :rows="1" placeholder="备注" 
-            v-model="applyInfo.description" :readonly="handleStatus !== 0">
+          <el-input type="textarea" :rows="1" placeholder="备注"
+                    v-model="applyInfo.description" :readonly="handleStatus !== 0">
           </el-input>
         </el-form-item>
       </el-form>
@@ -70,8 +70,9 @@
         <div>
           <el-button @click="handlePermission(false)" type="danger"
             :loading="isRejecting" :disabled="isRejecting">拒绝</el-button>
-          <el-button @click="handlePermission(true)" type="primary" 
-            :loading="isConfirming" :disabled="isConfirming">确定</el-button>
+          <el-button @click="handlePermission(true)" type="primary"
+                     :loading="isConfirming" :disabled="isConfirming">确定
+          </el-button>
         </div>
       </div>
     </el-dialog>
@@ -79,9 +80,10 @@
 </template>
 <script>
 import systemManagementMixin from '@/mixins/systemManagementMixin'
-import PermissionModel from 'api/sat-user/PermissionModel'
+import PermissionModel from 'api/sat-basic/PermissionModel'
 import CommonVxeTable from 'components/CommonVxeTable'
 import { detailTableConfig } from './config/config'
+import store from 'store/store'
 
 let that
 export default {
@@ -342,6 +344,7 @@ export default {
         const promise = await PermissionModel.applyPermission(this.applyInfo)
         if (promise.data.status) {
           this.$message.success('状态更新成功')
+          store.dispatch('user/GetInfo')
           this.detailsVisible = false
           this.$EventBus.$emit('refreshQueryAllUserList')
           this.$EventBus.$emit('refreshUserInfo')
@@ -353,6 +356,7 @@ export default {
         const promise = await PermissionModel.applyPermission(this.applyInfo)
         if (promise.data.status) {
           this.$message.success('状态更新成功')
+          store.dispatch('user/GetInfo')
           this.detailsVisible = false
           this.$EventBus.$emit('refreshQueryAllUserList')
           this.$EventBus.$emit('refreshUserInfo')

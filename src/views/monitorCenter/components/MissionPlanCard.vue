@@ -33,7 +33,7 @@
 
 <script>
 import dateUtil from '../../../utils/dateUtil'
-import TaskPlanModel from '../../../api/sat-task/TaskPlanModel'
+import TaskPlanModel from '../../../api/sat-basic/TaskPlanModel'
 import Card from './common/Card'
 import heightMinix from 'utils/heightMinix'
 

@@ -2,7 +2,7 @@
   <div class="register-page__container">
     <el-card class="register-page__register-card">
       <h3 class="register-page__title">注册申请</h3>
-      <el-form 
+      <el-form
         :rules="rules"
         label-width="80px"
         label-position="left"
@@ -74,7 +74,7 @@
     </el-card>
     <!-- 角色选择对话框 -->
     <el-dialog title="选择角色" :visible.sync="roleOptionDialogVisible" width="35%">
-      <el-tree 
+      <el-tree
         :data="rolesTreeOptions"
         show-checkbox
         node-key="value"
@@ -88,7 +88,7 @@
       </span>
     </el-dialog>
     <!-- 注册成功对话框 -->
-    <el-dialog 
+    <el-dialog
       class="register-page__container__result"
       :visible.sync="resisterResultVisible"
       :close-on-click-modal="false"
@@ -104,8 +104,8 @@
 </template>
 
 <script>
-import RoleModel from 'api/sat-user/RoleModel'
-import { checkUsername, validateMobile, validateEmail } from "@/utils/validate"
+import RoleModel from 'api/sat-basic/RoleModel'
+import { checkUsername, validateEmail, validateMobile } from '@/utils/validate'
 
 export default {
   data () {
@@ -113,7 +113,7 @@ export default {
       if (value === '') {
         return callback(new Error('请输入密码'))
       }
-      const pattern =  /^(?![\d]+$)(?![a-zA-Z]+$)(?![^\da-zA-Z]+$).{6,}$/
+      const pattern = /^(?![\d]+$)(?![a-zA-Z]+$)(?![^\da-zA-Z]+$).{6,}$/
       if (pattern.test(value)) {
         if (this.registerForm.checkPassword !== '') {
           this.$refs.registerRef.validateField('checkPassword')
@@ -311,12 +311,12 @@ export default {
     padding: 20px 40px ;
     width: 650px;
     height: 780px;
-    
+
     .register-page {
       /* 标题 */
       &__title {
         text-align: center;
-        margin-bottom: 20px; 
+        margin-bottom: 20px;
         font: {
           size: 22px;
           weight: bold;

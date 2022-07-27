@@ -116,7 +116,7 @@ import enums from '../../enums/enums'
 import arrayUtil from 'utils/arrayUtil'
 import DetailDialog from './DetailDialog'
 import TaskEditDialog from './TaskEditDialog'
-import DataTransmissionTaskModel from 'api/sat-task/DataTransmissionTaskModel'
+import DataTransmissionTaskModel from 'api/sat-basic/DataTransmissionTaskModel'
 import authMixin from '@/mixins/authMixin'
 import heightMinix from 'utils/heightMinix'
 

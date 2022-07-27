@@ -39,7 +39,7 @@
 import Hamburger from './Hamburger'
 import { mapState } from 'vuex'
 import auth from 'utils/authUtil'
-import UserModel from '@/api/sat-user/UserModel'
+import UserModel from '@/api/sat-basic/UserModel'
 
 export default {
   name: 'Navbar',

@@ -162,7 +162,7 @@
   </el-dialog>
 </template>
 <script>
-import MenuModel from 'api/sat-user/MenuModel'
+import MenuModel from 'api/sat-basic/MenuModel'
 import { cloneDeep } from 'lodash'
 import { mapState } from 'vuex'
 

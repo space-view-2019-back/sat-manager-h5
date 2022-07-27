@@ -160,7 +160,7 @@ import { mapState } from 'vuex'
 import threadUtil from 'utils/threadUtil'
 import enums from 'views/missionPlanning/enums/enums'
 import TemplateDisplay from './TemplateDisplay'
-import TaskPlanModel from 'api/sat-task/TaskPlanModel'
+import TaskPlanModel from 'api/sat-basic/TaskPlanModel'
 import InstructionTemplateModel from 'api/sat-instruction/InstructionTemplateModel'
 
 export default {

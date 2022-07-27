@@ -38,7 +38,7 @@
 </template>
 
 <script>
-import RoleModel from 'api/sat-user/RoleModel'
+import RoleModel from 'api/sat-basic/RoleModel'
 
 export default {
   data() {

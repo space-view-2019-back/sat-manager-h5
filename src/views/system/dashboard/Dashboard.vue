@@ -56,8 +56,8 @@ import Information from './components/Information'
 import FollowTable from './components/FollowTable'
 import RealTable from './components/RealTable'
 import RealTimeData from './components/RealTimeData'
-import TleModel from 'api/sat-satellite/TleModel'
-import SubscribeModel from 'api/sat-user/SubscribeModel'
+import TleModel from 'api/sat-basic/TleModel'
+import SubscribeModel from 'api/sat-basic/SubscribeModel'
 import { isArray } from 'xe-utils'
 
 export default {

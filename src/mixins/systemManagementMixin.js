@@ -1,7 +1,7 @@
 import _ from 'lodash'
 import threadUtil from '@/utils/threadUtil'
-import UserModel from 'api/sat-user/UserModel'
-import RoleModel from 'api/sat-user/RoleModel'
+import UserModel from 'api/sat-basic/UserModel'
+import RoleModel from 'api/sat-basic/RoleModel'
 
 export default {
   data () {
@@ -308,7 +308,7 @@ export default {
     },
     /**
      * 获取用户或角色参数分配信息
-     * @param { Array } roleIds  
+     * @param { Array } roleIds
      */
     async getParamAssignInfo (roleIds) {
       this.assignParams = []
@@ -358,7 +358,7 @@ export default {
       }
       try {
         const {
-          data: { 
+          data: {
             info,
             status
           },

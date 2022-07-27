@@ -25,7 +25,7 @@ export default {
    * }]
    */
   saveBatch (task) {
-    return axios.post(`${globalVariable.baseUrl.satManager}/sat-task/telemetryPlan/saveBatch`, {
+    return axios.post(`${globalVariable.baseUrl.satManager}/sat-basic/telemetryPlan/saveBatch`, {
       task: JSON.stringify(task)
     })
   },
@@ -54,14 +54,14 @@ export default {
    * }
    */
   update (task) {
-    return axios.postJson(`${globalVariable.baseUrl.satManager}/sat-task/telemetryPlan/update`, task)
+    return axios.postJson(`${globalVariable.baseUrl.satManager}/sat-basic/telemetryPlan/update`, task)
   },
   /**
    * 删除测控任务
    * @param telemetryPlanIds 测控圈次id数组
    */
   batchRemove (telemetryPlanIds) {
-    return axios.post(`${globalVariable.baseUrl.satManager}/sat-task/telemetryPlan/batchRemove`, {
+    return axios.post(`${globalVariable.baseUrl.satManager}/sat-basic/telemetryPlan/batchRemove`, {
       ids: telemetryPlanIds
     })
   },
@@ -69,7 +69,7 @@ export default {
    * 获取测控圈次指令
    */
   getTelemetryPlanIns (telemetryPlanId) {
-    return axios.post(`${globalVariable.baseUrl.satManager}/sat-task/telemetryPlan/getTelemetryPlanIns`, {
+    return axios.post(`${globalVariable.baseUrl.satManager}/sat-basic/telemetryPlan/getTelemetryPlanIns`, {
       id: telemetryPlanId
     })
   },
@@ -77,7 +77,7 @@ export default {
    * 测控圈次合并
    */
   merge (mergeIds, receiveStationId, sendStationId) {
-    return axios.post(`${globalVariable.baseUrl.satManager}/sat-task/telemetryPlan/merge`, {
+    return axios.post(`${globalVariable.baseUrl.satManager}/sat-basic/telemetryPlan/merge`, {
       mergeIds: mergeIds,
       receiveStationId: receiveStationId,
       sendStationId: sendStationId
@@ -89,7 +89,7 @@ export default {
    * @param planInstruction 圈次指令对象
    */
   saveOrUpdatePlanIns (planInstruction) {
-    return axios.postJson(`${globalVariable.baseUrl.satManager}/sat-task/telemetryPlan/saveOrUpdatePlanIns`, planInstruction)
+    return axios.postJson(`${globalVariable.baseUrl.satManager}/sat-basic/telemetryPlan/saveOrUpdatePlanIns`, planInstruction)
   },
   /**
    * 删除圈次指令
@@ -97,7 +97,7 @@ export default {
    * @param planInsId 圈次指令id
    */
   removePlanIns (planInsId) {
-    return axios.post(`${globalVariable.baseUrl.satManager}/sat-task/telemetryPlan/removePlanIns`, {
+    return axios.post(`${globalVariable.baseUrl.satManager}/sat-basic/telemetryPlan/removePlanIns`, {
       planInsId: planInsId
     })
   },
@@ -107,7 +107,7 @@ export default {
    * @param satelliteId 卫星id
    */
   getUploadInstructions (satelliteId) {
-    return axios.post(`${globalVariable.baseUrl.satManager}/sat-task/telemetryPlan/getUploadInstructions`, {
+    return axios.post(`${globalVariable.baseUrl.satManager}/sat-basic/telemetryPlan/getUploadInstructions`, {
       satelliteId
     })
   },
@@ -117,7 +117,7 @@ export default {
    * @param insId 指令id
    */
   saveUploadInstruction (satelliteId, insId) {
-    return axios.postJson(`${globalVariable.baseUrl.satManager}/sat-task/telemetryPlan/saveUploadInstruction`, {
+    return axios.postJson(`${globalVariable.baseUrl.satManager}/sat-basic/telemetryPlan/saveUploadInstruction`, {
       satelliteId: satelliteId,
       instructionId: insId
     })

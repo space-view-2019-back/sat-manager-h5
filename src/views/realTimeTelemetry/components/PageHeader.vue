@@ -44,8 +44,8 @@
 
 <script>
 import store from 'store/store'
-import UserModel from 'api/sat-user/UserModel'
-import SatelliteModel from 'api/sat-satellite/SatelliteModel'
+import UserModel from 'api/sat-basic/UserModel'
+import SatelliteModel from 'api/sat-basic/SatelliteModel'
 import PageHeader from 'components/ConstellationPageHeader'
 import { mapGetters, mapState } from 'vuex'
 import { cloneDeep, find, uniq } from 'lodash'

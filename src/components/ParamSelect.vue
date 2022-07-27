@@ -77,14 +77,14 @@
 
 <script>
 
-import UserModel from 'api/sat-user/UserModel'
-import { merge, uniqBy } from 'lodash'
+import UserModel from 'api/sat-basic/UserModel'
+import { uniqBy } from 'lodash'
 
 export default {
   props: ['satellite'],
   data () {
     return {
-      loading:false,
+      loading: false,
       satIdPackageNameBParamsMaps: null,
       packageNameBParamsMap: {},
       selectedPackageName: '',
@@ -96,25 +96,6 @@ export default {
     }
   },
   methods: {
-    /**
-     * 查询用户自定义分组信息
-     */
-    async getCustomPackageData () {
-      const promise = await UserModel.queryAllGroup()
-      if (!promise.data.status) {
-        return {}
-      }
-      const pkgNameBParamsMap = {}
-      let customPackageData = promise.data.info[this.satellite.id]
-      if (customPackageData) {
-        customPackageData.forEach(data => {
-          if (data.params && data.params.length > 0) {
-            pkgNameBParamsMap[data.groupName] = data.params
-          }
-        })
-      }
-      return pkgNameBParamsMap
-    },
     /**
      * 组件显示时触发此事件
      */
@@ -310,9 +291,7 @@ export default {
      * 查询用户可选择参数
      */
     async getParamOptions (satId) {
-      const customPackageData = await this.getCustomPackageData(satId)
-      const satIdPackageNameBParamsMaps = this.satIdPackageNameBParamsMaps[satId]
-      this.packageNameBParamsMap = merge(customPackageData, satIdPackageNameBParamsMaps)
+      this.packageNameBParamsMap = this.satIdPackageNameBParamsMaps[satId]
       if (!this.packageNameBParamsMap) {
         this.$message.warning('您无此卫星参数查询权限！')
         this.packageNameBParamsMap = {}

@@ -89,9 +89,9 @@
               v-model="currentTask.description"
             />
           </el-form-item>
-          
+
           <el-form-item label="数传码速率(Mbps)" required>
-            <el-select 
+            <el-select
               filterable
               allow-create
               default-first-option
@@ -217,9 +217,9 @@ import enums from '../../enums/enums'
 import PlanSelectPage from 'components/PlanSelectPage'
 import TemplateDisplay from 'views/missionPlanning/components/settingDialog/TemplateDisplay'
 
-import SatelliteModel from 'api/sat-satellite/SatelliteModel'
-import SatelliteStationModel from 'api/sat-satellite/SatelliteStationModel'
-import DataTransmissionTaskModel from 'api/sat-task/DataTransmissionTaskModel'
+import SatelliteModel from 'api/sat-basic/SatelliteModel'
+import SatelliteStationModel from 'api/sat-basic/SatelliteStationModel'
+import DataTransmissionTaskModel from 'api/sat-basic/DataTransmissionTaskModel'
 import InstructionTemplateModel from 'api/sat-instruction/InstructionTemplateModel'
 
 export default {

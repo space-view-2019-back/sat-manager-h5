@@ -65,7 +65,7 @@
 </template>
 
 <script>
-import PermissionModel from 'api/sat-user/PermissionModel'
+import PermissionModel from 'api/sat-basic/PermissionModel'
 import systemManagementMixin from '@/mixins/systemManagementMixin'
 import CommonVxeTable from 'components/CommonVxeTable'
 import { detailTableConfig } from './config/config'

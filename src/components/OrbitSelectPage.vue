@@ -64,7 +64,7 @@
 </template>
 
 <script>
-import TleModel from 'api/sat-satellite/TleModel'
+import TleModel from 'api/sat-basic/TleModel'
 
 export default {
   components: {},

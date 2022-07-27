@@ -14,6 +14,7 @@
             :key="item.value"
             :label="item.label"
             :value="item.value"
+            :disabled="item.disabled"
           >
           </el-option>
         </el-select>
@@ -39,7 +40,6 @@
                 :key="item.id"
                 :label="item.label"
                 :value="item.id"
-                :disabled="item.disabled"
               >
                 <span style="float: left">{{ item.label }}</span>
                 <span style="float: right; color: #8492a6; font-size: 13px">{{
@@ -71,11 +71,11 @@
         </el-input>
       </el-form-item>
       <el-form-item>
-        <el-button type="primary" @click="personSubmit" :loading="isOperating">发起申请</el-button>
+        <el-button type="primary" @click="personSubmit" :loading="isOperating" :disabled="getSubmitDisabled">发起申请</el-button>
       </el-form-item>
     </el-form>
     <!-- 申请成功对话框 -->
-    <el-dialog 
+    <el-dialog
       class="permission-container__result"
       :visible.sync="applyResultVisible"
       :close-on-click-modal="false"
@@ -90,12 +90,12 @@
   </div>
 </template>
 <script>
-import SatelliteModel from 'api/sat-satellite/SatelliteModel'
+import SatelliteModel from 'api/sat-basic/SatelliteModel'
 import systemManagementMixin from '@/mixins/systemManagementMixin'
-import PermissionModel from 'api/sat-user/PermissionModel'
+import PermissionModel from 'api/sat-basic/PermissionModel'
 import CommonVxeTable from 'components/CommonVxeTable'
 import { mapState } from 'vuex'
-import { roleTableConfig, paramTableConfig, resourceTableConfig } from './config/config'
+import { paramTableConfig, resourceTableConfig, roleTableConfig } from './config/config'
 
 let that
 export default {
@@ -109,6 +109,20 @@ export default {
       userId: (state) => state.user.id,
       satelliteIds: (state) => state.user.satellites,
     }),
+    /* 当前类型下是否可以有权发起申请 */
+    getSubmitDisabled() {
+      return this.applyTypeOptions[this.form.applyType-1]['disabled']
+    }
+  },
+  mounted() {
+    this.$EventBus.$on('initPermissionApplication', async () => {
+      await this.updateApplyTypeDisable()
+      if (this.getSubmitDisabled) return
+      this.changeType(this.form.applyType)
+    })
+  },
+  beforeDestroy() {
+    this.$EventBus.$off('initPermissionApplication')
   },
   data() {
     function canCheckOrNot({ row }) {
@@ -199,8 +213,9 @@ export default {
   created() {
     that = this
     this.getSatelliteTree()
-    this.getRoleAssignInfo(this.userId)
-    this.getApplyTypeDisable()
+    this.getRoleAssignInfo(this.userId).then(() => {
+      this.updateApplyTypeDisable()
+    })
     this.satelliteCheckKeys = this.satelliteIds?.split(',') || []
   },
   methods: {
@@ -243,8 +258,7 @@ export default {
           break
       }
     },
-    async getApplyTypeDisable() {
-      //重置
+    async updateApplyTypeDisable() {
       this.applyTypeOptions.forEach(e => {
         e.disabled = false
       })
@@ -252,7 +266,20 @@ export default {
       let applicationRecords = promise.data.info?.records
       applicationRecords?.forEach(e => {
         if(e.handleStatus === 0) {
-          this.applyTypeOptions[e.applyType]['disabled'] = true
+          this.applyTypeOptions[e.applyType - 1]['disabled'] = true
+          switch (e.applyType) {
+            case 1:
+              this.roleTableConfig.tableData = []
+              break;
+            case 2:
+              this.paramTableConfig.tableData = []
+              break;
+            case 3:
+              this.resourceTableConfig.tableData = []
+              break;
+            default:
+              break;
+          }
         }
       })
     },
@@ -353,7 +380,6 @@ export default {
     personSubmit() {
       this.$refs.permissionFormRef.validate(async (valid) => {
         if (valid) {
-          this.isOperating = true
           let tree = ''
           switch (this.form.applyType) {
             case 1:
@@ -373,14 +399,18 @@ export default {
             this.$message.warning('无新增或修改内容，请求中断')
             return
           }
-          const promise = await PermissionModel.addApplyPermission(this.form)
-          if (promise.data.status) {
-            this.$EventBus.$emit('refreshUserList') // 刷新申请记录列表
-            this.changeType(this.form.applyType) // 刷新当前权限申请列表
-            this.form.applyDesc = '' //清空申请说明
-            this.applyResultVisible = true
+          try {
+            this.isOperating = true
+            const promise = await PermissionModel.addApplyPermission(this.form)
+            if (promise.data.status) {
+              this.$EventBus.$emit('refreshUserList') // 刷新申请记录列表
+              this.updateApplyTypeDisable() // 更新申请类型的可选状态
+              this.form.applyDesc = '' //清空申请说明
+              this.applyResultVisible = true
+            }
+          } finally {
+            this.isOperating = false
           }
-          this.isOperating = false
         }
       })
     },

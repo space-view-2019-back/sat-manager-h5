@@ -12,7 +12,7 @@ class UserProfileModel {
    * @param: paramId [] 參數Id
    */
   querySubscribeInfo (queryType, satelliteId, userId, paramId) {
-    return axios.post(`${urlPath}/sat-user/subscribe/querySubscribeInfo`, {
+    return axios.post(`${urlPath}/sat-basic/subscribe/querySubscribeInfo`, {
       queryCondition: JSON.stringify({
         queryType: queryType,
         satelliteIds: satelliteId,
@@ -24,11 +24,11 @@ class UserProfileModel {
 
   /**
    * 获取用户信息
-   * /sat-manager/sat-user/user/getInfo
+   * /sat-manager/sat-basic/user/getInfo
    * */
 
   getUserInfo () {
-    return axios.get(`${globalVariable.baseUrl.satManager}/sat-user/user/getUserInfo`)
+    return axios.get(`${globalVariable.baseUrl.satManager}/sat-basic/user/getUserInfo`)
   }
 
   /**
@@ -40,7 +40,7 @@ class UserProfileModel {
                     current = 1,
                     size = 10
                   }) {
-    return axios.post(`${urlPath}/sat-user/subscribe/userUnreadMessage`, {
+    return axios.post(`${urlPath}/sat-basic/subscribe/userUnreadMessage`, {
       current,
       size
     })
@@ -55,7 +55,7 @@ class UserProfileModel {
                    oldPassword,
                    newPassword
                  }) {
-    return axios.post(`${urlPath}/sat-user/user/resetPassword`, {
+    return axios.post(`${urlPath}/sat-basic/user/resetPassword`, {
       oldPassword,
       newPassword
     })
@@ -66,7 +66,7 @@ class UserProfileModel {
    * @param  messageIds 消息字符串数组
    * */
   deleteUserMessage (messageIds) {
-    return axios.post(`${urlPath}/sat-user/subscribe/deleteUserMessage`, { messageIds })
+    return axios.post(`${urlPath}/sat-basic/subscribe/deleteUserMessage`, { messageIds })
   }
 
   /**
@@ -74,21 +74,21 @@ class UserProfileModel {
    * @param  messageIds 消息字符串数组
    * */
   setMessageRead (messageIds) {
-    return axios.post(`${urlPath}/sat-user/subscribe/setMessageRead`, { messageIds })
+    return axios.post(`${urlPath}/sat-basic/subscribe/setMessageRead`, { messageIds })
   }
 
   /**
    * 设置全部消息已读
    * */
   allMessageRead () {
-    return axios.post(`${urlPath}/sat-user/subscribe/allMessageRead`, {})
+    return axios.post(`${urlPath}/sat-basic/subscribe/allMessageRead`, {})
   }
 
   /**
    * 删除所有用户订阅信息创
    * */
   deleteAllMessage () {
-    return axios.post(`${urlPath}/sat-user/subscribe/deleteAllMessage`, {})
+    return axios.post(`${urlPath}/sat-basic/subscribe/deleteAllMessage`, {})
   }
 
   /**
@@ -98,7 +98,7 @@ class UserProfileModel {
                            size,
                            current
                          }) {
-    return axios.post(`${urlPath}/sat-user/subscribe/parasWithPermission`, {
+    return axios.post(`${urlPath}/sat-basic/subscribe/parasWithPermission`, {
       size,
       current
     })
@@ -108,22 +108,22 @@ class UserProfileModel {
    * 用户已订阅的卫星
    * */
   subscribableSatList () {
-    return axios.post(`${urlPath}/sat-user/subscribe/subscribableSat`, {})
+    return axios.post(`${urlPath}/sat-basic/subscribe/subscribableSat`, {})
   }
 
   /**
    * 用户已订阅的卫星参数
    * */
   subscribableParam () {
-    return axios.post(`${urlPath}/sat-user/subscribe/subscribableParam`, {})
+    return axios.post(`${urlPath}/sat-basic/subscribe/subscribableParam`, {})
   }
 
   /**
    * 获取所有角色的信息
-   * /sat-manager/sat-user/role/getAllRoleInfos
+   * /sat-manager/sat-basic/role/getAllRoleInfos
    * */
   getAllRoleInfos () {
-    return axios.post(`${urlPath}/sat-user/role/getAllRoleInfos`, {})
+    return axios.post(`${urlPath}/sat-basic/role/getAllRoleInfos`, {})
   }
 
   /**
@@ -131,7 +131,7 @@ class UserProfileModel {
    * @param params 参数
    * */
   userApplication (params) {
-    return axios.post(`${urlPath}/sat-user/user/userapplication`, {
+    return axios.post(`${urlPath}/sat-basic/user/userapplication`, {
       applicationStr: JSON.stringify(params)
     })
   }
@@ -147,7 +147,7 @@ class UserProfileModel {
                         satelliteIds,
                         isParamAlarm = null
                       }) {
-    return axios.post(`${urlPath}/sat-user/subscribe/satSubscribeConfig`, {
+    return axios.post(`${urlPath}/sat-basic/subscribe/satSubscribeConfig`, {
       isSatelliteInfo,
       satelliteIds,
       isParamAlarm
@@ -165,7 +165,7 @@ class UserProfileModel {
                           paraIds,
                           isPushParamRule = null
                         }) {
-    return axios.post(`${urlPath}/sat-user/subscribe/paramSubscribeConfig`, {
+    return axios.post(`${urlPath}/sat-basic/subscribe/paramSubscribeConfig`, {
       isPushPara,
       paraIds,
       isPushParamRule
@@ -181,7 +181,7 @@ class UserProfileModel {
                        params,
                        groupId
                      }) {
-    return axios.post(`${urlPath}/sat-user/subscribe/saveSubscribe`, {
+    return axios.post(`${urlPath}/sat-basic/subscribe/saveSubscribe`, {
       subscribeCondition: JSON.stringify(params),
       groupId
     })
@@ -191,7 +191,7 @@ class UserProfileModel {
    * 首页查询卫星过境实时遥测参数列表
    * */
   queryLatestAndSubscribe () {
-    return axios.post(`${urlPath}/sat-user/subscribe/queryLatestAndSubscribe`, {})
+    return axios.post(`${urlPath}/sat-basic/subscribe/queryLatestAndSubscribe`, {})
   }
 }
 
