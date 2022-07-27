@@ -95,7 +95,7 @@ import DataBlockContentTemplateDetail from './components/DataBlockContentTemplat
 import InstructionDataDialog from './components/InstructionDataDialog'
 import DataBlockContentTemplateDialog from './components/DataBlockContentTemplateDialog'
 import { cloneDeep } from 'lodash'
-import SatelliteModel from 'api/sat-satellite/SatelliteModel'
+import SatelliteModel from 'api/sat-basic/SatelliteModel'
 
 const instructionColumn = [
   {

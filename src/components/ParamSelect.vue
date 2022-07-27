@@ -77,7 +77,7 @@
 
 <script>
 
-import UserModel from 'api/sat-user/UserModel'
+import UserModel from 'api/sat-basic/UserModel'
 import { uniqBy } from 'lodash'
 
 export default {

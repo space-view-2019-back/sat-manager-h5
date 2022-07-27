@@ -72,7 +72,7 @@
 </template>
 
 <script>
-import ImagingTaskModel from 'api/sat-task/ImagingTaskModel'
+import ImagingTaskModel from 'api/sat-basic/ImagingTaskModel'
 import imagingTaskDialog from './imagingTaskDialog'
 import authMixin from '@/mixins/authMixin'
 import heightMinix from 'utils/heightMinix'

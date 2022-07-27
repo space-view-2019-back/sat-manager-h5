@@ -45,7 +45,7 @@
 </template>
 
 <script>
-import TaskPlanModel from 'api/sat-task/TaskPlanModel'
+import TaskPlanModel from 'api/sat-basic/TaskPlanModel'
 
 export default {
   props: {

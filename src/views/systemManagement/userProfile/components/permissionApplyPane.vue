@@ -74,7 +74,7 @@
       </el-form-item>
     </el-form>
     <!-- 申请成功对话框 -->
-    <el-dialog 
+    <el-dialog
       class="permission-container__result"
       :visible.sync="applyResultVisible"
       :close-on-click-modal="false"
@@ -89,12 +89,12 @@
   </div>
 </template>
 <script>
-import SatelliteModel from 'api/sat-satellite/SatelliteModel'
+import SatelliteModel from 'api/sat-basic/SatelliteModel'
 import systemManagementMixin from '@/mixins/systemManagementMixin'
-import PermissionModel from 'api/sat-user/PermissionModel'
+import PermissionModel from 'api/sat-basic/PermissionModel'
 import CommonVxeTable from 'components/CommonVxeTable'
 import { mapState } from 'vuex'
-import { roleTableConfig, paramTableConfig, resourceTableConfig } from './config/config'
+import { paramTableConfig, resourceTableConfig, roleTableConfig } from './config/config'
 
 let that
 export default {

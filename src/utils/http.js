@@ -7,7 +7,7 @@ import axios from 'axios'
 import store from 'store/store'
 import prompt from 'utils/toastUtil'
 import auth from 'utils/authUtil'
-import UserModel from 'api/sat-user/UserModel'
+import UserModel from 'api/sat-basic/UserModel'
 import globalVariable from './globalVariable'
 import pakoUtil from './pakoUtil'
 

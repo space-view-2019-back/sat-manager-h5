@@ -18,7 +18,7 @@ export default {
                     name,
                     providerId
                   }) {
-    return axios.post(`${urlPath}/sat-station/station/listStationsByCondition`, {
+    return axios.post(`${urlPath}/sat-basic/station/listStationsByCondition`, {
       queryCondition: JSON.stringify({
         status,
         name,
@@ -35,7 +35,7 @@ export default {
                       ids,
                       isEnabled
                     }) {
-    return axios.post(`${urlPath}/sat-station/station/changeDetailStatus`, {
+    return axios.post(`${urlPath}/sat-basic/station/changeDetailStatus`, {
       ids,
       isEnabled
     })
@@ -52,7 +52,7 @@ export default {
      * @param status 地面站状态
      * @param description 更改说明
      */
-    return axios.post(`${urlPath}/sat-station/station/changeStatus`, {
+    return axios.post(`${urlPath}/sat-basic/station/changeStatus`, {
       ids,
       status,
       description
@@ -64,7 +64,7 @@ export default {
    * @param status 地面站状态
    */
   saveOrUpdateStation (params) {
-    return axios.post(`${urlPath}/sat-station/station/saveOrUpdateStation`, {
+    return axios.post(`${urlPath}/sat-basic/station/saveOrUpdateStation`, {
       condition: JSON.stringify(params)
     })
   },
@@ -73,19 +73,19 @@ export default {
    * @param id 地面站id
    */
   removeStation ({ ids }) {
-    return axios.post(`${urlPath}/sat-station/station/removeStation`, { id: ids })
+    return axios.post(`${urlPath}/sat-basic/station/removeStation`, { id: ids })
   },
   /**
    * 运营商获取
    */
   getProviderList () {
-    return axios.post(`${urlPath}/sat-station/provider/list`, {})
+    return axios.post(`${urlPath}/sat-basic/provider/list`, {})
   },
   /**
    * 获取当前遥测圈次地面站详情,计划地面站、当前遥测接收地面站、当前指令发送地面站
    */
   getPlanStationInfo (satelliteId, telemetryPlanId) {
-    return axios.post(`${urlPath}/sat-station/station/receiveInfo`, {
+    return axios.post(`${urlPath}/sat-basic/station/receiveInfo`, {
       satelliteId: satelliteId,
       telemetryPlanId: telemetryPlanId
     })
@@ -94,7 +94,7 @@ export default {
    * 测控圈次切换地面站
    */
   changeTelemetryPlanStation (planId, stationId) {
-    return axios.post(`${urlPath}/sat-station/station/change`, {
+    return axios.post(`${urlPath}/sat-basic/station/change`, {
       telemetryPlanId: planId,
       stationId: stationId
     })

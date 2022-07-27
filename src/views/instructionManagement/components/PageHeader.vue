@@ -72,7 +72,7 @@
 </template>
 
 <script>
-import SatelliteModel from 'api/sat-satellite/SatelliteModel'
+import SatelliteModel from 'api/sat-basic/SatelliteModel'
 
 export default {
   name: 'PageHeader',

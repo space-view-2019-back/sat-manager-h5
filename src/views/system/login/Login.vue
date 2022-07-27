@@ -53,7 +53,7 @@
 </template>
 
 <script>
-import UserModel from 'api/sat-user/UserModel'
+import UserModel from 'api/sat-basic/UserModel'
 import auth from 'utils/authUtil'
 
 export default {

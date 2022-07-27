@@ -85,7 +85,7 @@
 
 <script>
 import { mapState } from 'vuex'
-import UserModel from 'api/sat-user/UserModel'
+import UserModel from 'api/sat-basic/UserModel'
 import DemandModel from 'api/platform-demand/DemandModel'
 import { cloneDeep } from 'lodash'
 

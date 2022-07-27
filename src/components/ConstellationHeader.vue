@@ -39,7 +39,7 @@
   </div>
 </template>
 <script>
-import UserModel from 'api/sat-user/UserModel'
+import UserModel from 'api/sat-basic/UserModel'
 
 export default {
   props: ['satellite'],

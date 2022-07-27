@@ -40,7 +40,7 @@
 import gcoord from 'gcoord'
 import store from 'store/store'
 import globalFunction from 'utils/globalFunction'
-import TargetModel from '@/api/sat-task/TargetModel'
+import TargetModel from '@/api/sat-basic/TargetModel'
 
 export default {
   name: 'SearchBar',

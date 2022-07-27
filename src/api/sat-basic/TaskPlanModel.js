@@ -13,7 +13,7 @@ export default {
    * @param page 分页条件
    */
   getPlansByConditionPaging (satelliteId, missionType, startTime, endTime, stationId, targetId, page) {
-    return axios.post(`${globalVariable.baseUrl.satManager}/sat-task/taskPlan/listPage`, {
+    return axios.post(`${globalVariable.baseUrl.satManager}/sat-basic/taskPlan/listPage`, {
       queryCondition: JSON.stringify({
         satelliteId: satelliteId,
         missionType: missionType,
@@ -35,7 +35,7 @@ export default {
    * @param isPass 任务是否已完成
    */
   getPlansByCondition (satelliteId, missionType, startTime, endTime, stationId, isPass) {
-    return axios.postJson(`${globalVariable.baseUrl.satManager}/sat-task/taskPlan/list`, {
+    return axios.postJson(`${globalVariable.baseUrl.satManager}/sat-basic/taskPlan/list`, {
       satelliteId: satelliteId,
       missionType: missionType,
       startTime: startTime,
@@ -48,6 +48,6 @@ export default {
    * 测控任务冲突检测
    */
   checkConflictBatch (planList) {
-    return axios.postJson(`${globalVariable.baseUrl.satManager}/sat-task/taskPlan/checkConflictBatch`, planList)
+    return axios.postJson(`${globalVariable.baseUrl.satManager}/sat-basic/taskPlan/checkConflictBatch`, planList)
   }
 }

@@ -102,12 +102,12 @@
 </template>
 
 <script>
-import UserModel from 'api/sat-user/UserModel'
-import PermissionModel from 'api/sat-user/PermissionModel'
+import UserModel from 'api/sat-basic/UserModel'
+import PermissionModel from 'api/sat-basic/PermissionModel'
 import XEUtils from 'xe-utils'
 
 export default {
-  data() {
+  data () {
     return {
       list: [],
       //防抖计时器

@@ -4,7 +4,7 @@
 
 <script>
 import authUtil from 'utils/authUtil'
-import StationModel from 'api/sat-station/StationModel'
+import StationModel from 'api/sat-basic/StationModel'
 import WebSocket from 'components/WebSocket'
 
 export default {

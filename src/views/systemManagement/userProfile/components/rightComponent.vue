@@ -255,16 +255,16 @@
 
 <script>
 import { uniqBy } from 'lodash'
-import userProfileModel from 'api/sat-user/SubscribeModel'
-import SatelliteModel from 'api/sat-satellite/SatelliteModel'
+import userProfileModel from 'api/sat-basic/SubscribeModel'
+import SatelliteModel from 'api/sat-basic/SatelliteModel'
 import notificationCenter from './notificationCenter'
-import UserModel from 'api/sat-user/UserModel'
+import UserModel from 'api/sat-basic/UserModel'
 import permissionApplyPane from './permissionApplyPane'
 import applicationRecordPane from './applicationRecordPane'
 
 export default {
   name: 'rightComponent',
-  data() {
+  data () {
     const roleValid = (_, value, callback) => {
       if (value && value.length > 0) {
         callback()

@@ -2,7 +2,7 @@ import store from '../store'
 import router from '@/router'
 import { cloneDeep } from 'lodash'
 import { produceAsyncRouter, resetRouter } from '@/utils/routerUtil'
-import UserModel from 'api/sat-user/UserModel'
+import UserModel from 'api/sat-basic/UserModel'
 
 let state = {
   id: null,

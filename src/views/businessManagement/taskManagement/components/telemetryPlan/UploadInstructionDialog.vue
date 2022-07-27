@@ -71,7 +71,7 @@
 <script>
 import { mapState } from 'vuex'
 import InstructionModel from '@/api/sat-instruction/InstructionModel'
-import TelemetryPlanModel from '@/api/sat-task/TelemetryPlanModel'
+import TelemetryPlanModel from '@/api/sat-basic/TelemetryPlanModel'
 import PlanInstructionTable from './PlanInstructionTable'
 import InstructionPicker from 'components/InstructionPicker'
 import eventBusMixin from '@/mixins/eventBusMixin'

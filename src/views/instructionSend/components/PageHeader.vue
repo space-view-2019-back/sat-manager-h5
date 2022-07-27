@@ -49,8 +49,8 @@ import PageHeader from 'components/ConstellationPageHeader'
 import PlanSelectPage from 'components/PlanSelectPage'
 import PlanStationSelect from './PlanStationSelect'
 import TcpManageDialog from './TcpManageDialog'
-import StationModel from 'api/sat-station/StationModel'
-import SatelliteModel from 'api/sat-satellite/SatelliteModel'
+import StationModel from 'api/sat-basic/StationModel'
+import SatelliteModel from 'api/sat-basic/SatelliteModel'
 import authMixin from '@/mixins/authMixin'
 
 export default {

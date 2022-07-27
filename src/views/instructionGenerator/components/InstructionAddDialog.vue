@@ -33,7 +33,7 @@
 <script>
 import { mapState } from 'vuex'
 import PlanSelectPage from '@/components/PlanSelectPage'
-import TelemetryPlanModel from '../../../api/sat-task/TelemetryPlanModel'
+import TelemetryPlanModel from '../../../api/sat-basic/TelemetryPlanModel'
 
 export default {
   components: { PlanSelectPage },

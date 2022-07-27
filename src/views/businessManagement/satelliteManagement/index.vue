@@ -54,10 +54,9 @@
 import SatelliteModal from './components/Modal'
 import SatelliteTable from './components/Table'
 import CommonHeader from 'components/CommonHeader'
-import satelliteModel from 'api/sat-satellite/SatelliteModel'
+import satelliteModel from 'api/sat-basic/SatelliteModel'
 // 获取地面站
-import StationModel from 'api/sat-station/StationModel'
-import TcpServerModel from 'api/sat-information/TcpServerModel'
+import StationModel from 'api/sat-basic/StationModel'
 import { cloneDeep } from 'lodash'
 
 let vm

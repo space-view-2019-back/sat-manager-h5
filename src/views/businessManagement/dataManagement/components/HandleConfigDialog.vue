@@ -37,7 +37,7 @@
 <script>
 import { cloneDeep } from 'lodash'
 import eventBusMixin from '@/mixins/eventBusMixin'
-import TaskDataModel from '@/api/sat-task/TaskDataModel'
+import TaskDataModel from '@/api/sat-basic/TaskDataModel'
 import HandleConfigComponentAdapter from './HandleConfigComponentAdapter'
 
 export default {

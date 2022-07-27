@@ -132,9 +132,9 @@
         <CommonVxeTable ref="fatherParamRef" v-bind="paramTableConfig" @sonEvent="sonEvent" />
       </el-tab-pane>
       <!-- 用户资源 -->
-      <el-tab-pane label="用户资源" name="resource" 
-        :disabled="satelliteCheckKeys.length === 0">
-        <CommonVxeTable ref="fatherResourceRef" v-bind="resourceTableConfig" @sonEvent="sonEvent" />
+      <el-tab-pane label="用户资源" name="resource"
+                   :disabled="satelliteCheckKeys.length === 0">
+        <CommonVxeTable ref="fatherResourceRef" v-bind="resourceTableConfig" @sonEvent="sonEvent"/>
       </el-tab-pane>
     </el-tabs>
     <!-- 底部按钮 -->
@@ -151,15 +151,15 @@
   </el-dialog>
 </template>
 <script>
-import RoleModel from 'api/sat-user/RoleModel'
-import SatelliteModel from 'api/sat-satellite/SatelliteModel'
-import UserModel from 'api/sat-user/UserModel'
+import RoleModel from 'api/sat-basic/RoleModel'
+import SatelliteModel from 'api/sat-basic/SatelliteModel'
+import UserModel from 'api/sat-basic/UserModel'
 import store from 'store/store'
-import { validateTelephone, checkNickname, validateEmail, validatePassword } from '@/utils/validate'
+import { checkNickname, validateEmail, validatePassword, validateTelephone } from '@/utils/validate'
 import _ from 'lodash'
 import systemManagementMixin from '@/mixins/systemManagementMixin'
 import CommonVxeTable from 'components/CommonVxeTable'
-import { roleTableConfig, paramTableConfig, resourceTableConfig } from './config/config'
+import { paramTableConfig, resourceTableConfig, roleTableConfig } from './config/config'
 
 export default {
   mixins: [systemManagementMixin],
@@ -325,7 +325,7 @@ export default {
     },
     /**
      * 手动点击复选框事件
-     * @param { Event } params 
+     * @param { Event } params
      */
     selectEvent(params) {
       let assignName

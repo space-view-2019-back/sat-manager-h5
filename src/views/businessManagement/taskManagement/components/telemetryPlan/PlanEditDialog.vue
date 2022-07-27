@@ -172,10 +172,10 @@
 </template>
 
 <script>
-import UserModel from 'api/sat-user/UserModel'
-import SatelliteModel from 'api/sat-satellite/SatelliteModel'
-import TelemetryPlanModel from 'api/sat-task/TelemetryPlanModel'
-import SatelliteStationModel from 'api/sat-satellite/SatelliteStationModel'
+import UserModel from 'api/sat-basic/UserModel'
+import SatelliteModel from 'api/sat-basic/SatelliteModel'
+import TelemetryPlanModel from 'api/sat-basic/TelemetryPlanModel'
+import SatelliteStationModel from 'api/sat-basic/SatelliteStationModel'
 import { mapState } from 'vuex'
 
 export default {

@@ -67,8 +67,8 @@
   </el-dialog>
 </template>
 <script>
-import RoleModel from 'api/sat-user/RoleModel'
-import SatelliteModel from 'api/sat-satellite/SatelliteModel'
+import RoleModel from 'api/sat-basic/RoleModel'
+import SatelliteModel from 'api/sat-basic/SatelliteModel'
 import store from 'store/store'
 import { cloneDeep } from 'lodash'
 import systemManagementMixin from '@/mixins/systemManagementMixin'

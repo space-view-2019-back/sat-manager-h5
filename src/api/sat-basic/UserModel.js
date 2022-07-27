@@ -10,7 +10,7 @@ export default {
    */
   doLogin (userCode, password) {
     return axios.postJson(
-      `${globalVariable.baseUrl.satManager}/sat-user/user/login`, {
+      `${globalVariable.baseUrl.satManager}/sat-basic/user/login`, {
         username: userCode,
         password: password
       }
@@ -20,26 +20,26 @@ export default {
    * 用户登录
    */
   logout () {
-    return axios.post(`${globalVariable.baseUrl.satManager}/sat-user/user/logout`, {})
+    return axios.post(`${globalVariable.baseUrl.satManager}/sat-basic/user/logout`, {})
   },
   /**
    * 获取当前登录用户的所有信息(id、userCode、nickname、roles、menus、permissions）
    */
   getInfo () {
-    return axios.post(`${globalVariable.baseUrl.satManager}/sat-user/user/getUserDetail`)
+    return axios.post(`${globalVariable.baseUrl.satManager}/sat-basic/user/getUserDetail`)
   },
   /**
    * 获取权限菜单列表（左侧导航栏）
    */
   getAuthMenuList () {
-    return axios.get(`${globalVariable.baseUrl.satManager}/sat-user/user/getAuthMenuList`)
+    return axios.get(`${globalVariable.baseUrl.satManager}/sat-basic/user/getAuthMenuList`)
   },
   /**
    /**
    * 删除用户
    */
   removeUser (id) {
-    return axios.post(`${globalVariable.baseUrl.satManager}/sat-user/user/removeUser`, {
+    return axios.post(`${globalVariable.baseUrl.satManager}/sat-basic/user/removeUser`, {
         id: id
       }
     )
@@ -50,7 +50,7 @@ export default {
    */
   isPass (url) {
     return axios.post(
-      `${globalVariable.baseUrl.satManager}/sat-user/user/isPass`,
+      `${globalVariable.baseUrl.satManager}/sat-basic/user/isPass`,
       {
         url: url
       }
@@ -62,7 +62,7 @@ export default {
    */
   getByRoleName (roleName) {
     return axios.post(
-      `${globalVariable.baseUrl.satManager}/sat-user/user/getByRoleName`,
+      `${globalVariable.baseUrl.satManager}/sat-basic/user/getByRoleName`,
       {
         roleName: roleName
       }
@@ -74,7 +74,7 @@ export default {
    */
   queryAuthedSatelliteGroup (menuId = null) {
     return axios.post(
-      `${globalVariable.baseUrl.satManager}/sat-user/user/queryAuthedSatelliteGroup`, {
+      `${globalVariable.baseUrl.satManager}/sat-basic/user/queryAuthedSatelliteGroup`, {
         menuId: menuId
       }
     )
@@ -84,7 +84,7 @@ export default {
    * @param satelliteId 卫星id,可为空
    */
   queryAuthedParamGroup (satelliteId) {
-    return axios.post(`${BaseUrl}/sat-user/user/queryAuthedParamGroup`, {
+    return axios.post(`${BaseUrl}/sat-basic/user/queryAuthedParamGroup`, {
       satelliteId
     })
   },
@@ -94,7 +94,7 @@ export default {
    */
   queryAuthedParamIdByUserId (userId) {
     return axios.post(
-      `${globalVariable.baseUrl.satManager}/sat-user/user/queryAuthedParamIdByUserId`,
+      `${globalVariable.baseUrl.satManager}/sat-basic/user/queryAuthedParamIdByUserId`,
       {
         userId
       }
@@ -105,7 +105,7 @@ export default {
    */
   getAllUserInfos () {
     return axios.postJson(
-      `${globalVariable.baseUrl.satManager}/sat-user/user/getUserListByPage`,
+      `${globalVariable.baseUrl.satManager}/sat-basic/user/getUserListByPage`,
       {
         size: 5000,
         current: 1
@@ -117,7 +117,7 @@ export default {
    */
   toggleUserStatus (user) {
     return axios.postJson(
-      `${globalVariable.baseUrl.satManager}/sat-user/user/changeUserStatus`,
+      `${globalVariable.baseUrl.satManager}/sat-basic/user/changeUserStatus`,
       user
     )
   },
@@ -126,7 +126,7 @@ export default {
    */
   saveOrUpdate (user) {
     return axios.postJson(
-      `${globalVariable.baseUrl.satManager}/sat-user/user/saveOrUpdate`,
+      `${globalVariable.baseUrl.satManager}/sat-basic/user/saveOrUpdate`,
       user
     )
   },
@@ -135,7 +135,7 @@ export default {
    */
   getUsersByRoleName (satelliteId, roleName) {
     return axios.post(
-      `${globalVariable.baseUrl.satManager}/sat-user/user/getUsersByRoleName`, {
+      `${globalVariable.baseUrl.satManager}/sat-basic/user/getUsersByRoleName`, {
         satelliteId: satelliteId,
         roleName: roleName
       }
@@ -146,56 +146,56 @@ export default {
    * @param subscribeGroup
    * */
   saveOrUpdateGroup (subscribeGroup) {
-    return axios.post(`${BaseUrl}/sat-user/subscribe/saveOrUpdateGroup`, {
+    return axios.post(`${BaseUrl}/sat-basic/subscribe/saveOrUpdateGroup`, {
       subscribeGroup: JSON.stringify(subscribeGroup)
     })
   },
   /**
    *查询用户订阅组信息及其下参数信息
-   * /sat-user/subscribe/queryAllGroup
+   * /sat-basic/subscribe/queryAllGroup
    * */
   queryAllGroup () {
     return axios.post(
-      `${globalVariable.baseUrl.satManager}/sat-user/subscribe/queryAllGroup`,
+      `${globalVariable.baseUrl.satManager}/sat-basic/subscribe/queryAllGroup`,
       {}
     )
   },
   /**
    * 查询订阅组信息
-   * /sat-user/subscribe/queryGroupMsg
+   * /sat-basic/subscribe/queryGroupMsg
    * */
   queryGroupMsg (subscribeGroup) {
     return axios.post(
-      `${BaseUrl}/sat-user/subscribe/queryGroupMsg`,
+      `${BaseUrl}/sat-basic/subscribe/queryGroupMsg`,
       subscribeGroup
     )
   },
   /**
    * 删除订阅信息
-   * /sat-user/subscribe/queryGroupMsg
+   * /sat-basic/subscribe/queryGroupMsg
    * */
   unSubParam (ids) {
-    return axios.post(`${BaseUrl}/sat-user/subscribe/unSubParam`, { ids })
+    return axios.post(`${BaseUrl}/sat-basic/subscribe/unSubParam`, { ids })
   },
   /**
    * 删除订阅组
-   * /sat-user/subscribe/deleteAllGroup
+   * /sat-basic/subscribe/deleteAllGroup
    * */
   deleteAllGroup (ids) {
-    return axios.post(`${BaseUrl}/sat-user/subscribe/deleteAllGroup`, { ids })
+    return axios.post(`${BaseUrl}/sat-basic/subscribe/deleteAllGroup`, { ids })
   },
   /**
    * 通过运管平台查询数据平台token
    */
   getPlatformToken () {
-    return axios.post(`${BaseUrl}/sat-user/user/getPlatToken`)
+    return axios.post(`${BaseUrl}/sat-basic/user/getPlatToken`)
   },
   /**
    * 获取用户分配参数信息
    */
   getParamAssignInfo (params) {
     return axios.post(
-      `${globalVariable.baseUrl.satManager}/sat-user/param/getParamAssignInfo`,
+      `${globalVariable.baseUrl.satManager}/sat-basic/param/getParamAssignInfo`,
       params
     )
   },
@@ -204,7 +204,7 @@ export default {
    */
   getResourceAssignInfo (params) {
     return axios.post(
-      `${globalVariable.baseUrl.satManager}/sat-user/menu/getResourceAssignInfo`,
+      `${globalVariable.baseUrl.satManager}/sat-basic/menu/getResourceAssignInfo`,
       params
     )
   },
@@ -213,7 +213,7 @@ export default {
    */
   assignRoles (user) {
     return axios.postJson(
-      `${globalVariable.baseUrl.satManager}/sat-user/user/assignRoles`,
+      `${globalVariable.baseUrl.satManager}/sat-basic/user/assignRoles`,
       user
     )
   },
@@ -222,7 +222,7 @@ export default {
    */
   assignParams (user) {
     return axios.postJson(
-      `${globalVariable.baseUrl.satManager}/sat-user/user/assignParams`,
+      `${globalVariable.baseUrl.satManager}/sat-basic/user/assignParams`,
       user
     )
   },
@@ -231,7 +231,7 @@ export default {
    */
   assignResource (user) {
     return axios.postJson(
-      `${globalVariable.baseUrl.satManager}/sat-user/user/assignResource`,
+      `${globalVariable.baseUrl.satManager}/sat-basic/user/assignResource`,
       user
     )
   },
@@ -240,7 +240,7 @@ export default {
    */
   getUserDepartmentInfo (mobile) {
     return axios.get(
-      `${globalVariable.baseUrl.satManager}/sat-user/user/getUserDepartmentInfo`,
+      `${globalVariable.baseUrl.satManager}/sat-basic/user/getUserDepartmentInfo`,
       mobile
     )
   },
@@ -249,7 +249,7 @@ export default {
    */
    checkUser (username) {
     return axios.post(
-      `${globalVariable.baseUrl.satManager}/sat-user/user/checkUser`,
+      `${globalVariable.baseUrl.satManager}/sat-basic/user/checkUser`,
       {
         username
       }

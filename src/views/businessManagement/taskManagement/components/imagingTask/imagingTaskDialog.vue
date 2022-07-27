@@ -156,9 +156,9 @@ import enums from '../../enums/enums'
 import PlanSelectPage from 'components/PlanSelectPage'
 import TemplateDisplay from 'views/missionPlanning/components/settingDialog/TemplateDisplay'
 
-import SatelliteModel from 'api/sat-satellite/SatelliteModel'
-import SatelliteStationModel from 'api/sat-satellite/SatelliteStationModel'
-import ImagingTaskModel from 'api/sat-task/ImagingTaskModel'
+import SatelliteModel from 'api/sat-basic/SatelliteModel'
+import SatelliteStationModel from 'api/sat-basic/SatelliteStationModel'
+import ImagingTaskModel from 'api/sat-basic/ImagingTaskModel'
 import InstructionTemplateModel from 'api/sat-instruction/InstructionTemplateModel'
 import { cloneDeep } from 'lodash'
 

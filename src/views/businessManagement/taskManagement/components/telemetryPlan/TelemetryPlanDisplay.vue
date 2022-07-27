@@ -131,7 +131,7 @@ import DetailDialog from './DetailDialog'
 import PlanEditDialog from './PlanEditDialog'
 import PlanMergeDialog from './PlanMergeDialog'
 import UploadInstructionDialog from './UploadInstructionDialog'
-import TaskPlanModel from 'api/sat-task/TaskPlanModel'
+import TaskPlanModel from 'api/sat-basic/TaskPlanModel'
 import heightMinix from 'utils/heightMinix'
 import authMixin from '@/mixins/authMixin'
 

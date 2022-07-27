@@ -8,20 +8,20 @@ export default {
    * 任务类型查询
    */
   getTaskDataType () {
-    return axios.postJson(`${BaseUrl}/sat-task/taskData/getTaskDataType`, {})
+    return axios.postJson(`${BaseUrl}/sat-basic/taskData/getTaskDataType`, {})
   },
   /**
    * 任务数据查询
    * @param condition 查询条件
    */
   listPaging (condition) {
-    return axios.postJson(`${BaseUrl}/sat-task/taskData/listPaging`, condition)
+    return axios.postJson(`${BaseUrl}/sat-basic/taskData/listPaging`, condition)
   },
   /**
    * 获取任务数据处理配置
    */
   getHandleConfig (satelliteId) {
-    return axios.post(`${BaseUrl}/sat-task/taskData/getHandleConfig`, {
+    return axios.post(`${BaseUrl}/sat-basic/taskData/getHandleConfig`, {
       satelliteId: satelliteId
     })
   },
@@ -29,7 +29,7 @@ export default {
    * 获取任务数据处理历史日志
    */
   getHistoryLog (id) {
-    return axios.post(`${BaseUrl}/sat-task/taskData/getHistoryLog`, {
+    return axios.post(`${BaseUrl}/sat-basic/taskData/getHistoryLog`, {
       id: id
     })
   },
@@ -38,6 +38,6 @@ export default {
    * @oaran config 文件处理配置
    */
   handleTaskData (config) {
-    return axios.postJson(`${BaseUrl}/sat-task/taskData/handleTaskData`, config)
+    return axios.postJson(`${BaseUrl}/sat-basic/taskData/handleTaskData`, config)
   }
 }
