@@ -173,6 +173,10 @@ export default {
       }
       const pattern =  /^[a-zA-Z0-9_-]{4,16}$/
       if (pattern.test(value)) {
+        if (this.mode === 'modify') {
+          callback()
+          return
+        }
         const { status, info } = await this.usernameExistOrNot(value)
         if (status && info) {
           callback(new Error('用户名已存在'))
