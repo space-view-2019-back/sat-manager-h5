@@ -115,10 +115,27 @@ export default {
     }
   },
   mounted() {
+    /**
+     * 切换到权限申请tab触发事件
+     */
     this.$EventBus.$on('initPermissionApplication', async () => {
       await this.updateApplyTypeDisable()
+      /* 当前申请类型禁用时，不请求表格数据 */
       if (this.getSubmitDisabled) return
-      this.changeType(this.form.applyType)
+      /* 撤回申请后，再切换到权限申请tab时，如果当前表格中值已存在，不再次请求 */
+      switch (this.form.applyType) {
+        case 1:
+          this.roleTableConfig.tableData.length || this.getRoleAssignInfo(this.userId)
+          break
+        case 2:
+          this.paramTableConfig.tableData.length || this.getParamAssignInfo()
+          break
+        case 3:
+          this.resourceTableConfig.tableData.length || this.getResourceAssignInfo()
+          break
+        default:
+          break
+      }
     })
   },
   beforeDestroy() {
