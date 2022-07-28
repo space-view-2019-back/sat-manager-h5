@@ -471,7 +471,7 @@ export default {
           satelliteInfo.forEach((satellite) => {
             const satelliteNode = {
               id: satellite.id,
-              label: satellite.labelName,
+              label: satellite.cnName,
             }
             constellationNode.children.push(satelliteNode)
           })
