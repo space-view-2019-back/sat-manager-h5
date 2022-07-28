@@ -116,30 +116,19 @@ export default {
   },
   mounted() {
     /**
-     * 切换到权限申请tab触发事件
+     * 处理申请记录中的撤销行为
      */
-    this.$EventBus.$on('initPermissionApplication', async () => {
-      await this.updateApplyTypeDisable()
-      /* 当前申请类型禁用时，不请求表格数据 */
-      if (this.getSubmitDisabled) return
-      /* 撤回申请后，再切换到权限申请tab时，如果当前表格中值已存在，不再次请求 */
-      switch (this.form.applyType) {
-        case 1:
-          this.roleTableConfig.tableData.length || this.getRoleAssignInfo(this.userId)
-          break
-        case 2:
-          this.paramTableConfig.tableData.length || this.getParamAssignInfo()
-          break
-        case 3:
-          this.resourceTableConfig.tableData.length || this.getResourceAssignInfo()
-          break
-        default:
-          break
+    this.$EventBus.$on('handleRevoke', (applyType) => {
+      /* 撤销之后，恢复对应申请类型的禁用状态 */
+      this.applyTypeOptions[applyType - 1]['disabled'] = false
+      /* 如果撤销的类型和当前选择的类型相同，需再次请求表格数据 */
+      if (applyType === this.form.applyType) {
+        this.changeType(applyType)
       }
     })
   },
   beforeDestroy() {
-    this.$EventBus.$off('initPermissionApplication')
+    this.$EventBus.$off('handleRevoke')
   },
   data() {
     function canCheckOrNot({ row }) {
@@ -230,8 +219,11 @@ export default {
   created() {
     that = this
     this.getSatelliteTree()
-    this.getRoleAssignInfo(this.userId).then(() => {
-      this.updateApplyTypeDisable()
+    this.updateApplyTypeDisable().then(() => {
+      /* 如果角色处于禁用状态, 不请求角色信息 */
+      if (!this.applyTypeOptions[0]['disabled']) {
+        this.getRoleAssignInfo(this.userId)
+      }
     })
     this.satelliteCheckKeys = this.satelliteIds?.split(',') || []
   },
@@ -275,6 +267,9 @@ export default {
           break
       }
     },
+    /**
+     * 更新申请类型是否有权限
+     */
     async updateApplyTypeDisable() {
       this.applyTypeOptions.forEach(e => {
         e.disabled = false
