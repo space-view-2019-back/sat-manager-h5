@@ -173,6 +173,10 @@ export default {
       }
       const pattern =  /^[a-zA-Z0-9_-]{4,16}$/
       if (pattern.test(value)) {
+        if (this.mode === 'modify') {
+          callback()
+          return
+        }
         const { status, info } = await this.usernameExistOrNot(value)
         if (status && info) {
           callback(new Error('用户名已存在'))
@@ -471,7 +475,7 @@ export default {
           satelliteInfo.forEach((satellite) => {
             const satelliteNode = {
               id: satellite.id,
-              label: satellite.labelName,
+              label: satellite.cnName,
             }
             constellationNode.children.push(satelliteNode)
           })

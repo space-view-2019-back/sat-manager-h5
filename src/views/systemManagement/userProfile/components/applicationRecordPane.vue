@@ -211,7 +211,9 @@ export default {
       const promise = await PermissionModel.cancelApply(row.id)
       if (promise.data.status) {
         this.$message.success('撤销成功')
-        this.queryUserList()
+        await this.queryUserList()
+        /* 更新权限申请中的禁用状态 */
+        this.$EventBus.$emit('handleRevoke', row.applyType)
       }
     },
   },
