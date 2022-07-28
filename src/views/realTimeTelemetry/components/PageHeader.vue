@@ -137,6 +137,7 @@ export default {
           }
         } = res
         if (status) {
+          if (!info) return
           let cloneSubscribedParamIds = cloneDeep(this.subscribedParamIds)
           let cloneSubscribedParamsMap = cloneDeep(this.subscribedParamsMap)
           const obj = {}

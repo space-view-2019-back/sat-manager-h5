@@ -39,6 +39,7 @@ export default {
         }
       } = res
       if (status) {
+        if (!info) return
         let arr = []
         Object.keys(info).forEach(v => {
           info[v].forEach(s => {

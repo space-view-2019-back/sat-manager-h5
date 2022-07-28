@@ -342,7 +342,7 @@ export default {
         data: { status, info },
       } = res
       if (status) {
-        this.subList = info
+        info && (this.subList = info)
       }
     },
     async getData() {
