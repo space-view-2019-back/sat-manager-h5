@@ -242,7 +242,7 @@ export default {
       if (!promise.data.status) {
         return
       }
-
+      if (!promise.data.info) return
       const satelliteId = this.satellite.id
       let cloneSubscribedParamIds = cloneDeep(this.subscribedParamIds)
       let cloneSubscribedParamsMap = cloneDeep(this.subscribedParamsMap)
