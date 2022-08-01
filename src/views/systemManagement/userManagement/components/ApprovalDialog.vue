@@ -142,8 +142,8 @@ export default {
   },
   mounted () {
     that = this
-    this.$EventBus.$on('showPermListDialog', (allUserApplyList) => {
-      this.visible = true
+    this.$EventBus.$on('showPermListDialog', (allUserApplyList, isVisible) => {
+      this.visible = isVisible
       this.applyList = allUserApplyList
     })
   },
@@ -346,7 +346,7 @@ export default {
           this.$message.success('状态更新成功')
           store.dispatch('user/GetInfo')
           this.detailsVisible = false
-          this.$EventBus.$emit('refreshQueryAllUserList')
+          this.$EventBus.$emit('refreshQueryAllUserList', true)
           this.$EventBus.$emit('refreshUserInfo')
         }
         this.isConfirming =  false
@@ -358,7 +358,7 @@ export default {
           this.$message.success('状态更新成功')
           store.dispatch('user/GetInfo')
           this.detailsVisible = false
-          this.$EventBus.$emit('refreshQueryAllUserList')
+          this.$EventBus.$emit('refreshQueryAllUserList', true)
           this.$EventBus.$emit('refreshUserInfo')
         }
         this.isRejecting = false
