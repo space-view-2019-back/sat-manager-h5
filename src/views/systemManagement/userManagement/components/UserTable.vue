@@ -27,11 +27,11 @@
           :value="pendingApprovalList.length"
           class="el-badge-item"
         >
-          <el-button type="primary" @click="showPermListDialog"
+          <el-button type="primary" @click="showPermListDialog(true)"
             >权限审批</el-button
           >
         </el-badge>
-        <el-button type="primary" @click="showPermListDialog" v-else
+        <el-button type="primary" @click="showPermListDialog(true)" v-else
           >权限审批</el-button
         >
       </div>
@@ -76,7 +76,12 @@
           </el-tag>
         </template>
       </vxe-column>
-      <vxe-column title="管理" min-width="120">
+      <vxe-column title="在线状态">
+        <template #default="{ row }">
+          <el-tag :type=" row.onLine ? '' : 'info'">{{ row.onLine? '在线' : '离线'}}</el-tag>
+        </template>
+      </vxe-column>
+      <vxe-column title="管理" min-width="200">
         <template #default="{ row }">
           <el-button type="primary" @click="showModifyDialog('modify', row)"
             >修改</el-button
@@ -88,13 +93,23 @@
             </el-button>
             <el-dropdown-menu slot="dropdown">
               <el-dropdown-item
-                v-for="item in statusOptions.slice(1)"
+                v-for="item in getStatusOptions(row.status)"
                 :command="item.value"
                 :key="item.value"
                 >{{ item.label }}</el-dropdown-item
               >
             </el-dropdown-menu>
           </el-dropdown>
+          <el-popconfirm
+            cancel-button-text="取消"
+            confirm-button-text="确定"
+            icon="el-icon-info"
+            icon-color="red"
+            title="是否确认注销此用户?"
+            @confirm="userLogout(row.id)"
+          >
+            <el-button slot="reference" type="danger">注销</el-button>
+          </el-popconfirm>
         </template>
       </vxe-column>
     </vxe-table>
@@ -153,8 +168,8 @@ export default {
     this.$EventBus.$on('refreshUserInfo', () => {
       this.getAllUserInfos()
     })
-    this.$EventBus.$on('refreshQueryAllUserList', () => {
-      this.showPermListDialog()
+    this.$EventBus.$on('refreshQueryAllUserList', (isVisible = true) => {
+      this.showPermListDialog(isVisible)
     })
   },
   beforeDestroy() {
@@ -169,6 +184,19 @@ export default {
     //     return { label: item.name, value: item.name }
     //   })
     // },
+    /**
+     * 获取用户可选状态
+     */
+    getStatusOptions(status) {
+      let statusOptions = this.statusOptions.slice(1)
+      if (status !== 2) {
+        statusOptions.splice(2, 1)
+        return statusOptions
+      } else {
+        return statusOptions
+      }
+      
+    },
     /**
      * roleNames转成数组
      * @param {String} roleNames
@@ -314,10 +342,19 @@ export default {
     /**
      * 展示权限申请列表对话框
      */
-    async showPermListDialog() {
+    async showPermListDialog(isVisible) {
       await this.queryUserApplyPermissionList()
-      this.$EventBus.$emit('showPermListDialog', this.allUserApplyList)
+      this.$EventBus.$emit('showPermListDialog', this.allUserApplyList, isVisible)
     },
+    /**
+     * 注销用户
+     */
+    async userLogout(userId) {
+      let promise = await UserModel.userLogout(userId)
+      if (promise.data.status) {
+        this.$message.success('注销成功!')
+      }
+    }
   },
   computed: {
     getHeight() {
@@ -365,7 +402,7 @@ export default {
     }
   }
   .el-dropdown {
-    margin-left: 10px;
+    margin: 0 4px;
   }
   .user-management-user-table__avatar {
     background-color: #3e7eff !important;
@@ -383,15 +420,15 @@ export default {
   }
 
   /deep/.row-green {
-    background-color: #00ff0018 !important;
+    background-color: #00ff0024 !important;
   }
 
   /deep/.row-red {
-    background-color: #ff000018 !important;
+    background-color: #ff000024 !important;
   }
 
   /deep/.row-yellow {
-    background-color: #ffff0019 !important;
+    background-color: #ffff0024 !important;
   }
 }
 </style>

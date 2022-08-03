@@ -100,8 +100,8 @@
       <!-- 用户角色 -->
       <el-tab-pane label="用户角色" name="role">
         <CommonVxeTable ref="fatherRoleRef" v-bind="roleTableConfig" @sonEvent="sonEvent" />
-        <div style="text-align: left; margin: 5px 20px 0">
-          <el-button type="primary" @click="getRoleIdsAndSatelliteIds">应用</el-button>
+        <div style="text-align: left; margin: 5px 10px 0">
+          <el-button type="primary" plain @click="getRoleIdsAndSatelliteIds">应用</el-button>
         </div>
       </el-tab-pane>
       <!-- 用户参数 -->
@@ -138,15 +138,28 @@
       </el-tab-pane>
     </el-tabs>
     <!-- 底部按钮 -->
-    <div slot="footer">
-      <el-button @click="visible = false">取 消</el-button>
-      <el-button
-        :type="mode === 'create' ? 'success' : 'primary'"
-        :loading="isOperating"
-        :disabled="isOperating || (mode ==='create' && activeTab !== 'resource')"
-        @click="createOrModifyUser"
-        >{{ mode === 'create' ? '创 建' : '修 改' }}
-      </el-button>
+    <div slot="footer" :class="{'footer-btns': mode === 'modify'}">
+      <el-popconfirm
+        cancel-button-text="取消"
+        confirm-button-text="确定"
+        icon="el-icon-info"
+        icon-color="red"
+        title="是否确认删除此用户?"
+        v-if="mode === 'modify'"
+        @confirm="removeUser(currentUser.id)"
+      >
+        <el-button slot="reference" type="danger">删除</el-button>
+      </el-popconfirm>
+      <div>
+        <el-button @click="visible = false">取 消</el-button>
+        <el-button
+          :type="mode === 'create' ? 'success' : 'primary'"
+          :loading="isOperating"
+          :disabled="isOperating || (mode ==='create' && activeTab !== 'resource')"
+          @click="createOrModifyUser"
+          >{{ mode === 'create' ? '创 建' : '修 改' }}
+        </el-button>
+      </div>
     </div>
   </el-dialog>
 </template>
@@ -576,6 +589,18 @@ export default {
         }
       })
     },
+    /**
+     * 删除当前用户
+     */
+    async removeUser(id) {
+      let promise = await UserModel.removeUser(id)
+      if (promise.data.status) {
+        this.visible = false
+        this.$message.success('用户删除成功!')
+        this.$EventBus.$emit('refreshUserInfo')
+        this.$EventBus.$emit('refreshQueryAllUserList', false)
+      }
+    }
   },
 }
 </script>
@@ -587,7 +612,6 @@ export default {
     font-size: 15px !important;
     border-radius: 20% !important;
   }
-
   .user-info-form {
     width: 65%;
     max-width: 400px;
@@ -606,6 +630,13 @@ export default {
           margin-top: 15px;
         }
       }
+    }
+  }
+  .footer-btns {
+    display: flex;
+    justify-content: space-between;
+    &:first-child {
+      margin-left: 10px;
     }
   }
 }

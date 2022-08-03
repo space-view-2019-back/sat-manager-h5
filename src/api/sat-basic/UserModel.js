@@ -247,12 +247,54 @@ export default {
   /**
    * 验证用户名是否已存在
    */
-   checkUser (username) {
+  checkUser (username) {
     return axios.post(
       `${globalVariable.baseUrl.satManager}/sat-basic/user/checkUser`,
       {
         username
       }
     )
-  }
+  },
+  /**
+   * 验证手机号是否已存在
+   */
+  checkMobile (mobile) {
+    return axios.post(
+      `${globalVariable.baseUrl.satManager}/sat-basic/user/checkMobile`,
+      {
+        mobile
+      }
+    )
+  },
+  /**
+   * 注册用户
+   */
+  registerUser (user) {
+    return axios.postJson(
+      `${globalVariable.baseUrl.satManager}/sat-basic/user/register`,
+      user
+    )
+  },
+  /**
+   * 删除用户
+   */
+  removeUser (userId) {
+    return axios.post(
+      `${globalVariable.baseUrl.satManager}/sat-basic/user/remove`,
+      {
+        userId
+      }
+    )
+  },
+  /**
+   * 强制注销用户
+   */
+  userLogout (userId) {
+    return axios.post(
+      `${globalVariable.baseUrl.satManager}/sat-basic/user/userLogout`,
+      {
+        userId
+      }
+    )
+  },
 }
