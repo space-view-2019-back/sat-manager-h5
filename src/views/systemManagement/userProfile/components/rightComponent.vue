@@ -279,7 +279,6 @@ export default {
       paramsData: [], // 卫星列表
       satelliteList: [], // 卫星ID
       subscribeIds: null, // 角色
-      roleOptions: [],
       rules: {
         satelliteId: [
           {
@@ -365,14 +364,6 @@ export default {
         }
         this.satelliteList = arr
       }
-      // 获取所有角色信息
-      const roleRes = await userProfileModel.getAllRoleInfos()
-      if (roleRes.data.status) {
-        const {
-          data: { info },
-        } = roleRes
-        this.roleOptions = info
-      }
       // 已订阅参数
       await this.userAlreadyParam()
       await this.getSatelliteFun()
@@ -411,23 +402,6 @@ export default {
     delPersonItem(index) {
       if (this.form.permissionLists.length > 1) {
         this.form.permissionLists.splice(index, 1)
-      }
-    },
-    // 选择角色发生变化
-    rolesChange(item) {
-      // 合并权限
-      try {
-        const { roleIds } = item
-        let permiss = []
-        roleIds.forEach((v) => {
-          const obj = this.roleOptions.find((s) => v === s.id)
-          if (obj.permissionList) permiss = permiss.concat(obj?.permissionList)
-        })
-        item.permissionIds = []
-        // 数组去重
-        item.permissionList = uniqBy(permiss, 'id')
-      } catch (e) {
-        console.error('出错')
       }
     },
     // 卫星订阅多选
