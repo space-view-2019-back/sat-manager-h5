@@ -322,9 +322,9 @@ export default {
     }
   },
   created() {
-    // this.getData()
-    // this.getSubData()
-    // this.queryGroupList()
+    this.getData()
+    this.getSubData()
+    this.queryGroupList()
   },
   mounted() {
     this.$EventBus.$on('changeTab', (tabName) => {
@@ -698,7 +698,7 @@ export default {
 }
 </script>
 
-<style lang="scss" scoped>
+<style lang="scss">
 .user-profile-right-container {
   .el-table__body-wrapper::-webkit-scrollbar {
     display: none !important;
