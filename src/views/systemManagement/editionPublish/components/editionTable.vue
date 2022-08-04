@@ -59,7 +59,7 @@ import ReleaseLogModel from 'api/sat-basic/ReleaseLogModel'
 
 export default {
   mixins: [authMixin],
-  data() {
+  data () {
     return {
       editionList: [],
       total: 0,
@@ -73,7 +73,7 @@ export default {
     }
   },
   methods: {
-    resetQuery() {
+    resetQuery () {
       this.query = {
         current: 1,
         size: 1000,
@@ -82,11 +82,11 @@ export default {
       }
     },
     // 编辑版本日志
-    editEdition(item) {
+    editEdition (item) {
       this.$EventBus.$emit('editEdition', item)
     },
     // 发布
-    async release(item) {
+    async release (item) {
       this.$confirm('是否确认发布？')
         .then(async () => {
           const res = await ReleaseLogModel.releaseLogPush(item)
@@ -99,10 +99,10 @@ export default {
         })
     },
     // 删除
-    removeEdition({id}) {
+    removeEdition ({ id }) {
       this.$confirm('是否确认删除？')
         .then(async () => {
-          const res = await ReleaseLogModel.removeEdition({id})
+          const res = await ReleaseLogModel.removeEdition({ id })
           if (res.data.status) {
             this.getEditionList()
             return this.$toastUtil.showSuccessMessage('删除成功!')
@@ -112,11 +112,11 @@ export default {
         })
     },
     // 翻页
-    handleCurrentChange(val) {
+    handleCurrentChange (val) {
       this.query.current = val
     },
     // 获取列表
-    async getEditionList() {
+    async getEditionList () {
       this.tableLoading = true
       const res = await ReleaseLogModel.listPage(this.query)
       if (!res.data.status) {
@@ -135,32 +135,32 @@ export default {
   },
   watch: {
     query: {
-      handler() {
+      handler () {
         this.getEditionList()
       },
       deep: true
     }
   },
-  mounted() {
+  mounted () {
     this.getEditionList()
     this.$EventBus.$on('onEditionQuery', (query) => {
-      this.query = {...this.query, ...query}
+      this.query = { ...this.query, ...query }
     })
     this.$EventBus.$on('getEditionList', () => {
       this.resetQuery()
       this.getEditionList()
     })
   },
-  beforeDestroy() {
+  beforeDestroy () {
     this.$EventBus.$off('onEditionQuery')
     this.$EventBus.$off('getEditionList')
   },
   filters: {
-    updateOrRelease({
-                      releaseTime,
-                      updateTime,
-                      insertTime
-                    }) {
+    updateOrRelease ({
+                       releaseTime,
+                       updateTime,
+                       insertTime
+                     }) {
       if (releaseTime) {
         return `发布时间：${releaseTime}`
       }

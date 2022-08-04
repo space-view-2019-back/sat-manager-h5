@@ -95,7 +95,7 @@ import authMixin from '@/mixins/authMixin'
 
 export default {
   mixins: [authMixin],
-  data() {
+  data () {
     return {
       queryLoading: false,
       editType: '添加',
@@ -116,12 +116,12 @@ export default {
   },
   methods: {
     // 编辑版本日志
-    onEditEdition() {
+    onEditEdition () {
       this.editType = '更新'
       this.addEditionVisible = true
     },
     // 新增版本信息
-    async submit() {
+    async submit () {
       this.$refs.addEditionFrom.validate(async (valid) => {
         if (valid) {
           const res = await ReleaseLogModel.saveOrUpdate(this.editionform)
@@ -137,7 +137,7 @@ export default {
         }
       })
     },
-    resForm() {
+    resForm () {
       this.editionform = {
         title: '',
         content: ''
@@ -145,10 +145,10 @@ export default {
       this.$refs.Editor.html = ''
     },
     // 监听富文本
-    editorChange({
-                   html,
-                   text
-                 }) {
+    editorChange ({
+                    html,
+                    text
+                  }) {
       if (!text) {
         this.editionform.content = ''
         return
@@ -156,12 +156,12 @@ export default {
       this.editionform.content = html
     },
     // 查询列表
-    searchQuery() {
+    searchQuery () {
       this.queryLoading = true
       this.$EventBus.$emit('onEditionQuery', this.query)
     },
     // 关闭回调
-    handleClose() {
+    handleClose () {
       this.$confirm('确认关闭？')
         .then((_) => {
           this.resForm()
@@ -171,7 +171,7 @@ export default {
         })
     }
   },
-  mounted() {
+  mounted () {
     this.$EventBus.$on('editionQueryLoading', () => {
       this.queryLoading = false
     })
@@ -188,7 +188,7 @@ export default {
       this.onEditEdition()
     })
   },
-  beforeDestroy() {
+  beforeDestroy () {
     this.$EventBus.$off('editionQueryLoading')
   }
 }
