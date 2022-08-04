@@ -21,6 +21,9 @@
     <!-- 用户消息推送 -->
     <MessagePusher/>
 
+    <!-- 公告 -->
+    <Notice/>
+
     <!-- 意见反馈 -->
     <transition name="to-tip">
       <to-tip v-if="!isCollapse"/>
@@ -32,8 +35,9 @@
 import Navbar from './components/Navbar'
 import Sidebar from './components/Sidebar'
 import MessagePusher from './components/MessagePusher'
+import Notice from './components/notice/index.vue'
 import ToTip from 'components/ToTip'
-import { mapState } from 'vuex'
+import {mapState} from 'vuex'
 
 export default {
   name: 'layout',
@@ -41,6 +45,7 @@ export default {
     Navbar,
     Sidebar,
     MessagePusher,
+    Notice,
     ToTip
   },
   data () {
