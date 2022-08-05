@@ -1,53 +1,60 @@
-import UserModel from 'api/sat-user/UserModel'
-import MenuModel from 'api/sat-user/MenuModel'
 import store from '../store'
+import router from '@/router'
+import { cloneDeep } from 'lodash'
+import { produceAsyncRouter, resetRouter } from '@/utils/routerUtil'
+import UserModel from 'api/sat-basic/UserModel'
+
+let state = {
+  id: null,
+  nickname: '',
+  satellites: '',
+  menuTrees: [],
+  routers: []
+}
+let stateBackup = cloneDeep(state)
 
 export default {
   namespaced: true,
-  state: {
-    id: null,
-    userCode: '',
-    nickname: '',
-    roles: [],
-    menus: [],
-    permissions: []
-  },
+  state: state,
   mutations: {
     SET_USER: (state, userInfo) => {
-      let { id, userCode, nickname, mobile, avatar, roleList, menuIdSet, permissionCodeSet } = userInfo
-      state.id = id
-      state.userCode = userCode
-      state.nickname = nickname
-      state.mobile = mobile
-      state.avatar = avatar
-      state.roles = roleList
-      state.menus = menuIdSet
-      state.permissions = permissionCodeSet
+      state.id = userInfo.id
+      state.nickname = userInfo.nickname
+      state.satellites = userInfo.satellites
+      state.menuTrees = userInfo.menuTrees
+      state.routers = userInfo.routers
     },
     RESET_USER: (state) => {
-      state.id = null
-      state.userCode = ''
-      state.nickname = ''
-      state.mobile = ''
-      state.avatar = ''
-      state.roles = []
-      state.menus = []
-      state.permissions = []
+      /* 清空user state中数据 */
+      state = cloneDeep(stateBackup)
+      /* 重置路由 */
+      resetRouter()
+    },
+    /**
+     * 添加动态路由
+     */
+    ADD_ROUTERS: (state) => {
+      let routers = cloneDeep(state.routers)
+      /* 判断动态路由是否已添加，默认只有3个固定路由，登录、注册、404 */
+      if (router.getRoutes().length > 3) {
+        return
+      }
+      /* 生产并添加动态路由 */
+      produceAsyncRouter(routers)
+        .forEach(e => router.addRoute(e))
     }
   },
   actions: {
     /**
-     * 获取当前登录用户的所有信息 包含 id userCode nickname roles menus permissions
+     * 获取当前登录用户的所有信息
      */
     async GetInfo () {
+      /* 获取用户信息 */
       let promise = await UserModel.getInfo()
-      /* 储存用户信息 */
       let userInfo = promise.data.info
       store.commit('user/SET_USER', userInfo)
-      /* 获取根据用户信息（存储在shiro中的用户信息）生成菜单树 */
-      promise = await MenuModel.getMenuTreeByPermissions()
-      let menuTree = promise.data.info
-      store.commit('permission/SET_MENU_TREE', menuTree)
+      /* 根据用户信息生成动态路由 */
+      store.commit('user/ADD_ROUTERS')
     }
   },
   getters: {}

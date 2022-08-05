@@ -19,7 +19,7 @@
 </template>
 
 <script>
-import userProfileModel from 'api/sat-user/SubscribeModel'
+import userProfileModel from 'api/sat-basic/SubscribeModel'
 
 export default {
   name: 'RealTable',

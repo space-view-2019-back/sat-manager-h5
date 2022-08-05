@@ -57,7 +57,7 @@
 </template>
 
 <script>
-import userProfileModel from 'api/sat-user/SubscribeModel'
+import userProfileModel from 'api/sat-basic/SubscribeModel'
 
 export default {
   name: 'notificationCenter',
@@ -202,7 +202,13 @@ export default {
 .user-profile-notification {
   height: calc(100vh - 130px);
   overflow-y: scroll;
-
+  .notification-title {
+    display: flex;
+    align-items: center;
+    .notification-title-item {
+      margin: 0 10px;
+    }
+  }
   .load-more {
     margin: 20px 0 50px;
     text-align: center;

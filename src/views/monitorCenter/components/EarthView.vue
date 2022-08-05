@@ -35,7 +35,7 @@
 <script>
 
 import 'vue-cesium/lib/vc-navigation.css'
-import TleModel from 'api/sat-satellite/TleModel'
+import TleModel from 'api/sat-basic/TleModel'
 
 export default {
   name: 'EarthView',

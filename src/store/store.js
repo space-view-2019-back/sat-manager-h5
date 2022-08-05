@@ -4,7 +4,6 @@ import getters from 'store/getters'
 import commonState from './modules/commonState'
 import user from './modules/user'
 import sidebar from './modules/sidebar'
-import permission from './modules/permission'
 import instructionSend from './modules/instructionSend'
 import realTimeDisplay from './modules/realTimeDisplay'
 import paramQuery from './modules/paramQuery'
@@ -24,7 +23,6 @@ export default new Vuex.Store({
     commonState,
     user,
     sidebar,
-    permission,
     instructionSend,
     realTimeDisplay,
     paramQuery,

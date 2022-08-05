@@ -44,9 +44,8 @@
 
 <script>
 import store from 'store/store'
-import UserModel from 'api/sat-user/UserModel'
-import SatelliteModel from 'api/sat-satellite/SatelliteModel'
-import pakoUtil from 'utils/pakoUtil'
+import UserModel from 'api/sat-basic/UserModel'
+import SatelliteModel from 'api/sat-basic/SatelliteModel'
 import PageHeader from 'components/ConstellationPageHeader'
 import { mapGetters, mapState } from 'vuex'
 import { cloneDeep, find, uniq } from 'lodash'
@@ -114,7 +113,6 @@ export default {
 
       /* 更改Vuex当前卫星 */
       store.commit('realTimeDisplay/SET_SATELLITE', satellite)
-      await store.dispatch('commonState/setSatelliteInfo', satellite)
 
       /* 获取当前过境圈次 */
       let promise = await SatelliteModel.preTelemetryPlan(satellite.id)
@@ -139,6 +137,7 @@ export default {
           }
         } = res
         if (status) {
+          if (!info) return
           let cloneSubscribedParamIds = cloneDeep(this.subscribedParamIds)
           let cloneSubscribedParamsMap = cloneDeep(this.subscribedParamsMap)
           const obj = {}
@@ -175,7 +174,7 @@ export default {
      */
     async queryAuthedParamGroup () {
       let res = await UserModel.queryAuthedParamGroup()
-      this.packageCheckbox.satIdPackageNameBParamsMaps = JSON.parse(pakoUtil.unzip(res.data.info))
+      this.packageCheckbox.satIdPackageNameBParamsMaps = res.data.info
     },
     /**
      * 遥测包全选按钮值变更触发事件

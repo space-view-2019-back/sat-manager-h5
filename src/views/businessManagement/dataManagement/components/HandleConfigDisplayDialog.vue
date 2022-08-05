@@ -17,11 +17,11 @@
 
 <script>
 import { cloneDeep } from 'lodash'
-import eventBusMinix from '@/mixins/eventBusMinix'
+import eventBusMixin from '@/mixins/eventBusMixin'
 import HandleConfigComponentAdapter from './HandleConfigComponentAdapter'
 
 export default {
-  mixins: [eventBusMinix],
+  mixins: [eventBusMixin],
   components: { HandleConfigComponentAdapter },
   data () {
     return {

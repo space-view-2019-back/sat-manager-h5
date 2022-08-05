@@ -181,7 +181,7 @@ import store from 'store/store'
 import { cloneDeep, uniq } from 'lodash'
 import { mapGetters, mapState } from 'vuex'
 import globalFunction from 'utils/globalFunction'
-import UserModel from 'api/sat-user/UserModel'
+import UserModel from 'api/sat-basic/UserModel'
 import heightMinix from 'utils/heightMinix'
 
 export default {
@@ -242,7 +242,7 @@ export default {
       if (!promise.data.status) {
         return
       }
-
+      if (!promise.data.info) return
       const satelliteId = this.satellite.id
       let cloneSubscribedParamIds = cloneDeep(this.subscribedParamIds)
       let cloneSubscribedParamsMap = cloneDeep(this.subscribedParamsMap)

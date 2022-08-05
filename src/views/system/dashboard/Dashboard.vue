@@ -56,18 +56,11 @@ import Information from './components/Information'
 import FollowTable from './components/FollowTable'
 import RealTable from './components/RealTable'
 import RealTimeData from './components/RealTimeData'
-import TleModel from 'api/sat-satellite/TleModel'
-import SubscribeModel from 'api/sat-user/SubscribeModel'
+import TleModel from 'api/sat-basic/TleModel'
+import SubscribeModel from 'api/sat-basic/SubscribeModel'
+import { isArray } from 'xe-utils'
 
 export default {
-  props: {
-    menu: {
-      type: Object
-    },
-    permissions: {
-      type: Array
-    }
-  },
   data () {
     const example1 = {
       content: '准备起飞了'
@@ -96,6 +89,7 @@ export default {
       const res = await SubscribeModel.subscribableSatList()
       const { data: { info } } = res
       const arr = []
+      if(!isArray(info)) return
       info.forEach(v => {
         arr.push(v.id)
       })

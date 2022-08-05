@@ -46,7 +46,7 @@
 import store from 'store/store'
 import ConditionBar from '@/components/ConditionBar'
 import enums from '../enums/enums'
-import TaskDataModel from '@/api/sat-task/TaskDataModel'
+import TaskDataModel from '@/api/sat-basic/TaskDataModel'
 
 export default {
   components: { ConditionBar },

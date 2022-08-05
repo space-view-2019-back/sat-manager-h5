@@ -54,7 +54,7 @@ import { cloneDeep, merge } from 'lodash'
 import CommonHeader from 'components/CommonHeader'
 import groundTable from './components/Table'
 import groundModal from './components/Modal'
-import api from 'api/sat-station/StationModel'
+import api from 'api/sat-basic/StationModel'
 
 let vm
 export default {

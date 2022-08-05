@@ -3,9 +3,8 @@
 </template>
 
 <script>
-import ParamDataModel from 'api/sat-telemetry/ParamDataModel'
-import pakoUtil from 'utils/pakoUtil'
 import { mapState } from 'vuex'
+import ParamDataModel from 'api/sat-telemetry/ParamDataModel'
 
 export default {
   name: 'EchartComponent',
@@ -188,8 +187,7 @@ export default {
         this.$toastUtil.showMessage(`参数历史查询失败，原因：${promise.data.msg}`)
         return
       }
-      let data = JSON.parse(pakoUtil.unzip(promise.data.info))
-      this.appendDataToChart(data)
+      this.appendDataToChart(promise.data.info)
 
       if (this.chart.page.current !== this.chart.page.total) {
         await this.queryByCondition(++current)

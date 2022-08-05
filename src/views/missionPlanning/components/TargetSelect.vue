@@ -43,7 +43,7 @@
 <script>
 import { mapState } from 'vuex'
 import MessageLabel from 'components/MessageLabel'
-import SatelliteStationModel from 'api/sat-satellite/SatelliteStationModel'
+import SatelliteStationModel from 'api/sat-basic/SatelliteStationModel'
 import OrekitModel from 'api/sat-orekit/OrekitModel'
 
 export default {

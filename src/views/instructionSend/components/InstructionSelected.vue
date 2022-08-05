@@ -38,8 +38,10 @@
         </u-table-column>
         <u-table-column label="代号" prop="code" align="center" width="50"/>
         <u-table-column label="指令名称" prop="name" align="center" min-width="140"/>
-        <u-table-column label="指令数据" v-if="permissions.includes(`${menu.id}:manage`)"
-                        prop="content" align="center" min-width="90"/>
+        <u-table-column
+          v-if="auth('manage',$route,satellite)"
+          label="指令数据"
+          prop="content" align="center" min-width="90"/>
         <u-table-column align="center" label="前后判" width="65">
           <template slot-scope="{row}">
             <el-switch
@@ -52,7 +54,7 @@
         <u-table-column align="center" label="操作" width="130">
           <template slot-scope="{row}">
             <el-button
-              v-if="permissions.includes(`${menu.id}:sendDirectly`)"
+              v-if="auth('sendDirectly',$route,satellite)"
               class="operation-button" type="warning" size="mini"
               :disabled="queueStatus===2"
               @click="showSendConfirmDialog(1,[row])">
@@ -69,7 +71,8 @@
         </u-table-column>
       </u-table>
 
-      <div class="send-operation-container" v-if="permissions.includes(`${menu.id}:manage`)">
+      <div v-if="auth('manage',$route,satellite)"
+           class="send-operation-container">
         <!-- 插入方式选择 -->
         <div class="insert-method-container">
           <p>指令插入位置：</p>
@@ -108,16 +111,10 @@ import Sortable from 'sortablejs/modular/sortable.core.esm.js'
 import InstructionModel from 'api/sat-instruction/InstructionModel'
 import SendConfirmDialog from './SendConfirmDialog'
 import enums from '../enums/enums'
+import authMixin from '@/mixins/authMixin'
 
 export default {
-  props: {
-    menu: {
-      type: Object
-    },
-    permissions: {
-      type: Array
-    }
-  },
+  mixins: [authMixin],
   components: {
     SendConfirmDialog
   },
@@ -341,7 +338,7 @@ export default {
   },
   computed: {
     ...mapState({
-      satellite: state => state.instructionSend.satellite,
+      satellite: state => state.commonState.satellite,
       currentPlan: state => state.instructionSend.currentPlan,
       queueStatus: state => state.instructionSend.queueStatus
     }),
@@ -349,7 +346,7 @@ export default {
       return document.body.offsetHeight * 0.54 - 70
     },
     isShowInstructionContent () {
-      return this.permissions.includes(`${this.menu.id}:manage`)
+      return this.auth('manage', this.$route, this.satellite)
     }
   },
   watch: {

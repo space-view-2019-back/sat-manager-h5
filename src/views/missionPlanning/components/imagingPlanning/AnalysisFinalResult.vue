@@ -205,9 +205,9 @@ import SelectTableHeader from 'components/SelectTableHeader'
 import TaskPlanningDialog from './TaskPlanningDialog'
 import ImagingTaskSetting from '../settingDialog/ImagingTaskSetting'
 import OrekitModel from 'api/sat-orekit/OrekitModel'
-import TaskPlanModel from 'api/sat-task/TaskPlanModel'
-import DataTransmissionTaskModel from 'api/sat-task/DataTransmissionTaskModel'
-import ImagingTaskModel from 'api/sat-task/ImagingTaskModel'
+import TaskPlanModel from 'api/sat-basic/TaskPlanModel'
+import DataTransmissionTaskModel from 'api/sat-basic/DataTransmissionTaskModel'
+import ImagingTaskModel from 'api/sat-basic/ImagingTaskModel'
 import dateUtil from 'utils/dateUtil'
 
 export default {

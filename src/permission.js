@@ -1,24 +1,35 @@
 import router from 'router/index'
 import store from 'store/store'
 import auth from 'utils/authUtil'
-import UserModel from 'api/sat-user/UserModel'
 import NProgress from 'nprogress'
 import 'nprogress/nprogress.css'
 
-const whiteList = ['/login', '/404'] // 白名单,不需要登录的路由
+const whiteList = ['/login', '/404', '/register'] // 白名单,不需要登录的路由
 
 router.beforeEach(async (to, from, next) => {
   /* 进度条显示 */
   NProgress.start()
+
   /* 变更页面标题为跳转到的页面 */
-  document.title = to.name ? to.name : '未知页面'
+  document.title = to.name || '未知页面'
 
   /* 获取页面跳转路径 */
   let toPath = to.fullPath
 
   /* 权限校验->用户已登录逻辑 */
   if (auth.getToken()) {
-    /* 用户登录时，白名单重的“登录页”特殊处理 */
+    /* 缓存中无用户信息重新获取用户信息后跳转页面，重新触发登录拦截 */
+    if (!store.state.user.id) {
+      store.dispatch('user/GetInfo').then(() => {
+        next({ path: toPath })
+      })
+      return
+    }
+
+    /* 校验路由是否存在 */
+    checkUnknownRouter(to, next)
+
+    /* 若用于已处于登录状态，访问登录页直接跳转回首页 */
     if (toPath === '/login') {
       next({ path: '/' })
       return
@@ -30,23 +41,8 @@ router.beforeEach(async (to, from, next) => {
       return
     }
 
-    /* 缓存中无用户信息重新获取用户信息后跳转页面，重新触发登录拦截 */
-    if (!store.state.user.id) {
-      store.dispatch('user/GetInfo').then(() => {
-        next({ path: toPath })
-      })
-      return
-    }
-
-    /* 其余菜单，校验权限后访问 */
-    let promise = await UserModel.isPass(toPath)
-    if (promise.data.status) {
-      next()
-      return
-    }
-
-    /* 其余未考虑到的情况一律404 */
-    next('/404')
+    next()
+    return
   }
 
   /* 权限校验->用户未登录逻辑 */
@@ -69,3 +65,9 @@ router.beforeEach(async (to, from, next) => {
 router.afterEach(() => {
   NProgress.done()
 })
+
+function checkUnknownRouter (to, next) {
+  if (!to.matched.length) {
+    next('/404')
+  }
+}

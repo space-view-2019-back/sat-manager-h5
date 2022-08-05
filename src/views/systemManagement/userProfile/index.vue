@@ -12,9 +12,9 @@
 </template>
 
 <script>
-import userProfileModel from 'api/sat-user/SubscribeModel'
 import rightComponent from './components/rightComponent'
 import leftComponent from './components/leftComponent'
+import UserModel from 'api/sat-basic/UserModel'
 
 let vm
 export default {
@@ -35,10 +35,10 @@ export default {
   methods: {
     getData () {
       // 获取个人信息
-      userProfileModel.getUserInfo().then(res => {
+      UserModel.getInfo().then(res => {
         const {
           data,
-          data: {info}
+          data: { info }
         } = res
         if (data.status) {
           vm.userForm = info

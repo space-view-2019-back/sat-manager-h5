@@ -101,9 +101,9 @@
 <script>
 import { mapState } from 'vuex'
 import OrbitSelectPage from 'components/OrbitSelectPage'
-import SatelliteStationModel from 'api/sat-satellite/SatelliteStationModel'
+import SatelliteStationModel from 'api/sat-basic/SatelliteStationModel'
 import OrekitModel from 'api/sat-orekit/OrekitModel'
-import TaskPlanModel from 'api/sat-task/TaskPlanModel'
+import TaskPlanModel from 'api/sat-basic/TaskPlanModel'
 
 export default {
   name: 'TaskPlanningDialog',

@@ -49,6 +49,9 @@ import '@/assets/css/iconfont.css'
 import 'styles/index.scss'
 
 // window.CESIUM_BASE_URL = '/Cesium'
+/* 全局注册组件 */
+import Branch from 'views/systemManagement/dataManagement/components/flow/application/Branch.vue';
+Vue.component('Branch', Branch)
 
 Vue.use(directives)
 Vue.use(ElementUI)

@@ -16,7 +16,7 @@
 </template>
 
 <script>
-import UserModel from 'api/sat-user/UserModel'
+import UserModel from 'api/sat-basic/UserModel'
 
 export default {
   name: 'FollowTable',
@@ -39,6 +39,7 @@ export default {
         }
       } = res
       if (status) {
+        if (!info) return
         let arr = []
         Object.keys(info).forEach(v => {
           info[v].forEach(s => {

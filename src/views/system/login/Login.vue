@@ -44,12 +44,16 @@
           <el-button @click="resetForm()">重置</el-button>
         </el-form-item>
       </el-form>
+      <div class="login-page__apply-container">
+        <span>没有账号？</span>
+        <el-button type="text" class="login-page__apply-button" @click="toRegister">立即注册</el-button>
+      </div>
     </el-card>
   </div>
 </template>
 
 <script>
-import UserModel from 'api/sat-user/UserModel'
+import UserModel from 'api/sat-basic/UserModel'
 import auth from 'utils/authUtil'
 
 export default {
@@ -85,7 +89,6 @@ export default {
       let result = promise.data
       if (result.status) {
         auth.setToken(result.info.token)
-        auth.setRefreshTokenKey(result.info.refreshToken)
         this.verify.msg = '人机验证成功,正在跳转到登录页...'
         await this.$router.push({ path: '/' })
       } else {
@@ -97,7 +100,6 @@ export default {
      */
     onFail () {
       this.verify.msg = '人机验证失败，请重新验证！'
-      // this.$refs.verify.reset() // 不需要，失败了会自动重置slider-verify
     },
     /**
      * 刷新验证码
@@ -135,12 +137,18 @@ export default {
       for (let i = 1; i <= picNum; i++) {
         this.verify.imgs.push(require(`assets/images/verify/${i}.jpg`))
       }
+    },
+    /**
+     * 注册
+     */
+    toRegister(){
+      this.$router.push({ path: '/register' })
     }
   }
 }
 </script>
 
-<style rel="stylesheet/scss" lang="scss">
+<style lang="scss" scoped>
 .login-page {
   /* 页面容器 */
   &__container {
@@ -148,7 +156,6 @@ export default {
     height: 100%;
     display: flex;
     flex-direction: column;
-    /*justify-content: center;*/
     align-items: center;
   }
 
@@ -157,10 +164,10 @@ export default {
     margin-top: 26vh;
     padding-top: 40px;
     width: 500px;
-    height: 275px;
+    height: 300px;
     padding-right: 30px;
 
-    & .login-page {
+    .login-page {
       /* 标题 */
       &__title {
         text-align: center;
@@ -178,18 +185,23 @@ export default {
       /* 按钮放置容器 */
       &__button-container {
         /* 按钮放置实际容器 */
-        & > div {
-          margin-left: 0 !important;
-          display: flex;
-          justify-content: center;
-        }
-
         /* 重置按钮 */
-        & .el-button {
+        text-align: center;
+        padding-top: 8px;
+        .el-button {
           &:nth-child(2) {
-            margin-left: 20px;
+            margin: 0 48px 0 20px ;
           }
         }
+      }
+
+      /* 注册 */
+      &__apply-container {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-left: 30px;
+        color: #6874ad;
       }
     }
   }

@@ -46,7 +46,7 @@
       <u-table-column align="center" label="更新时间" width="120" prop="updateTime"/>
       <u-table-column align="center" label="成像任务描述" min-width="115" prop="description"/>
       <u-table-column
-        v-if="permissions.includes(`${menu.id}:manage`)"
+        v-if="auth('manage',$route,satellite)"
         align="center"
         label="操作"
         min-width="90">
@@ -72,26 +72,24 @@
 </template>
 
 <script>
-import ImagingTaskModel from 'api/sat-task/ImagingTaskModel'
+import ImagingTaskModel from 'api/sat-basic/ImagingTaskModel'
 import imagingTaskDialog from './imagingTaskDialog'
+import authMixin from '@/mixins/authMixin'
 import heightMinix from 'utils/heightMinix'
 import { mapState } from 'vuex'
 
 export default {
   name: 'index',
-  mixins: [heightMinix],
+  mixins: [authMixin, heightMinix],
+  components: {
+    imagingTaskDialog
+  },
   props: {
     defaultPageHeight: {
       type: Number,
       default: () => {
         return 0
       }
-    },
-    menu: {
-      type: Object
-    },
-    permissions: {
-      type: Array
     }
   },
   data () {
@@ -101,34 +99,6 @@ export default {
         current: 1
       },
       total: 0
-    }
-  },
-  computed: {
-    ...mapState({
-      satellite: state => state.taskManagement.satellite,
-      condition: state => state.taskManagement.condition
-    }),
-    getTableHeight () {
-      return this.innerHeight - this.defaultPageHeight
-    },
-    getScheduledDuration () {
-      return (row) => {
-        if (!row.scheduledStartTime || !row.scheduledEndTime) {
-          return '-'
-        }
-        return `${this.$dateUtil.duration(row.scheduledStartTime, row.scheduledEndTime)}秒`
-      }
-    }
-  },
-  components: {
-    imagingTaskDialog
-  },
-  watch: {
-    condition: {
-      handler (newVal, oldVal) {
-        this.getData()
-      },
-      deep: true
     }
   },
   mounted () {
@@ -171,6 +141,31 @@ export default {
     },
     editTask (row) {
       this.$EventBus.$emit('imagingTaskEditDialog', row)
+    }
+  },
+  computed: {
+    ...mapState({
+      satellite: state => state.commonState.satellite,
+      condition: state => state.taskManagement.condition
+    }),
+    getTableHeight () {
+      return this.innerHeight - this.defaultPageHeight
+    },
+    getScheduledDuration () {
+      return (row) => {
+        if (!row.scheduledStartTime || !row.scheduledEndTime) {
+          return '-'
+        }
+        return `${this.$dateUtil.duration(row.scheduledStartTime, row.scheduledEndTime)}秒`
+      }
+    }
+  },
+  watch: {
+    condition: {
+      handler (newVal, oldVal) {
+        this.getData()
+      },
+      deep: true
     }
   }
 }

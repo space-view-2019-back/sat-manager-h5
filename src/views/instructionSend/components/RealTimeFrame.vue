@@ -194,7 +194,7 @@ export default {
   },
   computed: {
     ...mapState({
-      satellite: state => state.instructionSend.satellite,
+      satellite: state => state.commonState.satellite,
       currentPlan: state => state.instructionSend.currentPlan
     })
   },

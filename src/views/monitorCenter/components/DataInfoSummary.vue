@@ -44,7 +44,7 @@
 
 <script>
 import Card from './common/Card'
-import DataTransmissionTaskModel from 'api/sat-task/DataTransmissionTaskModel'
+import DataTransmissionTaskModel from 'api/sat-basic/DataTransmissionTaskModel'
 import heightMinix from 'utils/heightMinix'
 import moment from 'moment'
 

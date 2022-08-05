@@ -71,14 +71,13 @@
 <script>
 import { mapState } from 'vuex'
 import InstructionModel from '@/api/sat-instruction/InstructionModel'
-import TelemetryPlanModel from '@/api/sat-task/TelemetryPlanModel'
+import TelemetryPlanModel from '@/api/sat-basic/TelemetryPlanModel'
 import PlanInstructionTable from './PlanInstructionTable'
 import InstructionPicker from 'components/InstructionPicker'
-import eventBusMinix from '@/mixins/eventBusMinix'
-import pakoUtil from '@/utils/pakoUtil'
+import eventBusMixin from '@/mixins/eventBusMixin'
 
 export default {
-  mixins: [eventBusMinix],
+  mixins: [eventBusMixin],
   components: {
     PlanInstructionTable,
     InstructionPicker
@@ -236,7 +235,7 @@ export default {
       if (!promise.data.status) {
         return
       }
-      this.planInstructions.data = JSON.parse(pakoUtil.unzip(promise.data.info))
+      this.planInstructions.data = promise.data.info
     },
     /**
      * 圈次指令添加回调函数

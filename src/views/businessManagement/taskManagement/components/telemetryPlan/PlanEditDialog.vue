@@ -172,10 +172,10 @@
 </template>
 
 <script>
-import UserModel from 'api/sat-user/UserModel'
-import SatelliteModel from 'api/sat-satellite/SatelliteModel'
-import TelemetryPlanModel from 'api/sat-task/TelemetryPlanModel'
-import SatelliteStationModel from 'api/sat-satellite/SatelliteStationModel'
+import UserModel from 'api/sat-basic/UserModel'
+import SatelliteModel from 'api/sat-basic/SatelliteModel'
+import TelemetryPlanModel from 'api/sat-basic/TelemetryPlanModel'
+import SatelliteStationModel from 'api/sat-basic/SatelliteStationModel'
 import { mapState } from 'vuex'
 
 export default {
@@ -232,7 +232,7 @@ export default {
       this.option.satellites = satelliteOptions
     },
     async getCaretakerOptions () {
-      let promise = await UserModel.getUsersByRoleName('运管人员')
+      let promise = await UserModel.getUsersByRoleName(this.satellite.id, '运管人员')
       this.option.caretakers = promise.data.info
     },
     async getStationOptions () {
@@ -426,7 +426,7 @@ export default {
   },
   computed: {
     ...mapState({
-      satellite: state => state.taskManagement.satellite
+      satellite: state => state.commonState.satellite
     })
   }
 }

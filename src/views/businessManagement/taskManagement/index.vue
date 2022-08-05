@@ -9,8 +9,6 @@
 
     <!-- 任务规划条件 -->
     <ConditionBar
-      :menu="menu"
-      :permissions="permissions"
       v-if="satellite"
       class="condition-bar"
     />
@@ -20,8 +18,6 @@
       v-if="satellite && condition.taskType === enums.taskType.TELEMETRY_PLAN.value"
       :defaultPageHeight="defaultPageHeight"
       class="display-container"
-      :menu="menu"
-      :permissions="permissions"
     />
 
     <!-- 数传任务展示 -->
@@ -29,8 +25,6 @@
       v-if="satellite && condition.taskType === enums.taskType.DATA_TRANSMISSION_TASK.value"
       :defaultPageHeight="defaultPageHeight"
       class="display-container"
-      :menu="menu"
-      :permissions="permissions"
     />
 
     <!-- 成像任务展示 -->
@@ -38,8 +32,6 @@
       v-if="satellite && condition.taskType === enums.taskType.IMAGING_TASK.value"
       :defaultPageHeight="defaultPageHeight"
       class="display-container"
-      :menu="menu"
-      :permissions="permissions"
     />
   </div>
 </template>
@@ -61,14 +53,6 @@ export default {
     TelemetryPlanDisplay,
     DataTransmissionTaskDisplay,
     ImagingTaskDisplay
-  },
-  props: {
-    menu: {
-      type: Object
-    },
-    permissions: {
-      type: Array
-    }
   },
   data () {
     return {

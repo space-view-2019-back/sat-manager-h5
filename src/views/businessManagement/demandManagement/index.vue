@@ -6,7 +6,7 @@
 
 <script>
 import MapView from './components/MapView'
-import UserModel from 'api/sat-user/UserModel'
+import UserModel from 'api/sat-basic/UserModel'
 
 export default {
   components: {

@@ -4,7 +4,7 @@
     <el-card shadow="never" :body-style="{padding:'0px'}">
       <div class="send-time-line__operation-container">
         <p>指令队列进度</p>
-        <div v-if="permissions.includes(`${menu.id}:manage`)">
+        <div v-if="auth('manage',$route,satellite)">
           <el-button
             v-if="queueStatus===enums.queueStatus.STOPPED.value"
             size="mini"
@@ -115,16 +115,12 @@ import enums from '../enums/enums'
 import InstructionModel from 'api/sat-instruction/InstructionModel'
 import $ from 'jquery'
 import WebSocket from 'components/WebSocket'
+import authMixin from '@/mixins/authMixin'
 
 export default {
-  components: { WebSocket },
-  props: {
-    menu: {
-      type: Object
-    },
-    permissions: {
-      type: Array
-    }
+  mixins: [authMixin],
+  components: {
+    WebSocket
   },
   data () {
     return {
@@ -299,6 +295,7 @@ export default {
   },
   computed: {
     ...mapState({
+      satellite: state => state.commonState.satellite,
       currentPlan: state => state.instructionSend.currentPlan
     }),
     getColorByStatus () {

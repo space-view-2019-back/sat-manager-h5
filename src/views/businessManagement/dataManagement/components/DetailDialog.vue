@@ -128,14 +128,14 @@
 
 import { mapState } from 'vuex'
 import enums from '../enums/enums'
-import eventBusMinix from '@/mixins/eventBusMinix'
+import eventBusMixin from '@/mixins/eventBusMixin'
 import globalFunction from '@/utils/globalFunction'
 import HandleConfigDisplayDialog from './HandleConfigDisplayDialog'
-import TaskDataModel from '@/api/sat-task/TaskDataModel'
+import TaskDataModel from '@/api/sat-basic/TaskDataModel'
 import threadUtil from '@/utils/threadUtil'
 
 export default {
-  mixins: [eventBusMinix],
+  mixins: [eventBusMixin],
   components: { HandleConfigDisplayDialog },
   data () {
     return {

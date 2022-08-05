@@ -16,7 +16,7 @@
 <script>
 
 import moment from 'moment'
-import TaskPlanModel from 'api/sat-task/TaskPlanModel'
+import TaskPlanModel from 'api/sat-basic/TaskPlanModel'
 
 export default {
   name: 'RealTable',

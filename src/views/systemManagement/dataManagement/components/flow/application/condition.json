@@ -1,0 +1,38 @@
+{
+  "id": 1001,
+  "type": "branch",
+  "data": "分支1001",
+  "logic": "",
+  "isLast": true,
+  "children": [
+    {
+      "id": 10011,
+      "type": "condition",
+      "data": "条件10011",
+      "logic": "and",
+      "isLast": true
+    },
+    {
+      "id": 10013,
+      "type": "branch",
+      "data": "分支10013",
+      "logic": "and / or",
+      "children": [
+        {
+          "id": 100131,
+          "type": "condition",
+          "data": "条件100131",
+          "logic": "and",
+          "isLast": false
+        },
+        {
+          "id": 100132,
+          "type": "condition",
+          "data": "条件100132",
+          "logic": "and / or",
+          "isLast": true
+        }
+      ]
+    }
+  ]
+}

@@ -5,7 +5,7 @@
 </template>
 
 <script>
-import documentTitleMinix from 'utils/documentTitleMinix'
+import documentTitleMinix from '@/mixins/documentTitleMinix'
 
 export default {
   name: 'app',
