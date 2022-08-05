@@ -1,5 +1,5 @@
 <template>
-  <div class="template-list-item">
+  <div class="template-list-item" @click="useTemplate">
     <div class="template-list-item-title">
       <span>模板标题</span>
     </div>
@@ -17,7 +17,11 @@ export default {
     return {};
   },
   created() {},
-  methods: {},
+  methods: {
+    useTemplate() {
+      this.$EventBus.$emit('useTemplate')
+    }
+  },
   computed: {},
 };
 </script>

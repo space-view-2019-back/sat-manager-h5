@@ -7,34 +7,27 @@
       @onPageHeaderHeightChange="onPageHeaderHeightChange"
     />
     <!-- 中间内容区域 -->
-    <div :class="{'template-container': !isExpand, 'template-container-small': isExpand}">
+    <div
+      ref="flowRef"
+      :class="{ 'flow-container-page': !isExpand, 'flow-container-page-small': isExpand }"
+    >
       <div v-if="!isFlowing">
-        <!-- 常用模板 -->
-        <TemplateList />
-        <!-- 已配置规则 -->
-        <ConfigureRuleList />
+        <!-- 常用模板 | 已配置规则 -->
+        <flowTemplate @goFlow="goFlow" />
       </div>
       <div v-else>
         <!-- 流程 -->
-        <Flow />
+        <flowMain @goTemplate="goTemplate" :isExpand="isExpand" :height="height" />
       </div>
     </div>
-    <!-- 功能按钮 -->
-    <div class="flow-btns" v-if="isFlowing" :style="{ top: isExpand * height + 50 + 'px'}">
-      <el-button class="reset-flow">重置</el-button>
-      <el-button class="save-flow" type="primary">保存</el-button>
-    </div>
-    <CornerButton v-if="!isFlowing" key="1" :icons="['/png/save.png']" :click-event-names="['goFlow']"/>
-    <CornerButton v-else key="2" class="corner-button" :icons="['/png/back.png']" :click-event-names="['goTemplate']"/>
   </div>
 </template>
 
 <script>
 import { mapState } from 'vuex'
 import PageHeader from 'components/ConstellationPageHeader'
-import TemplateList from './components/template/TemplateList'
-import ConfigureRuleList from './components/template/ConfigureRuleList'
-import Flow from './components/flow'
+import flowTemplate from './components/flowTemplate'
+import flowMain from './components/flowMain'
 import CornerButton from 'components/CornerButton'
 import store from 'store/store'
 import heightMinix from 'utils/heightMinix'
@@ -43,28 +36,34 @@ export default {
   mixins: [heightMinix],
   components: {
     PageHeader,
-    TemplateList,
-    ConfigureRuleList,
+    flowTemplate,
     CornerButton,
-    Flow
-},
-  data () {
+    flowMain,
+  },
+  data() {
     return {
       isFlowing: false,
       isExpand: false,
       height: 0,
     }
   },
-  created () {
+  created() {
     this.path = this.$route.path
   },
+  mounted() {
+    this.$EventBus.$on('useTemplate', () => {
+      this.goFlow()
+    })
+  },
+  beforeDestroy() {
+    this.$EventBus.$off('useTemplate')
+  },
   methods: {
-    async onSatelliteChange (satellite) {
+    async onSatelliteChange(satellite) {
       store.commit('dataManagement/SET_SATELLITE', satellite)
     },
-
     // 获取pager-header的高度
-    onPageHeaderHeightChange (height) {
+    onPageHeaderHeightChange(height) {
       this.height = height
       if (height > 0) {
         this.isExpand = true
@@ -72,24 +71,24 @@ export default {
         this.isExpand = false
       }
     },
-
-    goFlow () {
+    goFlow() {
       this.isFlowing = true
-      console.log('goFlow');
-      // this.$EventBus.$emit('showCreateDialog', 'create', {})
     },
-    goTemplate () {
+    goTemplate() {
       this.isFlowing = false
-      console.log('goTemplate');
-      // this.$EventBus.$emit('showCreateDialog', 'create', {})
-    }
+    },
+    /**
+     * 重置flow
+     */
+    resetFlow() {},
+    saveFlow() {},
   },
   computed: {
     ...mapState({
-      condition: state => state.taskManagement.condition,
-      satellite: state => state.taskManagement.satellite
+      condition: (state) => state.taskManagement.condition,
+      satellite: (state) => state.taskManagement.satellite,
     }),
-  }
+  },
 }
 </script>
 
@@ -99,12 +98,7 @@ export default {
   .constellation-container {
     width: 100%;
   }
-  .flow-btns {
-    position: absolute;
-    left: 20px;
-    z-index: 999;
-  }
-  .template-container {
+  .flow-container-page {
     height: calc(100vh - 106px);
     // width: calc(100vw - 220px);
     width: 100%;
@@ -126,7 +120,7 @@ export default {
       background: rgba(0, 0, 0, 0.1);
     }
   }
-  .template-container-small {
+  .flow-container-page-small {
     height: calc(100vh - 222px);
     overflow: scroll;
   }

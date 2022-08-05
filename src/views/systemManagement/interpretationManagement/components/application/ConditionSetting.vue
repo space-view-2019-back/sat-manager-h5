@@ -9,11 +9,33 @@
       class="condition-setting-box"
     />
     <div class="logic-btns" v-if="data.isLast">
-      <el-button icon="el-icon-plus" size="mini" @click="addBranch(null, 'and')">
+      <el-button
+        icon="el-icon-plus"
+        size="mini"
+        type="primary"
+        plain
+        @click="addRootBranch('and')"
+      >
         且 (AND)
       </el-button>
-      <el-button icon="el-icon-plus" size="mini" @click="addBranch(null, 'or')">
+      <el-button
+        icon="el-icon-plus"
+        size="mini"
+        type="primary"
+        plain
+        @click="addRootBranch('or')"
+      >
         或 (OR)
+      </el-button>
+      <el-button
+        type="danger"
+        plain
+        class="logic-btns-del"
+        size="mini"
+        v-if="getDisabled"
+        @click="delRoot"
+      >
+        删除
       </el-button>
     </div>
   </div>
@@ -23,19 +45,43 @@
 import { treeData } from './condition.js'
 import Branch from './Branch.vue'
 import _ from 'lodash'
-import Condition from './Condition.vue'
 
 export default {
-  components: { Branch, Condition },
+  components: { Branch },
   data() {
     return {
       data: treeData,
     }
   },
-  computed: {},
+  computed: {
+    getDisabled() {
+      return this.data.children.length === 1 && this.data.children[0].type === 'branch'
+    },
+  },
   mounted() {},
   beforeDestroy() {},
   methods: {
+    /**
+     * 删除根部括号（满足仅有一个children,且children为branch）
+     */
+    delRoot() {
+      if (this.getDisabled) {
+        this.data = this.data.children[0]
+      }
+    },
+    /**
+     * 根部添加分支
+     */
+    addRootBranch(logic) {
+      let copyData = _.cloneDeep(this.data)
+      copyData.logic = logic
+      copyData.isLast = false
+      let newBranchRoot = this.createRandomConditionOrBranch('branch', false)
+      let newBranch = this.createRandomConditionOrBranch('branch', true)
+      newBranchRoot.children.push(copyData)
+      newBranchRoot.children.push(newBranch)
+      this.data = newBranchRoot
+    },
     /**
      * 添加条件
      */
@@ -68,9 +114,9 @@ export default {
      * 删除条件
      */
     delCondition(id) {
-      let findDeleteItem = this.filterData(this.data.children, id)
-      this.data.children = findDeleteItem
-      console.log(findDeleteItem)
+      let newTree = this.filterData(this.data.children, id)
+      this.data.children = newTree
+      console.log(newTree)
     },
     /**
      * 最外层添加分支，将上边已设条件括起来并添加一个分支
@@ -103,8 +149,13 @@ export default {
      * 删除分支
      */
     delBranch(id) {
-      console.log(id)
+      let newTree = this.filterData(this.data.children, id)
+      this.data.children = newTree
+      console.log(newTree)
     },
+    /**
+     * 过滤条件或分支
+     */
     filterData(data, id) {
       var newData = data.filter((item, index) => {
         if (item.id !== id) {
@@ -112,8 +163,8 @@ export default {
         } else {
           //找到要删除的item,item必须大于0才允许删除
           if (index > 0) {
-            data[index-1]['logic'] = "and / or"
-            data[index-1]['isLast'] = true
+            data[index - 1]['logic'] = ''
+            data[index - 1]['isLast'] = true
           } else {
             return true
           }
@@ -126,6 +177,31 @@ export default {
       })
       return newData
     },
+    /**
+     * 创建随机条件或分支
+     * @param { 'condition' | 'branch' } type
+     */
+    createRandomConditionOrBranch(type, hasChild) {
+      let newCondition = {
+        id: this.$fun.getSnowFlakeId(),
+        type: 'condition',
+        data: '',
+        logic: '',
+        isLast: true,
+      }
+      if (type === 'condition') {
+        return newCondition
+      } else {
+        return {
+          id: this.$fun.getSnowFlakeId(),
+          type,
+          data: '',
+          logic: '',
+          isLast: true,
+          children: hasChild ? [newCondition] : [],
+        }
+      }
+    },
   },
 }
 </script>
@@ -133,19 +209,13 @@ export default {
 <style lang="scss" rel="stylesheet/scss" scoped>
 .condition-setting {
   &-box {
-    padding: 10px;
+    padding: 10px 10px 0;
     border: 1px solid #ccc;
   }
   .logic-btns {
     margin-top: 10px;
     width: 100%;
     text-align: left;
-    .el-button {
-      color: #409eff;
-    }
-    &-del {
-      color: #fff !important;
-    }
   }
 }
 </style>
