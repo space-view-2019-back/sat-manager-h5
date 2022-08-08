@@ -83,5 +83,22 @@ export default {
    */
   getArrayByComplement (arr1, arr2) {
     return [...arr1.filter(item => !(new Set(arr2)).has(item)), ...arr2.filter(item => !(new Set(arr1)).has(item))]
+  },
+  /**
+   * 删除树结构数据中，children为空数组的children字段
+   * @param { Array } treeList  数组
+   */
+  filterEmptyChildren (treeList) {
+    if (this.isEmpty(treeList)) {
+      return treeList
+    }
+    for (let i = 0; i < treeList.length; i++) {
+      if (this.isEmpty(treeList[i].children)) {
+        delete treeList[i].children
+      } else if (this.isNotEmpty(treeList[i].children)) {
+        this.filterEmptyChildren(treeList[i].children)
+      }
+    }
+    return treeList
   }
 }

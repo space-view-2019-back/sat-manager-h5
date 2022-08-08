@@ -62,4 +62,11 @@ export default {
   assignResource (params) {
     return axios.postJson(`${globalVariable.baseUrl.satManager}/sat-basic/role/assignResource`, params)
   },
+
+  /**
+   * 获取角色卫星列表
+   */
+  getRoleSatelliteList () {
+    return axios.post(`${globalVariable.baseUrl.satManager}/sat-basic/role/roleSatelliteList`)
+  },
 }
