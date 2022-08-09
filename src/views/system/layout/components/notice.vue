@@ -19,16 +19,14 @@
       </div>
     </el-dialog>
 
-    <ReceiveEdition @onWSMessage="onWSMessage"/>
   </div>
 </template>
 
 <script>
 import ReleaseLogModel from 'api/sat-basic/ReleaseLogModel'
-import ReceiveEdition from './receiveEdition.vue'
 
 export default {
-  data() {
+  data () {
     return {
       visible: false,
       edition: {}
@@ -36,17 +34,20 @@ export default {
   },
   methods: {
     // 关闭回调
-    async handleClose() {
-      await ReleaseLogModel.readMessage({messageId: this.edition.aliasId})
+    async handleClose () {
+      await ReleaseLogModel.readMessage({ messageId: this.edition.aliasId })
       this.visible = false
     },
-    onWSMessage(messageObj) {
+    onWSMessage (messageObj) {
       this.visible = true
       this.edition = messageObj
     }
   },
-  components: {
-    ReceiveEdition
+  mounted () {
+    this.$EventBus.$on('onNotice', (data) => this.onWSMessage(data))
+  },
+  beforeDestroy () {
+    this.$EventBus.$off('onNotice')
   }
 }
 </script>
