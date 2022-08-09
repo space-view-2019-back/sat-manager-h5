@@ -3,20 +3,34 @@
     <div class="user-list__toolbar">
       <div class="user-list__toolbar-left">
         <span>昵称：</span>
-        <vxe-input
+        <el-input
+          placeholder="昵称查询"
+          prefix-icon="el-icon-search"
+          @input="searchNicknameAction"
           v-model="filterValue"
-          type="search"
-          @keyup="searchEvent"
-        ></vxe-input>
+          clearable
+          >
+        </el-input>
         <span>状态：</span>
-        <vxe-select v-model="statusValue" @change="searchEvent">
-          <vxe-option
+         <el-select v-model="statusValue" @change="selectChangeAction">
+          <el-option
             v-for="item in statusOptions"
             :key="item.value"
-            :value="item.value"
             :label="item.label"
-          ></vxe-option>
-        </vxe-select>
+            :value="item.value">
+          </el-option>
+        </el-select>
+        <span>角色：</span>
+        <el-cascader
+          v-model="roleValue"
+          placeholder="角色过滤"
+          :options="roleOptions"
+          collapse-tags
+          :props="{ multiple: true }"
+          clearable
+          @change="selectChangeAction"
+        >
+        </el-cascader>
       </div>
       <div class="user-list__toolbar-right">
         <el-button type="primary" @click="showCreateDialog('create')"
@@ -44,7 +58,7 @@
       :row-class-name="getRowClassName"
       :height="getHeight"
       :row-config="{ isHover: true, height: 80 }"
-      :data="list"
+      :data="userList"
       :sort-config="{ trigger: 'cell' }"
     >
       <vxe-column type="seq" title="序号"></vxe-column>
@@ -66,14 +80,16 @@
       <vxe-column field="telephone" title="座机号"></vxe-column>
       <vxe-column title="角色" min-width="90">
         <template #default="{ row }">
-          <el-tag
-            v-for="(roleName, index) in getRoleNames(row.roleNames)"
-            v-text="roleName"
-            :key="index"
-            type="primary"
-            style="margin-left: 3px"
-          >
-          </el-tag>
+          <div class="role-tag">
+            <el-tag
+              v-for="(roleName, index) in getRoleNames(row.roleNames)"
+              v-text="roleName"
+              :key="index"
+              type="primary"
+              style="margin-left: 3px"
+            >
+            </el-tag>
+          </div>
         </template>
       </vxe-column>
       <vxe-column title="在线状态">
@@ -106,7 +122,7 @@
             icon="el-icon-info"
             icon-color="red"
             title="是否确认注销此用户?"
-            @confirm="userLogout(row.id)"
+            @confirm="userLogout(row)"
           >
             <el-button slot="reference" type="danger">注销</el-button>
           </el-popconfirm>
@@ -117,22 +133,24 @@
 </template>
 
 <script>
+import RoleModel from 'api/sat-basic/RoleModel'
 import UserModel from 'api/sat-basic/UserModel'
 import PermissionModel from 'api/sat-basic/PermissionModel'
-import XEUtils from 'xe-utils'
 
 export default {
   data () {
     return {
-      list: [],
-      //防抖计时器
+      /* 昵称过滤值 */
       filterValue: '',
-      statusValue: '5',
-      roleFilters: [],
+      /* 状态过滤值 */
+      statusValue: '',
+      /* 角色过滤值 */
+      roleValue: [],
       timer: null,
+      /* 状态可选 */
       statusOptions: [
         {
-          value: '5',
+          value: '',
           label: '所有用户',
         },
         {
@@ -152,19 +170,22 @@ export default {
           label: '风险',
         },
       ],
-      tableData: [],
-      allUserApplyList: [], //所有用户权限申请列表
-      pendingApprovalList: [], //待审批列表
+      /* 角色可选 */
+      roleOptions: [],
+      /* 用户列表 */
+      userList: [],
+      /* 所有用户权限申请列表 */
+      allUserApplyList: [],
+      /* 待审批列表 */
+      pendingApprovalList: [],
     }
   },
   created() {
     this.queryUserApplyPermissionList()
+    this.getAllUserInfos()
+    this.getRoleSatelliteList()
   },
   mounted() {
-    this.$nextTick(() => {
-      this.getAllUserInfos()
-      this.searchEvent()
-    })
     this.$EventBus.$on('refreshUserInfo', () => {
       this.getAllUserInfos()
     })
@@ -177,13 +198,15 @@ export default {
     this.$EventBus.$off('refreshQueryAllUserList')
   },
   methods: {
-    /* 获取所有的角色信息 */
-    // async getAllRoleInfos() {
-    //   let promise = await RoleModel.getRoleListByPage()
-    //   this.roleFilters = promise.data.info.records.map((item) => {
-    //     return { label: item.name, value: item.name }
-    //   })
-    // },
+    /**
+     * 获取角色卫星列表
+     */
+    async getRoleSatelliteList() {
+      let promise = await RoleModel.getRoleSatelliteList()
+      if (promise.data.status) {
+        this.roleOptions = this.$arrayUtil.filterEmptyChildren(promise.data.info)
+      }
+    },
     /**
      * 获取用户可选状态
      */
@@ -195,7 +218,6 @@ export default {
       } else {
         return statusOptions
       }
-      
     },
     /**
      * roleNames转成数组
@@ -205,37 +227,35 @@ export default {
       return roleNames?.split(',')
     },
     /**
-     * 表格筛选防抖
+     * 昵称过滤防抖
      */
-    searchEvent() {
+    searchNicknameAction() {
       this.timer && clearTimeout(this.timer)
       this.timer = setTimeout(() => {
-        this.searchByNicknameOrStatus()
+        const leafRoleIds = this.roleValue.map(e => {
+          return e[e.length -1]
+        })
+        const filterParams = {
+          nickname: this.filterValue,
+          status: this.statusValue,
+          roleIds: leafRoleIds,
+        }
+        this.getAllUserInfos(filterParams)
       }, 300)
     },
     /**
-     * 表格筛选
+     * 选择框事件，角色或状态发生变化时，查询用户
      */
-    searchByNicknameOrStatus() {
-      const filterName = XEUtils.toValueString(this.filterValue)
-        .trim()
-        .toLowerCase()
-      const status = XEUtils.toValueString(this.statusValue)
-      if (filterName || status !== '5') {
-        const rest = this.tableData.filter((item) => {
-          if (status === '5') {
-            return item['nickname'].toLowerCase().includes(filterName)
-          } else {
-            return (
-              item['nickname'].toLowerCase().includes(filterName) &&
-              item['status'] == status
-            )
-          }
-        })
-        this.list = rest
-      } else {
-        this.list = this.tableData
+    async selectChangeAction() {
+      const leafRoleIds = this.roleValue.map(e => {
+        return e[e.length -1]
+      })
+      const filterParams = {
+        nickname: this.filterValue,
+        status: this.statusValue,
+        roleIds: leafRoleIds,
       }
+      await this.getAllUserInfos(filterParams)
     },
     /**
      * 获取行样式
@@ -289,20 +309,14 @@ export default {
     /**
      * 获取所有的用户信息
      */
-    async getAllUserInfos() {
-      let {
-        data: {
-          info: { records },
-        },
-      } = await UserModel.getAllUserInfos()
-      this.tableData = records || []
-      this.$refs.userListTableRef.loadData(records || [])
-    },
-    /**
-     * 角色筛选
-     */
-    filterRoleMethod({ value, row }) {
-      return row.roleNames?.split(',').indexOf(value) > -1
+    async getAllUserInfos(filterParams = {}) {
+      let params = Object.assign({
+        size: 5000,
+        current: 1
+      }, filterParams)
+      let promise = await UserModel.getAllUserInfos(params)
+      if (!promise.data.status) return
+      this.userList = promise.data.info.records
     },
     /**
      * 添加或修改用户
@@ -349,16 +363,17 @@ export default {
     /**
      * 注销用户
      */
-    async userLogout(userId) {
-      let promise = await UserModel.userLogout(userId)
+    async userLogout(row) {
+      let promise = await UserModel.userLogout(row.id)
       if (promise.data.status) {
+        row.onLine = false
         this.$message.success('注销成功!')
       }
     }
   },
   computed: {
     getHeight() {
-      return document.body.offsetHeight - 122
+      return document.body.offsetHeight - 131
     },
   },
 }
@@ -370,15 +385,24 @@ export default {
     display: flex;
     align-items: center;
     padding: 0 50px;
-    height: 58px;
+    height: 68px;
     margin-bottom: 3px;
     background-color: #fff;
     &-left {
-      flex: 1;
       display: flex;
+      flex-shrink: 0;
       align-items: center;
-      span:nth-child(3) {
+      color: #555;
+      span:nth-child(n+2) {
         margin-left: 20px;
+      }
+      /deep/.el-input {
+        width: 207px;
+      }
+      /deep/.el-cascader {
+        .el-input {
+          width: 237px;
+        }
       }
     }
     &-right {
@@ -408,6 +432,14 @@ export default {
     background-color: #3e7eff !important;
     font-size: 15px !important;
     border-radius: 20% !important;
+  }
+  .role-tag {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    span:nth-child(n+1) {
+      margin-top: 4px;
+    }
   }
   /deep/.vxe-buttons--wrapper {
     display: flex;

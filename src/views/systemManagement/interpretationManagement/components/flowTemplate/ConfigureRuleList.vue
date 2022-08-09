@@ -34,7 +34,7 @@ export default {
   margin: 5px 5px 0 0;
   box-shadow: 0px 2px 2px 1px rgba(0, 0, 0, 0.02);
   &-title {
-    color: #333;
+    color: #444;
     margin-left: 20px;
     font-weight: 700;
     font-size: 18px;

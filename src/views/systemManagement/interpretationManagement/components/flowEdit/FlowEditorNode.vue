@@ -22,16 +22,14 @@ export default {
     compName() {
       let type = this.data.type
       if (type === 'card') {
-        // console.log(type)
         return 'FlowCard'
       } else if (type == 'filter') {
-        // console.log(type)
         return 'FlowCondition'
       } else if (type == 'route') {
-        // console.log(type)
+        /* route内的children是横向排列，data.items至少两个 */
         return 'FlowRoute'
       } else if (this.data instanceof Array) {
-        // console.log('array')
+        /* 只有根节点才存在这种类型 */
         return 'FlowBranch'
       }
     },

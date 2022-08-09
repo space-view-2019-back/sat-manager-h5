@@ -8,13 +8,13 @@
       :show-close="false"
       direction="rtl"
     >
-      <AppContent @sonEvent="sonEvent"/>
+      <AppContent @sonEvent="sonEvent" />
     </el-drawer>
   </div>
 </template>
 
 <script>
-import AppContent from './AppContent.vue';
+import AppContent from './AppContent.vue'
 export default {
   components: { AppContent },
   data() {
@@ -22,6 +22,7 @@ export default {
       drawerVisible: false,
     }
   },
+  watch: {},
   mounted() {
     this.$EventBus.$on('showApplication', () => {
       this.drawerVisible = true
@@ -45,16 +46,16 @@ export default {
       this.$refs.drawer.closeDrawer()
     },
   },
-};
+}
 </script>
 
 <style lang="scss" rel="stylesheet/scss" scoped>
-  /deep/.el-drawer {
-    width: 620px !important;
-  }
-  /deep/.el-drawer__header {
-    font-size: 20px;
-    font-weight: 700;
-    color: #333;
-  }
+/deep/.el-drawer {
+  width: 620px !important;
+}
+/deep/.el-drawer__header {
+  font-size: 20px;
+  font-weight: 700;
+  color: #333;
+}
 </style>

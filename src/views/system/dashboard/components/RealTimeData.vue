@@ -40,10 +40,10 @@ export default {
       const date2 = moment().subtract(-12, 'hours').format('YYYY-MM-DD HH:mm:ss')
       const res = await TaskPlanModel.getPlansByConditionPaging('7', 1
         , date1, date2, null, null, this.page)
-      const { data: { info: { records, total }, status } } = res
+      const { data: { info, status } } = res
       if (status) {
-        this.tableData = records
-        this.total = total
+        this.tableData = info?.records
+        this.total = info?.total
       }
     }
   }

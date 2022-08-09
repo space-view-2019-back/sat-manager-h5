@@ -1,101 +1,120 @@
 <template>
   <div class="flow-container">
+    <!-- 1.重置和保存 -->
+    <div class="flow-btns" :style="{ top: isExpand * height + 120 + 'px' }">
+      <el-button class="reset-flow">重置</el-button>
+      <el-button class="save-flow" type="primary">保存</el-button>
+    </div>
+    <!-- 2.流程图 -->
     <div class="root-node-wrap">
       <div class="flow-editor-node branch">
         <div class="nodes">
-          <div>
-            <div class="larkflow-steps-bizname">
-              <div
-                class="larkflow-steps-flowname"
-                style="box-sizing: content-box; height: 20px"
-              >
-                <span class="larkflow-steps-flowname-text">{{ records.name }}</span>
-                <span class="icon iconfont rightarrow"></span>
-              </div>
-            </div>
+          <div class="larkflow-path-startnode">
+            <div class="larkflow-path-startnode-text">开始</div>
+            <div class="larkflow-path-startnode-bottom-line"></div>
           </div>
-          <flow-editor-node
-            v-for="item in records.items"
+          <flow-card
+            v-for="(item, index) in records"
             :data="item"
+            :index="index"
             :key="item.stepId"
-          ></flow-editor-node>
+          />
           <div class="larkflow-path-endnode">结束</div>
         </div>
       </div>
     </div>
+    <!-- 3.抽屉 -->
     <Application />
+    <!-- 4.返回按钮 -->
+    <CornerButton
+      class="corner-button"
+      :icons="['/png/back.png']"
+      :click-event-names="['goTemplate']"
+    />
   </div>
 </template>
 <script>
-import data from './data.json'
-import FlowEditorNode from './FlowEditorNode.vue'
-import Application from './application/index.vue'
+import CornerButton from 'components/CornerButton'
+import Application from '../application/index.vue'
+import { mapState } from 'vuex'
+import FlowCard from './FlowCard.vue'
 
 export default {
-  components: { FlowEditorNode, Application },
+  components: { Application, CornerButton, FlowCard },
   mixins: [],
   props: {},
+  props: {
+    isExpand: {
+      type: Boolean,
+      default: false,
+    },
+    height: {
+      type: Number,
+      default: 0,
+    },
+  },
   data() {
     return {
-      records: data.data,
+      records: [],
     }
   },
-  watch: {},
-  computed: {},
+  computed: {
+    ...mapState({
+      interpretationType: (state) => state.flowManagement.interpretationType,
+      instructionData: (state) => state.flowManagement.instructionData,
+      interpretationData: (state) => state.flowManagement.interpretationData,
+    }),
+  },
+  watch: {
+    interpretationType: {
+      handler: function (newValue) {
+        if (newValue === 1) {
+          /* 指令判读 */
+          this.records = this.instructionData
+        } else {
+          this.records = this.interpretationData
+        }
+      },
+      immediate: true,
+    },
+    instructionData: {
+      handler: function () {
+        this.records = this.instructionData
+      },
+      deep: true,
+    },
+    interpretationData: {
+      handler: function () {
+        this.records = this.interpretationData
+      },
+      deep: true,
+    },
+  },
   methods: {
-    delBranch(id) {
-      console.log(id)
-      // this.records.items?.forEach((item) => {
-      //   this.deleteByType(item, id)
-      // })
-    },
-    deleteByType(item, id) {
-      let type = item.type
-      if (type === 'card') {
-        this.findByCard(item, id)
-      } else if (type == 'filter') {
-        this.findByFilter(item, id)
-      } else if (type == 'route') {
-        this.findByRoute(item, id)
-      } else if (this.data instanceof Array) {
-        this.findByBranch(item, id)
-      }
-    },
-    findByCard(item, id) {
-      // console.log(item, id)
-      this.deleteByType(item, id)
-    },
-    findByFilter(item, id) {
-      // console.log(item, id)
-      this.deleteByType(item, id)
-    },
-    findByRoute(item, id) {
-      // console.log(item, id)
-      this.deleteByType(item, id)
-    },
-    findByBranch(item, id) {
-      // console.log(item, id)
-      this.deleteByType(item, id)
+    goTemplate() {
+      this.$emit('goTemplate')
     },
   },
-  created() {
-    console.log(this.records)
-  },
-  mounted() {
-    this.$EventBus.$on('delBranch', (id) => {
-      this.delBranch(id)
-    })
-  },
-  beforeDestroy() {
-    this.$EventBus.$off('delBranch')
-  },
+  created() {},
+  mounted() {},
+  beforeDestroy() {},
 }
 </script>
 <style lang="scss">
 .flow-container {
-  // width: calc(100vw - 220px);
-  // height: calc(100vh - 60px);
-  // overflow: auto !important;
+  /* 重置和保存 */
+  .flow-btns {
+    position: fixed;
+    left: 230px;
+    z-index: 999;
+  }
+  /* 返回到模板页面 */
+  .corner-button {
+    position: fixed;
+    right: 15px;
+    bottom: 10px;
+    z-index: 999;
+  }
   background-color: #f5f6f7;
   /* 设置滚动条的样式 */
   &::-webkit-scrollbar {
@@ -136,6 +155,44 @@ export default {
         display: flex;
         flex-direction: column;
         align-items: center;
+        .larkflow-path-startnode {
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          margin-top: 20px;
+          height: 78px;
+          width: 310px;
+          position: relative;
+          text-align: center;
+          .larkflow-path-startnode-text {
+            width: 100px;
+            box-sizing: border-box;
+            height: 37px;
+            line-height: 35px;
+            text-align: center;
+            border-radius: 4px;
+            border: solid 1px #8f959e;
+            color: #666;
+            font-size: 14px;
+          }
+          .larkflow-path-startnode-bottom-line {
+            flex: 1;
+            width: 2px;
+            background-color: #c2c5cc;
+          }
+        }
+        .larkflow-path-endnode {
+          width: 100px;
+          box-sizing: border-box;
+          height: 37px;
+          line-height: 35px;
+          text-align: center;
+          border-radius: 4px;
+          border: solid 1px #8f959e;
+          color: #666;
+          font-size: 14px;
+          position: relative;
+        }
       }
 
       .larkflow-steps-bizname {
