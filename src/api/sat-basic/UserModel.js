@@ -276,17 +276,6 @@ export default {
     )
   },
   /**
-   * 删除用户
-   */
-  removeUser (userId) {
-    return axios.post(
-      `${globalVariable.baseUrl.satManager}/sat-basic/user/remove`,
-      {
-        userId
-      }
-    )
-  },
-  /**
    * 强制注销用户
    */
   userLogout (userId) {

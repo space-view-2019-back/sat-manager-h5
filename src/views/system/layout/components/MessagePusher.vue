@@ -10,6 +10,12 @@ import WebSocket from 'components/WebSocket'
 export default {
   name: 'MessagePusher',
   components: { WebSocket },
+  props: {
+    onType: {
+      type: String,
+      default: 'user'
+    }
+  },
   data () {
     return {}
   },
@@ -20,7 +26,7 @@ export default {
     onWSOpen () {
       this.$refs.webSocket.sendMessage(JSON.stringify({
         params: authUtil.getToken(),
-        type: 'user'
+        type: this.onType
       }))
     },
     /**
@@ -34,7 +40,6 @@ export default {
         type,
         param
       } = messageObj
-
       let infoType
       switch (type || 1) {
         case 2:
@@ -99,6 +104,11 @@ export default {
           ), infoType, 20000)
         }
           break
+        case 3:
+          /* 公告推送 */
+          this.$EventBus.$emit('onNotice', JSON.parse(message))
+          break
+
         default:
           /* do nothing */
           break
