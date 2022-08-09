@@ -14,8 +14,11 @@
         发现新版本
       </div>
       <div class="content">
-        <div class="title">{{ edition.title }} {{ edition.releaseTime ? `(${edition.releaseTime})` : '' }}</div>
-        <div class="info" v-html="edition.content"></div>
+        <div class="title">
+          {{ edition.title }} {{ edition.releaseTime ? `(${edition.releaseTime})` : '' }}
+        </div>
+        <div class="info" v-html="edition.content">
+        </div>
       </div>
     </el-dialog>
 
@@ -53,6 +56,8 @@ export default {
 </script>
 
 <style lang="scss" scoped>
+$dialogBodyHeight: 70vh;
+
 .notice {
   position: relative;
 
@@ -61,8 +66,7 @@ export default {
 
     img {
       width: calc(100% + 1px);
-      height: 270px;
-      object-fit: unset;
+      height: 260px;
     }
   }
 
@@ -100,6 +104,7 @@ export default {
 
     .info {
       font-weight: 500;
+      line-height: 30px;
       font-family: monospace;
     }
   }
@@ -108,7 +113,7 @@ export default {
     width: 40%;
     min-width: 600px !important;
     max-width: 800px !important;
-    height: 70vh;
+    height: $dialogBodyHeight;
     border-radius: 8px;
     overflow: hidden;
 
@@ -122,8 +127,8 @@ export default {
     }
 
     .el-dialog__body {
-      padding-bottom: 10px;
-      max-height: 35vh;
+      padding: 15px 25px;
+      height: calc(#{$dialogBodyHeight} - 280px - 55px);
       overflow: scroll !important;
     }
   }
