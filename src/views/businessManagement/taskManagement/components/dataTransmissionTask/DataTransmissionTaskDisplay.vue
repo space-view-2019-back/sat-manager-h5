@@ -24,9 +24,14 @@
           <span v-else v-text="'未设定'"/>
         </template>
       </u-table-column>
-      <u-table-column align="center" label="数传帧质量" min-width="90" prop="datFileQuality ">
+      <u-table-column align="center" label="正确率" min-width="90" prop="datFileQuality ">
         <template slot-scope="{row}">
           {{ row.datFileQualityDetail ? getDatFileQualityDetail(row.datFileQualityDetail) : '暂无' }}
+        </template>
+      </u-table-column>
+      <u-table-column align="center" label="接收率" min-width="90">
+        <template slot-scope="{row}">
+          {{ getAcceptanceRate(row) }}
         </template>
       </u-table-column>
       <u-table-column align="center" label="指令上注状态" min-width="95">
@@ -184,11 +189,21 @@ export default {
         totalCount,
         rightCount
       } = JSON.parse(datFileQualityDetail)
-      return (rightCount / totalCount).toFixed(2) * 100
+      return (rightCount / totalCount).toFixed(2) * 100 + '%'
     },
     showDetailDialog (task) {
       this.$refs.detailDialog.showDialog(task)
-    }
+    },
+    /* 计算接受率（实际文件大小/预计文件大小） */
+    getAcceptanceRate(task) {
+      if (task.datFileSize && task.scheduledDuration && task.codeRate) {
+        let scheduledFileSize = task.scheduledDuration * task.codeRate * 0.125
+        let fileRate = task.datFileSize / 1024 / 1024 / scheduledFileSize
+        let fileRateStr = (fileRate * 100).toFixed(2) + '%';
+        return fileRateStr
+      }
+      return '暂无'
+    },
   },
   computed: {
     ...mapState({
