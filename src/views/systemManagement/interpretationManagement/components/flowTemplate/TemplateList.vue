@@ -17,7 +17,8 @@ export default {
     return {};
   },
   created() {},
-  methods: {},
+  methods: {
+  },
   computed: {},
 };
 </script>
@@ -30,7 +31,7 @@ export default {
   box-shadow: 0px 2px 2px 1px rgba(0, 0, 0, 0.02);
   padding: 10px;
   &-title {
-    color: #333;
+    color: #444;
     font-size: 18px;
     margin-left: 20px;
     font-weight: 700;

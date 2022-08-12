@@ -1,23 +1,28 @@
 <template>
   <div class="branch-container">
-    <div v-for="item in data.children" :key="item.id">
+    <div v-for="(item, index) in data.children" :key="item.id">
       <!-- 条件 -->
-      <Condition v-if="item.type === 'condition'" v-on="$listeners" :data="item" />
+      <Condition
+        v-if="item.type === 'condition'"
+        v-on="$listeners"
+        :index="index"
+        :data="item"
+      />
       <!-- 分支 -->
       <div
         v-if="item.type === 'branch' && item.children.length > 0"
         class="branch-container-box"
       >
         <Branch :data="item" v-on="$listeners" />
-        <div class="bottom-line">
-          <div></div>
+        <div class="logic-text" v-if="!item.isLast">
           <span>{{ item.logic }}</span>
-          <div></div>
         </div>
         <div class="logic-btns" v-if="item.isLast">
           <el-button
             icon="el-icon-plus"
             size="mini"
+            type="primary"
+            plain
             @click="addBranch(item.id, 'and')"
           >
             且 (AND)
@@ -25,17 +30,21 @@
           <el-button
             icon="el-icon-plus"
             size="mini"
+            type="primary"
+            plain
             @click="addBranch(item.id, 'or')"
           >
             或 (OR)
           </el-button>
           <el-button
             type="danger"
+            plain
             class="logic-btns-del"
             size="mini"
+            v-if="index !== 0"
             @click="delBranch(item.id)"
           >
-            删除{{ item.id }}
+            删除
           </el-button>
         </div>
       </div>
@@ -79,7 +88,7 @@ export default {
       newBranch.children.push(newCondition)
       this.$emit('addBranch', id, newBranch, logic)
     },
-    delBranch() {
+    delBranch(id) {
       this.$emit('delBranch', id)
     },
     /**
@@ -106,32 +115,25 @@ export default {
     padding: 10px 10px 0;
     margin-bottom: 10px;
     border: 1px solid #ccc;
+    position: relative;
   }
-  .bottom-line {
-    width: 100%;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    div {
-      height: 1px;
-      background-color: #ddd;
-      flex: 1;
-    }
-    span {
-      margin: 0 10px;
-      color: #409eff;
-    }
+  .logic-text {
+    display: inline-block;
+    position: absolute;
+    left: 50%;
+    bottom: -8px;
+    width: 30px;
+    background-color: #fff;
+    text-align: center;
+    color: #409eff;
+    margin-left: -15px;
+    height: 16px;
+    line-height: 16px;
   }
   .logic-btns {
     margin: 0 0 10px;
     width: 100%;
     text-align: left;
-    .el-button {
-      color: #409eff;
-    }
-    &-del {
-      color: #fff !important;
-    }
   }
 }
 </style>

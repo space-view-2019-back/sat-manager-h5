@@ -1,5 +1,5 @@
 <template>
-  <div class="rule-list-item">
+  <div class="rule-list-item" @click="useTemplate">
     <div class="rule-list-item-desc">
       <span>当xx时，执行xxxx</span>
     </div>
@@ -35,7 +35,11 @@ export default {
     return {};
   },
   created() {},
-  methods: {},
+  methods: {
+    useTemplate() {
+      this.$EventBus.$emit('useTemplate')
+    }
+  },
   computed: {},
 };
 </script>
@@ -48,7 +52,7 @@ export default {
   padding: 0 24px;
   background-color: white;
   border-radius: 8px;
-  border: 1px solid #dee0e3;
+  border: 1px solid #f0f0f0;
   transition: all 0.3s;
   cursor: pointer;
   &:hover {

@@ -62,7 +62,19 @@
           {{ (task.datFileSize / 1024 / 1024).toFixed(2) }}MB
         </el-descriptions-item>
         <el-descriptions-item label="预计文件大小">
-          {{ task.actualDuration * task.codeRate ? task.actualDuration * task.codeRate* 0.125 + 'MB' : '未知' }}
+          {{ getScheduledFileSize(task) }}
+        </el-descriptions-item>
+        <el-descriptions-item label="接收率">
+          {{ getAcceptanceRate(task) }}
+        </el-descriptions-item>
+        <el-descriptions-item label="总帧数量">
+          {{ task.datFileQualityDetail ? JSON.parse(task.datFileQualityDetail).totalCount : '暂无' }}
+        </el-descriptions-item>
+        <el-descriptions-item label="正确帧数量">
+          {{ task.datFileQualityDetail ? JSON.parse(task.datFileQualityDetail).rightCount : '暂无' }}
+        </el-descriptions-item>
+        <el-descriptions-item label="错误帧数量">
+          {{ task.datFileQualityDetail ? JSON.parse(task.datFileQualityDetail).errorCount : '暂无' }}
         </el-descriptions-item>
         <el-descriptions-item label="处理情况">
           <span v-if="task.datFileParseFlag===enums.datFileParseFlag.NOT_HANDLE.value" style="color: darkred">
@@ -78,17 +90,7 @@
             {{ enums.datFileParseFlag.getLabelByValue(task.datFileParseFlag) }}
           </span>
         </el-descriptions-item>
-        <el-descriptions-item label="总帧数量">
-          {{ task.datFileQualityDetail ? JSON.parse(task.datFileQualityDetail).totalCount : '暂无' }}
-        </el-descriptions-item>
-
-        <el-descriptions-item label="正确帧数量">
-          {{ task.datFileQualityDetail ? JSON.parse(task.datFileQualityDetail).rightCount : '暂无' }}
-        </el-descriptions-item>
-        <el-descriptions-item label="错误帧数量">
-          {{ task.datFileQualityDetail ? JSON.parse(task.datFileQualityDetail).errorCount : '暂无' }}
-        </el-descriptions-item>
-        <el-descriptions-item label="数传帧质量">
+        <el-descriptions-item label="正确率">
           {{ task.datFileQualityDetail ? getDatFileQualityDetail(task.datFileQualityDetail) : '暂无' }}
         </el-descriptions-item>
       </el-descriptions>
@@ -201,6 +203,23 @@ export default {
     }
   },
   methods: {
+    /* 计算预计文件大小 */
+    getScheduledFileSize (task) {
+      if (task.scheduledDuration && task.codeRate) {
+        return (task.scheduledDuration * task.codeRate * 0.125).toLocaleString() + 'MB'
+      }
+      return '未知'
+    },
+    /* 计算接受率（实际文件大小/预计文件大小） */
+    getAcceptanceRate(task) {
+      if (task.datFileSize && task.scheduledDuration && task.codeRate) {
+        let scheduledFileSize = task.scheduledDuration * task.codeRate * 0.125
+        let fileRate = task.datFileSize / 1024 / 1024 / scheduledFileSize
+        let fileRateStr = (fileRate * 100).toFixed(2) + '%'
+        return fileRateStr
+      }
+      return '未知'
+    },
     async showDialog (task) {
       this.task = task
       this.virtualChannelQuality = null

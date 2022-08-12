@@ -50,7 +50,7 @@ import 'styles/index.scss'
 
 // window.CESIUM_BASE_URL = '/Cesium'
 /* 全局注册组件 */
-import Branch from 'views/systemManagement/dataManagement/components/flow/application/Branch.vue';
+import Branch from 'views/systemManagement/interpretationManagement/components/application/Branch.vue';
 Vue.component('Branch', Branch)
 
 Vue.use(directives)

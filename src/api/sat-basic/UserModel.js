@@ -35,16 +35,6 @@ export default {
     return axios.get(`${globalVariable.baseUrl.satManager}/sat-basic/user/getAuthMenuList`)
   },
   /**
-   /**
-   * 删除用户
-   */
-  removeUser (id) {
-    return axios.post(`${globalVariable.baseUrl.satManager}/sat-basic/user/removeUser`, {
-        id: id
-      }
-    )
-  },
-  /**
    * 是否放行
    * @param url 路由url
    */
@@ -103,13 +93,10 @@ export default {
   /**
    * 获取所有用户的信息(id、用户名、昵称、部门、手机号、座机、email、状态、角色)
    */
-  getAllUserInfos () {
+  getAllUserInfos (params) {
     return axios.postJson(
       `${globalVariable.baseUrl.satManager}/sat-basic/user/getUserListByPage`,
-      {
-        size: 5000,
-        current: 1
-      }
+      params
     )
   },
   /**
