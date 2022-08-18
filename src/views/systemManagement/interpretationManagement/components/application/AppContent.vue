@@ -19,15 +19,37 @@
     </div>
     <div class="app-container-content">
       <!-- 选择分类 -->
-      <ChooseCategory v-show="currentStep === 1" />
+      <ChooseCategory v-show="currentStep === 1" :flowMainData="flowMainData" />
       <!-- 条件设置 -->
-      <ConditionSetting v-show="currentStep === 2" />
+      <ConditionSetting
+        :key="1"
+        label="front"
+        v-if="currentStep === 2"
+        :flowMainData="flowMainData"
+      />
       <!-- 设置规则 -->
-      <RuleSetting v-show="currentStep === 3" />
+      <RuleSetting
+        :key="2"
+        :personOptions="personOptions"
+        :flowMainData="flowMainData"
+        label="front"
+        v-if="currentStep === 3"
+      />
       <!-- 后判条件设置 -->
-      <ConditionSetting v-show="currentStep === 4" />
+      <ConditionSetting
+        :key="3"
+        label="back"
+        v-if="currentStep === 4"
+        :flowMainData="flowMainData"
+      />
       <!-- 后判设置规则 -->
-      <RuleSetting v-show="currentStep === 5" />
+      <RuleSetting
+        :key="4"
+        :personOptions="personOptions"
+        :flowMainData="flowMainData"
+        label="back"
+        v-if="currentStep === 5"
+      />
     </div>
     <div class="app-container-footer">
       <el-button @click="cancelForm">取 消</el-button>
@@ -54,6 +76,7 @@
 </template>
 
 <script>
+import UserModel from 'api/sat-basic/UserModel'
 import ChooseCategory from './ChooseCategory.vue'
 import ConditionSetting from './ConditionSetting.vue'
 import RuleSetting from './RuleSetting.vue'
@@ -70,18 +93,22 @@ export default {
         InterpretationSteps: ['选择分类', '条件设置', '设置规则'],
       },
       currentStepsOptions: [],
+      satIdPackageNameBParamsMaps: null,
+      personOptions: [],
     }
   },
   computed: {
     ...mapState({
-      interpretationType: (state) => state.flowManagement.interpretationType,
+      satellite: (state) => state.commonState.satellite,
       currentStep: (state) => state.flowManagement.currentStep,
+      cardCount: (state) => state.flowManagement.cardCount,
+      flowMainData: (state) => state.flowManagement.flowMainData,
     }),
   },
   watch: {
-    interpretationType: {
+    cardCount: {
       handler: function (newValue) {
-        if (newValue === 1) {
+        if (newValue === 5) {
           /* 指令判读 */
           this.currentStepsOptions = this.stepsOptions.instructionSteps
         } else {
@@ -91,11 +118,48 @@ export default {
       },
       immediate: true,
     },
+    satellite: {
+      async handler(newSat) {
+        if (!newSat || !newSat.id) {
+          return
+        }
+        await this.queryAuthedParamGroup()
+        await this.getParamOptions(newSat.id)
+      },
+      immediate: true,
+      deep: true,
+    },
+  },
+  created() {
+    this.getAllUserInfos()
   },
   methods: {
+    /**
+     * 获取所有的用户信息
+     */
+    async getAllUserInfos() {
+      let params = {
+        size: 5000,
+        current: 1,
+      }
+      let promise = await UserModel.getAllUserInfos(params)
+      if (!promise.data.status) return
+      this.personOptions = promise.data.info.records.map((e) => {
+        return {
+          label: e.nickname,
+          value: e.id,
+        }
+      })
+    },
+    /**
+     * 取消
+     */
     cancelForm() {
       this.$emit('sonEvent', 'cancelForm')
     },
+    /**
+     * 提交表单
+     */
     handleConfirm() {
       this.$emit('sonEvent', 'handleConfirm')
     },
@@ -111,7 +175,9 @@ export default {
      * 更新滚动条位置
      */
     updateScrollTop(index) {
-      let top = document.querySelector('.flow-container-page') || document.querySelector('.flow-container-page-small')
+      let top =
+        document.querySelector('.flow-container-page') ||
+        document.querySelector('.flow-container-page-small')
       if (index > 1) {
         top.scrollTop = (index - 2) * 221 + 346
       } else {
@@ -129,6 +195,35 @@ export default {
         store.commit('flowManagement/SET_CURRENT_STEP', --currentStep)
       }
       this.updateScrollTop(currentStep - 1)
+    },
+    /**
+     * 查询用户拥有权限的参数
+     */
+    async queryAuthedParamGroup() {
+      let res = await UserModel.queryAuthedParamGroup()
+      this.satIdPackageNameBParamsMaps = res.data.info
+    },
+    /**
+     * 查询用户可选择参数
+     */
+    async getParamOptions(satId) {
+      let packageNameBParamsMap = this.satIdPackageNameBParamsMaps[satId]
+      let packageNameTree = []
+      Object.keys(packageNameBParamsMap)?.forEach((e) => {
+        let newItem = {
+          label: e,
+          value: e,
+          children: [],
+        }
+        newItem.children = packageNameBParamsMap[e].map((e) => {
+          return {
+            label: `${e.paraCode} - ${e.paraName}`,
+            value: e.paraCode,
+          }
+        })
+        packageNameTree.push(newItem)
+      })
+      store.commit('flowManagement/SET_PACKAGE_NAME_TREE', packageNameTree)
     },
   },
 }

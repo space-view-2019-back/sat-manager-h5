@@ -3,13 +3,82 @@
     <div class="flow-editor-node-container" @click="handleCard(index)">
       <div
         class="larkflow-steps-empty-card"
-        :class="{ activeCard: isActiveCard, validatePass: data.behaviors.isValidatePass }"
+        :class="{ activeCard: isActiveCard, validatePass: getValidatePass }"
       >
-        <div class="larkflow-steps-empty-card-title">{{ data.handleTypeLabel }}</div>
+        <div class="larkflow-steps-empty-card-title">{{ getHandleTypeLabel }}</div>
         <!-- 有数据时，显示数据内容 -->
-        <div class="larkflow-steps-card-area" v-if="data.behaviors.isValidatePass">
-          <span>判读类型：{{ getInsTypeStr }}</span>
-          <span v-show="getInsDetail">{{ getInsDetail }}</span>
+        <div class="larkflow-steps-card-area" v-if="getValidatePass">
+          <!-- 1. 选择分类 -->
+          <div class="step-category" v-if="index === 0">
+            <span>{{ getCategoryDesc }}</span>
+            <span>{{ getInsDetail }}</span>
+          </div>
+          <!-- 2. 条件 -->
+          <div class="step-front-condition" v-if="index === 1">
+            {{ getFrontFormula }}
+          </div>
+          <!-- 3. 处置 -->
+          <div class="step-handle" v-if="index === 2">
+            <div class="successHandle">
+              <h3>成功处置：</h3>
+              <div>
+                <el-tag
+                  v-for="(item, index) in getFrontSuccessHandleTags"
+                  type="success"
+                  style="margin-left: 4px"
+                  :key="index"
+                >
+                  {{ item }}
+                </el-tag>
+              </div>
+            </div>
+            <div class="failHandle">
+              <h3>失败处置：</h3>
+              <div>
+                <el-tag
+                  v-for="(item, index) in getFrontFailHandleTags"
+                  type="success"
+                  style="margin-left: 4px"
+                  :key="index"
+                >
+                  {{ item }}
+                </el-tag>
+              </div>
+            </div>
+          </div>
+          <!-- 4. 后判条件 -->
+          <div class="step-front-condition" v-if="index === 3">
+            {{ getBackFormula }}
+          </div>
+          <!-- 5. 后判处置 -->
+          <div class="step-handle" v-if="index === 4">
+            <div class="successHandle">
+              <h3>成功处置：</h3>
+              <div>
+                <el-tag
+                  v-for="(item, index) in getBackSuccessHandleTags"
+                  type="success"
+                  style="margin-left: 4px"
+                  :key="index"
+                >
+                  {{ item }}
+                </el-tag>
+              </div>
+            </div>
+            <div class="failHandle">
+              <h3>失败处置：</h3>
+              <div>
+                <el-tag
+                  v-for="(item, index) in getBackFailHandleTags"
+                  type="success"
+                  style="margin-left: 4px"
+                  :key="index"
+                >
+                  {{ item }}
+                </el-tag>
+              </div>
+            </div>
+          </div>
         </div>
         <!-- 无数据时，显示按钮 -->
         <div v-else class="larkflow-steps-empty-card-area">
@@ -28,7 +97,7 @@ export default {
   components: {},
   mixins: [],
   props: {
-    data: Object,
+    records: Object,
     index: Number,
   },
   data() {
@@ -38,43 +107,108 @@ export default {
       /* true:公共前后判 | 参数判读报警，false:公共前后判 | 故障诊断处置 */
       insFlag: true,
       intDetailFlag: true,
+      stepLabelMap: {
+        5: ['指令选择', '指令前判配置', '指令前判处置', '指令后判配置', '指令后判处置'],
+        3: ['选择分类', '条件设置', '设置规则'],
+      },
+      categoryMap: {
+        11: '直接指令公共前/后判',
+        21: '间接指令公共前/后判',
+        31: '程控数据块公共前/后判',
+        41: '程控指令块公共前/后判',
+        51: '指令私有前/后判',
+        61: '故障指令私有前/后判',
+        71: '故障指令组私有前/后判',
+        101: '遥测参数判读规则',
+        102: '自定义参数判读规则',
+        201: '故障判读规则',
+      },
     }
   },
   watch: {},
   computed: {
     ...mapState({
+      cardCount: (state) => state.flowManagement.cardCount,
       currentStep: (state) => state.flowManagement.currentStep,
+      frontFormulaDesc: (state) => state.flowManagement.frontFormulaDesc,
+      backFormulaDesc: (state) => state.flowManagement.backFormulaDesc,
+      currentPrivateIns: (state) => state.flowManagement.currentPrivateIns,
     }),
+    /* 获取分类描述 */
+    getCategoryDesc() {
+      let currentCategory = Object.keys(this.records)[0]
+      return `当前分类： ${this.categoryMap[currentCategory]}`
+    },
+    /* 获取指令详情 */
+    getInsDetail() {
+      let isPrivateIns = Object.keys(this.records)[0] == 51
+      if (isPrivateIns && this.currentPrivateIns['code']) {
+        return `已选指令： ${this.currentPrivateIns['code']} - ${this.currentPrivateIns['name']}`
+      }
+    },
+    /* 获取前判公式 */
+    getFrontFormula() {
+      let formula = this.frontFormulaDesc
+      return formula
+    },
+    /* 获取前判处置 */
+    getFrontSuccessHandleTags() {
+      let successHandleConfig = Object.values(this.records)[0]['successHandleConfig']
+      let tagNameArr = []
+      successHandleConfig.forEach((e) => {
+        if (e.selected) {
+          tagNameArr.push(e.title)
+        }
+      })
+      return tagNameArr
+    },
+    getBackSuccessHandleTags() {
+      let successHandleConfig = Object.values(this.records)[1]['successHandleConfig']
+      let tagNameArr = []
+      successHandleConfig.forEach((e) => {
+        if (e.selected) {
+          tagNameArr.push(e.title)
+        }
+      })
+      return tagNameArr
+    },
+    getFrontFailHandleTags() {
+      let failHandleConfig = Object.values(this.records)[0]['failHandleConfig']
+      let tagNameArr = []
+      failHandleConfig.forEach((e) => {
+        if (e.selected) {
+          tagNameArr.push(e.title)
+        }
+      })
+      return tagNameArr
+    },
+    getBackFailHandleTags() {
+      let failHandleConfig = Object.values(this.records)[1]['failHandleConfig']
+      let tagNameArr = []
+      failHandleConfig.forEach((e) => {
+        if (e.selected) {
+          tagNameArr.push(e.title)
+        }
+      })
+      return tagNameArr
+    },
+    /* 获取后判公式 */
+    getBackFormula() {
+      let formula = this.backFormulaDesc
+      return formula
+    },
+    getValidatePass() {
+      return true
+    },
+    /* 获取卡片处理标题 */
+    getHandleTypeLabel() {
+      return this.stepLabelMap[this.cardCount][this.index]
+    },
     isActiveCard() {
-      return this.data.handleTypeValue === this.currentStep
+      return this.index === this.currentStep - 1
     },
     getInsTypeStr() {
-      console.log()
-      this.intFlag = this.data.behaviors.interpretationType === 1
-      this.insFlag = this.data.behaviors.instructionDetail === 1
-      this.intDetailFlag = this.data.behaviors.interpretationDetail === 1
-      let insTypeStr = this.intFlag ? '指令判读' : '卫星健康判读'
-      if (this.intFlag) {
-        insTypeStr += this.insFlag ? ' - 指令公共前/后判' : ' - 指令私有前/后判'
-      } else {
-        insTypeStr += this.intDetailFlag ? ' - 参数判读报警' : ' - 故障诊断处置'
-      }
-      return insTypeStr
-    },
-    getInsDetail() {
-      if (this.data.behaviors.interpretationType === 1) {
-        /* 指令判读 */
-        if (this.data.behaviors.instructionDetail === 1) {
-          /* 指令公共前后判 */
-          return '指令详情：' + this.data.behaviors.currentPublicIns.name
-        } else {
-          /* 指令私有前后判 */
-          return '指令详情：' + this.data.behaviors.currentPrivateIns.name
-        }
-      } else {
-        /* 卫星健康判读 */
-        return
-      }
+      return '测试'
     },
   },
   methods: {
@@ -87,7 +221,7 @@ export default {
 </script>
 <style lang="scss" scoped>
 .activeCard {
-  border: 1px solid #3370ff !important;
+  border: 1px solid #00ee00 !important;
 }
 .validatePass {
   background-color: #3370ff !important;
@@ -103,5 +237,23 @@ export default {
   border: 1px dotted #8b8b8b;
   border-radius: 5px;
   background-color: #e7f7ff;
+  overflow: auto;
+  .step-category {
+    display: flex;
+    flex-direction: column;
+  }
+  .step-front-condition {
+    display: flex;
+    flex-direction: column;
+    word-wrap: break-word;
+    div {
+      display: flex;
+      justify-content: space-between;
+      word-wrap: break-word;
+      span:nth-child(2) {
+        color: red;
+      }
+    }
+  }
 }
 </style>

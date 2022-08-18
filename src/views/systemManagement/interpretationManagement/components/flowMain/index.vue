@@ -1,23 +1,21 @@
 <template>
   <div class="flow-container">
-    <!-- 1.重置和保存 -->
-    <div class="flow-btns" :style="{ top: isExpand * height + 120 + 'px' }">
-      <el-button class="reset-flow">重置</el-button>
-      <el-button class="save-flow" type="primary">保存</el-button>
-    </div>
     <!-- 2.流程图 -->
-    <div class="root-node-wrap">
-      <div class="flow-editor-node branch">
+    <div class="root-node-wrap" ref="rootNodeWrap">
+      <div
+        class="flow-editor-node branch"
+        :class="{ 'flow-editor-node-move': getCardMoveStatus }"
+      >
         <div class="nodes">
           <div class="larkflow-path-startnode">
             <div class="larkflow-path-startnode-text">开始</div>
             <div class="larkflow-path-startnode-bottom-line"></div>
           </div>
           <flow-card
-            v-for="(item, index) in records"
-            :data="item"
+            v-for="(_, index) in cardCount"
+            :records="records"
             :index="index"
-            :key="item.stepId"
+            :key="index"
           />
           <div class="larkflow-path-endnode">结束</div>
         </div>
@@ -42,17 +40,6 @@ import FlowCard from './FlowCard.vue'
 export default {
   components: { Application, CornerButton, FlowCard },
   mixins: [],
-  props: {},
-  props: {
-    isExpand: {
-      type: Boolean,
-      default: false,
-    },
-    height: {
-      type: Number,
-      default: 0,
-    },
-  },
   data() {
     return {
       records: [],
@@ -60,33 +47,26 @@ export default {
   },
   computed: {
     ...mapState({
-      interpretationType: (state) => state.flowManagement.interpretationType,
-      instructionData: (state) => state.flowManagement.instructionData,
-      interpretationData: (state) => state.flowManagement.interpretationData,
+      cardCount: (state) => state.flowManagement.cardCount,
+      flowMainData: (state) => state.flowManagement.flowMainData,
+      drawerVisible: (state) => state.flowManagement.drawerVisible,
+      /* 避免抽屉打开时，遮挡住卡片 */
+      getCardMoveStatus() {
+        if (this.drawerVisible && this.$refs.rootNodeWrap) {
+          let cardRightWidth = (this.$refs.rootNodeWrap.offsetWidth - 310) / 2
+          if (cardRightWidth < 620 && this.drawerVisible) {
+            return true
+          }
+        }
+      },
     }),
   },
   watch: {
-    interpretationType: {
+    flowMainData: {
       handler: function (newValue) {
-        if (newValue === 1) {
-          /* 指令判读 */
-          this.records = this.instructionData
-        } else {
-          this.records = this.interpretationData
-        }
+        this.records = newValue
       },
       immediate: true,
-    },
-    instructionData: {
-      handler: function () {
-        this.records = this.instructionData
-      },
-      deep: true,
-    },
-    interpretationData: {
-      handler: function () {
-        this.records = this.interpretationData
-      },
       deep: true,
     },
   },
@@ -102,12 +82,6 @@ export default {
 </script>
 <style lang="scss">
 .flow-container {
-  /* 重置和保存 */
-  .flow-btns {
-    position: fixed;
-    left: 230px;
-    z-index: 999;
-  }
   /* 返回到模板页面 */
   .corner-button {
     position: fixed;
@@ -135,13 +109,14 @@ export default {
   .root-node-wrap {
     display: flex;
     padding-top: 30px;
+    .flow-editor-node-move {
+      margin-left: calc(100% - 1000px) !important;
+    }
     .flow-editor-node {
       margin: 0 auto;
-
       div {
         box-sizing: border-box;
       }
-
       &.branch {
         position: relative;
         display: inline-flex;
@@ -221,7 +196,6 @@ export default {
 
       .flow-editor-node {
         margin: 0 auto;
-
         .add-node-btn {
           font-size: 27px;
           color: #3370ff;

@@ -1,40 +1,14 @@
 <template>
   <div class="category-container">
-    <!-- 判读类型 -->
-    <div class="interpretation-type">
-      <div class="interpretation-type-title">判读类型</div>
-      <el-radio-group v-model="interpretationType">
-        <el-radio :label="1">指令判读</el-radio>
-        <el-radio :label="2">卫星健康判读</el-radio>
-      </el-radio-group>
-    </div>
-    <!-- 判读类型详细分类 -->
-    <div class="detail-type">
-      <div class="detail-type-title">详细分类</div>
-      <el-radio-group
-        v-model="instructionDetail"
-        @change="changeInsDetail"
-        v-show="interpretationType === 1"
-      >
-        <el-radio :label="1">指令公共前/后判</el-radio>
-        <el-radio :label="2">指令私有前/后判</el-radio>
-      </el-radio-group>
-      <el-radio-group
-        v-model="paramDetail"
-        @change="changeParamDetail"
-        v-show="interpretationType === 2"
-      >
-        <el-radio :label="1">参数判读报警</el-radio>
-        <el-radio :label="2">故障诊断处置</el-radio>
-      </el-radio-group>
-    </div>
+    <MessageLabel class="message-label">
+      <span>已选类型:&nbsp;</span>
+      <span>{{ getCategoryStr }}</span>
+    </MessageLabel>
     <!-- 内容详情 -->
     <div class="content-detail">
-      <!-- 指令公共前/后判 -->
-      <div
-        class="content-detail-instruction-public"
-        v-show="interpretationType === 1 && instructionDetail === 1"
-      >
+      <div>详细选择</div>
+      <!-- 间接公共前/后判 -->
+      <div class="content-detail-instruction-public" v-if="isShowInsPublic">
         <el-radio-group v-model="instructionContent" @change="changeInsContent">
           <el-radio
             v-for="item in instructionContentOptions"
@@ -46,12 +20,11 @@
         </el-radio-group>
       </div>
       <!-- 指令私有前/后判 -->
-      <div v-show="interpretationType === 1 && instructionDetail === 2">
+      <div v-if="isShowInsPrivate">
         <instruction-picker
           v-if="satellite"
-          :instructionData="instructionData"
+          :flowMainData="flowMainData"
           :satelliteId="Number(satellite.id)"
-          @chooseInstruction="chooseInstruction"
         />
       </div>
     </div>
@@ -60,6 +33,8 @@
 
 <script>
 import InstructionPicker from './InstructionPicker.vue'
+import MessageLabel from 'components/MessageLabel'
+
 import authMixin from '@/mixins/authMixin'
 import { mapState } from 'vuex'
 import store from 'store/store'
@@ -67,98 +42,76 @@ import { cloneDeep } from 'lodash'
 
 export default {
   mixins: [authMixin],
-  components: { InstructionPicker },
+  components: { InstructionPicker, MessageLabel },
+  props: {
+    flowMainData: Object
+  },
   data() {
     return {
-      /* 判读类型 */
-      interpretationType: 1,
-      /* 指令详情 */
-      instructionDetail: 1,
       /* 参数判读详情 */
       paramDetail: 1,
       /* 故障详情 */
       troubleDetail: 1,
-      instructionContent: null,
+      instructionContent: 20,
       instructionContentOptions: [
         {
-          id: 1,
+          id: 20,
           name: '间接指令',
         },
         {
-          id: 2,
+          id: 30,
           name: '程控数据块',
         },
         {
-          id: 3,
+          id: 40,
           name: '程控指令块',
         },
       ],
-      /* 当前选中的私有指令 */
-      currentIns: {},
+      categoryMap: {
+        11: '直接指令公共前/后判',
+        21: '间接指令公共前/后判',
+        31: '程控数据块公共前/后判',
+        41: '程控指令块公共前/后判',
+        51: '指令私有前/后判',
+        61: '故障指令私有前/后判',
+        71: '故障指令组私有前/后判',
+        101: '遥测参数判读规则',
+        102: '自定义参数判读规则',
+        201: '故障判读规则',
+      },
     }
   },
   computed: {
     ...mapState({
       satellite: (state) => state.commonState.satellite,
-      interpretationTypeStore: (state) => state.flowManagement.interpretationType,
-      instructionData: (state) => state.flowManagement.instructionData,
-      interpretationData: (state) => state.flowManagement.interpretationData,
+      // flowMainData: (state) => state.flowManagement.flowMainData,
     }),
-  },
-  watch: {
-    interpretationType(newValue) {
-      store.commit('flowManagement/SET_INTERPERTATION_TYPE', newValue)
+    getCategoryStr() {
+      let firstKey = Object.keys(this.flowMainData)[0]
+      return this.categoryMap[firstKey]
     },
-    interpretationTypeStore: {
-      handler: function (newValue) {
-        if (newValue === 1) {
-          /* 指令判读 */
-          this.interpretationType = 1
-        } else {
-          /* 卫星健康判读 */
-          this.interpretationType = 2
-        }
-      },
-      immediate: true,
+    isShowInsPublic() {
+      let firstKey = Object.keys(this.flowMainData)[0]
+      let insPublicList = ['21', '22', '31', '32', '41', '42']
+      return insPublicList.includes(firstKey)
+    },
+    isShowInsPrivate() {
+      let firstKey = Object.keys(this.flowMainData)[0]
+      return firstKey === '51'
     },
   },
-  mounted() {},
-  beforeDestroy() {},
   methods: {
-    /**
-     * 选择指令（私有）变化
-     */
-    chooseInstruction(ins) {
-      this.currentIns = ins
-      let copyInstructionData = cloneDeep(this.instructionData)
-      copyInstructionData[0].behaviors.currentPrivateIns = ins
-      store.commit('flowManagement/SET_INSTRUCTION', copyInstructionData)
-    },
-    /**
-     * 指令判读详细分类
-     */
-    changeInsDetail(type) {
-      let copyInstructionData = cloneDeep(this.instructionData)
-      copyInstructionData[0].behaviors.instructionDetail = type
-      store.commit('flowManagement/SET_INSTRUCTION', copyInstructionData)
-    },
     /**
      * 指令公共前后判的详细分类变化
      */
     changeInsContent(type) {
-      let copyInstructionData = cloneDeep(this.instructionData)
-      copyInstructionData[0].behaviors.currentPublicIns =
-        this.instructionContentOptions[type - 1]
-      store.commit('flowManagement/SET_INSTRUCTION', copyInstructionData)
-    },
-    /**
-     * 卫星健康判读的详细分类
-     */
-    changeParamDetail(type) {
-      let copyInterpretationData = cloneDeep(this.interpretationData)
-      copyInterpretationData[0].behaviors.interpretationDetail = type
-      console.log(type);
-      store.commit('flowManagement/SET_INTERPRETATION', copyInterpretationData)
+      let copyFlowMainData = cloneDeep(this.flowMainData)
+      Object.values(copyFlowMainData).forEach((e, index) => {
+        copyFlowMainData[type + index + 1] = e
+        delete copyFlowMainData[e.type]
+        copyFlowMainData[type + index + 1]['type'] = type + (index + 1)
+      })
+      store.commit('flowManagement/SET_FLOW_MAIN_DATA', copyFlowMainData)
     },
   },
 }
@@ -187,6 +140,11 @@ export default {
       border-top: 1px solid #eee;
       padding-top: 10px;
     }
+  }
+  .message-label {
+    margin: 20px 0;
+    height: 30px;
+    color: #444;
   }
 }
 </style>

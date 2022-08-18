@@ -1,10 +1,10 @@
 <template>
   <div class="template-list-item" @click="useTemplate">
     <div class="template-list-item-title">
-      <span>模板标题</span>
+      <span>{{ item.interpretationName }}</span>
     </div>
     <div class="template-list-item-detail">
-      <span>模板描述，例如星敏故障判读与处置模板，关联XXX，自动处置XXX</span>
+      <span>{{ item.subInterpretationName }}</span>
     </div>
     <el-button class="flex-center">使用模板</el-button>
   </div>
@@ -13,13 +13,16 @@
 <script>
 export default {
   components: {},
+  props: {
+    item: Object,
+  },
   data() {
     return {};
   },
   created() {},
   methods: {
     useTemplate() {
-      this.$EventBus.$emit('useTemplate')
+      this.$EventBus.$emit('useTemplate', this.item)
     }
   },
   computed: {},

@@ -8,7 +8,7 @@
       @delBranch="delBranch"
       class="condition-setting-box"
     />
-    <div class="logic-btns" v-if="data.isLast">
+    <div class="logic-btns" v-if="data && data.isLast">
       <el-button
         icon="el-icon-plus"
         size="mini"
@@ -32,30 +32,61 @@
         plain
         class="logic-btns-del"
         size="mini"
-        v-if="getDisabled"
+        v-if="getDelAble"
         @click="delRoot"
       >
         删除
+      </el-button>
+      <el-button
+        type="primary"
+        class="logic-btns-del"
+        size="mini"
+        @click="formulaPreview"
+      >
+        公式预览
       </el-button>
     </div>
   </div>
 </template>
 
 <script>
-import { treeData } from './condition.js'
 import Branch from './Branch.vue'
 import _ from 'lodash'
+import { mapState } from 'vuex'
+import store from 'store/store'
+import JudgeConfig from 'api/sat-basic/JudgeConfig'
 
 export default {
   components: { Branch },
+  props: {
+    label: String,
+  },
   data() {
     return {
-      data: treeData,
+      data: {},
     }
   },
   computed: {
-    getDisabled() {
-      return this.data.children.length === 1 && this.data.children[0].type === 'branch'
+    ...mapState({
+      flowMainData: (state) => state.flowManagement.flowMainData,
+      currentStep: (state) => state.flowManagement.currentStep,
+    }),
+    /* 是否可删除 */
+    getDelAble() {
+      return this.data?.children.length === 1 && this.data?.children[0].type === 'branch'
+    },
+  },
+  watch: {
+    flowMainData: {
+      handler: function (newFlowMainData) {
+        if (this.label === 'front') {
+          this.data = Object.values(newFlowMainData)[0]['formulaInfo']
+        } else if (this.label === 'back') {
+          this.data = Object.values(newFlowMainData)[1]['formulaInfo']
+        }
+      },
+      deep: true,
+      immediate: true,
     },
   },
   mounted() {},
@@ -65,8 +96,9 @@ export default {
      * 删除根部括号（满足仅有一个children,且children为branch）
      */
     delRoot() {
-      if (this.getDisabled) {
-        this.data = this.data.children[0]
+      if (this.getDelAble) {
+        let newBranchRoot = this.data.children[0]
+        this.updateVuexData('formulaInfo', newBranchRoot)
       }
     },
     /**
@@ -80,7 +112,19 @@ export default {
       let newBranch = this.createRandomConditionOrBranch('branch', true)
       newBranchRoot.children.push(copyData)
       newBranchRoot.children.push(newBranch)
-      this.data = newBranchRoot
+      this.updateVuexData('formulaInfo', newBranchRoot)
+    },
+    /**
+     * 更新vuex中Behaviors的属性attribute, 属性值value
+     */
+    updateVuexData(attribute, value) {
+      let copyFlowMainData = _.cloneDeep(this.flowMainData)
+      if (this.label === 'front') {
+        Object.values(copyFlowMainData)[0][attribute] = value
+      } else {
+        Object.values(copyFlowMainData)[1][attribute] = value
+      }
+      store.commit('flowManagement/SET_FLOW_MAIN_DATA', copyFlowMainData)
     },
     /**
      * 添加条件
@@ -101,13 +145,11 @@ export default {
           return true
         } else if (item.type === 'branch' && item.children?.length) {
           newItem = this.addConditionAction(item.children, id, content, logic)
-          console.log(newItem)
           if (newItem?.id) {
             return true
           }
         }
       })
-      console.log(newItem)
       return newItem
     },
     /**
@@ -122,7 +164,6 @@ export default {
      * 最外层添加分支，将上边已设条件括起来并添加一个分支
      */
     addBranch(id, content, logic) {
-      console.log(id, content, logic)
       this.addBranchAction(this.data.children, id, content, logic)
     },
     /**
@@ -151,7 +192,6 @@ export default {
     delBranch(id) {
       let newTree = this.filterData(this.data.children, id)
       this.data.children = newTree
-      console.log(newTree)
     },
     /**
      * 过滤条件或分支
@@ -185,9 +225,15 @@ export default {
       let newCondition = {
         id: this.$fun.getSnowFlakeId(),
         type: 'condition',
-        data: '',
         logic: '',
         isLast: true,
+        form: {
+          paramCode: '',
+          ruleType: '',
+          paramSize: 0,
+          resendCount: 1,
+          values: [],
+        },
       }
       if (type === 'condition') {
         return newCondition
@@ -195,10 +241,24 @@ export default {
         return {
           id: this.$fun.getSnowFlakeId(),
           type,
-          data: '',
+          form: null,
           logic: '',
           isLast: true,
           children: hasChild ? [newCondition] : [],
+        }
+      }
+    },
+    /**
+     * 公式预览，如果是编辑状态，创建组件时执行一次
+     */
+    async formulaPreview() {
+      let promise = await JudgeConfig.transToExp(this.data)
+      if (promise.data.status) {
+        let formulaStr = promise.data.info
+        if (this.label === 'front') {
+          store.commit('flowManagement/SET_FRONT_FORMULA_DESC', formulaStr)
+        } else {
+          store.commit('flowManagement/SET_BACK_FORMULA_DESC', formulaStr)
         }
       }
     },

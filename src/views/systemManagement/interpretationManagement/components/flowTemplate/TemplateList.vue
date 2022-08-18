@@ -2,25 +2,58 @@
   <div class="flow-template-container">
     <div class="flow-template-container-title">常用模板</div>
     <div class="flow-template-container-list">
-      <TemplateListItem v-for="(_, index) in 5" :key="index" />
+      <TemplateListItem
+        v-for="(item, index) in ConfigureRuleOptions"
+        :item="item"
+        :key="index"
+      />
     </div>
   </div>
 </template>
 
 <script>
-import TemplateListItem from "./TemplateListItem";
+import TemplateListItem from './TemplateListItem'
 export default {
   components: {
     TemplateListItem,
   },
   data() {
-    return {};
+    return {
+      ConfigureRuleOptions: [
+        {
+          mode: 'create',
+          /* 默认间接指令公共前/后判,另外还有3*、 4*,可以在选择分类中再次修改 */
+          type: 20,
+          interpretationName: '指令判读',
+          subInterpretationName: '指令公共前/后判',
+        },
+        {
+          mode: 'create',
+          /* 指令私有前/后判 */
+          type: 50,
+          interpretationName: '指令判读',
+          subInterpretationName: '指令私有前/后判',
+        },
+        {
+          mode: 'create',
+          /* 非自定义指令101, 自定义102, 在选择分类中可再次修改 */
+          type: 101, //
+          interpretationName: '卫星健康判读',
+          subInterpretationName: '参数判读报警',
+        },
+        {
+          mode: 'create',
+          type: 201,
+          interpretationName: '卫星健康判读',
+          subInterpretationName: '故障诊断处置',
+        },
+      ],
+    }
   },
   created() {},
-  methods: {
-  },
+  methods: {},
   computed: {},
-};
+}
 </script>
 
 <style lang="scss" rel="stylesheet/scss" scoped>

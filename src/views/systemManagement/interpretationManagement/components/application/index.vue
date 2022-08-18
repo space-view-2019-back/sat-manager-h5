@@ -15,6 +15,8 @@
 
 <script>
 import AppContent from './AppContent.vue'
+import store from 'store/store'
+
 export default {
   components: { AppContent },
   data() {
@@ -22,7 +24,11 @@ export default {
       drawerVisible: false,
     }
   },
-  watch: {},
+  watch: {
+    drawerVisible(openStatus) {
+      store.commit('flowManagement/SET_DRAWER_VISIBLE', openStatus)
+    },
+  },
   mounted() {
     this.$EventBus.$on('showApplication', () => {
       this.drawerVisible = true

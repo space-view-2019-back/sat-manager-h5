@@ -9,8 +9,8 @@
 </template>
 
 <script>
-import ConfigureRuleListFilterBar from "./ConfigureRuleListFilterBar";
-import ConfigureRuleListItem from "./ConfigureRuleListItem";
+import ConfigureRuleListFilterBar from './ConfigureRuleListFilterBar'
+import ConfigureRuleListItem from './ConfigureRuleListItem'
 
 export default {
   components: {
@@ -18,12 +18,12 @@ export default {
     ConfigureRuleListItem,
   },
   data() {
-    return {};
+    return {}
   },
   created() {},
   methods: {},
   computed: {},
-};
+}
 </script>
 
 <style lang="scss" rel="stylesheet/scss" scoped>

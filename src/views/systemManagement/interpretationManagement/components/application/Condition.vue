@@ -1,27 +1,36 @@
 <template>
   <div class="condition-container">
-    <el-select v-model="value1" placeholder="搜索参数">
-      <el-option
-        v-for="item in options"
-        :key="item.value"
-        :label="item.label"
-        :value="item.value"
-      ></el-option>
-    </el-select>
-    <el-select class="rule-type" v-model="value2" placeholder="请选择规则类型">
-      <el-option
-        v-for="item in ruleTypeoptions"
-        :key="item.value"
-        :label="item.label"
-        :value="item.value"
-      ></el-option>
-    </el-select>
+    <el-cascader
+      v-model="paramValue"
+      :options="packageNameTree"
+      placeholder="请选择/搜索参数"
+      @change="changeParam"
+      class="param-el-cascader"
+      filterable
+    ></el-cascader>
+    <el-cascader
+      v-model="categoryValue"
+      :options="categoryOptions"
+      @change="changeCategory"
+      placeholder="请选择分类"
+    ></el-cascader>
+    <div class="rule-times">
+      <span>持续次数：</span>
+      <el-input-number
+        v-model="resendCount"
+        controls-position="right"
+        @change="changeResendCount"
+        :min="1"
+        :max="100"
+      ></el-input-number>
+    </div>
     <div class="rule-values">
-      <el-input placeholder="请输入值" v-model="startValue" clearable></el-input>
       <el-input
-        placeholder="请输入值(右端点)"
-        v-model="endValue"
-        v-if="isEndValueExist"
+        v-for="(_, index) in paramSize"
+        :key="index"
+        placeholder="请输入值"
+        @input="changeValue($event, index)"
+        v-model="values[index]"
         clearable
       ></el-input>
     </div>
@@ -62,6 +71,9 @@
 </template>
 
 <script>
+import { mapState } from 'vuex'
+import { conditionPromise } from './templateData.js'
+
 export default {
   components: {},
   props: {
@@ -70,87 +82,121 @@ export default {
   },
   data() {
     return {
-      value1: '',
-      value2: '',
-      startValue: null,
-      endValue: null,
-      isEndValueExist: true,
-      options: [
-        {
-          value: '选项1',
-          label: '选项1',
-        },
-        {
-          value: '选项2',
-          label: '选项2',
-        },
-      ],
-      ruleTypeoptions: [
-        {
-          value: 'gt',
-          label: '大于',
-          type: 'single',
-        },
-        {
-          value: 'ge',
-          label: '大于等于',
-          type: 'single',
-        },
-        {
-          value: 'lt',
-          label: '小于',
-          type: 'single',
-        },
-        {
-          value: 'le',
-          label: '小于等于',
-          type: 'single',
-        },
-        {
-          value: 'eq',
-          label: '等于',
-          type: 'single',
-        },
-        {
-          value: 'ne',
-          label: '不等于',
-          type: 'single',
-        },
-        {
-          value: 'between',
-          label: '在范围内',
-          type: 'double',
-        },
-        {
-          value: 'notBetween',
-          label: '不在范围内',
-          type: 'double',
-        },
-      ],
+      paramValue: [],
+      categoryValue: [],
+      categoryOptions: [],
+      values: null,
+      categoryOptions: [],
+      subCategoryOptions: [],
+      paramSize: 0,
+      /* 持续次数 */
+      resendCount: 1,
     }
   },
+  computed: {
+    ...mapState({
+      packageNameTree: (state) => state.flowManagement.packageNameTree,
+    }),
+  },
   watch: {
-    value2(newValue) {
-      const findItem = this.ruleTypeoptions.find((e) => {
-        return e.value === newValue
-      })
-      if (findItem.type === 'single') {
-        this.isEndValueExist = false
-        this.endValue = null
-      } else {
-        this.isEndValueExist = true
-      }
+    /* 保证packageNameTree值加载完成之后，再回显 */
+    packageNameTree: {
+      handler: function (newValue) {
+        if (newValue.length) {
+          this.getPackageNameByParamCode(this.data.form.paramCode)
+        }
+      },
+      deep: true,
+      immediate: true,
     },
   },
-  computed: {},
-  mounted() {},
-  beforeDestroy() {},
+  created() {
+    Object.keys(conditionPromise.info).forEach((e, index) => {
+      let item = {
+        label: e,
+        value: e,
+        children: [],
+      }
+      item.children = conditionPromise.info[e].map((e) => {
+        return {
+          value: e.code,
+          label: e.desc,
+          paramSize: e.paramSize,
+        }
+      })
+      this.$set(this.categoryOptions, index, item)
+    })
+    this.initForm()
+  },
   methods: {
+    initForm() {
+      this.getRuleType(this.data.form.ruleType)
+      this.values = this.data.form.values
+      this.paramSize = this.data.form.paramSize
+      this.resendCount = this.data.form.resendCount
+    },
+    /* 回显参数名级联框 */
+    getPackageNameByParamCode(paramCode) {
+      if (!paramCode || this.paramValue.length) return
+      this.paramValue = []
+      this.packageNameTree.find((e) => {
+        let findParam = e.children.find((item) => {
+          return item.value === paramCode
+        })
+        if (findParam) {
+          this.paramValue.push(e.value, findParam.value)
+          return true
+        }
+      })
+    },
+    /* 回显分类级联框和paramSize */
+    getRuleType(ruleType) {
+      if (!ruleType) return
+      Object.values(conditionPromise.info).find((e) => {
+        let findType = e.find((item) => {
+          return item.code === ruleType
+        })
+        if (findType) {
+          this.categoryValue.push(findType.type, findType.code)
+          return true
+        }
+      })
+    },
     /**
-     *
+     * 选择参数
+     */
+    changeParam(value) {
+      this.data.form.paramCode = value[1]
+    },
+    /**
+     * 选择分类
+     */
+    changeCategory(value) {
+      this.values = []
+      let findItem = conditionPromise.info[value[0]].find((e) => {
+        return e.code === value[1]
+      })
+      this.paramSize = findItem.paramSize
+      this.data.form.paramSize = findItem.paramSize
+      this.data.form.ruleType = value[1]
+      this.data.form.values = []
+    },
+    /**
+     * 修改持续次数
+     */
+    changeResendCount(count) {
+      this.data.form.resendCount = count
+    },
+    /**
+     * 修改值
+     */
+    changeValue(e, index) {
+      this.$set(this.data.form.values, index, e)
+    },
+    /**
+     * 删除条件
      * @param {*} id
      */
-    endValueExistOrNot() {},
     delCondition(id) {
       this.$emit('delCondition', id)
     },
@@ -163,11 +209,33 @@ export default {
       let newCondition = {
         id: this.$fun.getSnowFlakeId(),
         type: 'condition',
-        data: '条件xx',
         logic: '',
         isLast: true,
+        form: {
+          paramCode: '',
+          ruleType: '',
+          paramSize: 0,
+          resendCount: 1,
+          values: [],
+        },
       }
       this.$emit('addCondition', id, newCondition, logic)
+    },
+    /**
+     * 树结构数据中，往children中增加数据item
+     * @param { Array } treeList  数组
+     */
+    filterEmptyChildren(treeList, item) {
+      if (this.$arrayUtil.isEmpty(treeList)) {
+        return treeList
+      }
+      for (let i = 0; i < treeList.length; i++) {
+        if (treeList[i])
+          if (this.isNotEmpty(treeList[i].children)) {
+            this.filterEmptyChildren(treeList[i].children)
+          }
+      }
+      return treeList
     },
   },
 }
@@ -183,19 +251,35 @@ export default {
   margin-bottom: 10px;
   padding: 10px;
   position: relative;
+  .el-cascader {
+    width: 100%;
+  }
+  .param-el-cascader {
+    margin-bottom: 10px;
+  }
   .el-select {
     width: 100%;
   }
-  .rule-type {
+  .rule-times {
+    display: flex;
+    align-items: center;
     margin-top: 10px;
+    width: 100%;
+    span {
+      width: 74px;
+      color: #444;
+    }
+    .el-input-number {
+      flex: 1;
+    }
   }
   .rule-values {
     display: flex;
     justify-content: space-between;
     margin-top: 10px;
     width: 100%;
-    .el-input:first-child {
-      margin-right: 10px;
+    .el-input:nth-child(n + 2) {
+      margin-left: 10px;
     }
   }
   .logic-text {

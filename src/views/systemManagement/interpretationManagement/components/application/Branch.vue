@@ -97,13 +97,23 @@ export default {
      */
     createRandomConditionOrBranch(type) {
       let snowId = this.$fun.getSnowFlakeId()
-      return {
+      let newItem = {
         id: snowId,
         type,
-        data: '',
-        logic: 'and / or',
+        form: null,
+        logic: '',
         isLast: true,
       }
+      if (type === 'condition') {
+        newItem.form = {
+          paramCode: '',
+          ruleType: '',
+          paramSize: 0,
+          resendCount: 1,
+          values: [],
+        }
+      }
+      return newItem
     },
   },
 }
