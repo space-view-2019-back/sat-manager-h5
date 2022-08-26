@@ -41,6 +41,7 @@
         type="primary"
         class="logic-btns-del"
         size="mini"
+        :loading="loading"
         @click="formulaPreview"
       >
         公式预览
@@ -59,17 +60,18 @@ import JudgeConfig from 'api/sat-basic/JudgeConfig'
 export default {
   components: { Branch },
   props: {
+    conditionData: Object,
     label: String,
   },
   data() {
     return {
       data: {},
+      loading: false,
     }
   },
   computed: {
     ...mapState({
       flowMainData: (state) => state.flowManagement.flowMainData,
-      currentStep: (state) => state.flowManagement.currentStep,
     }),
     /* 是否可删除 */
     getDelAble() {
@@ -77,20 +79,14 @@ export default {
     },
   },
   watch: {
-    flowMainData: {
-      handler: function (newFlowMainData) {
-        if (this.label === 'front') {
-          this.data = Object.values(newFlowMainData)[0]['formulaInfo']
-        } else if (this.label === 'back') {
-          this.data = Object.values(newFlowMainData)[1]['formulaInfo']
-        }
+    conditionData: {
+      handler: function (newValue) {
+        this.data = newValue['formulaInfo']
       },
       deep: true,
       immediate: true,
     },
   },
-  mounted() {},
-  beforeDestroy() {},
   methods: {
     /**
      * 删除根部括号（满足仅有一个children,且children为branch）
@@ -158,7 +154,6 @@ export default {
     delCondition(id) {
       let newTree = this.filterData(this.data.children, id)
       this.data.children = newTree
-      console.log(newTree)
     },
     /**
      * 最外层添加分支，将上边已设条件括起来并添加一个分支
@@ -252,14 +247,19 @@ export default {
      * 公式预览，如果是编辑状态，创建组件时执行一次
      */
     async formulaPreview() {
-      let promise = await JudgeConfig.transToExp(this.data)
-      if (promise.data.status) {
-        let formulaStr = promise.data.info
-        if (this.label === 'front') {
-          store.commit('flowManagement/SET_FRONT_FORMULA_DESC', formulaStr)
-        } else {
-          store.commit('flowManagement/SET_BACK_FORMULA_DESC', formulaStr)
+      this.loading = true
+      try {
+        let promise = await JudgeConfig.transToExp(this.data)
+        if (promise.data.status) {
+          let formulaStr = promise.data.info
+          if (this.label === 'front') {
+            store.commit('flowManagement/SET_FRONT_FORMULA_DESC', formulaStr)
+          } else {
+            store.commit('flowManagement/SET_BACK_FORMULA_DESC', formulaStr)
+          }
         }
+      } finally {
+        this.loading = false
       }
     },
   },

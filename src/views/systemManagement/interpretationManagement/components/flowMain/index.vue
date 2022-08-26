@@ -1,5 +1,5 @@
 <template>
-  <div class="flow-container">
+  <div class="flow-container-main">
     <!-- 2.流程图 -->
     <div class="root-node-wrap" ref="rootNodeWrap">
       <div
@@ -81,7 +81,7 @@ export default {
 }
 </script>
 <style lang="scss">
-.flow-container {
+.flow-container-main {
   /* 返回到模板页面 */
   .corner-button {
     position: fixed;
@@ -170,40 +170,8 @@ export default {
         }
       }
 
-      .larkflow-steps-bizname {
-        margin-bottom: 48px;
-        display: flex;
-        justify-content: center;
-      }
-
-      .larkflow-steps-flowname {
-        display: flex;
-        width: 280px;
-        height: 48px;
-        box-sizing: content-box;
-        line-height: 20px;
-        padding: 12px;
-        padding-left: 16px;
-        border-radius: 8px;
-        border: solid 1px #dee0e3;
-        background-color: #ffffff;
-        height: 20px;
-        font-size: 14px;
-        color: #3e4759;
-        cursor: pointer;
-        transition: 0.3s border-color;
-      }
-
       .flow-editor-node {
         margin: 0 auto;
-        .add-node-btn {
-          font-size: 27px;
-          color: #3370ff;
-          border-radius: 50%;
-          background-color: #fff;
-          cursor: pointer;
-        }
-
         .bottom-line-mask,
         .top-line-mask {
           display: block;
@@ -212,14 +180,6 @@ export default {
           height: 2px;
           background-color: #f5f6f7;
         }
-
-        // .bottom-v-line {
-        //   position: absolute;
-        //   bottom: 0;
-        //   left: 154px;
-        //   width: 2px;
-        //   background-color: #c2c5cc;
-        // }
 
         &.approval {
           height: 218px;
@@ -250,9 +210,6 @@ export default {
                 color: #1f2329;
                 margin-bottom: 12px;
               }
-              .guanbi {
-                color: #646a73;
-              }
             }
             .larkflow-steps-empty-card-area {
               width: 276px;
@@ -278,12 +235,6 @@ export default {
             left: 154px;
             width: 2px;
             background-color: #c2c5cc;
-          }
-
-          .add-node-btn {
-            position: absolute;
-            bottom: 17px;
-            left: 141px;
           }
         }
 
@@ -319,12 +270,6 @@ export default {
             align-self: center;
             margin-bottom: 16px;
             z-index: 1;
-          }
-
-          > .add-node-btn {
-            margin-top: -43px;
-            margin-bottom: 15px;
-            align-self: center;
           }
 
           .flow-editor-node.branch:first-child > .top-line-mask {
@@ -393,19 +338,6 @@ export default {
                 overflow: hidden;
               }
 
-              .filter-close {
-                width: 14px;
-                height: 14px;
-                font-size: 18px;
-                line-height: 13px;
-                cursor: pointer;
-                position: absolute;
-                right: 16px;
-                top: 16px;
-                color: #646a73;
-                transition: 0.3s opacity;
-              }
-
               .node-condition-con-empty {
                 display: flex;
                 flex-direction: column;
@@ -420,18 +352,11 @@ export default {
 
           .bottom-v-line {
             height: 160px;
-
             position: absolute;
             bottom: 0;
             left: 154px;
             width: 2px;
             background-color: #c2c5cc;
-          }
-
-          .add-node-btn {
-            position: absolute;
-            bottom: 17px;
-            left: 141px;
           }
         }
 
@@ -464,109 +389,6 @@ export default {
         flex-direction: column;
         width: 200px;
         border-radius: 8px;
-        .guanbi {
-          width: 14px;
-          height: 14px;
-          font-size: 13px;
-          line-height: 13px;
-          cursor: pointer;
-          position: absolute;
-          right: 16px;
-          top: 16px;
-          color: #ffffff;
-          transition: 0.3s opacity;
-          .el-icon-close {
-            font-size: 18px;
-          }
-        }
-      }
-
-      .node-card {
-        width: 310px;
-        height: 158px;
-        border-radius: 8px;
-        box-shadow: 0 5px 20px 0 rgba(#000, 0.04);
-        position: relative;
-
-        .steps-ui-card-head {
-          padding: 16px;
-          height: 79px;
-          box-sizing: border-box;
-          display: flex;
-
-          .steps-ui-card-head-img-wrap {
-            width: 50px;
-            height: 50px;
-            border-radius: 4px;
-            background-color: white;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-
-            img {
-              width: 44px;
-              height: 44px;
-              border-radius: 4px;
-            }
-          }
-
-          .h3 {
-            height: 50px;
-            line-height: 50px;
-            padding-left: 12px;
-            font-size: 18px;
-            font-weight: 500;
-            color: #ffffff;
-            overflow: hidden;
-            white-space: nowrap;
-            text-overflow: ellipsis;
-          }
-        }
-
-        .sel-wrap-uicard {
-          background: rgba(0, 0, 0, 0.04);
-          height: 79px;
-          box-sizing: border-box;
-          border-radius: 0 0 8px 8px;
-          display: flex;
-          justify-content: center;
-          align-items: center;
-          .sel-wrap-uicard-sel {
-            display: flex;
-            align-items: center;
-
-            width: 278px;
-            height: 44px;
-            padding: 11px;
-            border-radius: 4px;
-            background-color: #ffffff;
-            cursor: pointer;
-            border: 1px solid white;
-            transition: all 0.3s;
-
-            .Action {
-              color: #646a73;
-              width: 21px;
-              font-size: 24px;
-            }
-
-            .text {
-              flex: 1;
-              padding-left: 14px;
-              font-size: 14px;
-              color: #1f2329;
-              overflow: hidden;
-              white-space: nowrap;
-              text-overflow: ellipsis;
-            }
-
-            .rightarrow {
-              color: #646a73;
-              width: 14px;
-              font-size: 16px;
-            }
-          }
-        }
       }
     }
   }

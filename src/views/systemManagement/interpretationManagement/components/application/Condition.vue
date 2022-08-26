@@ -14,6 +14,18 @@
       @change="changeCategory"
       placeholder="请选择分类"
     ></el-cascader>
+    <div class="rule-values">
+      <el-input
+        v-for="(_, index) in paramSize"
+        :key="index"
+        :placeholder="`请输入值${index + 1}`"
+        @input="changeValue($event, index)"
+        v-model="values[index]"
+        clearable
+      >
+        <template slot="prepend">值{{ index + 1 }}</template>
+      </el-input>
+    </div>
     <div class="rule-times">
       <span>持续次数：</span>
       <el-input-number
@@ -21,18 +33,8 @@
         controls-position="right"
         @change="changeResendCount"
         :min="1"
-        :max="100"
+        :max="9999"
       ></el-input-number>
-    </div>
-    <div class="rule-values">
-      <el-input
-        v-for="(_, index) in paramSize"
-        :key="index"
-        placeholder="请输入值"
-        @input="changeValue($event, index)"
-        v-model="values[index]"
-        clearable
-      ></el-input>
     </div>
     <div class="logic-text" v-if="!data.isLast">
       <span>{{ data.logic }}</span>

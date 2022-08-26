@@ -12,7 +12,7 @@ export default {
   components: { FlowCard, FlowRoute, FlowBranch, FlowCondition },
   mixins: [],
   props: {
-    data: [Array, Object],
+    data: Object,
   },
   data() {
     return {}
@@ -21,16 +21,13 @@ export default {
   computed: {
     compName() {
       let type = this.data.type
-      if (type === 'card') {
+      if (type === 'instruction') {
         return 'FlowCard'
       } else if (type == 'filter') {
         return 'FlowCondition'
-      } else if (type == 'route') {
+      } else if (type == 'branch') {
         /* route内的children是横向排列，data.items至少两个 */
         return 'FlowRoute'
-      } else if (this.data instanceof Array) {
-        /* 只有根节点才存在这种类型 */
-        return 'FlowBranch'
       }
     },
   },

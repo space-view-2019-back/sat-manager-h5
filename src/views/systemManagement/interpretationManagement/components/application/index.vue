@@ -16,6 +16,7 @@
 <script>
 import AppContent from './AppContent.vue'
 import store from 'store/store'
+import { mapState } from 'vuex'
 
 export default {
   components: { AppContent },
@@ -23,6 +24,11 @@ export default {
     return {
       drawerVisible: false,
     }
+  },
+  computed: {
+    ...mapState({
+      flowMainData: (state) => state.flowManagement.flowMainData,
+    }),
   },
   watch: {
     drawerVisible(openStatus) {
@@ -48,7 +54,11 @@ export default {
     cancelForm() {
       this.drawerVisible = false
     },
+    /**
+     * 提交判读配置
+     */
     handleConfirm() {
+      console.log(this.flowMainData)
       this.$refs.drawer.closeDrawer()
     },
   },

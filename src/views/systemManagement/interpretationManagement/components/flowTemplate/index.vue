@@ -4,12 +4,6 @@
     <TemplateList />
     <!-- 2.已配置规则 -->
     <ConfigureRuleList />
-    <!-- 3.流程图绘制面板切换按钮-->
-    <CornerButton
-      class="corner-button"
-      :icons="['/png/save.png']"
-      :click-event-names="['goFlow']"
-    />
   </div>
 </template>
 
@@ -24,11 +18,7 @@ export default {
     ConfigureRuleList,
     CornerButton,
   },
-  methods: {
-    goFlow() {
-      this.$emit('goFlow')
-    },
-  },
+  methods: {},
 }
 </script>
 

@@ -80,6 +80,7 @@
 <script>
 import MessageLabel from 'components/MessageLabel'
 import InstructionModel from 'api/sat-instruction/InstructionModel'
+import { mapState } from 'vuex'
 import store from 'store/store'
 import { cloneDeep } from 'lodash'
 
@@ -101,8 +102,6 @@ export default {
       isLoading: false,
       /* 指令类型Arr */
       insTypes: [],
-      /* key-指令类型 value-指令Arr 的Map */
-      insTypeInsListMap: {},
       /* 当前选择的指令类型 */
       currentInsType: '',
       /* 搜索的指令内容 */
@@ -120,6 +119,10 @@ export default {
     }
   },
   computed: {
+    ...mapState({
+      /* key-指令类型 value-指令Arr 的Map */
+      insTypeInsListMap: (state) => state.flowManagement.insTypeInsListMap,
+    }),
     /* 等加载完数据再查询 */
     getCurrentInsShow() {
       let insId = Object.values(this.flowMainData)[0]['typeId']
@@ -144,29 +147,26 @@ export default {
       }
     },
   },
+  watch: {
+    insTypeInsListMap: {
+      immediate: true,
+      deep: true,
+      handler(newValue) {
+        /* 刷新指令分类 */
+        this.currentIns = null
+        this.getInstructionGroup(newValue)
+      },
+    },
+  },
   methods: {
     /**
      * 根据卫星ID获取指令组
      */
-    async getInstructionGroup(jumpToFirst = true) {
-      this.isLoading = true
-      let res = await InstructionModel.queryInstructionGroupBySatelliteId(
-        this.satelliteId
-      )
-      let result = res.data
-      if (!result.status) {
-        this.$toastUtil.showMessage(`获取指令信息失败,原因${result.msg}`, '')
-        return
-      }
-      this.insTypeInsListMap = result.info
-      this.insTypes = Object.keys(this.insTypeInsListMap)
-
-      /* 判断是否要跳到首个tab */
-      if (jumpToFirst) {
-        this.currentInsType = this.insTypes[0]
-      }
+    async getInstructionGroup(newValue) {
+      this.insTypes = Object.keys(newValue)
+      if (this.insTypes.length === 0) return
+      this.currentInsType = this.insTypes[0]
       this.onCurrentInsTypeChange()
-      this.isLoading = false
     },
     /**
      * 指令类型Tab Change时触发
@@ -203,16 +203,6 @@ export default {
         e.typeId = row.id
       })
       store.commit('flowManagement/SET_FLOW_MAIN_DATA', copyFlowMainData)
-    },
-  },
-  watch: {
-    satelliteId: {
-      immediate: true,
-      handler() {
-        /* 刷新指令分类 */
-        this.currentIns = null
-        this.getInstructionGroup()
-      },
     },
   },
 }

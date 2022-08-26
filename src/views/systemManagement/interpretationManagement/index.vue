@@ -26,8 +26,10 @@ import flowTemplate from './components/flowTemplate'
 import flowMain from './components/flowMain'
 import store from 'store/store'
 import heightMinix from 'utils/heightMinix'
-import { createFlowDataTemplate } from './components/application/templateData'
-import { cloneDeep } from 'lodash'
+import {
+  createFlowDataTemplate,
+  createAutoHandleConfig,
+} from './components/application/templateData'
 
 export default {
   mixins: [heightMinix],
@@ -41,6 +43,8 @@ export default {
       isFlowing: false,
       isExpand: false,
       height: 0,
+      /* 保存当前选中的类型模板 */
+      currentItem: null,
     }
   },
   computed: {
@@ -51,22 +55,28 @@ export default {
   },
   mounted() {
     this.$EventBus.$on('useTemplate', (item) => {
+      this.currentItem = item
       this.goFlow(item)
+    })
+    this.$EventBus.$on('updateScrollTop', (index) => {
+      if (index > 1) {
+        this.$refs.flowRef.scrollTop = (index - 2) * 221 + 346
+      } else {
+        this.$refs.flowRef.scrollTop = 0
+      }
     })
   },
   beforeDestroy() {
     this.$EventBus.$off('useTemplate')
+    this.$EventBus.$off('updateScrollTop')
   },
   methods: {
     /**
      * 卫星id变化时，修改flowMainData卫星id
      */
-    async onSatelliteChange(newSat) {
-      let copyFlowMainData = cloneDeep(this.flowMainData)
-      Object.values(copyFlowMainData).forEach((e) => {
-        e.satelliteId = newSat.id
-      })
-      store.commit('flowManagement/SET_FLOW_MAIN_DATA', copyFlowMainData)
+    async onSatelliteChange() {
+      if (!this.currentItem) return
+      this.initFlowData(this.currentItem)
     },
     /* 获取pager-header的高度 */
     onPageHeaderHeightChange(height) {
@@ -107,9 +117,22 @@ export default {
           fontTemplateData.satelliteId = this.satellite?.id
           flowMainData[item.type] = fontTemplateData
           store.commit('flowManagement/SET_CARD_COUNT', 3)
+          if (item.type === 201) {
+            flowMainData = this.addAutoHandleConfig(flowMainData)
+          }
         }
         store.commit('flowManagement/SET_FLOW_MAIN_DATA', flowMainData)
       }
+      /* 编辑状态，先去请求数据，再数据存vuex */
+    },
+    /**
+     * 如果是故障诊断处置（type:201）,则failHandleConfig和successHandleConfig
+     * 中增加
+     */
+    addAutoHandleConfig(flowMainData) {
+      flowMainData[201].failHandleConfig.push(createAutoHandleConfig())
+      flowMainData[201].successHandleConfig.push(createAutoHandleConfig())
+      return flowMainData
     },
     goTemplate() {
       this.isFlowing = false
@@ -126,7 +149,6 @@ export default {
   }
   .flow-container-page {
     height: calc(100vh - 106px);
-    // width: calc(100vw - 220px);
     width: 100%;
     overflow: scroll;
     position: relative;

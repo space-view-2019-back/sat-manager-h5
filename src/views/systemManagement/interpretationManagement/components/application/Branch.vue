@@ -57,25 +57,14 @@ import Condition from './Condition.vue'
 import _ from 'lodash'
 export default {
   components: {
+    Branch: () => import('./Branch'),
     Condition,
   },
   props: {
     data: Object,
   },
   data() {
-    return {
-      value1: '',
-      options: [
-        {
-          value: '选项1',
-          label: '选项1',
-        },
-        {
-          value: '选项2',
-          label: '选项2',
-        },
-      ],
-    }
+    return {}
   },
   computed: {},
   mounted() {},

@@ -30,7 +30,7 @@
           v-if="item.component === 'input'"
           :placeholder="item.placeholder"
           v-model="message"
-          @input="inputMessage"
+          @change="inputMessage"
         ></el-input>
         <el-select
           v-if="item.component === 'UserSelect'"
@@ -63,7 +63,8 @@
           plain
           v-if="item.component === 'InsQueueConfig'"
           icon="el-icon-plus"
-          @click="showDialog"
+          :loading="isLoading"
+          @click="showConfigDialog"
         ></el-button>
         <el-switch
           v-if="item.component === 'switch'"
@@ -72,21 +73,39 @@
         ></el-switch>
       </div>
     </div>
+    <!-- 规则配置 -->
+    <el-dialog
+      title="故障指令配置"
+      append-to-body
+      :visible.sync="dialogVisible"
+      :close-on-click-modal="false"
+      :show-close="false"
+      custom-class="instruction-config-dialog"
+    >
+      <div class="instruction-config-content">
+        <flowMainFault :faultInsConfig="faultInsConfig" />
+      </div>
+      <span slot="footer" class="dialog-footer">
+        <el-button @click="dialogVisible = false">取 消</el-button>
+        <el-button type="primary" @click="confirmConfig">确 定</el-button>
+      </span>
+    </el-dialog>
   </div>
 </template>
 
 <script>
+import flowMainFault from 'views/systemManagement/interpretationManagement/components/flowMainFault'
+import JudgeConfig from 'api/sat-basic/JudgeConfig'
+
 export default {
-  components: {},
+  components: { flowMainFault },
   props: {
+    currentConfig: Array,
     personOptions: Array,
-    flowMainData: Object,
-    label: String,
     status: String,
   },
   data() {
     return {
-      currentConfig: [],
       ruleValue: [],
       ruleOptions: [],
       dingTalkOptions: [],
@@ -94,8 +113,9 @@ export default {
       persons: [],
       autoHandleOptions: [],
       needConfirm: false,
-      /* 防抖定时器 */
-      timer: null,
+      dialogVisible: false,
+      faultInsConfig: [],
+      isLoading: false,
     }
   },
   computed: {
@@ -106,7 +126,9 @@ export default {
       return this.currentConfig[1].selected
     },
     isAutoHandle() {
-      return this.currentConfig[2].selected
+      if (this.currentConfig.length === 3) {
+        return this.currentConfig[2].selected
+      }
     },
     getHandleTitle() {
       return this.status === 'success' ? '成功处置' : '失败处置'
@@ -115,33 +137,10 @@ export default {
       return this.status === 'fail' ? true : false
     },
   },
-  watch: {},
   created() {
-    this.initConfig()
     this.initData()
   },
-  mounted() {},
-  beforeDestroy() {},
   methods: {
-    /**
-     * 初始化配置，
-     */
-    initConfig() {
-      let flowMainDataValues = Object.values(this.flowMainData)
-      if (this.label === 'front') {
-        if (this.status === 'success') {
-          this.currentConfig = flowMainDataValues[0]['successHandleConfig']
-        } else {
-          this.currentConfig = flowMainDataValues[0]['failHandleConfig']
-        }
-      } else {
-        if (this.status === 'success') {
-          this.currentConfig = flowMainDataValues[1]['successHandleConfig']
-        } else {
-          this.currentConfig = flowMainDataValues[1]['failHandleConfig']
-        }
-      }
-    },
     /**
      * 初始化数据
      */
@@ -167,7 +166,8 @@ export default {
         }
       })
       this.dingTalkOptions = this.currentConfig[0].children
-      this.autoHandleOptions = this.currentConfig[2].children
+      this.autoHandleOptions = this.currentConfig[2]?.children
+      this.faultInsConfig = this.currentConfig[2]?.children[0].config
     },
     /**
      * 勾选规则类型
@@ -185,10 +185,7 @@ export default {
      * 修改钉钉报警信息内容
      */
     inputMessage(message) {
-      this.timer && clearTimeout(this.timer)
-      this.timer = setTimeout(() => {
-        this.currentConfig[0].children[0].message = message
-      }, 1000)
+      this.currentConfig[0].children[0].message = message
     },
     /**
      * 选择通知人员
@@ -203,8 +200,56 @@ export default {
     changeSwitch(flag) {
       this.currentConfig[2].children[1].needConfirm = flag
     },
-    showDialog() {
-      console.log(this.label)
+    /**
+     * 故障指令配置确认
+     */
+    confirmConfig() {
+      console.log(this.faultInsConfig)
+      this.dialogVisible = false
+    },
+    /**
+     * 显示故障指令配置对话框
+     */
+    async showConfigDialog() {
+      this.isLoading = true
+      /* 这里做一次循环，添加xxxFormulaInfo到config中 */
+      let config = this.currentConfig[2].children[0].config
+      await this.getFormulaInfo(config)
+      this.isLoading = false
+      this.dialogVisible = true
+    },
+    /**
+     * 回显故障指令配置中的preFormulaInfo和postFormulaInfo
+     */
+    async getFormulaInfo(config) {
+      for (let i = 0; i < config.length; i++) {
+        let e = config[i]
+        if (e.type === 'instruction') {
+          if (e.preFormula) {
+            let promise = await JudgeConfig.analysisExp(e.preFormula)
+            if (promise.data.status) {
+              e.preFormulaInfo = promise.data.info
+            }
+          }
+          if (e.postFormula) {
+            let promise = await JudgeConfig.analysisExp(e.postFormula)
+            if (promise.data.status) {
+              e.postFormulaInfo = promise.data.info
+            }
+          }
+        } else if ((e.type = 'branch')) {
+          for (let j = 0; j < e.children.length; j++) {
+            const group = e.children[j]
+            if (group.preFormula) {
+              let promise = await JudgeConfig.analysisExp(group.preFormula)
+              if (promise.data.status) {
+                group.preFormulaInfo = promise.data.info
+              }
+            }
+            await this.getFormulaInfo(group.children)
+          }
+        }
+      }
     },
   },
 }
@@ -289,6 +334,40 @@ export default {
       .el-switch {
         margin-left: 20px;
       }
+    }
+  }
+}
+.el-dialog__wrapper {
+  z-index: 10001 !important;
+}
+/deep/.instruction-config-dialog {
+  width: 99vw;
+  margin: 1vh auto !important;
+  .el-dialog__body {
+    padding: 0px 20px 10px;
+  }
+  .instruction-config-content {
+    height: calc(98vh - 136px);
+    width: 100%;
+    background-color: #f5f6f7;
+    overflow: scroll;
+    position: relative;
+    scroll-behavior: smooth;
+    &::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+      background-color: #f5f5f5;
+      display: unset !important;
+    }
+    /* 滚动槽 */
+    &::-webkit-scrollbar-track {
+      border-radius: 4px;
+    }
+    /* 滚动条滑块 */
+    &::-webkit-scrollbar-thumb {
+      cursor: pointer;
+      border-radius: 4px;
+      background: rgba(0, 0, 0, 0.1);
     }
   }
 }

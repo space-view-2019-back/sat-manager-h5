@@ -25,14 +25,13 @@
         :key="1"
         label="front"
         v-if="currentStep === 2"
-        :flowMainData="flowMainData"
+        :conditionData="getFrontFlowMainData"
       />
       <!-- 设置规则 -->
       <RuleSetting
         :key="2"
         :personOptions="personOptions"
-        :flowMainData="flowMainData"
-        label="front"
+        :ruleData="getFrontFlowMainData"
         v-if="currentStep === 3"
       />
       <!-- 后判条件设置 -->
@@ -40,14 +39,13 @@
         :key="3"
         label="back"
         v-if="currentStep === 4"
-        :flowMainData="flowMainData"
+        :conditionData="getBackFlowMainData"
       />
       <!-- 后判设置规则 -->
       <RuleSetting
         :key="4"
         :personOptions="personOptions"
-        :flowMainData="flowMainData"
-        label="back"
+        :ruleData="getBackFlowMainData"
         v-if="currentStep === 5"
       />
     </div>
@@ -77,6 +75,7 @@
 
 <script>
 import UserModel from 'api/sat-basic/UserModel'
+import InstructionModel from 'api/sat-instruction/InstructionModel'
 import ChooseCategory from './ChooseCategory.vue'
 import ConditionSetting from './ConditionSetting.vue'
 import RuleSetting from './RuleSetting.vue'
@@ -90,7 +89,7 @@ export default {
       loading: false,
       stepsOptions: {
         instructionSteps: ['选择分类', '前判条件', '前判处置', '后判条件', '后判处置'],
-        InterpretationSteps: ['选择分类', '条件设置', '设置规则'],
+        interpretationSteps: ['选择分类', '条件设置', '设置规则'],
       },
       currentStepsOptions: [],
       satIdPackageNameBParamsMaps: null,
@@ -104,6 +103,12 @@ export default {
       cardCount: (state) => state.flowManagement.cardCount,
       flowMainData: (state) => state.flowManagement.flowMainData,
     }),
+    getFrontFlowMainData() {
+      return Object.values(this.flowMainData)[0]
+    },
+    getBackFlowMainData() {
+      return Object.values(this.flowMainData)[1]
+    },
   },
   watch: {
     cardCount: {
@@ -113,7 +118,7 @@ export default {
           this.currentStepsOptions = this.stepsOptions.instructionSteps
         } else {
           /* 卫星健康判读 */
-          this.currentStepsOptions = this.stepsOptions.InterpretationSteps
+          this.currentStepsOptions = this.stepsOptions.interpretationSteps
         }
       },
       immediate: true,
@@ -125,6 +130,7 @@ export default {
         }
         await this.queryAuthedParamGroup()
         await this.getParamOptions(newSat.id)
+        await this.getInstructionGroup(newSat.id)
       },
       immediate: true,
       deep: true,
@@ -175,14 +181,7 @@ export default {
      * 更新滚动条位置
      */
     updateScrollTop(index) {
-      let top =
-        document.querySelector('.flow-container-page') ||
-        document.querySelector('.flow-container-page-small')
-      if (index > 1) {
-        top.scrollTop = (index - 2) * 221 + 346
-      } else {
-        top.scrollTop = 0
-      }
+      this.$EventBus.$emit('updateScrollTop', index)
     },
     /**
      * 控制上一步下一步
@@ -208,6 +207,11 @@ export default {
      */
     async getParamOptions(satId) {
       let packageNameBParamsMap = this.satIdPackageNameBParamsMaps[satId]
+      if (!packageNameBParamsMap) {
+        this.$message.warning('当前卫星没有参数，请选择其他卫星')
+        store.commit('flowManagement/SET_PACKAGE_NAME_TREE', [])
+        return
+      }
       let packageNameTree = []
       Object.keys(packageNameBParamsMap)?.forEach((e) => {
         let newItem = {
@@ -224,6 +228,17 @@ export default {
         packageNameTree.push(newItem)
       })
       store.commit('flowManagement/SET_PACKAGE_NAME_TREE', packageNameTree)
+    },
+    /**
+     * 根据卫星ID获取指令组
+     */
+    async getInstructionGroup(satelliteId) {
+      this.isLoading = true
+      let res = await InstructionModel.queryInstructionGroupBySatelliteId(satelliteId)
+      let result = res.data
+      if (!result.status) return
+      let insTypeInsListMap = result.info
+      store.commit('flowManagement/SET_INS_TYPE_INS_LIST_MAP', insTypeInsListMap)
     },
   },
 }

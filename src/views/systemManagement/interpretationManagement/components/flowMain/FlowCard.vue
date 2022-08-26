@@ -125,7 +125,6 @@ export default {
       },
     }
   },
-  watch: {},
   computed: {
     ...mapState({
       cardCount: (state) => state.flowManagement.cardCount,
@@ -198,7 +197,45 @@ export default {
       return formula
     },
     getValidatePass() {
-      return true
+      switch (this.index) {
+        /* 指令选择 */
+        case 0:
+          return true
+        /* 指令前判配置 */
+        case 1:
+          if (this.frontFormulaDesc) {
+            return true
+          } else {
+            return false
+          }
+        /* 前判处置 */
+        case 2:
+          let frontSuccessChecked = this.getFrontSuccessHandleTags.length > 0
+          let frontFailChecked = this.getFrontFailHandleTags.length > 0
+          if (frontSuccessChecked || frontFailChecked) {
+            return true
+          } else {
+            return false
+          }
+        /* 指令后判配置 */
+        case 3:
+          if (this.backFormulaDesc) {
+            return true
+          } else {
+            return false
+          }
+        /* 后判处置 */
+        case 4:
+          let backSuccessChecked = this.getBackFailHandleTags.length > 0
+          let backFailChecked = this.getBackSuccessHandleTags.length > 0
+          if (backSuccessChecked || backFailChecked) {
+            return true
+          } else {
+            return false
+          }
+        default:
+          return true
+      }
     },
     /* 获取卡片处理标题 */
     getHandleTypeLabel() {

@@ -1,5 +1,84 @@
 import fun from 'utils/globalFunction'
 
+export const createAutoHandleConfig = () => {
+  return {
+    title: '自动处置',
+    url: 'sat-auto/error/handle',
+    selected: false,
+    children: [
+      {
+        name: '处置指令配置',
+        component: 'InsQueueConfig',
+        param: 'config',
+        config: [
+          {
+            type: 'instruction',
+            id: '1',
+            parentId: '',
+            preFormula: '',
+            postFormula: '',
+            preFormulaInfo: {
+              id: fun.getSnowFlakeId(),
+              type: 'branch',
+              form: null,
+              logic: '',
+              isLast: true,
+              children: [
+                {
+                  id: fun.getSnowFlakeId(),
+                  type: 'condition',
+                  form: {
+                    paramCode: '',
+                    ruleType: '',
+                    paramSize: 0,
+                    resendCount: 1,
+                    values: [],
+                  },
+                  logic: '',
+                  isLast: true,
+                },
+              ],
+            },
+            postFormulaInfo: {
+              id: fun.getSnowFlakeId(),
+              type: 'branch',
+              form: null,
+              logic: '',
+              isLast: true,
+              children: [
+                {
+                  id: fun.getSnowFlakeId(),
+                  type: 'condition',
+                  form: {
+                    paramCode: '',
+                    ruleType: '',
+                    paramSize: 0,
+                    resendCount: 1,
+                    values: [],
+                  },
+                  logic: '',
+                  isLast: true,
+                },
+              ],
+            },
+            errorId: '',
+            sort: 1,
+            instructionId: '',
+            tempInstructionId: '',
+            children: [],
+          },
+        ],
+      },
+      {
+        name: '交互式确认',
+        component: 'switch',
+        param: 'needConfirm',
+        needConfirm: false,
+      },
+    ],
+  }
+}
+
 export const createFlowDataTemplate = () => {
   return {
     type: '',
@@ -31,25 +110,6 @@ export const createFlowDataTemplate = () => {
         url: 'sat-instruction/instructionQueue/suspend',
         selected: false,
       },
-      {
-        title: '自动处置',
-        url: 'sat-auto/error/handle',
-        selected: false,
-        children: [
-          {
-            name: '处置指令配置',
-            component: 'InsQueueConfig',
-            param: 'config',
-            config: '[处置指令配置JSON...]',
-          },
-          {
-            name: '交互式确认',
-            component: 'switch',
-            param: 'needConfirm',
-            needConfirm: false,
-          },
-        ],
-      },
     ],
     failHandleConfig: [
       {
@@ -77,25 +137,6 @@ export const createFlowDataTemplate = () => {
         title: '暂停指令队列',
         url: 'sat-instruction/instructionQueue/suspend',
         selected: false,
-      },
-      {
-        title: '自动处置',
-        url: 'sat-auto/error/handle',
-        selected: false,
-        children: [
-          {
-            name: '处置指令配置',
-            component: 'InsQueueConfig',
-            param: 'config',
-            config: '[处置指令配置JSON...]',
-          },
-          {
-            name: '交互式确认',
-            component: 'switch',
-            param: 'needConfirm',
-            needConfirm: false,
-          },
-        ],
       },
     ],
     satelliteId: '',

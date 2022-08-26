@@ -3,10 +3,11 @@
     <div class="top-line-mask"></div>
     <div class="top-v-line"></div>
     <div class="nodes">
+      <flow-condition :data="data" />
       <flow-editor-node
+        v-for="item in data.children"
         :data="item"
-        v-for="item in data"
-        :key="item.stepId"
+        :key="item.id"
       ></flow-editor-node>
     </div>
     <div class="bottom-v-line"></div>
@@ -16,10 +17,13 @@
 <script>
 export default {
   name: 'FlowBranch',
-  components: { FlowEditorNode: () => import('./FlowEditorNode') },
+  components: {
+    FlowEditorNode: () => import('./FlowEditorNode'),
+    FlowCondition: () => import('./FlowCondition'),
+  },
   mixins: [],
   props: {
-    data: Array,
+    data: Object,
   },
   data() {
     return {}

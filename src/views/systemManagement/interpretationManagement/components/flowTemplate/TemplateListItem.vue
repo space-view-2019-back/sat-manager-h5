@@ -53,12 +53,12 @@ export default {
   }
   &-title {
     color: rgba(42, 130, 228, 1);
-    font-size: 12px;
+    font-size: 16px;
     font-weight: 500;
   }
   &-detail {
     color: rgba(112, 112, 112, 1);
-    font-size: 10px;
+    font-size: 14px;
     line-height: 14px;
     font-weight: 400;
     overflow: hidden;

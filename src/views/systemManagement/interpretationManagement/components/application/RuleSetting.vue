@@ -1,7 +1,17 @@
 <template>
   <div class="rule-container">
-    <rule-setting-item :key="1" status="success" v-bind="$attrs" />
-    <rule-setting-item :key="2" status="fail" v-bind="$attrs" />
+    <rule-setting-item
+      :key="1"
+      :currentConfig="getSuccessConfig"
+      status="success"
+      v-bind="$attrs"
+    />
+    <rule-setting-item
+      :key="2"
+      :currentConfig="getFailConfig"
+      status="fail"
+      v-bind="$attrs"
+    />
   </div>
 </template>
 
@@ -9,15 +19,17 @@
 import RuleSettingItem from './RuleSettingItem.vue'
 export default {
   components: { RuleSettingItem },
-  data() {
-    return {}
+  props: {
+    ruleData: Object,
   },
-  computed: {},
-  watch: {},
-  created() {},
-  mounted() {},
-  beforeDestroy() {},
-  methods: {},
+  computed: {
+    getSuccessConfig() {
+      return this.ruleData['successHandleConfig']
+    },
+    getFailConfig() {
+      return this.ruleData['failHandleConfig']
+    },
+  },
 }
 </script>
 

@@ -32,16 +32,16 @@
 export default {
   components: {},
   data() {
-    return {};
+    return {}
   },
   created() {},
   methods: {
     useTemplate() {
-      this.$EventBus.$emit('useTemplate')
-    }
+      console.log('useTemplate')
+    },
   },
   computed: {},
-};
+}
 </script>
 
 <style lang="scss" rel="stylesheet/scss" scoped>
@@ -77,7 +77,8 @@ export default {
     &-left {
       display: flex;
       align-items: center;
-      .group-icon-first, .group-icon-last {
+      .group-icon-first,
+      .group-icon-last {
         background-color: #f8f9fa;
         border-radius: 4px;
         width: 40px;
@@ -94,7 +95,6 @@ export default {
         text-align: center;
         font-size: 18px;
       }
-
     }
   }
 }

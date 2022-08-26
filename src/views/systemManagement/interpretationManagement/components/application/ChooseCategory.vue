@@ -6,8 +6,8 @@
     </MessageLabel>
     <!-- 内容详情 -->
     <div class="content-detail">
-      <div>详细选择</div>
-      <!-- 间接公共前/后判 -->
+      <div class="content-detail-title">详细内容</div>
+      <!-- 指令公共前/后判 -->
       <div class="content-detail-instruction-public" v-if="isShowInsPublic">
         <el-radio-group v-model="instructionContent" @change="changeInsContent">
           <el-radio
@@ -27,6 +27,48 @@
           :satelliteId="Number(satellite.id)"
         />
       </div>
+      <div class="content-detail-fault-diagnosis" v-if="isShowFaultDiagnosis">
+        <el-form
+          :model="errorInfo"
+          :rules="rules"
+          ref="faultRef"
+          label-width="140px"
+          class="fault-form"
+        >
+          <el-form-item label="故障代号" prop="code">
+            <el-input v-model="errorInfo.code"></el-input>
+          </el-form-item>
+          <el-form-item label="故障名称" prop="name">
+            <el-input v-model="errorInfo.name"></el-input>
+          </el-form-item>
+          <el-form-item label="责任分系统" prop="mainSystem">
+            <el-input v-model="errorInfo.mainSystem"></el-input>
+          </el-form-item>
+          <el-form-item label="相关分系统" prop="relatedSystem">
+            <el-input v-model="errorInfo.relatedSystem"></el-input>
+          </el-form-item>
+          <el-form-item label="故障等级">
+            <el-select v-model="errorInfo.presetLevel" placeholder="请选择故障等级">
+              <el-option
+                v-for="item in presetLevelOptions"
+                :key="item.key"
+                :label="item.label"
+                :value="item.key"
+              ></el-option>
+            </el-select>
+          </el-form-item>
+          <el-form-item label="运管系统故障等级">
+            <el-select v-model="errorInfo.level" placeholder="请选择运管系统故障等级">
+              <el-option
+                v-for="item in levelOptions"
+                :key="item.key"
+                :label="item.label"
+                :value="item.key"
+              ></el-option>
+            </el-select>
+          </el-form-item>
+        </el-form>
+      </div>
     </div>
   </div>
 </template>
@@ -44,7 +86,7 @@ export default {
   mixins: [authMixin],
   components: { InstructionPicker, MessageLabel },
   props: {
-    flowMainData: Object
+    flowMainData: Object,
   },
   data() {
     return {
@@ -52,6 +94,60 @@ export default {
       paramDetail: 1,
       /* 故障详情 */
       troubleDetail: 1,
+      /* 故障消息相关 */
+      errorInfo: {
+        /* 故障编号 */
+        code: '',
+        /* 故障名称 */
+        name: '',
+        /* 责任分系统（数据间逗号隔开）String */
+        mainSystem: '',
+        /* 相关分系统（数据间逗号隔开）String */
+        relatedSystem: '',
+        /* 预设故障等级（1-灾难性故障 2-关键性故障 3-非主要故障 4-轻度故障） */
+        presetLevel: null,
+        /* 运管系统故障等级 */
+        level: null,
+      },
+      rules: {
+        // code: [{ required: true, message: '请输入故障代号', trigger: 'blur' }],
+      },
+      presetLevelOptions: [
+        {
+          key: 1,
+          label: '灾难性故障',
+        },
+        {
+          key: 2,
+          label: '关键性故障',
+        },
+        {
+          key: 3,
+          label: '非主要故障',
+        },
+        {
+          key: 4,
+          label: '轻度故障',
+        },
+      ],
+      levelOptions: [
+        {
+          key: 1,
+          label: '一级',
+        },
+        {
+          key: 2,
+          label: '二级',
+        },
+        {
+          key: 3,
+          label: '三级',
+        },
+        {
+          key: 4,
+          label: '四级',
+        },
+      ],
       instructionContent: 20,
       instructionContentOptions: [
         {
@@ -84,10 +180,10 @@ export default {
   computed: {
     ...mapState({
       satellite: (state) => state.commonState.satellite,
-      // flowMainData: (state) => state.flowManagement.flowMainData,
     }),
     getCategoryStr() {
       let firstKey = Object.keys(this.flowMainData)[0]
+      this.instructionContent = Number(firstKey) - 1
       return this.categoryMap[firstKey]
     },
     isShowInsPublic() {
@@ -98,6 +194,10 @@ export default {
     isShowInsPrivate() {
       let firstKey = Object.keys(this.flowMainData)[0]
       return firstKey === '51'
+    },
+    isShowFaultDiagnosis() {
+      let firstKey = Object.keys(this.flowMainData)[0]
+      return firstKey === '201'
     },
   },
   methods: {
@@ -136,9 +236,18 @@ export default {
     }
   }
   .content-detail {
+    &-title {
+      font-size: 18px;
+      margin-bottom: 10px;
+    }
     &-instruction-public {
       border-top: 1px solid #eee;
       padding-top: 10px;
+    }
+    &-fault-diagnosis {
+      .el-select {
+        width: 100%;
+      }
     }
   }
   .message-label {
