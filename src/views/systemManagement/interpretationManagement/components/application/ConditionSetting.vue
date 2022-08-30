@@ -252,11 +252,7 @@ export default {
         let promise = await JudgeConfig.transToExp(this.data)
         if (promise.data.status) {
           let formulaStr = promise.data.info
-          if (this.label === 'front') {
-            store.commit('flowManagement/SET_FRONT_FORMULA_DESC', formulaStr)
-          } else {
-            store.commit('flowManagement/SET_BACK_FORMULA_DESC', formulaStr)
-          }
+          this.conditionData.formula = formulaStr
         }
       } finally {
         this.loading = false

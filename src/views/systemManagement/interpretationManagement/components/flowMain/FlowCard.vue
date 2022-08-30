@@ -129,8 +129,6 @@ export default {
     ...mapState({
       cardCount: (state) => state.flowManagement.cardCount,
       currentStep: (state) => state.flowManagement.currentStep,
-      frontFormulaDesc: (state) => state.flowManagement.frontFormulaDesc,
-      backFormulaDesc: (state) => state.flowManagement.backFormulaDesc,
       currentPrivateIns: (state) => state.flowManagement.currentPrivateIns,
     }),
     /* 获取分类描述 */
@@ -147,7 +145,7 @@ export default {
     },
     /* 获取前判公式 */
     getFrontFormula() {
-      let formula = this.frontFormulaDesc
+      let formula = Object.values(this.records)[0]['formula']
       return formula
     },
     /* 获取前判处置 */
@@ -193,7 +191,7 @@ export default {
     },
     /* 获取后判公式 */
     getBackFormula() {
-      let formula = this.backFormulaDesc
+      let formula = Object.values(this.records)[1]['formula']
       return formula
     },
     getValidatePass() {
@@ -203,7 +201,7 @@ export default {
           return true
         /* 指令前判配置 */
         case 1:
-          if (this.frontFormulaDesc) {
+          if (this.getFrontFormula) {
             return true
           } else {
             return false
@@ -219,7 +217,7 @@ export default {
           }
         /* 指令后判配置 */
         case 3:
-          if (this.backFormulaDesc) {
+          if (this.getBackFormula) {
             return true
           } else {
             return false

@@ -22,7 +22,7 @@
       </div>
     </div>
     <!-- 3.抽屉 -->
-    <Application />
+    <Application @goTemplate="goTemplate" />
     <!-- 4.返回按钮 -->
     <CornerButton
       class="corner-button"

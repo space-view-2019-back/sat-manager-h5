@@ -1,12 +1,21 @@
 <template>
-  <div class="template-list-item" @click="useTemplate">
-    <div class="template-list-item-title">
-      <span>{{ item.interpretationName }}</span>
+  <div @click="useTemplate">
+    <div class="template-list-item" v-if="item.mode !== 'draft'">
+      <div class="template-list-item-title">
+        <span>{{ item.interpretationName }}</span>
+      </div>
+      <div class="template-list-item-detail">
+        <span>{{ item.subInterpretationName }}</span>
+      </div>
+      <el-button class="flex-center">使用模板</el-button>
     </div>
-    <div class="template-list-item-detail">
-      <span>{{ item.subInterpretationName }}</span>
+    <div class="template-list-item flow-draft" v-else>
+      <div class="flow-draft-title">编辑上次保存</div>
+      <div class="template-list-item-detail">
+        <span>仅显示最后一个保存的内容</span>
+      </div>
+      <el-button class="flex-center">编 辑</el-button>
     </div>
-    <el-button class="flex-center">使用模板</el-button>
   </div>
 </template>
 
@@ -17,16 +26,16 @@ export default {
     item: Object,
   },
   data() {
-    return {};
+    return {}
   },
   created() {},
   methods: {
     useTemplate() {
       this.$EventBus.$emit('useTemplate', this.item)
-    }
+    },
   },
   computed: {},
-};
+}
 </script>
 
 <style lang="scss" rel="stylesheet/scss" scoped>
@@ -67,6 +76,21 @@ export default {
     -webkit-line-clamp: 3;
     -webkit-box-orient: vertical;
     word-break: break-all;
+  }
+  .el-button {
+    margin-left: 50%;
+    transform: translateX(-50%);
+    width: 113px;
+    height: 32px;
+    border: 1px solid rgba(42, 130, 228, 1);
+    border-radius: 3px;
+  }
+}
+.flow-draft {
+  &-title {
+    color: rgb(228, 42, 42);
+    font-size: 16px;
+    font-weight: 500;
   }
   .el-button {
     margin-left: 50%;

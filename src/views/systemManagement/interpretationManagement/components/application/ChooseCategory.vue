@@ -200,6 +200,11 @@ export default {
       return firstKey === '201'
     },
   },
+  created() {
+    /* 回显表单数据，使用浅拷贝，可以修改元数据 */
+    let errorInfo = Object.values(this.flowMainData)[0]['errorInfo']
+    this.errorInfo = errorInfo
+  },
   methods: {
     /**
      * 指令公共前后判的详细分类变化

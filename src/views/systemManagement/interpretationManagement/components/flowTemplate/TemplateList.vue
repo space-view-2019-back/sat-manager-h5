@@ -7,12 +7,18 @@
         :item="item"
         :key="index"
       />
+      <!-- 草稿 -->
+      <TemplateListItem v-if="hasFlowDataDraft" :item="flowMainDraft" :key="4" />
     </div>
   </div>
 </template>
 
 <script>
 import TemplateListItem from './TemplateListItem'
+import { mapState } from 'vuex'
+import store from 'store/store'
+import storageUtil from 'utils/storageUtil'
+
 export default {
   components: {
     TemplateListItem,
@@ -48,11 +54,25 @@ export default {
           subInterpretationName: '故障诊断处置',
         },
       ],
+      /* 上次保存但未提交内容 */
+      flowMainDraft: {
+        mode: 'draft',
+      },
     }
   },
-  created() {},
+  created() {
+    let flow = storageUtil.getLocalStorage('flow') || {}
+    let userFlow = flow[this.userId]
+    let flag = userFlow ? true : false
+    store.commit('flowManagement/SET_HAS_FLOW_DATA_DRAFT', flag)
+  },
   methods: {},
-  computed: {},
+  computed: {
+    ...mapState({
+      hasFlowDataDraft: (state) => state.flowManagement.hasFlowDataDraft,
+      userId: (state) => state.user.id,
+    }),
+  },
 }
 </script>
 

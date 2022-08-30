@@ -223,22 +223,6 @@ export default {
       }
       this.$emit('addCondition', id, newCondition, logic)
     },
-    /**
-     * 树结构数据中，往children中增加数据item
-     * @param { Array } treeList  数组
-     */
-    filterEmptyChildren(treeList, item) {
-      if (this.$arrayUtil.isEmpty(treeList)) {
-        return treeList
-      }
-      for (let i = 0; i < treeList.length; i++) {
-        if (treeList[i])
-          if (this.isNotEmpty(treeList[i].children)) {
-            this.filterEmptyChildren(treeList[i].children)
-          }
-      }
-      return treeList
-    },
   },
 }
 </script>

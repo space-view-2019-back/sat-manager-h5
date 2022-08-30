@@ -63,11 +63,18 @@
       </el-button>
       <el-button
         type="primary"
+        @click="saveFlow"
+        v-if="currentStep === currentStepsOptions.length"
+      >
+        保存
+      </el-button>
+      <el-button
+        type="primary"
         @click="handleConfirm"
         :loading="loading"
         v-if="currentStep === currentStepsOptions.length"
       >
-        {{ loading ? '提交中 ...' : '确 定' }}
+        {{ loading ? '提交中 ...' : '提 交' }}
       </el-button>
     </div>
   </div>
@@ -84,6 +91,11 @@ import store from 'store/store'
 
 export default {
   components: { ChooseCategory, ConditionSetting, RuleSetting },
+  props: {
+    flowMainData: {
+      type: Object,
+    },
+  },
   data() {
     return {
       loading: false,
@@ -101,7 +113,7 @@ export default {
       satellite: (state) => state.commonState.satellite,
       currentStep: (state) => state.flowManagement.currentStep,
       cardCount: (state) => state.flowManagement.cardCount,
-      flowMainData: (state) => state.flowManagement.flowMainData,
+      // flowMainData: (state) => state.flowManagement.flowMainData,
     }),
     getFrontFlowMainData() {
       return Object.values(this.flowMainData)[0]
@@ -162,6 +174,12 @@ export default {
      */
     cancelForm() {
       this.$emit('sonEvent', 'cancelForm')
+    },
+    /**
+     * 保存表单
+     */
+    saveFlow() {
+      this.$emit('sonEvent', 'saveFlow')
     },
     /**
      * 提交表单

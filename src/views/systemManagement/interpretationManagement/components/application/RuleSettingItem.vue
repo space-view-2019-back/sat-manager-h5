@@ -61,6 +61,7 @@
         <el-button
           type="primary"
           plain
+          size="small"
           v-if="item.component === 'InsQueueConfig'"
           icon="el-icon-plus"
           :loading="isLoading"
@@ -162,7 +163,8 @@ export default {
             this.persons = e.children[1].persons.split(',')
           }
         } else if (e.title === '自动处置') {
-          this.needConfirm = e.children[1].needConfirm
+          /* 交互式确认先不设置 */
+          // this.needConfirm = e.children[1].needConfirm
         }
       })
       this.dingTalkOptions = this.currentConfig[0].children
@@ -320,7 +322,6 @@ export default {
     &-content {
       display: flex;
       align-items: center;
-      margin-bottom: 10px;
       height: 40px;
       span {
         display: inline-block;
@@ -329,7 +330,7 @@ export default {
       }
       .el-button {
         margin-left: 20px;
-        width: 120px;
+        width: 100px;
       }
       .el-switch {
         margin-left: 20px;

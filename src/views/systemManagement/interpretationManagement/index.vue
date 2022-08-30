@@ -30,6 +30,7 @@ import {
   createFlowDataTemplate,
   createAutoHandleConfig,
 } from './components/application/templateData'
+import storageUtil from 'utils/storageUtil'
 
 export default {
   mixins: [heightMinix],
@@ -51,9 +52,13 @@ export default {
     ...mapState({
       ...mapGetters(['satellite']),
       flowMainData: (state) => state.flowManagement.flowMainData,
+      userId: (state) => state.user.id,
     }),
   },
   mounted() {
+    this.$EventBus.$on('goTemplate', () => {
+      this.isFlowing = false
+    })
     this.$EventBus.$on('useTemplate', (item) => {
       this.currentItem = item
       this.goFlow(item)
@@ -67,6 +72,7 @@ export default {
     })
   },
   beforeDestroy() {
+    this.$EventBus.$off('goTemplate')
     this.$EventBus.$off('useTemplate')
     this.$EventBus.$off('updateScrollTop')
   },
@@ -88,42 +94,72 @@ export default {
       }
     },
     /* 切换到捷径 */
-    goFlow(item) {
-      this.initFlowData(item)
+    async goFlow(item) {
+      await this.initFlowData(item)
       this.isFlowing = true
     },
     /**
      * 初始化数据，创建flowMainData
      */
-    initFlowData(item) {
-      /* 新建状态 */
+    async initFlowData(item) {
       if (item.mode === 'create') {
-        store.dispatch('flowManagement/initData')
-        let flowMainData = {}
-        let fontTemplateData = createFlowDataTemplate()
-        if (item.type < 100) {
-          let backTemplateData = createFlowDataTemplate()
-          /* 设置前判类型、卫星和详情 */
-          fontTemplateData.type = item.type + 1
-          fontTemplateData.satelliteId = this.satellite?.id
-          flowMainData[item.type + 1] = fontTemplateData
-          /* 设置后判类型、卫星和详情 */
-          backTemplateData.type = item.type + 2
-          backTemplateData.satelliteId = this.satellite?.id
-          flowMainData[item.type + 2] = backTemplateData
-          store.commit('flowManagement/SET_CARD_COUNT', 5)
-        } else if (item.type > 100) {
-          fontTemplateData.type = item.type
-          fontTemplateData.satelliteId = this.satellite?.id
-          flowMainData[item.type] = fontTemplateData
-          store.commit('flowManagement/SET_CARD_COUNT', 3)
-          if (item.type === 201) {
-            flowMainData = this.addAutoHandleConfig(flowMainData)
-          }
-        }
-        store.commit('flowManagement/SET_FLOW_MAIN_DATA', flowMainData)
+        /* 新建状态 */
+        await this.initCreate(item)
+      } else if (item.mode === 'draft') {
+        /* 编辑上次保存结果 */
+        await this.initDraft(item)
       }
       /* 编辑状态，先去请求数据，再数据存vuex */
+    },
+    /**
+     * 新建判读
+     */
+    async initCreate(item) {
+      await store.dispatch('flowManagement/initData')
+      store.commit('flowManagement/SET_CURRENT_MODE', 'create')
+      let flowMainData = {}
+      let preJudge = createFlowDataTemplate()
+      if (item.type < 100) {
+        /* 小于100的前判和后判都有 */
+        let postJudge = createFlowDataTemplate()
+        /* 设置前判类型、卫星id和详情 */
+        preJudge.type = item.type + 1
+        preJudge.satelliteId = this.satellite?.id
+        flowMainData[item.type + 1] = preJudge
+        /* 设置后判类型、卫星id和详情 */
+        postJudge.type = item.type + 2
+        postJudge.satelliteId = this.satellite?.id
+        flowMainData[item.type + 2] = postJudge
+        store.commit('flowManagement/SET_CARD_COUNT', 5)
+      } else if (item.type > 100) {
+        /* 大于100的没有后判 */
+        preJudge.type = item.type
+        preJudge.satelliteId = this.satellite?.id
+        flowMainData[item.type] = preJudge
+        store.commit('flowManagement/SET_CARD_COUNT', 3)
+        if (item.type === 201) {
+          /* 201为故障诊断处置，需要增加诊断配置config */
+          flowMainData = this.addAutoHandleConfig(flowMainData)
+        }
+      }
+      store.commit('flowManagement/SET_FLOW_MAIN_DATA', flowMainData)
+    },
+    /**
+     * 编辑上次保存草稿
+     */
+    async initDraft() {
+      store.commit('flowManagement/SET_CURRENT_MODE', 'draft')
+      let flow = storageUtil.getLocalStorage('flow') || {}
+      let userFlow = flow[this.userId]
+      if (!userFlow) return
+      let preType = Object.keys(userFlow)[0]
+      if (preType > 100) {
+        store.commit('flowManagement/SET_CARD_COUNT', 3)
+      } else {
+        store.commit('flowManagement/SET_CARD_COUNT', 5)
+      }
+      await store.dispatch('flowManagement/initData')
+      store.commit('flowManagement/SET_FLOW_MAIN_DATA', userFlow)
     },
     /**
      * 如果是故障诊断处置（type:201）,则failHandleConfig和successHandleConfig

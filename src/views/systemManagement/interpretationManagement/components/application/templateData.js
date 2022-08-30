@@ -69,12 +69,13 @@ export const createAutoHandleConfig = () => {
           },
         ],
       },
-      {
-        name: '交互式确认',
-        component: 'switch',
-        param: 'needConfirm',
-        needConfirm: false,
-      },
+      /* 交互式确认先不要 */
+      // {
+      //   name: '交互式确认',
+      //   component: 'switch',
+      //   param: 'needConfirm',
+      //   needConfirm: false,
+      // },
     ],
   }
 }
@@ -83,6 +84,15 @@ export const createFlowDataTemplate = () => {
   return {
     type: '',
     typeId: '',
+    errorInfo: {
+      id: '',
+      code: '',
+      name: '',
+      mainSystem: '',
+      relatedSystem: '',
+      presetLevel: null,
+      level: null,
+    },
     successHandleConfig: [
       {
         title: '钉钉报警',
@@ -140,6 +150,7 @@ export const createFlowDataTemplate = () => {
       },
     ],
     satelliteId: '',
+    formula: '',
     formulaInfo: {
       id: fun.getSnowFlakeId(),
       type: 'branch',

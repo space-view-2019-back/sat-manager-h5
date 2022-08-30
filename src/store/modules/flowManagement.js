@@ -7,10 +7,14 @@ export default {
     currentStep: 1,
     /* 当前私有指令 */
     currentPrivateIns: {},
+    /* 当前模式：create-新建、draft-草稿、modify-编辑 */
+    currentMode: '',
     /* 参数树 */
     packageNameTree: [],
     /* 主分支数据 */
     flowMainData: {},
+    /* 是否存在保存但未提交的数据 */
+    hasFlowDataDraft: false,
     /* 前判公式 */
     frontFormulaDesc: '',
     /* 后判公式 */
@@ -30,8 +34,14 @@ export default {
     SET_CURRENT_PRIVATE_INS: (state, value) => {
       state.currentPrivateIns = value
     },
+    SET_CURRENT_MODE: (state, value) => {
+      state.currentMode = value
+    },
     SET_FLOW_MAIN_DATA: (state, value) => {
       state.flowMainData = value
+    },
+    SET_HAS_FLOW_DATA_DRAFT: (state, value) => {
+      state.hasFlowDataDraft = value
     },
     SET_PACKAGE_NAME_TREE: (state, value) => {
       state.packageNameTree = value
