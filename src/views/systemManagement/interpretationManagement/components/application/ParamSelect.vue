@@ -1,15 +1,24 @@
 <template>
   <div class="main-container">
+    <MessageLabel class="message-label">
+      <span>已选择参数:&nbsp;</span>
+      <!-- <span v-show="getParamShow">
+        {{ getCurrentParamDetail }}
+      </span> -->
+    </MessageLabel>
     <el-tabs
       v-model="selectedPackageName"
       v-loading="loading"
-      style="height: 100%;overflow-y: scroll" tab-position="left">
+      style="height: 500px; overflow-y: scroll"
+      tab-position="left"
+    >
       <el-tab-pane
-        v-for="pkgName in Object.keys(packageNameBParamsMap)"
+        v-for="pkgName in getPkgNameArr"
         :key="pkgName"
         :label="pkgName"
-        :name="pkgName">
-        <div v-if="pkgName===selectedPackageName">
+        :name="pkgName"
+      >
+        <div v-if="pkgName === selectedPackageName">
           <el-input
             clearable
             size="small"
@@ -20,14 +29,28 @@
 
           <el-table
             ref="paramTable"
-            :data="getParams(pkgName)" :height="560" fit size="mini">
-            <el-table-column label="参数代号" prop="paraCode" width="80"/>
-            <el-table-column label="参数名称" prop="paraName" show-overflow-tooltip width="220"/>
+            :data="getParams(pkgName)"
+            :height="460"
+            fit
+            size="mini"
+          >
+            <el-table-column label="参数代号" prop="paraCode" width="80" />
             <el-table-column
-              label="操作"
-              width="80">
+              label="参数名称"
+              prop="paraName"
+              show-overflow-tooltip
+              width="210"
+            />
+            <el-table-column label="操作" width="80">
               <template slot-scope="scope">
-                <el-button @click="handleClick(scope.row)" type="primary" plain size="small">选择</el-button>
+                <el-button
+                  @click="chooseParam(scope.row)"
+                  type="primary"
+                  plain
+                  size="mini"
+                >
+                  选择
+                </el-button>
               </template>
             </el-table-column>
           </el-table>
@@ -38,230 +61,80 @@
 </template>
 
 <script>
-
-import UserModel from 'api/sat-basic/UserModel'
-import { uniqBy } from 'lodash'
+import MessageLabel from 'components/MessageLabel'
+import store from 'store/store'
+import { uniqBy, cloneDeep } from 'lodash'
 
 export default {
-  props: ['satellite'],
-  data () {
+  components: {
+    MessageLabel,
+  },
+  props: {
+    flowMainData: Object,
+    packageNameBParamsMap: Object,
+  },
+  data() {
     return {
       loading: false,
-      satIdPackageNameBParamsMaps: null,
-      packageNameBParamsMap: {},
       selectedPackageName: '',
-      pkgCodePkgNameMap: {}, // key-pkgCode,value-packageName的Map
       selectedParams: [],
       selectedParamsTree: [],
       selectSearchCondition: '',
-      selectedSearchCondition: ''
+      currentParam: null,
     }
   },
   methods: {
-    handleClick(e) {
-      console.log(e)
-    },
-    /**
-     * 组件显示时触发此事件
-     */
-    async onParamSelectVisible () {
-      /* 组件显示时,勾选已选择的参数 */
-      this.recheckParamTableCheckbox()
-    },
-    /**
-     * 查询用户拥有权限的参数
-     */
-    async queryAuthedParamGroup () {
-      let res = await UserModel.queryAuthedParamGroup()
-      this.satIdPackageNameBParamsMaps = res.data.info
-    },
-    /**
-     * 移除已选参数
-     */
-    removeSelectedParams () {
-      let checkedNodes = this.$refs.selectedParamTree.getCheckedNodes(true, true)
-
-      /* 获取被删除的参数id */
-      let checkedParamId = checkedNodes.map(node => {
-        return node.id
-      })
-
-      /* 将未被移除的参数Nodes组成新的Tree */
-      let selectedParamsTree = []
-      this.selectedParamsTree.forEach((packageNode) => {
-        let paramNodes = []
-        packageNode.children.forEach(paramNode => {
-          if (checkedParamId.indexOf(paramNode.id) === -1) {
-            paramNodes.push(paramNode)
-          }
-        })
-        if (paramNodes.length) {
-          let clonePackageNode = this.$objectUtil.deepClone(packageNode)
-          clonePackageNode.children = []
-          clonePackageNode.children = clonePackageNode.children.concat(paramNodes)
-          selectedParamsTree.push(clonePackageNode)
-        }
-      })
-      this.selectedParamsTree = selectedParamsTree
-
-      /* 删除已选参数ids */
-      checkedNodes.forEach((node) => {
-        let selectedParamIds = this.selectedParams.map(param => {
-          return param.id
-        })
-        let index = selectedParamIds.indexOf(node.id)
-        if (index !== -1) {
-          this.selectedParams.splice(index, 1)
-        }
-      })
-
-      this.recheckParamTableCheckbox()
-    },
-    /**
-     * 清空已选参数
-     */
-    emptySelectedParams () {
-      this.selectedParamsTree = []
-      this.refreshSelectedParams()
-      this.recheckParamTableCheckbox()
-    },
-    /**
-     * 根据已选参数勾选paramTable的checkbox
-     */
-    recheckParamTableCheckbox () {
-      if (!this.$refs.paramTable) {
-        return
+    chooseParam(row) {
+      let newFlowMainData = {}
+      let obj = cloneDeep(Object.values(this.flowMainData)[0])
+      obj.typeId = row.id
+      if (row.customizedParam) {
+        /* 自定义参数，type为111 */
+        newFlowMainData['111'] = obj
+      } else {
+        /* 遥测参数判读规则，type为101 */
+        newFlowMainData['101'] = obj
       }
-      this.$refs.paramTable[0]?.clearSelection()
-      /* 组件显示时,勾选已选择的参数 */
-      let selectedParamIds = this.selectedParams.map(param => param.id)
-      this.$nextTick(() => {
-        this.packageNameBParamsMap[this.selectedPackageName]?.forEach(row => {
-          if (selectedParamIds.includes(row.id)) {
-            this.$refs.paramTable[0].toggleRowSelection(row, true)
-          }
-        })
-      })
+      store.commit('flowManagement/SET_FLOW_MAIN_DATA', newFlowMainData)
     },
-    /**
-     * 父组件获取子组件当前已选择参数
-     */
-    getSelectedParams () {
-      return this.$objectUtil.deepClone(this.selectedParams)
-    },
-    /**
-     * 更新当前已选择参数
-     */
-    refreshSelectedParams () {
-      let selectedParams = []
-      this.selectedParamsTree.forEach(pkgNode => {
-        selectedParams = selectedParams.concat(pkgNode.children.map(paramNode => {
-          return {
-            id: paramNode.id,
-            paraName: paramNode.paraName,
-            procId: paramNode.procId,
-            procDesc: paramNode.procDesc,
-            paraCode: paramNode.paraCode
-          }
-        }))
-      })
-      this.selectedParams = selectedParams
-    },
-    /**
-     * tree 过滤
-     */
-    filterNode (value, data) {
-      return data.label.includes(value)
-    },
-    /**
-     * 查询用户可选择参数
-     */
-    async getParamOptions (satId) {
-      this.packageNameBParamsMap = this.satIdPackageNameBParamsMaps[satId]
-      if (!this.packageNameBParamsMap) {
-        this.$message.warning('您无此卫星参数查询权限！')
-        this.packageNameBParamsMap = {}
-      }
-
-      /* 构造this.pkgCodePkgNameMap */
-      let pkgNameArr = Object.keys(this.packageNameBParamsMap)
-      this.pkgCodePkgNameMap = {}
-      pkgNameArr.forEach(pkgName => {
-        this.pkgCodePkgNameMap[pkgName.substr(0, 2)] = pkgName
-      })
-
-      /* 默认选择第一个遥测包,默认选中的第一个遥测包在el-tabs中没有被选中样式，el-popover与el-tabs结合使用产生的bug */
-      this.selectedPackageName = pkgNameArr[0]
-
-      /* 切换卫星清空已选择参数 */
-      this.selectedParamsTree = []
-      this.selectedParams = []
-    }
   },
   computed: {
-    getParams () {
+    getParams() {
       return (pkgName) => {
         const condition = this.selectSearchCondition.toUpperCase()
         if (!condition) {
           return this.packageNameBParamsMap[pkgName]
         }
 
-        const codeArr = this.packageNameBParamsMap[pkgName].filter(v => v?.paraCode.includes(condition))
-        const nameArr = this.packageNameBParamsMap[pkgName].filter(v => v?.paraName.includes(condition))
+        const codeArr = this.packageNameBParamsMap[pkgName].filter((v) =>
+          v?.paraCode.includes(condition)
+        )
+        const nameArr = this.packageNameBParamsMap[pkgName].filter((v) =>
+          v?.paraName.includes(condition)
+        )
         return uniqBy([...codeArr, ...nameArr], 'id')
       }
-    }
+    },
+    getPkgNameArr() {
+      let arr = Object.keys(this.packageNameBParamsMap)
+      this.selectedPackageName = arr[0]
+      return arr
+    },
   },
-  watch: {
-    satellite: {
-      immediate: true,
-      async handler (newSat, oldSat) {
-        if (!newSat || !newSat.id) {
-          return
-        }
-        /* 清空已选参数 */
-        this.emptySelectedParams()
-
-        /* 清空搜索框的值 */
-        this.selectSearchCondition = ''
-        this.selectedSearchCondition = ''
-
-        /* 获取用户可查询参数 */
-        this.loading = true
-        try {
-          await this.queryAuthedParamGroup()
-          await this.getParamOptions(newSat.id)
-        } finally {
-          this.loading = false
-        }
-      }
-    },
-    /**
-     * 监控Tabs切换，el-tabs中无对应tab切换事件，故监听绑定值来实现
-     */
-    selectedPackageName (newVal, oldVal) {
-      if (this.$refs.paramTable) {
-        this.recheckParamTableCheckbox()
-      }
-    },
-    /**
-     * 已选参数根据参数名称搜索
-     */
-    selectedSearchCondition (val) {
-      this.$refs.selectedParamTree.filter(val.toUpperCase())
-    }
-  }
 }
 </script>
 
 <style lang="scss" rel="stylesheet/scss" scoped>
 .main-container {
-  height: 600px;
   width: 100%;
-  display: flex;
-  flex-wrap: nowrap;
   padding-bottom: 18px;
-
+  .message-label {
+    margin-bottom: 4px;
+    font-size: 14px;
+    height: 30px;
+    line-height: 30px;
+    color: #444;
+  }
   /* 使el-tabs可滚动 */
   /deep/ .el-tabs__nav-scroll {
     overflow-y: scroll;
@@ -298,33 +171,10 @@ export default {
     }
   }
 
-  /* 右侧，已选 遥测包与参数树 */
-  // & > div:nth-of-type(2) {
-  //   width: 40% !important;
-  //   border-left: 3px solid #E4E7ED;
-  //   margin-left: 3px;
-  //   padding-left: 5px;
-
-  //   /deep/ .el-tree {
-  //     height: 500px;
-  //     overflow-y: scroll;
-
-  //     .el-tree-node__label, .el-form-item__label {
-  //       font-size: 12px;
-  //     }
-  //   }
-
-  //   & > div:nth-of-type(2) {
-  //     display: flex;
-  //     justify-content: flex-end;
-  //   }
-  // }
-
   /* 隐藏查询参数中遥测包选择Tab的翻页箭头 */
   /deep/ .el-tabs__nav-prev,
   /deep/ .el-tabs__nav-next {
     display: none;
   }
 }
-
 </style>

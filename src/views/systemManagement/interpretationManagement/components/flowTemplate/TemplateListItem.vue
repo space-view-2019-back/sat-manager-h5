@@ -31,7 +31,7 @@ export default {
   created() {},
   methods: {
     useTemplate() {
-      this.$EventBus.$emit('useTemplate', this.item)
+      this.$EventBus.$emit('handleJudge', this.item)
     },
   },
   computed: {},

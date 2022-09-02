@@ -79,7 +79,6 @@
 
 <script>
 import MessageLabel from 'components/MessageLabel'
-import InstructionModel from 'api/sat-instruction/InstructionModel'
 import { mapState } from 'vuex'
 import store from 'store/store'
 import { cloneDeep } from 'lodash'
@@ -89,13 +88,7 @@ export default {
     MessageLabel,
   },
   props: {
-    satelliteId: {
-      type: Number,
-    },
-    flowMainData: {
-      type: Object,
-      default: false,
-    },
+    flowMainData: Object,
   },
   data() {
     return {
@@ -212,8 +205,8 @@ export default {
 .message-label {
   margin-bottom: 4px;
   font-size: 14px;
-  height: 32px;
-  line-height: 32px;
+  height: 30px;
+  line-height: 30px;
   color: #444;
 }
 .tab-container {

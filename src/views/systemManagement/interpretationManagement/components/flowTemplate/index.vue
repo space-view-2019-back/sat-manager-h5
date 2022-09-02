@@ -3,20 +3,20 @@
     <!-- 1.常用模板 -->
     <TemplateList />
     <!-- 2.已配置规则 -->
-    <ConfigureRuleList />
+    <ConfigTable v-bind="$attrs" />
   </div>
 </template>
 
 <script>
 import TemplateList from './TemplateList'
-import ConfigureRuleList from './ConfigureRuleList'
 import CornerButton from 'components/CornerButton'
+import ConfigTable from './ConfigTable.vue'
 
 export default {
   components: {
     TemplateList,
-    ConfigureRuleList,
     CornerButton,
+    ConfigTable,
   },
   methods: {},
 }

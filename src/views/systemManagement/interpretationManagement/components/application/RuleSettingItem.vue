@@ -63,10 +63,11 @@
           plain
           size="small"
           v-if="item.component === 'InsQueueConfig'"
-          icon="el-icon-plus"
           :loading="isLoading"
           @click="showConfigDialog"
-        ></el-button>
+        >
+          配置
+        </el-button>
         <el-switch
           v-if="item.component === 'switch'"
           v-model="needConfirm"
@@ -80,6 +81,7 @@
       append-to-body
       :visible.sync="dialogVisible"
       :close-on-click-modal="false"
+      :close-on-press-escape="false"
       :show-close="false"
       custom-class="instruction-config-dialog"
     >
@@ -87,7 +89,7 @@
         <flowMainFault :faultInsConfig="faultInsConfig" />
       </div>
       <span slot="footer" class="dialog-footer">
-        <el-button @click="dialogVisible = false">取 消</el-button>
+        <el-button @click="cancelConfig">取 消</el-button>
         <el-button type="primary" @click="confirmConfig">确 定</el-button>
       </span>
     </el-dialog>
@@ -96,7 +98,8 @@
 
 <script>
 import flowMainFault from 'views/systemManagement/interpretationManagement/components/flowMainFault'
-import JudgeConfig from 'api/sat-basic/JudgeConfig'
+import watchRule from 'api/sat-basic/watchRule'
+import { cloneDeep } from 'lodash'
 
 export default {
   components: { flowMainFault },
@@ -117,6 +120,8 @@ export default {
       dialogVisible: false,
       faultInsConfig: [],
       isLoading: false,
+      /* 备份配置，在取消操作时，利用旧数据替换新数据 */
+      faultInsConfigBackup: [],
     }
   },
   computed: {
@@ -170,6 +175,8 @@ export default {
       this.dingTalkOptions = this.currentConfig[0].children
       this.autoHandleOptions = this.currentConfig[2]?.children
       this.faultInsConfig = this.currentConfig[2]?.children[0].config
+      /* 备份一份，取消时利用备份数据 */
+      this.faultInsConfigBackup = cloneDeep(this.faultInsConfig)
     },
     /**
      * 勾选规则类型
@@ -203,10 +210,19 @@ export default {
       this.currentConfig[2].children[1].needConfirm = flag
     },
     /**
+     * 取消配置, 将备份旧数据替换新数据
+     */
+    cancelConfig() {
+      this.currentConfig[2].children[0].config = cloneDeep(this.faultInsConfigBackup)
+      this.faultInsConfig = this.currentConfig[2].children[0].config
+      this.dialogVisible = false
+    },
+    /**
      * 故障指令配置确认
      */
     confirmConfig() {
-      console.log(this.faultInsConfig)
+      /* 替换备份的最新数据 */
+      this.faultInsConfigBackup = cloneDeep(this.faultInsConfig)
       this.dialogVisible = false
     },
     /**
@@ -214,11 +230,14 @@ export default {
      */
     async showConfigDialog() {
       this.isLoading = true
-      /* 这里做一次循环，添加xxxFormulaInfo到config中 */
       let config = this.currentConfig[2].children[0].config
-      await this.getFormulaInfo(config)
-      this.isLoading = false
-      this.dialogVisible = true
+      try {
+        /* 根据公式回显Json */
+        await this.getFormulaInfo(config)
+      } finally {
+        this.dialogVisible = true
+        this.isLoading = false
+      }
     },
     /**
      * 回显故障指令配置中的preFormulaInfo和postFormulaInfo
@@ -228,13 +247,13 @@ export default {
         let e = config[i]
         if (e.type === 'instruction') {
           if (e.preFormula) {
-            let promise = await JudgeConfig.analysisExp(e.preFormula)
+            let promise = await watchRule.analysisExp(e.preFormula)
             if (promise.data.status) {
               e.preFormulaInfo = promise.data.info
             }
           }
           if (e.postFormula) {
-            let promise = await JudgeConfig.analysisExp(e.postFormula)
+            let promise = await watchRule.analysisExp(e.postFormula)
             if (promise.data.status) {
               e.postFormulaInfo = promise.data.info
             }
@@ -243,7 +262,7 @@ export default {
           for (let j = 0; j < e.children.length; j++) {
             const group = e.children[j]
             if (group.preFormula) {
-              let promise = await JudgeConfig.analysisExp(group.preFormula)
+              let promise = await watchRule.analysisExp(group.preFormula)
               if (promise.data.status) {
                 group.preFormulaInfo = promise.data.info
               }

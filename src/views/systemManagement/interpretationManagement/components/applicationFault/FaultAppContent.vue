@@ -65,7 +65,7 @@ import { mapState } from 'vuex'
 import store from 'store/store'
 import FaultInstructionPicker from './FaultInstructionPicker.vue'
 import FaultConditionSetting from './FaultConditionSetting.vue'
-import JudgeConfig from 'api/sat-basic/JudgeConfig'
+import watchRule from 'api/sat-basic/watchRule'
 
 export default {
   components: { FaultInstructionPicker, FaultConditionSetting },
@@ -91,7 +91,6 @@ export default {
       flowMainData: (state) => state.flowManagement.flowMainData,
     }),
     isShowPreCondition() {
-      console.log(this.data)
       if (this.data.type === 'group') {
         return true
       } else if (this.data.type === 'instruction' && this.currentStep === 2) {
@@ -138,12 +137,12 @@ export default {
      * 回显故障指令配置中的preFormulaInfo和postFormulaInfo
      */
     async getFormula(data) {
-      let prePromise = await JudgeConfig.transToExp(data.preFormulaInfo)
+      let prePromise = await watchRule.transToExp(data.preFormulaInfo)
       if (prePromise.data.status) {
         data.preFormula = prePromise.data.info
       }
       if (data.type === 'instruction') {
-        let postPromise = await JudgeConfig.transToExp(data.postFormulaInfo)
+        let postPromise = await watchRule.transToExp(data.postFormulaInfo)
         if (postPromise.data.status) {
           data.postFormula = postPromise.data.info
         }
@@ -151,7 +150,6 @@ export default {
     },
     setInstructionId(data) {
       if (data.type === 'instruction') {
-        data.tempInstructionId = '123'
         data.instructionId = data.tempInstructionId
       }
     },

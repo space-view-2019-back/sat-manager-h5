@@ -24,8 +24,6 @@
 </template>
 <script>
 export default {
-  components: {},
-  mixins: [],
   props: {
     data: Object,
   },
@@ -34,7 +32,6 @@ export default {
       isShowMask: false,
     }
   },
-  watch: {},
   computed: {
     getPreFormula() {
       return this.data.preFormula
@@ -60,8 +57,6 @@ export default {
       this.isShowMask = false
     },
   },
-  created() {},
-  mounted() {},
 }
 </script>
 <style lang="scss" scoped>

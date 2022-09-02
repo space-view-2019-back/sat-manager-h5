@@ -15,7 +15,7 @@
       <flow-branch
         :data="item"
         v-for="item in data.children"
-        :key="item.id"
+        :key="item.fakeId"
       ></flow-branch>
     </div>
     <div class="bottom-h-line"></div>
@@ -44,15 +44,12 @@ import FlowBranch from './FlowBranch'
 export default {
   name: 'FlowRoute',
   components: { FlowBranch },
-  mixins: [],
   props: {
     data: Object,
   },
   data() {
     return {}
   },
-  watch: {},
-  computed: {},
   methods: {
     addBranch() {
       this.$EventBus.$emit('addSiblingBranch', this.data)
@@ -69,8 +66,6 @@ export default {
       }
     },
   },
-  created() {},
-  mounted() {},
 }
 </script>
 <style lang="scss" scoped>

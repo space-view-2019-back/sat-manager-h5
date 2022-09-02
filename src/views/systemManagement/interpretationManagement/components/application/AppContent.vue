@@ -19,7 +19,11 @@
     </div>
     <div class="app-container-content">
       <!-- 选择分类 -->
-      <ChooseCategory v-show="currentStep === 1" :flowMainData="flowMainData" />
+      <ChooseCategory
+        v-show="currentStep === 1"
+        :flowMainData="flowMainData"
+        :packageNameBParamsMap="packageNameBParamsMap"
+      />
       <!-- 条件设置 -->
       <ConditionSetting
         :key="1"
@@ -65,6 +69,7 @@
         type="primary"
         @click="saveFlow"
         v-if="currentStep === currentStepsOptions.length"
+        plain
       >
         保存
       </el-button>
@@ -106,6 +111,7 @@ export default {
       currentStepsOptions: [],
       satIdPackageNameBParamsMaps: null,
       personOptions: [],
+      packageNameBParamsMap: {},
     }
   },
   computed: {
@@ -113,7 +119,7 @@ export default {
       satellite: (state) => state.commonState.satellite,
       currentStep: (state) => state.flowManagement.currentStep,
       cardCount: (state) => state.flowManagement.cardCount,
-      // flowMainData: (state) => state.flowManagement.flowMainData,
+      currentMode: (state) => state.flowManagement.currentMode,
     }),
     getFrontFlowMainData() {
       return Object.values(this.flowMainData)[0]
@@ -137,12 +143,15 @@ export default {
     },
     satellite: {
       async handler(newSat) {
-        if (!newSat || !newSat.id) {
-          return
+        let satelliteId = newSat?.id
+        if (this.currentMode === 'modify' || this.currentMode === 'draft') {
+          /* 卫星变化时，如果当前模式为modify或draft,则请求当前内容的卫星id */
+          satelliteId = Object.values(this.flowMainData)[0]['satelliteId']
         }
+        if (!satelliteId) return
         await this.queryAuthedParamGroup()
-        await this.getParamOptions(newSat.id)
-        await this.getInstructionGroup(newSat.id)
+        await this.getParamOptions(satelliteId)
+        await this.getInstructionGroup(satelliteId)
       },
       immediate: true,
       deep: true,
@@ -218,7 +227,9 @@ export default {
      */
     async queryAuthedParamGroup() {
       let res = await UserModel.queryAuthedParamGroup()
-      this.satIdPackageNameBParamsMaps = res.data.info
+      if (res.data.status) {
+        this.satIdPackageNameBParamsMaps = res.data.info
+      }
     },
     /**
      * 查询用户可选择参数
@@ -230,6 +241,7 @@ export default {
         store.commit('flowManagement/SET_PACKAGE_NAME_TREE', [])
         return
       }
+      this.packageNameBParamsMap = packageNameBParamsMap
       let packageNameTree = []
       Object.keys(packageNameBParamsMap)?.forEach((e) => {
         let newItem = {

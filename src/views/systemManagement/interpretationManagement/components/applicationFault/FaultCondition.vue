@@ -45,7 +45,7 @@
         size="mini"
         type="primary"
         plain
-        @click="addCondition(data.id, 'and')"
+        @click="addCondition(data.fakeId, 'and')"
       >
         且 (AND)
       </el-button>
@@ -54,7 +54,7 @@
         size="mini"
         type="primary"
         plain
-        @click="addCondition(data.id, 'or')"
+        @click="addCondition(data.fakeId, 'or')"
       >
         或 (OR)
       </el-button>
@@ -64,7 +64,7 @@
         class="logic-btns-del"
         size="mini"
         v-if="index !== 0"
-        @click="delCondition(data.id)"
+        @click="delCondition(data.fakeId)"
       >
         删除
       </el-button>
@@ -74,7 +74,7 @@
 
 <script>
 import { mapState } from 'vuex'
-import { conditionPromise } from './templateData.js'
+import { conditionMaps, createCondition } from '../data/basicData'
 
 export default {
   components: {},
@@ -113,13 +113,13 @@ export default {
     },
   },
   created() {
-    Object.keys(conditionPromise.info).forEach((e, index) => {
+    Object.keys(conditionMaps.info).forEach((e, index) => {
       let item = {
         label: e,
         value: e,
         children: [],
       }
-      item.children = conditionPromise.info[e].map((e) => {
+      item.children = conditionMaps.info[e].map((e) => {
         return {
           value: e.code,
           label: e.desc,
@@ -132,9 +132,8 @@ export default {
   },
   methods: {
     initForm() {
-      this.getRuleType(this.data.form.ruleType)
+      this.getTypeAndSize(this.data.form.ruleType)
       this.values = this.data.form.values
-      this.paramSize = this.data.form.paramSize
       this.resendCount = this.data.form.resendCount
     },
     /* 回显参数名级联框 */
@@ -152,14 +151,15 @@ export default {
       })
     },
     /* 回显分类级联框和paramSize */
-    getRuleType(ruleType) {
+    getTypeAndSize(ruleType) {
       if (!ruleType) return
-      Object.values(conditionPromise.info).find((e) => {
+      Object.values(conditionMaps.info).find((e) => {
         let findType = e.find((item) => {
           return item.code === ruleType
         })
         if (findType) {
           this.categoryValue.push(findType.type, findType.code)
+          this.paramSize = findType.paramSize
           return true
         }
       })
@@ -175,7 +175,7 @@ export default {
      */
     changeCategory(value) {
       this.values = []
-      let findItem = conditionPromise.info[value[0]].find((e) => {
+      let findItem = conditionMaps.info[value[0]].find((e) => {
         return e.code === value[1]
       })
       this.paramSize = findItem.paramSize
@@ -197,47 +197,19 @@ export default {
     },
     /**
      * 删除条件
-     * @param {*} id
+     * @param {*} fakeId
      */
-    delCondition(id) {
-      this.$emit('delCondition', id)
+    delCondition(fakeId) {
+      this.$emit('delCondition', fakeId)
     },
     /**
      * 添加条件
-     * @param { String } id 条件id
+     * @param { String } fakeId 条件fakeId
      * @param { 'and'| 'or' } type
      */
-    addCondition(id, logic) {
-      let newCondition = {
-        id: this.$fun.getSnowFlakeId(),
-        type: 'condition',
-        logic: '',
-        isLast: true,
-        form: {
-          paramCode: '',
-          ruleType: '',
-          paramSize: 0,
-          resendCount: 1,
-          values: [],
-        },
-      }
-      this.$emit('addCondition', id, newCondition, logic)
-    },
-    /**
-     * 树结构数据中，往children中增加数据item
-     * @param { Array } treeList  数组
-     */
-    filterEmptyChildren(treeList, item) {
-      if (this.$arrayUtil.isEmpty(treeList)) {
-        return treeList
-      }
-      for (let i = 0; i < treeList.length; i++) {
-        if (treeList[i])
-          if (this.isNotEmpty(treeList[i].children)) {
-            this.filterEmptyChildren(treeList[i].children)
-          }
-      }
-      return treeList
+    addCondition(fakeId, logic) {
+      let newCondition = createCondition()
+      this.$emit('addCondition', fakeId, newCondition, logic)
     },
   },
 }

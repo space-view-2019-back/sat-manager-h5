@@ -24,8 +24,8 @@
 <script>
 import FlowEditorNode from './FlowEditorNode.vue'
 import applicationFault from '../applicationFault'
-import { mapState } from 'vuex'
-import { createInstruction, createGroup, createBranch } from './data.js'
+import { createInstruction, createGroup, createBranch } from '../data/basicData'
+
 export default {
   components: { FlowEditorNode, applicationFault },
   props: {
@@ -34,11 +34,10 @@ export default {
   data() {
     return {}
   },
-  computed: {
-    ...mapState({}),
+  created() {
+    /* 第一个子元素不允许删除，添加isFirstCard字段标记 */
+    this.faultInsConfig[0].isFirstCard = true
   },
-  created() {},
-  watch: {},
   methods: {
     /**
      * 添加分支
@@ -48,7 +47,7 @@ export default {
       newBranch.parentId = item.parentId
       for (let i = 0; i < this.faultInsConfig.length; i++) {
         const element = this.faultInsConfig[i]
-        if (element.id === item.id) {
+        if (element.fakeId === item.fakeId) {
           this.faultInsConfig.splice(i + 1, 0, newBranch)
           break
         }
@@ -59,8 +58,7 @@ export default {
      */
     addSiblingBranch(item) {
       let newGroup = createGroup()
-      newGroup.parentId = item.id
-      console.log(item)
+      newGroup.parentId = item.fakeId
       item.children.push(newGroup)
     },
     /**
@@ -69,7 +67,7 @@ export default {
     delBranch(group) {
       for (let i = 0; i < this.faultInsConfig.length; i++) {
         let element = this.faultInsConfig[i]
-        if (element.id === group.parentId) {
+        if (element.fakeId === group.parentId) {
           if (element.children.length < 3) {
             /* 如果当前分支只有2个group,则清除节点 */
             this.faultInsConfig.splice(i, 1)
@@ -77,7 +75,7 @@ export default {
             /* 如果当前分支只有3个及以上group,则清除当前group */
             for (let j = 0; j < element.children.length; j++) {
               const e = element.children[j]
-              if (e.id === group.id) {
+              if (e.fakeId === group.fakeId) {
                 element.children.splice(j, 1)
               }
             }
@@ -98,7 +96,7 @@ export default {
       let size = tree.length
       for (let i = 0; i < size; i++) {
         let element = tree[i]
-        if (element.id === item.id) {
+        if (element.fakeId === item.fakeId) {
           if (item.type === 'instruction' || item.type === 'branch') {
             /* 如果是操作下加操作 */
             tree.splice(i + 1, 0, newIns)
@@ -123,7 +121,7 @@ export default {
       let size = tree.length
       for (let i = 0; i < size; i++) {
         let element = tree[i]
-        if (element.id === item.id) {
+        if (element.fakeId === item.fakeId) {
           tree.splice(i, 1)
           break
         } else if (element.children.length) {

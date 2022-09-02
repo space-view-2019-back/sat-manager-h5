@@ -6,9 +6,9 @@
     </MessageLabel>
     <!-- 内容详情 -->
     <div class="content-detail">
-      <div class="content-detail-title">详细内容</div>
       <!-- 指令公共前/后判 -->
       <div class="content-detail-instruction-public" v-if="isShowInsPublic">
+        <div class="content-detail-title">详细分类</div>
         <el-radio-group v-model="instructionContent" @change="changeInsContent">
           <el-radio
             v-for="item in instructionContentOptions"
@@ -21,13 +21,21 @@
       </div>
       <!-- 指令私有前/后判 -->
       <div v-if="isShowInsPrivate">
+        <div class="content-detail-title">选择指令</div>
         <instruction-picker
           v-if="satellite"
           :flowMainData="flowMainData"
           :satelliteId="Number(satellite.id)"
         />
       </div>
+      <!-- 参数判读报警 -->
+      <div v-if="isParamAlarm">
+        <div class="content-detail-title">选择参数</div>
+        <param-select v-bind="$attrs" :flowMainData="flowMainData" />
+      </div>
+      <!-- 故障诊断处置 -->
       <div class="content-detail-fault-diagnosis" v-if="isShowFaultDiagnosis">
+        <div class="content-detail-title">故障信息</div>
         <el-form
           :model="errorInfo"
           :rules="rules"
@@ -46,6 +54,9 @@
           </el-form-item>
           <el-form-item label="相关分系统" prop="relatedSystem">
             <el-input v-model="errorInfo.relatedSystem"></el-input>
+          </el-form-item>
+          <el-form-item label="优先级别" prop="priority">
+            <el-input v-model="errorInfo.priority"></el-input>
           </el-form-item>
           <el-form-item label="故障等级">
             <el-select v-model="errorInfo.presetLevel" placeholder="请选择故障等级">
@@ -75,8 +86,8 @@
 
 <script>
 import InstructionPicker from './InstructionPicker.vue'
+import ParamSelect from './ParamSelect.vue'
 import MessageLabel from 'components/MessageLabel'
-
 import authMixin from '@/mixins/authMixin'
 import { mapState } from 'vuex'
 import store from 'store/store'
@@ -84,7 +95,7 @@ import { cloneDeep } from 'lodash'
 
 export default {
   mixins: [authMixin],
-  components: { InstructionPicker, MessageLabel },
+  components: { InstructionPicker, MessageLabel, ParamSelect },
   props: {
     flowMainData: Object,
   },
@@ -104,6 +115,8 @@ export default {
         mainSystem: '',
         /* 相关分系统（数据间逗号隔开）String */
         relatedSystem: '',
+        /* 优先级别 */
+        priority: '',
         /* 预设故障等级（1-灾难性故障 2-关键性故障 3-非主要故障 4-轻度故障） */
         presetLevel: null,
         /* 运管系统故障等级 */
@@ -186,14 +199,21 @@ export default {
       this.instructionContent = Number(firstKey) - 1
       return this.categoryMap[firstKey]
     },
+    /* 满足指令公共类型且id不存在modify模式） */
     isShowInsPublic() {
       let firstKey = Object.keys(this.flowMainData)[0]
-      let insPublicList = ['21', '22', '31', '32', '41', '42']
-      return insPublicList.includes(firstKey)
+      let insPublicList = ['11', '12', '21', '22', '31', '32', '41', '42']
+      return insPublicList.includes(firstKey) && !this.flowMainData[firstKey]['id']
     },
+    /* 类型为指令私有前后判、遥测参数判读规则、自定义参数判读规则时，显示指令可选列表 */
     isShowInsPrivate() {
-      let firstKey = Object.keys(this.flowMainData)[0]
-      return firstKey === '51'
+      let preType = Object.keys(this.flowMainData)[0]
+      return preType === '51'
+    },
+    /*  */
+    isParamAlarm() {
+      let preType = Object.keys(this.flowMainData)[0]
+      return ['101', '111'].includes(preType)
     },
     isShowFaultDiagnosis() {
       let firstKey = Object.keys(this.flowMainData)[0]

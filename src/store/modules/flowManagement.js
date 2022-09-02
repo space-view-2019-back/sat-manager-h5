@@ -15,10 +15,6 @@ export default {
     flowMainData: {},
     /* 是否存在保存但未提交的数据 */
     hasFlowDataDraft: false,
-    /* 前判公式 */
-    frontFormulaDesc: '',
-    /* 后判公式 */
-    backFormulaDesc: '',
     /* 抽屉开关状态 */
     drawerVisible: false,
     /* key-指令类型 value-指令Arr 的Map */
@@ -46,12 +42,6 @@ export default {
     SET_PACKAGE_NAME_TREE: (state, value) => {
       state.packageNameTree = value
     },
-    SET_FRONT_FORMULA_DESC: (state, value) => {
-      state.frontFormulaDesc = value
-    },
-    SET_BACK_FORMULA_DESC: (state, value) => {
-      state.backFormulaDesc = value
-    },
     SET_DRAWER_VISIBLE: (state, value) => {
       state.drawerVisible = value
     },
@@ -61,8 +51,6 @@ export default {
   },
   actions: {
     initData({ commit }) {
-      commit('SET_FRONT_FORMULA_DESC', '')
-      commit('SET_BACK_FORMULA_DESC', '')
       commit('SET_CURRENT_STEP', 1)
       commit('SET_CURRENT_PRIVATE_INS', {})
     },

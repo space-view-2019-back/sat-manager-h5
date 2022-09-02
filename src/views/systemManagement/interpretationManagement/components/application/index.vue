@@ -18,7 +18,7 @@ import AppContent from './AppContent.vue'
 import store from 'store/store'
 import { mapState } from 'vuex'
 import storageUtil from 'utils/storageUtil'
-import JudgeConfig from 'api/sat-basic/JudgeConfig'
+import watchRule from 'api/sat-basic/watchRule'
 
 export default {
   components: { AppContent },
@@ -74,7 +74,7 @@ export default {
      */
     async handleConfirm() {
       let flow = Object.values(this.flowMainData)
-      let promise = await JudgeConfig.saveOrUpdateList(flow)
+      let promise = await watchRule.saveOrUpdateList(flow)
       if (promise.data.status) {
         this.$message.success('提交成功')
         this.$refs.drawer.closeDrawer()

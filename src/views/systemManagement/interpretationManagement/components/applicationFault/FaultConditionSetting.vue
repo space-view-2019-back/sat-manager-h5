@@ -57,8 +57,8 @@
 import FaultBranch from './FaultBranch.vue'
 import _ from 'lodash'
 import { mapState } from 'vuex'
-import store from 'store/store'
-import JudgeConfig from 'api/sat-basic/JudgeConfig'
+import watchRule from 'api/sat-basic/watchRule'
+import { createBranchCondition } from '../data/basicData'
 
 export default {
   components: { FaultBranch },
@@ -96,6 +96,9 @@ export default {
     getDelAble() {
       return this.data?.children.length === 1 && this.data?.children[0].type === 'branch'
     },
+    /**
+     * 公式预览
+     */
     getFormulaPreviewContent() {
       if (this.label === 'pre') {
         return this.preFormulaPreviewContent
@@ -122,13 +125,13 @@ export default {
      * 根部添加分支
      */
     addRootBranch(logic) {
-      let copyData = _.cloneDeep(this.data)
-      copyData.logic = logic
-      copyData.isLast = false
-      let newBranchRoot = this.createRandomConditionOrBranch('branch', false)
-      let newBranch = this.createRandomConditionOrBranch('branch', true)
-      newBranchRoot.children.push(copyData)
-      newBranchRoot.children.push(newBranch)
+      let oldData = _.cloneDeep(this.data)
+      oldData.logic = logic
+      oldData.isLast = false
+      let newBranchRoot = createBranchCondition()
+      let newBranch = createBranchCondition()
+      newBranchRoot.children = []
+      newBranchRoot.children.push(oldData, newBranch)
       if (this.label === 'pre') {
         this.conditionData['preFormulaInfo'] = newBranchRoot
       } else if (this.label === 'post') {
@@ -138,23 +141,23 @@ export default {
     /**
      * 添加条件
      */
-    addCondition(id, content, logic) {
-      this.addConditionAction(this.data.children, id, content, logic)
+    addCondition(fakeId, content, logic) {
+      this.addConditionAction(this.data.children, fakeId, content, logic)
     },
     /**
      * 添加条件行为
      */
-    addConditionAction(tree, id, content, logic) {
+    addConditionAction(tree, fakeId, content, logic) {
       let newItem = null
       newItem = tree.find((item, index) => {
-        if (item.id === id && item.type !== 'branch') {
+        if (item.fakeId === fakeId && item.type !== 'branch') {
           item.logic = logic
           item.isLast = false
           tree.splice(index + 1, 0, content)
           return true
         } else if (item.type === 'branch' && item.children?.length) {
-          newItem = this.addConditionAction(item.children, id, content, logic)
-          if (newItem?.id) {
+          newItem = this.addConditionAction(item.children, fakeId, content, logic)
+          if (newItem?.fakeId) {
             return true
           }
         }
@@ -164,30 +167,30 @@ export default {
     /**
      * 删除条件
      */
-    delCondition(id) {
-      let newTree = this.filterData(this.data.children, id)
+    delCondition(fakeId) {
+      let newTree = this.filterData(this.data.children, fakeId)
       this.data.children = newTree
     },
     /**
      * 最外层添加分支，将上边已设条件括起来并添加一个分支
      */
-    addBranch(id, content, logic) {
-      this.addBranchAction(this.data.children, id, content, logic)
+    addBranch(fakeId, content, logic) {
+      this.addBranchAction(this.data.children, fakeId, content, logic)
     },
     /**
      * 添加分支行为
      */
-    addBranchAction(tree, id, content, logic) {
+    addBranchAction(tree, fakeId, content, logic) {
       let newItem = null
       newItem = tree.find((item, index) => {
-        if (item.id === id) {
+        if (item.fakeId === fakeId) {
           item.logic = logic
           item.isLast = false
           tree.splice(index + 1, 0, content)
           return true
         } else if (item.children?.length) {
-          newItem = this.addBranchAction(item.children, id, content, logic)
-          if (newItem?.id) {
+          newItem = this.addBranchAction(item.children, fakeId, content, logic)
+          if (newItem?.fakeId) {
             return true
           }
         }
@@ -197,16 +200,16 @@ export default {
     /**
      * 删除分支
      */
-    delBranch(id) {
-      let newTree = this.filterData(this.data.children, id)
+    delBranch(fakeId) {
+      let newTree = this.filterData(this.data.children, fakeId)
       this.data.children = newTree
     },
     /**
      * 过滤条件或分支
      */
-    filterData(data, id) {
+    filterData(data, fakeId) {
       var newData = data.filter((item, index) => {
-        if (item.id !== id) {
+        if (item.fakeId !== fakeId) {
           return true
         } else {
           //找到要删除的item,item必须大于0才允许删除
@@ -220,41 +223,10 @@ export default {
       })
       newData.forEach((item) => {
         if (item.children) {
-          item.children = this.filterData(item.children, id)
+          item.children = this.filterData(item.children, fakeId)
         }
       })
       return newData
-    },
-    /**
-     * 创建随机条件或分支
-     * @param { 'condition' | 'branch' } type
-     */
-    createRandomConditionOrBranch(type, hasChild) {
-      let newCondition = {
-        id: this.$fun.getSnowFlakeId(),
-        type: 'condition',
-        logic: '',
-        isLast: true,
-        form: {
-          paramCode: '',
-          ruleType: '',
-          paramSize: 0,
-          resendCount: 1,
-          values: [],
-        },
-      }
-      if (type === 'condition') {
-        return newCondition
-      } else {
-        return {
-          id: this.$fun.getSnowFlakeId(),
-          type,
-          form: null,
-          logic: '',
-          isLast: true,
-          children: hasChild ? [newCondition] : [],
-        }
-      }
     },
     /**
      * 公式预览，如果是编辑状态，创建组件时执行一次
@@ -262,15 +234,13 @@ export default {
     async formulaPreview() {
       this.loading = true
       try {
-        let promise = await JudgeConfig.transToExp(this.data)
+        let promise = await watchRule.transToExp(this.data)
         if (promise.data.status) {
           let formulaStr = promise.data.info
           if (this.label === 'pre') {
             this.preFormulaPreviewContent = formulaStr
-            // this.conditionData.preFormula = formulaStr
           } else {
             this.postFormulaPreviewContent = formulaStr
-            // this.conditionData.postFormula = formulaStr
           }
         }
       } finally {

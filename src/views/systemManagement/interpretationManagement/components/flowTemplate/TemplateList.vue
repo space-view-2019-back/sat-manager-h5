@@ -82,7 +82,7 @@ export default {
   background-color: rgb(245, 246, 247);
   border-radius: 5px;
   box-shadow: 0px 2px 2px 1px rgba(0, 0, 0, 0.02);
-  padding: 10px;
+  padding: 4px;
   &-title {
     color: #444;
     font-size: 18px;
@@ -91,8 +91,23 @@ export default {
   }
   &-list {
     display: flex;
-    flex-wrap: wrap;
+    overflow-x: scroll;
     align-items: center;
+    padding-bottom: 6px;
+    &::-webkit-scrollbar {
+      height: 8px;
+      background-color: #f5f5f5;
+      display: unset !important;
+    }
+    /* 滚动槽 */
+    &::-webkit-scrollbar-track {
+      border-radius: 5px;
+    }
+    /* 滚动条滑块 */
+    &::-webkit-scrollbar-thumb {
+      border-radius: 5px;
+      background: rgba(0, 0, 0, 0.1);
+    }
   }
 }
 </style>

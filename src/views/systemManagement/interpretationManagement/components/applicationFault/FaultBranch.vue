@@ -1,6 +1,6 @@
 <template>
   <div class="branch-container">
-    <div v-for="(item, index) in data.children" :key="item.id">
+    <div v-for="(item, index) in data.children" :key="item.fakeId">
       <!-- 条件 -->
       <FaultCondition
         v-if="item.type === 'condition'"
@@ -23,7 +23,7 @@
             size="mini"
             type="primary"
             plain
-            @click="addBranch(item.id, 'and')"
+            @click="addBranch(item.fakeId, 'and')"
           >
             且 (AND)
           </el-button>
@@ -32,7 +32,7 @@
             size="mini"
             type="primary"
             plain
-            @click="addBranch(item.id, 'or')"
+            @click="addBranch(item.fakeId, 'or')"
           >
             或 (OR)
           </el-button>
@@ -42,7 +42,7 @@
             class="logic-btns-del"
             size="mini"
             v-if="index !== 0"
-            @click="delBranch(item.id)"
+            @click="delBranch(item.fakeId)"
           >
             删除
           </el-button>
@@ -55,6 +55,8 @@
 <script>
 import FaultCondition from './FaultCondition.vue'
 import _ from 'lodash'
+import { createBranchCondition } from '../data/basicData'
+
 export default {
   components: {
     FaultBranch: () => import('./FaultBranch'),
@@ -66,43 +68,13 @@ export default {
   data() {
     return {}
   },
-  computed: {},
-  mounted() {},
-  beforeDestroy() {},
   methods: {
-    addBranch(id, logic) {
-      let newBranch = this.createRandomConditionOrBranch('branch')
-      let newCondition = this.createRandomConditionOrBranch('condition')
-      newBranch.children = []
-      newBranch.children.push(newCondition)
-      this.$emit('addBranch', id, newBranch, logic)
+    addBranch(fakeId, logic) {
+      let newBranch = createBranchCondition()
+      this.$emit('addBranch', fakeId, newBranch, logic)
     },
-    delBranch(id) {
-      this.$emit('delBranch', id)
-    },
-    /**
-     * 创建随机条件或分支
-     * @param { 'condition' | 'branch' } type
-     */
-    createRandomConditionOrBranch(type) {
-      let snowId = this.$fun.getSnowFlakeId()
-      let newItem = {
-        id: snowId,
-        type,
-        form: null,
-        logic: '',
-        isLast: true,
-      }
-      if (type === 'condition') {
-        newItem.form = {
-          paramCode: '',
-          ruleType: '',
-          paramSize: 0,
-          resendCount: 1,
-          values: [],
-        }
-      }
-      return newItem
+    delBranch(fakeId) {
+      this.$emit('delBranch', fakeId)
     },
   },
 }

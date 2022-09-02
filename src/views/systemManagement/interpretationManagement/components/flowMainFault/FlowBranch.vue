@@ -7,7 +7,7 @@
       <flow-editor-node
         v-for="item in data.children"
         :data="item"
-        :key="item.id"
+        :key="item.fakeId"
       ></flow-editor-node>
     </div>
     <div class="bottom-v-line"></div>
@@ -21,18 +21,12 @@ export default {
     FlowEditorNode: () => import('./FlowEditorNode'),
     FlowCondition: () => import('./FlowCondition'),
   },
-  mixins: [],
   props: {
     data: Object,
   },
   data() {
     return {}
   },
-  watch: {},
-  computed: {},
-  methods: {},
-  created() {},
-  mounted() {},
 }
 </script>
 <style lang="scss" scoped></style>

@@ -79,9 +79,6 @@
 
 <script>
 import MessageLabel from 'components/MessageLabel'
-import InstructionModel from 'api/sat-instruction/InstructionModel'
-import store from 'store/store'
-import { cloneDeep } from 'lodash'
 import { mapState } from 'vuex'
 
 export default {
@@ -123,7 +120,6 @@ export default {
     /* 等加载完数据再查询 */
     getCurrentInsShow() {
       let insId = this.data.tempInstructionId
-      console.log(insId)
       if (!insId) return
       let results = []
       Object.values(this.insTypeInsListMap).forEach((insList) => {
@@ -154,6 +150,10 @@ export default {
         this.getInstructionGroup(newValue)
       },
     },
+  },
+  created() {
+    /* 初始化时，新增tempInstructionId用于预览和回显 */
+    this.data.tempInstructionId = this.data.instructionId
   },
   methods: {
     /**

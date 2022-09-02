@@ -4,7 +4,7 @@
       <div class="larkflow-steps-empty-card">
         <i
           class="el-icon-close filter-close"
-          v-if="data.id !== '1'"
+          v-if="!data.isFirstCard"
           @click.stop="delCard"
         ></i>
         <div class="larkflow-card-title">标题</div>
@@ -60,8 +60,6 @@
 <script>
 import { mapState } from 'vuex'
 export default {
-  components: {},
-  mixins: [],
   props: {
     data: Object,
   },
@@ -101,7 +99,6 @@ export default {
   },
   methods: {
     handleCard() {
-      console.log(this.data)
       this.$EventBus.$emit('showApplicationFault', this.data)
     },
     delCard() {
@@ -119,9 +116,6 @@ export default {
       }
     },
   },
-  created() {},
-  mounted() {},
-  beforeDestroy() {},
 }
 </script>
 <style lang="scss" scoped>

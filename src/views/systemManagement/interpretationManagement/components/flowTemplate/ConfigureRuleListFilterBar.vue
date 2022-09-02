@@ -35,7 +35,6 @@ export default {
   methods: {
     addTag() {
       let snowId = globalFunction.getSnowFlakeId()
-      console.log(snowId);
       this.arr.push({
         id: snowId,
         name: snowId
