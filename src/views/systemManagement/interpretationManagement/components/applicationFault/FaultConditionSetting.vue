@@ -1,6 +1,6 @@
 <template>
   <div class="condition-setting">
-    <FaultBranch
+    <Branch
       :data="getData"
       @addCondition="addCondition"
       @delCondition="delCondition"
@@ -54,14 +54,14 @@
 </template>
 
 <script>
-import FaultBranch from './FaultBranch.vue'
+import Branch from '../application/Branch.vue'
 import _ from 'lodash'
 import { mapState } from 'vuex'
 import watchRule from 'api/sat-basic/watchRule'
 import { createBranchCondition } from '../data/basicData'
 
 export default {
-  components: { FaultBranch },
+  components: { Branch },
   props: {
     conditionData: Object,
     label: String,

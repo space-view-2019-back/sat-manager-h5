@@ -7,7 +7,7 @@
       </span>
     </MessageLabel>
     <el-tabs
-      v-loading="isLoading"
+      v-loading="loading"
       element-loading-text="拼命加载中..."
       class="tab-container"
       tab-position="left"
@@ -89,10 +89,10 @@ export default {
   },
   props: {
     flowMainData: Object,
+    loading: Boolean,
   },
   data() {
     return {
-      isLoading: false,
       /* 指令类型Arr */
       insTypes: [],
       /* 当前选择的指令类型 */

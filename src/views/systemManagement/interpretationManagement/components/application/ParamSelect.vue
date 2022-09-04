@@ -2,16 +2,16 @@
   <div class="main-container">
     <MessageLabel class="message-label">
       <span>已选择参数:&nbsp;</span>
-      <!-- <span v-show="getParamShow">
+      <span v-show="getParamShow">
         {{ getCurrentParamDetail }}
-      </span> -->
+      </span>
     </MessageLabel>
     <el-tabs
       v-model="selectedPackageName"
       v-loading="loading"
-      style="height: 500px; overflow-y: scroll"
       tab-position="left"
     >
+    <!-- style="height: 500px; overflow-y: scroll;" -->
       <el-tab-pane
         v-for="pkgName in getPkgNameArr"
         :key="pkgName"
@@ -30,8 +30,7 @@
           <el-table
             ref="paramTable"
             :data="getParams(pkgName)"
-            :height="460"
-            fit
+            :height="440"
             size="mini"
           >
             <el-table-column label="参数代号" prop="paraCode" width="80" />
@@ -39,7 +38,7 @@
               label="参数名称"
               prop="paraName"
               show-overflow-tooltip
-              width="210"
+              width="190"
             />
             <el-table-column label="操作" width="80">
               <template slot-scope="scope">
@@ -72,10 +71,10 @@ export default {
   props: {
     flowMainData: Object,
     packageNameBParamsMap: Object,
+    loading: Boolean,
   },
   data() {
     return {
-      loading: false,
       selectedPackageName: '',
       selectedParams: [],
       selectedParamsTree: [],
@@ -83,8 +82,12 @@ export default {
       currentParam: null,
     }
   },
+  created() {
+    this.loading = true
+  },
   methods: {
     chooseParam(row) {
+      this.currentParam = row
       let newFlowMainData = {}
       let obj = cloneDeep(Object.values(this.flowMainData)[0])
       obj.typeId = row.id
@@ -105,12 +108,11 @@ export default {
         if (!condition) {
           return this.packageNameBParamsMap[pkgName]
         }
-
         const codeArr = this.packageNameBParamsMap[pkgName].filter((v) =>
-          v?.paraCode.includes(condition)
+          v?.paraCode.includes(condition),
         )
         const nameArr = this.packageNameBParamsMap[pkgName].filter((v) =>
-          v?.paraName.includes(condition)
+          v?.paraName.includes(condition),
         )
         return uniqBy([...codeArr, ...nameArr], 'id')
       }
@@ -119,6 +121,25 @@ export default {
       let arr = Object.keys(this.packageNameBParamsMap)
       this.selectedPackageName = arr[0]
       return arr
+    },
+    getParamShow() {
+      let paramId = Object.values(this.flowMainData)[0]['typeId']
+      if (!paramId) return
+      return Object.values(this.packageNameBParamsMap).find((e) => {
+        let res = e.find((item) => {
+          return item.id === paramId
+        })
+        if (res) {
+          this.currentParam = res
+          store.commit('flowManagement/SET_CURRENT_PARAM', res)
+          return true
+        }
+      })
+    },
+    getCurrentParamDetail() {
+      if (this.currentParam) {
+        return `${this.currentParam['paraCode']} - ${this.currentParam['paraName']}`
+      }
     },
   },
 }
@@ -135,11 +156,18 @@ export default {
     line-height: 30px;
     color: #444;
   }
-  /* 使el-tabs可滚动 */
+  .el-tabs {
+    height: 480px;
+  }
   /deep/ .el-tabs__nav-scroll {
     overflow-y: scroll;
   }
-
+  /deep/ .el-tabs__header {
+    width: 180px !important;
+  }
+  /deep/ .el-tabs__content {
+    width: 360px !important;
+  }
   /* 取消el-tabs padding */
   /deep/ .el-tabs__nav-wrap {
     padding: 0 !important;
@@ -148,27 +176,6 @@ export default {
   /* 设置elTabsItem字体大小 */
   /deep/ .el-tabs__item {
     font-size: 12px;
-  }
-
-  /* 左侧，遥测包及参数选择 */
-  & > div:nth-of-type(1) {
-    width: 100%;
-    display: flex;
-    flex-wrap: nowrap;
-    flex-shrink: 0;
-
-    /deep/ .el-tabs__header {
-      width: 30%;
-      overflow-y: hidden;
-    }
-
-    /deep/ .el-tabs__content {
-      width: 70%;
-
-      .el-input {
-        width: 60%;
-      }
-    }
   }
 
   /* 隐藏查询参数中遥测包选择Tab的翻页箭头 */

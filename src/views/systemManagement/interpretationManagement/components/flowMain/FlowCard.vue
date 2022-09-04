@@ -5,13 +5,16 @@
         class="larkflow-steps-empty-card"
         :class="{ activeCard: isActiveCard, validatePass: getValidatePass }"
       >
-        <div class="larkflow-steps-empty-card-title">{{ getHandleTypeLabel }}</div>
+        <div class="larkflow-steps-empty-card-title">
+          {{ getHandleTypeLabel }}
+        </div>
         <!-- 有数据时，显示数据内容 -->
         <div class="larkflow-steps-card-area" v-if="getValidatePass">
           <!-- 1. 选择分类 -->
           <div class="step-category" v-if="index === 0">
             <span>{{ getCategoryDesc }}</span>
             <span>{{ getInsDetail }}</span>
+            <span>{{ getParamDetail }}</span>
           </div>
           <!-- 2. 条件 -->
           <div class="step-front-condition" v-if="index === 1">
@@ -25,7 +28,7 @@
                 <el-tag
                   v-for="(item, index) in getFrontSuccessHandleTags"
                   type="success"
-                  style="margin-left: 4px"
+                  style="margin-left: 4px;"
                   :key="index"
                 >
                   {{ item }}
@@ -38,7 +41,7 @@
                 <el-tag
                   v-for="(item, index) in getFrontFailHandleTags"
                   type="success"
-                  style="margin-left: 4px"
+                  style="margin-left: 4px;"
                   :key="index"
                 >
                   {{ item }}
@@ -58,7 +61,7 @@
                 <el-tag
                   v-for="(item, index) in getBackSuccessHandleTags"
                   type="success"
-                  style="margin-left: 4px"
+                  style="margin-left: 4px;"
                   :key="index"
                 >
                   {{ item }}
@@ -71,7 +74,7 @@
                 <el-tag
                   v-for="(item, index) in getBackFailHandleTags"
                   type="success"
-                  style="margin-left: 4px"
+                  style="margin-left: 4px;"
                   :key="index"
                 >
                   {{ item }}
@@ -108,7 +111,13 @@ export default {
       insFlag: true,
       intDetailFlag: true,
       stepLabelMap: {
-        5: ['指令选择', '指令前判配置', '指令前判处置', '指令后判配置', '指令后判处置'],
+        5: [
+          '指令选择',
+          '指令前判配置',
+          '指令前判处置',
+          '指令后判配置',
+          '指令后判处置',
+        ],
         3: ['选择分类', '条件设置', '设置规则'],
       },
       categoryMap: {
@@ -120,7 +129,7 @@ export default {
         61: '故障指令私有前/后判',
         71: '故障指令组私有前/后判',
         101: '遥测参数判读规则',
-        102: '自定义参数判读规则',
+        111: '自定义参数判读规则',
         201: '故障判读规则',
       },
     }
@@ -130,6 +139,7 @@ export default {
       cardCount: (state) => state.flowManagement.cardCount,
       currentStep: (state) => state.flowManagement.currentStep,
       currentPrivateIns: (state) => state.flowManagement.currentPrivateIns,
+      currentParam: (state) => state.flowManagement.currentParam,
     }),
     /* 获取分类描述 */
     getCategoryDesc() {
@@ -143,6 +153,13 @@ export default {
         return `已选指令： ${this.currentPrivateIns['code']} - ${this.currentPrivateIns['name']}`
       }
     },
+    /* 获取参数详情 */
+    getParamDetail() {
+      let preType = Object.keys(this.records)[0]
+      if ((preType == 101 || preType == 111) && this.currentParam['paraCode']) {
+        return `已选参数： ${this.currentParam['paraCode']} - ${this.currentParam['paraName']}`
+      }
+    },
     /* 获取前判公式 */
     getFrontFormula() {
       let formula = Object.values(this.records)[0]['formula']
@@ -150,7 +167,9 @@ export default {
     },
     /* 获取前判处置 */
     getFrontSuccessHandleTags() {
-      let successHandleConfig = Object.values(this.records)[0]['successHandleConfig']
+      let successHandleConfig = Object.values(this.records)[0][
+        'successHandleConfig'
+      ]
       let tagNameArr = []
       successHandleConfig.forEach((e) => {
         if (e.selected) {
@@ -160,7 +179,9 @@ export default {
       return tagNameArr
     },
     getBackSuccessHandleTags() {
-      let successHandleConfig = Object.values(this.records)[1]['successHandleConfig']
+      let successHandleConfig = Object.values(this.records)[1][
+        'successHandleConfig'
+      ]
       let tagNameArr = []
       successHandleConfig.forEach((e) => {
         if (e.selected) {

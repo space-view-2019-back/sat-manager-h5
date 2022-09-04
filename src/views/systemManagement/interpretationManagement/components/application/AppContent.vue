@@ -22,6 +22,7 @@
       <ChooseCategory
         v-show="currentStep === 1"
         :flowMainData="flowMainData"
+        :loading="loading"
         :packageNameBParamsMap="packageNameBParamsMap"
       />
       <!-- 条件设置 -->
@@ -60,6 +61,7 @@
       </el-button>
       <el-button
         @click="forwardStep(true, currentStep)"
+        :loading="formulaLoading"
         v-show="currentStep < currentStepsOptions.length"
         type="primary"
       >
@@ -93,6 +95,7 @@ import ConditionSetting from './ConditionSetting.vue'
 import RuleSetting from './RuleSetting.vue'
 import { mapState } from 'vuex'
 import store from 'store/store'
+import watchRule from 'api/sat-basic/watchRule'
 
 export default {
   components: { ChooseCategory, ConditionSetting, RuleSetting },
@@ -111,6 +114,7 @@ export default {
       currentStepsOptions: [],
       satIdPackageNameBParamsMaps: null,
       personOptions: [],
+      formulaLoading: false,
       packageNameBParamsMap: {},
     }
   },
@@ -149,9 +153,14 @@ export default {
           satelliteId = Object.values(this.flowMainData)[0]['satelliteId']
         }
         if (!satelliteId) return
-        await this.queryAuthedParamGroup()
-        await this.getParamOptions(satelliteId)
-        await this.getInstructionGroup(satelliteId)
+        this.loading = true
+        try {
+          await this.queryAuthedParamGroup()
+          await this.getParamOptions(satelliteId)
+          await this.getInstructionGroup(satelliteId)
+        } finally {
+          this.loading = false
+        }
       },
       immediate: true,
       deep: true,
@@ -200,9 +209,9 @@ export default {
      * 点击step，跳转到步骤，并存储步骤
      */
     jumpStep(index) {
-      this.updateScrollTop(index)
-      let currentStep = index + 1
-      store.commit('flowManagement/SET_CURRENT_STEP', currentStep)
+      // this.updateScrollTop(index)
+      // let currentStep = index + 1
+      // store.commit('flowManagement/SET_CURRENT_STEP', currentStep)
     },
     /**
      * 更新滚动条位置
@@ -211,16 +220,52 @@ export default {
       this.$EventBus.$emit('updateScrollTop', index)
     },
     /**
-     * 控制上一步下一步
+     * 控制上一步下一步，下一步时需要校检公式是否规范
      * @param {Boolean} isForward
      */
-    forwardStep(isForward, currentStep) {
+    async forwardStep(isForward, currentStep) {
       if (isForward && currentStep < this.currentStepsOptions.length) {
-        store.commit('flowManagement/SET_CURRENT_STEP', ++currentStep)
+        let checkStatus = await this.previewFormulaInfo(currentStep)
+        checkStatus && store.commit('flowManagement/SET_CURRENT_STEP', ++currentStep)
       } else if (!isForward && this.currentStep > 1) {
         store.commit('flowManagement/SET_CURRENT_STEP', --currentStep)
       }
       this.updateScrollTop(currentStep - 1)
+    },
+    /**
+     * 公式预览，如果失败不进行下一步
+     */
+    async previewFormulaInfo(currentStep) {
+      if (!(currentStep === 2 || currentStep === 4)) return true
+      let judgeObj
+      if (currentStep === 2) {
+        judgeObj = Object.values(this.flowMainData)[0]
+      } else if (currentStep === 4) {
+        judgeObj = Object.values(this.flowMainData)[1]
+      }
+      let formula = await this.formulaPreview(judgeObj.formulaInfo)
+      if (formula) {
+        judgeObj.formula = formula
+        return true
+      } else {
+        this.$message.warning('请检查公式配置')
+        return false
+      }
+    },
+    /**
+     * 公式预览
+     */
+    async formulaPreview(formulaInfo) {
+      this.formulaLoading = true
+      try {
+        let promise = await watchRule.transToExp(formulaInfo)
+        if (promise.data.status) {
+          let formulaStr = promise.data.info
+          return formulaStr
+        }
+      } finally {
+        this.formulaLoading = false
+      }
     },
     /**
      * 查询用户拥有权限的参数
@@ -289,6 +334,7 @@ export default {
       background-color: rgba(229, 229, 229, 1);
       color: rgba(128, 128, 128, 1);
       border: none;
+      cursor: default !important;
     }
     .isActive {
       background-color: #409eff;
@@ -310,7 +356,7 @@ export default {
   }
   &-content {
     height: calc(100vh - 210px);
-    padding: 0 20px;
+    padding: 0 20px 10px;
     overflow: scroll;
   }
   .app-container-footer {

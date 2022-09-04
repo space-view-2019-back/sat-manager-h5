@@ -25,6 +25,7 @@
         <instruction-picker
           v-if="satellite"
           :flowMainData="flowMainData"
+          v-bind="$attrs"
           :satelliteId="Number(satellite.id)"
         />
       </div>

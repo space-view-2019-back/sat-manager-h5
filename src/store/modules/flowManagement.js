@@ -7,6 +7,8 @@ export default {
     currentStep: 1,
     /* 当前私有指令 */
     currentPrivateIns: {},
+    /* 当前参数 */
+    currentParam: {},
     /* 当前模式：create-新建、draft-草稿、modify-编辑 */
     currentMode: '',
     /* 参数树 */
@@ -29,6 +31,9 @@ export default {
     },
     SET_CURRENT_PRIVATE_INS: (state, value) => {
       state.currentPrivateIns = value
+    },
+    SET_CURRENT_PARAM: (state, value) => {
+      state.currentParam = value
     },
     SET_CURRENT_MODE: (state, value) => {
       state.currentMode = value
@@ -53,6 +58,7 @@ export default {
     initData({ commit }) {
       commit('SET_CURRENT_STEP', 1)
       commit('SET_CURRENT_PRIVATE_INS', {})
+      commit('SET_CURRENT_PARAM', {})
     },
   },
   getters: {},

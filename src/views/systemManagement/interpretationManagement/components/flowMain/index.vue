@@ -29,12 +29,25 @@
       :icons="['/png/back.png']"
       :click-event-names="['goTemplate']"
     />
+    <!-- 确认退出对话框 -->
+    <el-dialog
+      title="提示"
+      :visible.sync="dialogVisible"
+      >
+      <span>是否保存当前编辑内容</span>
+      <span slot="footer" class="dialog-footer">
+        <el-button @click="discardFlow">不保存</el-button>
+        <el-button type="primary" @click="saveFlow">保 存</el-button>
+      </span>
+    </el-dialog>
   </div>
 </template>
 <script>
 import CornerButton from 'components/CornerButton'
 import Application from '../application/index.vue'
 import { mapState } from 'vuex'
+import store from 'store/store'
+import storageUtil from 'utils/storageUtil'
 import FlowCard from './FlowCard.vue'
 
 export default {
@@ -43,6 +56,7 @@ export default {
   data() {
     return {
       records: [],
+      dialogVisible: false
     }
   },
   computed: {
@@ -50,6 +64,7 @@ export default {
       cardCount: (state) => state.flowManagement.cardCount,
       flowMainData: (state) => state.flowManagement.flowMainData,
       drawerVisible: (state) => state.flowManagement.drawerVisible,
+      userId: (state) => state.user.id,
       /* 避免抽屉打开时，遮挡住卡片 */
       getCardMoveStatus() {
         if (this.drawerVisible && this.$refs.rootNodeWrap) {
@@ -72,8 +87,27 @@ export default {
   },
   methods: {
     goTemplate() {
+      this.dialogVisible = true
+    },
+    /**
+     * 不保存内容
+     */
+    discardFlow() {
+      this.dialogVisible = false
       this.$emit('goTemplate')
     },
+    /**
+     * 保存编辑内容
+     */
+    saveFlow() {
+      this.dialogVisible = false
+      let flow = storageUtil.getLocalStorage('flow') || {}
+      flow[this.userId] = this.flowMainData
+      storageUtil.setLocalStorage('flow', flow)
+      store.commit('flowManagement/SET_HAS_FLOW_DATA_DRAFT', true)
+      this.$emit('goTemplate')
+      this.$message.success('保存成功！')
+    }
   },
   created() {},
   mounted() {},
@@ -105,6 +139,13 @@ export default {
   &::-webkit-scrollbar-thumb {
     border-radius: 5px;
     background: rgba(0, 0, 0, 0.1);
+  }
+  .el-dialog {
+    width: 30%;
+    max-width: 500px;
+    .el-dialog__body {
+      padding: 10px 20px;
+    }
   }
   .root-node-wrap {
     display: flex;

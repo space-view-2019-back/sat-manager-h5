@@ -68,7 +68,6 @@ export default {
   &-detail {
     color: rgba(112, 112, 112, 1);
     font-size: 14px;
-    line-height: 14px;
     font-weight: 400;
     overflow: hidden;
     text-overflow: ellipsis;

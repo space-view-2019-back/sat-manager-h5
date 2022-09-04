@@ -157,7 +157,7 @@ export default {
      * 点击step，跳转到步骤，并存储步骤
      */
     jumpStep(index) {
-      this.currentStep = index + 1
+      // this.currentStep = index + 1
     },
     /**
      * 控制上一步下一步
@@ -189,6 +189,7 @@ export default {
       background-color: rgba(229, 229, 229, 1);
       color: rgba(128, 128, 128, 1);
       border: none;
+      cursor: default !important;
     }
     .isActive {
       background-color: #409eff;
@@ -210,7 +211,7 @@ export default {
   }
   &-content {
     height: calc(100vh - 210px);
-    padding: 0 20px;
+    padding: 0 20px 10px;
     overflow: scroll;
   }
   .app-container-footer {
