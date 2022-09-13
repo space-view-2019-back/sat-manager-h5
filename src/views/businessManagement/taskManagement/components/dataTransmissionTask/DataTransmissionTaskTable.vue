@@ -1,35 +1,45 @@
 <template>
   <div class="main-container">
     <u-table
+      class="task-table"
       ref="taskTable"
       :border="false"
       :data="table.data"
       :height="getTableHeight"
+      fit
       beautifyTable
-      fit show-body-overflow="tooltip" size="small"
+      show-body-overflow="tooltip"
+      size="small"
       stripe>
       <u-table-column align="center" label="序号" type="index" width="55"/>
+      <u-table-column align="center" label="任务代号" min-width="110" prop="code"/>
       <u-table-column align="center" label="所属卫星" min-width="105" prop="satellite.cnName"/>
+      <u-table-column align="center" label="任务圈号" min-width="60">
+        <template slot-scope="{row}">
+          <span v-if="!row.periodNum" v-text="'-'" style="color: grey"/>
+          {{ row.periodNum }}
+        </template>
+      </u-table-column>
       <u-table-column align="center" label="地面站" min-width="100">
         <template slot-scope="{row}">
           <el-tag size="small">{{ row.station ? row.station.name : '未设置' }}</el-tag>
         </template>
       </u-table-column>
-      <u-table-column align="center" label="计划开始时间" min-width="135" prop="scheduledStartTime"/>
-      <u-table-column align="center" label="计划结束时间" min-width="135" prop="scheduledEndTime"/>
-      <u-table-column align="center" label="计划时长（秒）" min-width="105" prop="scheduledDuration"/>
-      <u-table-column align="center" label="计划上注圈次" width="150">
+      <u-table-column align="center" label="计划开始时间" min-width="130" prop="scheduledStartTime"/>
+      <u-table-column align="center" label="计划结束时间" min-width="130" prop="scheduledEndTime"/>
+      <u-table-column align="center" label="计划时长(秒)" min-width="70" prop="scheduledDuration"/>
+      <u-table-column align="center" label="计划上注圈次" min-width="130">
         <template slot-scope="{row}">
           <el-link v-if="row.telemetryPlan" type="primary" v-text="row.telemetryPlan.code"/>
           <span v-else v-text="'未设定'"/>
         </template>
       </u-table-column>
-      <u-table-column align="center" label="正确率" min-width="90" prop="datFileQuality ">
+      <u-table-column align="center" label="正确率" min-width="65" prop="datFileQuality ">
         <template slot-scope="{row}">
           {{ row.datFileQualityDetail ? getDatFileQualityDetail(row.datFileQualityDetail) : '暂无' }}
         </template>
       </u-table-column>
-      <u-table-column align="center" label="接收率" min-width="90">
+      <u-table-column align="center" label="接收率" min-width="65">
         <template slot-scope="{row}">
           {{ getAcceptanceRate(row) }}
         </template>
@@ -100,7 +110,7 @@
     </u-table>
 
     <!-- Plan Pagination -->
-    <div class="telemetry-plan__pagination-container">
+    <div class="pagination-container">
       <el-pagination
         :current-page.sync="table.page.current"
         :page-size="table.page.size"
@@ -110,8 +120,9 @@
         @current-change="getDataTransmissionTasksPaging(table.page.current)"/>
     </div>
 
-    <DetailDialog ref="detailDialog"/>
-    <TaskEditDialog/>
+    <detail-dialog ref="detailDialog"/>
+
+    <task-edit-dialog/>
   </div>
 </template>
 
@@ -189,21 +200,22 @@ export default {
         totalCount,
         rightCount
       } = JSON.parse(datFileQualityDetail)
-      return (rightCount / totalCount).toFixed(2) * 100 + '%'
+      return `${(rightCount / totalCount).toFixed(2) * 100}%`
     },
     showDetailDialog (task) {
       this.$refs.detailDialog.showDialog(task)
     },
-    /* 计算接受率（实际文件大小/预计文件大小） */
-    getAcceptanceRate(task) {
+    /**
+     * 计算接受率（实际文件大小/预计文件大小）
+     */
+    getAcceptanceRate (task) {
       if (task.datFileSize && task.scheduledDuration && task.codeRate) {
         let scheduledFileSize = task.scheduledDuration * task.codeRate * 0.125
         let fileRate = task.datFileSize / 1024 / 1024 / scheduledFileSize
-        let fileRateStr = (fileRate * 100).toFixed(2) + '%';
-        return fileRateStr
+        return `${(fileRate * 100).toFixed(2)}%`
       }
       return '暂无'
-    },
+    }
   },
   computed: {
     ...mapState({
@@ -235,7 +247,13 @@ export default {
   flex-direction: column;
   align-items: center;
 
-  .telemetry-plan__pagination-container {
+  /deep/ .task-table {
+    .cell {
+      padding: 0 !important;
+    }
+  }
+
+  .pagination-container {
     padding-top: 10px;
   }
 }
