@@ -118,13 +118,17 @@ export default {
           current: 0
         }
       },
-      handleConfigs: []
+      handleConfigs: [],
+      destroyed: false
     }
   },
   async mounted () {
     await this.initData()
     await threadUtil.sleep(5000)
     await this.updateTableDataRegularly()
+  },
+  beforeDestroy () {
+    this.destroyed = true
   },
   methods: {
     /**
@@ -225,6 +229,9 @@ export default {
       while (true) {
         await this.getTableData(null, false, false)
         await threadUtil.sleep(5000)
+        if (this.destroyed) {
+          break
+        }
       }
     }
   },
