@@ -82,9 +82,6 @@ export default {
       currentParam: null,
     }
   },
-  created() {
-    this.loading = true
-  },
   methods: {
     chooseParam(row) {
       this.currentParam = row

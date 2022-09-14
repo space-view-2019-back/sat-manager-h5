@@ -14,7 +14,7 @@
           <div class="step-category" v-if="index === 0">
             <span>{{ getCategoryDesc }}</span>
             <span>{{ getInsDetail }}</span>
-            <span>{{ getParamDetail }}</span>
+            <span>{{ getRuleDesc }}</span>
           </div>
           <!-- 2. 条件 -->
           <div class="step-front-condition" v-if="index === 1">
@@ -23,29 +23,43 @@
           <!-- 3. 处置 -->
           <div class="step-handle" v-if="index === 2">
             <div class="successHandle">
-              <h3>成功处置：</h3>
+              <h3 v-if="getFrontSuccessHandleTags.length">【成功处置】</h3>
               <div>
                 <el-tag
                   v-for="(item, index) in getFrontSuccessHandleTags"
+                  size="small"
                   type="success"
-                  style="margin-left: 4px;"
+                  style="margin-left: 4px"
                   :key="index"
                 >
                   {{ item }}
                 </el-tag>
               </div>
+              <div class="dingTalk-message" v-show="getDingTalkMsg('front', 'success')">
+                消息内容：{{ getDingTalkMsg('front', 'success') }}
+              </div>
+              <div class="dingTalk-persons" v-show="getSelectPersons('front', 'success')">
+                通知人员：{{ getSelectPersons('front', 'success') }}
+              </div>
             </div>
             <div class="failHandle">
-              <h3>失败处置：</h3>
+              <h3 v-if="getFrontFailHandleTags.length">【失败处置】</h3>
               <div>
                 <el-tag
                   v-for="(item, index) in getFrontFailHandleTags"
+                  size="small"
                   type="success"
-                  style="margin-left: 4px;"
+                  style="margin-left: 4px"
                   :key="index"
                 >
                   {{ item }}
                 </el-tag>
+              </div>
+              <div class="dingTalk-message" v-show="getDingTalkMsg('front', 'fail')">
+                消息内容：{{ getDingTalkMsg('front', 'fail') }}
+              </div>
+              <div class="dingTalk-persons" v-show="getSelectPersons('front', 'fail')">
+                通知人员：{{ getSelectPersons('front', 'fail') }}
               </div>
             </div>
           </div>
@@ -56,29 +70,43 @@
           <!-- 5. 后判处置 -->
           <div class="step-handle" v-if="index === 4">
             <div class="successHandle">
-              <h3>成功处置：</h3>
+              <h3 v-if="getBackSuccessHandleTags.length">【成功处置】</h3>
               <div>
                 <el-tag
                   v-for="(item, index) in getBackSuccessHandleTags"
+                  size="small"
                   type="success"
-                  style="margin-left: 4px;"
+                  style="margin-left: 4px"
                   :key="index"
                 >
                   {{ item }}
                 </el-tag>
               </div>
+              <div class="dingTalk-message" v-if="getDingTalkMsg('back', 'success')">
+                消息内容：{{ getDingTalkMsg('back', 'success') }}
+              </div>
+              <div class="dingTalk-persons" v-show="getSelectPersons('back', 'success')">
+                通知人员：{{ getSelectPersons('back', 'success') }}
+              </div>
             </div>
             <div class="failHandle">
-              <h3>失败处置：</h3>
+              <h3 v-if="getBackFailHandleTags.length">【失败处置】</h3>
               <div>
                 <el-tag
                   v-for="(item, index) in getBackFailHandleTags"
+                  size="small"
                   type="success"
-                  style="margin-left: 4px;"
+                  style="margin-left: 4px"
                   :key="index"
                 >
                   {{ item }}
                 </el-tag>
+              </div>
+              <div class="dingTalk-message" v-if="getDingTalkMsg('back', 'fail')">
+                消息内容：{{ getDingTalkMsg('back', 'fail') }}
+              </div>
+              <div class="dingTalk-persons" v-show="getSelectPersons('back', 'fail')">
+                通知人员：{{ getSelectPersons('back', 'fail') }}
               </div>
             </div>
           </div>
@@ -93,31 +121,25 @@
     <div class="bottom-v-line"></div>
   </div>
 </template>
+
 <script>
 import { mapState } from 'vuex'
 import store from 'store/store'
+
 export default {
-  components: {},
-  mixins: [],
   props: {
-    records: Object,
+    records: {
+      type: Object,
+      default: () => {
+        return {}
+      },
+    },
     index: Number,
   },
   data() {
     return {
-      /* true:指令判读，false:卫星健康判读 */
-      intFlag: true, //
-      /* true:公共前后判 | 参数判读报警，false:公共前后判 | 故障诊断处置 */
-      insFlag: true,
-      intDetailFlag: true,
       stepLabelMap: {
-        5: [
-          '指令选择',
-          '指令前判配置',
-          '指令前判处置',
-          '指令后判配置',
-          '指令后判处置',
-        ],
+        5: ['指令选择', '指令前判配置', '指令前判处置', '指令后判配置', '指令后判处置'],
         3: ['选择分类', '条件设置', '设置规则'],
       },
       categoryMap: {
@@ -140,6 +162,7 @@ export default {
       currentStep: (state) => state.flowManagement.currentStep,
       currentPrivateIns: (state) => state.flowManagement.currentPrivateIns,
       currentParam: (state) => state.flowManagement.currentParam,
+      userOptions: (state) => state.flowManagement.userOptions,
     }),
     /* 获取分类描述 */
     getCategoryDesc() {
@@ -153,11 +176,11 @@ export default {
         return `已选指令： ${this.currentPrivateIns['code']} - ${this.currentPrivateIns['name']}`
       }
     },
-    /* 获取参数详情 */
-    getParamDetail() {
-      let preType = Object.keys(this.records)[0]
-      if ((preType == 101 || preType == 111) && this.currentParam['paraCode']) {
-        return `已选参数： ${this.currentParam['paraCode']} - ${this.currentParam['paraName']}`
+    /* 获取规则描述 */
+    getRuleDesc() {
+      let preJudgeObj = Object.values(this.records)[0]
+      if (preJudgeObj.type == 101 || preJudgeObj.type == 111) {
+        return `规则描述： ${preJudgeObj.ruleDesc}`
       }
     },
     /* 获取前判公式 */
@@ -165,13 +188,59 @@ export default {
       let formula = Object.values(this.records)[0]['formula']
       return formula
     },
+    /* 获取钉钉消息内容 */
+    getDingTalkMsg() {
+      return (type, status) => {
+        let recordsArr = Object.values(this.records)
+        if (type === 'front') {
+          if (status === 'success') {
+            return recordsArr[0].successHandleConfig[0]?.children[0].message
+          } else {
+            return recordsArr[0].failHandleConfig[0]?.children[0].message
+          }
+        } else {
+          if (status === 'success') {
+            return recordsArr[1].successHandleConfig[0]?.children[0].message
+          } else {
+            return recordsArr[1].failHandleConfig[0]?.children[0].message
+          }
+        }
+      }
+    },
+    /* 根据id获取通知人员 */
+    getSelectPersons() {
+      return (type, status) => {
+        let recordsArr = Object.values(this.records)
+        let userIdArr = []
+        let nicknamesStr = ''
+        if (type === 'front') {
+          if (status === 'success') {
+            userIdArr =
+              recordsArr[0].successHandleConfig[0].children[1].persons.split(',')
+          } else {
+            userIdArr = recordsArr[0].failHandleConfig[0].children[1].persons.split(',')
+          }
+        } else {
+          if (status === 'success') {
+            userIdArr =
+              recordsArr[1].successHandleConfig[0].children[1].persons.split(',')
+          } else {
+            userIdArr = recordsArr[1].failHandleConfig[0].children[1].persons.split(',')
+          }
+        }
+        this.userOptions.forEach((e) => {
+          if (userIdArr.includes(e.value)) {
+            nicknamesStr = e.label + ' ' + nicknamesStr
+          }
+        })
+        return nicknamesStr
+      }
+    },
     /* 获取前判处置 */
     getFrontSuccessHandleTags() {
-      let successHandleConfig = Object.values(this.records)[0][
-        'successHandleConfig'
-      ]
+      let successHandleConfig = Object.values(this.records)[0].successHandleConfig
       let tagNameArr = []
-      successHandleConfig.forEach((e) => {
+      successHandleConfig?.forEach((e) => {
         if (e.selected) {
           tagNameArr.push(e.title)
         }
@@ -179,11 +248,9 @@ export default {
       return tagNameArr
     },
     getBackSuccessHandleTags() {
-      let successHandleConfig = Object.values(this.records)[1][
-        'successHandleConfig'
-      ]
+      let successHandleConfig = Object.values(this.records)[1].successHandleConfig
       let tagNameArr = []
-      successHandleConfig.forEach((e) => {
+      successHandleConfig?.forEach((e) => {
         if (e.selected) {
           tagNameArr.push(e.title)
         }
@@ -191,9 +258,9 @@ export default {
       return tagNameArr
     },
     getFrontFailHandleTags() {
-      let failHandleConfig = Object.values(this.records)[0]['failHandleConfig']
+      let failHandleConfig = Object.values(this.records)[0].failHandleConfig
       let tagNameArr = []
-      failHandleConfig.forEach((e) => {
+      failHandleConfig?.forEach((e) => {
         if (e.selected) {
           tagNameArr.push(e.title)
         }
@@ -201,9 +268,9 @@ export default {
       return tagNameArr
     },
     getBackFailHandleTags() {
-      let failHandleConfig = Object.values(this.records)[1]['failHandleConfig']
+      let failHandleConfig = Object.values(this.records)[1].failHandleConfig
       let tagNameArr = []
-      failHandleConfig.forEach((e) => {
+      failHandleConfig?.forEach((e) => {
         if (e.selected) {
           tagNameArr.push(e.title)
         }
@@ -263,14 +330,11 @@ export default {
     isActiveCard() {
       return this.index === this.currentStep - 1
     },
-    getInsTypeStr() {
-      return '测试'
-    },
   },
   methods: {
     handleCard(index) {
-      this.$EventBus.$emit('showApplication')
       store.commit('flowManagement/SET_CURRENT_STEP', index + 1)
+      this.$EventBus.$emit('showApplication')
     },
   },
 }
@@ -289,7 +353,7 @@ export default {
   color: #555;
   width: 276px;
   height: 98px;
-  padding: 10px;
+  padding: 4px 6px;
   border: 1px dotted #8b8b8b;
   border-radius: 5px;
   background-color: #e7f7ff;
@@ -297,6 +361,16 @@ export default {
   .step-category {
     display: flex;
     flex-direction: column;
+  }
+  .step-handle {
+    .dingTalk-message,
+    .dingTalk-persons {
+      padding-left: 8px;
+      white-space: nowrap;
+      width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
   }
   .step-front-condition {
     display: flex;

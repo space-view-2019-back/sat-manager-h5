@@ -1,9 +1,9 @@
 <template>
   <div class="data-container">
-    <!-- 星座遥测包选择头 -->
+    <!-- 星座遥测包选择头, 编辑或新增模式下，不允许修改卫星 -->
     <page-header
+      v-if="!currentMode"
       class="constellation-container"
-      @onSatelliteChange="onSatelliteChange"
       @onPageHeaderHeightChange="onPageHeaderHeightChange"
     />
     <!-- 中间内容区域 -->
@@ -43,7 +43,6 @@ export default {
       templateHeight: 0,
       /* 保存当前选中的类型模板 */
       currentItem: null,
-      cHeight: 0,
     }
   },
   computed: {
@@ -56,7 +55,7 @@ export default {
     getFlowHeight() {
       let bodyHeight = document.body.offsetHeight
       if (this.isFlowing) {
-        return bodyHeight - this.templateHeight - 120
+        return bodyHeight - 56
       } else {
         return bodyHeight - this.templateHeight
       }
@@ -82,24 +81,9 @@ export default {
     this.$EventBus.$off('goTemplate')
     this.$EventBus.$off('handleJudge')
     this.$EventBus.$off('updateScrollTop')
+    store.dispatch('flowManagement/destoryData')
   },
   methods: {
-    /**
-     * 卫星id变化时，修改flowMainData卫星id
-     */
-    async onSatelliteChange() {
-      /* 首次进入组件时currentItem为null，return出去 */
-      if (!this.currentItem) return
-      /* 编辑和草稿状态下，不允许修改卫星id，数据不重置 */
-      if (this.currentMode === 'modify' || this.currentMode === 'draft') {
-        this.$toastUtil.showMessage(
-          '编辑或草稿状态下修改卫星id时，编辑内容不改变! ',
-          'warning'
-        )
-        return
-      }
-      this.initFlowData(this.currentItem)
-    },
     /* 获取pager-header的高度 */
     onPageHeaderHeightChange(height) {
       this.templateHeight = height
@@ -191,6 +175,7 @@ export default {
       return flowMainData
     },
     goTemplate() {
+      store.commit('flowManagement/SET_CURRENT_MODE', '')
       this.isFlowing = false
     },
   },

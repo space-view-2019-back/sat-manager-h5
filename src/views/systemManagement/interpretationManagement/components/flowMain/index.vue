@@ -13,7 +13,7 @@
           </div>
           <flow-card
             v-for="(_, index) in cardCount"
-            :records="records"
+            :records="flowMainData"
             :index="index"
             :key="index"
           />
@@ -22,18 +22,15 @@
       </div>
     </div>
     <!-- 3.抽屉 -->
-    <Application @goTemplate="goTemplate" />
+    <Application @goFlowHome="goFlowHome" />
     <!-- 4.返回按钮 -->
     <CornerButton
       class="corner-button"
       :icons="['/png/back.png']"
-      :click-event-names="['goTemplate']"
+      :click-event-names="['showDialog']"
     />
     <!-- 确认退出对话框 -->
-    <el-dialog
-      title="提示"
-      :visible.sync="dialogVisible"
-      >
+    <el-dialog title="提示" :visible.sync="dialogVisible">
       <span>是否保存当前编辑内容</span>
       <span slot="footer" class="dialog-footer">
         <el-button @click="discardFlow">不保存</el-button>
@@ -43,6 +40,7 @@
   </div>
 </template>
 <script>
+import UserModel from 'api/sat-basic/UserModel'
 import CornerButton from 'components/CornerButton'
 import Application from '../application/index.vue'
 import { mapState } from 'vuex'
@@ -52,11 +50,11 @@ import FlowCard from './FlowCard.vue'
 
 export default {
   components: { Application, CornerButton, FlowCard },
-  mixins: [],
   data() {
     return {
-      records: [],
-      dialogVisible: false
+      dialogVisible: false,
+      /* 初始状态下flowMainData转字符串 */
+      flowMainDataString: '',
     }
   },
   computed: {
@@ -76,17 +74,29 @@ export default {
       },
     }),
   },
-  watch: {
-    flowMainData: {
-      handler: function (newValue) {
-        this.records = newValue
-      },
-      immediate: true,
-      deep: true,
-    },
+  created() {
+    this.getAllUserInfos()
+  },
+  mounted() {
+    this.flowMainDataString = JSON.stringify(this.flowMainData)
   },
   methods: {
-    goTemplate() {
+    /**
+     * 前往判读管理主界面
+     */
+    goFlowHome() {
+      this.$emit('goTemplate')
+    },
+    /**
+     * 显示是否保存判读对话框
+     */
+    showDialog() {
+      let newFlowMainDataString = JSON.stringify(this.flowMainData)
+      /* 如果没有修改，不提示是否保存，直接退出 */
+      if (this.flowMainDataString === newFlowMainDataString) {
+        this.$emit('goTemplate')
+        return
+      }
       this.dialogVisible = true
     },
     /**
@@ -107,11 +117,26 @@ export default {
       store.commit('flowManagement/SET_HAS_FLOW_DATA_DRAFT', true)
       this.$emit('goTemplate')
       this.$message.success('保存成功！')
-    }
+    },
+    /**
+     * 获取所有的用户信息
+     */
+    async getAllUserInfos() {
+      let params = {
+        size: 5000,
+        current: 1,
+      }
+      let promise = await UserModel.getAllUserInfos(params)
+      if (!promise.data.status) return
+      let userOptions = promise.data.info.records.map((e) => {
+        return {
+          label: e.nickname,
+          value: e.id,
+        }
+      })
+      store.commit('flowManagement/SET_USER_OPTIONS', userOptions)
+    },
   },
-  created() {},
-  mounted() {},
-  beforeDestroy() {},
 }
 </script>
 <style lang="scss">
@@ -141,6 +166,8 @@ export default {
     background: rgba(0, 0, 0, 0.1);
   }
   .el-dialog {
+    margin-top: 40vh !important;
+    transform: translateY(-50%);
     width: 30%;
     max-width: 500px;
     .el-dialog__body {
@@ -149,7 +176,7 @@ export default {
   }
   .root-node-wrap {
     display: flex;
-    padding-top: 30px;
+    padding: 30px 0;
     .flow-editor-node-move {
       margin-left: calc(100% - 1000px) !important;
     }

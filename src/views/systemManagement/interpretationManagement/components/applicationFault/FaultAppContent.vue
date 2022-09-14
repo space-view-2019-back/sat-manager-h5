@@ -8,7 +8,7 @@
               type="primary"
               round
               @click="jumpStep(index)"
-              :class="{ isActive: index < currentStep }"
+              :class="{ isActive: index === currentStep - 1 }"
             >
               <span class="app-container-steps-serial">{{ index + 1 }}</span>
               <span>{{ item }}</span>
@@ -36,41 +36,42 @@
       />
     </div>
     <div class="app-container-footer">
-      <el-button @click="cancelForm">取 消</el-button>
-      <el-button @click="forwardStep(false, currentStep)" v-show="currentStep > 1">
-        上一步
-      </el-button>
-      <el-button
-        @click="forwardStep(true, currentStep)"
-        v-show="currentStep < currentStepsOptions.length"
-        type="primary"
-      >
-        下一步
-      </el-button>
-      <el-button
-        type="primary"
-        @click="handleConfirm"
-        :loading="loading"
-        v-if="currentStep === currentStepsOptions.length"
-      >
-        {{ loading ? '提交中 ...' : '确 定' }}
-      </el-button>
+      <!-- <el-button @click="cancelForm">取 消</el-button> -->
+      <div class="flex-center">
+        <el-button @click="forwardStep(false, currentStep)" v-show="currentStep > 1">
+          上一步
+        </el-button>
+        <el-button
+          @click="forwardStep(true, currentStep)"
+          v-show="currentStep < currentStepsOptions.length"
+          type="primary"
+        >
+          下一步
+        </el-button>
+        <el-button
+          type="primary"
+          @click="handleConfirm"
+          :loading="loading"
+          v-if="currentStep === currentStepsOptions.length"
+        >
+          {{ loading ? '提交中 ...' : '确 定' }}
+        </el-button>
+      </div>
     </div>
   </div>
 </template>
 
 <script>
-import UserModel from 'api/sat-basic/UserModel'
-import { mapState } from 'vuex'
-import store from 'store/store'
 import FaultInstructionPicker from './FaultInstructionPicker.vue'
 import FaultConditionSetting from './FaultConditionSetting.vue'
 import watchRule from 'api/sat-basic/watchRule'
+import { mapState } from 'vuex'
 
 export default {
   components: { FaultInstructionPicker, FaultConditionSetting },
   props: {
     data: Object,
+    drawerVisible: Boolean,
   },
   data() {
     return {
@@ -81,14 +82,16 @@ export default {
       },
       currentStepsOptions: ['指令选择', '前判条件', '后判条件'],
       satIdPackageNameBParamsMaps: null,
-      personOptions: [],
+      userOptions: [],
       currentStep: 1,
       isShowInsPicker: false,
+      dataBackup: null,
+      isInvalid: false,
     }
   },
   computed: {
     ...mapState({
-      flowMainData: (state) => state.flowManagement.flowMainData,
+      codeParamSizeMaps: (state) => state.flowManagement.codeParamSizeMaps,
     }),
     isShowPreCondition() {
       if (this.data.type === 'group') {
@@ -113,6 +116,22 @@ export default {
       return this.currentStepsOptions
     },
   },
+  watch: {
+    drawerVisible(newValue) {
+      /* 关闭抽屉时，显示当前配置公式 */
+      if (!newValue) {
+        console.log(this.currentStep);
+        this.previewFormulaInfo(this.currentStep)
+      }
+    },
+    currentStep(_, frontStep) {
+      /* 离开前判条件或后判条件时，显示当前配置公式 */
+      if (frontStep === 2 || frontStep === 3) {
+        console.log(frontStep)
+        this.previewFormulaInfo(frontStep)
+      }
+    },
+  },
   methods: {
     /**
      * 取消
@@ -126,8 +145,10 @@ export default {
     async handleConfirm() {
       this.loading = true
       try {
-        this.setInstructionId(this.data)
-        await this.getFormula(this.data)
+        if (this.currentStep !== 1) {
+          await this.previewFormulaInfo(this.currentStep)
+        }
+        this.currentStep = 1
       } finally {
         this.loading = false
         this.$emit('sonEvent', 'handleConfirm')
@@ -136,16 +157,10 @@ export default {
     /**
      * 回显故障指令配置中的preFormulaInfo和postFormulaInfo
      */
-    async getFormula(data) {
+    async getPostFormula(data) {
       let prePromise = await watchRule.transToExp(data.preFormulaInfo)
       if (prePromise.data.status) {
         data.preFormula = prePromise.data.info
-      }
-      if (data.type === 'instruction') {
-        let postPromise = await watchRule.transToExp(data.postFormulaInfo)
-        if (postPromise.data.status) {
-          data.postFormula = postPromise.data.info
-        }
       }
     },
     setInstructionId(data) {
@@ -157,18 +172,82 @@ export default {
      * 点击step，跳转到步骤，并存储步骤
      */
     jumpStep(index) {
-      // this.currentStep = index + 1
+      this.currentStep = index + 1
     },
     /**
      * 控制上一步下一步
      * @param {Boolean} isForward
      */
-    forwardStep(isForward) {
+    async forwardStep(isForward) {
       if (isForward && this.currentStep < this.currentStepsOptions.length) {
         this.currentStep++
       } else if (!isForward && this.currentStep > 1) {
         this.currentStep--
       }
+    },
+    /**
+     * 公式预览，如果失败不进行下一步
+     */
+    async previewFormulaInfo(currentStep) {
+      if (currentStep === 2 || (currentStep === 1 && this.data.type === 'group')) {
+        /* 检验公式合法性，不合法请求中断 */
+        let isBreak = this.checkFormulaInfo('pre')
+        if (isBreak) {
+          this.data.preFormula = ''
+          return
+        }
+        let prePromise = await watchRule.transToExp(this.data.preFormulaInfo)
+        if (prePromise.data.status) {
+          this.data.preFormula = prePromise.data.info
+        } else {
+          this.data.preFormula = ''
+        }
+      } else if (currentStep === 3) {
+        let isBreak = this.checkFormulaInfo('post')
+        if (isBreak) {
+          this.data.postFormula = ''
+          return
+        }
+        let postPromise = await watchRule.transToExp(this.data.postFormulaInfo)
+        if (postPromise.data.status) {
+          this.data.postFormula = postPromise.data.info
+        } else {
+          this.data.postFormula = ''
+        }
+      }
+    },
+    /* 根据公式json递归，判断合法性，不合法返回值为true时，数据不合格，不发送请求 */
+    checkFormulaInfoAction(children) {
+      for (let i = 0; i < children.length; i++) {
+        let e = children[i]
+        if (e.type === 'condition') {
+          if (!e.form.paramCode || !e.form.ruleType) {
+            this.isInvalid = true
+            break
+          }
+          let valuesLength = e.form.values.filter((e) => e).length
+          if (
+            this.codeParamSizeMaps &&
+            this.codeParamSizeMaps[e.form.ruleType] !== valuesLength
+          ) {
+            this.isInvalid = true
+            break
+          }
+        } else if (e.type === 'branch') {
+          this.checkFormulaInfoAction(e.children)
+        }
+      }
+    },
+    checkFormulaInfo(type) {
+      this.isInvalid = false
+      if (type === 'pre') {
+        let preFormulaInfo = this.data.preFormulaInfo
+        this.checkFormulaInfoAction(preFormulaInfo.children)
+      } else if (type === 'post') {
+        let postFormulaInfo = this.data.postFormulaInfo
+        this.checkFormulaInfoAction(postFormulaInfo.children)
+      }
+      return this.isInvalid
     },
   },
 }
@@ -189,7 +268,6 @@ export default {
       background-color: rgba(229, 229, 229, 1);
       color: rgba(128, 128, 128, 1);
       border: none;
-      cursor: default !important;
     }
     .isActive {
       background-color: #409eff;
@@ -215,7 +293,10 @@ export default {
     overflow: scroll;
   }
   .app-container-footer {
-    text-align: right;
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    padding: 0 20px;
   }
 }
 </style>

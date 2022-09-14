@@ -1,6 +1,6 @@
 <template>
-  <div @click="useTemplate">
-    <div class="template-list-item" v-if="item.mode !== 'draft'">
+  <div>
+    <div @click="useTemplate" class="template-list-item" v-if="item.mode !== 'draft'">
       <div class="template-list-item-title">
         <span>{{ item.interpretationName }}</span>
       </div>
@@ -14,32 +14,57 @@
       <div class="template-list-item-detail">
         <span>仅显示最后一个保存的内容</span>
       </div>
-      <el-button class="flex-center">编 辑</el-button>
+      <div class="template-list-item-btns">
+        <el-button class="flex-center" @click="useTemplate">编 辑</el-button>
+        <el-popconfirm
+          cancel-button-text="取消"
+          confirm-button-text="确定"
+          icon="el-icon-info"
+          icon-color="red"
+          title="是否确认删除此配置?"
+          @confirm="deleteTemplate"
+        >
+          <el-button slot="reference" class="flex-center" size="small">删 除</el-button>
+        </el-popconfirm>
+      </div>
     </div>
   </div>
 </template>
 
 <script>
+import store from 'store/store'
+import { mapState } from 'vuex'
+import storageUtil from 'utils/storageUtil'
+
 export default {
-  components: {},
   props: {
     item: Object,
   },
   data() {
     return {}
   },
-  created() {},
+  computed: {
+    ...mapState({
+      userId: (state) => state.user.id,
+    }),
+  },
   methods: {
     useTemplate() {
       this.$EventBus.$emit('handleJudge', this.item)
     },
+    deleteTemplate() {
+      store.commit('flowManagement/SET_HAS_FLOW_DATA_DRAFT', false)
+      let flow = storageUtil.getLocalStorage('flow') || {}
+      delete flow[this.userId]
+      storageUtil.setLocalStorage('flow', flow)
+    },
   },
-  computed: {},
 }
 </script>
 
 <style lang="scss" rel="stylesheet/scss" scoped>
-.template-list-item {
+.template-list-item,
+.flow-draft {
   display: flex;
   flex-direction: column;
   justify-content: space-between;
@@ -86,18 +111,32 @@ export default {
   }
 }
 .flow-draft {
+  cursor: default;
+  .template-list-item-btns {
+    display: flex;
+    align-items: center;
+    justify-content: space-around;
+    .el-button {
+      margin: 0;
+      transform: none;
+      width: 80px;
+      &:hover {
+        background-color: #3370ff;
+        color: #fff;
+      }
+    }
+  }
   &-title {
     color: rgb(228, 42, 42);
     font-size: 16px;
     font-weight: 500;
   }
-  .el-button {
-    margin-left: 50%;
-    transform: translateX(-50%);
-    width: 113px;
-    height: 32px;
-    border: 1px solid rgba(42, 130, 228, 1);
-    border-radius: 3px;
+  &:hover {
+    border: 1px solid #fff;
+    .el-button {
+      background-color: #fff;
+      color: #606266;
+    }
   }
 }
 </style>

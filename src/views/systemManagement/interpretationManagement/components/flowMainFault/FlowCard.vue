@@ -7,7 +7,7 @@
           v-if="!data.isFirstCard"
           @click.stop="delCard"
         ></i>
-        <div class="larkflow-card-title">标题</div>
+        <!-- <div class="larkflow-card-title">标题</div> -->
         <!-- 有数据时 -->
         <div class="larkflow-card-content" v-if="true">
           <div class="instruction-content">
@@ -75,7 +75,7 @@ export default {
     }),
     getCurrentInsDetail() {
       let insId = this.data.instructionId
-      if (!insId) return '无'
+      if (!insId || !this.insTypeInsListMap) return '无'
       let results = []
       Object.values(this.insTypeInsListMap).forEach((insList) => {
         results = results.concat(
@@ -122,7 +122,8 @@ export default {
 /* 删除卡片按钮 */
 .filter-close {
   position: absolute;
-  right: 12px;
+  right: 2px;
+  top: 4px;
   font-size: 18px;
 }
 .larkflow-card-title {
@@ -130,8 +131,8 @@ export default {
 }
 .larkflow-card-content {
   color: #555;
-  width: 276px;
-  height: 98px;
+  width: 100%;
+  height: 100%;
   padding: 10px;
   border: 1px dotted #8b8b8b;
   border-radius: 5px;

@@ -287,7 +287,7 @@ export default {
               border-radius: 8px;
               background-color: #ffffff;
               padding: 16px;
-              padding-top: 12px;
+              padding-top: 22px;
               position: relative;
               border: 1px solid white;
               transition: all 0.3s;

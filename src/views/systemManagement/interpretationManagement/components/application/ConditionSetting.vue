@@ -2,6 +2,8 @@
   <div class="condition-setting">
     <Branch
       :data="data"
+      :ruleTypeMaps="ruleTypeMaps"
+      :categoryOptions="categoryOptions"
       @addCondition="addCondition"
       @delCondition="delCondition"
       @addBranch="addBranch"
@@ -68,11 +70,14 @@ export default {
     return {
       data: {},
       loading: false,
+      ruleTypeMaps: {},
+      categoryOptions: [],
     }
   },
   computed: {
     ...mapState({
       flowMainData: (state) => state.flowManagement.flowMainData,
+      ruleTypeList: (state) => state.flowManagement.ruleTypeList,
     }),
     /* 是否可删除 */
     getDelAble() {
@@ -85,6 +90,30 @@ export default {
         this.data = newValue['formulaInfo']
       },
       deep: true,
+      immediate: true,
+    },
+    ruleTypeList: {
+      handler: function (newValue) {
+        if (newValue) {
+          this.ruleTypeMaps = newValue
+          let categoryOptions = []
+          Object.keys(newValue).forEach((e, index) => {
+            let item = {
+              label: e,
+              value: e,
+              children: [],
+            }
+            item.children = newValue[e].map((e) => {
+              return {
+                value: e.code,
+                label: e.desc,
+              }
+            })
+            categoryOptions.push(item)
+          })
+          this.categoryOptions = categoryOptions
+        }
+      },
       immediate: true,
     },
   },

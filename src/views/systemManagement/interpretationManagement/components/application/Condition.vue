@@ -1,10 +1,6 @@
 <template>
   <div class="condition-container">
-    <el-form
-      :model="formCondition"
-      :rules="rules"
-      ref="formRef"
-    >
+    <el-form :model="formCondition" :rules="rules" ref="formRef">
       <el-form-item prop="paramValue">
         <el-cascader
           v-model="formCondition.paramValue"
@@ -12,6 +8,7 @@
           placeholder="请选择/搜索参数"
           @change="changeParam"
           filterable
+          clearable
         ></el-cascader>
       </el-form-item>
       <el-form-item prop="categoryValue">
@@ -20,18 +17,47 @@
           :options="categoryOptions"
           @change="changeCategory"
           placeholder="请选择分类"
+          clearable
         ></el-cascader>
       </el-form-item>
       <div class="rule-values">
         <el-form-item
-          v-for="(_, index) in formCondition.paramSize"
-          :key="index"
+          v-for="(item, index) in formCondition.components"
+          :key="item.label"
           :prop="'values.' + index"
-          :rules="{required: true, message: '值不能为空', trigger: 'blur'}"
+          :label="item.label"
+          :rules="{
+            required: true,
+            message: '值不能为空',
+            trigger: 'blur',
+          }"
         >
-          <el-input @change="changeValue($event, index)" v-model="formCondition.values[index]">
-            <template slot="prepend">值{{ index + 1 }}</template>
-          </el-input>
+          <el-switch
+            v-if="item.component === 'switch'"
+            @change="changeValue($event, index)"
+            v-model="formCondition.values[index]"
+          ></el-switch>
+          <el-input
+            :placeholder="item.placeholder"
+            v-if="item.component === 'input'"
+            @change="changeValue($event, index)"
+            v-model="formCondition.values[index]"
+            clearable
+          ></el-input>
+          <el-select
+            :placeholder="item.placeholder"
+            v-if="item.component === 'select'"
+            @change="changeValue($event, index)"
+            v-model="formCondition.values[index]"
+            clearable
+          >
+            <el-option
+              v-for="item in procDescOptions"
+              :key="item.key"
+              :label="item.label"
+              :value="item.key"
+            ></el-option>
+          </el-select>
         </el-form-item>
       </div>
       <el-form-item class="rule-times" prop="resendCount">
@@ -83,36 +109,41 @@
 
 <script>
 import { mapState } from 'vuex'
-import { conditionMaps, createCondition } from '../data/basicData'
+import { cloneDeep } from 'lodash'
+import { createCondition } from '../data/basicData'
 
 export default {
-  components: {},
   props: {
     data: Object,
     index: Number,
+    ruleTypeMaps: {
+      type: Object,
+      default: () => {
+        return {}
+      },
+    },
+    categoryOptions: {
+      type: Array,
+      default: () => {
+        return []
+      },
+    },
   },
   data() {
     return {
       formCondition: {
         paramValue: [],
         categoryValue: [],
-        paramSize: 0,
+        components: [],
         values: [],
-        resendCount: 1
+        resendCount: 1,
       },
-      categoryOptions: [],
-      subCategoryOptions: [],
+      procDescOptions: [],
       rules: {
-        paramValue: [
-          { required: true, message: '请选择参数', trigger: 'change' }
-        ],
-        categoryValue: [
-          { required: true, message: '请选择分类', trigger: 'change' }
-        ],
-        resendCount: [
-          { required: true, message: '不能为空', trigger: 'change' }
-        ]
-      }
+        paramValue: [{ required: true, message: '请选择参数', trigger: 'change' }],
+        categoryValue: [{ required: true, message: '请选择分类', trigger: 'change' }],
+        resendCount: [{ required: true, message: '不能为空', trigger: 'change' }],
+      },
     }
   },
   computed: {
@@ -124,37 +155,32 @@ export default {
     /* 保证packageNameTree值加载完成之后，再回显 */
     packageNameTree: {
       handler: function (newValue) {
-        if (newValue.length) {
+        if (!!newValue?.length) {
           this.getPackageNameByParamCode(this.data.form.paramCode)
         }
       },
-      deep: true,
       immediate: true,
     },
-  },
-  created() {
-    Object.keys(conditionMaps.info).forEach((e, index) => {
-      let item = {
-        label: e,
-        value: e,
-        children: [],
-      }
-      item.children = conditionMaps.info[e].map((e) => {
-        return {
-          value: e.code,
-          label: e.desc,
-          paramSize: e.paramSize,
+    ruleTypeMaps: {
+      handler: function (newValue) {
+        if (newValue) {
+          this.initForm()
         }
-      })
-      this.$set(this.categoryOptions, index, item)
-    })
-    this.initForm()
+      },
+      immediate: true,
+    },
   },
   methods: {
     initForm() {
       this.getRuleType(this.data.form.ruleType)
-      this.formCondition.values = this.data.form.values
-      this.formCondition.paramSize = this.data.form.paramSize
+      this.formCondition.values = cloneDeep(this.data.form.values)
+      this.formCondition.values.forEach((e, index) => {
+        if (e === 'true') {
+          this.formCondition.values[index] = true
+        } else if (e === 'false') {
+          this.formCondition.values[index] = false
+        }
+      })
       this.formCondition.resendCount = this.data.form.resendCount
     },
     /* 回显参数名级联框 */
@@ -163,23 +189,36 @@ export default {
       this.formCondition.paramValue = []
       this.packageNameTree.find((e) => {
         let findParam = e.children.find((item) => {
-          return item.value === paramCode
+          let value = item.value.split('*')[0]
+          return value === paramCode
         })
         if (findParam) {
+          /* 回显级联 */
           this.formCondition.paramValue.push(e.value, findParam.value)
+          /* 如果values是可选值，回显procDescOptions */
+          if (findParam.value.includes('|')) {
+            let procDesc = findParam.value.split('*')[2]
+            let procDescOptions = procDesc.split('|').map((e) => {
+              let [key, label] = e.split('-')
+              return { key, label }
+            })
+            this.procDescOptions = procDescOptions
+          }
           return true
         }
       })
     },
-    /* 回显分类级联框和paramSize */
+    /* 回显分类级联框 */
     getRuleType(ruleType) {
       if (!ruleType) return
-      Object.values(conditionMaps.info).find((e) => {
+      this.formCondition.categoryValue = []
+      Object.values(this.ruleTypeMaps).find((e) => {
         let findType = e.find((item) => {
           return item.code === ruleType
         })
         if (findType) {
           this.formCondition.categoryValue.push(findType.type, findType.code)
+          this.formCondition.components = findType.components
           return true
         }
       })
@@ -188,20 +227,53 @@ export default {
      * 选择参数
      */
     changeParam(value) {
-      this.data.form.paramCode = value[1]
+      this.$nextTick(() => {
+        this.$refs['formRef'].clearValidate()
+      })
+      /* 如果清空选择参数 */
+      if (value.length === 0) {
+        this.data.form.paramCode = ''
+        this.data.form.paramId = ''
+        return
+      }
+      let [paramCode, paramId, procDesc] = value[1].split('*')
+      this.data.form.paramCode = paramCode
+      this.data.form.paramId = paramId
+      let procDescOptions = []
+      if (procDesc && procDesc.includes('-')) {
+        procDescOptions = procDesc.split('|').map((e) => {
+          let [key, label] = e.split('-')
+          return { key, label }
+        })
+      }
+      this.procDescOptions = procDescOptions
     },
     /**
      * 选择分类
      */
     changeCategory(value) {
+      this.$nextTick(() => {
+        this.$refs['formRef'].clearValidate()
+      })
       this.formCondition.values = []
-      let findItem = conditionMaps.info[value[0]].find((e) => {
+      this.data.form.values = []
+      /* 清空分类 */
+      if (value.length === 0) {
+        this.formCondition.components = []
+        this.data.form.ruleType = ''
+        return
+      }
+      let findItem = this.ruleTypeMaps[value[0]].find((e) => {
         return e.code === value[1]
       })
-      this.formCondition.paramSize = findItem.paramSize
-      this.data.form.paramSize = findItem.paramSize
+      this.formCondition.components = findItem.components
+      findItem.components?.forEach((e, index) => {
+        if (e.component === 'switch') {
+          this.data.form.values[index] = false
+          this.formCondition.values[index] = false
+        }
+      })
       this.data.form.ruleType = value[1]
-      this.data.form.values = []
     },
     /**
      * 修改持续次数
@@ -262,14 +334,18 @@ export default {
     width: 100%;
   }
   .el-input-number {
-    width: calc(100% - 90px)
+    width: calc(100% - 90px);
   }
   .rule-values {
     display: flex;
-    justify-content: space-between;
+    justify-content: space-around;
     width: 100%;
     .el-form-item {
       width: 100%;
+      display: flex;
+    }
+    /deep/.el-form-item__label {
+      white-space: nowrap;
     }
     *:nth-child(n + 2) {
       margin-left: 10px;

@@ -4,13 +4,23 @@
     <!-- 筛选 -->
     <div class="config-list-toolbar">
       <span>类型筛选：</span>
-      <el-select v-model="typeValue" size="small" @change="selectChangeAction">
-        <el-option
-          v-for="item in judgeTypeOptions"
-          :key="item.value"
-          :label="item.label"
-          :value="item.value"
-        ></el-option>
+      <el-select
+        v-model="typeValue"
+        placeholder="请选择类别"
+        @change="selectChangeAction"
+      >
+        <el-option-group
+          v-for="group in judgeTypeOptionsGroup"
+          :key="group.label"
+          :label="group.label"
+        >
+          <el-option
+            v-for="item in group.options"
+            :key="item.value"
+            :label="item.label"
+            :value="item.value"
+          ></el-option>
+        </el-option-group>
       </el-select>
     </div>
     <vxe-table
@@ -19,19 +29,25 @@
       stripe
       align="center"
       :height="getHeight"
-      :row-config="{ isHover: true, height: 60 }"
+      :row-config="{ isHover: true, height: 46 }"
       :data="configList"
       :sort-config="{ trigger: 'cell' }"
     >
       <vxe-column type="seq" title="序号"></vxe-column>
+      <vxe-column title="类型">
+        <template #default="{ row }">
+          {{ getTypeDesc(row.target) }}
+        </template>
+      </vxe-column>
       <vxe-column field="desc" title="描述"></vxe-column>
-      <vxe-column title="操作" min-width="200">
+      <vxe-column title="操作" width="250">
         <template #default="{ row }">
           <el-button
             type="primary"
             :loading="row.loading"
             @click="modifyConfig(row)"
             style="margin-right: 10px"
+            size="small"
           >
             {{ row.loading ? '数据获取中...' : '修改' }}
           </el-button>
@@ -43,7 +59,7 @@
             title="是否确认删除此配置?"
             @confirm="deleteConfig(row)"
           >
-            <el-button slot="reference" type="danger">删除</el-button>
+            <el-button slot="reference" type="danger" size="small">删除</el-button>
           </el-popconfirm>
         </template>
       </vxe-column>
@@ -53,7 +69,7 @@
 
 <script>
 import watchRule from 'api/sat-basic/watchRule'
-import { judgeTypeOptions } from '../data/basicData'
+import { judgeTypeOptionsGroup } from '../data/basicData'
 import { mapState } from 'vuex'
 import { cloneDeep } from 'lodash'
 
@@ -65,36 +81,48 @@ export default {
     return {
       loading: false,
       typeValue: '',
-      judgeTypeOptions,
+      judgeTypeOptionsGroup,
       /* 判读配置列表 */
       configList: [],
+      judgeTypeMaps: {},
     }
   },
   computed: {
     getHeight() {
       return document.body.offsetHeight - 408 - this.flexHeight
-      // return 400
     },
     ...mapState({
       satellite: (state) => state.commonState.satellite,
     }),
+    /* 获取判读类型描述 */
+    getTypeDesc() {
+      return (target) => {
+        return this.judgeTypeMaps[target]
+      }
+    },
   },
   watch: {
     satellite: {
       handler: function (newSat) {
-        this.queryRuleList(this.type, newSat.id)
+        this.queryRuleList(this.typeValue, newSat.id)
       },
       deep: true,
     },
   },
   created() {
-    this.queryRuleList(this.type, this.satellite.id)
+    this.judgeTypeOptionsGroup.forEach((e) => {
+      e.options.forEach((item) => {
+        this.judgeTypeMaps[item.value] = item.label
+      })
+    })
+    this.queryRuleList(this.typeValue, this.satellite?.id)
   },
   methods: {
     /**
      * 获取判读配置列表
      */
     async queryRuleList(type, satelliteId) {
+      if (!satelliteId) return
       let promise = await watchRule.queryRuleList({
         type,
         satelliteId,
@@ -119,32 +147,57 @@ export default {
       /* target值是1-7时，有前后判，否则没有后判 */
       config.cardCount = row.target < 8 ? 5 : 3
       let watchMap = cloneDeep(row.watchMap)
+      let errorInfo = cloneDeep(row.errorInfo)
       let promiseList = []
-      Object.values(watchMap).forEach((item) => {
-        item.failHandleConfig = JSON.parse(item.failHandleConfig)
-        promiseList.push(watchRule.analysisExp(item.formula))
-        item.successHandleConfig = JSON.parse(item.successHandleConfig)
-      })
-
-      const res = await Promise.all(promiseList)
-      let isAllTrue = res.every((e, index) => {
-        Object.values(watchMap)[index]['formulaInfo'] = e.data?.info
-        return e.data.status
-      })
-      /* 只有所有的公式转JSON成功之后，才进行后续操作 */
-      if (!isAllTrue) {
-        this.$toastUtil.showErrorMessage('存在转换失败的公式，请重试！')
-        return
+      try {
+        Object.values(watchMap).forEach((item) => {
+          errorInfo && (item.errorInfo = errorInfo)
+          if (item.failHandleConfig) {
+            item.failHandleConfig = JSON.parse(item.failHandleConfig)
+          }
+          if (item.successHandleConfig) {
+            item.successHandleConfig = JSON.parse(item.successHandleConfig)
+          }
+          if (item.formula) {
+            promiseList.push(watchRule.analysisExp(item.formula))
+          }
+        })
+        const res = await Promise.all(promiseList)
+        let isAllValid = res.every((e, index) => {
+          Object.values(watchMap)[index]['formulaInfo'] = e.data?.info
+          return e.data.status
+        })
+        /* 只有所有的公式转JSON成功之后，才进行后续操作 */
+        if (!isAllValid) {
+          this.$toastUtil.showErrorMessage('存在转换失败的公式，请重试！')
+          return
+        }
+        /* 如果是故障判读，请求故障信息 */
+        if (row.target === 20) {
+          let errorId = row.errorInfo?.id
+          let promise = await watchRule.getErrorConfig(errorId)
+          if (!promise.data.status) return false
+          Object.values(watchMap)[0].successHandleConfig[2].children[0].config =
+            promise.data.info
+        }
+        config.flowData = watchMap
+        this.$EventBus.$emit('handleJudge', config)
+      } catch (error) {
+        this.$message.error(error)
+      } finally {
+        this.$set(row, 'loading', false)
       }
-      config.flowData = watchMap
-      this.$set(row, 'loading', false)
-      this.$EventBus.$emit('handleJudge', config)
     },
     /**
      * 注销用户
      */
     async deleteConfig(row) {
-      console.log(row)
+      let removeIds = Object.values(row.watchMap).map((e) => e.id)
+      let promise = await watchRule.removeRuleByIds(removeIds)
+      if (promise.data.status) {
+        this.$message.success('删除成功')
+        this.queryRuleList(this.typeValue, this.satellite?.id)
+      }
     },
   },
 }

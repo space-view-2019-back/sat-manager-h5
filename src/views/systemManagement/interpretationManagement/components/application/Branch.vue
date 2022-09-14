@@ -5,6 +5,7 @@
       <Condition
         v-if="item.type === 'condition'"
         v-on="$listeners"
+        v-bind="$attrs"
         :index="index"
         :data="item"
       />
@@ -13,7 +14,7 @@
         v-if="item.type === 'branch' && item.children.length > 0"
         class="branch-container-box"
       >
-        <Branch :data="item" v-on="$listeners" />
+        <Branch :data="item" v-on="$listeners" v-bind="$attrs" />
         <div class="logic-text" v-if="!item.isLast">
           <span>{{ item.logic }}</span>
         </div>

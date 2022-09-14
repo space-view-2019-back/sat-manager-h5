@@ -1,14 +1,6 @@
 import fun from 'utils/globalFunction'
 
 /**
- * 创建随机id,编辑时
- * @param {'create' | 'draft' | 'modify'} mode
- */
-// export const createFakeId = (mode) => {
-//   if(mode === 'create')
-// }
-
-/**
  * 创建判读管理基础数据集
  * @returns {}
  */
@@ -16,6 +8,7 @@ export const createFlowTemplate = () => {
   return {
     type: '',
     typeId: '',
+    ruleDesc: '',
     errorInfo: {
       id: '',
       code: '',
@@ -97,9 +90,9 @@ export const createFlowTemplate = () => {
           fakeId: fun.getSnowFlakeId(),
           type: 'condition',
           form: {
+            paramId: '',
             paramCode: '',
             ruleType: '',
-            paramSize: 0,
             resendCount: 1,
             values: [],
           },
@@ -198,86 +191,77 @@ export const createAutoHandleConfig = () => {
 }
 
 /**
- * 条件映射标
- */
-export const conditionMaps = {
-  info: {
-    计数类: [
-      { type: '计数类', desc: '模加', code: 'modularAdd', paramSize: 2 },
-      { type: '计数类', desc: '范围变化', code: 'rangeChange', paramSize: 2 },
-    ],
-    变化类: [{ type: '变化类', desc: '不更新', code: 'notUpdate', paramSize: 1 }],
-    趋势类: [
-      { type: '趋势类', desc: '递增', code: 'incr', paramSize: 0 },
-      { type: '趋势类', desc: '递减', code: 'decr', paramSize: 0 },
-      { type: '趋势类', desc: '不变', code: 'remain', paramSize: 0 },
-      { type: '趋势类', desc: '上升趋势', code: 'up', paramSize: 0 },
-      { type: '趋势类', desc: '下降趋势', code: 'down', paramSize: 0 },
-    ],
-    状态类: [
-      { type: '状态类', desc: '在给定值中', code: 'in', paramSize: 1 },
-      { type: '状态类', desc: '不在给定值中', code: 'notIn', paramSize: 1 },
-    ],
-    阈值类: [
-      { type: '阈值类', desc: '大于', code: 'gt', paramSize: 1 },
-      { type: '阈值类', desc: '大于等于', code: 'ge', paramSize: 1 },
-      { type: '阈值类', desc: '小于', code: 'lt', paramSize: 1 },
-      { type: '阈值类', desc: '小于等于', code: 'le', paramSize: 1 },
-      { type: '阈值类', desc: '等于', code: 'eq', paramSize: 1 },
-      { type: '阈值类', desc: '不等于', code: 'ne', paramSize: 1 },
-      { type: '阈值类', desc: '在范围内', code: 'between', paramSize: 2 },
-      { type: '阈值类', desc: '不在范围内', code: 'notBetween', paramSize: 2 },
-    ],
-  },
-}
-
-/**
  * 判读类型可选列表
  */
-export const judgeTypeOptions = [
+export const judgeTypeOptionsGroup = [
   {
-    value: '',
     label: '所有类型',
+    options: [
+      {
+        value: '',
+        label: '所有类型',
+      },
+    ],
   },
   {
-    value: 1,
-    label: '直接指令公共前/后判',
+    label: '指令公共前/后判',
+    options: [
+      // {
+      //   value: 1,
+      //   label: '直接指令公共前/后判',
+      // },
+      {
+        value: 2,
+        label: '间接指令公共前/后判',
+      },
+      {
+        value: 3,
+        label: '程控数据块公共前/后判',
+      },
+      {
+        value: 4,
+        label: '程控指令块公共前/后判',
+      },
+    ],
   },
   {
-    value: 2,
-    label: '间接指令公共前/后判',
-  },
-  {
-    value: 3,
-    label: '程控数据块公共前/后判',
-  },
-  {
-    value: 4,
-    label: '程控指令块公共前/后判',
-  },
-  {
-    value: 5,
     label: '指令私有前/后判',
+    options: [
+      {
+        value: 5,
+        label: '指令私有前/后判',
+      },
+      // {
+      //   value: 6,
+      //   label: '故障指令私有前/后判',
+      // },
+      // {
+      //   value: 7,
+      //   label: '故障指令组私有前/后判',
+      // },
+    ],
   },
   {
-    value: 6,
-    label: '故障指令私有前/后判',
+    label: '参数判读报警',
+    options: [
+      {
+        value: 10,
+        label: '遥测参数判读规则',
+      },
+      {
+        value: 11,
+        label: '自定义参数判读规则',
+      },
+    ],
   },
   {
-    value: 7,
-    label: '故障指令组私有前/后判',
-  },
-  {
-    value: 10,
-    label: '遥测参数判读规则',
-  },
-  {
-    value: 11,
-    label: '自定义参数判读规则',
-  },
-  {
-    value: 20,
     label: '故障判读规则',
+    options: [
+      {
+        value: 20,
+        label: '故障判读规则',
+      },
+    ],
   },
 ]
 

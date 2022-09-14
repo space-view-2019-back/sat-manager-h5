@@ -18,6 +18,15 @@ export default {
     )
   },
   /**
+   * 删除判读
+   * @param {Array} removeIds
+   */
+  removeRuleByIds(removeIds) {
+    return axios.post(`${BaseUrl}/sat-basic/watchRule/remove`, {
+      removeIds,
+    })
+  },
+  /**
    * 保存判读配置
    */
   saveOrUpdateList(config) {
@@ -26,11 +35,23 @@ export default {
   /**
    * 获取已配置列表
    */
-   queryRuleList(params) {
+  queryRuleList(params) {
     return axios.postJson(`${BaseUrl}/sat-basic/watchRule/queryList`, {
       ...params,
       size: 5000,
       current: 1,
     })
+  },
+  /**
+   * 获取故障配置
+   */
+  getErrorConfig(errorId) {
+    return axios.post(`${BaseUrl}/sat-basic/watchRule/showErrorInfo/?errorId=${errorId}`)
+  },
+  /**
+   * 获取规则列表
+   */
+  getRuleTypeList() {
+    return axios.post(`${BaseUrl}/sat-basic/watchRule/ruleTypeList`)
   },
 }

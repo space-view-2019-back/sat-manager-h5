@@ -39,7 +39,6 @@ export default {
   },
   methods: {
     handleCard() {
-      console.log(this.data)
       this.$EventBus.$emit('showApplicationFault', this.data)
     },
     addCard() {

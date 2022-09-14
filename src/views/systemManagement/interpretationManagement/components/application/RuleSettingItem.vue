@@ -41,7 +41,7 @@
           filterable
         >
           <el-option
-            v-for="item in personOptions"
+            v-for="item in userOptions"
             :key="item.value"
             :label="item.label"
             :value="item.value"
@@ -82,6 +82,7 @@
       :visible.sync="dialogVisible"
       :close-on-click-modal="false"
       :close-on-press-escape="false"
+      :destroy-on-close="true"
       :show-close="false"
       custom-class="instruction-config-dialog"
     >
@@ -98,15 +99,16 @@
 
 <script>
 import flowMainFault from 'views/systemManagement/interpretationManagement/components/flowMainFault'
-import watchRule from 'api/sat-basic/watchRule'
 import { cloneDeep } from 'lodash'
+import { mapState } from 'vuex'
 
 export default {
   components: { flowMainFault },
   props: {
     currentConfig: Array,
-    personOptions: Array,
+    userOptions: Array,
     status: String,
+    type: Number,
   },
   data() {
     return {
@@ -119,12 +121,14 @@ export default {
       needConfirm: false,
       dialogVisible: false,
       faultInsConfig: [],
-      isLoading: false,
-      /* 备份配置，在取消操作时，利用旧数据替换新数据 */
       faultInsConfigBackup: [],
+      isLoading: false,
     }
   },
   computed: {
+    ...mapState({
+      flowMainData: (state) => state.flowManagement.flowMainData,
+    }),
     isDingTalk() {
       return this.currentConfig[0].selected
     },
@@ -158,11 +162,15 @@ export default {
           label: e.title,
         }
       })
+      /* 如果类别是101或111，移除暂停指令队列 */
+      if (this.type === 101 || this.type === 111) {
+        this.ruleOptions.splice(1, 1)
+      }
       this.currentConfig.forEach((e) => {
         if (e.selected) {
           this.ruleValue.push(e.title)
         }
-        if (e.title === '钉钉报警') {
+        if (e.title === '钉钉报警' && e.selected) {
           this.message = e.children[0].message
           if (e.children[1].persons) {
             this.persons = e.children[1].persons.split(',')
@@ -213,65 +221,60 @@ export default {
      * 取消配置, 将备份旧数据替换新数据
      */
     cancelConfig() {
-      this.currentConfig[2].children[0].config = cloneDeep(this.faultInsConfigBackup)
-      this.faultInsConfig = this.currentConfig[2].children[0].config
+      this.updateVuexData(cloneDeep(this.faultInsConfigBackup))
       this.dialogVisible = false
     },
     /**
      * 故障指令配置确认
      */
     confirmConfig() {
-      /* 替换备份的最新数据 */
       this.faultInsConfigBackup = cloneDeep(this.faultInsConfig)
       this.dialogVisible = false
+    },
+    updateVuexData(config) {
+      let flowMainData = this.$store.state.flowManagement.flowMainData
+      Object.values(flowMainData)[0].successHandleConfig[2].children[0].config = config
+      this.faultInsConfig = config
     },
     /**
      * 显示故障指令配置对话框
      */
-    async showConfigDialog() {
-      this.isLoading = true
-      let config = this.currentConfig[2].children[0].config
-      try {
-        /* 根据公式回显Json */
-        await this.getFormulaInfo(config)
-      } finally {
-        this.dialogVisible = true
-        this.isLoading = false
-      }
+    showConfigDialog() {
+      this.dialogVisible = true
     },
     /**
      * 回显故障指令配置中的preFormulaInfo和postFormulaInfo
      */
-    async getFormulaInfo(config) {
-      for (let i = 0; i < config.length; i++) {
-        let e = config[i]
-        if (e.type === 'instruction') {
-          if (e.preFormula) {
-            let promise = await watchRule.analysisExp(e.preFormula)
-            if (promise.data.status) {
-              e.preFormulaInfo = promise.data.info
-            }
-          }
-          if (e.postFormula) {
-            let promise = await watchRule.analysisExp(e.postFormula)
-            if (promise.data.status) {
-              e.postFormulaInfo = promise.data.info
-            }
-          }
-        } else if ((e.type = 'branch')) {
-          for (let j = 0; j < e.children.length; j++) {
-            const group = e.children[j]
-            if (group.preFormula) {
-              let promise = await watchRule.analysisExp(group.preFormula)
-              if (promise.data.status) {
-                group.preFormulaInfo = promise.data.info
-              }
-            }
-            await this.getFormulaInfo(group.children)
-          }
-        }
-      }
-    },
+    // async getFormulaInfo(config) {
+    //   for (let i = 0; i < config.length; i++) {
+    //     let e = config[i]
+    //     if (e.type === 'instruction') {
+    //       if (e.preFormula) {
+    //         let promise = await watchRule.analysisExp(e.preFormula)
+    //         if (promise.data.status) {
+    //           e.preFormulaInfo = promise.data.info
+    //         }
+    //       }
+    //       if (e.postFormula) {
+    //         let promise = await watchRule.analysisExp(e.postFormula)
+    //         if (promise.data.status) {
+    //           e.postFormulaInfo = promise.data.info
+    //         }
+    //       }
+    //     } else if ((e.type = 'branch')) {
+    //       for (let j = 0; j < e.children.length; j++) {
+    //         const group = e.children[j]
+    //         if (group.preFormula) {
+    //           let promise = await watchRule.analysisExp(group.preFormula)
+    //           if (promise.data.status) {
+    //             group.preFormulaInfo = promise.data.info
+    //           }
+    //         }
+    //         await this.getFormulaInfo(group.children)
+    //       }
+    //     }
+    //   }
+    // },
   },
 }
 </script>

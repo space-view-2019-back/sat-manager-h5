@@ -121,6 +121,7 @@ export default {
       let insId = Object.values(this.flowMainData)[0]['typeId']
       if (!insId) return false
       let results = []
+      if (!this.insTypeInsListMap) return
       Object.values(this.insTypeInsListMap).forEach((insList) => {
         results = results.concat(
           insList.filter((ins) => {
@@ -143,10 +144,10 @@ export default {
   watch: {
     insTypeInsListMap: {
       immediate: true,
-      deep: true,
       handler(newValue) {
         /* 刷新指令分类 */
         this.currentIns = null
+        if (!newValue) return
         this.getInstructionGroup(newValue)
       },
     },

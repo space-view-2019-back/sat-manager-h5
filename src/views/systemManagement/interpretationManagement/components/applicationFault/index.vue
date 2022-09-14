@@ -7,8 +7,10 @@
       :modal="false"
       :show-close="false"
       direction="rtl"
+      :close-on-press-escape="false"
+      :wrapperClosable="true"
     >
-      <FaultAppContent @sonEvent="sonEvent" :data="data" />
+      <FaultAppContent @sonEvent="sonEvent" :drawerVisible="drawerVisible" :data="data" />
     </el-drawer>
   </div>
 </template>
