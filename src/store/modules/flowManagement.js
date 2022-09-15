@@ -12,7 +12,7 @@ export default {
     /* 当前模式：create-新建、draft-草稿、modify-编辑 */
     currentMode: '',
     /* 请求参数包的卫星id */
-    oldSatelliteId: '',
+    cacheSatelliteId: '',
     /* 卫星id和包映射 */
     satIdPackageNameBParamsMaps: '',
     /* 参数树 */
@@ -54,8 +54,8 @@ export default {
     SET_HAS_FLOW_DATA_DRAFT: (state, value) => {
       state.hasFlowDataDraft = value
     },
-    SET_OLD_SATELLITE_ID: (state, value) => {
-      state.oldSatelliteId = value
+    SET_CACHE_SATELLITE_ID: (state, value) => {
+      state.cacheSatelliteId = value
     },
     SET_SATID_PACKAGE_MAPS: (state, value) => {
       state.satIdPackageNameBParamsMaps = value
@@ -87,7 +87,7 @@ export default {
     },
     destoryData({ commit }) {
       commit('SET_CURRENT_MODE', '')
-      commit('SET_OLD_SATELLITE_ID', '')
+      commit('SET_CACHE_SATELLITE_ID', '')
       commit('SET_PACKAGE_NAME_TREE', null)
       commit('SET_USER_OPTIONS', [])
       commit('SET_FLOW_MAIN_DATA', null)

@@ -420,7 +420,6 @@ export default {
         })
         packageNameTree.push(newItem)
       })
-      store.commit('flowManagement/SET_OLD_SATELLITE_ID', satId)
       store.commit('flowManagement/SET_PACKAGE_NAME_TREE', packageNameTree)
     },
     /**
@@ -433,7 +432,7 @@ export default {
       let result = res.data
       if (!result.status) return
       let insTypeInsListMap = result.info
-      store.commit('flowManagement/SET_OLD_SATELLITE_ID', satelliteId)
+      store.commit('flowManagement/SET_CACHE_SATELLITE_ID', satelliteId)
       store.commit('flowManagement/SET_INS_TYPE_INS_LIST_MAP', insTypeInsListMap)
     },
   },
