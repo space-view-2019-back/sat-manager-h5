@@ -5,8 +5,14 @@ import { initRouter } from '@/router/index'
  * 为权限路由异步添加组件
  */
 export const produceAsyncRouter = (routers) => {
-  routers.forEach(router => {
-    router.component = loadView(router.component)
+  routers.forEach((router, index) => {
+    try {
+      router.component = loadView(router.component)
+    } catch (e) {
+      console.log(`动态路由生成异常！原因：${e}`)
+      routers.splice(index, 1)
+      return
+    }
     if (arrayUtil.isNotEmpty(router.children)) {
       router.children = produceAsyncRouter(router.children)
     }
