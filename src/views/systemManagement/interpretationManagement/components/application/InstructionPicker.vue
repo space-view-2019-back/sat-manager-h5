@@ -7,7 +7,7 @@
       </span>
     </MessageLabel>
     <el-tabs
-      v-loading="isLoading"
+      v-loading="loading"
       element-loading-text="拼命加载中..."
       class="tab-container"
       tab-position="left"
@@ -73,75 +73,28 @@
           </u-table>
         </el-card>
       </el-tab-pane>
-      <!-- 自定义注入数据pane -->
-      <el-tab-pane
-        style="padding: 15px"
-        name="自定义注入数据"
-        label="自定义注入数据"
-        key="自定义注入数据"
-      >
-        <el-form label-width="75px" size="medium">
-          <el-form-item label="数据类型:">
-            <el-select v-model="dataBlock.type">
-              <el-option :key="3" label="程控指令块" :value="3" />
-              <el-option :key="4" label="程控数据块" :value="4" />
-            </el-select>
-          </el-form-item>
-          <el-form-item label="数据描述:">
-            <el-input size="medium" v-model="dataBlock.description"></el-input>
-          </el-form-item>
-          <el-form-item label="数据内容:">
-            <el-input
-              type="textarea"
-              :rows="8"
-              resize="none"
-              v-model="dataBlock.content"
-              placeholder="请输入遥测注入数据，例如：03A240FF00B00004111099B69C90033FAD202FBE0511ADEF68191099B775F002000000010C02AAAAAAAA191099B779F00501030303AAAAAAAAAAAA191099B77DF0060101090AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA447B"
-            />
-          </el-form-item>
-        </el-form>
-        <div style="float: right">
-          <el-button type="primary" size="small" plain @click="addDataBlock">
-            确认添加
-          </el-button>
-        </div>
-      </el-tab-pane>
     </el-tabs>
   </div>
 </template>
 
 <script>
 import MessageLabel from 'components/MessageLabel'
-import InstructionModel from 'api/sat-instruction/InstructionModel'
+import { mapState } from 'vuex'
+import store from 'store/store'
+import { cloneDeep } from 'lodash'
 
 export default {
   components: {
     MessageLabel,
   },
   props: {
-    satelliteId: {
-      type: Number,
-    },
-    isShowInsContent: {
-      type: Boolean,
-      default: false,
-    },
-    hasManagePermissions: {
-      type: Boolean,
-      default: false,
-    },
-    instructionData: {
-      type: Array,
-      default: false,
-    },
+    flowMainData: Object,
+    loading: Boolean,
   },
   data() {
     return {
-      isLoading: false,
       /* 指令类型Arr */
       insTypes: [],
-      /* key-指令类型 value-指令Arr 的Map */
-      insTypeInsListMap: {},
       /* 当前选择的指令类型 */
       currentInsType: '',
       /* 搜索的指令内容 */
@@ -154,39 +107,60 @@ export default {
         type: 3,
         content: '',
       },
+      /* 当前选中的指令对象 */
+      currentIns: null,
     }
   },
   computed: {
+    ...mapState({
+      /* key-指令类型 value-指令Arr 的Map */
+      insTypeInsListMap: (state) => state.flowManagement.insTypeInsListMap,
+    }),
+    /* 等加载完数据再查询 */
     getCurrentInsShow() {
-      return this.instructionData[0].behaviors.currentPrivateIns?.name
+      let insId = Object.values(this.flowMainData)[0]['typeId']
+      if (!insId) return false
+      let results = []
+      if (!this.insTypeInsListMap) return
+      Object.values(this.insTypeInsListMap).forEach((insList) => {
+        results = results.concat(
+          insList.filter((ins) => {
+            return ins.id.indexOf(insId) !== -1
+          })
+        )
+      })
+      if (results[0]) {
+        this.currentIns = results[0]
+        store.commit('flowManagement/SET_CURRENT_PRIVATE_INS', results[0])
+        return true
+      }
     },
     getCurrentInsDetail() {
-      return `${this.instructionData[0].behaviors.currentPrivateIns?.code} - ${this.instructionData[0].behaviors.currentPrivateIns?.name}`
+      if (this.currentIns) {
+        return `${this.currentIns['code']} - ${this.currentIns['name']}`
+      }
+    },
+  },
+  watch: {
+    insTypeInsListMap: {
+      immediate: true,
+      handler(newValue) {
+        /* 刷新指令分类 */
+        this.currentIns = null
+        if (!newValue) return
+        this.getInstructionGroup(newValue)
+      },
     },
   },
   methods: {
     /**
      * 根据卫星ID获取指令组
      */
-    async getInstructionGroup(jumpToFirst = true) {
-      this.isLoading = true
-      let res = await InstructionModel.queryInstructionGroupBySatelliteId(
-        this.satelliteId
-      )
-      let result = res.data
-      if (!result.status) {
-        this.$toastUtil.showMessage(`获取指令信息失败,原因${result.msg}`, '')
-        return
-      }
-      this.insTypeInsListMap = result.info
-      this.insTypes = Object.keys(this.insTypeInsListMap)
-
-      /* 判断是否要跳到首个tab */
-      if (jumpToFirst) {
-        this.currentInsType = this.insTypes[0]
-      }
+    async getInstructionGroup(newValue) {
+      this.insTypes = Object.keys(newValue)
+      if (this.insTypes.length === 0) return
+      this.currentInsType = this.insTypes[0]
       this.onCurrentInsTypeChange()
-      this.isLoading = false
     },
     /**
      * 指令类型Tab Change时触发
@@ -214,54 +188,15 @@ export default {
       this.insList = results
     },
     /**
-     * 添加自定义注入数据
-     */
-    addDataBlock() {
-      let content = this.dataBlock.content.replaceAll(/\s*/g, '')
-      console.log(content)
-      if (!content.startsWith('03')) {
-        this.$toastUtil.showMessage('自定义上注数据格式错误，不以03开头,', 'error')
-        return
-      }
-      if (content.length % 32 !== 0) {
-        this.$toastUtil.showMessage('自定义上注数据长度不正确，请检查长度,', 'error')
-        return
-      }
-      let ins = {
-        code: 'Block',
-        name: this.dataBlock.description,
-        content: content,
-        type: this.dataBlock.type,
-        instructionSendType: true,
-        uuid: this.$fun.getUUID(),
-      }
-      this.$emit('chooseInstruction', ins)
-      this.$toastUtil.showMessage('自定义上注数据添加成功,', 'success')
-      this.dataBlock.description = ''
-      this.dataBlock.content = ''
-      this.dataBlock.type = 3
-    },
-    async removeInstruction(id) {
-      let promise = await InstructionModel.removeInstruction(id)
-      if (promise.data.status) {
-        this.$toastUtil.showSuccessMessage('系统指令删除成功!')
-        await this.getInstructionGroup(false)
-      }
-    },
-    /**
-     * 选择指令
+     * 选择指令,存储当前指令，并更新FlowMainData
      */
     chooseInstruction(row) {
-      this.$emit('chooseInstruction', row)
-    },
-  },
-  watch: {
-    satelliteId: {
-      immediate: true,
-      handler() {
-        /* 刷新指令分类 */
-        this.getInstructionGroup()
-      },
+      this.currentIns = row
+      let copyFlowMainData = cloneDeep(this.flowMainData)
+      Object.values(copyFlowMainData).forEach((e) => {
+        e.typeId = row.id
+      })
+      store.commit('flowManagement/SET_FLOW_MAIN_DATA', copyFlowMainData)
     },
   },
 }
@@ -270,9 +205,9 @@ export default {
 <style rel="stylesheet/scss" lang="scss" scoped>
 .message-label {
   margin-bottom: 4px;
-  font-size: 12px;
-  height: 24px;
-  line-height: 24px;
+  font-size: 14px;
+  height: 30px;
+  line-height: 30px;
   color: #444;
 }
 .tab-container {

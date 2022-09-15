@@ -1,109 +1,101 @@
 export default {
   namespaced: true,
   state: {
-    /* 判读类型 */
-    interpretationType: 1,
+    /* 初始化需要渲染的卡片数量 */
+    cardCount: 5,
     /* 当前在第几步 */
     currentStep: 1,
-    /* 指令判读 */
-    instructionData: [
-      {
-        handleTypeValue: 1,
-        handleTypeLabel: '指令选择',
-        behaviors: {
-          isValidatePass: true,
-          interpretationType: 1,
-          instructionDetail: 1,
-          interpretationDetail: 1,
-          currentPrivateIns: {
-            name: '',
-          },
-          currentPublicIns: {
-            name: '',
-          },
-        },
-        stepId: 't',
-        type: 'card',
-      },
-      {
-        handleTypeValue: 2,
-        handleTypeLabel: '指令前判配置',
-        behaviors: {},
-        stepId: '1001',
-        type: 'card',
-      },
-      {
-        handleTypeValue: 3,
-        handleTypeLabel: '指令前判处置',
-        behaviors: {},
-        stepId: '1002',
-        type: 'card',
-      },
-      {
-        handleTypeValue: 4,
-        handleTypeLabel: '指令后判配置',
-        behaviors: {},
-        stepId: '1003',
-        type: 'card',
-      },
-      {
-        handleTypeValue: 5,
-        handleTypeLabel: '指令后判处置',
-        behaviors: {},
-        stepId: '1004',
-        type: 'card',
-      },
-    ],
-    /* 健康判读 */
-    interpretationData: [
-      {
-        handleTypeValue: 1,
-        handleTypeLabel: '选择分类',
-        behaviors: {
-          isValidatePass: true,
-          interpretationType: 2,
-          instructionDetail: 1,
-          interpretationDetail: 1,
-          currentPrivateIns: {
-            name: '',
-          },
-          currentPublicIns: {
-            name: '',
-          },
-        },
-        stepId: '100001',
-        type: 'card',
-      },
-      {
-        handleTypeValue: 2,
-        handleTypeLabel: '条件设置',
-        behaviors: {},
-        stepId: '1001',
-        type: 'card',
-      },
-      {
-        handleTypeValue: 3,
-        handleTypeLabel: '设置规则',
-        behaviors: {},
-        stepId: '1002',
-        type: 'card',
-      },
-    ],
+    /* 当前私有指令 */
+    currentPrivateIns: {},
+    /* 当前参数 */
+    currentParam: {},
+    /* 当前模式：create-新建、draft-草稿、modify-编辑 */
+    currentMode: '',
+    /* 请求参数包的卫星id */
+    cacheSatelliteId: '',
+    /* 卫星id和包映射 */
+    satIdPackageNameBParamsMaps: '',
+    /* 参数树 */
+    packageNameTree: null,
+    /* 用户可选列表key:id, label:nickname */
+    userOptions: [],
+    /* 主分支数据 */
+    flowMainData: {},
+    /* 是否存在保存但未提交的数据 */
+    hasFlowDataDraft: false,
+    /* 抽屉开关状态 */
+    drawerVisible: false,
+    /* key-指令类型 value-指令Arr 的Map */
+    insTypeInsListMap: null,
+    /* 规则类型列表 */
+    ruleTypeList: null,
+    /* 类型编码和参数个数映射标 */
+    codeParamSizeMaps: null,
   },
   mutations: {
-    SET_INTERPERTATION_TYPE: (state, interpretationType) => {
-      state.interpretationType = interpretationType
+    SET_CARD_COUNT: (state, value) => {
+      state.cardCount = value
     },
-    SET_CURRENT_STEP: (state, currentStep) => {
-      state.currentStep = currentStep
+    SET_CURRENT_STEP: (state, value) => {
+      state.currentStep = value
     },
-    SET_INSTRUCTION: (state, instructionData) => {
-      state.instructionData = instructionData
+    SET_CURRENT_PRIVATE_INS: (state, value) => {
+      state.currentPrivateIns = value
     },
-    SET_INTERPRETATION: (state, interpretationData) => {
-      state.interpretationData = interpretationData
+    SET_CURRENT_PARAM: (state, value) => {
+      state.currentParam = value
+    },
+    SET_CURRENT_MODE: (state, value) => {
+      state.currentMode = value
+    },
+    SET_FLOW_MAIN_DATA: (state, value) => {
+      state.flowMainData = value
+    },
+    SET_HAS_FLOW_DATA_DRAFT: (state, value) => {
+      state.hasFlowDataDraft = value
+    },
+    SET_CACHE_SATELLITE_ID: (state, value) => {
+      state.cacheSatelliteId = value
+    },
+    SET_SATID_PACKAGE_MAPS: (state, value) => {
+      state.satIdPackageNameBParamsMaps = value
+    },
+    SET_PACKAGE_NAME_TREE: (state, value) => {
+      state.packageNameTree = value
+    },
+    SET_USER_OPTIONS: (state, value) => {
+      state.userOptions = value
+    },
+    SET_DRAWER_VISIBLE: (state, value) => {
+      state.drawerVisible = value
+    },
+    SET_INS_TYPE_INS_LIST_MAP: (state, value) => {
+      state.insTypeInsListMap = value
+    },
+    SET_RULE_TYPE_LIST: (state, value) => {
+      state.ruleTypeList = value
+    },
+    SET_CODE_PARAMSIZE_MAPS: (state, value) => {
+      state.codeParamSizeMaps = value
     },
   },
-  actions: {},
+  actions: {
+    initData({ commit }) {
+      commit('SET_CURRENT_STEP', 1)
+      commit('SET_CURRENT_PRIVATE_INS', {})
+      commit('SET_CURRENT_PARAM', {})
+    },
+    destoryData({ commit }) {
+      commit('SET_CURRENT_MODE', '')
+      commit('SET_CACHE_SATELLITE_ID', '')
+      commit('SET_PACKAGE_NAME_TREE', null)
+      commit('SET_USER_OPTIONS', [])
+      commit('SET_FLOW_MAIN_DATA', null)
+      commit('SET_SATID_PACKAGE_MAPS', null)
+      commit('SET_INS_TYPE_INS_LIST_MAP', null)
+      commit('SET_RULE_TYPE_LIST', null)
+      commit('SET_CODE_PARAMSIZE_MAPS', null)
+    },
+  },
   getters: {},
 }

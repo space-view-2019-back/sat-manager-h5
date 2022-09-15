@@ -2,13 +2,15 @@
   <div class="condition-setting">
     <Branch
       :data="data"
+      :ruleTypeMaps="ruleTypeMaps"
+      :categoryOptions="categoryOptions"
       @addCondition="addCondition"
       @delCondition="delCondition"
       @addBranch="addBranch"
       @delBranch="delBranch"
       class="condition-setting-box"
     />
-    <div class="logic-btns" v-if="data.isLast">
+    <div class="logic-btns" v-if="data && data.isLast">
       <el-button
         icon="el-icon-plus"
         size="mini"
@@ -32,113 +34,177 @@
         plain
         class="logic-btns-del"
         size="mini"
-        v-if="getDisabled"
+        v-if="getDelAble"
         @click="delRoot"
       >
         删除
+      </el-button>
+      <el-button
+        type="primary"
+        class="logic-btns-del"
+        size="mini"
+        :loading="loading"
+        @click="formulaPreview"
+      >
+        公式预览
       </el-button>
     </div>
   </div>
 </template>
 
 <script>
-import { treeData } from './condition.js'
 import Branch from './Branch.vue'
 import _ from 'lodash'
+import { mapState } from 'vuex'
+import store from 'store/store'
+import watchRule from 'api/sat-basic/watchRule'
+import { createBranchCondition } from '../data/basicData'
 
 export default {
   components: { Branch },
+  props: {
+    conditionData: Object,
+    label: String,
+  },
   data() {
     return {
-      data: treeData,
+      data: {},
+      loading: false,
+      ruleTypeMaps: {},
+      categoryOptions: [],
     }
   },
   computed: {
-    getDisabled() {
-      return this.data.children.length === 1 && this.data.children[0].type === 'branch'
+    ...mapState({
+      flowMainData: (state) => state.flowManagement.flowMainData,
+      ruleTypeList: (state) => state.flowManagement.ruleTypeList,
+    }),
+    /* 是否可删除 */
+    getDelAble() {
+      return this.data?.children.length === 1 && this.data?.children[0].type === 'branch'
     },
   },
-  mounted() {},
-  beforeDestroy() {},
+  watch: {
+    conditionData: {
+      handler: function (newValue) {
+        this.data = newValue['formulaInfo']
+      },
+      deep: true,
+      immediate: true,
+    },
+    ruleTypeList: {
+      handler: function (newValue) {
+        if (newValue) {
+          this.ruleTypeMaps = newValue
+          let categoryOptions = []
+          Object.keys(newValue).forEach((e, index) => {
+            let item = {
+              label: e,
+              value: e,
+              children: [],
+            }
+            item.children = newValue[e].map((e) => {
+              return {
+                value: e.code,
+                label: e.desc,
+              }
+            })
+            categoryOptions.push(item)
+          })
+          this.categoryOptions = categoryOptions
+        }
+      },
+      immediate: true,
+    },
+  },
   methods: {
     /**
      * 删除根部括号（满足仅有一个children,且children为branch）
      */
     delRoot() {
-      if (this.getDisabled) {
-        this.data = this.data.children[0]
+      if (this.getDelAble) {
+        let newBranchRoot = this.data.children[0]
+        this.updateVuexData('formulaInfo', newBranchRoot)
       }
     },
     /**
      * 根部添加分支
      */
     addRootBranch(logic) {
-      let copyData = _.cloneDeep(this.data)
-      copyData.logic = logic
-      copyData.isLast = false
-      let newBranchRoot = this.createRandomConditionOrBranch('branch', false)
-      let newBranch = this.createRandomConditionOrBranch('branch', true)
-      newBranchRoot.children.push(copyData)
-      newBranchRoot.children.push(newBranch)
-      this.data = newBranchRoot
+      let oldData = _.cloneDeep(this.data)
+      oldData.logic = logic
+      oldData.isLast = false
+      let newBranchRoot = createBranchCondition()
+      let newBranch = createBranchCondition()
+      newBranchRoot.children = []
+      newBranchRoot.children.push(oldData, newBranch)
+      this.updateVuexData('formulaInfo', newBranchRoot)
+    },
+    /**
+     * 更新vuex中Behaviors的属性attribute, 属性值value
+     */
+    updateVuexData(attribute, value) {
+      let copyFlowMainData = _.cloneDeep(this.flowMainData)
+      if (this.label === 'front') {
+        Object.values(copyFlowMainData)[0][attribute] = value
+      } else {
+        Object.values(copyFlowMainData)[1][attribute] = value
+      }
+      store.commit('flowManagement/SET_FLOW_MAIN_DATA', copyFlowMainData)
     },
     /**
      * 添加条件
      */
-    addCondition(id, content, logic) {
-      this.addConditionAction(this.data.children, id, content, logic)
+    addCondition(fakeId, content, logic) {
+      this.addConditionAction(this.data.children, fakeId, content, logic)
     },
     /**
      * 添加条件行为
      */
-    addConditionAction(tree, id, content, logic) {
+    addConditionAction(tree, fakeId, content, logic) {
       let newItem = null
       newItem = tree.find((item, index) => {
-        if (item.id === id && item.type !== 'branch') {
+        if (item.fakeId === fakeId && item.type !== 'branch') {
           item.logic = logic
           item.isLast = false
           tree.splice(index + 1, 0, content)
           return true
         } else if (item.type === 'branch' && item.children?.length) {
-          newItem = this.addConditionAction(item.children, id, content, logic)
-          console.log(newItem)
-          if (newItem?.id) {
+          newItem = this.addConditionAction(item.children, fakeId, content, logic)
+          if (newItem?.fakeId) {
             return true
           }
         }
       })
-      console.log(newItem)
       return newItem
     },
     /**
      * 删除条件
      */
-    delCondition(id) {
-      let newTree = this.filterData(this.data.children, id)
+    delCondition(fakeId) {
+      let newTree = this.filterData(this.data.children, fakeId)
       this.data.children = newTree
-      console.log(newTree)
     },
     /**
      * 最外层添加分支，将上边已设条件括起来并添加一个分支
      */
-    addBranch(id, content, logic) {
-      console.log(id, content, logic)
-      this.addBranchAction(this.data.children, id, content, logic)
+    addBranch(fakeId, content, logic) {
+      this.addBranchAction(this.data.children, fakeId, content, logic)
     },
     /**
      * 添加分支行为
      */
-    addBranchAction(tree, id, content, logic) {
+    addBranchAction(tree, fakeId, content, logic) {
       let newItem = null
       newItem = tree.find((item, index) => {
-        if (item.id === id) {
+        if (item.fakeId === fakeId) {
           item.logic = logic
           item.isLast = false
           tree.splice(index + 1, 0, content)
           return true
         } else if (item.children?.length) {
-          newItem = this.addBranchAction(item.children, id, content, logic)
-          if (newItem?.id) {
+          newItem = this.addBranchAction(item.children, fakeId, content, logic)
+          if (newItem?.fakeId) {
             return true
           }
         }
@@ -148,17 +214,16 @@ export default {
     /**
      * 删除分支
      */
-    delBranch(id) {
-      let newTree = this.filterData(this.data.children, id)
+    delBranch(fakeId) {
+      let newTree = this.filterData(this.data.children, fakeId)
       this.data.children = newTree
-      console.log(newTree)
     },
     /**
      * 过滤条件或分支
      */
-    filterData(data, id) {
+    filterData(data, fakeId) {
       var newData = data.filter((item, index) => {
-        if (item.id !== id) {
+        if (item.fakeId !== fakeId) {
           return true
         } else {
           //找到要删除的item,item必须大于0才允许删除
@@ -172,34 +237,24 @@ export default {
       })
       newData.forEach((item) => {
         if (item.children) {
-          item.children = this.filterData(item.children, id)
+          item.children = this.filterData(item.children, fakeId)
         }
       })
       return newData
     },
     /**
-     * 创建随机条件或分支
-     * @param { 'condition' | 'branch' } type
+     * 公式预览，如果是编辑状态，创建组件时执行一次
      */
-    createRandomConditionOrBranch(type, hasChild) {
-      let newCondition = {
-        id: this.$fun.getSnowFlakeId(),
-        type: 'condition',
-        data: '',
-        logic: '',
-        isLast: true,
-      }
-      if (type === 'condition') {
-        return newCondition
-      } else {
-        return {
-          id: this.$fun.getSnowFlakeId(),
-          type,
-          data: '',
-          logic: '',
-          isLast: true,
-          children: hasChild ? [newCondition] : [],
+    async formulaPreview() {
+      this.loading = true
+      try {
+        let promise = await watchRule.transToExp(this.data)
+        if (promise.data.status) {
+          let formulaStr = promise.data.info
+          this.conditionData.formula = formulaStr
         }
+      } finally {
+        this.loading = false
       }
     },
   },

@@ -170,3 +170,17 @@ select {
   z-index: 3000 !important;
 }
 
+/* 级联选择框 */
+.el-scrollbar__wrap {
+  max-height: 360px;
+}
+.el-cascader__dropdown,
+.el-select-dropdown {
+  z-index: 10001 !important;
+}
+
+/* 消息提示框 */
+.el-message {
+  z-index: 10002 !important;
+}
+

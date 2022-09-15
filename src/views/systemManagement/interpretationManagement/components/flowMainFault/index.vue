@@ -1,11 +1,6 @@
 <template>
   <div class="flow-container">
-    <!-- 1.重置和保存 -->
-    <div class="flow-btns" :style="{ top: isExpand * height + 120 + 'px' }">
-      <el-button class="reset-flow">重置</el-button>
-      <el-button class="save-flow" type="primary">保存</el-button>
-    </div>
-    <!-- 2.流程图 -->
+    <!-- 1.流程图 -->
     <div class="root-node-wrap">
       <div class="flow-editor-node branch">
         <div class="nodes">
@@ -14,7 +9,7 @@
             <div class="larkflow-path-startnode-bottom-line"></div>
           </div>
           <flow-editor-node
-            v-for="item in records"
+            v-for="item in faultInsConfig"
             :data="item"
             :key="item.stepId"
           ></flow-editor-node>
@@ -22,168 +17,142 @@
         </div>
       </div>
     </div>
-    <!-- 3.抽屉 -->
-    <Application />
-    <!-- 4.返回按钮 -->
-    <CornerButton
-      class="corner-button"
-      :icons="['/png/back.png']"
-      :click-event-names="['goTemplate']"
-    />
+    <!-- 2.抽屉 -->
+    <application-fault />
   </div>
 </template>
 <script>
-import CornerButton from 'components/CornerButton'
 import FlowEditorNode from './FlowEditorNode.vue'
-import Application from '../application/index.vue'
-import { mapState } from 'vuex'
+import applicationFault from '../applicationFault'
+import { createInstruction, createGroup, createBranch } from '../data/basicData'
 
 export default {
-  components: { FlowEditorNode, Application, CornerButton },
-  mixins: [],
-  props: {},
+  components: { FlowEditorNode, applicationFault },
   props: {
-    isExpand: {
-      type: Boolean,
-      default: false,
-    },
-    height: {
-      type: Number,
-      default: 0,
-    },
+    faultInsConfig: Array,
   },
   data() {
-    return {
-      records: [],
-    }
+    return {}
   },
-  computed: {
-    ...mapState({
-      interpretationType: (state) => state.flowManagement.interpretationType,
-      instructionData: (state) => state.flowManagement.instructionData,
-      interpretationData: (state) => state.flowManagement.interpretationData,
-    }),
-  },
-  watch: {
-    interpretationType: {
-      handler: function (newValue) {
-        if (newValue === 1) {
-          /* 指令判读 */
-          this.records = this.instructionData
-        } else {
-          this.records = this.interpretationData
-        }
-      },
-      immediate: true,
-    },
-    instructionData: {
-      handler: function () {
-        if (this.interpretationType === 1) {
-          this.records = this.instructionData
-        } else {
-          this.records = this.interpretationData
-        }
-      },
-      deep: true,
-    },
+  created() {
+    /* 第一个子元素不允许删除，添加isFirstCard字段标记 */
+    this.faultInsConfig[0].isFirstCard = true
   },
   methods: {
-    goTemplate() {
-      this.$emit('goTemplate')
+    /**
+     * 添加分支
+     */
+    addBranch(item) {
+      let newBranch = createBranch()
+      newBranch.parentId = item.parentId
+      for (let i = 0; i < this.faultInsConfig.length; i++) {
+        const element = this.faultInsConfig[i]
+        if (element.fakeId === item.fakeId) {
+          this.faultInsConfig.splice(i + 1, 0, newBranch)
+          break
+        }
+      }
+    },
+    /**
+     * 添加同级分支
+     */
+    addSiblingBranch(item) {
+      let newGroup = createGroup()
+      newGroup.parentId = item.fakeId
+      item.children.push(newGroup)
+    },
+    /**
+     * 删除分支
+     */
+    delBranch(group) {
+      for (let i = 0; i < this.faultInsConfig.length; i++) {
+        let element = this.faultInsConfig[i]
+        if (element.fakeId === group.parentId) {
+          if (element.children.length < 3) {
+            /* 如果当前分支只有2个group,则清除节点 */
+            this.faultInsConfig.splice(i, 1)
+          } else {
+            /* 如果当前分支只有3个及以上group,则清除当前group */
+            for (let j = 0; j < element.children.length; j++) {
+              const e = element.children[j]
+              if (e.fakeId === group.fakeId) {
+                element.children.splice(j, 1)
+              }
+            }
+          }
+        }
+      }
     },
     /**
      * 添加操作
      */
-    addCard(id) {
-      console.log(this.records.items)
-      this.records.items.find((e, i) => {
-        if (e.stepId === id) {
-          this.records.items.splice(i + 1, 0, this.createNewCard())
-          return true
+    addCard(item) {
+      const newIns = createInstruction()
+      newIns.parentId = item.parentId
+      let tree = this.faultInsConfig
+      this.addInstructionAction(tree, item, newIns)
+    },
+    addInstructionAction(tree, item, newIns) {
+      let size = tree.length
+      for (let i = 0; i < size; i++) {
+        let element = tree[i]
+        if (element.fakeId === item.fakeId) {
+          if (item.type === 'instruction' || item.type === 'branch') {
+            /* 如果是操作下加操作 */
+            tree.splice(i + 1, 0, newIns)
+          } else if (item.type === 'group') {
+            /* 如果是条件下加操作 */
+            element.children.unshift(newIns)
+          }
+          break
+        } else if (element.children.length) {
+          this.addInstructionAction(element.children, item, newIns)
         }
-      })
+      }
     },
     /**
      * 删除操作
      */
-    delCard(id) {
-      this.records.items.find((e, i) => {
-        if (e.stepId === id) {
-          this.records.items.splice(i, 1)
-          return true
+    delCard(item) {
+      let tree = this.faultInsConfig
+      this.delInstructionAction(tree, item)
+    },
+    delInstructionAction(tree, item) {
+      let size = tree.length
+      for (let i = 0; i < size; i++) {
+        let element = tree[i]
+        if (element.fakeId === item.fakeId) {
+          tree.splice(i, 1)
+          break
+        } else if (element.children.length) {
+          this.delInstructionAction(element.children, item)
         }
-      })
-    },
-    /**
-     * 生成新操作
-     */
-    createNewCard() {
-      const newCard = {
-        behavior: {
-          behaviorId: this.$fun.getSnowFlakeId(),
-          behaviorName: '',
-          behaviors: [],
-        },
-        group: {
-          groupDescription: '',
-          groupIcon:
-            'http://sf1-ttcdn-tos.pstatp.com/obj/appbuilder/icon/lark_flow_message.png',
-          groupId: '6909068912944562122',
-          groupName: '',
-          groupNumber: 0,
-          groupTheme: '#3370ff',
-          groupType: 3,
-        },
-        stepId: this.$fun.getSnowFlakeId(),
-        type: 'card',
-      }
-      return newCard
-    },
-    deleteByType(item, id) {
-      let type = item.type
-      if (type === 'card') {
-        this.findByCard(item, id)
-      } else if (type == 'filter') {
-        this.findByFilter(item, id)
-      } else if (type == 'route') {
-        this.findByRoute(item, id)
-      } else if (this.data instanceof Array) {
-        this.findByBranch(item, id)
       }
     },
-    findByCard(item, id) {
-      // console.log(item, id)
-      this.deleteByType(item, id)
-    },
-    findByFilter(item, id) {
-      // console.log(item, id)
-      this.deleteByType(item, id)
-    },
-    findByRoute(item, id) {
-      // console.log(item, id)
-      this.deleteByType(item, id)
-    },
-    findByBranch(item, id) {
-      // console.log(item, id)
-      this.deleteByType(item, id)
-    },
-  },
-  created() {
-    console.log(this.records)
   },
   mounted() {
-    this.$EventBus.$on('delBranch', (id) => {
-      this.delBranch(id)
+    this.$EventBus.$on('addSiblingBranch', (item) => {
+      this.addSiblingBranch(item)
     })
-    this.$EventBus.$on('addCard', (id) => {
-      this.addCard(id)
+    this.$EventBus.$on('addBranch', (item) => {
+      this.addBranch(item)
     })
-    this.$EventBus.$on('delCard', (id) => {
-      this.delCard(id)
+    this.$EventBus.$on('delBranch', (item) => {
+      this.delBranch(item)
+    })
+    this.$EventBus.$on('addCard', (item) => {
+      this.addCard(item)
+    })
+    this.$EventBus.$on('delCard', (item) => {
+      this.delCard(item)
     })
   },
   beforeDestroy() {
+    this.$EventBus.$off('addSiblingBranch')
+    this.$EventBus.$off('addBranch')
     this.$EventBus.$off('delBranch')
+    this.$EventBus.$off('addCard')
+    this.$EventBus.$off('delCard')
   },
 }
 </script>
@@ -202,7 +171,6 @@ export default {
     bottom: 10px;
     z-index: 999;
   }
-  background-color: #f5f6f7;
   /* 设置滚动条的样式 */
   &::-webkit-scrollbar {
     width: 12px;
@@ -282,30 +250,6 @@ export default {
         }
       }
 
-      .larkflow-steps-bizname {
-        margin-bottom: 48px;
-        display: flex;
-        justify-content: center;
-      }
-
-      .larkflow-steps-flowname {
-        display: flex;
-        width: 280px;
-        height: 48px;
-        box-sizing: content-box;
-        line-height: 20px;
-        padding: 12px;
-        padding-left: 16px;
-        border-radius: 8px;
-        border: solid 1px #dee0e3;
-        background-color: #ffffff;
-        height: 20px;
-        font-size: 14px;
-        color: #3e4759;
-        cursor: pointer;
-        transition: 0.3s border-color;
-      }
-
       .flow-editor-node {
         margin: 0 auto;
 
@@ -326,14 +270,6 @@ export default {
           background-color: #f5f6f7;
         }
 
-        // .bottom-v-line {
-        //   position: absolute;
-        //   bottom: 0;
-        //   left: 154px;
-        //   width: 2px;
-        //   background-color: #c2c5cc;
-        // }
-
         &.approval {
           height: 218px;
           width: 310px;
@@ -351,7 +287,7 @@ export default {
               border-radius: 8px;
               background-color: #ffffff;
               padding: 16px;
-              padding-top: 12px;
+              padding-top: 22px;
               position: relative;
               border: 1px solid white;
               transition: all 0.3s;
@@ -590,94 +526,6 @@ export default {
           transition: 0.3s opacity;
           .el-icon-close {
             font-size: 18px;
-          }
-        }
-      }
-
-      .node-card {
-        width: 310px;
-        height: 158px;
-        border-radius: 8px;
-        box-shadow: 0 5px 20px 0 rgba(#000, 0.04);
-        position: relative;
-
-        .steps-ui-card-head {
-          padding: 16px;
-          height: 79px;
-          box-sizing: border-box;
-          display: flex;
-
-          .steps-ui-card-head-img-wrap {
-            width: 50px;
-            height: 50px;
-            border-radius: 4px;
-            background-color: white;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-
-            img {
-              width: 44px;
-              height: 44px;
-              border-radius: 4px;
-            }
-          }
-
-          .h3 {
-            height: 50px;
-            line-height: 50px;
-            padding-left: 12px;
-            font-size: 18px;
-            font-weight: 500;
-            color: #ffffff;
-            overflow: hidden;
-            white-space: nowrap;
-            text-overflow: ellipsis;
-          }
-        }
-
-        .sel-wrap-uicard {
-          background: rgba(0, 0, 0, 0.04);
-          height: 79px;
-          box-sizing: border-box;
-          border-radius: 0 0 8px 8px;
-          display: flex;
-          justify-content: center;
-          align-items: center;
-          .sel-wrap-uicard-sel {
-            display: flex;
-            align-items: center;
-
-            width: 278px;
-            height: 44px;
-            padding: 11px;
-            border-radius: 4px;
-            background-color: #ffffff;
-            cursor: pointer;
-            border: 1px solid white;
-            transition: all 0.3s;
-
-            .Action {
-              color: #646a73;
-              width: 21px;
-              font-size: 24px;
-            }
-
-            .text {
-              flex: 1;
-              padding-left: 14px;
-              font-size: 14px;
-              color: #1f2329;
-              overflow: hidden;
-              white-space: nowrap;
-              text-overflow: ellipsis;
-            }
-
-            .rightarrow {
-              color: #646a73;
-              width: 14px;
-              font-size: 16px;
-            }
           }
         }
       }
