@@ -57,7 +57,7 @@ import Branch from './Branch.vue'
 import _ from 'lodash'
 import { mapState } from 'vuex'
 import store from 'store/store'
-import watchRule from 'api/sat-basic/watchRule'
+import WatchRule from 'api/sat-basic/WatchRule'
 import { createBranchCondition } from '../data/basicData'
 
 export default {
@@ -248,7 +248,7 @@ export default {
     async formulaPreview() {
       this.loading = true
       try {
-        let promise = await watchRule.transToExp(this.data)
+        let promise = await WatchRule.transToExp(this.data)
         if (promise.data.status) {
           let formulaStr = promise.data.info
           this.conditionData.formula = formulaStr

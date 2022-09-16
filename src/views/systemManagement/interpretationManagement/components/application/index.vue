@@ -22,7 +22,7 @@ import AppContent from './AppContent.vue'
 import store from 'store/store'
 import { mapState } from 'vuex'
 import storageUtil from 'utils/storageUtil'
-import watchRule from 'api/sat-basic/watchRule'
+import WatchRule from 'api/sat-basic/WatchRule'
 
 export default {
   components: { AppContent },
@@ -90,7 +90,7 @@ export default {
         flow[0].failHandleConfig[2].children[0].config[0].preFormulaInfo = null
       }
       try {
-        let promise = await watchRule.saveOrUpdateList(flow)
+        let promise = await WatchRule.saveOrUpdateList(flow)
         if (promise.data.status) {
           this.submitLoading = false
           this.$message.success('提交成功')

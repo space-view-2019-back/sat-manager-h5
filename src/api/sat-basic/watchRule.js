@@ -11,11 +11,10 @@ export default {
   },
   /**
    * 公式（string）转Json
+   * @param {{exp: String, satelliteId:String}} data
    */
-  analysisExp(exp) {
-    return axios.post(
-      `${BaseUrl}/sat-basic/watchRule/analysisExp?exp=${encodeURIComponent(exp)}`
-    )
+  analysisExp(data) {
+    return axios.post(`${BaseUrl}/sat-basic/watchRule/analysisExp`, data)
   },
   /**
    * 删除判读

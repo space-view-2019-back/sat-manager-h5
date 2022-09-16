@@ -97,7 +97,7 @@ import ConditionSetting from './ConditionSetting.vue'
 import RuleSetting from './RuleSetting.vue'
 import { mapState } from 'vuex'
 import store from 'store/store'
-import watchRule from 'api/sat-basic/watchRule'
+import WatchRule from 'api/sat-basic/WatchRule'
 
 export default {
   components: { ChooseCategory, ConditionSetting, RuleSetting },
@@ -179,7 +179,7 @@ export default {
      * 获取规则列表
      */
     async getRuleTypeList() {
-      let promise = await watchRule.getRuleTypeList()
+      let promise = await WatchRule.getRuleTypeList()
       if (promise.data.status) {
         let info = promise.data.info
         store.commit('flowManagement/SET_RULE_TYPE_LIST', info)
@@ -345,7 +345,7 @@ export default {
         return
       }
       try {
-        let promise = await watchRule.transToExp(formulaInfo)
+        let promise = await WatchRule.transToExp(formulaInfo)
         if (promise.data.status) {
           let formulaStr = promise.data.info
           return formulaStr
@@ -372,7 +372,7 @@ export default {
           }).length
           if (
             this.codeParamSizeMaps &&
-            this.codeParamSizeMaps[e.form.ruleType] !== valuesLength
+            this.codeParamSizeMaps[e.form.ruleType] > valuesLength
           ) {
             this.isInvalid = true
             break
