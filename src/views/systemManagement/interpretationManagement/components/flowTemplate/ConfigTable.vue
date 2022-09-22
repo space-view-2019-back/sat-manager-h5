@@ -68,7 +68,7 @@
 </template>
 
 <script>
-import watchRule from 'api/sat-basic/watchRule'
+import WatchRule from 'api/sat-basic/WatchRule'
 import { judgeTypeOptionsGroup } from '../data/basicData'
 import { mapState } from 'vuex'
 import { cloneDeep } from 'lodash'
@@ -123,7 +123,7 @@ export default {
      */
     async queryRuleList(type, satelliteId) {
       if (!satelliteId) return
-      let promise = await watchRule.queryRuleList({
+      let promise = await WatchRule.queryRuleList({
         type,
         satelliteId,
       })
@@ -159,7 +159,12 @@ export default {
             item.successHandleConfig = JSON.parse(item.successHandleConfig)
           }
           if (item.formula) {
-            promiseList.push(watchRule.analysisExp(item.formula))
+            promiseList.push(
+              WatchRule.analysisExp({
+                exp: item.formula,
+                satelliteId: item.satelliteId,
+              })
+            )
           }
         })
         const res = await Promise.all(promiseList)
@@ -175,7 +180,7 @@ export default {
         /* 如果是故障判读，请求故障信息 */
         if (row.target === 20) {
           let errorId = row.errorInfo?.id
-          let promise = await watchRule.getErrorConfig(errorId)
+          let promise = await WatchRule.getErrorConfig(errorId)
           if (!promise.data.status) return false
           Object.values(watchMap)[0].successHandleConfig[2].children[0].config =
             promise.data.info
@@ -193,7 +198,7 @@ export default {
      */
     async deleteConfig(row) {
       let removeIds = Object.values(row.watchMap).map((e) => e.id)
-      let promise = await watchRule.removeRuleByIds(removeIds)
+      let promise = await WatchRule.removeRuleByIds(removeIds)
       if (promise.data.status) {
         this.$message.success('删除成功')
         this.queryRuleList(this.typeValue, this.satellite?.id)

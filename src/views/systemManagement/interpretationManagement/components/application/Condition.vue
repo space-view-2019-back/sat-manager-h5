@@ -26,11 +26,7 @@
           :key="item.label"
           :prop="'values.' + index"
           :label="item.label"
-          :rules="{
-            required: true,
-            message: '值不能为空',
-            trigger: 'blur',
-          }"
+          :rules="getRule(item.component)"
         >
           <el-switch
             v-if="item.component === 'switch'"
@@ -41,7 +37,7 @@
             :placeholder="item.placeholder"
             v-if="item.component === 'input'"
             @change="changeValue($event, index)"
-            v-model="formCondition.values[index]"
+            v-model.number="formCondition.values[index]"
             clearable
           ></el-input>
           <el-select
@@ -49,6 +45,7 @@
             v-if="item.component === 'select'"
             @change="changeValue($event, index)"
             v-model="formCondition.values[index]"
+            multiple
             clearable
           >
             <el-option
@@ -150,6 +147,19 @@ export default {
     ...mapState({
       packageNameTree: (state) => state.flowManagement.packageNameTree,
     }),
+    getRule() {
+      return (component) => {
+        switch (component) {
+          case 'input':
+            return [
+              { required: true, message: '值不能为空' },
+              { type: 'number', message: '值必须为数字值' },
+            ]
+          default:
+            return [{ required: true, message: '不能为空' }]
+        }
+      }
+    },
   },
   watch: {
     /* 保证packageNameTree值加载完成之后，再回显 */
@@ -172,8 +182,12 @@ export default {
   },
   methods: {
     initForm() {
-      this.getRuleType(this.data.form.ruleType)
-      this.formCondition.values = cloneDeep(this.data.form.values)
+      let code = this.getRuleType(this.data.form.ruleType)
+      if (code === 'in' || code === 'notIn') {
+        this.formCondition.values = [cloneDeep(this.data.form.values)]
+      } else {
+        this.formCondition.values = cloneDeep(this.data.form.values)
+      }
       this.formCondition.values.forEach((e, index) => {
         if (e === 'true') {
           this.formCondition.values[index] = true
@@ -212,8 +226,9 @@ export default {
     getRuleType(ruleType) {
       if (!ruleType) return
       this.formCondition.categoryValue = []
+      let findType = null
       Object.values(this.ruleTypeMaps).find((e) => {
-        let findType = e.find((item) => {
+        findType = e.find((item) => {
           return item.code === ruleType
         })
         if (findType) {
@@ -222,6 +237,7 @@ export default {
           return true
         }
       })
+      return findType.code
     },
     /**
      * 选择参数
@@ -285,7 +301,12 @@ export default {
      * 修改值
      */
     changeValue(e, index) {
-      this.$set(this.data.form.values, index, e)
+      if (Array.isArray(e)) {
+        this.data.form.values = []
+        this.data.form.values.push(...e)
+      } else {
+        this.$set(this.data.form.values, index, e)
+      }
     },
     /**
      * 删除条件
@@ -343,6 +364,9 @@ export default {
     .el-form-item {
       width: 100%;
       display: flex;
+    }
+    /deep/.el-form-item__content {
+      width: 100% !important;
     }
     /deep/.el-form-item__label {
       white-space: nowrap;

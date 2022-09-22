@@ -64,7 +64,7 @@
 <script>
 import FaultInstructionPicker from './FaultInstructionPicker.vue'
 import FaultConditionSetting from './FaultConditionSetting.vue'
-import watchRule from 'api/sat-basic/watchRule'
+import WatchRule from 'api/sat-basic/WatchRule'
 import { mapState } from 'vuex'
 
 export default {
@@ -158,7 +158,7 @@ export default {
      * 回显故障指令配置中的preFormulaInfo和postFormulaInfo
      */
     async getPostFormula(data) {
-      let prePromise = await watchRule.transToExp(data.preFormulaInfo)
+      let prePromise = await WatchRule.transToExp(data.preFormulaInfo)
       if (prePromise.data.status) {
         data.preFormula = prePromise.data.info
       }
@@ -196,7 +196,7 @@ export default {
           this.data.preFormula = ''
           return
         }
-        let prePromise = await watchRule.transToExp(this.data.preFormulaInfo)
+        let prePromise = await WatchRule.transToExp(this.data.preFormulaInfo)
         if (prePromise.data.status) {
           this.data.preFormula = prePromise.data.info
         } else {
@@ -208,7 +208,7 @@ export default {
           this.data.postFormula = ''
           return
         }
-        let postPromise = await watchRule.transToExp(this.data.postFormulaInfo)
+        let postPromise = await WatchRule.transToExp(this.data.postFormulaInfo)
         if (postPromise.data.status) {
           this.data.postFormula = postPromise.data.info
         } else {
