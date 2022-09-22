@@ -79,10 +79,12 @@ export default {
       /* 如果satellite有值，判断当前页面是否有该星权限 */
       if (satellite) {
         let constellationSatellites = this.constellationNameSatellitesMap[satellite.constellationName]
-        let findItem = constellationSatellites.find(e => e.id === satellite.id)
-        if (!findItem) {
-          this.$toastUtil.showWarningMessage(`用户在"${this.$route.name}"页面无"${satellite.cnName}"卫星权限！`, 5000)
-          satellite = constellationSatellites[0]
+        if (constellationSatellites) {
+          let findItem = constellationSatellites.find(e => e.id === satellite.id)
+          if (!findItem) {
+            this.$toastUtil.showWarningMessage(`用户在"${this.$route.name}"页面无"${satellite.cnName}"卫星权限！`, 5000)
+            satellite = constellationSatellites[0]
+          }
         }
       }
       this.onConstellationChange(satellite && satellite.constellationName)
