@@ -1,10 +1,11 @@
 <template>
   <div class="branch-container">
-    <div v-for="(item, index) in data.children" :key="item.id">
+    <div v-for="(item, index) in data.children" :key="item.fakeId">
       <!-- 条件 -->
       <Condition
         v-if="item.type === 'condition'"
         v-on="$listeners"
+        v-bind="$attrs"
         :index="index"
         :data="item"
       />
@@ -13,7 +14,7 @@
         v-if="item.type === 'branch' && item.children.length > 0"
         class="branch-container-box"
       >
-        <Branch :data="item" v-on="$listeners" />
+        <Branch :data="item" v-on="$listeners" v-bind="$attrs" />
         <div class="logic-text" v-if="!item.isLast">
           <span>{{ item.logic }}</span>
         </div>
@@ -23,7 +24,7 @@
             size="mini"
             type="primary"
             plain
-            @click="addBranch(item.id, 'and')"
+            @click="addBranch(item.fakeId, 'and')"
           >
             且 (AND)
           </el-button>
@@ -32,7 +33,7 @@
             size="mini"
             type="primary"
             plain
-            @click="addBranch(item.id, 'or')"
+            @click="addBranch(item.fakeId, 'or')"
           >
             或 (OR)
           </el-button>
@@ -42,7 +43,7 @@
             class="logic-btns-del"
             size="mini"
             v-if="index !== 0"
-            @click="delBranch(item.id)"
+            @click="delBranch(item.fakeId)"
           >
             删除
           </el-button>
@@ -55,55 +56,26 @@
 <script>
 import Condition from './Condition.vue'
 import _ from 'lodash'
+import { createBranchCondition } from '../data/basicData'
+
 export default {
   components: {
+    Branch: () => import('./Branch'),
     Condition,
   },
   props: {
     data: Object,
   },
   data() {
-    return {
-      value1: '',
-      options: [
-        {
-          value: '选项1',
-          label: '选项1',
-        },
-        {
-          value: '选项2',
-          label: '选项2',
-        },
-      ],
-    }
+    return {}
   },
-  computed: {},
-  mounted() {},
-  beforeDestroy() {},
   methods: {
-    addBranch(id, logic) {
-      let newBranch = this.createRandomConditionOrBranch('branch')
-      let newCondition = this.createRandomConditionOrBranch('condition')
-      newBranch.children = []
-      newBranch.children.push(newCondition)
-      this.$emit('addBranch', id, newBranch, logic)
+    addBranch(fakeId, logic) {
+      let newBranch = createBranchCondition()
+      this.$emit('addBranch', fakeId, newBranch, logic)
     },
-    delBranch(id) {
-      this.$emit('delBranch', id)
-    },
-    /**
-     * 创建随机条件或分支
-     * @param { 'condition' | 'branch' } type
-     */
-    createRandomConditionOrBranch(type) {
-      let snowId = this.$fun.getSnowFlakeId()
-      return {
-        id: snowId,
-        type,
-        data: '',
-        logic: 'and / or',
-        isLast: true,
-      }
+    delBranch(fakeId) {
+      this.$emit('delBranch', fakeId)
     },
   },
 }

@@ -1,82 +1,50 @@
 <template>
   <div class="rule-container">
-    <!-- 规则选项 -->
-    <div class="rule-option">
-      <div class="rule-option-title">规则选项</div>
-      <el-select v-model="ruleValue" placeholder="后判规则不通过时">
-        <el-option
-          v-for="item in ruleOptions"
-          :key="item.value"
-          :label="item.label"
-          :value="item.value"
-        ></el-option>
-      </el-select>
-    </div>
-    <!-- 处置选项 -->
-    <div class="handle-option">
-      <div class="handle-option-title">处置选项</div>
-      <el-select v-model="ruleValue" placeholder="重新发送/跳过指令">
-        <el-option
-          v-for="item in ruleOptions"
-          :key="item.value"
-          :label="item.label"
-          :value="item.value"
-        ></el-option>
-      </el-select>
-    </div>
-    <!-- 发送间隔 -->
-    <div class="send-interval">
-      <div class="send-interval-title">发送间隔</div>
-      <el-input v-model="sendIntervalValue" placeholder="请输入发送间隔"></el-input>
-    </div>
-    <!-- 重试次数 -->
-    <div class="retry-count">
-      <div class="retry-count-title">重试次数</div>
-      <el-input v-model="retryCountValue" placeholder="请输入重试次数"></el-input>
-    </div>
+    <rule-setting-item
+      v-if="isShowSuccessConfig"
+      :key="1"
+      :currentConfig="getSuccessConfig"
+      status="success"
+      v-bind="$attrs"
+    />
+    <rule-setting-item
+      v-else
+      :key="2"
+      :currentConfig="getFailConfig"
+      :type="ruleData.type"
+      status="fail"
+      v-bind="$attrs"
+    />
   </div>
 </template>
 
 <script>
+import RuleSettingItem from './RuleSettingItem.vue'
 export default {
-  components: {},
-  data() {
-    return {
-      ruleValue: '',
-      sendIntervalValue: '',
-      retryCountValue: '',
-      ruleOptions: [
-        {
-          value: '选项1',
-          label: '选项1',
-        },
-        {
-          value: '选项2',
-          label: '选项2',
-        },
-      ],
-    }
+  components: { RuleSettingItem },
+  props: {
+    ruleData: Object,
   },
-  computed: {},
-  mounted() {},
-  beforeDestroy() {},
-  methods: {},
+  computed: {
+    getSuccessConfig() {
+      return this.ruleData['successHandleConfig']
+    },
+    getFailConfig() {
+      return this.ruleData['failHandleConfig']
+    },
+    /* 故障判读规则时显示成功配置，其余情况显示失败配置 */
+    isShowSuccessConfig() {
+      return this.ruleData.type === 201
+    },
+  },
 }
 </script>
 
 <style lang="scss" rel="stylesheet/scss" scoped>
-.rule-option,
-.handle-option,
-.send-interval,
-.retry-count {
-  margin-bottom: 22px;
-  &-title {
-    font-size: 18px;
-    margin-bottom: 8px;
-    font-family: '微软雅黑';
-  }
-  .el-select {
-    width: 100%;
+.rule-container {
+  &-check {
+    margin: 20px;
+    text-align: center;
   }
 }
 </style>

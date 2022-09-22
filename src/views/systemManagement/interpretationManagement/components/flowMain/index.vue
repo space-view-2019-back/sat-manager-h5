@@ -1,113 +1,146 @@
 <template>
-  <div class="flow-container">
-    <!-- 1.重置和保存 -->
-    <div class="flow-btns" :style="{ top: isExpand * height + 120 + 'px' }">
-      <el-button class="reset-flow">重置</el-button>
-      <el-button class="save-flow" type="primary">保存</el-button>
-    </div>
+  <div class="flow-container-main">
     <!-- 2.流程图 -->
-    <div class="root-node-wrap">
-      <div class="flow-editor-node branch">
+    <div class="root-node-wrap" ref="rootNodeWrap">
+      <div
+        class="flow-editor-node branch"
+        :class="{ 'flow-editor-node-move': getCardMoveStatus }"
+      >
         <div class="nodes">
           <div class="larkflow-path-startnode">
             <div class="larkflow-path-startnode-text">开始</div>
             <div class="larkflow-path-startnode-bottom-line"></div>
           </div>
           <flow-card
-            v-for="(item, index) in records"
-            :data="item"
+            v-for="(_, index) in cardCount"
+            :records="flowMainData"
             :index="index"
-            :key="item.stepId"
+            :key="index"
           />
           <div class="larkflow-path-endnode">结束</div>
         </div>
       </div>
     </div>
     <!-- 3.抽屉 -->
-    <Application />
+    <Application @goFlowHome="goFlowHome" />
     <!-- 4.返回按钮 -->
     <CornerButton
       class="corner-button"
       :icons="['/png/back.png']"
-      :click-event-names="['goTemplate']"
+      :click-event-names="['showDialog']"
     />
+    <!-- 确认退出对话框 -->
+    <el-dialog title="提示" :visible.sync="dialogVisible">
+      <span>是否保存当前编辑内容</span>
+      <span slot="footer" class="dialog-footer">
+        <el-button @click="discardFlow">不保存</el-button>
+        <el-button type="primary" @click="saveFlow">保 存</el-button>
+      </span>
+    </el-dialog>
   </div>
 </template>
 <script>
+import UserModel from 'api/sat-basic/UserModel'
 import CornerButton from 'components/CornerButton'
 import Application from '../application/index.vue'
 import { mapState } from 'vuex'
+import store from 'store/store'
+import storageUtil from 'utils/storageUtil'
 import FlowCard from './FlowCard.vue'
 
 export default {
   components: { Application, CornerButton, FlowCard },
-  mixins: [],
-  props: {},
-  props: {
-    isExpand: {
-      type: Boolean,
-      default: false,
-    },
-    height: {
-      type: Number,
-      default: 0,
-    },
-  },
   data() {
     return {
-      records: [],
+      dialogVisible: false,
+      /* 初始状态下flowMainData转字符串 */
+      flowMainDataString: '',
     }
   },
   computed: {
     ...mapState({
-      interpretationType: (state) => state.flowManagement.interpretationType,
-      instructionData: (state) => state.flowManagement.instructionData,
-      interpretationData: (state) => state.flowManagement.interpretationData,
-    }),
-  },
-  watch: {
-    interpretationType: {
-      handler: function (newValue) {
-        if (newValue === 1) {
-          /* 指令判读 */
-          this.records = this.instructionData
-        } else {
-          this.records = this.interpretationData
+      cardCount: (state) => state.flowManagement.cardCount,
+      flowMainData: (state) => state.flowManagement.flowMainData,
+      drawerVisible: (state) => state.flowManagement.drawerVisible,
+      userId: (state) => state.user.id,
+      /* 避免抽屉打开时，遮挡住卡片 */
+      getCardMoveStatus() {
+        if (this.drawerVisible && this.$refs.rootNodeWrap) {
+          let cardRightWidth = (this.$refs.rootNodeWrap.offsetWidth - 310) / 2
+          if (cardRightWidth < 620 && this.drawerVisible) {
+            return true
+          }
         }
       },
-      immediate: true,
-    },
-    instructionData: {
-      handler: function () {
-        this.records = this.instructionData
-      },
-      deep: true,
-    },
-    interpretationData: {
-      handler: function () {
-        this.records = this.interpretationData
-      },
-      deep: true,
-    },
+    }),
+  },
+  created() {
+    this.getAllUserInfos()
+  },
+  mounted() {
+    this.flowMainDataString = JSON.stringify(this.flowMainData)
   },
   methods: {
-    goTemplate() {
+    /**
+     * 前往判读管理主界面
+     */
+    goFlowHome() {
       this.$emit('goTemplate')
     },
+    /**
+     * 显示是否保存判读对话框
+     */
+    showDialog() {
+      let newFlowMainDataString = JSON.stringify(this.flowMainData)
+      /* 如果没有修改，不提示是否保存，直接退出 */
+      if (this.flowMainDataString === newFlowMainDataString) {
+        this.$emit('goTemplate')
+        return
+      }
+      this.dialogVisible = true
+    },
+    /**
+     * 不保存内容
+     */
+    discardFlow() {
+      this.dialogVisible = false
+      this.$emit('goTemplate')
+    },
+    /**
+     * 保存编辑内容
+     */
+    saveFlow() {
+      this.dialogVisible = false
+      let flow = storageUtil.getLocalStorage('flow') || {}
+      flow[this.userId] = this.flowMainData
+      storageUtil.setLocalStorage('flow', flow)
+      store.commit('flowManagement/SET_HAS_FLOW_DATA_DRAFT', true)
+      this.$emit('goTemplate')
+      this.$message.success('保存成功！')
+    },
+    /**
+     * 获取所有的用户信息
+     */
+    async getAllUserInfos() {
+      let params = {
+        size: 5000,
+        current: 1,
+      }
+      let promise = await UserModel.getAllUserInfos(params)
+      if (!promise.data.status) return
+      let userOptions = promise.data.info.records.map((e) => {
+        return {
+          label: e.nickname,
+          value: e.id,
+        }
+      })
+      store.commit('flowManagement/SET_USER_OPTIONS', userOptions)
+    },
   },
-  created() {},
-  mounted() {},
-  beforeDestroy() {},
 }
 </script>
 <style lang="scss">
-.flow-container {
-  /* 重置和保存 */
-  .flow-btns {
-    position: fixed;
-    left: 230px;
-    z-index: 999;
-  }
+.flow-container-main {
   /* 返回到模板页面 */
   .corner-button {
     position: fixed;
@@ -132,16 +165,26 @@ export default {
     border-radius: 5px;
     background: rgba(0, 0, 0, 0.1);
   }
+  .el-dialog {
+    margin-top: 40vh !important;
+    transform: translateY(-50%);
+    width: 30%;
+    max-width: 500px;
+    .el-dialog__body {
+      padding: 10px 20px;
+    }
+  }
   .root-node-wrap {
     display: flex;
-    padding-top: 30px;
+    padding: 30px 0;
+    .flow-editor-node-move {
+      margin-left: calc(100% - 1000px) !important;
+    }
     .flow-editor-node {
       margin: 0 auto;
-
       div {
         box-sizing: border-box;
       }
-
       &.branch {
         position: relative;
         display: inline-flex;
@@ -195,41 +238,8 @@ export default {
         }
       }
 
-      .larkflow-steps-bizname {
-        margin-bottom: 48px;
-        display: flex;
-        justify-content: center;
-      }
-
-      .larkflow-steps-flowname {
-        display: flex;
-        width: 280px;
-        height: 48px;
-        box-sizing: content-box;
-        line-height: 20px;
-        padding: 12px;
-        padding-left: 16px;
-        border-radius: 8px;
-        border: solid 1px #dee0e3;
-        background-color: #ffffff;
-        height: 20px;
-        font-size: 14px;
-        color: #3e4759;
-        cursor: pointer;
-        transition: 0.3s border-color;
-      }
-
       .flow-editor-node {
         margin: 0 auto;
-
-        .add-node-btn {
-          font-size: 27px;
-          color: #3370ff;
-          border-radius: 50%;
-          background-color: #fff;
-          cursor: pointer;
-        }
-
         .bottom-line-mask,
         .top-line-mask {
           display: block;
@@ -238,14 +248,6 @@ export default {
           height: 2px;
           background-color: #f5f6f7;
         }
-
-        // .bottom-v-line {
-        //   position: absolute;
-        //   bottom: 0;
-        //   left: 154px;
-        //   width: 2px;
-        //   background-color: #c2c5cc;
-        // }
 
         &.approval {
           height: 218px;
@@ -276,9 +278,6 @@ export default {
                 color: #1f2329;
                 margin-bottom: 12px;
               }
-              .guanbi {
-                color: #646a73;
-              }
             }
             .larkflow-steps-empty-card-area {
               width: 276px;
@@ -304,12 +303,6 @@ export default {
             left: 154px;
             width: 2px;
             background-color: #c2c5cc;
-          }
-
-          .add-node-btn {
-            position: absolute;
-            bottom: 17px;
-            left: 141px;
           }
         }
 
@@ -345,12 +338,6 @@ export default {
             align-self: center;
             margin-bottom: 16px;
             z-index: 1;
-          }
-
-          > .add-node-btn {
-            margin-top: -43px;
-            margin-bottom: 15px;
-            align-self: center;
           }
 
           .flow-editor-node.branch:first-child > .top-line-mask {
@@ -419,19 +406,6 @@ export default {
                 overflow: hidden;
               }
 
-              .filter-close {
-                width: 14px;
-                height: 14px;
-                font-size: 18px;
-                line-height: 13px;
-                cursor: pointer;
-                position: absolute;
-                right: 16px;
-                top: 16px;
-                color: #646a73;
-                transition: 0.3s opacity;
-              }
-
               .node-condition-con-empty {
                 display: flex;
                 flex-direction: column;
@@ -446,18 +420,11 @@ export default {
 
           .bottom-v-line {
             height: 160px;
-
             position: absolute;
             bottom: 0;
             left: 154px;
             width: 2px;
             background-color: #c2c5cc;
-          }
-
-          .add-node-btn {
-            position: absolute;
-            bottom: 17px;
-            left: 141px;
           }
         }
 
@@ -490,109 +457,6 @@ export default {
         flex-direction: column;
         width: 200px;
         border-radius: 8px;
-        .guanbi {
-          width: 14px;
-          height: 14px;
-          font-size: 13px;
-          line-height: 13px;
-          cursor: pointer;
-          position: absolute;
-          right: 16px;
-          top: 16px;
-          color: #ffffff;
-          transition: 0.3s opacity;
-          .el-icon-close {
-            font-size: 18px;
-          }
-        }
-      }
-
-      .node-card {
-        width: 310px;
-        height: 158px;
-        border-radius: 8px;
-        box-shadow: 0 5px 20px 0 rgba(#000, 0.04);
-        position: relative;
-
-        .steps-ui-card-head {
-          padding: 16px;
-          height: 79px;
-          box-sizing: border-box;
-          display: flex;
-
-          .steps-ui-card-head-img-wrap {
-            width: 50px;
-            height: 50px;
-            border-radius: 4px;
-            background-color: white;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-
-            img {
-              width: 44px;
-              height: 44px;
-              border-radius: 4px;
-            }
-          }
-
-          .h3 {
-            height: 50px;
-            line-height: 50px;
-            padding-left: 12px;
-            font-size: 18px;
-            font-weight: 500;
-            color: #ffffff;
-            overflow: hidden;
-            white-space: nowrap;
-            text-overflow: ellipsis;
-          }
-        }
-
-        .sel-wrap-uicard {
-          background: rgba(0, 0, 0, 0.04);
-          height: 79px;
-          box-sizing: border-box;
-          border-radius: 0 0 8px 8px;
-          display: flex;
-          justify-content: center;
-          align-items: center;
-          .sel-wrap-uicard-sel {
-            display: flex;
-            align-items: center;
-
-            width: 278px;
-            height: 44px;
-            padding: 11px;
-            border-radius: 4px;
-            background-color: #ffffff;
-            cursor: pointer;
-            border: 1px solid white;
-            transition: all 0.3s;
-
-            .Action {
-              color: #646a73;
-              width: 21px;
-              font-size: 24px;
-            }
-
-            .text {
-              flex: 1;
-              padding-left: 14px;
-              font-size: 14px;
-              color: #1f2329;
-              overflow: hidden;
-              white-space: nowrap;
-              text-overflow: ellipsis;
-            }
-
-            .rightarrow {
-              color: #646a73;
-              width: 14px;
-              font-size: 16px;
-            }
-          }
-        }
       }
     }
   }

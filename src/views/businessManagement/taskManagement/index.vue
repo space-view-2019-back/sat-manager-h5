@@ -14,21 +14,21 @@
     />
 
     <!-- 测控圈次Table展示 -->
-    <TelemetryPlanDisplay
+    <telemetry-plan-table
       v-if="satellite && condition.taskType === enums.taskType.TELEMETRY_PLAN.value"
       :defaultPageHeight="defaultPageHeight"
       class="display-container"
     />
 
     <!-- 数传任务展示 -->
-    <DataTransmissionTaskDisplay
+    <data-transmission-task-table
       v-if="satellite && condition.taskType === enums.taskType.DATA_TRANSMISSION_TASK.value"
       :defaultPageHeight="defaultPageHeight"
       class="display-container"
     />
 
     <!-- 成像任务展示 -->
-    <imaging-task-display
+    <imaging-task-table
       v-if="satellite && condition.taskType === enums.taskType.IMAGING_TASK.value"
       :defaultPageHeight="defaultPageHeight"
       class="display-container"
@@ -37,22 +37,22 @@
 </template>
 
 <script>
+import store from 'store/store'
 import { mapState } from 'vuex'
 import enums from './enums/enums'
 import PageHeader from 'components/ConstellationPageHeader'
 import ConditionBar from './components/ConditionBar'
-import TelemetryPlanDisplay from './components/telemetryPlan/TelemetryPlanDisplay'
-import DataTransmissionTaskDisplay from './components/dataTransmissionTask/DataTransmissionTaskDisplay'
-import ImagingTaskDisplay from './components/imagingTask'
-import store from 'store/store'
+import TelemetryPlanTable from './components/telemetryPlan/TelemetryPlanTable'
+import DataTransmissionTaskTable from './components/dataTransmissionTask/DataTransmissionTaskTable'
+import ImagingTaskTable from './components/imagingTask/ImagingTaskTable'
 
 export default {
   components: {
     PageHeader,
     ConditionBar,
-    TelemetryPlanDisplay,
-    DataTransmissionTaskDisplay,
-    ImagingTaskDisplay
+    TelemetryPlanTable,
+    DataTransmissionTaskTable,
+    ImagingTaskTable
   },
   data () {
     return {

@@ -51,6 +51,9 @@
         @current-change="queryByCondition(page.current)"
       />
     </div>
+
+    <!-- canvas used to compute column title width ,invisible -->
+    <canvas v-show="false"/>
   </div>
 </template>
 
@@ -79,7 +82,8 @@ export default {
         size: 1,
         total: 0,
         current: 0
-      }
+      },
+      canvasDom: null
     }
   },
   mounted () {
@@ -127,7 +131,7 @@ export default {
       }
       /* 生产参数信息列 */
       this.searchCondition.selectedParams.forEach(param => {
-        const paraName = param.paraName
+        const paraName = param.paraCode ? `${param.paraCode}_${param.paraName}` : param.paraName
         /* 参数或指令内容 */
         cols.push({
           align: 'center',
@@ -151,7 +155,7 @@ export default {
 
         /* 参数或指令插入时间 */
         if (paraName !== '指令上注信息' && timeType === 1 && this.options.showInsertTime) {
-          const title = `${param.paraName}_插入时间`
+          const title = `${paraName}_插入时间`
           cols.push({
             align: 'center',
             minWidth: this.getColumnWidth(title),
@@ -172,7 +176,7 @@ export default {
 
         /* 参数或指令星上时间 */
         if (paraName !== '指令上注信息' && timeType === 2 && this.options.showSatelliteTime) {
-          const title = `${param.paraName}_星上时间`
+          const title = `${paraName}_星上时间`
           cols.push({
             align: 'center',
             minWidth: this.getColumnWidth(title),
@@ -275,6 +279,20 @@ export default {
       this.$refs.paramDataTable.scrollTo(0, 0)
       this.isLoading = false
       this.$EventBus.$emit('switchLoading', 'table', false)
+    },
+    /**
+     * 使用Canvas计算字符宽度
+     *
+     * @param  text 待计算字符
+     * @param  font 字体样式 (例如："bold 14px verdana").
+     */
+    getTextWidth (text, font) {
+      if (!this.canvasDom) {
+        this.canvasDom = document.getElementsByTagName('canvas')[0]
+      }
+      let context = this.canvasDom.getContext('2d')
+      context.font = font
+      return context.measureText(text).width
     }
   },
   computed: {
@@ -357,13 +375,9 @@ export default {
         if (paraName === '指令上注信息') {
           return 600
         }
-        let length = paraName.length
-
-        /* 避免宽度过窄 */
-        if (length < 6) {
-          length = 6
-        }
-        return length * 20
+        const font = '700 13px -apple-system,BlinkMacSystemFont,Segoe UI,PingFang SC,Hiragino Sans GB,Microsoft YaHei,Helvetica Neue,Helvetica,Arial,sans-serif,Apple Color Emoji,Segoe UI Emoji,Segoe UI Symbol'
+        // 计算出的长度 + table cell padding 20px + 1px余量
+        return Math.ceil(this.getTextWidth(paraName, font)) + 20 + 1
       }
     },
     getTableHeight () {
