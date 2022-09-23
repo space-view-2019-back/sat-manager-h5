@@ -301,7 +301,7 @@ export default {
         })
         this.roleTableConfig.tableData = allRoles
         if (this.mode === 'create') return
-        this.handleCheckAction(allRoles, this.assignRoles, 'fatherRoleRef', 'roleRef')
+        await this.handleCheckAction(allRoles, this.assignRoles, 'fatherRoleRef', 'roleRef')
       } finally {
         this.roleTableConfig.loading = false
       }
@@ -338,7 +338,7 @@ export default {
           item.checked = false
         })
         this.paramTableConfig.tableData = allParams
-        this.handleCheckAction(allParams, this.assignParams, 'fatherParamRef', 'paramRef')
+        await this.handleCheckAction(allParams, this.assignParams, 'fatherParamRef', 'paramRef')
       } finally {
         this.paramTableConfig.loading = false
       }
@@ -375,7 +375,7 @@ export default {
         })
         this.resourceTableConfig.tableData = allResource
         if (cancelCheckAction) return
-        this.handleCheckAction(allResource, this.assignResource, 'fatherResourceRef', 'resourceRef')
+        await this.handleCheckAction(allResource, this.assignResource, 'fatherResourceRef', 'resourceRef')
       } finally {
         this.resourceTableConfig.loading = false
       }

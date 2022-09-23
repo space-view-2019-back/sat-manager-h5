@@ -79,6 +79,7 @@
           </div>
           <package-tabs
             v-else
+            ref="chartRef"
             :is-fixed="true"
             :selected-pkg-names-in-tab="pageNameChartTabs"
             :value="chartValue"

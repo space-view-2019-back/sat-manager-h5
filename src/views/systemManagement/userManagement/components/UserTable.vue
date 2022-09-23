@@ -55,6 +55,7 @@
       ref="userListTableRef"
       stripe
       align="center"
+      :loading="loading"
       :row-class-name="getRowClassName"
       :height="getHeight"
       :row-config="{ isHover: true, height: 80 }"
@@ -140,6 +141,7 @@ import PermissionModel from 'api/sat-basic/PermissionModel'
 export default {
   data () {
     return {
+      loading: false,
       /* 昵称过滤值 */
       filterValue: '',
       /* 状态过滤值 */
@@ -310,11 +312,13 @@ export default {
      * 获取所有的用户信息
      */
     async getAllUserInfos(filterParams = {}) {
+      this.loading = true
       let params = Object.assign({
         size: 5000,
         current: 1
       }, filterParams)
       let promise = await UserModel.getAllUserInfos(params)
+      this.loading = false
       if (!promise.data.status) return
       this.userList = promise.data.info.records
     },
