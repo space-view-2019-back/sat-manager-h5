@@ -29,8 +29,9 @@
     >
       <SingleParamChart
         :ref="`${index}_ParamChart`"
+        :packageName="packageName"
         :chartSize="chartSize[index]"
-        :param="subscribedParamsMap[item.id]"
+        :param="item"
       />
     </GridItem>
   </GridLayout>

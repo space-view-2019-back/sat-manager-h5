@@ -72,10 +72,21 @@ export default {
   /**
    * 获取用户拥有权限的遥测包信息和参数信息
    * @param satelliteId 卫星id,可为空
+   * @param {Boolean} isQueryGroup 是否追加查询分组信息
    */
-  queryAuthedParamGroup (satelliteId) {
+  queryAuthedParamGroup (satelliteId = '', isQueryGroup = false) {
     return axios.post(`${BaseUrl}/sat-basic/user/queryAuthedParamGroup`, {
-      satelliteId
+      satelliteId,
+      isQueryGroup
+    })
+  },
+  /**
+   * 取消订阅参数（单个）
+   * @param {String} id 传aliasId
+   */
+  cancelSubscribe (id) {
+    return axios.post(`${BaseUrl}/sat-basic/user/cancelSubscribe`, {
+      id
     })
   },
   /**
@@ -133,27 +144,25 @@ export default {
    * @param subscribeGroup
    * */
   saveOrUpdateGroup (subscribeGroup) {
-    return axios.post(`${BaseUrl}/sat-basic/subscribe/saveOrUpdateGroup`, {
-      subscribeGroup: JSON.stringify(subscribeGroup)
-    })
+    return axios.postJson(`${BaseUrl}/sat-basic/subscribe/batchSubscribe`, subscribeGroup)
   },
   /**
    *查询用户订阅组信息及其下参数信息
-   * /sat-basic/subscribe/queryAllGroup
+   * /sat-basic/subscribe/querySubscribeParamGroup
    * */
-  queryAllGroup () {
+  querySubscribeParamGroup () {
     return axios.post(
-      `${globalVariable.baseUrl.satManager}/sat-basic/subscribe/queryAllGroup`,
+      `${globalVariable.baseUrl.satManager}/sat-basic/subscribe/querySubscribeParamGroup`,
       {}
     )
   },
   /**
    * 查询订阅组信息
-   * /sat-basic/subscribe/queryGroupMsg
+   * /sat-basic/subscribe/querySubscribeGroup
    * */
-  queryGroupMsg (subscribeGroup) {
+  querySubscribeGroup (subscribeGroup) {
     return axios.post(
-      `${BaseUrl}/sat-basic/subscribe/queryGroupMsg`,
+      `${BaseUrl}/sat-basic/subscribe/querySubscribeGroup`,
       subscribeGroup
     )
   },
@@ -161,8 +170,8 @@ export default {
    * 删除订阅信息
    * /sat-basic/subscribe/queryGroupMsg
    * */
-  unSubParam (ids) {
-    return axios.post(`${BaseUrl}/sat-basic/subscribe/unSubParam`, { ids })
+  cancelSubscribe (id) {
+    return axios.post(`${BaseUrl}/sat-basic/subscribe/cancelSubscribe`, { id })
   },
   /**
    * 删除订阅组

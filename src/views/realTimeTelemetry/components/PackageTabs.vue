@@ -31,7 +31,7 @@ export default {
   props: ['selectedPkgNamesInTab', 'value', 'isFixed'],
   data () {
     return {
-      currentActive: this.value || '0',
+      currentActive: this.value,
       editableTabs: []
     }
   },
@@ -44,6 +44,19 @@ export default {
     value (newData) {
       this.currentActive = newData
     }
+  },
+  created () {
+    if (this.value === '0' && this.selectedPkgNamesInTab.length) {
+      this.currentActive = this.selectedPkgNamesInTab[0].name
+    }
+  },
+  mounted () {
+    this.$EventBus.$on('deleteTab', (activeTab) => {
+      this.removeTab(activeTab)
+    })
+  },
+  beforeDestroy () {
+    this.$EventBus.$off('deleteTab')
   },
   methods: {
     removeTab (targetName) {
@@ -62,7 +75,7 @@ export default {
       let index = 0
       let title
       for (let i = 0; i <= data.length; i++) {
-        if (data[i].name.toString() === targetName) {
+        if (data[i]?.name.toString() === targetName) {
           index = i
           title = data[i].title
           break
