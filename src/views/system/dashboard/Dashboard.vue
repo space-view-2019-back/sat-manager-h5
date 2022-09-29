@@ -2,7 +2,7 @@
   <div class="home-container">
     <div class="home-item">
       <el-row :gutter="5">
-        <el-col :span="9">
+        <el-col :span="8">
           <div class="chart-main">
             <vc-viewer :shouldAnimate="true" @ready="ready">
               <!--加载天地图图层-->
@@ -21,19 +21,19 @@
             </vc-viewer>
           </div>
         </el-col>
-        <el-col :span="5">
+        <el-col :span="6">
           <span class="home-col-title">订阅卫星的圈次计划</span>
           <div class="info-col-main">
-            <real-time-data></real-time-data>
+            <real-time-data :satelliteIds="satelliteIds"></real-time-data>
           </div>
         </el-col>
-        <el-col :span="5">
+        <el-col :span="4">
           <span class="home-col-title">订阅卫星的关键信息列表</span>
           <div class="info-col-main">
             <information></information>
           </div>
         </el-col>
-        <el-col :span="5">
+        <el-col :span="6">
           <span class="home-col-title">订阅卫星的特别关注参数状态</span>
           <div class="info-col-main">
             <follow-table @getItem="getItem"></follow-table>
@@ -103,7 +103,6 @@ export default {
       const satelliteIds = this.satelliteIds
       let res = await TleModel.getCzmlByCondition(satelliteIds)
       const { data } = res
-      console.log(data)
       this.czml = data
     },
     ready (cesiumInstance) {

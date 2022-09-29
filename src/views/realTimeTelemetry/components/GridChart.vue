@@ -29,8 +29,9 @@
     >
       <SingleParamChart
         :ref="`${index}_ParamChart`"
+        :packageName="packageName"
         :chartSize="chartSize[index]"
-        :param="subscribedParamsMap[item.id]"
+        :param="item"
       />
     </GridItem>
   </GridLayout>
@@ -65,7 +66,7 @@ export default {
   },
   mounted () {
     const that = this
-    const { length } = this.subscribedUserConfig[this.packageName]
+    const { length } = this.subscribedUserConfig[this.packageName] || {}
     that.paramChartGridOpts = addFrom(length)
   },
   watch: {

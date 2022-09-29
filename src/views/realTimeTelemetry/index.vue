@@ -57,7 +57,7 @@
       <div class="right-container" :style="checkStyle">
         <!-- 展开/关闭表格 -->
         <el-tooltip
-          v-if="Object.keys(pageNameChartTabs).length !== 0"
+          v-if="pageNameChartTabs.length !== 0"
           :content="tableIsOpen ? '展开表格' : '关闭表格'"
           effect="dark"
           placement="top-end">
@@ -71,7 +71,7 @@
 
         <div class="chart-container" :style="checkStyle">
           <div
-            v-if="!Object.keys(pageNameChartTabs).length"
+            v-if="!pageNameChartTabs.length"
             class="chart-container__no-subscribe">
             <!-- TODO 更新无订阅参数时的样式 -->
             <el-image :src="url" fit="scale-down" width="40%"></el-image>
@@ -79,6 +79,7 @@
           </div>
           <package-tabs
             v-else
+            ref="chartRef"
             :is-fixed="true"
             :selected-pkg-names-in-tab="pageNameChartTabs"
             :value="chartValue"
@@ -152,12 +153,15 @@ export default {
       }
     },
     pageNameChartTabs (newData) {
-      if (newData.length === 1) this.chartValue = newData[0]?.name.toString()
+      if (newData.length > 0) this.chartValue = newData[0]?.name.toString()
     }
   },
   mounted () {
     this.$EventBus.$on('changeWssData', async () => {
       this.$refs['paramDataTable' + this.tableId]?.changeWSSubscribedParam()
+    })
+    this.$EventBus.$on('refreshActive', (activeTab) => {
+      this.onTabChange(activeTab)
     })
 
     // 通过直接修改卫星分类修改tab显示问题
@@ -176,6 +180,7 @@ export default {
   beforeDestroy () {
     store.commit('realTimeDisplay/SET_ACTIVE_TAB', null)
     this.$EventBus.$off('changeWssData')
+    this.$EventBus.$off('refreshActive')
     this.$EventBus.$off('changeTab')
   },
   methods: {
@@ -240,8 +245,6 @@ export default {
   computed: {
     ...mapState({
       satellite: state => state.realTimeDisplay.satellite,
-      subscribedParamIds: state => state.realTimeDisplay.subscribedParamIds,
-      subscribedParamsMap: state => state.realTimeDisplay.subscribedParamsMap,
       activeTab: state => state.realTimeDisplay.activeTab
     }),
     ...mapGetters(['selectedPkgNamesInTab', 'pageNameChartTabs', 'subscribedUserConfig', 'pkgArr', 'activeTab']),
