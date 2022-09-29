@@ -52,7 +52,14 @@
 
         <!-- 查询选项 -->
         <el-form-item label="查询选项:">
-          <el-checkbox v-model="search.isShowInstructionInfo">关联指令信息</el-checkbox>
+          <el-checkbox
+            v-model="search.isShowInstructionInfo">
+            关联指令信息
+          </el-checkbox>
+          <el-checkbox
+            v-model="search.accurateSatelliteTime">
+            星时精确到毫秒值
+          </el-checkbox>
         </el-form-item>
 
         <el-form-item label="">
@@ -113,7 +120,8 @@ export default {
         timeType: 1,
         timeRange: [],
         dataType: 1, // 1-全部 2-实时 3-延时
-        isShowInstructionInfo: false
+        isShowInstructionInfo: false,
+        accurateSatelliteTime: false // 星时是否精确到毫秒值显示，仅在查询时间类型为星时时生效
       },
       loading: {
         table: false,
@@ -252,7 +260,7 @@ export default {
         margin-left: 10px;
 
         .el-checkbox {
-          margin-right: 30px !important;
+          margin-right: 18px !important;
         }
       }
     }
