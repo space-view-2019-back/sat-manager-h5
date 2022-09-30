@@ -31,6 +31,10 @@
           v-model="setting.showInstructionInfo">
           关联指令日志
         </el-checkbox>
+        <el-checkbox
+          v-model="setting.accurateSatelliteTime">
+          星时精确到毫秒值
+        </el-checkbox>
       </el-form-item>
 
       <el-form-item label="导出参数">
@@ -107,7 +111,8 @@ export default {
       /* 设置默认导出配置 */
       let {
         timeType,
-        isShowInstructionInfo
+        isShowInstructionInfo,
+        accurateSatelliteTime
       } = this.searchCondition
       this.setting = {
         showInstructionInfo: isShowInstructionInfo,
@@ -115,7 +120,8 @@ export default {
         showParamValue: false,
         showParamValueDetail: true,
         showInsertTime: timeType === 2,
-        showSatelliteTime: timeType === 1
+        showSatelliteTime: timeType === 1,
+        accurateSatelliteTime: accurateSatelliteTime
       }
 
       /* 默认全选参数 */
@@ -167,7 +173,8 @@ export default {
         showParamValue,
         showParamValueDetail,
         showInsertTime,
-        showSatelliteTime
+        showSatelliteTime,
+        accurateSatelliteTime
       } = this.setting
       let { checkedParams } = this.paramSelect
 
@@ -182,8 +189,11 @@ export default {
       this.isVisible = false
 
       this.$EventBus.$emit('switchLoading', 'export', true)
-      let promise = await ParamDataModel.exportToExcel(this.satellite.id, checkedParams, dataType, timeType, [timeRange[0], timeRange[1]]
-        , showInstructionInfo, showRawValue, showParamValue, showParamValueDetail, showInsertTime, showSatelliteTime)
+      let promise = await ParamDataModel.exportToExcel(
+        this.satellite.id,
+        checkedParams, dataType, timeType, [timeRange[0], timeRange[1]],
+        showInstructionInfo, showRawValue, showParamValue, showParamValueDetail,
+        showInsertTime, showSatelliteTime, accurateSatelliteTime)
       exportUtil.exportExcel(promise.data, promise)
       this.$EventBus.$emit('switchLoading', 'export', false)
     }

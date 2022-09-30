@@ -66,7 +66,7 @@
         <template slot-scope="{ row }">
           <div style="height: 30px;">
             <el-button
-              v-if="!row.isSubscribed"
+              v-if="row.type === 1 || row.type === 2"
               type="text"
               @click="subscribeParam(row)">
               组订阅
@@ -78,6 +78,7 @@
               取消订阅
             </el-button>
             <el-button
+              v-if="row.type !== 3"
               type="text"
               @click="openCurveDialog(row)">
               实时曲线
@@ -91,7 +92,7 @@
     <el-dialog :visible.sync="subscribe.isVisible" title="订阅设置" width="40%">
       <el-form :inline="true">
         <el-form-item label="订阅组">
-          <el-select v-model="subscribe.config.id" placeholder="请选择订阅组">
+          <el-select v-model="subscribe.config.id" v-loading="loading" multiple placeholder="请选择订阅组">
             <template v-for="item in subscribeGroupAdd.groupOptions">
               <el-option
                 :key="item.id"
@@ -123,7 +124,7 @@
 
     <!-- 组订阅——新增分组 -->
     <el-dialog :visible.sync="subscribeGroupAdd.isVisible" title="分组设置" width="40%">
-      <el-input v-model="subscribeGroupAdd.name" placeholder="输入分组名"></el-input>
+      <el-input v-model.trim="subscribeGroupAdd.name" placeholder="输入分组名"></el-input>
       <span slot="footer" class="dialog-footer">
         <el-button
           @click="subscribeGroupAdd.isVisible = false">
@@ -189,6 +190,7 @@ export default {
   props: ['currentPackageName', 'tableId', 'defaultPageHeight'],
   data () {
     return {
+      loading: false,
       table: {
         queryCondition: '',
         data: [],
@@ -224,6 +226,19 @@ export default {
       tableDataBackup: []
     }
   },
+  computed: {
+    ...mapState({
+      satellite: state => state.commonState.satellite,
+      packageNameBParamsMap: state => state.realTimeDisplay.packageNameBParamsMap,
+      subscribedParamIds: state => state.realTimeDisplay.subscribedParamIds,
+      subscribedParamsMap: state => state.realTimeDisplay.subscribedParamsMap,
+      selectedPkgNamesInTab: state => state.realTimeDisplay.selectedPkgNamesInTab
+    }),
+    ...mapGetters(['activeTab', 'pageNameChartTabs', 'subscribedUserConfig', 'pkgArr']),
+    getTableHeight () {
+      return this.innerHeight - (215 + this.defaultPageHeight)
+    }
+  },
   mounted () {
     this.initParamTableData()
     this.buildParamIdParamMap()
@@ -238,62 +253,56 @@ export default {
      * 查询用户订阅组信息及其下参数信息
      */
     async getUserSubscribeData () {
-      const promise = await UserModel.queryAllGroup()
-      if (!promise.data.status) {
-        return
-      }
-      if (!promise.data.info) return
+      /* 查询所有的订阅组信息 */
+      const promise = await UserModel.querySubscribeParamGroup()
+      if (!promise.data.status || !promise.data.info) return
       const satelliteId = this.satellite.id
-      let cloneSubscribedParamIds = cloneDeep(this.subscribedParamIds)
-      let cloneSubscribedParamsMap = cloneDeep(this.subscribedParamsMap)
-
+      let subscribedParamIds = []
+      let subscribedParamsMap = {}
       let satGroupInfo = promise.data.info
-      const groupNameParamsMap = {}
       Object.keys(satGroupInfo).forEach(satId => {
         satGroupInfo[satId].forEach(groupInfo => {
           if (groupInfo.params && groupInfo.params.length > 0) {
-            if (satId === satelliteId) {
-              groupNameParamsMap[groupInfo.groupName] = groupInfo.params
-            }
             groupInfo.params.forEach(param => {
               if (satId === satelliteId) {
                 let cloneParam = cloneDeep(param)
-                cloneSubscribedParamIds.push(param.id)
-                cloneSubscribedParamsMap[param.id] = cloneParam
+                subscribedParamIds.push(param.id)
+                subscribedParamsMap[param.id] = cloneParam
               }
             })
-          } else {
-            groupNameParamsMap[groupInfo.groupName] = []
           }
         })
       })
-      // uniq去重
       store.commit(
         'realTimeDisplay/SET_SUBSCRIBED_PARAM_IDS',
-        uniq(cloneSubscribedParamIds)
+        uniq(subscribedParamIds)
       )
       store.commit(
         'realTimeDisplay/SET_SUBSCRIBED_PARAMS_MAP',
-        cloneSubscribedParamsMap
+        subscribedParamsMap
       )
-      await store.dispatch('realTimeDisplay/setSubMerge', groupNameParamsMap)
     },
-    async queryGroupList () {
-      const satelliteId = this.satellite.id
-      const subscribeGroup = { satelliteId }
-      const res = await UserModel.queryGroupMsg(subscribeGroup)
+    async queryGroupList (param) {
+      this.loading = true
+      const satelliteId = param.satelliteId
+      const paramId = param.id
+      const subscribeGroup = { satelliteId, paramId }
+      const res = await UserModel.querySubscribeGroup(subscribeGroup)
       const {
         data: {
           status,
           info
         }
       } = res
+      this.loading = false
       if (status) {
-        let arr = []
-        Object.keys(info).forEach(v => {
-          arr = [...arr, ...info[v]]
+        this.$set(this.subscribe.config, 'id', [])
+        info.forEach(e => {
+          if (e.subscribe) {
+            this.subscribe.config.id.push(e.id)
+          }
         })
-        this.subscribeGroupAdd.groupOptions = arr
+        this.subscribeGroupAdd.groupOptions = info
       }
     },
     /**
@@ -433,78 +442,61 @@ export default {
      * 订阅配置
      */
     async addToSubscribe () {
-      if (!this.subscribe.config.id) {
-        this.$message.warning('必须选择分组')
-        return
-      }
-
-      /* 加入已订阅参数中 */
-      let cloneSubscribedParamIds = this.$objectUtil.deepClone(
-        this.subscribedParamIds
-      )
-      let cloneSubscribedParamsMap = this.$objectUtil.deepClone(
-        this.subscribedParamsMap
-      )
-
       const param = this.subscribe.currentRow
-      let cloneParam = this.$objectUtil.deepClone(param)
-      cloneSubscribedParamIds.push(param.id)
-      cloneSubscribedParamsMap[param.id] = cloneParam
-      store.commit(
-        'realTimeDisplay/SET_SUBSCRIBED_PARAM_IDS',
-        uniq(cloneSubscribedParamIds)
-      )
-      store.commit(
-        'realTimeDisplay/SET_SUBSCRIBED_PARAMS_MAP',
-        cloneSubscribedParamsMap
-      )
-
       const satelliteId = this.satellite.id
-      this.subscribe.config.paramIds = [param.id]
+      this.subscribe.config.paramId = param.id
       this.subscribe.config.satelliteId = satelliteId
+      let groupInfo = []
+      this.subscribeGroupAdd.groupOptions.forEach(e => {
+        if (this.subscribe.config.id.includes(e.id)) {
+          // id包含'-'时，为新增的组
+          if (e.id.includes('-')) {
+            groupInfo.push({ groupName: e.groupName })
+          } else {
+            groupInfo.push({ id: e.id, groupName: e.groupName })
+          }
+        }
+      })
+      this.subscribe.config.groupInfo = groupInfo
+      /* paramId、satelliteId、groupInfo */
       const promise = await UserModel.saveOrUpdateGroup(this.subscribe.config)
       if (!promise.data.status) {
-        this.$message.error('新增失败')
+        this.$message.error('设置失败')
+        return
+      }
+      this.$message.success('设置成功')
+      this.subscribe.isVisible = false
+
+      /* 如果新增的组没有勾选的话，设置为勾选 */
+      const namesArr = []
+      this.subscribeGroupAdd.groupOptions.forEach(e => {
+        if (this.subscribe.config.id.includes(e.id)) {
+          namesArr.push(e.groupName)
+        }
+      })
+      let packageInfo = this.$storageUtil.getLocalStorage('satIdSelectedPkgNameMap')[this.satellite.id]
+      let packageInfoUniq = uniq(packageInfo.concat(namesArr))
+      let satIdSelectedPkgNameMap = this.$storageUtil.getLocalStorage('satIdSelectedPkgNameMap')
+      satIdSelectedPkgNameMap[this.satellite.id] = packageInfoUniq
+      this.$storageUtil.setLocalStorage('satIdSelectedPkgNameMap', satIdSelectedPkgNameMap)
+      this.$EventBus.$emit('refreshBParamsAndTabs', packageInfoUniq)
+      // await this.getUserSubscribeData()
+    }, // 保存分组
+    async saveGroup () {
+      if (!this.subscribeGroupAdd.name) {
+        this.$message.warning('请输入分组名称！')
+        return
+      }
+      let addName =  this.subscribeGroupAdd.name
+      const index1 = this.curve.groupOptions.findIndex(v => v.label === addName)
+      const index2 = this.subscribeGroupAdd.groupOptions.findIndex(v => v.groupName === addName)
+      let groupNameInPackageNameBParamsMap = this.packageNameBParamsMap[addName]
+      if (index1 > -1 || index2 > -1 || groupNameInPackageNameBParamsMap) {
+        this.$message.warning('该分组已存在，请重新输入分组名！')
         return
       }
 
-      this.$set(this.subscribe.currentRow, 'isSubscribed', true)
-      this.$message.success('新增成功')
-      await this.changeStatus(this.subscribe.currentRow, true)
-      this.subscribe.isVisible = false
-      const name = this.subscribeGroupAdd.groupOptions
-        .find(v => v.id === this.subscribe.config.id)?.groupName
-      let packageInfo = this.$storageUtil.getLocalStorage('satIdSelectedPkgNameMap')[this.satellite.id]
-      if (name) {
-        const index = packageInfo.selectedPackageNames.findIndex(
-          v => v === name
-        )
-        if (index === -1) {
-          packageInfo.selectedPackageNames.push(name)
-
-          let satIdSelectedPkgNameMap = this.$storageUtil.getLocalStorage('satIdSelectedPkgNameMap')
-          satIdSelectedPkgNameMap[this.satellite.id] = packageInfo
-          this.$storageUtil.setLocalStorage('satIdSelectedPkgNameMap', satIdSelectedPkgNameMap)
-
-          this.$EventBus.$emit(
-            'setSelectedPkgNames',
-            packageInfo.selectedPackageNames
-          )
-        }
-      }
-      await this.getUserSubscribeData()
-    }, // 保存分组
-    async saveGroup () {
       if (this.curve.isVisible) {
-        if (!this.subscribeGroupAdd.name) {
-          this.$message.warning('请输入分组名称！')
-          return
-        }
-        const index = this.curve.groupOptions.findIndex(v => v.label === this.subscribeGroupAdd.name)
-        if (index > -1) {
-          this.$message.warning('该分组已存在，请重新输入分组名！')
-          return
-        }
         const obj = {
           id: this.$fun.getUUID(),
           label: this.subscribeGroupAdd.name
@@ -512,34 +504,27 @@ export default {
         const data = cloneDeep(this.curve.groupOptions)
         this.curve.groupOptions = [...data, obj]
         this.$message.success('新增成功')
-        const nameObj = {}
-        nameObj[this.subscribeGroupAdd.name] = []
-        await store.dispatch('realTimeDisplay/setSubMerge', nameObj)
+        // const nameObj = {}
+        // nameObj[this.subscribeGroupAdd.name] = []
+        // await store.dispatch('realTimeDisplay/setSubMerge', nameObj)
         this.subscribeGroupAdd.isVisible = false
       } else {
-        const satelliteId = this.satellite.id
-        const form = {
-          groupName: this.subscribeGroupAdd.name,
-          satelliteId
+        let groupName = this.subscribeGroupAdd.name
+        let newGroup = {
+          groupName,
+          id: this.$fun.getUUID(),
+          subscribe: false,
         }
-        const res = await UserModel.saveOrUpdateGroup(form)
-        const {
-          data: { status }
-        } = res
-        if (status) {
-          this.$message.success('新增成功')
-          await this.queryGroupList()
-          this.subscribeGroupAdd.isVisible = false
-        } else {
-          this.$message.error('新增失败')
-        }
+        this.subscribeGroupAdd.groupOptions.push(newGroup)
+        this.$message.success('新增成功')
+        this.subscribeGroupAdd.isVisible = false
       }
     },
     /**
      * 订阅单个遥测参数
      */
-    subscribeParam (param) {
-      this.queryGroupList()
+    async subscribeParam (param) {
+      this.queryGroupList(param)
       this.subscribe.currentRow = param
       this.subscribe.config = {}
       this.subscribe.isVisible = true
@@ -548,62 +533,59 @@ export default {
      * 取消订阅单个遥测参数
      */
     async unsubscribeParam (param) {
-      let cloneSubscribedParamIds = this.$objectUtil.deepClone(
-        this.subscribedParamIds
-      )
-      let cloneSubscribedParamsMap = this.$objectUtil.deepClone(
-        this.subscribedParamsMap
-      )
-      this.$set(param, 'isSubscribed', false)
-      let index = cloneSubscribedParamIds.findIndex(item => {
-        return item === param.id
-      })
-      cloneSubscribedParamIds.splice(index, 1)
-      // 删除订阅
-      const res = await UserModel.unSubParam(param.id)
+      let currentPackageName = this.currentPackageName
+      const res = await UserModel.cancelSubscribe(param.aliasId)
       const {
         data: { status }
       } = res
       if (status) {
+        /* 这里采用前端先删除，避免后端数据更新较慢导致前端不刷新 */
+        this.table.data.find((e, index) => {
+          if (e.aliasId === param.aliasId) {
+            this.table.data.splice(index, 1)
+            return true
+          }
+        })
+        /* 如果table.data为空时，关闭tab, 激活第一个*/
+        if (this.table.data.length === 0) {
+          let tabNamesArr = this.selectedPkgNamesInTab.filter(e => {
+            return e.title !== currentPackageName
+          })
+          store.commit('realTimeDisplay/SET_SELECTED_PKG_NAMES_IN_TAB', tabNamesArr)
+          let pkgArr = this.pkgArr.filter(e => {
+            return e.title !== currentPackageName
+          })
+          store.commit('realTimeDisplay/SET_PKG_ARR', pkgArr)
+          let activeTab = pkgArr[pkgArr.length-1]
+          this.$EventBus.$emit('refreshActive', activeTab)
+        }
+        /* 更新subscribedUserConfig */
+        let subscribedUserConfig = {}
+        Object.keys(this.subscribedUserConfig).forEach(key => {
+          let subscribedArr = this.subscribedUserConfig[key].filter(e => {
+            return e.id !== param.id
+          })
+          subscribedArr.length && (subscribedUserConfig[key] = subscribedArr)
+        })
+        /* 更新pageNameChartTabs */
+        let tabNamesArr = Object.keys(subscribedUserConfig)
+        let pageNameChartTabs = this.pageNameChartTabs.filter(e => {
+          return tabNamesArr.includes(e.title)
+        })
+        store.commit('realTimeDisplay/SET_PAGE_CHART_TABS', pageNameChartTabs)
+        store.commit('realTimeDisplay/SET_CHART_CONFIG', subscribedUserConfig)
         this.$message.success('删除成功')
+        this.$EventBus.$emit('refreshBParams')
+        this.getUserSubscribeData()
       } else {
         this.$message.error('删除失败')
       }
-      delete cloneSubscribedParamsMap[param.id]
-      store.commit(
-        'realTimeDisplay/SET_SUBSCRIBED_PARAM_IDS',
-        cloneSubscribedParamIds
-      )
-      store.commit(
-        'realTimeDisplay/SET_SUBSCRIBED_PARAMS_MAP',
-        cloneSubscribedParamsMap
-      )
-      await this.changeStatus(param, false)
-      await this.getUserSubscribeData()
-    },
-    // 修改订阅后本地状态
-    changeStatus (param, status) {
-      const obj = this.packageNameBParamsMap
-      const {
-        packageName = null,
-        id
-      } = param
-      Object.keys(obj).forEach(v => {
-        if (v === packageName) {
-          obj[v].forEach(v => {
-            if (v.id === id) {
-              v.isSubscribed = status
-            }
-          })
-        }
-      })
     },
     initParamTableData () {
       const data = this.packageNameBParamsMap[this.currentPackageName]
       if (this.currentPackageName?.length >= 1 && data) {
         this.table.data = data
         this.tableDataBackup = cloneDeep(data)
-        this.setParamTableData(data)
       }
     },
     // 实时曲线
@@ -615,21 +597,17 @@ export default {
     // 分组显示曲线
     async saveCurve () {
       let row = cloneDeep(this.curve.currentRow)
-      let name = null
+      let packageName = null
       // 是否默认分组
       if (this.curve.selectedGroup.id !== 0) {
-        const {
-          label
-        } = this.curve.selectedGroup
-        row.packageName = name = label
+        const label = this.curve.selectedGroup.label
+        packageName = label
       } else {
-        name = this.curve.currentRow.packageName
+        packageName = this.currentPackageName
       }
       let cloneSubscribedParamsMap = cloneDeep(this.subscribedParamsMap)
-      const {
-        packageName,
-        id
-      } = row
+      let id = this.$fun.getUUID()
+      // let id = row.id
       const arr = [
         {
           name: id,
@@ -655,23 +633,11 @@ export default {
       )
       await store.dispatch('realTimeDisplay/setPageChartTabs', arr)
       const data = cloneDeep(this.pageNameChartTabs)
-      const viewItem = data.find(item => item.title === name)
+      const viewItem = data.find(item => item.title === packageName)
       this.$emit('viewChartTab', viewItem)
       this.curve.isVisible = false
     }
   },
-  computed: {
-    ...mapState({
-      satellite: state => state.commonState.satellite,
-      packageNameBParamsMap: state => state.realTimeDisplay.packageNameBParamsMap,
-      subscribedParamIds: state => state.realTimeDisplay.subscribedParamIds,
-      subscribedParamsMap: state => state.realTimeDisplay.subscribedParamsMap
-    }),
-    ...mapGetters(['activeTab', 'pageNameChartTabs']),
-    getTableHeight () {
-      return this.innerHeight - (215 + this.defaultPageHeight)
-    }
-  }
 }
 </script>
 

@@ -38,15 +38,17 @@ export default {
    * @param timeType  查询时间类型 1-星上时间 2-插入时间
    * @param searchTimeRange  查询时间范围
    * @param showInstructionInfo  是否显示遥测指令 true-显示 false不显示
+   * @param accurateSatelliteTime 星时精确到毫秒值显示
    */
-  queryForTable (satelliteId, paramIds, paramType, timeType, searchTimeRange, showInstructionInfo) {
+  queryForTable (satelliteId, paramIds, paramType, timeType, searchTimeRange, showInstructionInfo, accurateSatelliteTime) {
     return axios.postJson(`${globalVariable.baseUrl.satManager}/sat-telemetry/paramData/queryForTable`, {
       satelliteId,
       paramIds,
       paramType,
       timeType,
       searchTimeRange,
-      showInstructionInfo
+      showInstructionInfo,
+      accurateSatelliteTime
     })
   },
   /**
@@ -79,9 +81,11 @@ export default {
    * @param showParamValueDetail  是否显示工程值（带单位）
    * @param showInsertTime  是否显示插入时间
    * @param showSatelliteTime  是否显示星上时间
+   * @param accurateSatelliteTime 星时精确到毫秒值显示
    */
-  exportToExcel (satelliteId, paramIds, paramType, timeType, searchTimeRange, showInstructionInfo,
-                 showRawValue, showParamValue, showParamValueDetail, showInsertTime, showSatelliteTime) {
+  exportToExcel (satelliteId, paramIds, paramType, timeType, searchTimeRange,
+                 showInstructionInfo, showRawValue, showParamValue, showParamValueDetail,
+                 showInsertTime, showSatelliteTime, accurateSatelliteTime) {
     return axios.postJson(`${globalVariable.baseUrl.satManager}/sat-telemetry/paramData/exportToExcel`, {
       satelliteId,
       paramIds,
@@ -93,7 +97,8 @@ export default {
       showParamValue,
       showParamValueDetail,
       showInsertTime,
-      showSatelliteTime
+      showSatelliteTime,
+      accurateSatelliteTime
     }, {
       responseType: 'arraybuffer'
     })
