@@ -97,7 +97,7 @@ import ConditionSetting from './ConditionSetting.vue'
 import RuleSetting from './RuleSetting.vue'
 import { mapState } from 'vuex'
 import store from 'store/store'
-import WatchRule from 'api/sat-basic/WatchRule'
+import WatchRule from 'api/sat-basic/WatchRuleModel'
 
 export default {
   components: { ChooseCategory, ConditionSetting, RuleSetting },
