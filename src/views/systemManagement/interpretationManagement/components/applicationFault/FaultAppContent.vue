@@ -64,7 +64,7 @@
 <script>
 import FaultInstructionPicker from './FaultInstructionPicker.vue'
 import FaultConditionSetting from './FaultConditionSetting.vue'
-import WatchRule from 'api/sat-basic/WatchRule'
+import WatchRule from 'api/sat-basic/WatchRuleModel'
 import { mapState } from 'vuex'
 
 export default {
