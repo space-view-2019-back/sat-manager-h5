@@ -113,7 +113,6 @@ export default {
       if (!telemetryPlanId) {
         return
       }
-      // !!!!!!测试数据
       let framePromise = await TelemetryFrameModel.queryFrameQualityData(this.satellite.id, telemetryPlanId)
       let echartsDataMap = framePromise.data.info
 
@@ -173,18 +172,20 @@ export default {
             scheduledStartTime,
             scheduledEndTime
           } = this.currentPlan
-          if (this.$dateUtil.duration(scheduledEndTime, new Date(), 'minutes') > 10) {
-            /* 过境超过10分钟，仅更新一次 */
+          if (this.$dateUtil.duration(scheduledEndTime, new Date(), 'minutes') > 15) {
+            /* 过境超过15分钟，仅更新一次 */
             await this.updateFrameQualityChart(planId)
             break
           }
-          /* 如果 预计开始时间-当前时间>30分钟 */
-          if (this.$dateUtil.duration(new Date(), scheduledStartTime, 'minutes') > 30) {
-            /* 离过境还有超过30分钟，不更新 */
-            break
+          /* 如果 预计开始时间-当前时间>10分钟 */
+          if (this.$dateUtil.duration(new Date(), scheduledStartTime, 'minutes') > 10) {
+            /* 离过境还有超过10分钟，10秒更新一次 */
+            await this.updateFrameQualityChart(planId)
+            await this.$threadUtil.sleep(10000)
+            continue
           }
           await this.updateFrameQualityChart(planId)
-          await this.$threadUtil.sleep(1000)
+          await this.$threadUtil.sleep(800)
         } else {
           /* 圈次更换了，终止循环 */
           break
