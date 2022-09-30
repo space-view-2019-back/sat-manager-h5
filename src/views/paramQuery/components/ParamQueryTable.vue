@@ -212,7 +212,8 @@ export default {
         timeRange,
         dataType,
         isShowInstructionInfo,
-        selectedParams
+        selectedParams,
+        accurateSatelliteTime
       } = this.searchCondition
 
       if (!timeRange || timeRange.length !== 2) {
@@ -264,8 +265,9 @@ export default {
 
       /* 根据查询时间进行参数查询 */
       let paramIds = selectedParams.map(item => item.id)
-      let promise = await ParamDataModel.queryForTable(this.satellite.id, paramIds, dataType, timeType
-        , [this.$dateUtil.formatByDefault(startDate), this.$dateUtil.formatByDefault(endDate)], isShowInstructionInfo)
+      let promise = await ParamDataModel.queryForTable(this.satellite.id, paramIds, dataType, timeType,
+        [this.$dateUtil.formatByDefault(startDate), this.$dateUtil.formatByDefault(endDate)],
+        isShowInstructionInfo, accurateSatelliteTime)
       if (!promise.data.status) {
         this.$toastUtil.showMessage(`参数历史查询失败，原因：${promise.data.msg}`)
         return

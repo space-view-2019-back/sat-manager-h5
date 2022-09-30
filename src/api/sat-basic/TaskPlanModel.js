@@ -44,6 +44,15 @@ export default {
       isPass: isPass
     })
   },
+  getTaskPlanList (satelliteIds, missionType, startTime, endTime, isPass) {
+    return axios.postJson(`${globalVariable.baseUrl.satManager}/sat-basic/taskPlan/list`, {
+      satelliteIds,
+      missionType,
+      startTime,
+      endTime,
+      isPass
+    })
+  },
   /**
    * 测控任务冲突检测
    */

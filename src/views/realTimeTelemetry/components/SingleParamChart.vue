@@ -1,6 +1,6 @@
 <template>
   <div ref="chartContainer" class="singleParamChart">
-    <div :class="`${param.id}_ParamChart`"></div>
+    <div :class="`${''+ packageName + param.id}_ParamChart`"></div>
   </div>
 </template>
 
@@ -22,6 +22,9 @@ export default {
     },
     chartSize: {
       type: Object
+    },
+    packageName: {
+      type: String
     }
   },
   components: {},
@@ -103,7 +106,8 @@ export default {
           }
         ]
       }
-      this.chart.obj = this.$echartsUtil.initEChart(document.getElementsByClassName(`${this.param.id}_ParamChart`)[0], option)
+      let dom = document.getElementsByClassName(`${'' + this.packageName + this.param.id}_ParamChart`)[0]
+      this.chart.obj = this.$echartsUtil.initEChart(dom, option)
       // this.resizeChart(300, 320)
     },
     resizeChart (newHPx, newWPx) {

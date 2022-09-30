@@ -9,7 +9,7 @@
         <notification-center></notification-center>
       </el-tab-pane>
       <!-- 订阅配置 -->
-      <el-tab-pane label="订阅配置" name="subscription-configuration">
+      <!-- <el-tab-pane label="订阅配置" name="subscription-configuration">
         <div class="user-configuration-container">
           <div class="configuration-item">
             <div class="configuration-title">卫星订阅配置：</div>
@@ -188,7 +188,7 @@
             </div>
           </div>
         </div>
-      </el-tab-pane>
+      </el-tab-pane> -->
       <!-- 权限申请 -->
       <el-tab-pane label="权限申请" name="permission-application">
         <permission-apply-pane />

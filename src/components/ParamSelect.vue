@@ -5,7 +5,7 @@
       v-loading="loading"
       style="height: 100%;overflow-y: scroll" tab-position="left">
       <el-tab-pane
-        v-for="pkgName in Object.keys(packageNameBParamsMap)"
+        v-for="pkgName in packageNameBParamsMap.packages"
         :key="pkgName"
         :label="pkgName"
         :name="pkgName">
@@ -107,7 +107,7 @@ export default {
      * 查询用户拥有权限的参数
      */
     async queryAuthedParamGroup () {
-      let res = await UserModel.queryAuthedParamGroup()
+      let res = await UserModel.queryAuthedParamGroup('', true)
       this.satIdPackageNameBParamsMaps = res.data.info
     },
     /**
@@ -298,7 +298,7 @@ export default {
       }
 
       /* 构造this.pkgCodePkgNameMap */
-      let pkgNameArr = Object.keys(this.packageNameBParamsMap)
+      let pkgNameArr = this.packageNameBParamsMap.packages
       this.pkgCodePkgNameMap = {}
       pkgNameArr.forEach(pkgName => {
         this.pkgCodePkgNameMap[pkgName.substr(0, 2)] = pkgName

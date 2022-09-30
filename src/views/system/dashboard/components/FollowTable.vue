@@ -16,7 +16,7 @@
 </template>
 
 <script>
-import UserModel from 'api/sat-basic/UserModel'
+import userProfileModel from 'api/sat-basic/SubscribeModel'
 
 export default {
   name: 'FollowTable',
@@ -31,24 +31,16 @@ export default {
   methods: {
     // 查询用户订阅组信息及其下参数信息
     async getData () {
-      const res = await UserModel.queryAllGroup()
-      const {
-        data: {
-          status,
-          info
+      try {
+        const res = await userProfileModel.queryLatestAndSubscribe()
+        const {
+          data,
+          data: { info }
+        } = res
+        if (data.status) {
+          this.tableData = info
         }
-      } = res
-      if (status) {
-        if (!info) return
-        let arr = []
-        Object.keys(info).forEach(v => {
-          info[v].forEach(s => {
-            if (s.params.length > 0) {
-              arr = [...arr, ...s.params]
-            }
-          })
-        })
-        this.tableData = arr.slice(1, 20)
+      } catch (err) {
       }
     },
     getItem (row) {

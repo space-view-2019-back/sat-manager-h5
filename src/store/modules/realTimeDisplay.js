@@ -45,20 +45,20 @@ export default {
       })
       // 合并去重
       state.pageNameChartTabs = uniqBy([...state.pageNameChartTabs, ...arr], 'title')
-      const newArr = Object.assign(cloneDeep(state.packageNameBParamsMap), data)
-      Object.keys(newArr).forEach(v => {
-        if (newArr[v].length < 1) {
-          delete newArr[v]
-        }
-      })
-      const newConfig = cloneDeep(state.subscribedUserConfig)
-      Object.keys(newConfig).forEach(v => {
-        if (newConfig[v].length < 1) {
-          delete newConfig[v]
-        }
-      })
+      // const newArr = Object.assign(cloneDeep(state.packageNameBParamsMap), data)
+      // Object.keys(newArr).forEach(v => {
+      //   if (newArr[v].length < 1) {
+      //     delete newArr[v]
+      //   }
+      // })
+      // const newConfig = cloneDeep(state.subscribedUserConfig)
+      // Object.keys(newConfig).forEach(v => {
+      //   if (newConfig[v].length < 1) {
+      //     delete newConfig[v]
+      //   }
+      // })
       // state.subscribedUserConfig = newConfig
-      state.packageNameBParamsMap = newArr
+      // state.packageNameBParamsMap = newArr
     },
     SET_SUBSCRIBED (state, data) {
       let obj = cloneDeep(state.subscribedUserConfig)
