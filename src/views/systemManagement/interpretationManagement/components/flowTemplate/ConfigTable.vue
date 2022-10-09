@@ -68,7 +68,7 @@
 </template>
 
 <script>
-import WatchRule from 'api/sat-basic/WatchRule'
+import WatchRule from 'api/sat-basic/WatchRuleModel'
 import { judgeTypeOptionsGroup } from '../data/basicData'
 import { mapState } from 'vuex'
 import { cloneDeep } from 'lodash'
