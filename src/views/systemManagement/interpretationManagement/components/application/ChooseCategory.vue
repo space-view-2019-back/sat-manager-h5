@@ -86,7 +86,7 @@
             </el-select>
           </el-form-item>
           <el-form-item label="优先级别" prop="priority">
-            <el-input v-model="errorInfo.priority" clearable></el-input>
+            <el-input v-model.number="errorInfo.priority" clearable></el-input>
           </el-form-item>
           <el-form-item label="故障等级" prop="presetLevel">
             <el-select v-model="errorInfo.presetLevel" placeholder="请选择故障等级">
@@ -161,7 +161,9 @@ export default {
         relatedSystem: [
           { required: true, message: '请选择相关分系统', trigger: 'change' },
         ],
-        priority: [{ required: true, message: '请输入优先级别', trigger: 'blur' }],
+        priority: [
+          { required: true, type: 'number', message: '请输入优先级别(数字)', trigger: 'blur' },
+        ],
         presetLevel: [{ required: true, message: '请选择故障等级', trigger: 'change' }],
         level: [{ required: true, message: '请选择运管系统故障等级', trigger: 'change' }],
       },

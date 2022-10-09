@@ -37,7 +37,7 @@
             :placeholder="item.placeholder"
             v-if="item.component === 'input'"
             @change="changeValue($event, index)"
-            v-model.number="formCondition.values[index]"
+            v-model="formCondition.values[index]"
             clearable
           ></el-input>
           <el-select
@@ -148,13 +148,18 @@ export default {
       packageNameTree: (state) => state.flowManagement.packageNameTree,
     }),
     getRule() {
+      const validatorNumber = (_, value, callback) => {
+        if (!value) return callback(new Error('请输入数字'))
+        if (!Number(value)) return callback(new Error('请输入正确的数字值'))
+        // let reg = /^(([1-9]{1}\d*)|(0{1}))(\.\d{0,2})$/g; //小数限制0-2位
+        let reg = /((^[1-9]\d*)|^0)(\.\d{1,}){0,1}$/
+        if (!reg.test(value)) return callback(new Error('请输入正确的数字值'))
+        callback()
+      }
       return (component) => {
         switch (component) {
           case 'input':
-            return [
-              { required: true, message: '值不能为空' },
-              { type: 'number', message: '值必须为数字值' },
-            ]
+            return [{ required: true, validator: validatorNumber, trigger: 'blur' }]
           default:
             return [{ required: true, message: '不能为空' }]
         }
