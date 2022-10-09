@@ -196,7 +196,7 @@ export default {
         selectedParamIds.push(param.id)
         paramIdParamMap[param.id] = param
         option.series.push({
-          name: `${param.paraName}`,
+          name: `${param.paraCode}_${param.paraName}`,
           paramId: param.id,
           type: 'line',
           sampling: 'lttb',
@@ -212,7 +212,7 @@ export default {
      */
     async queryByCondition (current) {
       this.chart.page.current = current
-      let size = this.chart.page.size
+      const size = this.chart.page.size
 
       let {
         timeType,
@@ -236,7 +236,7 @@ export default {
         // 查询查询时间范围
         startDate = searchStartDate
         endDate = this.$dateUtil.getStartOfDay(this.$dateUtil.plusDay(startDate, size))
-        if (endDate.getTime() < searchEndDate.getTime()) {
+        if (endDate.getTime() > searchEndDate.getTime()) {
           /* 如果endTime晚于查询结束时间 */
           endDate = searchEndDate
         }

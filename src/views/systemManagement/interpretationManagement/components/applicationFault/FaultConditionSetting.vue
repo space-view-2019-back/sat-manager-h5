@@ -59,7 +59,7 @@
 import Branch from '../application/Branch.vue'
 import _ from 'lodash'
 import { mapState } from 'vuex'
-import WatchRule from 'api/sat-basic/WatchRule'
+import WatchRule from 'api/sat-basic/WatchRuleModel'
 import { createBranchCondition } from '../data/basicData'
 
 export default {

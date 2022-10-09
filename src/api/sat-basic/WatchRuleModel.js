@@ -29,7 +29,9 @@ export default {
    * 保存判读配置
    */
   saveOrUpdateList(config) {
-    return axios.postJson(`${BaseUrl}/sat-basic/watchRule/saveOrUpdateList`, config)
+    return axios.postJson(`${BaseUrl}/sat-basic/watchRule/saveOrUpdateList`, 
+      config
+    )
   },
   /**
    * 获取已配置列表

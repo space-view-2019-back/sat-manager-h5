@@ -22,7 +22,7 @@ import AppContent from './AppContent.vue'
 import store from 'store/store'
 import { mapState } from 'vuex'
 import storageUtil from 'utils/storageUtil'
-import WatchRule from 'api/sat-basic/WatchRule'
+import WatchRule from 'api/sat-basic/WatchRuleModel'
 
 export default {
   components: { AppContent },

@@ -1,6 +1,7 @@
 <template>
-  <div class="imaging-task-main">
+  <div class="main-container">
     <u-table
+      class="task-table"
       ref="taskTable"
       :border="false"
       :height="getTableHeight"
@@ -9,42 +10,38 @@
       stripe>
       <u-table-column align="center" label="序号" type="index" width="45"/>
       <u-table-column align="center" label="任务代号" min-width="110" prop="code"/>
-      <u-table-column align="center" label="所属卫星" min-width="65" prop="satellite.cnName"/>
+      <u-table-column align="center" label="所属卫星" min-width="105" prop="satellite.cnName"/>
+      <u-table-column align="center" label="任务圈号" min-width="60">
+        <template slot-scope="{row}">
+          <span v-if="!row.periodNum" v-text="'-'" style="color: grey"/>
+          {{ row.periodNum }}
+        </template>
+      </u-table-column>
       <u-table-column align="center" label="侧摆角" min-width="65" prop="rollAngle">
         <template slot-scope="{row}">
           <span> {{ row.rollAngle ? `${row.rollAngle}°` : '-' }} </span>
         </template>
       </u-table-column>
-      <u-table-column align="center" label="俯仰" min-width="55" prop="pitchAngle">
+      <u-table-column align="center" label="俯仰角" min-width="65" prop="pitchAngle">
         <template slot-scope="{row}">
           <span> {{ row.pitchAngle ? `${row.pitchAngle}°` : '-' }} </span>
         </template>
       </u-table-column>
-      <u-table-column align="center" label="偏航" min-width="55" prop="headingAngle">
+      <u-table-column align="center" label="偏航角" min-width="65" prop="headingAngle">
         <template slot-scope="{row}">
           <span> {{ row.headingAngle ? `${row.headingAngle}°` : '-' }} </span>
         </template>
       </u-table-column>
-      <u-table-column align="center" label="预计开始时间" min-width="120" prop="scheduledStartTime"/>
-      <u-table-column align="center" label="预计结束时间" min-width="120" prop="scheduledEndTime"/>
-      <u-table-column align="center" label="预计任务时长" min-width="100">
+      <u-table-column align="center" label="计划开始时间" min-width="120" prop="scheduledStartTime"/>
+      <u-table-column align="center" label="计划结束时间" min-width="120" prop="scheduledEndTime"/>
+      <u-table-column align="center" label="计划时长" min-width="80">
         <template slot-scope="{row}">
           <span> {{ getScheduledDuration(row) }} </span>
         </template>
       </u-table-column>
-      <u-table-column align="center" label="实际开始时间" min-width="120">
-        <template slot-scope="{row}">
-          <span> {{ row.actualStartTime ? row.actualStartTime : '-' }} </span>
-        </template>
-      </u-table-column>
-      <u-table-column align="center" label="实际结束时间" min-width="115">
-        <template slot-scope="{row}">
-          <span> {{ row.actualEndTime ? row.actualEndTime : '-' }} </span>
-        </template>
-      </u-table-column>
-      <u-table-column align="center" label="指令模板" min-width="120" prop="templateName"/>
-      <u-table-column align="center" label="更新时间" width="120" prop="updateTime"/>
-      <u-table-column align="center" label="成像任务描述" min-width="115" prop="description"/>
+      <u-table-column align="center" label="指令模板" min-width="130" prop="templateName"/>
+      <u-table-column align="center" label="更新时间" min-width="120" prop="updateTime"/>
+      <u-table-column align="center" label="成像任务描述" min-width="260" prop="description"/>
       <u-table-column
         v-if="auth('manage',$route,satellite)"
         align="center"
@@ -172,11 +169,11 @@ export default {
 </script>
 
 <style lang="scss" scoped>
-.imaging-task-main {
-  /deep/ .cell {
-    min-width: 35px;
-    padding-left: 0 !important;
-    padding-right: 0 !important;
+.main-container {
+  /deep/ .task-table {
+    .cell {
+      padding: 0 !important;
+    }
   }
 
   .pagination-container {
