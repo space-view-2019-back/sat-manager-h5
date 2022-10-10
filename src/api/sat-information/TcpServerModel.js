@@ -5,12 +5,12 @@ export default {
   /**
    * tcp 服务列表
    * @param satelliteId 卫星id
-   * @param providerId 地面站运营商id
+   * @param isDisable
    */
-  listTcpServer (satelliteId, providerId) {
+  listTcpServer (satelliteId, isDisable) {
     return axios.post(`${globalVariable.baseUrl.satManager}/sat-information/tcpService/list`, {
       satelliteId: satelliteId,
-      providerId: providerId
+      isDisable: isDisable
     })
   },
 
