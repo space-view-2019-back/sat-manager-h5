@@ -185,8 +185,16 @@ export default {
           type: 'value'
         },
         dataZoom: [{
-          type: 'inside'
-        }, {}],
+          type: 'slider',
+          xAxisIndex: 0,
+          filterMode: 'none'
+        },
+        {
+          type: 'slider',
+          left: 70,
+          yAxisIndex: 0,
+          filterMode: 'none'
+        }],
         series: []
       }
 
