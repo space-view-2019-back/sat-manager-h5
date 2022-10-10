@@ -84,3 +84,17 @@ export const validateEmail = (_, value, callback) => {
     callback(new Error('请输入正确的邮箱'));
   }
 }
+/**
+ * IP校验
+ */
+export const validateIp = (_, value, callback) => {
+  if (!value) {
+    return callback(new Error('IP不能为空'));
+  }
+  const pattern = /^(1\d{2}|2[0-4]\d|25[0-5]|[1-9]\d|[1-9])\.(1\d{2}|2[0-4]\d|25[0-5]|[1-9]\d|\d)\.(1\d{2}|2[0-4]\d|25[0-5]|[1-9]\d|\d)\.(1\d{2}|2[0-4]\d|25[0-5]|[1-9]\d|\d)$/
+  if (pattern.test(value)) {
+    callback();
+  } else {
+    callback(new Error('请输入正确的IP地址'));
+  }
+}
