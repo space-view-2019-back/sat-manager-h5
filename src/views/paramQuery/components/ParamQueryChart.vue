@@ -184,9 +184,19 @@ export default {
         yAxis: {
           type: 'value'
         },
-        dataZoom: [{
-          type: 'inside'
-        }, {}],
+        dataZoom: [   {
+          type: 'slider',
+          show: true,
+        },
+        {
+          type: 'inside',
+        }, {
+          type: 'slider',
+          show: true,
+          yAxisIndex: 0,
+          height: '80%',
+          left: '4%',
+        }],
         series: []
       }
 
