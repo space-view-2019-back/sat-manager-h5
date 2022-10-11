@@ -244,6 +244,7 @@ export default {
   },
   computed: {
     ...mapState({
+      isCollapse: state => state.sidebar.isCollapse,
       satellite: state => state.realTimeDisplay.satellite,
       activeTab: state => state.realTimeDisplay.activeTab
     }),
@@ -256,7 +257,8 @@ export default {
     },
     checkStyle () {
       return {
-        '--page-header-height': this.pageHeight + 'px'
+        '--page-header-height': this.pageHeight + 'px',
+        '--collapse-width': this.isCollapse? '173px' : '0px'
       }
     }
   }
@@ -292,11 +294,11 @@ export default {
 /* table完全展开显示状态样式 */
 .display-container.is-open {
   .left-container {
-    width: calc(100vw - 215px) !important;
+    width: calc(100vw - 215px + var(--collapse-width)) !important;
   }
-
   .table-container {
-    width: calc(100vw - 215px) !important;
+    // width: calc(100vw - 215px) !important;
+    width: calc(100vw - 215px + var(--collapse-width)) !important;
   }
 
   .chart-container {
@@ -324,7 +326,7 @@ export default {
   }
 
   .left-container {
-    width: calc(75vw - 215px);
+    width: calc(75vw - 215px + var(--collapse-width));
     transition: width .5s;
     position: relative;
     margin-top: 3px;
@@ -343,7 +345,7 @@ export default {
 
   .table-container {
     border-radius: 3px;
-    width: calc(75vw - 215px);
+    width: calc(75vw - 215px + var(--collapse-width));
     transition: width .5s;
     height: calc(100vh - (150px + var(--page-header-height)));
   }

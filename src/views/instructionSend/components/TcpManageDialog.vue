@@ -42,7 +42,8 @@ export default {
   },
   methods: {
     async getTcpList () {
-      let promise = await TcpServerModel.listTcpServer(this.satelliteId)
+      let isDisable = false
+      let promise = await TcpServerModel.listTcpServer(this.satelliteId, isDisable)
       this.tcpList = promise.data.info
     },
     showDialog (satelliteId) {
