@@ -30,6 +30,11 @@
           <span> {{ row.name }} </span>
         </template>
       </el-table-column>
+      <el-table-column label="数据协议类型" prop="dataType">
+        <template slot-scope="{row}">
+          {{ getDataType(row) }}
+        </template>
+      </el-table-column>
       <el-table-column label="是否为测试tcp" prop="isTest">
         <template slot-scope="{row}">
           <el-tag :type="row.isTest?'success':'info'">{{row.isTest?'是':'否'}}</el-tag>
@@ -75,13 +80,13 @@
     >
       <div>
         <span>当前状态：</span>
-        <el-tag :type="isUpdate?'success':'default'">{{isUpdate?'更新':'新增'}}</el-tag>
+        <el-tag :type="isUpdate?'default':'success'">{{isUpdate?'更新':'新增'}}</el-tag>
       </div>
       <el-form ref="formTcp" :model="formTcp" :rules="rulesTcp" label-position="top" label-width="100px">
         <el-row :gutter="20">
           <el-col :span="8">
             <el-form-item label="使用类型" prop="type">
-              <el-select v-model="formTcp.type" @change="changeType" placeholder="使用类型" style="width: 100%" :disabled="isDisabled">
+              <el-select v-model="formTcp.type" @change="changeType" placeholder="使用类型" style="width: 100%">
                 <el-option v-for="item in typeOptions" :key="item.id" :label="item.name" :value="item.id">
                 </el-option>
               </el-select>
@@ -89,7 +94,7 @@
           </el-col>
           <el-col :span="8">
             <el-form-item label="供应商" prop="providerId">
-              <el-select v-model="formTcp.providerId"  @change="changeProviderId" placeholder="请选择地面站" style="width: 100%" :disabled="isDisabled">
+              <el-select v-model="formTcp.providerId"  @change="changeProviderId" placeholder="请选择地面站" style="width: 100%">
                 <el-option v-for="item in providerOptions" :key="item.id" :label="item.name" :value="item.id">
                 </el-option>
               </el-select>
@@ -104,12 +109,12 @@
         <el-row :gutter="20">
           <el-col :span="8">
             <el-form-item label="IP" prop="host">
-              <el-input v-model="formTcp.host" clearable></el-input>
+              <el-input v-model.trim="formTcp.host" clearable></el-input>
             </el-form-item>
           </el-col>
           <el-col :span="8">
             <el-form-item label="端口号" prop="port">
-              <el-input v-model="formTcp.port" clearable></el-input>
+              <el-input v-model.number="formTcp.port" clearable></el-input>
             </el-form-item>
           </el-col>
           <el-col :span="8">
@@ -130,18 +135,38 @@
             </el-form-item>
           </el-col>
           <el-col :span="3">
-            <el-form-item label="是否为测试tcp">
-              <el-switch v-model="formTcp.isTest"></el-switch>
-            </el-form-item>
-          </el-col>
-          <el-col :span="3">
             <el-form-item label="是否为服务端">
               <el-switch v-model="formTcp.isServer"></el-switch>
             </el-form-item>
           </el-col>
-          <el-col :span="2">
+          <el-col :span="3">
             <el-form-item label="是否禁用">
               <el-switch v-model="formTcp.isDisable"></el-switch>
+            </el-form-item>
+          </el-col>
+        </el-row>
+        <el-row :gutter="20">
+          <el-col :span="8">
+            <el-form-item label="数据协议类型" prop="dataType">
+              <el-select v-model="formTcp.dataType" placeholder="请选择数据协议类型" style="width: 100%">
+                <el-option v-for="item in dataTypeOptions" :key="item.id" :label="item.name" :value="item.id">
+                </el-option>
+              </el-select>
+            </el-form-item>
+          </el-col>
+          <el-col :span="8" v-if="formTcp.dataType === 1" key="guide">
+            <el-form-item label="引导头" prop="guide">
+              <el-input v-model="formTcp.guide" clearable></el-input>
+            </el-form-item>
+          </el-col>
+          <el-col :span="8" v-if="formTcp.dataType === 1" key="telemLength">
+            <el-form-item label="遥测帧长度(字节)" prop="telemLength">
+              <el-input v-model.number="formTcp.telemLength" clearable></el-input>
+            </el-form-item>
+          </el-col>
+          <el-col :span="8" v-if="formTcp.dataType === 4" key="secretKey">
+            <el-form-item label="密钥（加密方式XorForHex）">
+              <el-input v-model="formTcp.secretKey" clearable></el-input>
             </el-form-item>
           </el-col>
         </el-row>
@@ -156,7 +181,7 @@
 <script>
 import { cloneDeep } from 'lodash'
 import TcpServerModel from 'api/sat-information/TcpServerModel'
-
+import { validateIp } from 'utils/validate'
 export default {
   name: "TcpPane",
   props: {
@@ -183,29 +208,47 @@ export default {
       providerId: [{
         required: true,
         message: '请选择供应商',
-        trigger: 'blur'
+        trigger: 'change'
       }],
       host: [{
-        required: true,
-        message: '请输入域名',
+        validator: validateIp,
         trigger: 'blur'
       }],
       port: [{
         required: true,
         message: '请输入端口号',
         trigger: 'blur'
+      },{
+        type: 'number',
+        message: '端口号必须为数字',
       }],
       type: [{
         required: true,
         message: '请选择使用类型',
+        trigger: 'change'
+      }],
+      dataType: [{
+        required: true,
+        message: '请选择数据协议类型',
+        trigger: 'change'
+      }],
+      guide: [{
+        required: true,
+        message: '请输入引导头',
         trigger: 'blur'
+      }],
+      telemLength: [{
+        required: true,
+        message: '请输入遥测帧长度',
+        trigger: 'blur'
+      },{
+        type: 'number',
+        message: '遥测帧长度必须为数字',
       }],
     }
     return {
       //表格loading
       loading: false,
-      //使用类型和供应商是否可选
-      isDisabled: false,
       //是否为更新状态
       isUpdate: false,
       showTip: false,
@@ -229,7 +272,12 @@ export default {
         type: '',
         tcpDesc: '',
         catalogNumber: '',
-        isServer: false
+        isServer: false,
+        dataType: '',
+        dataHandle: '',
+        guide: '1ACFFC1D',
+        telemLength: '',
+        secretKey: '',
       },
       //tcp配置列表
       tcpList: [],
@@ -244,6 +292,16 @@ export default {
         id: 3,
         name: '实时数传接收'
       }],
+      dataTypeOptions: [{
+        id: 1,
+        name: '直连'
+      }, {
+        id: 3,
+        name: '运营商协议'
+      }, {
+        id: 4,
+        name: '运营商协议-加密'
+      }],
       typeKeyVal: {
         1: '遥测帧接收',
         2: '指令发送',
@@ -254,6 +312,19 @@ export default {
     }
   },
   methods: {
+    // 获取数据协议类型
+    getDataType(row) {
+      switch (row.dataType) {
+        case 1:
+          return '直连'
+        case 3:
+          return '运营商协议'
+        case 4:
+          return '运营商协议-加密'
+        default:
+          return '-'
+      }
+    },
     // 获取当前卫星所关联的Tcp列表
     getTcpListBySatelliteId (satelliteId) {
       this.loading = true
@@ -267,41 +338,48 @@ export default {
     //新增Tcp
     addTcp () {
       this.visible = true
-      this.isDisabled = false
       this.isUpdate = false
       this.formTcp = this.$options.data().formTcp
+      this.$nextTick(() => {
+        this.$refs.formTcp?.clearValidate()
+      })
     },
     //根据使用类型和供应商过滤tcp
     filterTcp (tcpList) {
       const currentTcp =  tcpList.filter(item => {
         return item.type == this.formTcp.type && item.providerId == this.formTcp.providerId
       })
-
       if (!!currentTcp[0]?.id) {
         //更新状态
         this.isUpdate = true
         this.formTcp = cloneDeep(currentTcp[0])
+        let [preDataHandle, postDataHandle] = this.formTcp.dataHandle?.split('_')
+        if (this.formTcp.dataType === 1) {
+          this.formTcp.guide = preDataHandle
+          this.formTcp.telemLength = Number(postDataHandle)
+        } else if (this.formTcp.dataType === 4) {
+          this.formTcp.secretKey = postDataHandle
+        }
       } else {
         //新增状态
         delete this.formTcp.id
         this.isUpdate = false
         this.formTcp.satelliteId = this.formData.id
-        this.formTcp.name = ''
-        this.formTcp.host = ''
-        this.formTcp.port = ''
-        this.formTcp.isDisable = false
-        this.formTcp.isTest = false
-        this.formTcp.tcpDesc = ''
-        this.formTcp.catalogNumber = ''
-        this.formTcp.isServer = false
-      }      
+      }
     },
     //修改Tcp
     updateTcp (row) {
-      this.formTcp = cloneDeep(row)
-      this.isDisabled = true
+      this.formTcp = Object.assign(this.formTcp, cloneDeep(row))
       this.visible = true
       this.isUpdate = true
+      if (!this.formTcp.dataHandle) return
+      let [preDataHandle, postDataHandle] = this.formTcp.dataHandle.split('_')
+      if (this.formTcp.dataType === 1) {
+        this.formTcp.guide = preDataHandle
+        this.formTcp.telemLength = Number(postDataHandle)
+      } else if (this.formTcp.dataType === 4) {
+        this.formTcp.secretKey = postDataHandle
+      }
     },
     //删除
     async removeTcp (id) {
@@ -329,6 +407,13 @@ export default {
     saveTcp () {
       this.$refs.formTcp.validate(async (valid) => {
         if (valid) {
+          if (this.formTcp.dataType === 1) {
+            this.formTcp.dataHandle = this.formTcp.guide + '_' + this.formTcp.telemLength
+          } else if (this.formTcp.dataType === 4) {
+            this.formTcp.dataHandle = 'XorForHex_' + this.formTcp.secretKey
+          } else {
+            this.formTcp.dataHandle = ''
+          }
           const { data: { status } } =  await TcpServerModel.addOrUpdateTcpServe(this.formTcp)
           if (status) {
             this.getTcpListBySatelliteId(this.formTcp.satelliteId)
