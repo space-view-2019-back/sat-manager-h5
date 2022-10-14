@@ -100,8 +100,8 @@
         </div>
       </div>
     </div>
-
-    <web-socket ref="webSocket" :pageName="'[实时遥测]'"/>
+    
+    <web-socket ref="webSocket" :pageName="'[实时遥测]'" @reconnect="reconnectSocket" />
   </div>
 </template>
 
@@ -184,6 +184,10 @@ export default {
     this.$EventBus.$off('changeTab')
   },
   methods: {
+    // webSocket发生重连
+    reconnectSocket() {
+      this.$EventBus.$emit('reconnectSocket');
+    },
     customiseGrid () {
       this.isCustomising = !this.isCustomising
       const parsedGridLayout = JSON.stringify(this.paramChartGridOpts)
@@ -232,6 +236,7 @@ export default {
     sendWSMessage (data) {
       this.$refs.webSocket.sendMessage(data)
     },
+
     // 显示曲线时切换对应到分组
     viewChartTab (data) {
       if ((data && data.name) && (this.chartValue !== data.name)) {

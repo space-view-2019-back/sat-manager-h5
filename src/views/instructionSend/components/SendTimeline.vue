@@ -104,7 +104,7 @@
       </div>
     </el-card>
 
-    <web-socket ref="webSocket" :pageName="'[指令发送]'"/>
+    <web-socket ref="webSocket" :pageName="'[指令发送]'" @reconnect="reconnectSocket" />
   </div>
 </template>
 
@@ -156,6 +156,10 @@ export default {
     this.isExit = true
   },
   methods: {
+    // webSocket发生重连
+    reconnectSocket() {
+      this.subscribePlanWSData(this.currentPlan.id)
+    },
     /**
      * 用于页面刷新时，恢复页面状态
      */
