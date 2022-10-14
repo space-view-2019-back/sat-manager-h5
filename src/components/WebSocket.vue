@@ -12,12 +12,13 @@ export default {
     pageName: {
       type: String,
       default: ''
-    }
+    },
   },
   data () {
     return {
       wsObj: null,
-      isDestroy: false
+      isDestroy: false,
+      linkState: 0, // 0等待 1连接正常 -1断开 2重连
     }
   },
   created () {
@@ -54,6 +55,7 @@ export default {
       // console.log(`${this.pageName}页面,Websocket与服务器连接成功!`)
       this.$toastUtil.showNotification('提示', `${this.pageName}页面,Websocket与服务器连接成功!`, 'success', 800)
       /* WS连接成功后调用父组件相应的连接成功业务代码 */
+      this.linkState = this.linkState === 0 ? 1 : 2;
       try {
         this.$parent.onWSOpen()
       } catch (e) {
@@ -65,6 +67,7 @@ export default {
     async onError () {
       // console.log(`${this.pageName}页面,Websocket与服务器连接失败!`)
       this.$toastUtil.showNotification('错误', `${this.pageName}页面,Websocket与服务器连接失败!`)
+      this.linkState = this.linkState === 0 ? 0 : -1;
     },
     /**
      * 数据接收
@@ -153,6 +156,13 @@ export default {
           this.init()
         }
         await threadUtil.sleep(1000)
+      }
+    }
+  },
+  watch: {
+    linkState() {
+      if (this.linkState === 2) {
+        this.$emit('reconnect');
       }
     }
   }
