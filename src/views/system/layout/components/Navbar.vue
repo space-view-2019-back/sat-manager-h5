@@ -10,7 +10,7 @@
       fit="scale-down"/>
 
     <!-- TCP控制 -->
-    <div class="tcp-control" @click="showTCPControlDialog" v-if="auth('test', $route) " >
+    <div class="tcp-control" @click="showTCPControlDialog" v-if="auth('TcpControl', getRouterByName('导航栏')) " >
       TCP控制
     </div>
 
@@ -47,6 +47,7 @@ import Hamburger from './Hamburger'
 import { mapState } from 'vuex'
 import TCPControlDialog from 'components/TCPControlDialog.vue'
 import auth from 'utils/authUtil'
+import { getRouterByName } from '@/utils/routerUtil'
 import authMixin from '@/mixins/authMixin'
 import UserModel from '@/api/sat-basic/UserModel'
 
@@ -59,7 +60,8 @@ export default {
   },
   data () {
     return {
-      logoUrl: require('../../../../assets/images/logo/qxsj-logo.png')
+      logoUrl: require('../../../../assets/images/logo/qxsj-logo.png'),
+      getRouterByName,
     }
   },
   mounted() {
