@@ -42,4 +42,16 @@ export default {
       id
     })
   },
+  /**
+   * 数据屏蔽
+   * @param tcpId  tcp配置的id
+   * @param isReceive 是否正在接收数据状态
+   */
+   dataReceive(tcpId, isReceive) {
+    return axios.post(`${globalVariable.baseUrl.satManager}/sat-information/tcpService/dataReceive`, {
+      tcpId,
+      isReceive
+    })
+   }
+
 }

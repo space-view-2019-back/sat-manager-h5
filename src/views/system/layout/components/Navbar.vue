@@ -9,6 +9,11 @@
       :src="logoUrl"
       fit="scale-down"/>
 
+    <!-- TCP控制 -->
+    <div class="tcp-control" @click="showTCPControlDialog" v-if="auth('test', $route) " >
+      TCP控制
+    </div>
+
     <!-- dragdown -->
     <div class="avatar-container">
       <el-dropdown trigger="click">
@@ -32,24 +37,33 @@
         </el-dropdown-menu>
       </el-dropdown>
     </div>
+
+    <TCPControlDialog ref="TCPControlDialog" />
   </div>
 </template>
 
 <script>
 import Hamburger from './Hamburger'
 import { mapState } from 'vuex'
+import TCPControlDialog from 'components/TCPControlDialog.vue'
 import auth from 'utils/authUtil'
+import authMixin from '@/mixins/authMixin'
 import UserModel from '@/api/sat-basic/UserModel'
 
 export default {
   name: 'Navbar',
+  mixins: [authMixin],
   components: {
-    Hamburger
+    Hamburger,
+    TCPControlDialog
   },
   data () {
     return {
       logoUrl: require('../../../../assets/images/logo/qxsj-logo.png')
     }
+  },
+  mounted() {
+    console.log(this.$route, 'route');
   },
   methods: {
     async logout () {
@@ -58,7 +72,10 @@ export default {
       setTimeout(() => {
         location.reload() // 为了重新实例化vue-router对象 避免bug
       }, 500)
-    }
+    },
+    showTCPControlDialog() {
+      this.$refs.TCPControlDialog.showDialog();
+    },
   },
   computed: {
     ...mapState({
@@ -80,6 +97,18 @@ export default {
   flex-wrap: nowrap;
   align-items: center;
   padding: 0 10px 0 16px;
+}
+
+.tcp-control {
+  position: absolute;
+  right: 130px;
+  top: 0;
+  display: flex;
+  align-items: center;
+  height: 100%;
+  cursor: pointer;
+  color: #409eff;
+  user-select: none;
 }
 
 .avatar-container {
