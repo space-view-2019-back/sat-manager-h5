@@ -24,7 +24,7 @@
       />
       <u-table-column label="卫星名称" align="center" min-width="80">
         <template slot-scope="{ row }">
-          {{ row.tempSatellite.cnName }}
+          {{ row.tempSatellite?.cnName }}
         </template>
       </u-table-column>
       <u-table-column label="类型" align="center" min-width="80">
@@ -45,7 +45,7 @@
       <u-table-column label="端口" align="center" min-width="80" prop="port" />
       <u-table-column label="数据协议类型" align="center" min-width="100">
         <template slot-scope="{row}">
-          {{ (dataTypeOptions.find(item => item.id === row.type) || {}).name }}
+          {{ (dataTypeOptions.find(item => item.id === row.dataType) || {}).name }}
         </template>
       </u-table-column>
       <u-table-column label="传输状态" align="center" min-width="70">
