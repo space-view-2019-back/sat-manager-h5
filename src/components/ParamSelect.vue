@@ -319,10 +319,16 @@ export default {
         if (!condition) {
           return this.packageNameBParamsMap[pkgName]
         }
-
-        const codeArr = this.packageNameBParamsMap[pkgName].filter(v => v?.paraCode.includes(condition))
-        const nameArr = this.packageNameBParamsMap[pkgName].filter(v => v?.paraName.includes(condition))
-        return uniqBy([...codeArr, ...nameArr], 'id')
+        let searchResultArr = []
+        Object.values(this.packageNameBParamsMap).forEach(e => {
+          let itemResArr = e.filter(v => {
+              return v?.paraCode?.includes(condition) || v?.paraName?.includes(condition)
+          })
+          if (this.$arrayUtil.isNotEmpty(itemResArr)) {
+            searchResultArr.push(...itemResArr)
+          }
+        })
+        return uniqBy(searchResultArr, 'id')
       }
     }
   },
