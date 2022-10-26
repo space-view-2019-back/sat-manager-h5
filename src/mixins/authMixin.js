@@ -6,6 +6,7 @@ export default {
   computed: {
     auth: () => {
       return (code, route, satellite) => {
+        if (!route) return false
         let {
           satelliteRelated,
           resourceCodeMap

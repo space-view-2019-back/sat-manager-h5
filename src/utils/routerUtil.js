@@ -1,5 +1,12 @@
 import arrayUtil from './arrayUtil'
-import { initRouter } from '@/router/index'
+import routers, { initRouter } from '@/router/index'
+
+/**
+ * 根据路由名称寻找路由
+ */
+export const getRouterByName = (routerName) => {
+  return routers.getRoutes().find(e => e.name === routerName)
+}
 
 /**
  * 为权限路由异步添加组件

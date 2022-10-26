@@ -244,9 +244,11 @@ export default {
     this.buildParamIdParamMap()
     this.updateTableData()
     this.$EventBus.$emit('changeWssData')
+    this.$EventBus.$on('reconnectSocket',  this.changeWSSubscribedParam)
   },
   beforeDestroy () {
     this.stopUpdateTableData()
+    this.$EventBus.$off('reconnectSocket')
   },
   methods: {
     /**
@@ -392,6 +394,7 @@ export default {
      * 修改通过WebSocket订阅的参数，此方法一定要放在setParamTableData之后
      */
     changeWSSubscribedParam () {
+      console.log(9999999);
       if (!this.table.data) return
       let params = this.$objectUtil.deepClone(this.table.data)
       let subscribedParams = Object.values(this.subscribedParamsMap).map(param => param)
