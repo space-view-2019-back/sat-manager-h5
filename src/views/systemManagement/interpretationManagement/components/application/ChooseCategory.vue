@@ -287,7 +287,7 @@ export default {
     /* 回显表单数据，使用浅拷贝，可以修改元数据 */
     let preJudgeObj = Object.values(this.flowMainData)[0]
     this.errorInfo = preJudgeObj.errorInfo
-    if (this.errorInfo.relatedSystem) {
+    if (this.errorInfo?.relatedSystem) {
       this.relatedSystemArr = this.errorInfo.relatedSystem.split(',')
     }
     /* 回显规则描述 */

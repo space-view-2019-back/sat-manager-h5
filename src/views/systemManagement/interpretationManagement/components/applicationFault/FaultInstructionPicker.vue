@@ -120,7 +120,7 @@ export default {
     /* 等加载完数据再查询 */
     getCurrentInsShow() {
       let insId = this.data.instructionId
-      if (!insId) return
+      if (!insId || !this.insTypeInsListMap) return
       let results = []
       Object.values(this.insTypeInsListMap).forEach((insList) => {
         results = results.concat(
