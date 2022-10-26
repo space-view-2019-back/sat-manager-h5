@@ -8,7 +8,7 @@
               type="primary"
               round
               @click="jumpStep(index)"
-              :class="{ isActive: index === currentStep-1 }"
+              :class="{ isActive: index === currentStep - 1 }"
             >
               <span class="app-container-steps-serial">{{ index + 1 }}</span>
               <span>{{ item }}</span>
@@ -276,10 +276,10 @@ export default {
       if (currentStep !== 1 || judgeObj.type !== 201) return true
       /* 判断除id之后的值是不是全为非空 */
       let flag = Object.keys(judgeObj.errorInfo).every((key) => {
-        if (key !== 'id') {
-          return !!String(judgeObj.errorInfo[key]).trim()
-        } else {
+        if (key === 'id' || key === 'relatedSystem') {
           return true
+        } else {
+          return !!String(judgeObj.errorInfo[key]).trim()
         }
       })
       if (!flag) {

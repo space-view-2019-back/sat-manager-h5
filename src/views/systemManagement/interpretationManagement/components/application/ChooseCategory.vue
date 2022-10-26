@@ -1,6 +1,6 @@
 <template>
   <div class="category-container">
-    <MessageLabel class="message-label" v-loading="isLoading">
+    <MessageLabel class="message-label">
       <span style="margin-right: 10px">当前卫星和分类:</span>
       <span>{{ getCategoryStr }}</span>
     </MessageLabel>
@@ -75,8 +75,13 @@
               ></el-option>
             </el-select>
           </el-form-item>
-          <el-form-item label="相关分系统" prop="relatedSystem">
-            <el-select v-model="errorInfo.relatedSystem" placeholder="请选择相关分系统">
+          <el-form-item label="相关分系统">
+            <el-select
+              multiple
+              :value="relatedSystemArr"
+              @change="changeRelatedSystem"
+              placeholder="请选择相关分系统"
+            >
               <el-option
                 v-for="item in relatedSystemOptions"
                 :key="item.key"
@@ -134,7 +139,6 @@ export default {
   },
   data() {
     return {
-      isLoading: false,
       /* 故障消息相关 */
       errorInfo: {
         /* 故障编号 */
@@ -143,7 +147,7 @@ export default {
         name: '',
         /* 责任分系统（数据间逗号隔开）String */
         mainSystem: '',
-        /* 相关分系统（数据间逗号隔开）String */
+        /* 相关分系统（多选，数据间逗号隔开）String */
         relatedSystem: '',
         /* 优先级别 */
         priority: '',
@@ -152,6 +156,7 @@ export default {
         /* 运管系统故障等级 */
         level: '',
       },
+      relatedSystemArr: [],
       /* 规则描述 */
       ruleDescForm: {
         ruleDesc: '',
@@ -162,9 +167,6 @@ export default {
         code: [{ required: true, message: '请输入故障代号', trigger: 'blur' }],
         name: [{ required: true, message: '请输入故障名称', trigger: 'blur' }],
         mainSystem: [{ required: true, message: '请选择责任分系统', trigger: 'change' }],
-        relatedSystem: [
-          { required: true, message: '请选择相关分系统', trigger: 'change' },
-        ],
         priority: [
           {
             required: true,
@@ -177,43 +179,9 @@ export default {
         level: [{ required: true, message: '请选择运管系统故障等级', trigger: 'change' }],
       },
       /* 责任分系统可选 */
-      mainSystemOptions: [
-        {
-          key: 'MainSystem1',
-          label: 'MainSystem1',
-        },
-        {
-          key: 'MainSystem2',
-          label: 'MainSystem2',
-        },
-        {
-          key: 'MainSystem3',
-          label: 'MainSystem3',
-        },
-        {
-          key: 'MainSystem4',
-          label: 'MainSystem4',
-        },
-      ],
+      mainSystemOptions: [],
       /* 相关分系统可选 */
-      relatedSystemOptions: [
-        {
-          key: 'RelatedSystem1',
-          label: 'RelatedSystem1',
-        },
-        {
-          key: 'RelatedSystem2',
-          label: 'RelatedSystem2',
-        },
-        {
-          key: 'RelatedSystem3',
-          label: 'RelatedSystem3',
-        },
-        {
-          key: 'RelatedSystem4',
-          label: 'RelatedSystem4',
-        },
-      ],
+      relatedSystemOptions: [],
       /* 故障等级可选 */
       presetLevelOptions: [
         {
@@ -288,24 +256,11 @@ export default {
     }),
     getCategoryStr() {
       let firstKey = Object.keys(this.flowMainData)[0]
-      /* 获取卫星id对应的卫星名 */
-      let satelliteId = this.flowMainData[firstKey].satelliteId
-      let satelliteName = ''
-      Object.values(this.constellationNameSatellitesMap).find((e) => {
-        let flag = e.find((item) => {
-          if (item.id === satelliteId) {
-            satelliteName = item.cnName
-            return true
-          }
-        })
-        return flag
-      })
       this.instructionContent = Number(firstKey) - 1
-      if (satelliteName) {
-        this.isLoading = false
-        return `【${satelliteName}】 ${this.categoryMap[firstKey]}`
-      }
+      this.getSystemOptions(this.satellite?.systemConfig)
+      return `【${this.satellite.cnName}】 ${this.categoryMap[firstKey]}`
     },
+
     /* 满足指令公共类型且id不存在(modify模式） */
     isShowInsPublic() {
       let firstKey = Object.keys(this.flowMainData)[0]
@@ -329,13 +284,15 @@ export default {
     },
   },
   created() {
-    this.isLoading = true
-    this.queryAuthedSatelliteGroup()
     /* 回显表单数据，使用浅拷贝，可以修改元数据 */
     let preJudgeObj = Object.values(this.flowMainData)[0]
     this.errorInfo = preJudgeObj.errorInfo
+    if (this.errorInfo.relatedSystem) {
+      this.relatedSystemArr = this.errorInfo.relatedSystem.split(',')
+    }
     /* 回显规则描述 */
     this.ruleDescForm.ruleDesc = preJudgeObj.ruleDesc
+    /* 回显options */
   },
   methods: {
     /**
@@ -351,11 +308,27 @@ export default {
       store.commit('flowManagement/SET_FLOW_MAIN_DATA', copyFlowMainData)
     },
     /**
-     * 查询星座卫星信息
+     * 获取责任分系统和相关分系统可选值
      */
-    async queryAuthedSatelliteGroup() {
-      let res = await UserModel.queryAuthedSatelliteGroup(this.$route.meta.menuId)
-      this.constellationNameSatellitesMap = res.data.info
+    getSystemOptions(value) {
+      if (!value) return
+      let systemConfig = JSON.parse(value)
+      this.mainSystemOptions = systemConfig.mainSystem.map((e) => {
+        return {
+          key: e,
+          label: e,
+        }
+      })
+      this.relatedSystemOptions = systemConfig.relatedSystem.map((e) => {
+        return {
+          key: e,
+          label: e,
+        }
+      })
+    },
+    changeRelatedSystem(value) {
+      this.relatedSystemArr = value
+      this.errorInfo.relatedSystem = value?.join(',')
     },
     /**
      * 修改规则描述

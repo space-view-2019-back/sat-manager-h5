@@ -24,7 +24,7 @@
       />
       <u-table-column label="卫星名称" align="center" min-width="80">
         <template slot-scope="{ row }">
-          {{ row.tempSatellite?.cnName }}
+          {{ row.tempSatellite && row.tempSatellite.cnName }}
         </template>
       </u-table-column>
       <u-table-column label="类型" align="center" min-width="80">
