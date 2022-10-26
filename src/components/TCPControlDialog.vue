@@ -13,6 +13,7 @@
       beautifyTable
       :border="false"
       show-body-overflow="tooltip"
+      :height="600"
       style="width: 100%"
     >
       <u-table-column label="序号" type="index" align="center" width="50" />
