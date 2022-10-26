@@ -192,7 +192,7 @@ export default {
      */
     chooseInstruction(row) {
       this.currentIns = row
-      this.data.instructionId = row.id
+      this.$set(this.data, 'instructionId', row.id)
     },
   },
 }

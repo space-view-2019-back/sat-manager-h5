@@ -1,6 +1,8 @@
 export default {
   namespaced: true,
   state: {
+    /* 已配置规则表格类型筛选值 */
+    typeValue: '',
     /* 初始化需要渲染的卡片数量 */
     cardCount: 5,
     /* 当前在第几步 */
@@ -33,6 +35,9 @@ export default {
     codeParamSizeMaps: null,
   },
   mutations: {
+    SET_TYPE_VALUE: (state, value) => {
+      state.typeValue = value
+    },
     SET_CARD_COUNT: (state, value) => {
       state.cardCount = value
     },
@@ -86,6 +91,7 @@ export default {
       commit('SET_CURRENT_PARAM', {})
     },
     destoryData({ commit }) {
+      commit('SET_TYPE_VALUE', '')
       commit('SET_CURRENT_MODE', '')
       commit('SET_CACHE_SATELLITE_ID', '')
       commit('SET_PACKAGE_NAME_TREE', null)

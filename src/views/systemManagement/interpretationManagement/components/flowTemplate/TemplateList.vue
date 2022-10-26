@@ -51,7 +51,7 @@ export default {
           mode: 'create',
           type: 201,
           interpretationName: '卫星健康判读',
-          subInterpretationName: '故障诊断处置',
+          subInterpretationName: '故障判读规则',
         },
       ],
       /* 上次保存但未提交内容 */

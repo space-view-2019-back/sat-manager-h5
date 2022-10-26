@@ -120,14 +120,12 @@ export default {
     drawerVisible(newValue) {
       /* 关闭抽屉时，显示当前配置公式 */
       if (!newValue) {
-        console.log(this.currentStep);
         this.previewFormulaInfo(this.currentStep)
       }
     },
     currentStep(_, frontStep) {
       /* 离开前判条件或后判条件时，显示当前配置公式 */
       if (frontStep === 2 || frontStep === 3) {
-        console.log(frontStep)
         this.previewFormulaInfo(frontStep)
       }
     },
@@ -218,6 +216,7 @@ export default {
     },
     /* 根据公式json递归，判断合法性，不合法返回值为true时，数据不合格，不发送请求 */
     checkFormulaInfoAction(children) {
+      if (!children) return
       for (let i = 0; i < children.length; i++) {
         let e = children[i]
         if (e.type === 'condition') {
@@ -242,10 +241,10 @@ export default {
       this.isInvalid = false
       if (type === 'pre') {
         let preFormulaInfo = this.data.preFormulaInfo
-        this.checkFormulaInfoAction(preFormulaInfo.children)
+        this.checkFormulaInfoAction(preFormulaInfo?.children)
       } else if (type === 'post') {
         let postFormulaInfo = this.data.postFormulaInfo
-        this.checkFormulaInfoAction(postFormulaInfo.children)
+        this.checkFormulaInfoAction(postFormulaInfo?.children)
       }
       return this.isInvalid
     },

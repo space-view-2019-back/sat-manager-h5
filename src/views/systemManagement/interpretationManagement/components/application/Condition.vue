@@ -200,7 +200,7 @@ export default {
           this.formCondition.values[index] = false
         }
       })
-      this.formCondition.resendCount = this.data.form.resendCount
+      this.formCondition.resendCount = this.data.form.resendCount || 1
     },
     /* 回显参数名级联框 */
     getPackageNameByParamCode(paramCode) {
@@ -242,7 +242,7 @@ export default {
           return true
         }
       })
-      return findType.code
+      return findType?.code
     },
     /**
      * 选择参数

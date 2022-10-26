@@ -334,7 +334,9 @@ export default {
   methods: {
     handleCard(index) {
       store.commit('flowManagement/SET_CURRENT_STEP', index + 1)
-      this.$EventBus.$emit('showApplication')
+      this.$nextTick(() => {
+        this.$EventBus.$emit('showApplication')
+      })
     },
   },
 }
