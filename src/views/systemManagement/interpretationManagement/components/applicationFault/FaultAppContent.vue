@@ -227,7 +227,7 @@ export default {
           let valuesLength = e.form.values.filter((e) => e).length
           if (
             this.codeParamSizeMaps &&
-            this.codeParamSizeMaps[e.form.ruleType] !== valuesLength
+            this.codeParamSizeMaps[e.form.ruleType] > valuesLength
           ) {
             this.isInvalid = true
             break
