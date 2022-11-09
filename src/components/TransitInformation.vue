@@ -95,7 +95,7 @@ export default {
       font-size: 14px;
     }
     .time {
-      font-family: 'ZKuHei';
+      font-family: 'zkkh';
       font-style: italic;
       color: #9c9c9c;
       span {
@@ -109,10 +109,11 @@ export default {
     margin-top: 4px;
     /deep/.el-progress-bar__innerText {
       font-size: 12px;
-      transform: scale(0.8);
+      transform: scaleX(0.8) scaleY(0.9) translateY(-2px);
       transform-origin: 0 -100%;
       color: #000;
       font-style: italic;
+      font-family: 'zkgdh';
     }
   }
 }

@@ -1,0 +1,14 @@
+.transit-options-class {
+  .el-scrollbar {
+    background-color: #000;
+    .el-select-dropdown__item {
+      color: #eee;
+      &:hover {
+        color: #333;
+      }
+    }
+    .hover {
+      color: #333 !important;
+    }
+  }
+}
