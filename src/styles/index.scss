@@ -1,3 +1,17 @@
+@import "./element-ui.scss";
+
+/* 站酷高端黑 */
+@font-face {
+  font-family: '站酷高端黑';
+  src: url('~@/assets/fonts/站酷高端黑.ttf');
+}
+
+/* 站酷酷黑 */
+@font-face {
+  font-family: '站酷酷黑';
+  src: url('~@/assets/fonts/站酷酷黑.ttf');
+}
+
 html,
 body,
 #app {
@@ -183,4 +197,3 @@ select {
 .el-message {
   z-index: 10002 !important;
 }
-

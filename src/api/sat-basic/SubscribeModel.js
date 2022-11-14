@@ -193,6 +193,15 @@ class UserProfileModel {
   queryLatestAndSubscribe () {
     return axios.post(`${urlPath}/sat-basic/subscribe/queryLatestAndSubscribe`, {})
   }
+
+  /**
+   * 首页查询卫星过境实时遥测参数列表
+   * */
+  setMessageReadByHome (messageIds) {
+    return axios.post(`${urlPath}/sat-basic/subscribe/setMessageReadByHome`, {
+      messageIds
+    })
+  }
 }
 
 export default new UserProfileModel()

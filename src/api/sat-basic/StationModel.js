@@ -98,5 +98,15 @@ export default {
       telemetryPlanId: planId,
       stationId: stationId
     })
+  },
+  /**
+   * 地面站列表
+   */
+  listStationsByCondition () {
+    return axios.post(`${urlPath}/sat-basic/station/listStationsByCondition`, {
+      queryCondition: JSON.stringify({
+        status: true
+      })
+    })
   }
 }

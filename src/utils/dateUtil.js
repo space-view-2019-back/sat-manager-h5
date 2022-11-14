@@ -146,5 +146,14 @@ export default {
       throw new Error('传入差值类型错误！')
     }
     return Math.floor((date2.getTime() - date1.getTime()) / typeTag)
+  },
+  /**
+   * 获取星期几
+   */
+  getDayOfWeek(){
+    const weekArray = new Array('日', '一', '二', '三', '四', '五', '六') 
+    const day = new Date().getDay()
+    const str = '星期'+ weekArray[day]
+    return str
   }
 }

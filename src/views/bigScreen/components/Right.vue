@@ -1,0 +1,198 @@
+<template>
+  <div>
+    <div class="right-container">
+      <div class="sat-transit-information">
+        <div class="title">卫星测控圈次过境信息</div>
+        <div class="sub-title">
+          <span>[SAT]</span>
+          <span>Satellite List of Constellation</span>
+        </div>
+        <div class="transit-informations">
+          <div class="information-scroll">
+            <transit-information
+              v-for="(item, index) in transitDetailsArr"
+              :serial="index"
+              :key="index"
+              :transitDetails="item"
+            />
+          </div>
+          <transit-statistics
+            class="transit-statistics"
+            :statistics="statistics"
+            :overview="overview"
+          />
+        </div>
+        <duty-staff :persons="dutyPersons" />
+      </div>
+    </div>
+    <div class="mask"></div>
+  </div>
+</template>
+
+<script>
+import TransitInformation from 'components/TransitInformation.vue'
+import TransitStatistics from './TransitStatistics.vue'
+import DutyStaff from './DutyStaff.vue'
+
+import TelemetryPlanModel from 'api/sat-basic/TelemetryPlanModel'
+import SatelliteModel from 'api/sat-basic/SatelliteModel'
+
+export default {
+  components: { TransitInformation, TransitStatistics, DutyStaff },
+  data() {
+    return {
+      transitDetailsArr: [],
+      // 过境统计
+      statistics: [
+        {
+          title: '已过境',
+          key: 'endCount',
+          value: null,
+        },
+        {
+          title: '过境中',
+          key: 'startCount',
+          value: null,
+        },
+        {
+          title: '即将过境',
+          key: 'soonStartCount',
+          value: null,
+        },
+        {
+          title: '未过境',
+          key: 'unStartCount',
+          value: null,
+        },
+      ],
+      // 总览
+      overview: [
+        {
+          title: '正常',
+          key: 'normalCount',
+          value: null,
+        },
+        {
+          title: '警告',
+          key: 'warningCount',
+          value: null,
+        },
+        {
+          title: '异常',
+          key: 'exceptionCount',
+          value: null,
+        },
+        {
+          title: '故障',
+          key: 'errorCount',
+          value: null,
+        },
+      ],
+      //值班人员
+      dutyPersons: [],
+      isExit: false, // 是否退出组件
+    }
+  },
+  methods: {
+    async getSendDirectlyUser() {
+      while (!this.isExit) {
+        const promise = await TelemetryPlanModel.getSendDirectlyUser()
+        if (promise?.data?.status) {
+          this.dutyPersons = promise.data.info
+        }
+        await this.$threadUtil.sleep(1000 * 60 * 10)
+      }
+    },
+    async getTelemetryPlanTotal() {
+      while (!this.isExit) {
+        const promise = await TelemetryPlanModel.getTelemetryPlanTotal()
+        if (promise?.data?.status) {
+          this.transitDetailsArr = promise.data.info.planList
+          this.statistics.forEach((e) => {
+            e.value = promise.data.info[e.key]
+          })
+        }
+        await this.$threadUtil.sleep(1000 * 10)
+      }
+    },
+    async getParamTotal() {
+      while (!this.isExit) {
+        const promise = await SatelliteModel.getParamTotal()
+        if (promise?.data?.status) {
+          this.overview.forEach((e) => {
+            e.value = promise.data.info[e.key]
+          })
+        }
+        await this.$threadUtil.sleep(1000 * 12)
+      }
+    },
+  },
+  async created() {
+    /* 获取值班人员信息 */
+    this.getSendDirectlyUser()
+    /* 获取圈次信息统计 */
+    this.getTelemetryPlanTotal()
+    /* 获取参数统计信息 */
+    this.getParamTotal()
+  },
+  beforeDestroy() {
+    this.isExit = true
+  },
+}
+</script>
+
+<style lang="scss" scoped>
+$green-color: #18fefe;
+
+.right-container {
+  position: absolute;
+  right: 0px;
+  top: 0px;
+  width: 260px;
+  height: calc(100vh - 97px);
+  padding: 97px 18px 0;
+  z-index: 8;
+  background-color: rgba(0, 0, 0, 0.27);
+  backdrop-filter: blur(20px);
+  .sat-transit-information {
+    .title {
+      color: #fff;
+      font-size: 24px;
+      line-height: 30px;
+    }
+    .sub-title {
+      color: #808080;
+      font-size: 12px;
+      span:nth-child(1) {
+        color: $green-color;
+        margin-right: 2px;
+      }
+    }
+    .transit-informations {
+      position: relative;
+      width: 260px;
+      height: calc(100vh - 430px);
+      .information-scroll {
+        width: 190px;
+        height: 100%;
+        overflow: auto;
+      }
+      .transit-statistics {
+        position: absolute;
+        right: 0;
+        top: 0;
+      }
+    }
+  }
+}
+.mask {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 296px;
+  height: 100vh;
+  background: url('~@/assets/images/bigScreen/background-right.png') no-repeat 0;
+  background-size: 100% 100%;
+  z-index: 3;
+}
+</style>
