@@ -47,7 +47,8 @@ import '@/assets/css/iconfont.css'
 // import '@femessage/update-popup/app/main'
 /* 系统全局样式引入 */
 import 'styles/index.scss'
-
+/* 大屏自适应 */
+import 'utils/toRem'
 // window.CESIUM_BASE_URL = '/Cesium'
 
 Vue.use(directives)
