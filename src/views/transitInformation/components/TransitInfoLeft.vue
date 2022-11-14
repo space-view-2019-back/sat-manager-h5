@@ -189,7 +189,7 @@ export default {
       transform-origin: 0 -88%;
       color: #fff;
       font-style: italic;
-      font-family: 'zkgdh';
+      font-family: '站酷高端黑';
     }
   }
   /deep/.el-progress-bar__innerText {
@@ -198,7 +198,7 @@ export default {
     transform-origin: 0 -88%;
     color: #000;
     font-style: italic;
-    font-family: 'zkgdh';
+    font-family: '站酷高端黑';
   }
   /deep/.el-progress-bar__outer {
     background-color: #34373c;

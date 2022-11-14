@@ -190,5 +190,23 @@ export default {
    */
   msgTypeList () {
     return axios.post(`${urlPath}/sat-basic/dingRobot/msgTypeList`, {})
+  },
+  /**
+   *  获取卫星汇总信息
+   */
+  totalInfo () {
+    return axios.get(`${urlPath}/sat-basic/satellite/totalInfo`)
+  },
+  /**
+   *  参数统计信息
+   */
+  getParamTotal () {
+    return axios.get(`${urlPath}/sat-basic/param/getParamTotal`)
+  },
+  /**
+   *  卫星上行状态
+   */
+  getUpStatus () {
+    return axios.get(`${urlPath}/sat-basic/satellite/getUpStatus`)
   }
 }

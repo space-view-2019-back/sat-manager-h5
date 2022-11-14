@@ -1,26 +1,28 @@
 <template>
-  <div class="rectangle-button" :class="{ active: active }">
+  <div class="rectangle-button" :class="{ active: keyInfo.msgType === currentMsgType }">
     <svg class="icon" fill="currentColor" aria-hidden="true">
-      <use :xlink:href="iconName" />
+      <use :xlink:href="keyInfo.iconName" />
     </svg>
-    <div class="text">{{ text }}</div>
+    <div class="text">{{ keyInfo.text }}</div>
   </div>
 </template>
 
 <script>
 export default {
   props: {
-    iconName: {
-      type: String,
-      default: '#icona-9fanggecaidan',
+    keyInfo: {
+      type: Object,
+      default: () => {
+        return {
+          iconName: '#icona-9fanggecaidan',
+          text: '',
+          msgType: 1,
+        }
+      },
     },
-    text: {
-      type: String,
-      default: '文字',
-    },
-    active: {
-      type: Boolean,
-      default: false,
+    currentMsgType: {
+      type: Number,
+      default: 1,
     },
   },
   data() {
@@ -33,7 +35,7 @@ export default {
 <style lang="scss" scoped>
 $green-color: #18fefe;
 .rectangle-button {
-  width: 132px;
+  width: 49%;
   height: 44px;
   background: url('../assets/images/bigScreen/rectangle-gray.png') no-repeat 0;
   background-size: 100% 100%;
@@ -43,12 +45,13 @@ $green-color: #18fefe;
   justify-content: center;
   cursor: pointer;
   .icon {
-    margin-right: 4px;
-    font-size: 12px;
+    margin-right: 12px;
+    font-size: 14px;
   }
   .text {
     position: relative;
-    top: 1px;
+    letter-spacing: 1px;
+    top: 2px;
   }
   &:hover {
     color: $green-color !important;

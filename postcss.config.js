@@ -12,12 +12,6 @@ module.exports = {
     'postcss-pxtorem': {
       rootValue: 16,
       propList: ['*'],
-      // exclude: (e) => {
-      //   if (/src(\\|\/)views(\\|\/)bigScreen/.test(e)) {
-      //     return false
-      //   }
-      //   return true
-      // },
     },
   },
 }

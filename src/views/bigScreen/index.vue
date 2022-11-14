@@ -1,6 +1,6 @@
 <template>
   <div id="big-screen">
-    <Header />
+    <common-nav />
     <Left />
     <Right />
     <EarthView id="earth-view" :subscribeSatelliteIds="subscribeSatelliteIds"></EarthView>
@@ -8,7 +8,7 @@
 </template>
 
 <script>
-import Header from './components/Header'
+import CommonNav from 'components/CommonNav.vue'
 import Left from './components/Left'
 import Right from './components/Right'
 import EarthView from './components/EarthView'
@@ -16,7 +16,7 @@ import EarthView from './components/EarthView'
 import SubscribeModel from 'api/sat-basic/SubscribeModel'
 export default {
   components: {
-    Header,
+    CommonNav,
     Left,
     Right,
     EarthView,
@@ -59,6 +59,5 @@ export default {
   z-index: 2;
   top: 0;
   left: 0;
-  background: black;
 }
 </style>

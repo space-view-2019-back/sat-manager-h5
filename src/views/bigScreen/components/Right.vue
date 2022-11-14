@@ -8,11 +8,14 @@
           <span>Satellite List of Constellation</span>
         </div>
         <div class="transit-informations">
-          <transit-information
-            v-for="(item, index) in transitDetailsArr"
-            :key="index"
-            :transitDetails="item"
-          />
+          <div class="information-scroll">
+            <transit-information
+              v-for="(item, index) in transitDetailsArr"
+              :serial="index"
+              :key="index"
+              :transitDetails="item"
+            />
+          </div>
           <transit-statistics
             class="transit-statistics"
             :statistics="statistics"
@@ -30,76 +33,111 @@
 import TransitInformation from 'components/TransitInformation.vue'
 import TransitStatistics from './TransitStatistics.vue'
 import DutyStaff from './DutyStaff.vue'
+
+import TelemetryPlanModel from 'api/sat-basic/TelemetryPlanModel'
+import SatelliteModel from 'api/sat-basic/SatelliteModel'
+
 export default {
   components: { TransitInformation, TransitStatistics, DutyStaff },
   data() {
     return {
-      transitDetailsArr: Array.from({ length: 12 }).map((_, index) => {
-        return {
-          serial: index + 1,
-          satName: 'YT-1 02星',
-          time: 18 + Math.floor(Math.random() * 10),
-          progress: 10 + Math.floor(Math.random() * 50),
-          status: 0,
-        }
-      }),
+      transitDetailsArr: [],
       // 过境统计
       statistics: [
         {
+          title: '已过境',
+          key: 'endCount',
+          value: null,
+        },
+        {
           title: '过境中',
-          value: 5,
+          key: 'startCount',
+          value: null,
         },
         {
           title: '即将过境',
-          value: 10,
+          key: 'soonStartCount',
+          value: null,
+        },
+        {
+          title: '未过境',
+          key: 'unStartCount',
+          value: null,
         },
       ],
       // 总览
       overview: [
         {
           title: '正常',
-          value: 20,
+          key: 'normalCount',
+          value: null,
         },
         {
           title: '警告',
-          value: '00',
+          key: 'warningCount',
+          value: null,
         },
         {
           title: '异常',
-          value: 1,
+          key: 'exceptionCount',
+          value: null,
         },
         {
           title: '故障',
-          value: 2,
+          key: 'errorCount',
+          value: null,
         },
       ],
       //值班人员
-      dutyPersons: [
-        {
-          imgUrl: require('images/bigScreen/zcy.jpg'),
-          date: '周一、三',
-          name: '庄春阳',
-          mobile: '18866668888',
-          remark: '',
-        },
-        {
-          imgUrl: require('images/bigScreen/yrz.jpg'),
-          date: '周二、四',
-          name: '姚镕臻',
-          mobile: '18866668888',
-          remark: '',
-        },
-        {
-          imgUrl: require('images/bigScreen/yrz.jpg'),
-          date: '周二、四',
-          name: '姚镕臻',
-          mobile: '18866668888',
-          remark: '',
-        },
-      ],
+      dutyPersons: [],
+      isExit: false, // 是否退出组件
     }
   },
-  methods: {},
+  methods: {
+    async getSendDirectlyUser() {
+      while (!this.isExit) {
+        const promise = await TelemetryPlanModel.getSendDirectlyUser()
+        if (promise?.data?.status) {
+          this.dutyPersons = promise.data.info
+        }
+        await this.$threadUtil.sleep(1000 * 60 * 10)
+      }
+    },
+    async getTelemetryPlanTotal() {
+      while (!this.isExit) {
+        const promise = await TelemetryPlanModel.getTelemetryPlanTotal()
+        if (promise?.data?.status) {
+          this.transitDetailsArr = promise.data.info.planList
+          this.statistics.forEach((e) => {
+            e.value = promise.data.info[e.key]
+          })
+        }
+        await this.$threadUtil.sleep(1000 * 10)
+      }
+    },
+    async getParamTotal() {
+      while (!this.isExit) {
+        const promise = await SatelliteModel.getParamTotal()
+        if (promise?.data?.status) {
+          this.overview.forEach((e) => {
+            e.value = promise.data.info[e.key]
+          })
+        }
+        await this.$threadUtil.sleep(1000 * 12)
+      }
+    },
+  },
+  async created() {
+    /* 获取值班人员信息 */
+    this.getSendDirectlyUser()
+    /* 获取圈次信息统计 */
+    this.getTelemetryPlanTotal()
+    /* 获取参数统计信息 */
+    this.getParamTotal()
+  },
+  beforeDestroy() {
+    this.isExit = true
+  },
 }
 </script>
 
@@ -134,7 +172,11 @@ $green-color: #18fefe;
       position: relative;
       width: 260px;
       height: calc(100vh - 430px);
-      overflow: auto;
+      .information-scroll {
+        width: 190px;
+        height: 100%;
+        overflow: auto;
+      }
       .transit-statistics {
         position: absolute;
         right: 0;

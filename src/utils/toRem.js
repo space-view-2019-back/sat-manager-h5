@@ -16,7 +16,7 @@ export const setRem = () => {
 const routeIsBigScreenOrNot = () => {
   const hrefSplit = location.href.split('#')
   const route = hrefSplit[1]
-  if (route.includes('/bigScreen')) {
+  if (route.includes('/screen')) {
     return true
   }
 }

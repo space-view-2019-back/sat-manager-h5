@@ -282,4 +282,15 @@ export default {
       }
     )
   },
+  /**
+   * 获取用户消息
+   */
+  getUserMessage (msgType) {
+    return axios.postJson(
+      `${globalVariable.baseUrl.satManager}/sat-basic/user/getUserMessage`,
+      {
+        "msgType": msgType
+      }
+    )
+  }
 }

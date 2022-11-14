@@ -1,44 +1,21 @@
 <template>
   <div class="message-box">
-    <div class="time" v-if="keyInformation.time">{{ keyInformation.time }}</div>
-    <div class="message" v-if="keyInformation.message">{{ keyInformation.message }}</div>
-    <div class="station" v-if="keyInformation.station">
-      站点：{{ keyInformation.station }}
-    </div>
-    <div class="start-time" v-if="keyInformation.startTime">
-      开始时间：{{ keyInformation.startTime }}
-    </div>
-    <div class="end-time" v-if="keyInformation.endTime">
-      结束时间：{{ keyInformation.endTime }}
-    </div>
-    <div class="duration" v-if="keyInformation.duration">
-      时长(min)：{{ keyInformation.duration }}
-    </div>
-    <div class="max-elevation-angle" v-if="keyInformation.maxElevatioAngle">
-      最高仰角(°)：{{ keyInformation.maxElevatioAngle }}
-    </div>
-    <div class="person" v-if="keyInformation.person">
-      值班人员：{{ keyInformation.person }}
-    </div>
+    <div class="time">{{ keyInformation.insertTime }}</div>
+    <div class="title">{{ keyInformation.title }}</div>
+    <pre><div class="message" v-html="getHtml(keyInformation.message)"></div></pre>
   </div>
 </template>
 
 <script>
-import { time } from 'echarts'
 export default {
   props: {
     keyInformation: {
       type: Object,
       default: () => {
         return {
-          time: 'dad',
+          insertTime: '',
+          title: '',
           message: '',
-          station: '',
-          startTime: '',
-          endTime: '',
-          duration: '',
-          maxElevatioAngle: '',
-          person: '',
         }
       },
     },
@@ -46,18 +23,31 @@ export default {
   data() {
     return {}
   },
-  methods: {},
+  methods: {
+    getHtml(message) {
+      let html = message.replaceAll(/\r\n\r\n/g, '\r\n')
+      return html
+    },
+  },
 }
 </script>
 
 <style lang="scss" scoped>
 $gray-color: #9ba3aa;
 .message-box {
+  padding-right: 10px;
   color: #fff;
   margin-top: 12px;
   .time {
     color: $gray-color;
     font-size: 12px;
+    margin-top: 12px;
+  }
+  pre {
+    margin: 0;
+  }
+  .message {
+    font-family: '微软雅黑';
   }
 }
 </style>

@@ -121,5 +121,17 @@ export default {
       satelliteId: satelliteId,
       instructionId: insId
     })
-  }
+  },
+  /**
+   *  获取值班人员列表
+   */
+  getSendDirectlyUser () {
+    return axios.get(`${globalVariable.baseUrl.satManager}/sat-basic/telemetryPlan/getSendDirectlyUser`)
+  },
+  /**
+   *  获取圈次信息统计
+   */
+  getTelemetryPlanTotal () {
+    return axios.get(`${globalVariable.baseUrl.satManager}/sat-basic/telemetryPlan/getTelemetryPlanTotal`)
+  },
 }

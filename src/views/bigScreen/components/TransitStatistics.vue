@@ -4,16 +4,18 @@
       <div class="title">过境统计</div>
       <div class="title-en">STATISTICS</div>
       <div class="panel" v-for="(item, index) in statistics" :key="index">
-        <div>{{ item.title }}</div>
+        <div class="panel-text">{{ item.title }}</div>
         <span>{{ item.value }}</span>
       </div>
     </div>
     <div class="overview">
       <div class="title">状态总览</div>
       <div class="title-en">OVERVIEW</div>
-      <div class="panel" v-for="(item, index) in overview" :key="index">
-        <div>{{ item.title }}</div>
-        <span>{{ item.value }}</span>
+      <div class="panel-overview">
+        <div class="panel" v-for="(item, index) in overview" :key="index">
+          <div class="panel-text">{{ item.title }}</div>
+          <span>{{ item.value }}</span>
+        </div>
       </div>
     </div>
   </div>
@@ -45,7 +47,7 @@ export default {
 <style lang="scss" scoped>
 .transit-statistics {
   width: 70px;
-  height: 577px;
+  height: calc(100vh - 370px);
   .statistics,
   .overview {
     display: flex;
@@ -63,15 +65,15 @@ export default {
       color: #7f7f7f;
       font-size: 12px;
       transform: scale(0.8);
-      margin-bottom: 12px;
+      margin-bottom: 6px;
     }
     .panel {
       width: 48px;
       height: 48px;
-      margin-bottom: 16px;
+      margin-bottom: 10px;
       background-color: rgba($color: #ffffff, $alpha: 0.08);
       color: #fff;
-      div {
+      .panel-text {
         margin-top: 8px;
         font-size: 12px;
         line-height: 14px;
@@ -84,7 +86,14 @@ export default {
     }
   }
   .overview {
-    margin-top: 18px;
+    margin-top: 2px;
+    .panel-overview {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      height: calc(100vh - 370px - 345px);
+      overflow: scroll;
+    }
   }
 }
 </style>

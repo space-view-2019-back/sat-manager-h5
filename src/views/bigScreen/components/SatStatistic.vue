@@ -4,16 +4,19 @@
     <div class="sat-statistic-content">
       <div class="carousel-chart">
         <el-carousel indicator-position="none">
-          <el-carousel-item v-for="(item, index) in imgUrls" :key="index">
-            <img :src="item" alt />
-            <div class="photo-name">{{ satNames[index] }}</div>
+          <el-carousel-item v-for="(item, index) in totalInfo.satelliteList" :key="index">
+            <img :src="item.avatar" alt />
+            <div class="photo-name">{{ item.cnName }}</div>
+            <div class="satellite-background"></div>
           </el-carousel-item>
         </el-carousel>
+        <div class="left-top-border"></div>
+        <div class="right-bottom-border"></div>
       </div>
       <div class="sat-statistic-detail">
         <div class="sat-duration">
           <div class="orbit">
-            <div class="orbit-num">37,000</div>
+            <div class="orbit-num">{{ totalInfo.runTime }}</div>
             <div class="orbit-desc">
               <img :src="batteryGreenUrl" alt="" />
               <p>在轨卫星时</p>
@@ -22,21 +25,22 @@
           </div>
           <div class="divide"></div>
           <div class="manage">
-            <div class="manage-num">22,000</div>
+            <div class="manage-num">{{ totalInfo.totalTime }}</div>
             <div class="manage-desc">
               <img :src="batteryWhiteUrl" alt="" />
               <p>在管卫星时</p>
+
               <p>Manage Hour</p>
             </div>
           </div>
         </div>
         <div class="development-sat-sum">
           累计研制卫星数量：
-          <span>200</span>
+          <span>{{ totalInfo.totalCount }}</span>
         </div>
         <div class="orbit-sat-sum">
           在轨运管卫星总数量：
-          <span>199</span>
+          <span>{{ totalInfo.runCount }}</span>
         </div>
       </div>
     </div>
@@ -51,16 +55,16 @@ export default {
     TitleBox,
   },
   props: {
-    imgUrls: {
-      type: Array,
+    totalInfo: {
+      type: Object,
       default: () => {
-        return []
-      },
-    },
-    satNames: {
-      type: Array,
-      default: () => {
-        return []
+        return {
+          runCount: 0,
+          runTime: '0',
+          satelliteList: [],
+          totalCount: 0,
+          totalTime: '0',
+        }
       },
     },
   },
@@ -76,17 +80,11 @@ export default {
 </script>
 
 <style lang="scss" scoped>
-@font-face {
-  font-family: ZKuHei;
-  src: url('~@/assets/fonts/ZCOOL_KuHei_Regular.ttf');
-}
-
 .sat-statistic {
   .sat-statistic-content {
     display: flex;
     align-items: center;
-    padding-left: 12px;
-    margin-top: 4px;
+    margin-top: 8px;
     width: 409px;
     height: 209px;
     .carousel-chart {
@@ -106,17 +104,44 @@ export default {
         text-align: center;
         color: #999;
       }
+      .satellite-background {
+        position: absolute;
+        width: 180px;
+        height: 180px;
+        top: 0;
+        left: 0;
+        background: url('~@/assets/images/bigScreen/carousel-background.png') no-repeat 0;
+        background-size: 100% 100%;
+        z-index: -1;
+      }
+      .left-top-border {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 15px;
+        height: 15px;
+        border-top: 5px solid #06f7a1;
+        border-left: 5px solid #06f7a1;
+      }
+      .right-bottom-border {
+        position: absolute;
+        bottom: 0;
+        right: 0;
+        width: 15px;
+        height: 15px;
+        border-bottom: 5px solid #06f7a1;
+        border-right: 5px solid #06f7a1;
+      }
     }
     .sat-statistic-detail {
-      height: 200px;
+      height: 180px;
       width: 207px;
-      margin-left: 6px;
+      margin-left: 10px;
       .sat-duration {
         width: 100%;
         display: flex;
         align-items: center;
         justify-content: space-between;
-        margin-top: 6px;
         border-top: 1px solid #6a8b9d;
         border-bottom: 1px solid #6a8b9d;
         .orbit,
@@ -128,8 +153,9 @@ export default {
             width: 100%;
             font-size: 22px;
             line-height: 36px;
-            font-family: 'ZKuHei';
-            font-stretch: extra-condensed;
+            font-family: '站酷酷黑';
+            letter-spacing: 1px;
+            transform: scaleY(1.5);
           }
           &-desc {
             position: relative;
@@ -161,8 +187,9 @@ export default {
           background-color: rgba($color: #fff, $alpha: 0.4);
         }
       }
-      .development-sat-sum {
-        margin-top: 20px;
+      .development-sat-sum,
+      .orbit-sat-sum {
+        margin-top: 28px;
         width: 197px;
         height: 36px;
         line-height: 36px;
@@ -170,20 +197,20 @@ export default {
         padding-left: 10px;
         color: #fff;
         span {
-          margin-left: 15px;
+          display: inline-block;
+          font-family: '站酷酷黑';
+          transform: scaleY(1.5);
+          transform-origin: 0 60%;
+          letter-spacing: 2px;
+          margin-left: 24px;
           color: #18fefe;
+          font-size: 18px;
         }
       }
       .orbit-sat-sum {
-        margin-top: 6px;
-        width: 197px;
-        height: 36px;
-        line-height: 36px;
-        background-color: rgba($color: #000, $alpha: 0.4);
-        padding-left: 10px;
-        color: #fff;
+        margin-top: 10px;
         span {
-          color: #18fefe;
+          margin-left: 10px;
         }
       }
     }

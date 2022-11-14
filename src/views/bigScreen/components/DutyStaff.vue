@@ -5,13 +5,13 @@
     <div class="person-container">
       <div class="person-detail" v-for="(item, index) in persons" :key="index">
         <div class="photo">
-          <!-- <img :src="item.imgUrl" /> -->
+          <img :src="item.avatar" />
         </div>
         <div class="information">
-          <div class="information-item">值班日期：{{ item.date }}</div>
-          <div class="information-item">值班人：{{ item.name }}</div>
+          <div class="information-item">值班日期：{{ item.caretakerTime }}</div>
+          <div class="information-item">值班人：{{ item.nickname }}</div>
+          <div class="information-item">职位：{{ item.position }}</div>
           <div class="information-item">联系方式：{{ item.mobile }}</div>
-          <div class="information-item">{{ item.remark }}</div>
         </div>
       </div>
     </div>
@@ -67,10 +67,12 @@ export default {
         .information-item {
           font-size: 12px;
           line-height: 20px;
-          width: 140px;
+          width: 145px;
           height: 20px;
           margin-bottom: 5px;
           background-color: rgba($color: #18fefe, $alpha: 0.25);
+          white-space: nowrap;
+          overflow-x: auto;
         }
       }
     }

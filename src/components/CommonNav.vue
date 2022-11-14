@@ -11,8 +11,8 @@
     <div class="nav">
       <div class="nav-titles">
         <div :class="{ active: isActive }">运管系统</div>
-        <div>数据平台</div>
-        <div>应用系统</div>
+        <div @click="goDataPlatform">数据平台</div>
+        <div @click="goApplicationSystem">应用系统</div>
       </div>
       <div class="nav-informations">
         <div class="edition">
@@ -24,8 +24,8 @@
         </div>
         <div class="divide"></div>
         <div class="componentisation">
-          <div class="componentisation-info">Edition Information</div>
-          <div class="componentisation-next">V0.02 08/08</div>
+          <div class="componentisation-info">Componentisation</div>
+          <div class="componentisation-next">Next Release</div>
         </div>
       </div>
     </div>
@@ -71,6 +71,20 @@ export default {
       this.date.dateStr = date
       this.date.timeStr = time
       this.date.weekStr = this.$dateUtil.getDayOfWeek()
+    },
+    /**
+     * 跳转到数据平台
+     */
+    goDataPlatform() {
+      const href = 'https://satview.qxsjcloud.com/#/remoteSensing'
+      window.open(href, '_blank')
+    },
+    /**
+     * 跳转到应用系统
+     */
+    goApplicationSystem() {
+      const href = 'http://qjhj.qxsjcloud.com/#/water'
+      window.open(href, '_blank')
     },
   },
   created() {
@@ -237,7 +251,7 @@ $color-gray: #b6b8bd;
         position: relative;
         font-size: 30px;
         line-height: 28px;
-        font-family: 'zkgdh';
+        font-family: '站酷高端黑';
         transform: scale(1, 1.1);
         transform-origin: 0 100%;
         span {
@@ -268,7 +282,7 @@ $color-gray: #b6b8bd;
       .time {
         font-size: 30px;
         line-height: 30px;
-        font-family: 'zkgdh';
+        font-family: '站酷高端黑';
         transform: scale(1, 1.2);
         transform-origin: 0 100%;
       }
