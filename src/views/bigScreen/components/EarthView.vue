@@ -41,14 +41,14 @@
           <use xlink:href="#iconshuaxin" />
         </svg>
       </el-button>
-      <el-button type="text" @click="handleCzmlVisible">
-        <svg class="icon" :class="{ isActive: czml }" aria-hidden="true">
-          <use xlink:href="#iconweixing" />
-        </svg>
-      </el-button>
       <el-button type="text" @click="showBaseStation">
         <svg class="icon" :class="{ isActive: isShowStation }" aria-hidden="true">
           <use xlink:href="#iconradiostation" />
+        </svg>
+      </el-button>
+      <el-button type="text" @click="handleCzmlVisible">
+        <svg class="icon" :class="{ isActive: czml }" aria-hidden="true">
+          <use xlink:href="#iconweixing" />
         </svg>
       </el-button>
     </div>
@@ -353,7 +353,7 @@ export default {
     top: 100px;
     right: 306px;
     width: 34px;
-    height: 110px;
+    height: 116px;
     padding: 5px 0px;
     background-color: rgba($color: #212837, $alpha: 0.8);
     border-radius: 17px;

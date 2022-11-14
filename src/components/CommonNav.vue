@@ -83,7 +83,7 @@ export default {
      * 跳转到应用系统
      */
     goApplicationSystem() {
-      const href = 'http://qjhj.qxsjcloud.com/#/water'
+      const href = 'http://qjhj.qxsjcloud.com/#/air'
       window.open(href, '_blank')
     },
   },

@@ -51,10 +51,10 @@ export default {
   },
   methods: {
     getSerialNum(serial) {
-      if (serial < 10) {
-        return '0' + serial
+      if (serial < 9) {
+        return `0${serial + 1}`
       } else {
-        return serial
+        return serial + 1
       }
     },
     /**
