@@ -86,7 +86,13 @@ export default {
           'seconds'
         )
         const percentage = Math.floor((actualTimeDiff / scheduleTimeDiff) * 100)
-        return (percentage > 100 ? 100 : percentage) < 0 ? 0 : percentage
+        if (percentage > 100) {
+          return 100
+        } else if(percentage > 0) {
+           return percentage
+        } else {
+          return 0
+        }
       } else {
         return 0
       }
