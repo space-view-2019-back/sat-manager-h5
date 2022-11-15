@@ -8,13 +8,15 @@
           <span>Satellite List of Constellation</span>
         </div>
         <div class="transit-informations">
-          <div class="information-scroll">
-            <transit-information
-              v-for="(item, index) in transitDetailsArr"
-              :serial="index"
-              :key="index"
-              :transitDetails="item"
-            />
+          <div class="information-scroll-container">
+            <div class="information-scroll">
+              <transit-information
+                v-for="(item, index) in transitDetailsArr"
+                :serial="index"
+                :key="index"
+                :transitDetails="item"
+              />
+            </div>
           </div>
           <transit-statistics
             class="transit-statistics"
@@ -36,6 +38,7 @@ import DutyStaff from './DutyStaff.vue'
 
 import TelemetryPlanModel from 'api/sat-basic/TelemetryPlanModel'
 import SatelliteModel from 'api/sat-basic/SatelliteModel'
+import $ from 'jquery'
 
 export default {
   components: { TransitInformation, TransitStatistics, DutyStaff },
@@ -91,6 +94,8 @@ export default {
       //值班人员
       dutyPersons: [],
       isExit: false, // 是否退出组件
+      isAutoFocus: true, // 是否自动聚焦
+      autoFocusTimeoutId: null, // 自动启用聚焦功能的定时器
     }
   },
   methods: {
@@ -126,6 +131,52 @@ export default {
         await this.$threadUtil.sleep(1000 * 12)
       }
     },
+    /**
+     * 自动聚焦到正在过境
+     */
+    async startAutoFocusOnTransiting() {
+      while (true) {
+        if (this.isExit) {
+          break
+        }
+        if (this.isAutoFocus) {
+          const transitContainer = $('.information-scroll-container')[0]
+          const transitContainerOffset = $(transitContainer).offset()
+          /* 如果没有正在过境的，就聚焦到未过境的 */
+          const scrollToContainerOffset =
+            $($('.transiting')[0])?.offset() || $($('.no-transit')[0])?.offset()
+          if (!scrollToContainerOffset || !transitContainerOffset) {
+            await this.$threadUtil.sleep(300)
+            continue
+          }
+          const scrollTop =
+            scrollToContainerOffset.top -
+            transitContainerOffset.top +
+            transitContainer.scrollTop -
+            34
+          $(transitContainer).animate({ scrollTop: scrollTop }, 300)
+        }
+        await this.$threadUtil.sleep(5000)
+      }
+    },
+    /**
+     * 鼠标滚动发送进度栏时自动暂停
+     */
+    smartSuspendAutoFocus() {
+      $('.information-scroll')[0].addEventListener('wheel', () => {
+        this.isAutoFocus = false
+        if (this.autoFocusTimeoutId) {
+          /* 暂停自动聚焦 */
+          clearInterval(this.autoFocusTimeoutId)
+          this.autoFocusTimeoutId = null
+        }
+        /* 开始自动聚焦启用计时器 */
+        this.autoFocusTimeoutId = setTimeout(() => {
+          /* 启用自动聚焦 */
+          this.isAutoFocus = true
+        }, 3000)
+      })
+    },
   },
   async created() {
     /* 获取值班人员信息 */
@@ -134,6 +185,10 @@ export default {
     this.getTelemetryPlanTotal()
     /* 获取参数统计信息 */
     this.getParamTotal()
+  },
+  mounted() {
+    this.startAutoFocusOnTransiting()
+    this.smartSuspendAutoFocus()
   },
   beforeDestroy() {
     this.isExit = true
@@ -172,7 +227,7 @@ $green-color: #18fefe;
       position: relative;
       width: 260px;
       height: calc(100vh - 430px);
-      .information-scroll {
+      .information-scroll-container {
         width: 190px;
         height: 100%;
         overflow: auto;

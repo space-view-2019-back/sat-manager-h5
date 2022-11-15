@@ -74,7 +74,7 @@ export default {
       background-color: rgba($color: #ffffff, $alpha: 0.08);
       color: #fff;
       .panel-text {
-        margin-top: 8px;
+        margin-top: 6px;
         font-size: 12px;
         line-height: 14px;
         color: #a1a1a1;
