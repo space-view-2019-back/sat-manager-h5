@@ -21,7 +21,6 @@
 
 <script>
 import moment from 'moment'
-import $ from 'jquery'
 
 export default {
   props: {
@@ -62,6 +61,9 @@ export default {
      * 获取已过境/未过境时间
      */
     getTimeDesc(transitDetails) {
+      if (transitDetails.betweenMinutes < 0) {
+        return `超时未过境`
+      }
       if (transitDetails.actualEndTime) {
         /* 已过境 */
         return `已过境<span class="transit-type">${transitDetails.betweenMinutes}</span>分钟`
@@ -75,6 +77,9 @@ export default {
      * 获取百分比
      */
     getPercentage(transitDetails) {
+      if (transitDetails.betweenMinutes < 0) {
+        return 0
+      }
       if (transitDetails.actualEndTime) {
         return 100
       } else if (transitDetails.actualStartTime) {
@@ -106,7 +111,12 @@ export default {
       }
     },
     getClass(transitDetails) {
-      if (!transitDetails.actualEndTime && !transitDetails.actualStartTime) {
+      if (transitDetails.betweenMinutes < 0) {
+        return ''
+      }
+      if (!transitDetails.actualEndTime && transitDetails.actualStartTime) {
+        return 'transiting'
+      } else if (!transitDetails.actualEndTime && !transitDetails.actualStartTime) {
         return 'no-transit'
       }
     },
@@ -181,7 +191,7 @@ export default {
       // line-height: 12px;
       // transform: scaleX(0.8) scaleY(0.85) translateY(-2px);
       // transform-origin: 0 -100%;
-      transform: translateY(-3px);
+      transform: translateY(-30%);
       color: #000;
       font-style: italic;
       font-family: '站酷高端黑';
