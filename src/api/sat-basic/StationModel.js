@@ -102,10 +102,11 @@ export default {
   /**
    * 地面站列表
    */
-  listStationsByCondition () {
+  listStationsByCondition (providerId) {
     return axios.post(`${urlPath}/sat-basic/station/listStationsByCondition`, {
       queryCondition: JSON.stringify({
-        status: true
+        status: true,
+        providerId
       })
     })
   }
