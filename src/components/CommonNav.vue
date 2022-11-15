@@ -33,11 +33,11 @@
       <img :src="weatherUrl" alt="" />
       <div class="weather-detail">
         <div class="temperature">
-          32
+          30
           <span>℃</span>
         </div>
         <div class="divide"></div>
-        <div class="pm">PM 2.0</div>
+        <div class="pm">雷雨</div>
       </div>
       <div class="time-detail">
         <div class="time">{{ date.timeStr }}</div>
@@ -269,7 +269,8 @@ $color-gray: #b6b8bd;
         background-color: #4c4d4f;
       }
       .pm {
-        display: inline-block;
+        width: 40px;
+        text-align: center;        
         padding-top: 4px;
         font-size: 12px;
         line-height: 12px;

@@ -14,9 +14,6 @@
           :token="tk"
         ></vc-provider-imagery-tianditu>
       </vc-layer-imagery>
-      <!-- <vc-layer-imagery>
-        <vc-provider-imagery-baidumap :rectangle="rectangle" mapStyle="dark" />
-      </vc-layer-imagery> -->
       <!--加载czml轨道 -->
       <vc-datasource-czml
         :czml="czml"
@@ -41,11 +38,30 @@
           <use xlink:href="#iconshuaxin" />
         </svg>
       </el-button>
-      <el-button type="text" @click="showBaseStation">
-        <svg class="icon" :class="{ isActive: isShowStation }" aria-hidden="true">
-          <use xlink:href="#iconradiostation" />
-        </svg>
-      </el-button>
+      <div class="station-btn">
+        <el-button type="text" @click="sationListVisible">
+          <svg
+            class="icon"
+            :class="{ isActive: checkSationList.length }"
+            aria-hidden="true"
+          >
+            <use xlink:href="#iconradiostation" />
+          </svg>
+        </el-button>
+        <!-- 复选框 -->
+        <el-checkbox-group
+          v-model="checkSationList"
+          @change="changeProviderChecked"
+          v-show="sationListModal"
+        >
+          <el-checkbox
+            v-for="item in providerList"
+            :label="item.name"
+            :key="item.id"
+          ></el-checkbox>
+        </el-checkbox-group>
+        <div class="triangle" v-show="sationListModal"></div>
+      </div>
       <el-button type="text" @click="handleCzmlVisible">
         <svg class="icon" :class="{ isActive: czml }" aria-hidden="true">
           <use xlink:href="#iconweixing" />
@@ -99,18 +115,14 @@ export default {
       czmlBackup: null,
       currentClickedCzml: [],
       satellitePosition: null,
-      rectangle: {
-        west: -180,
-        south: -50,
-        east: 180,
-        north: 50,
-      },
+      sationListModal: false,
       baseStationIdEntityMap: {},
       baseStationArr: [],
+      providerList: [],
+      checkSationList: [],
       currentStationDetails: [],
-      isShowStation: false,
-      sceneMode: '3D',
       baseStationEntities: [], // 基站信息
+      sceneMode: '3D',
       multiplier: 1,
       camera: {
         position: null,
@@ -122,7 +134,7 @@ export default {
     vm = this
   },
   created() {
-    this.listStationsByCondition()
+    this.getProviderList()
   },
   methods: {
     /**
@@ -138,12 +150,21 @@ export default {
       this.getInitCamera()
     },
     /**
+     * 获取供应商列表
+     */
+    async getProviderList() {
+      const promise = await StationModel.getProviderList()
+      if (promise?.data?.status) {
+        this.providerList = promise.data.info
+      }
+    },
+    /**
      * 获取地面站信息
      */
-    async listStationsByCondition() {
+    async listStationsByCondition(providerId) {
       this.baseStationIdEntityMap = {}
       this.baseStationArr = []
-      const promise = await StationModel.listStationsByCondition()
+      const promise = await StationModel.listStationsByCondition(providerId)
       if (promise?.data?.status) {
         this.baseStationArr = promise.data.info
         this.baseStationArr.forEach((e, index) => {
@@ -238,7 +259,7 @@ export default {
      * 添加基站详情billboard
      */
     async addBaseStationDetail(viewer, entity, entityRaw) {
-      this.removeCurrentStationDetails(viewer)
+      this.removeCurrentStationDetails()
       this.currentStationDetails = cesiumUtil.addBaseStationDetail(
         viewer,
         entity,
@@ -275,6 +296,16 @@ export default {
       this.currentStationDetails = []
     },
     /**
+     * 删除所有基站详情
+     */
+    removeAllStation() {
+      this.baseStationEntities.forEach((e) => {
+        this.viewer.entities.remove(e)
+      })
+      this.baseStationEntities = []
+    },
+
+    /**
      * 2D和3D切换
      */
     toggleSceneMode() {
@@ -296,20 +327,28 @@ export default {
       })
     },
     /**
-     * 基站显示和隐藏
+     * 显示基站可选列表
      */
-    async showBaseStation() {
-      if (!this.isShowStation) {
-        await this.listStationsByCondition()
-        this.addBaseStation()
-        this.isShowStation = true
-      } else {
-        this.baseStationEntities.forEach((e) => {
-          this.viewer.entities.remove(e)
+    sationListVisible() {
+      this.sationListModal = !this.sationListModal
+    },
+    /**
+     * 选择不同的供应商，显示对应基站
+     */
+    async changeProviderChecked(value) {
+      /* 删除所有基站 */
+      this.removeAllStation()
+      /* 删除基站详情 */
+      this.removeCurrentStationDetails()
+      const providerIds = this.providerList
+        .filter((e) => {
+          return value.includes(e.name)
         })
-        this.baseStationEntities = []
-        this.removeCurrentStationDetails()
-        this.isShowStation = false
+        .map((e) => e.id)
+        .join(',')
+      if (providerIds) {
+        await this.listStationsByCondition(providerIds)
+        this.addBaseStation()
       }
     },
   },
@@ -365,6 +404,52 @@ export default {
       margin: 0;
       :hover {
         color: #18fefe;
+      }
+    }
+    .station-btn {
+      position: relative;
+      width: 24px;
+      height: 24px;
+      .el-checkbox-group {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        position: absolute;
+        left: -122px;
+        width: 100px;
+        overflow-x: auto;
+        top: 0;
+        border-radius: 4px;
+        padding: 5px;
+        background-color: rgba($color: #212837, $alpha: 0.8);
+        /deep/.el-checkbox__inner {
+          background-color: transparent;
+        }
+        /deep/.el-checkbox__label {
+          color: #e5e5e5;
+        }
+        .is-checked {
+          /deep/.el-checkbox__inner {
+            background-color: #18fef0;
+            border-color: #18fef0;
+            &::after {
+              border-color: #000;
+            }
+          }
+        }
+        /deep/.el-checkbox__input.is-checked + .el-checkbox__label {
+          color: #18fef0;
+        }
+      }
+      .triangle {
+        position: absolute;
+        left: -12px;
+        top: 6px;
+        width: 0;
+        height: 0;
+        border-top: 8px solid transparent;
+        border-bottom: 8px solid transparent;
+        border-left: 8px solid rgba($color: #212837, $alpha: 0.8);
       }
     }
     .icon {
