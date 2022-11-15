@@ -10,7 +10,7 @@
     <div class="progress">
       <el-progress
         :text-inside="true"
-        :stroke-width="9"
+        :stroke-width="10"
         :percentage="getPercentage(transitDetails)"
         :color="getColor(transitDetails)"
         :class="getClass(transitDetails)"
@@ -21,6 +21,7 @@
 
 <script>
 import moment from 'moment'
+import $ from 'jquery'
 
 export default {
   props: {
@@ -32,9 +33,9 @@ export default {
       type: Object,
       default: () => {
         return {
-          satName: 'YT-1 02星',
-          time: 18,
-          progress: 80,
+          satName: '',
+          time: 0,
+          progress: 0,
           status: 0,
         }
       },
@@ -86,7 +87,13 @@ export default {
           'seconds'
         )
         const percentage = Math.floor((actualTimeDiff / scheduleTimeDiff) * 100)
-        return (percentage > 100 ? 100 : percentage) < 0 ? 0 : percentage
+        if (percentage > 100) {
+          return 100
+        } else if (percentage > 0) {
+          return percentage
+        } else {
+          return 0
+        }
       } else {
         return 0
       }
@@ -135,7 +142,7 @@ export default {
     }
     .time {
       position: absolute;
-      top: 8px;
+      top: 10px;
       right: 0;
       font-family: '站酷酷黑';
       font-style: italic;
@@ -171,7 +178,7 @@ export default {
     }
     /deep/.el-progress-bar__innerText {
       font-size: 12px;
-      line-height: 12px;
+      // line-height: 12px;
       // transform: scaleX(0.8) scaleY(0.85) translateY(-2px);
       // transform-origin: 0 -100%;
       transform: translateY(-3px);

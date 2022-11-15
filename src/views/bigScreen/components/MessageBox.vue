@@ -25,7 +25,7 @@ export default {
   },
   methods: {
     getHtml(message) {
-      let html = message.replaceAll(/\r\n\r\n/g, '\r\n')
+      const html = message.replace(/\n\n|\r\n\r\n/g, '\r\n')
       return html
     },
   },
