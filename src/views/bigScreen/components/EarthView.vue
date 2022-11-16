@@ -161,10 +161,10 @@ export default {
     /**
      * 获取地面站信息
      */
-    async listStationsByCondition(providerId) {
+    async listStationsByCondition(providerIdList) {
       this.baseStationIdEntityMap = {}
       this.baseStationArr = []
-      const promise = await StationModel.listStationsByCondition(providerId)
+      const promise = await StationModel.listStationsByCondition(providerIdList)
       if (promise?.data?.status) {
         this.baseStationArr = promise.data.info
         this.baseStationArr.forEach((e, index) => {
@@ -345,8 +345,7 @@ export default {
           return value.includes(e.name)
         })
         .map((e) => e.id)
-        .join(',')
-      if (providerIds) {
+      if (providerIds.length) {
         await this.listStationsByCondition(providerIds)
         this.addBaseStation()
       }
