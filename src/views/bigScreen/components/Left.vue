@@ -66,14 +66,16 @@ export default {
       currentMsgType: 1,
       keyInfoOptions: [
         {
+          fontSize: '14px',
           msgType: 1,
           text: '出入境提醒',
-          iconName: '#icontixing',
+          iconName: '#icona-9fanggecaidan',
         },
         {
+          fontSize: '18px',
           msgType: 4,
           text: '异常报警',
-          iconName: '#iconbaojing',
+          iconName: '#iconwudian',
         },
       ],
       keyInformations: [],

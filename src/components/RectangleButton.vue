@@ -1,6 +1,11 @@
 <template>
   <div class="rectangle-button" :class="{ active: keyInfo.msgType === currentMsgType }">
-    <svg class="icon" fill="currentColor" aria-hidden="true">
+    <svg
+      class="icon"
+      :style="{ fontSize: keyInfo.fontSize }"
+      fill="currentColor"
+      aria-hidden="true"
+    >
       <use :xlink:href="keyInfo.iconName" />
     </svg>
     <div class="text">{{ keyInfo.text }}</div>
@@ -14,6 +19,7 @@ export default {
       type: Object,
       default: () => {
         return {
+          fontSize:'16px',
           iconName: '#icona-9fanggecaidan',
           text: '',
           msgType: 1,
@@ -45,7 +51,8 @@ $green-color: #18fefe;
   justify-content: center;
   cursor: pointer;
   .icon {
-    margin-right: 12px;
+    width: 26px;
+    margin-right: 8px;
     font-size: 14px;
   }
   .text {
