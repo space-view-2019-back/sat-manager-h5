@@ -141,11 +141,12 @@ export default {
         }
         if (this.isAutoFocus) {
           const transitContainer = $('.information-scroll-container')[0]
+          const transitInfoHeight = $('.transit-information')[0]?.clientHeight
           const transitContainerOffset = $(transitContainer).offset()
           /* 如果没有正在过境的，就聚焦到未过境的 */
           const scrollToContainerOffset =
             $($('.transiting')[0])?.offset() || $($('.no-transit')[0])?.offset()
-          if (!scrollToContainerOffset || !transitContainerOffset) {
+          if (!scrollToContainerOffset || !transitContainerOffset || !transitInfoHeight) {
             await this.$threadUtil.sleep(300)
             continue
           }
@@ -153,7 +154,7 @@ export default {
             scrollToContainerOffset.top -
             transitContainerOffset.top +
             transitContainer.scrollTop -
-            34
+            transitInfoHeight * 0.712
           $(transitContainer).animate({ scrollTop: scrollTop }, 300)
         }
         await this.$threadUtil.sleep(5000)

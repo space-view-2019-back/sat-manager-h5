@@ -5,12 +5,15 @@ export const setRem = () => {
   let scale
   if (routeIsBigScreen) {
     scale = document.documentElement.clientWidth / 1920
+    if (scale > 1) {
+      scale = (scale - 1) * 0.8 + 1
+    }
   } else {
     scale = 1
   }
   // 当前页面宽度相对于 1920 宽的缩放比例，可根据自己需要修改。
   // 设置页面根节点字体大小
-  document.documentElement.style.fontSize = baseSize * Math.min(scale, 2) + 'px'
+  document.documentElement.style.fontSize = baseSize * Math.min(scale) + 'px'
 }
 
 const routeIsBigScreenOrNot = () => {
