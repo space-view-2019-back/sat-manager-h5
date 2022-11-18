@@ -188,8 +188,10 @@ select {
 .el-scrollbar__wrap {
   max-height: 360px;
 }
-.el-cascader__dropdown,
-.el-select-dropdown {
+
+/* 判读管理模块 */
+.def-el-cascader,
+.def-el-select {
   z-index: 10001 !important;
 }
 

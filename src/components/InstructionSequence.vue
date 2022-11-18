@@ -8,9 +8,11 @@
         filterable clearable
         placeholder="请选择快速序列"
         @change="onInsSequenceChange"
+        @visible-change="cancelOtherPopup"
         @clear="onInsSequenceChange">
         <el-option
-          v-for="item in sequenceOptions"
+          ref="elOptionRef"
+          v-for="(item, index) in sequenceOptions"
           :key="item.id"
           :label="item.name"
           :value="item.id">
@@ -27,7 +29,7 @@
               @confirm="removeInsSequence(item.id)">
               <i class="el-icon-delete"
                  slot="reference"
-                 @click.stop=""/>
+                 @click.stop="cancelOtherPopup(index)"/>
             </el-popconfirm>
           </div>
         </el-option>
@@ -234,7 +236,17 @@ export default {
         await this.queryInsSequence()
         this.$toastUtil.showMessage('用户序列删除成功！', 'success')
       }
-    }
+    },
+    /**
+     * 取消其他弹框
+     */
+    cancelOtherPopup(index) {
+      this.$refs.elOptionRef.forEach((e, i) => {
+        if (index !== i) {
+          e.$children[0]?.cancel()
+        } 
+      })
+    },
   },
   computed: {
     ...mapState({

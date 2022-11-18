@@ -2,7 +2,9 @@
   <div class="transit-information">
     <div class="top-info">
       <div class="serial-num">{{ getSerialNum(serial) }}</div>
-      <div class="sat-name">{{ transitDetails.satellite.cnName }}</div>
+      <div class="sat-name" :style="{ color: transitDetails.hasError ? '#FF8D1A' : '' }">
+        {{ transitDetails.satellite.cnName }}
+      </div>
       <div class="time">
         <span v-html="getTimeDesc(transitDetails)"></span>
       </div>
@@ -112,7 +114,7 @@ export default {
     },
     getClass(transitDetails) {
       if (transitDetails.betweenMinutes < 0) {
-        return ''
+        return 'overtime-transit'
       }
       if (!transitDetails.actualEndTime && transitDetails.actualStartTime) {
         return 'transiting'
@@ -152,7 +154,7 @@ export default {
     }
     .time {
       position: absolute;
-      top: 10px;
+      top: 12px;
       right: 0;
       font-family: '站酷酷黑';
       font-style: italic;
@@ -174,7 +176,8 @@ export default {
   }
   .progress {
     margin-top: 4px;
-    .no-transit {
+    .no-transit,
+    .overtime-transit {
       /deep/.el-progress-bar__innerText {
         font-size: 12px;
         // line-height: 12px;
