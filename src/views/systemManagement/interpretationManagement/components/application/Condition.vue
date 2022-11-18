@@ -3,6 +3,7 @@
     <el-form :model="formCondition" :rules="rules" ref="formRef">
       <el-form-item prop="paramValue">
         <el-cascader
+          popper-class="def-el-cascader"
           v-model="formCondition.paramValue"
           :options="packageNameTree"
           placeholder="请选择/搜索参数"
@@ -13,6 +14,7 @@
       </el-form-item>
       <el-form-item prop="categoryValue">
         <el-cascader
+          popper-class="def-el-cascader"
           v-model="formCondition.categoryValue"
           :options="categoryOptions"
           @change="changeCategory"
@@ -41,6 +43,7 @@
             clearable
           ></el-input>
           <el-select
+            popper-class="def-el-select"
             :placeholder="item.placeholder"
             v-if="item.component === 'select'"
             @change="changeValue($event, index)"
