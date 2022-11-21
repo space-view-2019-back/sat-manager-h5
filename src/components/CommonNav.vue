@@ -1,7 +1,7 @@
 <template>
   <div class="header-container">
     <div class="logo">
-      <img :src="logoUrl" alt="" />
+      <img :src="logoUrl" class="qxsj-logo" @click="goHome" alt="" />
       <div class="logo-title">
         <img :src="titleUrl" />
         <div class="sub-title">深圳航天东方红卫星有限公司卫星运管大屏</div>
@@ -64,6 +64,12 @@ export default {
     }
   },
   methods: {
+    /**
+     * 跳转到首页
+     */
+    goHome() {
+      this.$router.push('/')
+    },
     updateTime() {
       const [date, time] = this.$dateUtil
         .format(new Date(), 'MM/dd/yyyy HH:mm:ss')
@@ -116,9 +122,10 @@ $color-gray: #b6b8bd;
     justify-content: center;
     align-items: center;
     padding: 0px 8px 0px 0px;
-    img {
+    .qxsj-logo {
       width: 110px;
       height: 61px;
+      cursor: pointer;
     }
     .logo-title {
       position: relative;
@@ -270,7 +277,7 @@ $color-gray: #b6b8bd;
       }
       .pm {
         width: 40px;
-        text-align: center;        
+        text-align: center;
         padding-top: 4px;
         font-size: 12px;
         line-height: 12px;
