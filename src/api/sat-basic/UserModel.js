@@ -289,7 +289,7 @@ export default {
     return axios.postJson(
       `${globalVariable.baseUrl.satManager}/sat-basic/user/getUserMessage`,
       {
-        "msgType": msgType
+        "msgType": msgType,
       }
     )
   }

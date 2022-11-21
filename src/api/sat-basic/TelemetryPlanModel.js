@@ -131,7 +131,17 @@ export default {
   /**
    *  获取圈次信息统计
    */
-  getTelemetryPlanTotal () {
-    return axios.get(`${globalVariable.baseUrl.satManager}/sat-basic/telemetryPlan/getTelemetryPlanTotal`)
+  getTelemetryPlanTotal (queryStation) {
+    return axios.get(`${globalVariable.baseUrl.satManager}/sat-basic/telemetryPlan/getTelemetryPlanTotal`, {
+      queryStation
+    })
+  },
+  /**
+   *  获取圈次信息统计
+   */
+  getDingLog (telemetryPlanId) {
+    return axios.post(`${globalVariable.baseUrl.satManager}/sat-basic/telemetryPlan/getDingLog`, {
+      telemetryPlanId
+    })
   },
 }
