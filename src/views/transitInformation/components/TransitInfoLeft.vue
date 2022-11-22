@@ -204,7 +204,7 @@ export default {
       while (!this.isExit) {
         const promise = await TelemetryPlanModel.getTelemetryPlanTotal(true)
         if (promise?.data?.status) {
-          this.gridOptions.data = promise.data.info.planList 
+          this.gridOptions.data = promise.data.info.planList
           this.gridOptions.data?.forEach((e) => {
             if (!this.selectedRow) {
               /* 初始化时，默认选中正在过境的卫星，如果没有就选择即将过境的卫星 */

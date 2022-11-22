@@ -1,7 +1,7 @@
 <template>
   <div class="transit-info-right">
     <!-- 状态表格 -->
-    <vxe-grid ref="vxeGridRef" v-bind="gridOptions">
+    <vxe-grid ref="vxeGridRef" v-bind="gridOptions" @filter-visible="filterVisible">
       <template #seq_header>
         <div class="vxe-seq">
           <img :src="titlePrefixUrl" alt="" />
@@ -124,20 +124,26 @@ export default {
         },
       ],
       currentPlan: null,
+      isExit: false, // 是否退出组件
+      satFilters: [], // 卫星过滤条件
+      isActiveSort: false, // 是否激活排序
+      id: '',
     }
   },
-  async created() {},
   mounted() {
     /* 获取授权卫星列表 */
     this.getListTcpServer()
     /* 监听被选中的卫星 */
     this.$EventBus.$on('setSelectedSatellite', (currentPlan) => {
       /* 对表格进行排序，当前卫星在前，其余在后 */
+      this.isActiveSort = true
+      this.satFilters = []
       this.setTableSort(currentPlan.satelliteId)
       this.currentPlan = currentPlan
     })
   },
   beforeDestroy() {
+    this.isExit = true
     this.$EventBus.$off('setSelectedSatellite')
   },
   methods: {
@@ -145,25 +151,38 @@ export default {
      * 获取授权卫星列表
      */
     async getListTcpServer() {
-      const promise = await TcpServerModel.listTcpServer(undefined, false)
-      if (promise?.data?.status) {
-        this.gridOptions.data = promise.data.info
-        this.gridOptions.columns[1].filters = []
-        const filters = promise.data.info.map((e) => {
-          return {
-            label: e.tempSatellite.cnName,
-            value: e.tempSatellite.cnName,
+      let id = this.$fun.getSnowFlakeId()
+      this.id = id
+      while (!this.isExit && id === this.id) {
+        const promise = await TcpServerModel.listTcpServer(undefined, false)
+        if (promise?.data?.status) {
+          this.gridOptions.data = promise.data.info
+          this.gridOptions.columns[1].filters = []
+          const filters = promise.data.info.map((e) => {
+            return {
+              label: e.tempSatellite.cnName,
+              value: e.tempSatellite.cnName,
+              checked: false,
+            }
+          })
+          if (this.satFilters.length) {
+            this.gridOptions.columns[1].filters = this.satFilters
+          } else {
+            this.gridOptions.columns[1].filters = uniqBy(filters, 'value')
           }
-        })
-        this.gridOptions.columns[1].filters = uniqBy(filters, 'value')
-        this.$refs.vxeGridRef.reloadColumn(this.gridOptions.columns)
+          this.$refs.vxeGridRef.reloadColumn(this.gridOptions.columns)
+        }
+        if (this.isActiveSort) {
+          this.setTableSort(this.currentPlan?.satelliteId)
+        }
+        await this.$threadUtil.sleep(1000 * 5)
       }
     },
     /**
      * 对表格进行排序，当前卫星在前，其余在后
      */
     setTableSort(satelliteId) {
-      if (!satelliteId || this.currentPlan?.satelliteId === satelliteId) return
+      if (!satelliteId) return
       let arrayIncludesSatellite = []
       let arrayExcludesSatellite = []
       this.gridOptions.data.forEach((e) => {
@@ -177,6 +196,47 @@ export default {
         ...arrayIncludesSatellite,
         ...arrayExcludesSatellite,
       ])
+    },
+    /**
+     * 过滤面板
+     */
+    async filterVisible(e) {
+      /* filter面板打开 */
+      console.log(e)
+      console.log(e?.filterList[0]?.values)
+
+      if (e.visible) {
+        this.isExit = true
+      } else {
+        this.isExit = false
+        /* 关闭时，判断 */
+        const filterListValues = e?.filterList[0]?.values
+        if (filterListValues && filterListValues.length) {
+          /* 清除排序 */
+          this.isActiveSort = false
+          const filters = this.gridOptions.data.map((e) => {
+            if (filterListValues.includes(e.tempSatellite.cnName)) {
+              return {
+                label: e.tempSatellite.cnName,
+                value: e.tempSatellite.cnName,
+                checked: true,
+              }
+            } else {
+              return {
+                label: e.tempSatellite.cnName,
+                value: e.tempSatellite.cnName,
+                checked: false,
+              }
+            }
+          })
+          this.satFilters = uniqBy(filters, 'value')
+          await this.getListTcpServer()
+        } else {
+          this.isActiveSort = true
+          this.satFilters = []
+          await this.getListTcpServer()
+        }
+      }
     },
   },
 }
@@ -249,6 +309,30 @@ export default {
     /deep/.vxe-table--filter-wrapper {
       background-color: #000;
       color: #fff;
+      .is--checked.vxe-checkbox,
+      .is--checked.vxe-checkbox .vxe-checkbox--icon,
+      .is--checked.vxe-custom--option,
+      .is--checked.vxe-custom--option .vxe-checkbox--icon,
+      .is--checked.vxe-export--panel-column-option,
+      .is--checked.vxe-export--panel-column-option .vxe-checkbox--icon,
+      .is--checked.vxe-table--filter-option,
+      .is--checked.vxe-table--filter-option .vxe-checkbox--icon,
+      .is--indeterminate.vxe-checkbox,
+      .is--indeterminate.vxe-checkbox .vxe-checkbox--icon,
+      .is--indeterminate.vxe-custom--option,
+      .is--indeterminate.vxe-custom--option .vxe-checkbox--icon,
+      .is--indeterminate.vxe-export--panel-column-option,
+      .is--indeterminate.vxe-export--panel-column-option .vxe-checkbox--icon,
+      .is--indeterminate.vxe-table--filter-option,
+      .is--indeterminate.vxe-table--filter-option .vxe-checkbox--icon,
+      .vxe-table--render-default .is--checked.vxe-cell--checkbox,
+      .vxe-table--render-default .is--checked.vxe-cell--checkbox .vxe-checkbox--icon,
+      .vxe-table--render-default .is--indeterminate.vxe-cell--checkbox,
+      .vxe-table--render-default
+        .is--indeterminate.vxe-cell--checkbox
+        .vxe-checkbox--icon {
+        color: #18fefe;
+      }
       .vxe-table--filter-header,
       .vxe-table--filter-body {
         li {
@@ -267,6 +351,14 @@ export default {
           .vxe-checkbox--icon:hover {
             color: #18fefe;
           }
+        }
+      }
+      .vxe-table--filter-footer {
+        .is--disabled {
+          // color: ;
+        }
+        button {
+          color: #bfbfbf !important;
         }
       }
     }
