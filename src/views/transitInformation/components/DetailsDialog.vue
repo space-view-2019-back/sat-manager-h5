@@ -1,6 +1,12 @@
 <template>
   <div>
-    <el-dialog :visible.sync="dialogVisible" :show-close="false" @close="handleClose">
+    <el-dialog
+      class="transit-info__el-dialog"
+      :visible.sync="dialogVisible"
+      :show-close="false"
+      @close="handleClose"
+    >
+      <!-- dialog-header -->
       <template #title>
         <div class="title">
           <img :src="titlePrefixUrl" alt="" />
@@ -13,8 +19,16 @@
       <!-- dialog-body -->
       <div class="journal">日志</div>
       <div class="journal-content">{{ currentDetails.dutyLog || '无异常' }}</div>
+      <div class="errorLog" v-if="currentDetails.dutyLog">分系统异常</div>
+      <div class="errorLog-content" v-if="currentDetails.dutyLog">
+        <div class="item" v-for="(item, index) in currentDetails.errorLog" :key="index">
+          <i class="el-icon-circle-close"></i>
+          <span class="type">{{ item.type }}</span>
+          <span class="description">{{ item.description }}</span>
+        </div>
+      </div>
       <div class="alarm">报警</div>
-      <div class="alarm-content">
+      <div class="alarm-content" :style="checkStyle">
         <el-timeline>
           <el-timeline-item
             placement="top"
@@ -22,8 +36,7 @@
             :key="item.id"
             :timestamp="item.insertTime ? item.insertTime : '...'"
           >
-            <!-- 指令发送次数 -->
-            <div class="send-time">
+            <div class="alarm-content-item">
               <p v-html="item.title"></p>
             </div>
           </el-timeline-item>
@@ -42,35 +55,36 @@ export default {
     return {
       dialogVisible: false,
       titlePrefixUrl: require('images/bigScreen/title-prefix.png'),
-      insTimeline: [
-        {
-          id: 1001,
-          updateTime: '2022-11-20',
-          resendCount: 12,
-        },
-        {
-          id: 1002,
-          updateTime: '2022-11-21',
-          resendCount: 13,
-        },
-      ],
+      insTimeline: [],
       currentDetails: {},
     }
+  },
+  computed: {
+    checkStyle() {
+      return {
+        '--journal-height': this.currentDetails.dutyLog ? '146px' : '0px',
+      }
+    },
   },
   methods: {
     /**
      * 显示详情
      */
     async showDialog(row) {
-      if (row.betweenMinutes > 0 && !row.actualEndTime && row.actualStartTime) {
+      if (row.betweenMinutes > 0 && !row.actualStartTime) {
         this.$toastUtil.showMessage('未过境卫星无详情信息', 'info', 3000)
         return
       }
       this.dialogVisible = true
       this.currentDetails = cloneDeep(row)
-      const promise = await TelemetryPlanModel.getDingLog(row.id)
-      if (promise?.data?.status) {
-        this.insTimeline = promise?.data?.info
+      try {
+        const errorLog = Object.values(JSON.parse(row.errorLog))
+        this.$set(this.currentDetails, 'errorLog', errorLog)
+      } finally {
+        const promise = await TelemetryPlanModel.getDingLog(row.id)
+        if (promise?.data?.status) {
+          this.insTimeline = promise?.data?.info
+        }
       }
     },
     /**
@@ -80,24 +94,14 @@ export default {
       this.currentDetails = {}
       this.insTimeline = []
     },
-    /**
-     * 获取用户消息
-     */
-    async getUserMessage(msgType) {
-      let promise = await UserModel.getUserMessage(msgType)
-      if (promise?.data?.status) {
-        this.keyInformations = promise.data.info
-      }
-    },
   },
 }
 </script>
 
-<style lang="scss" scope>
-.el-dialog {
+<style lang="scss">
+.transit-info__el-dialog .el-dialog {
   position: relative;
   width: 50%;
-  border-radius: 12px;
   box-sizing: border-box;
   .border {
     position: absolute;
@@ -107,11 +111,6 @@ export default {
   .el-dialog__header {
     position: relative;
     background-color: #000;
-    border-top: 1px dashed #a6a6a6;
-    border-left: 1px dashed #a6a6a6;
-    border-right: 1px dashed #a6a6a6;
-    border-top-left-radius: 12px;
-    border-top-right-radius: 12px;
     padding-top: 10px;
     .title {
       position: relative;
@@ -151,8 +150,8 @@ export default {
       }
     }
     .top-left-border {
-      top: -27px;
-      left: -27px;
+      top: -17px;
+      left: -17px;
       border-top: 7px solid #06f7a1;
       border-left: 7px solid #06f7a1;
     }
@@ -162,21 +161,18 @@ export default {
     position: relative;
     background-color: #000;
     height: 65vh;
-    padding: 10px 20px;
-    border-bottom: 1px dashed #a6a6a6;
-    border-left: 1px dashed #a6a6a6;
-    border-right: 1px dashed #a6a6a6;
-    border-bottom-left-radius: 12px;
-    border-bottom-right-radius: 12px;
+    padding: 10px 15px;
     color: #fff;
     .bottom-right-border {
       border-bottom: 7px solid #06f7a1;
       border-right: 7px solid #06f7a1;
-      bottom: -27px;
-      right: -27px;
+      bottom: -17px;
+      right: -17px;
     }
     .journal,
-    .alarm {
+    .alarm,
+    .errorLog {
+      font-family: '微软雅黑';
       height: 32px;
       line-height: 32px;
       font-size: 16px;
@@ -190,8 +186,36 @@ export default {
       overflow: auto;
       background-color: #010e0e;
     }
+    .errorLog-content {
+      height: 98px;
+      margin: 6px 0;
+      overflow: auto;
+      font-family: '微软雅黑';
+      .item {
+        display: flex;
+        align-items: center;
+        padding: 0 30px;
+        height: 44px;
+        margin-bottom: 3px;
+        background-color: #010e0e;
+        font-size: 16px;
+        .el-icon-circle-close {
+          color: #ff2727;
+          margin-right: 7px;
+        }
+        .type {
+          color: #fff;
+          font-weight: bolder;
+          letter-spacing: 1px;
+        }
+        .description {
+          margin-left: 12px;
+          color: #fff;
+        }
+      }
+    }
     .alarm-content {
-      height: calc(65vh - 170px);
+      height: calc(65vh - 170px - var(--journal-height));
       padding: 20px 32px;
       margin: 6px 0;
       overflow: auto;
@@ -216,7 +240,7 @@ export default {
         background: #18fefe;
       }
 
-      .send-time {
+      .alarm-content-item {
         width: 100%;
         display: flex;
         justify-content: space-between;

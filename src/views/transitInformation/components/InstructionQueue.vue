@@ -132,7 +132,7 @@ export default {
     getInstructionJudgeStatusClass(sendStatus) {
       if (sendStatus === 41) return 'el-icon-success' // 判断成功
       if ([14, 24, 34].includes(sendStatus)) return 'el-icon-error' // 判断失败
-      return 'el-icon-loading' // 判断中
+      if (sendStatus !== 0) return 'el-icon-loading' // 判断中
     },
     /**
      * 自动聚焦到当前正发送指令
