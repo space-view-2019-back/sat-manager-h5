@@ -175,7 +175,7 @@ export default {
         if (this.isActiveSort) {
           this.setTableSort(this.currentPlan?.satelliteId)
         }
-        await this.$threadUtil.sleep(1000 * 5)
+        await this.$threadUtil.sleep(1000 * 1)
       }
     },
     /**
