@@ -46,6 +46,7 @@
           <el-tag type="success">{{ row.targetProvider.name }}</el-tag>
         </template>
       </u-table-column>
+      <u-table-column align="center" label="圈号" prop="periodNum" min-width="70"/>
       <u-table-column align="center" label="地面站名称" prop="targetName" min-width="100"/>
       <u-table-column align="center" label="开始时间" prop="startTime" min-width="135"/>
       <u-table-column align="center" label="结束时间" prop="endTime" min-width="135"/>
@@ -56,12 +57,12 @@
       </u-table-column>
       <u-table-column align="center" label="最低仰角" min-width="70">
         <template slot-scope="{row}">
-          <p>{{ row.minElevation.toFixed(2) }}</p>
+          <p>{{ row.minElevation && row.minElevation.toFixed(2) }}</p>
         </template>
       </u-table-column>
       <u-table-column align="center" label="最高仰角" min-width="70">
         <template slot-scope="{row}">
-          <p>{{ row.maxElevation.toFixed(2) }}</p>
+          <p>{{ row.maxElevation && row.maxElevation.toFixed(2) }}</p>
         </template>
       </u-table-column>
       <u-table-column align="center" label="操作" min-width="140">

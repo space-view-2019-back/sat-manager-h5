@@ -10,8 +10,9 @@ export default {
    * @param tleLine1 两行数行1
    * @param tleLine2 两行数行2
    */
-  analyseStationVisibility (stations, startTime, endTime, tleLine1, tleLine2) {
+  analyseStationVisibility (stations, startTime, endTime, tleLine1, tleLine2, satelliteId) {
     return axios.post(`${globalVariable.baseUrl.satManager}/sat-orekit/orekit/analyseStationVisibility`, {
+      satelliteId,
       stations: JSON.stringify(stations),
       startTime: startTime,
       endTime: endTime,
