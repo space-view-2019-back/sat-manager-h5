@@ -6,65 +6,24 @@
         v-for="(item, index) in insTimeline.data"
         :key="item.id"
         :timestamp="item.updateTime ? item.updateTime : '...'"
-        :class="getClass(index)"
+        :class="getClass(insTimeline.data, index)"
         :id="getInstructionSendStatusId(item.processing)"
       >
         <!-- 指令发送次数 -->
-        <p class="send-time">
-          {{
-            `${item.description}
+        <div class="send-time">
+          <p>
+            {{
+              `${item.description}
          (发送次数${item.resendCount})
           `
-          }}
-        </p>
-        <!-- 指令参数判读显示 -->
-        <div>
-          <!-- 指令前判 -->
-          <div
-            v-if="item.judgeLog && item.judgeLog.beforJudge"
-            class="send-time-line__judge-container"
-          >
-            <p>指令前判：</p>
-            <div>
-              <span v-for="(judgeItem, index) in item.judgeLog.beforJudge" :key="index">
-                <span v-html="judgeItem.description" />
-                <i :class="getInstructionJudgeStatusClass(judgeItem.judgeStatus)" />
-              </span>
-            </div>
-          </div>
-
-          <!--  指令发送 -->
-          <div
-            v-if="item.judgeLog && item.judgeLog.sendStation"
-            class="send-time-line__judge-container"
-          >
-            <p>指令发送：</p>
-            <div>
-              <span v-for="(judgeItem, index) in item.judgeLog.sendStation" :key="index">
-                <span v-html="judgeItem.description" />
-                <i :class="getInstructionJudgeStatusClass(judgeItem.judgeStatus)" />
-              </span>
-            </div>
-          </div>
-
-          <!-- 指令后判 -->
-          <div
-            v-if="item.judgeLog && item.judgeLog.afterJudge"
-            class="send-time-line__judge-container"
-          >
-            <p>指令后判：</p>
-            <div>
-              <span v-for="(judgeItem, index) in item.judgeLog.afterJudge" :key="index">
-                <span v-html="judgeItem.description" />
-                <i :class="getInstructionJudgeStatusClass(judgeItem.judgeStatus)" />
-              </span>
-            </div>
-          </div>
+            }}
+          </p>
+          <i class="icon" :class="getInstructionJudgeStatusClass(item.sendStatus)" />
         </div>
       </el-timeline-item>
     </el-timeline>
 
-    <web-socket ref="webSocket" :pageName="'[过境信息]'" @reconnect="reconnectSocket" />
+    <web-socket ref="webSocket" :pageName="'[指令队列]'" @reconnect="reconnectSocket" />
   </div>
 </template>
 
@@ -81,11 +40,27 @@ export default {
   components: {
     WebSocket,
   },
+  props: {
+    currentPlan: {
+      type: Object,
+      default: () => {
+        return {}
+      },
+    },
+  },
+  watch: {
+    currentPlan: {
+      async handler(newValue, oldValue) {
+        if (!newValue || !newValue.satelliteId || !newValue.id) return
+        this.getInsList()
+        this.subscribePlanWSData(newValue.id)
+      },
+      immediate: true,
+      deep: true,
+    },
+  },
   data() {
     return {
-      currentPlan: {
-        id: '1584428934869708802',
-      },
       isAutoFocus: true, // 是否自动聚焦到当前正发送指令
       autoFocusTimeoutId: null, // 自动启用聚焦功能的定时器
       isExit: false, // 是否退出自动聚焦
@@ -114,7 +89,7 @@ export default {
     this.smartSuspendAutoFocus()
     /* 订阅对应圈次WebSocket数据 */
     await this.$threadUtil.sleep(1000)
-    this.subscribePlanWSData(this.currentPlan.id)
+    this.subscribePlanWSData(this.currentPlan?.id)
     /* 获取页面指令进度与实时判读遥测数据 */
     this.getInsList()
   },
@@ -124,22 +99,19 @@ export default {
   methods: {
     /* webSocket发生重连 */
     reconnectSocket() {
-      this.subscribePlanWSData(this.currentPlan.id)
+      this.subscribePlanWSData(this.currentPlan?.id)
     },
     /**
      * 用于页面刷新时，恢复页面状态
      */
     getInsList() {
-      if (!this.currentPlan.id) {
-        return
-      }
+      if (!this.currentPlan || !this.currentPlan.id) return
       InstructionModel.getInsList(this.currentPlan.id)
     },
     /**
      * 数据接收
      */
     onWSMessage(data) {
-      console.log('data:', data)
       if (!data) {
         return
       }
@@ -157,13 +129,10 @@ export default {
     /**
      * 获取指令前判、发送地面站、后判状态显示的样式
      */
-    getInstructionJudgeStatusClass(judgeStatus) {
-      return 'el-icon-success'
-      // let classMap = {}
-      // classMap[this.enums.judgeStatus.JUDGING.value] = 'el-icon-loading'
-      // classMap[this.enums.judgeStatus.SUCCESS.value] = 'el-icon-circle-check'
-      // classMap[this.enums.judgeStatus.FAIL.value] = 'el-icon-circle-close'
-      // return classMap[judgeStatus]
+    getInstructionJudgeStatusClass(sendStatus) {
+      if (sendStatus === 41) return 'el-icon-success' // 判断成功
+      if ([14, 24, 34].includes(sendStatus)) return 'el-icon-error' // 判断失败
+      if (sendStatus !== 0) return 'el-icon-loading' // 判断中
     },
     /**
      * 自动聚焦到当前正发送指令
@@ -175,19 +144,21 @@ export default {
         }
 
         if (this.isAutoFocus) {
-          const timeLineContainer = $($('.send-time-line__time-line-container')[0])
+          const timeLineContainer = $($('.instruction-queue__container')[0])
           let scrollToContainer = timeLineContainer.find('#currentSendingInstruction')
           if (!scrollToContainer.length) {
             await this.$threadUtil.sleep(300)
             continue
           }
+          const scrollTop =
+            $(scrollToContainer).offset().top -
+            $(timeLineContainer).offset().top +
+            $(timeLineContainer).scrollTop() -
+            8
           /* 自动聚焦 */
-          timeLineContainer.animate(
+          timeLineContainer.parent().animate(
             {
-              scrollTop:
-                $(scrollToContainer).offset().top -
-                $(timeLineContainer).offset().top +
-                $(timeLineContainer).scrollTop(),
+              scrollTop: scrollTop,
             },
             100
           )
@@ -217,19 +188,16 @@ export default {
      * 订阅当前圈次WebSocket数据
      */
     subscribePlanWSData(planId) {
-      console.log(planId)
+      if (!planId) return
       /* 通知后端页面订阅卫星 */
       let connectKey = {
         type: 'instruction',
         params: planId,
       }
-      this.$refs.webSocket.sendMessage(JSON.stringify(connectKey))
+      this.$refs.webSocket?.sendMessage(JSON.stringify(connectKey))
     },
   },
   computed: {
-    ...mapState({
-      // currentPlan: (state) => state.instructionSend.currentPlan,
-    }),
     getColorByStatus() {
       return function (status) {
         if ([0, 43].indexOf(status) === -1) {
@@ -239,23 +207,20 @@ export default {
       }
     },
     getClass() {
-      return function (index) {
+      return function (array, index) {
+        const currentItem = array[index]
+        const nextItem = array[index + 1 < array.length ? index + 1 : array.length - 1]
         let classes = ''
-        if (index < 2) {
+        if (currentItem.sendStatus !== 0 && nextItem.sendStatus !== 0) {
           classes = 'active-node active-line'
-        } else if (index < 2 + 1) {
+        } else if (currentItem.sendStatus !== 0 && nextItem.sendStatus === 0) {
           classes = 'active-node no-active-line'
         } else {
+          /* 获取前一个元素 */
           classes = 'no-active-node no-active-line'
         }
         return classes
       }
-      // return function (status) {
-      //   if ([0, 43].indexOf(status) === -1) {
-      //     return 'active-node'
-      //   }
-      //   return 'no-active-node'
-      // }
     },
     /**
      * 获取各指令发送状态对应的类名
@@ -265,103 +230,42 @@ export default {
         if (processing) {
           return 'currentSendingInstruction'
         }
-        return ''
       }
     },
   },
-  watch: {},
 }
 </script>
 
 <style lang="scss" scoped>
 .instruction-queue__container {
   padding: 8px;
-  overflow-y: scroll;
-  /* 判断内容详情框 */
-  .send-time-line__judge-container {
+  .send-time {
+    width: 100%;
     display: flex;
-
-    p {
-      font-weight: bold;
-      width: 17%;
-    }
-
-    div {
-      width: 73%;
-
-      & > span {
-        display: flex;
-        justify-content: space-between;
-
-        .el-icon-loading {
-          height: 11px;
-          width: 12px;
-        }
-      }
+    justify-content: space-between;
+    align-items: center;
+    color: #fff;
+    .icon {
+      font-size: 16px;
+      vertical-align: 0;
+      margin: 0;
+      width: 16px;
+      height: 16px;
     }
   }
+  /* 判断内容详情框 */
 
-  #currentSendingInstruction {
-    .el-timeline-item__wrapper > .el-timeline-item__content {
-      & > p,
-      & > div {
-        background: #ffd4bf;
-      }
-    }
-  }
+  // #currentSendingInstruction {
+  //   .el-timeline-item__wrapper > .el-timeline-item__content {
+  //     & > p,
+  //     & > div {
+  //       background: rgba($color: #fff, $alpha: 0.1);
+  //     }
+  //   }
+  // }
 
-  .el-timeline-item {
-    position: relative;
-
-    /* 删除队列指令按钮 */
-    .el-timeline-item__content > i:nth-of-type(1) {
-      position: absolute;
-      left: -2px;
-      top: 2px;
-      color: lightslategray;
-      cursor: pointer;
-    }
-  }
   /deep/.el-timeline-item__timestamp {
     color: #fff;
-  }
-  .el-timeline-item__content {
-    /* 指令描述 */
-    & > p {
-      font-size: 13px;
-      color: #fff;
-    }
-
-    /* 指令判断状态 */
-    & > div {
-      font-size: 12px;
-      color: gray;
-    }
-  }
-
-  /* 判断内容详情框 */
-  .send-time-line__judge-container {
-    display: flex;
-    color: #fff;
-
-    p {
-      font-weight: bold;
-      width: 17%;
-    }
-
-    div {
-      width: 73%;
-
-      & > span {
-        display: flex;
-        justify-content: space-between;
-
-        .el-icon-loading {
-          height: 11px;
-          width: 12px;
-        }
-      }
-    }
   }
 }
 </style>

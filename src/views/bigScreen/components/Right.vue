@@ -2,6 +2,13 @@
   <div>
     <div class="right-container">
       <div class="sat-transit-information">
+        <div class="transit-icon">
+          <el-button type="text" @click="goTransitInfoPage">
+            <svg class="icon" fill="currentColor" aria-hidden="true">
+              <use xlink:href="#iconjinru" />
+            </svg>
+          </el-button>
+        </div>
         <div class="title">卫星测控圈次过境信息</div>
         <div class="sub-title">
           <span>[SAT]</span>
@@ -99,6 +106,12 @@ export default {
     }
   },
   methods: {
+    /**
+     * 切到过境信息页面
+     */
+    goTransitInfoPage() {
+      this.$router.push('/transitInformation')
+    },
     async getSendDirectlyUser() {
       while (!this.isExit) {
         const promise = await TelemetryPlanModel.getSendDirectlyUser()
@@ -211,6 +224,20 @@ $green-color: #18fefe;
   background-color: rgba(0, 0, 0, 0.27);
   backdrop-filter: blur(20px);
   .sat-transit-information {
+    position: relative;
+    .transit-icon {
+      position: absolute;
+      top: 5px;
+      right: -18px;
+      .el-button {
+        color: #676767;
+        padding: 0;
+        margin: 0;
+        &:hover {
+          color: #18fefe;
+        }
+      }
+    }
     .title {
       color: #fff;
       font-size: 24px;

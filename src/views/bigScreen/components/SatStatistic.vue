@@ -110,8 +110,7 @@ export default {
         height: 180px;
         top: 0;
         left: 0;
-        background: url('~@/assets/images/bigScreen/carousel-background.png') no-repeat 0;
-        background-size: 100% 100%;
+        background-color: rgba($color: #18fefe, $alpha: 0.07);
         z-index: -1;
       }
       .left-top-border {

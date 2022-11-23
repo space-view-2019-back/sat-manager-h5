@@ -208,5 +208,11 @@ export default {
    */
   getUpStatus () {
     return axios.get(`${urlPath}/sat-basic/satellite/getUpStatus`)
-  }
+  },
+  /**
+   * 获取卫星授权列表
+   */
+  getAuthSatelliteList () {
+    return axios.get(`${urlPath}/sat-basic/satellite/getAuthSatelliteList`)
+  },
 }

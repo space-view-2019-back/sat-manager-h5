@@ -1,9 +1,9 @@
 <template>
   <div class="header-container">
     <div class="logo">
-      <img :src="logoUrl" alt="" />
+      <img :src="logoUrl" class="qxsj-logo" @click="goHome" alt="" />
       <div class="logo-title">
-        <img :src="titleUrl" />
+        <img :src="titleUrl" @click="goScreenPage" />
         <div class="sub-title">深圳航天东方红卫星有限公司卫星运管大屏</div>
         <span class="edition">Beta</span>
       </div>
@@ -30,15 +30,7 @@
       </div>
     </div>
     <div class="weather-time">
-      <img :src="weatherUrl" alt="" />
-      <div class="weather-detail">
-        <div class="temperature">
-          30
-          <span>℃</span>
-        </div>
-        <div class="divide"></div>
-        <div class="pm">雷雨</div>
-      </div>
+      <Weather />
       <div class="time-detail">
         <div class="time">{{ date.timeStr }}</div>
         <div class="date">{{ date.dateStr }} &nbsp;{{ date.weekStr }}</div>
@@ -48,7 +40,12 @@
 </template>
 
 <script>
+import Weather from './Weather.vue'
+
 export default {
+  components: {
+    Weather,
+  },
   data() {
     return {
       logoUrl: require('images/logo/qxsj-transparent-logo.png'),
@@ -64,6 +61,18 @@ export default {
     }
   },
   methods: {
+    /**
+     * 跳转到首页
+     */
+    goHome() {
+      this.$router.push('/')
+    },
+    /**
+     * 跳转到星座运管监视页面
+     */
+    goScreenPage() {
+      this.$router.push('/screen')
+    },
     updateTime() {
       const [date, time] = this.$dateUtil
         .format(new Date(), 'MM/dd/yyyy HH:mm:ss')
@@ -116,9 +125,10 @@ $color-gray: #b6b8bd;
     justify-content: center;
     align-items: center;
     padding: 0px 8px 0px 0px;
-    img {
+    .qxsj-logo {
       width: 110px;
       height: 61px;
+      cursor: pointer;
     }
     .logo-title {
       position: relative;
@@ -130,6 +140,7 @@ $color-gray: #b6b8bd;
       img {
         width: 199px;
         height: 47px;
+        cursor: pointer;
       }
       .sub-title {
         font-size: 14px;
@@ -234,49 +245,9 @@ $color-gray: #b6b8bd;
   .weather-time {
     width: 265px;
     height: 46px;
-    // background-color: purple;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    img {
-      width: 56px;
-      height: 38px;
-    }
-    .weather-detail {
-      display: flex;
-      flex-direction: column;
-      width: 60px;
-      color: #fff;
-      .temperature {
-        position: relative;
-        font-size: 30px;
-        line-height: 28px;
-        font-family: '站酷高端黑';
-        transform: scale(1, 1.1);
-        transform-origin: 0 100%;
-        span {
-          position: absolute;
-          right: 7px;
-          top: 8px;
-          font-family: 'Arial';
-          font-size: 12px;
-          line-height: 12px;
-        }
-      }
-      .divide {
-        width: 40px;
-        height: 1px;
-        background-color: #4c4d4f;
-      }
-      .pm {
-        width: 40px;
-        text-align: center;        
-        padding-top: 4px;
-        font-size: 12px;
-        line-height: 12px;
-        color: #b3b5b7;
-      }
-    }
     .time-detail {
       width: 122px;
       color: #fff;

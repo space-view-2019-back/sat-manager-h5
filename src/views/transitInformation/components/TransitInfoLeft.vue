@@ -18,7 +18,7 @@
       </el-select>
     </div>
     <div class="tabel-vxe">
-      <vxe-grid v-bind="gridOptions">
+      <vxe-grid ref="vxeGridRef" v-bind="gridOptions" :row-class-name="getRowClassName">
         <template #seq_header>
           <div class="vxe-seq">
             <img :src="titlePrefixUrl" alt="" />
@@ -26,44 +26,57 @@
           </div>
         </template>
         <template #satName="{ row }">
-          <span v-if="row.id === 10003" class="current-transit-left">[</span>
-          {{ row.name }}
-          <span v-if="row.id === 10003" class="current-transit-right">]</span>
+          <!-- <span v-if="getTransiting(row)" class="current-transit-left">[</span> -->
+          <span v-if="row.isSelected" class="current-transit-left">[</span>
+          <span
+            :class="getClass(row)"
+            style="cursor: pointer"
+            @click="setRowSelected(row)"
+          >
+            {{ row.satellite.cnName }}
+          </span>
+          <span v-if="row.isSelected" class="current-transit-right">]</span>
+          <!-- <span v-if="getTransiting(row)" class="current-transit-right">]</span> -->
         </template>
+        <template #duration="{ row }">{{ getTimeDesc(row) }}</template>
         <template #progress="{ row }">
           <el-progress
             :text-inside="true"
-            :stroke-width="8"
-            :percentage="row.duration"
-            :color="getColor(row.id)"
-            :class="getClass(row.id)"
+            :stroke-width="9"
+            :percentage="getPercentage(row)"
+            :class="getClass(row)"
+            :color="getColor(row)"
           ></el-progress>
         </template>
         <template #detail="{ row }">
-          <svg class="icon detail-icon" fill="currentColor" aria-hidden="true">
-            <use xlink:href="#icondaochu1024-14" @click="getDetail(row)" />
-          </svg>
+          <el-button type="text" @click="getDetail(row)">
+            <svg class="icon detail-icon" fill="currentColor" aria-hidden="true">
+              <use xlink:href="#icondaochu1024-14" />
+            </svg>
+          </el-button>
         </template>
       </vxe-grid>
     </div>
+    <details-dialog ref="detailsDialog" />
   </div>
 </template>
 
 <script>
+import $ from 'jquery'
+import TelemetryPlanModel from 'api/sat-basic/TelemetryPlanModel'
+import moment from 'moment'
+import DetailsDialog from './DetailsDialog.vue'
+
 export default {
-  components: {},
+  components: { DetailsDialog },
   data() {
     return {
       titlePrefixUrl: require('images/bigScreen/title-prefix.png'),
-      value: '',
+      value: '1',
       options: [
         {
           value: '1',
-          label: '任务类型1',
-        },
-        {
-          value: '2',
-          label: '任务类型2',
+          label: '测控任务',
         },
       ],
       gridOptions: {
@@ -73,7 +86,7 @@ export default {
         border: 'outer',
         align: 'center',
         round: true,
-        maxHeight: '100%',
+        height: '100%',
         showHeaderOverflow: true,
         columns: [
           {
@@ -86,15 +99,26 @@ export default {
           {
             field: 'name',
             title: '卫星',
-            className: 'white-front',
+            width: 110,
+            className: 'white-front sat-name',
             slots: {
               default: 'satName',
             },
           },
-          { field: 'timeStart', title: '计划开始时间' },
-          { field: 'timeEnd', title: '计划结束时间' },
-          { field: 'station', title: '地面站' },
-          { field: 'duration', title: '距离过境' },
+          {
+            field: 'scheduledStartTime',
+            title: '计划开始时间',
+            className: 'transiting',
+          },
+          { field: 'scheduledEndTime', title: '计划结束时间' },
+          { field: 'stationInfo', title: '地面站' },
+          {
+            field: 'duration',
+            title: '距离过境',
+            slots: {
+              default: 'duration',
+            },
+          },
           {
             field: 'progress',
             title: '进度条',
@@ -105,45 +129,211 @@ export default {
           {
             field: 'detail',
             title: '圈次详情',
+            width: 100,
             slots: {
               default: 'detail',
             },
           },
         ],
-        data: Array.from({ length: 20 }).map((_, index) => {
-          return {
-            id: 10001 + index,
-            name: '海南02星',
-            timeStart: '2022-10-03 09:08:09',
-            timeEnd: '2022-10-03 09:08:09',
-            station: '驭星-精河',
-            duration: index > 2 ? 0 : Math.floor(30 + Math.random() * 50),
-          }
-        }),
+        data: [],
       },
-      statusColorMap: {
-        normal: '#18fef0',
-        warning: 'ffc300',
-        error: '#ffffff',
-      },
+      isAutoFocus: true, // 是否自动聚焦
+      autoFocusTimeoutId: null, // 自动启用聚焦功能的定时器
+      isExit: false,
+      selectedRow: null, // 选中的卫星所在行
     }
   },
-  async created() {},
-  methods: {
-    getColor(id) {
-      if (id === 10003) {
-        return this.statusColorMap.error
-      } else {
-        return this.statusColorMap.normal
+  async created() {
+    /* 获取圈次信息统计 */
+    this.getTelemetryPlanTotal()
+  },
+  mounted() {
+    this.scrollToRow()
+    this.smartSuspendAutoFocus()
+  },
+  beforeDestroy() {
+    this.isExit = true
+  },
+  computed: {
+    /**
+     * 获取已过境/未过境时间
+     */
+    getTimeDesc() {
+      return (row) => {
+        if (row.betweenMinutes < 0) {
+          return `超时未过境`
+        }
+
+        if (row.actualEndTime) {
+          return `已过境${row.betweenMinutes}分钟`
+        } else if (row.actualStartTime) {
+          return '正在过境'
+        } else {
+          return `距离过境${row.betweenMinutes}分钟`
+        }
       }
     },
-    getClass(id) {
-      if (id > 10003) {
-        return 'no-transit'
+    /**
+     * 是否正在过境
+     */
+    getTransiting() {
+      return (row) => {
+        if (row.betweenMinutes < 0) {
+          return true
+        }
+        if (row.betweenMinutes > 0 && !row.actualEndTime && row.actualStartTime) {
+          return true
+        }
+      }
+    },
+    getClass() {
+      return (row) => {
+        if (row.betweenMinutes < 0) {
+          return 'overtime-transit'
+        }
+        if (!row.actualEndTime && row.actualStartTime) {
+          return 'transiting'
+        } else if (!row.actualEndTime && !row.actualStartTime) {
+          return 'no-transit'
+        }
+      }
+    },
+  },
+  methods: {
+    async getTelemetryPlanTotal() {
+      while (!this.isExit) {
+        const promise = await TelemetryPlanModel.getTelemetryPlanTotal(true)
+        if (promise?.data?.status) {
+          this.gridOptions.data = promise.data.info.planList
+          this.gridOptions.data?.forEach((e) => {
+            if (!this.selectedRow) {
+              /* 初始化时，默认选中正在过境的卫星，如果没有就选择即将过境的卫星 */
+              if (e.betweenMinutes > 0 && !e.actualEndTime) {
+                this.selectedRow = e
+                e.isSelected = true
+                this.$EventBus.$emit('setSelectedSatellite', e)
+              }
+            } else {
+              /* 如果已经选择卫星 */
+              if (e.id === this.selectedRow.id) {
+                e.isSelected = true
+              } else {
+                e.isSelected = false
+              }
+            }
+          })
+        }
+        await this.$threadUtil.sleep(1000 * 30)
+      }
+    },
+    /**
+     * 设置当前被选中的行
+     */
+    setRowSelected(row) {
+      this.selectedRow = row
+      this.$EventBus.$emit('setSelectedSatellite', row)
+      this.gridOptions.data.forEach((e) => {
+        if (e.id === row.id) {
+          e.isSelected = true
+        } else {
+          e.isSelected = false
+        }
+      })
+      this.$refs.vxeGridRef.reloadData(this.gridOptions.data)
+    },
+    /**
+     * 获取百分比
+     */
+    getPercentage(row) {
+      if (row.betweenMinutes < 0) {
+        return 0
+      }
+      if (row.actualEndTime) {
+        return 100
+      } else if (row.actualStartTime) {
+        const actualStartTimeStamp = moment(row.actualStartTime)
+        const actualTimeDiff = moment().diff(actualStartTimeStamp, 'seconds')
+        const scheduledStartTimeStamp = moment(row.scheduledStartTime)
+        const scheduledEndTimeStamp = moment(row.scheduledEndTime)
+        const scheduleTimeDiff = scheduledEndTimeStamp.diff(
+          scheduledStartTimeStamp,
+          'seconds'
+        )
+        const percentage = Math.floor((actualTimeDiff / scheduleTimeDiff) * 100)
+        if (percentage > 100) {
+          return 100
+        } else if (percentage > 0) {
+          return percentage
+        } else {
+          return 0
+        }
+      } else {
+        return 0
+      }
+    },
+    getColor(row) {
+      if (row.actualEndTime) {
+        return '#18fef0'
+      } else {
+        return '#ffffff'
       }
     },
     getDetail(row) {
-      console.log(row)
+      this.$refs.detailsDialog.showDialog(row)
+    },
+    /**
+     *  自动聚焦到正在过境（或未过境）上方2行
+     */
+    async scrollToRow() {
+      while (true) {
+        if (this.isExit) {
+          break
+        }
+        if (this.isAutoFocus) {
+          /* 获取表格行高 */
+          const rowHeight = $('tr')[0]?.offsetHeight
+          if (!rowHeight) {
+            await this.$threadUtil.sleep(300)
+            continue
+          }
+          const findIndex = this.gridOptions.data?.findIndex((row) => {
+            if (row.betweenMinutes < 0) {
+              return false
+            }
+            if (!row.actualEndTime) {
+              return true
+            }
+          })
+          this.$refs.vxeGridRef?.scrollTo(0, rowHeight * (findIndex - 2))
+        }
+        await this.$threadUtil.sleep(1000 * 10)
+      }
+    },
+    /**
+     * 鼠标滚动发送进度栏时自动暂停
+     */
+    smartSuspendAutoFocus() {
+      $('.vxe-grid')[0].addEventListener('wheel', () => {
+        this.isAutoFocus = false
+        if (this.autoFocusTimeoutId) {
+          /* 暂停自动聚焦 */
+          clearInterval(this.autoFocusTimeoutId)
+          this.autoFocusTimeoutId = null
+        }
+        /* 开始自动聚焦启用计时器 */
+        this.autoFocusTimeoutId = setTimeout(() => {
+          /* 启用自动聚焦 */
+          this.isAutoFocus = true
+        }, 3000)
+      })
+    },
+    /**
+     * 获取行样式, 设置正在过境的行
+     */
+    getRowClassName({ row }) {
+      if (row.betweenMinutes > 0 && !row.actualEndTime && row.actualStartTime) {
+        return 'transiting-row'
+      }
     },
   },
 }
@@ -182,7 +372,8 @@ export default {
     }
   }
   /* 进度条 */
-  .no-transit {
+  .no-transit,
+  .overtime-transit {
     /deep/.el-progress-bar__innerText {
       font-size: 12px;
       transform: scale(0.75);
@@ -219,19 +410,25 @@ export default {
         margin-left: 10px;
       }
     }
-
     .current-transit-left,
     .current-transit-right {
+      position: absolute;
       color: #18fefe;
       font-size: 24px;
       font-family: serif;
       line-height: 24px;
-      position: relative;
-      margin-right: 6px;
-      top: 3px;
+    }
+    .current-transit-left {
+      top: 10px;
+      left: -2px;
     }
     .current-transit-right {
-      margin-left: 6px;
+      top: 10px;
+      right: -2px;
+    }
+    /deep/.transiting-row {
+      height: 40px;
+      background-color: rgba($color: #fff, $alpha: 0.1) !important;
     }
   }
   /*滚动条整体部分*/
@@ -243,6 +440,9 @@ export default {
   .mytable-scrollbar ::-webkit-scrollbar-thumb {
     border-radius: 5px 0 0 5px;
     background-color: #6cc3c5;
+    &:hover {
+      background: #8bf1f3;
+    }
   }
   /*边角，即两个滚动条的交汇处*/
   .mytable-scrollbar ::-webkit-scrollbar-corner {
@@ -295,6 +495,9 @@ export default {
   }
   /deep/.vxe-table--render-default {
     color: #a1a1a1;
+  }
+  .el-button--text {
+    color: #c4c4c4;
   }
   .detail-icon {
     width: 30px;
