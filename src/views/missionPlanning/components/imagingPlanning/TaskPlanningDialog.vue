@@ -65,6 +65,7 @@
             <el-tag type="success">{{ row.targetProvider.name }}</el-tag>
           </template>
         </u-table-column>
+        <u-table-column align="center" label="圈号" prop="periodNum" min-width="70"/>
         <u-table-column align="center" label="地面站名称" prop="targetName" min-width="100"/>
         <u-table-column align="center" label="开始时间" prop="startTime" min-width="135"/>
         <u-table-column align="center" label="结束时间" prop="endTime" min-width="135"/>
@@ -175,7 +176,7 @@ export default {
         orbit
       } = this.condition
       let promise = await OrekitModel.analyseStationVisibility(stations,
-        taskTime[0], taskTime[1], orbit.data.tleLine1, orbit.data.tleLine2)
+        taskTime[0], taskTime[1], orbit.data.tleLine1, orbit.data.tleLine2, this.satellite.id)
       if (!promise.data.status) {
         this.$toastUtil.showErrorMessage(`数传可见性分析异常，原因：${promise.data.msg}`)
         return

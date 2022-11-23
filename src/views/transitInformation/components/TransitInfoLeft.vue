@@ -332,7 +332,7 @@ export default {
      */
     getRowClassName({ row }) {
       if (row.betweenMinutes > 0 && !row.actualEndTime && row.actualStartTime) {
-        return true
+        return 'transiting-row'
       }
     },
   },

@@ -114,7 +114,7 @@ export default {
         case 1:
         case 2:
           promise = await OrekitModel.analyseStationVisibility(selectedData
-            , this.taskTime[0], this.taskTime[1], this.orbit.data.tleLine1, this.orbit.data.tleLine2)
+            , this.taskTime[0], this.taskTime[1], this.orbit.data.tleLine1, this.orbit.data.tleLine2, this.satellite.id)
           break
         default:
           this.$toastUtil.showMessage('暂不支持此类型轨道可见性分析', 'error')

@@ -80,7 +80,6 @@ export default {
       const res = await WeatherModel.getWeatherInfo()
       if (res?.data?.status) {
         this.weather = res.data.info || {}
-        console.log(this.weather)
       }
     },
   },
