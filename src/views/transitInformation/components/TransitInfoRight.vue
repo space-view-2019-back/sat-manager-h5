@@ -25,7 +25,7 @@
       <!-- 实时遥测帧柱状图 -->
       <div class="chart">
         <div class="chart-status">
-          <div class="locking-icon"></div>
+          <div class="locking-icon" :class="{ 'is-lock': !isLock }"></div>
           <span>上行锁定</span>
         </div>
         <RealTimeFrame class="real-time-frame" :currentPlan="currentPlan" />
@@ -47,6 +47,7 @@
 import RealTimeFrame from './RealTimeFrame.vue'
 import InstructionQueue from './InstructionQueue.vue'
 import TcpServerModel from 'api/sat-information/TcpServerModel'
+import SatelliteModel from 'api/sat-basic/SatelliteModel'
 import { uniqBy } from 'lodash'
 
 export default {
@@ -126,11 +127,20 @@ export default {
       satFilters: [], // 卫星过滤条件
       isActiveSort: false, // 是否激活排序
       id: '',
+      timer: null,
+      isLock: true,
     }
   },
   mounted() {
     /* 获取授权卫星列表 */
     this.getListTcpServer()
+
+    /* 上行状态 */
+    window.clearInterval(this.timer)
+    this.timer = setInterval(() => {
+      this.getUpStatus(this.currentPlan?.satelliteId)
+    }, 1000)
+
     /* 监听被选中的卫星 */
     this.$EventBus.$on('setSelectedSatellite', (currentPlan) => {
       /* 对表格进行排序，当前卫星在前，其余在后 */
@@ -138,13 +148,28 @@ export default {
       this.satFilters = []
       this.setTableSort(currentPlan.satelliteId)
       this.currentPlan = currentPlan
+      window.clearInterval(this.timer)
+      this.timer = setInterval(() => {
+        this.getUpStatus(currentPlan.satelliteId)
+      }, 1000)
     })
   },
   beforeDestroy() {
+   window.clearInterval(this.timer)
     this.isExit = true
     this.$EventBus.$off('setSelectedSatellite')
   },
   methods: {
+    /**
+     * 获取上行锁定状态
+     */
+    async getUpStatus(satelliteId) {
+      if (!satelliteId) return
+      const res = await SatelliteModel.getUpStatus(satelliteId)
+      if (res.data.status) {
+        this.isLock = res.data.info
+      }
+    },
     /**
      * 获取授权卫星列表
      */
@@ -200,9 +225,6 @@ export default {
      */
     async filterVisible(e) {
       /* filter面板打开 */
-      console.log(e)
-      console.log(e?.filterList[0]?.values)
-
       if (e.visible) {
         this.isExit = true
       } else {
@@ -416,6 +438,9 @@ export default {
           height: 16px;
           border-radius: 50%;
           background-color: #ff2727;
+        }
+        .is-lock {
+          background-color: #64da2a;
         }
         span {
           margin-left: 7px;
