@@ -54,8 +54,6 @@ export default {
   data() {
     return {
       titlePrefixUrl: require('images/bigScreen/title-prefix.png'),
-      redCircleUrl: require('images/bigScreen/red-circle.png'),
-      greenCircleUrl: require('images/bigScreen/green-circle.png'),
       gridOptions: {
         class: 'mytable-scrollbar',
         resizable: true,
