@@ -356,16 +356,16 @@ export default {
      * 跳转到单星详情页面
      */
     goSingleSatellitePage(e) {
-      let currentCzml = []
-      currentCzml.push(this.czml[0])
-      this.czml.forEach((v) => {
-        if (v.id === e.pickedFeature.id.id) {
-          currentCzml.push(v)
-        }
-      })
-      store.commit('monitorCenter/SET_CURRENT_CZML', currentCzml)
-      this.$storageUtil.setLocalStorage('czml', currentCzml)
-      this.$router.push('/satelliteInformation')
+      // let currentCzml = []
+      // currentCzml.push(this.czml[0])
+      // this.czml.forEach((v) => {
+      //   if (v.id === e.pickedFeature.id.id) {
+      //     currentCzml.push(v)
+      //   }
+      // })
+      // store.commit('monitorCenter/SET_CURRENT_CZML', currentCzml)
+      // this.$storageUtil.setLocalStorage('czml', currentCzml)
+      // this.$router.push('/satelliteInformation')
     },
   },
   watch: {
