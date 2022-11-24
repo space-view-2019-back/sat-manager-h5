@@ -25,7 +25,7 @@
       <!-- 实时遥测帧柱状图 -->
       <div class="chart">
         <div class="chart-status">
-          <div class="locking-icon" :class="{ 'is-lock': !isLock }"></div>
+          <div class="locking-icon" :class="{ 'is-lock': isLock }"></div>
           <span>上行锁定</span>
         </div>
         <RealTimeFrame class="real-time-frame" :currentPlan="currentPlan" />
@@ -128,7 +128,7 @@ export default {
       isActiveSort: false, // 是否激活排序
       id: '',
       timer: null,
-      isLock: true,
+      isLock: false,
     }
   },
   mounted() {
