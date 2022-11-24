@@ -3,6 +3,7 @@
     <div class="title-box-content">
       <img :src="imgUrl" alt="" />
       <span>{{ title }}</span>
+      <slot></slot>
     </div>
     <div class="bottom-start"></div>
     <div class="bottom-center"></div>
