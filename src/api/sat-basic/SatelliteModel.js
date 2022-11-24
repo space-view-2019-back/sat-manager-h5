@@ -206,8 +206,10 @@ export default {
   /**
    *  卫星上行状态
    */
-  getUpStatus () {
-    return axios.get(`${urlPath}/sat-basic/satellite/getUpStatus`)
+  getUpStatus (satelliteId) {
+    return axios.get(`${urlPath}/sat-basic/satellite/getUpStatus`, {
+      satelliteId
+    })
   },
   /**
    * 获取卫星授权列表
