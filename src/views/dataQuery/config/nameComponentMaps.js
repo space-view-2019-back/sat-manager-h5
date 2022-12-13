@@ -1,0 +1,139 @@
+/**
+ * searchBar组件中各按钮显示隐藏映射表
+ */
+export const nameComponentMaps = {
+  参数查询: {
+    id: 1,
+    name: '参数查询',
+    abbrName: '参数',
+    isShowSatellite: true, // 型号卫星
+    isShowTime: true, // 入库时间
+    isShowTelemetryType: true, // 实时/延时
+    isShowAssociatedInstruction: true, // 关联指令信息
+    isShowQuery: true, // 查询
+    isShowChartQuery: true, // 曲线查询
+    isShowExport: true, // 数据导出
+    exportConfig: [
+      {
+        name: 'seq',
+        label: '序号',
+        disabled: true,
+        defaultValue: true,
+      },
+      {
+        name: 'satellite',
+        label: '所属星',
+        disabled: true,
+        defaultValue: true,
+      },
+      {
+        name: 'warehousingTime',
+        label: '入库时间',
+        disabled: true,
+        defaultValue: true,
+      },
+      {
+        name: 'onboardTime',
+        label: '星上时间',
+        disabled: false,
+        defaultValue: false,
+      },
+      {
+        name: 'frameLength',
+        label: '帧长度',
+        disabled: false,
+        defaultValue: false,
+      },
+      {
+        name: 'frameData',
+        label: '帧数据',
+        disabled: false,
+        defaultValue: false,
+      },
+      {
+        name: 'describe',
+        label: '包描述',
+        disabled: false,
+        defaultValue: false,
+      },
+      {
+        name: 'package',
+        label: '包数据',
+        disabled: false,
+        defaultValue: false,
+      },
+    ],
+    tableComponentName: 'ParamTable',
+  },
+  指令查询: {
+    id: 2,
+    name: '指令查询',
+    abbrName: '指令',
+    isShowSatellite: true, // 型号卫星
+    isShowCommonSelect: true, // 公用选择器
+    isShowTime: true, // 入库时间
+    isShowQuery: true, // 查询
+    isShowExport: true, // 数据导出
+    tableComponentName: 'PackageTable',
+  },
+  帧查询: {
+    id: 3,
+    name: '帧查询',
+    abbrName: '帧',
+    isShowSatellite: true, // 型号卫星
+    isShowTime: true, // 入库时间
+    isShowTelemetryType: true, // 实时/延时
+    isShowQueryOptions: true, // 查询选项
+    isShowQuery: true, // 查询
+    isShowExport: true, // 数据导出
+    tableComponentName: 'FrameTable',
+  },
+  包查询: {
+    id: 4,
+    name: '包查询',
+    abbrName: '遥测包',
+    isShowSatellite: true, // 型号卫星
+    isShowCommonSelect: true, // 公用选择器
+    isShowTime: true, // 入库时间
+    isShowTelemetryType: true, // 实时/延时
+    isShowQuery: true, // 查询
+    isShowExport: true, // 数据导出
+    getListFn: 'getStyleBatchSateliteList',
+    tableComponentName: 'PackageTable',
+  },
+  参数关联查询: {
+    id: 5,
+    name: '参数关联查询',
+    abbrName: '参数',
+    isShowSatellite: true, // 型号卫星
+    isShowCommonSelect: true, // 公用选择器
+    isShowTime: true, // 入库时间
+    isShowAssociatedSeconds: true, //关联秒值
+    isShowTelemetryType: true, // 实时/延时
+    isShowQuery: true, // 查询
+    isShowExport: true, // 数据导出
+    tableComponentName: 'ParamAssociationTable',
+  },
+  指令关联查询: {
+    id: 6,
+    name: '指令关联查询',
+    abbrName: '指令',
+    isShowSatellite: true, // 型号卫星
+    isShowCommonSelect: true, // 公用选择器
+    isShowTime: true, // 入库时间
+    isShowTelemetryType: true, // 实时/延时
+    isShowQuery: true, // 查询
+    isShowExport: true, // 数据导出
+    tableComponentName: 'InsAssociationTable',
+  },
+  xxxx: {
+    id: 7,
+    name: 'xxxx',
+    abbrName: 'xx',
+  },
+  yyyy: {
+    id: 8,
+    name: 'yyyy',
+    abbrName: 'yy',
+  },
+}

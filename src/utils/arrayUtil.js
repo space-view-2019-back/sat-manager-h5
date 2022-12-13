@@ -100,5 +100,22 @@ export default {
       }
     }
     return treeList
-  }
+  },
+  /**
+   * 获取数据差集
+   * 返回arr1中在arr2中不存在的元素
+   * 如arr1:[1, 2, 3], arr2:[2, 3], 返回结果[1] 
+   */
+   arrayDiff(arr1, arr2) {
+    if (!Array.isArray(arr1) || !Array.isArray(arr2)) return
+    let set1 = new Set(arr1)
+    let set2 = new Set(arr2)
+    let subset = []
+    for (let item of set1) {
+      if (!set2.has(item)) {
+        subset.push(item)
+      }
+    }
+    return subset
+  },
 }

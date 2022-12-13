@@ -22,7 +22,7 @@ export default {
     }
   },
   created () {
-    this.keepAlive()
+    // this.keepAlive()
   },
   beforeDestroy () {
     // console.log(`${this.pageName}页面,已进行销毁!`)
