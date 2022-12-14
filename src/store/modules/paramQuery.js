@@ -11,6 +11,7 @@ export default {
       state.satellite = satellite
     },
     SET_SEARCH_CONDITION: (state, searchCondition) => {
+      console.log(state.searchCondition, 'state.searchCondition');
       state.searchCondition = searchCondition
     },
     SET_DISPLAY_TYPE: (state, displayType) => {

@@ -11,6 +11,12 @@ export default {
   getStyleBatchSateliteList() {
     return axios.get(`${urlPath}/sat-ait/basic/getStyleBatchSateliteList`)
   },
+  getCmdList(satelliteId) {
+    return axios.postJson(`${urlPath}/sat-ait/basic/getCmdList`, {
+      satelliteIdList: [satelliteId]
+    })
+  },
+  // /sat-ait/basic/getCmdList
   /**
    * 包列表
    * @param { Array<String> } satelliteIdList 卫星id
