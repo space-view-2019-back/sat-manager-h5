@@ -153,27 +153,58 @@ export default {
       checkedSum: 0,
       leafKeys: [],
       selectedLeafKeys: [],
+
+      treeAll: [], // 完整的树
+      keys: [],
+      checkSatelliteId: "",
     };
   },
   methods: {
     setIsSatelite(data) {
       data.forEach((item) => {
-        item.isSatelite = true;
         if (item.children.length) {
+          item.disabled = true;
           this.setIsSatelite(item.children);
+        } else {
+          item.isSatelite = true;
         }
       });
       return;
     },
 
+    setParentId(data, id) {
+      if (data.length) {
+        data.forEach((item) => {
+          item.parentId = id;
+          if (item.children.length) {
+            this.setParentId(item.children, id);
+          }
+        });
+      }
+      return data;
+    },
+
+    setNode(data, id, info) {
+      data.forEach((item) => {
+        if (item.id !== id && item.children.length) {
+          this.setNode(item.children, id, info);
+        }
+        if (item.id == id) {
+          item.children = JSON.parse(
+            JSON.stringify(this.setParentId(info, id))
+          );
+        }
+      });
+    },
+
     // 懒加载
     async loadNode(node, resolve) {
-      console.log(node, "node");
       if (!node.data) {
         const res = await BasicModel.getStyleBatchSateliteList();
         const { info, status } = res.data;
         if (status) {
           this.setIsSatelite(info);
+          this.treeAll = JSON.parse(JSON.stringify(info));
           return resolve(info);
         }
       }
@@ -182,6 +213,14 @@ export default {
         const res = await BasicModel.getCmdList(node.data.id);
         const { info, status } = res.data;
         if (status) {
+          this.treeAll.forEach((item) => {
+            if (item.id !== node.data.id && item.children.length) {
+              this.setNode(item.children, node.data.id, info);
+            }
+            // if (item.id == node.data.id) {
+            //   this.node = item;
+            // }
+          });
           return resolve(info);
         }
       }
@@ -190,7 +229,7 @@ export default {
         return resolve(node.data?.children);
       }
 
-      resolve([])
+      resolve([]);
     },
     /**
      * 初始化tree
@@ -206,15 +245,92 @@ export default {
      * 点击一级tree的checkbox事件
      */
     handleTreeCheck(data, checked) {
-      console.log(data, checked);
-      this.$refs.tree.setCheckedKeys([]);
+      // this.$refs.tree.setCheckedKeys([]);
       let keys = [data.id];
-      this.$refs.tree.setCheckedKeys(keys);
-      /* 根据key获取选中的数据结构, 赋值给subTree */
-      this.subTreeData = this.getCheckedTree(this.treeData, keys);
+      let currentKeys;
+      console.log(data, checked);
+
+      // 当前选择的数据是否已经存在
+      if (this.keys.includes(data.id)) {
+        currentKeys = checked.checkedKeys;
+      }
+
+      // 卫星排他事件
+      // 先去找直接选中的卫星
+      let checkSateliteIds = checked.checkedNodes
+        .filter((node) => {
+          return node.isSatelite;
+        })
+        .map((node) => node.id);
+
+      // 再去没有直接选中的查找
+      checkSateliteIds.push(
+        ...checked.halfCheckedNodes
+          .filter((node) => {
+            return node.isSatelite;
+          })
+          .map((node) => node.id)
+      );
+
+      let currentSateliteId = this.checkSatelliteId;
+      // 还没没有选中卫星时直接拿第一个
+      if (!this.checkSatelliteId) {
+        currentSateliteId = checkSateliteIds[0];
+      } else if (checkSateliteIds.length > 1) {
+        // 去除旧的
+        currentSateliteId = checkSateliteIds.filter(
+          (item) => item !== this.checkSatelliteId
+        )[0];
+      }
+
+      if (currentSateliteId !== this.checkSatelliteId) {
+        if (this.checkSatelliteId && !currentSateliteId) {
+          currentKeys = checked.checkedKeys;
+        } else {
+          currentKeys = keys;
+        }
+        this.checkSatelliteId = currentSateliteId;
+      }
+
+      this.$refs.tree.setCheckedKeys(currentKeys || checked.checkedKeys);
+      this.keys = currentKeys || checked.checkedKeys;
+      // this.$refs.tree.setCheckedKeys(currentKeys || keys);
+      // /* 根据key获取选中的数据结构, 赋值给subTree */
+      // // this.subTreeData = this.getCheckedTree(this.treeData, keys);
+      // this.subTreeData = this.getCheckedTree2(checked);
       /* 获取subTreeData叶子节点列表 */
-      this.subTreeLeaf = this.getTreeLeafKeys(this.subTreeData, "id");
+      // this.subTreeLeaf = this.getTreeLeafKeys(this.subTreeData, "id");
       // this.$refs.treeResult.setCheckedKeys(this.checkedKeys)
+    },
+
+    getCheckedTree2(checked) {
+      const tree = [];
+      const setChildren = (data, info) => {
+        if (!data.length) {
+          data.push({ ...info, children: [] });
+        } else {
+          data.forEach((item) => {
+            if (!item.children.length) {
+              item.children.push({ ...info, children: [] });
+            } else {
+              setChildren(item.children, info);
+            }
+          });
+        }
+      };
+      checked.halfCheckedNodes.forEach((item) => {
+        if (tree.length) {
+          setChildren(tree[0].children, item);
+        }
+
+        if (!tree.length) {
+          tree.push({ ...item, children: [] });
+        }
+      });
+      setTimeout(() => {
+        console.log(checked);
+      }, 1000);
+      return tree;
     },
     /**
      * 处理参数选择多选
@@ -406,7 +522,7 @@ export default {
       margin-left: -1px;
       .el-table-scroll {
         height: calc(100% - 76px);
-        // width: 226px;  
+        // width: 226px;
         overflow: auto;
       }
       .title {
