@@ -8,6 +8,7 @@ import 'nprogress/nprogress.css'
 const whiteList = ['/login', '/404', '/register', '/bigScreen'] // 白名单,不需要登录的路由
 
 router.beforeEach(async (to, from, next) => {
+  
   /* 进度条显示 */
   NProgress.start()
 

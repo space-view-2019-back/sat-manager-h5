@@ -11,7 +11,7 @@
           <svg class="icon" aria-hidden="true">
             <use xlink:href="#iconqiehuan" />
           </svg>
-          {{ isInOrbit ? "在轨" : "测试" }}
+          {{ isInOrbit ? '在轨' : '测试' }}
         </div>
       </template>
     </FunctionPageHeader>
@@ -26,9 +26,9 @@
 
     <ToolBar rightAlign="right" id="data-query-ToolBar">
       <div slot="right">
-        <el-button @click="showCurveGrouping" v-if="comName === 'ParamTable'"
-          >分组</el-button
-        >
+        <el-button @click="showCurveGrouping" v-if="comName === 'ParamTable'">
+          分组
+        </el-button>
       </div>
     </ToolBar>
 
@@ -72,18 +72,22 @@
 </template>
 
 <script>
-import FunctionPageHeader from "components/FunctionPageHeader";
-import SearchBar from "./components/SearchBar";
-import ParamQueryTable from "./components/ParamQueryTable";
-import ParamQueryChart from "./components/ParamQueryChart";
-import ParamQueryExport from "./components/ParamQueryExport";
-import DataExportDialog from "./components/DataExportDialog";
-import ResultTable from "./components/ResultTable";
-import ParamTable from "./components/ParamTable";
-import PackageTable from "./components/PackageTable";
-import InstructionTable from "./components/InstructionTable";
-import { nameComponentMaps } from "./config/nameComponentMaps";
-import store from "store/store";
+import { mapState } from 'vuex'
+import FunctionPageHeader from 'components/FunctionPageHeader'
+import SearchBar from './components/SearchBar'
+import ParamQueryTable from './components/ParamQueryTable'
+import ParamQueryChart from './components/ParamQueryChart'
+import ParamQueryExport from './components/ParamQueryExport'
+import DataExportDialog from './components/DataExportDialog'
+import ResultTable from './components/ResultTable'
+import ParamTable from './components/ParamTable'
+import PackageTable from './components/PackageTable'
+import InstructionTable from './components/InstructionTable'
+import { nameComponentMaps } from './config/nameComponentMaps'
+import OrderRelevance from './components/OrderRelevance'
+import ToolBar from './components/ToolBar'
+import CurveGroupingModal from './components/CurveGroupingModal'
+import store from 'store/store'
 
 export default {
   components: {
@@ -98,7 +102,6 @@ export default {
     InstructionTable,
     DataExportDialog,
     ParamTable,
-    Pagination,
     CurveGroupingModal,
     ToolBar,
     OrderRelevance,
@@ -107,57 +110,57 @@ export default {
     return {
       pageHeight: 0,
       selected: {},
-      compName: "",
+      compName: '',
       isInOrbit: true,
-      comName: "",
+      comName: '',
       tabNamesMaps: {
-        数据查询: ["参数查询"],
-        数据统计: ["xxxx", "yyyy"],
+        数据查询: ['参数查询'],
+        数据统计: ['xxxx', 'yyyy'],
       },
       curveGroupingVisible: false,
-    };
+    }
   },
   mounted() {
-    this.onPageHeaderHeightChange(1);
+    this.onPageHeaderHeightChange(1)
   },
   methods: {
     showCurveGrouping() {
-      this.curveGroupingVisible = true;
+      this.curveGroupingVisible = true
     },
     tableComponentName(name) {
-      this.comName = name;
-      console.log(this.comName, "this.comName");
+      this.comName = name
+      console.log(this.comName, 'this.comName')
     },
     onNameChange(value) {
-      this.selected = value;
-      this.$set(this.selected, "isInOrbit", this.isInOrbit);
-      this.compName = nameComponentMaps[value.name].tableComponentName;
+      this.selected = value
+      this.$set(this.selected, 'isInOrbit', this.isInOrbit)
+      this.compName = nameComponentMaps[value.name].tableComponentName
     },
     onPageHeaderHeightChange(height) {
-      this.pageHeight = height;
+      this.pageHeight = height
     },
     /**
      * value: true-在轨 false-测试
      */
     changeSwitch() {
-      this.isInOrbit = !this.isInOrbit;
+      this.isInOrbit = !this.isInOrbit
       if (this.isInOrbit) {
         this.tabNamesMaps = {
-          数据查询: ["参数查询"],
-          数据统计: ["xxxx", "yyyy"],
-        };
+          数据查询: ['参数查询'],
+          数据统计: ['xxxx', 'yyyy'],
+        }
       } else {
         this.tabNamesMaps = {
           数据查询: [
-            "参数查询",
-            "指令查询",
-            "帧查询",
-            "包查询",
-            "参数关联查询",
-            "指令关联查询",
+            '参数查询',
+            '指令查询',
+            '帧查询',
+            '包查询',
+            '参数关联查询',
+            '指令关联查询',
           ],
-          数据统计: ["xxxx", "yyyy"],
-        };
+          数据统计: ['xxxx', 'yyyy'],
+        }
       }
     },
   },
@@ -167,39 +170,36 @@ export default {
     }),
     checkStyle() {
       return {
-        "--page-header-height": this.pageHeight + "px",
-      };
+        '--page-header-height': this.pageHeight + 'px',
+      }
     },
     containerHeight() {
       let SearchBarHeight =
-        document.getElementById("data-query-SearchBar")?.clientHeight || 0;
+        document.getElementById('data-query-SearchBar')?.clientHeight || 0
 
-      let ToolBarHeight =
-        document.getElementById("data-query-ToolBar")?.clientHeight || 0;
+      let ToolBarHeight = document.getElementById('data-query-ToolBar')?.clientHeight || 0
 
-      let mainHeight = document.querySelector(".el-main")?.clientHeight || 0;
-      return (
-        mainHeight - ToolBarHeight - SearchBarHeight - this.pageHeight - 50
-      );
+      let mainHeight = document.querySelector('.el-main')?.clientHeight || 0
+      return mainHeight - ToolBarHeight - SearchBarHeight - this.pageHeight - 50
     },
     componentProps() {
-      let currentSelectProps = {};
+      let currentSelectProps = {}
       switch (this.comName) {
-        case "ParamTable":
+        case 'ParamTable':
           currentSelectProps = {
             height: this.containerHeight,
-          };
-          break;
-        case "B":
-          currentSelectProps = {};
-          break;
+          }
+          break
+        case 'B':
+          currentSelectProps = {}
+          break
       }
       return {
         currentSelectProps,
-      };
+      }
     },
   },
-};
+}
 </script>
 
 <style rel="stylesheet/scss" lang="scss" scoped>
@@ -243,11 +243,5 @@ export default {
 .table {
   position: relative;
   width: 100%;
-}
-.pagination {
-  position: fixed;
-  bottom: 10px;
-  right: 0;
-  width: 93%;
 }
 </style>

@@ -2,12 +2,12 @@
   <div v-if="displayType === 'table'">
     <vxe-grid
       size="small"
-      ref="paramTable"
+      ref="paramDataTable"
       :height="height"
       show-overflow="tooltip"
       show-header-overflow="tooltip"
       class="data-table"
-      v-loading.body="isLoading"
+      v-loading.body="loading"
       element-loading-background="rgba(255, 255, 255, 0.8)"
       element-loading-spinner="el-icon-loading"
       element-loading-text="参数查询中..."
@@ -16,18 +16,12 @@
         <vxe-pager
           background
           size="small"
-          :loading="isLoading"
+          :loading="loading"
           :current-page="tablePage.currentPage"
           :page-size="tablePage.pageSize"
           :total="tablePage.pageCount"
           align="center"
-          :layouts="[
-            'PrevPage',
-            'JumpNumber',
-            'NextPage',
-            'FullJump',
-            'PageCount',
-          ]"
+          :layouts="['PrevPage', 'JumpNumber', 'NextPage', 'FullJump', 'PageCount']"
           @page-change="handlePageChange"
         >
           <template #right>
@@ -63,6 +57,8 @@
 <script>
 import FrameDialog from './FrameDialog'
 import PackageModel from 'api/sat-ait/PackageModel'
+import aitBisesModel from 'api/sat-ait/BaiscModel'
+import { mapState } from 'vuex'
 import dateUtil from 'utils/dateUtil'
 import { cloneDeep } from 'lodash'
 
@@ -77,6 +73,10 @@ export default {
           name: '参数关联',
         }
       },
+    },
+    height: {
+      type: Number,
+      default: 0,
     },
   },
   watch: {
@@ -99,6 +99,7 @@ export default {
         flag: 48, // 48-实时 49-延时
       },
       appendTime: 30,
+      loading: false,
       timeRange: [],
       tablePage: {
         // 全部
@@ -121,30 +122,31 @@ export default {
         totalResult: 0,
         pageSize: 1,
         pageSizes: [
-          { label: "1天/页", value: 1 },
-          { label: "2天/页", value: 2 },
+          { label: '1天/页', value: 1 },
+          { label: '2天/页', value: 2 },
         ],
       },
-    };
+    }
   },
   mounted() {
-    this.$EventBus.$on('changeSatellite', (satelliteId) => {
-      console.log(satelliteId)
-    })
-    this.$EventBus.$on('changeTimeRange', (timeRange) => {
-      this.timeRange = timeRange ? [...timeRange] : []
-    })
-    this.$EventBus.$on('onParamTableQuery', (search) => {
-      this.search = search
-      this.timeRange = [...search.timeRange]
-      this.tablePage.pageSize = 1
-      this.computePageCount(this.timeRange)
-      this.executeTableQuery(1)
-    })
-    this.$EventBus.$on('updateFrame', (type) => {
-      /* type: 'preSamePackage'、'nextSamePackage'、'prePackage'、'nextPackage' */
-      this.updateFrameItem(type)
-    })
+    // this.$EventBus.$on('changeSatellite', (satelliteId) => {
+    //   console.log(satelliteId)
+    // })
+    // this.$EventBus.$on('changeTimeRange', (timeRange) => {
+    //   this.timeRange = timeRange ? [...timeRange] : []
+    // })
+    // this.$EventBus.$on('onParamTableQuery', (search) => {
+    //   this.search = search
+    //   this.timeRange = [...search.timeRange]
+    //   this.tablePage.pageSize = 1
+    //   this.computePageCount(this.timeRange)
+    //   this.executeTableQuery(1)
+    // })
+    // this.$EventBus.$on('updateFrame', (type) => {
+    //   /* type: 'preSamePackage'、'nextSamePackage'、'prePackage'、'nextPackage' */
+    //   this.updateFrameItem(type)
+    // })
+    this.executeTableQuery(1)
   },
   beforeDestroy() {
     this.$EventBus.$off('changeSatellite')
@@ -157,25 +159,22 @@ export default {
      * 页码改变事件
      */
     async handlePageChange({ currentPage }) {
-      this.computePageCount(this.timeRange);
-      this.executeTableQuery(currentPage);
+      this.computePageCount(this.timeRange)
+      this.executeTableQuery(currentPage)
     },
     /**
      * 页码大小改变
      */
     changePageSize(value) {
-      const pageSize = parseInt(value);
+      const pageSize = parseInt(value)
       if (pageSize && !isNaN(pageSize)) {
-        this.tablePage.pageSize = pageSize;
+        this.tablePage.pageSize = pageSize
       } else {
-        this.$toastUtil.showMessage(
-          "页码设置格式不规范，必须以数字开头",
-          "warning"
-        );
-        this.tablePage.pageSize = 1;
-        return;
+        this.$toastUtil.showMessage('页码设置格式不规范，必须以数字开头', 'warning')
+        this.tablePage.pageSize = 1
+        return
       }
-      this.queryByCondition(this.tablePage.currentPage);
+      this.queryByCondition(this.tablePage.currentPage)
     },
     /**
      * 生产表格列
@@ -183,11 +182,11 @@ export default {
     produceColumns() {
       if (!this.$refs.paramTable) {
         setTimeout(() => {
-          this.produceColumns();
-        }, 500);
-        return;
+          this.produceColumns()
+        }, 500)
+        return
       }
-      const cols = [];
+      const cols = []
       /* 序号列 */
       cols.push({
         title: '序号',
@@ -347,12 +346,11 @@ export default {
       } else if (type === 'nextSamePackage') {
         /* 同包前一条 */
         if (currentIndex < this.tableDataBackup.length - 1) {
-          let currentItem = this.tableDataBackup.slice(
-            currentIndex + 1,
-            this.tableDataBackup.length
-          ).find((e) => {
-            return e.codeDesc === this.currentRow.codeDesc
-          })
+          let currentItem = this.tableDataBackup
+            .slice(currentIndex + 1, this.tableDataBackup.length)
+            .find((e) => {
+              return e.codeDesc === this.currentRow.codeDesc
+            })
           if (currentItem) {
             this.currentRow = currentItem
           } else {
@@ -456,22 +454,34 @@ export default {
      * 查询
      */
     async executeTableQuery(current) {
-      console.log(current)
+      // console.log(current);
       this.produceColumns()
-      this.loading = true
-      /* 根据页码计算当前页的时间范围 */
-      const timeRange = this.computeTimeRangeByPage(current)
-      console.log(timeRange)
-      this.search.startTime = timeRange[0]
-      this.search.endTime = timeRange[1]
-      console.log(this.search)
-      this.tablePage.totalResult = 0
-      const promise = await PackageModel.getListPage(this.search)
-      if (!promise.data.status) {
-        this.$toastUtil.showMessage(`参数历史查询失败，原因：${promise.data.msg}`)
+      // this.loading = true;
+      // /* 根据页码计算当前页的时间范围 */
+      // const timeRange = this.computeTimeRangeByPage(current);
+      // console.log(timeRange);
+      // this.search.startTime = timeRange[0];
+      // this.search.endTime = timeRange[1];
+      // console.log(this.search);
+      // this.tablePage.totalResult = 0;
+      const query = {
+        paramCodeList: [
+          'PAR_8255322870671933440_BBB00001',
+          'PAR_8255322870671933440_AAA00001',
+        ],
+        startTime: '2022-11-13 00:00:00',
+        endTime: '2022-11-18 00:00:00',
+        flag: 48,
+        showInstructionInfo: true,
+      }
+      const res = await aitBisesModel.getPackageList(query)
+
+      // const res = await PackageModel.getListPage(this.search);
+      if (!res.data.status) {
+        this.$toastUtil.showMessage(`参数历史查询失败，原因：${res.data.msg}`)
         return
       }
-      let data = promise.data.info
+      let data = res.data.info
       this.tableDataBackup = data
       if (!data.length) {
         this.$toastUtil.showMessage(
@@ -518,7 +528,11 @@ export default {
       return [dateUtil.formatByDefault(startDate), dateUtil.formatByDefault(endDate)]
     },
   },
-  computed: {},
+  computed: {
+    ...mapState({
+      displayType: (state) => state.dataQuery.displayType,
+    }),
+  },
 }
 </script>
 <style rel="stylesheet/scss" lang="scss" scoped>

@@ -23,6 +23,8 @@ export const nameComponentMaps = {
     isShowAssociatedInstruction: true, // 关联指令信息
     isShowQuery: true, // 查询
     isShowChartQuery: true, // 曲线查询
+    isLazyLoading: true,
+    lazyLoadingApi: 'getCmdList',
     isShowExport: true, // 数据导出
     exportConfig: [
       {

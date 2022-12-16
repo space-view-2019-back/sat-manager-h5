@@ -3,7 +3,7 @@ import axios from "utils/http";
 import globalVariable from "utils/globalVariable";
 
 const urlPath = globalVariable.baseUrl.satManager;
-
+console.log(urlPath, 'urlPath-------------');
 export default {
   /**
    * 型号，批次，卫星列表
@@ -17,16 +17,6 @@ export default {
     });
   },
 
-  /**
-   *
-   * @param { String } satelliteId
-   * @returns
-   */
-  getCmdList(satelliteId) {
-    return axios.postJson(`${urlPath}/sat-ait/basic/getCmdList`, {
-      satelliteIdList: [satelliteId],
-    });
-  },
   /**
    * 获取当前卫星下遥测包列表
    * @param { Array<String> } satelliteIdList 卫星id
@@ -48,6 +38,6 @@ export default {
    * @param { Array<String>, startTime: string, endTime: string, flag: number, showInstructionInfo: boolean  } params 参数
    */
   getPackageList(data) {
-    return axios.postJson(`${urlPath}sat-ait/paramData/listForTable`, data);
+    return axios.postJson(`${urlPath}/sat-ait/paramData/listForTable`, data);
   },
 };
