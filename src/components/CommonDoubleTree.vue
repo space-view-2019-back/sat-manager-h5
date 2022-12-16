@@ -211,13 +211,26 @@ export default {
      * 懒加载勾选事件
      */
     handleLazyCheck(data, checked) {
-      if (data.isSatelite || data.sateliteId !== this.oldSatelliteId) {
-        // 如果点击的是卫星 或 不同卫星
+      console.log(checked)
+      if (data.isSatelite) {
         this.$refs.lazyTree.setCheckedKeys([])
-        this.$refs.lazyTree.setCheckedKeys(checked.checkedKeys)
+        if (checked.checkedKeys.length) {
+          this.$refs.lazyTree.setCheckedKeys([data.id])
+          this.checkData = this.getCheckedTree(this.treeAll, [data.id])
+        } else {
+          this.checkData = []
+        }
+        // 如果点击的是卫星
+      } else if (data.sateliteId !== this.oldSatelliteId) {
+        // 如果点击的不是卫星且是不同卫星的子节点
+        this.$refs.lazyTree.setCheckedKeys([])
+        this.$refs.lazyTree.setCheckedKeys([data.id])
+        this.checkData = this.getCheckedTree(this.treeAll, [data.id])
+      } else {
+        // 同一卫星内部点击
+        this.checkData = this.getCheckedTree(this.treeAll, checked.checkedKeys)
       }
       this.oldSatelliteId = data.sateliteId
-      this.checkData = this.getCheckedTree(this.treeAll, checked.checkedKeys)
       this.selectedLeafKeys = this.getTreeLeafKeys(this.checkData)
     },
     /**
@@ -257,11 +270,7 @@ export default {
      * 获取所有选中的叶子节key
      */
     getAllLeafCheckedKeys() {
-      if (this.isLazyLoading) {
-        return this.$refs.lazyTree?.getCheckedKeys(true)
-      } else {
-        return this.$refs.tree?.getCheckedKeys(true)
-      }
+      return this.getTreeLeafKeys(this.checkData)
     },
     /**
      * 点击右侧选中列表的回调
@@ -307,11 +316,9 @@ export default {
       if (!keysToBeDeleted.length) return
       let resultKeys = this.$arrayUtil.arrayDiff(keysAll, keysToBeDeleted)
       /* 移除所有的半选的 */
-      console.log([...resultKeys])
       this.$refs[refName].setCheckedKeys(resultKeys)
       this.checkedKeys = []
       if (this.isLazyLoading) {
-        // this.setHalfCheckedKeys('lazyTree', halfCheckedKeys)
         this.checkData = this.getCheckedTree(this.treeAll, resultKeys)
         this.selectedLeafKeys = this.getTreeLeafKeys(this.checkData)
       } else {
@@ -328,13 +335,6 @@ export default {
         this.checkData = []
         this.selectedLeafKeys = []
       }
-    },
-    /**
-     * 设置tree半选
-     */
-    setHalfCheckedKeys(refName, keys) {
-      console.log(this.$refs[refName])
-      console.log(keys)
     },
     /**
      * 获取所有叶子节点组成的key
