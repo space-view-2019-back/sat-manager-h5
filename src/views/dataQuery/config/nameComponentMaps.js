@@ -1,5 +1,16 @@
 /**
  * searchBar组件中各按钮显示隐藏映射表
+ * isShowSatellite  型号卫星
+ * isShowTime  入库时间
+ * isShowTelemetryType  实时/延时
+ * isShowAssociatedInstruction  关联指令信息
+ * isShowQuery  查询按钮
+ * isShowChartQuery  曲线查询
+ * isShowExport  数据导出
+ * tableComponentName  table组件名
+ * paramsCanBeNull  查询参数是否可为空
+ * isLazyLoading  是否为懒加载树
+ * lazyLoadingApi  懒加载树API
  */
 export const nameComponentMaps = {
   参数查询: {
@@ -74,7 +85,10 @@ export const nameComponentMaps = {
     isShowTime: true, // 入库时间
     isShowQuery: true, // 查询
     isShowExport: true, // 数据导出
-    tableComponentName: 'PackageTable',
+    paramsCanBeNull: true, //查询参数是否可为空
+    isLazyLoading: true,
+    lazyLoadingApi: 'getCmdList',
+    tableComponentName: 'InstructionTable',
   },
   帧查询: {
     id: 3,
@@ -98,7 +112,7 @@ export const nameComponentMaps = {
     isShowTelemetryType: true, // 实时/延时
     isShowQuery: true, // 查询
     isShowExport: true, // 数据导出
-    getListFn: 'getStyleBatchSateliteList',
+    getListApi: 'getPackageTree',
     tableComponentName: 'PackageTable',
   },
   参数关联查询: {

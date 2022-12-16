@@ -3,7 +3,7 @@
     <div class="title">{{ title }}选择</div>
     <div class="select-containers">
       <div class="satellite-select">
-        <div class="title">
+        <div class="title" v-if="!isLazyLoading">
           <el-checkbox
             :indeterminate="isIndeterminate"
             v-model="checkAll"
@@ -13,15 +13,39 @@
           </el-checkbox>
           <span>{{ `${checkedSum}/${leafKeys.length}` }}</span>
         </div>
+        <div class="title" v-else>
+          {{ title }}
+        </div>
         <el-input placeholder="请输入" size="small" v-model="filterText"></el-input>
         <div class="el-table-scroll">
+          <!-- 懒加载 -->
           <el-tree
+            v-if="isLazyLoading"
+            :key="1"
+            :props="{
+              label: 'label',
+              children: 'children',
+              isLeaf: 'leaf',
+            }"
+            :load="loadNode"
+            show-checkbox
+            node-key="id"
+            ref="lazyTree"
+            lazy
+            expand-on-click-node
+            :filter-node-method="filterNode"
+            @check="handleLazyCheck"
+          ></el-tree>
+          <!-- 同步加载 -->
+          <el-tree
+            v-else
+            :key="2"
             show-checkbox
             :data="treeData"
             node-key="id"
             :filter-node-method="filterNode"
             ref="tree"
-            @check-change="checkChange"
+            @check="checkChange"
           ></el-tree>
         </div>
       </div>
@@ -32,12 +56,13 @@
         </div>
         <div class="el-table-scroll">
           <el-tree
+            :key="3"
             show-checkbox
             :data="checkData"
             default-expand-all
             node-key="id"
             ref="treeResult"
-            @check-change="checkSelectedChange"
+            @check="checkSelectedChange"
           ></el-tree>
         </div>
         <div class="bottom-btns">
@@ -51,10 +76,14 @@
 
 <script>
 import { uniqBy } from 'lodash'
-import SatelliteModel from 'api/sat-basic/SatelliteModel'
+import BasicModel from 'api/sat-ait/BaiscModel'
 
 export default {
   props: {
+    /* 是否是懒加载树 */
+    isLazyLoading: Boolean,
+    /* 懒加载树APi */
+    lazyLoadingApi: String,
     tree: {
       type: Array,
       default: () => {
@@ -72,6 +101,11 @@ export default {
     },
     tree: {
       handler: function (value) {
+        /* 重置数据 */
+        Object.assign(this.$data, this.$options.data())
+        this.$refs.tree?.setCheckedKeys([])
+        this.$refs.lazyTree?.setCheckedKeys([])
+        /* 初始化 */
         this.treeData = value
         this.leafKeys = this.getTreeLeafKeys(value)
       },
@@ -91,9 +125,101 @@ export default {
       checkedSum: 0,
       leafKeys: [],
       selectedLeafKeys: [],
+
+      treeAll: [], // 完整的树
+      oldSatelliteId: '',
     }
   },
   methods: {
+    /**
+     * 递归设置卫星节点
+     */
+    setIsSatelite(data) {
+      data.forEach((item) => {
+        item.isSatelite = true
+        if (item.children.length) {
+          item.disabled = true
+          this.setIsSatelite(item.children)
+        }
+      })
+      return
+    },
+
+    setNode(data, id, info) {
+      data.forEach((item) => {
+        if (item.id !== id && item.children.length) {
+          this.setNode(item.children, id, info)
+        }
+        if (item.id == id) {
+          item.children = info
+          this.setNodeSatelliteId(item.children, id)
+        }
+      })
+    },
+
+    /**
+     * 卫星节点的children赋值sateliteId
+     */
+    setNodeSatelliteId(tree, id) {
+      if (!Array.isArray(tree)) return
+      tree.forEach((e) => {
+        e.sateliteId = id
+        if (e.children && e.children.length) {
+          this.setNodeSatelliteId(e.children, id)
+        }
+      })
+    },
+
+    async loadNode(node, resolve) {
+      /* 初始化时调用卫星接口 */
+      if (!node.data) {
+        const res = await BasicModel.getStyleBatchSateliteList()
+        const { info, status } = res.data
+        if (status) {
+          this.setIsSatelite(info)
+          this.treeAll = JSON.parse(JSON.stringify(info))
+          return resolve(info)
+        }
+      }
+      /* 点击卫星叶子节点 */
+      if (!node.data?.children?.length && node.data.isSatelite) {
+        try {
+          if (!this.lazyLoadingApi) return resolve([])
+          const res = await BasicModel[this.lazyLoadingApi](node.data.id)
+          const { info, status } = res.data
+          if (status) {
+            this.treeAll.forEach((item) => {
+              if (item.id !== node.data.id && item.children.length) {
+                this.setNode(item.children, node.data.id, info)
+              }
+            })
+            this.selectedLeafKeys = this.getTreeLeafKeys(this.checkData)
+            return resolve(info)
+          }
+        } catch (error) {
+          console.log(error)
+        }
+      }
+      /* 参数节点 */
+      if (node.data?.children?.length) {
+        return resolve(node.data?.children)
+      }
+
+      resolve([])
+    },
+    /**
+     * 懒加载勾选事件
+     */
+    handleLazyCheck(data, checked) {
+      if (data.isSatelite || data.sateliteId !== this.oldSatelliteId) {
+        // 如果点击的是卫星 或 不同卫星
+        this.$refs.lazyTree.setCheckedKeys([])
+        this.$refs.lazyTree.setCheckedKeys(checked.checkedKeys)
+      }
+      this.oldSatelliteId = data.sateliteId
+      this.checkData = this.getCheckedTree(this.treeAll, checked.checkedKeys)
+      this.selectedLeafKeys = this.getTreeLeafKeys(this.checkData)
+    },
     /**
      * 卫星全选事件
      * @param {Boolean} e 是否选中
@@ -101,8 +227,10 @@ export default {
     handleCheckAllChange(e) {
       if (e) {
         this.$refs.tree.setCheckedKeys(this.leafKeys)
+        this.checkChange()
       } else {
         this.$refs.tree.setCheckedKeys([])
+        this.checkChange()
       }
     },
     filterNode(value, data) {
@@ -110,30 +238,30 @@ export default {
       return data.label.indexOf(value) !== -1
     },
     checkChange() {
-      this.timer && clearTimeout(this.timer)
-      this.timer = setTimeout(() => {
-        const keys = this.$refs.tree.getCheckedKeys()
-        this.checkData = this.getCheckedTree(keys)
-        this.selectedLeafKeys = this.getTreeLeafKeys(this.checkData)
-        this.checkedSum = this.$refs.tree.getCheckedKeys(true).length
-        if (this.checkedSum === this.leafKeys.length) {
-          this.checkAll = true
-          this.isIndeterminate = false
-        } else if (this.checkedSum === 0) {
-          this.checkAll = false
-          this.isIndeterminate = false
-        } else {
-          this.isIndeterminate = true
-        }
-
-        this.$refs.treeResult.setCheckedKeys(this.checkedKeys)
-      }, 100)
+      const keys = this.$refs.tree.getCheckedKeys()
+      this.checkData = this.getCheckedTree(this.treeData, keys)
+      this.selectedLeafKeys = this.getTreeLeafKeys(this.checkData)
+      this.checkedSum = this.$refs.tree.getCheckedKeys(true).length
+      if (this.checkedSum === this.leafKeys.length) {
+        this.checkAll = true
+        this.isIndeterminate = false
+      } else if (this.checkedSum === 0) {
+        this.checkAll = false
+        this.isIndeterminate = false
+      } else {
+        this.isIndeterminate = true
+      }
+      this.$refs.treeResult.setCheckedKeys(this.checkedKeys)
     },
     /**
      * 获取所有选中的叶子节key
      */
     getAllLeafCheckedKeys() {
-      return this.$refs.tree.getCheckedKeys(true)
+      if (this.isLazyLoading) {
+        return this.$refs.lazyTree?.getCheckedKeys(true)
+      } else {
+        return this.$refs.tree?.getCheckedKeys(true)
+      }
     },
     /**
      * 点击右侧选中列表的回调
@@ -142,72 +270,115 @@ export default {
       this.checkedKeys = this.$refs.treeResult.getCheckedKeys(true)
     },
     /**
-     * 获取已勾选数据组成的新树
+     * 获取已勾选keys,获取新组成的tree
      */
-    getCheckedTree(keys) {
-      let checkData = []
-      this.treeData.forEach((e) => {
-        let tempFather = {}
-        if (keys.includes(e.id)) {
-          checkData.push(e)
-        } else if (e.children?.length) {
-          tempFather.children = []
-          e.children.forEach((v) => {
-            let tempSon = {}
-            if (keys.includes(v.id)) {
-              tempFather.children.push(v)
-            } else if (v.children?.length) {
-              tempSon.children = []
-              v.children.forEach((k) => {
-                if (keys.includes(k.id)) {
-                  tempSon.children.push(k)
-                }
-              })
-              if (tempSon.children.length) {
-                tempSon.id = v.id
-                tempSon.label = v.label
-                tempFather.children.push(tempSon)
-              }
+    getCheckedTree(treeData, keys) {
+      function recursion(tree) {
+        if (!tree || !Array.isArray(tree)) return
+        let checkData = []
+        tree.forEach((e) => {
+          let tempFather = {}
+          if (keys.includes(e.id)) {
+            checkData.push(e)
+          } else if (e.children?.length) {
+            tempFather.children = []
+            let newTree = recursion(e.children)
+            if (newTree.length) {
+              tempFather.id = e.id
+              tempFather.label = e.label
+              tempFather.children.push(...newTree)
+              checkData.push(tempFather)
             }
-          })
-          if (tempFather.children.length) {
-            tempFather.id = e.id
-            tempFather.label = e.label
-            checkData.push(tempFather)
           }
-        }
-      })
-      return checkData
+        })
+        return checkData
+      }
+      return recursion(treeData)
     },
     /**
      * 移除已勾选
      */
     removeChecked() {
-      const keysAll = this.$refs.tree.getCheckedKeys(true)
+      let refName = this.isLazyLoading ? 'lazyTree' : 'tree'
+      /* 获取checkData所有选中和未选中的key */
+      const keysAll = this.getTreeLeafKeys(this.checkData)
+      /* 获取checkData待删除的keys */
       const keysToBeDeleted = this.$refs.treeResult.getCheckedKeys(true)
-      const resultKeys = this.$arrayUtil.arrayDiff(keysAll, keysToBeDeleted)
-      this.$refs.tree.setCheckedKeys(resultKeys)
+      if (!keysToBeDeleted.length) return
+      let resultKeys = this.$arrayUtil.arrayDiff(keysAll, keysToBeDeleted)
+      /* 移除所有的半选的 */
+      console.log([...resultKeys])
+      this.$refs[refName].setCheckedKeys(resultKeys)
       this.checkedKeys = []
+      if (this.isLazyLoading) {
+        // this.setHalfCheckedKeys('lazyTree', halfCheckedKeys)
+        this.checkData = this.getCheckedTree(this.treeAll, resultKeys)
+        this.selectedLeafKeys = this.getTreeLeafKeys(this.checkData)
+      } else {
+        this.checkChange()
+      }
     },
     removeAll() {
-      this.$refs.tree.setCheckedKeys([])
-      this.getTreeLeafKeys(this.treeData)
-      this.checkedKeys = []
+      if (!this.isLazyLoading) {
+        this.$refs.tree.setCheckedKeys([])
+        this.checkedKeys = []
+        this.checkChange()
+      } else {
+        this.$refs.lazyTree.setCheckedKeys([])
+        this.checkData = []
+        this.selectedLeafKeys = []
+      }
     },
-    getTreeLeafKeys(tree) {
-      console.log(tree)
+    /**
+     * 设置tree半选
+     */
+    setHalfCheckedKeys(refName, keys) {
+      console.log(this.$refs[refName])
+      console.log(keys)
+    },
+    /**
+     * 获取所有叶子节点组成的key
+     */
+    getTreeLeafKeys(tree, tag = 'id') {
       let leafKeys = []
       function treeLeafNode(tree) {
         tree.forEach((e) => {
           if (e.children && e.children.length) {
             treeLeafNode(e.children)
           } else {
-            leafKeys.push(e.id)
+            leafKeys.push(e[tag])
           }
         })
       }
       treeLeafNode(tree)
       return leafKeys
+    },
+    /**
+     * 获取所有节点组成的key
+     */
+    getTreeAllKeys(tree, tag = 'id') {
+      let allKeys = []
+      function treeNode(tree) {
+        tree.forEach((e) => {
+          allKeys.push(e[tag])
+          if (e.children && e.children.length) {
+            treeNode(e.children)
+          }
+        })
+      }
+      treeNode(tree)
+      return allKeys
+    },
+    /**
+     * 获取tree所有叶子节点组成的options
+     */
+    getAllLeafOptions(tree = []) {
+      return this.getTreeLeafKeys(tree, 'label').map((e) => {
+        return {
+          label: e,
+          value: e,
+        }
+      })
     },
   },
 }
@@ -216,7 +387,7 @@ export default {
 <style lang="scss" rel="stylesheet/scss" scoped>
 .satellite-select__main-container {
   height: 533px;
-  width: 530px;
+  width: 550px;
   padding: 0 15px;
   .select-containers {
     display: flex;
@@ -232,8 +403,24 @@ export default {
       margin-left: -1px;
       .el-table-scroll {
         height: calc(100% - 76px);
-        width: 226px;
+        width: 242px;
         overflow: auto;
+        &::-webkit-scrollbar {
+          display: block !important;
+          width: 6px;
+          height: 6px;
+        }
+        &::-webkit-scrollbar-track {
+          border-radius: 2px;
+        }
+        /* 纵向滚动条 */
+        &::-webkit-scrollbar-thumb:horizontal {
+          border-radius: 3px;
+          background-color: #ccc;
+        }
+        &::-webkit-scrollbar-thumb:hover {
+          background: #e2e2e2;
+        }
       }
       .title {
         display: flex;
@@ -249,6 +436,12 @@ export default {
       }
       .el-tree {
         margin-left: 16px;
+        /deep/.el-tree-node__content {
+          display: block !important;
+        }
+        /deep/.el-tree-node__children {
+          overflow: visible !important;
+        }
       }
     }
     .satellite-result {
@@ -263,13 +456,14 @@ export default {
       }
       .el-table-scroll {
         margin: 8px 0;
-        width: 226px;
+        width: 242px;
         height: calc(100% - 68px);
         overflow: auto;
       }
       .el-tree {
         margin-left: 6px;
       }
+
       .bottom-btns {
         text-align: right;
       }

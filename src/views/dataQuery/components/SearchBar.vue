@@ -26,6 +26,8 @@
             />
             <CommonDoubleTree
               v-else
+              :isLazyLoading="nameComponentMaps[selected.name].isLazyLoading"
+              :lazyLoadingApi="nameComponentMaps[selected.name].lazyLoadingApi"
               :title="nameComponentMaps[selected.name].abbrName"
               :tree="commonTree"
               ref="commonDoubleTreeRef"
@@ -240,45 +242,40 @@ export default {
       this.selectedKeys = []
       this.commonTreeCheckedLeafKeys = []
       this.commonTree = []
-      try {
-        const fn = this.nameComponentMaps[this.selected.name].getListFn
-        fn && this[fn]()
-      } catch (e) {
-        console.error(e)
-      }
+      this.getStyleBatchSateliteList()
     },
     /**
      * 遥测包树
      */
     async getStyleBatchSateliteList() {
-      const res = await BaiscModel.getStyleBatchSateliteList()
-      if (res?.data?.status) {
-        this.commonTree = res.data.info
+      try {
+        const api = this.nameComponentMaps[this.selected.name].getListApi
+        if (!api) return
+        const res = await BaiscModel[api]()
+        if (res?.data?.status) {
+          this.commonTree = res.data.info
+        }
+      } catch (e) {
+        console.error(e)
       }
     },
     /**
      * 隐藏选择框时，获取已选key
      */
     async hidePopover() {
-      return
-      const selectedKeys = this.$refs.commonThreeTreeRef.getAllLeafCheckedKeys()
-      console.log(selectedKeys)
-      this.selectedKeys = selectedKeys
+      if (this.selected.name === '参数查询') {
+        this.selectedKeys = this.$refs.commonThreeTreeRef.getAllLeafCheckedKeys()
+      } else {
+        /* 其他查询 */
+        this.selectedKeys = this.$refs.commonDoubleTreeRef.getAllLeafCheckedKeys()
+      }
     },
     /**
      * 条件校检
      */
     checkSearchCondition() {
-      let selectedParams = []
-      /* 参数查询 */
-      if (this.selected.name === '参数查询') {
-        selectedParams = this.$refs.commonThreeTreeRef.getAllLeafCheckedKeys()
-      } else {
-        /* 其他查询 */
-        selectedParams = this.$refs.commonDoubleTreeRef.getAllLeafCheckedKeys()
-      }
-
-      if (!selectedParams || !selectedParams.length) {
+      let paramsCanBeNull = nameComponentMaps[this.selected.name].paramsCanBeNull
+      if (!paramsCanBeNull && !this.selectedKeys.length) {
         this.$toastUtil.showMessage('未选择待查询参数!', 'error')
         return false
       }
@@ -302,16 +299,7 @@ export default {
       this.search.isInOrbit = this.selected.isInOrbit
       this.search.selectedKeys = [...this.selectedKeys]
       console.log(this.search)
-      /* 列过滤所需的options */
-      // this.search.satelliteOptions = uniqBy(
-      //   this.$refs.commonThreeTreeRef.getAllLeafOptions([]),
-      //   'value'
-      // )
-      // this.search.pkgOptions = uniqBy(
-      //   this.$refs.commonThreeTreeRef.getAllLeafOptions([]),
-      //   'value'
-      // )
-      // this.$EventBus.$emit('onParamTableQuery', this.search)
+      this.$EventBus.$emit('onParamTableQuery', this.search)
     },
     /**
      * 参数Echarts查询
