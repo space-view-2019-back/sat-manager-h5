@@ -24,13 +24,13 @@
       @tableComponentName="tableComponentName"
     />
 
-    <ToolBar rightAlign="right" id="data-query-ToolBar">
+    <!-- <ToolBar rightAlign="right" id="data-query-ToolBar">
       <div slot="right">
         <el-button @click="showCurveGrouping" v-if="comName === 'ParamTable'">
           分组
         </el-button>
       </div>
-    </ToolBar>
+    </ToolBar> -->
 
     <!-- <ResultTable class="telemetry-frame-table" :selected="selected" :style="checkStyle" /> -->
     <component
