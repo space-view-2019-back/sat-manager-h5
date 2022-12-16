@@ -17,7 +17,7 @@
             trigger="click"
             @hide="hidePopover"
           >
-            <CommonThreeTree
+            <CommonDoubleTree
               v-if="nameComponentMaps[selected.name].name === '参数查询'"
               :tree="paramTree"
               :tabName="selected.name"

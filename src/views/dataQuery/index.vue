@@ -39,7 +39,7 @@
         v-bind="componentProps"
         :height="containerHeight"
       ></component>
-      <Pagination v-if="displayType === 'table'" class="pagination" />
+      <!-- <Pagination v-if="displayType === 'table'" class="pagination" /> -->
     </div>
 
     <!-- QueryChart -->
@@ -181,7 +181,7 @@ export default {
 
       let mainHeight = document.querySelector(".el-main")?.clientHeight || 0;
       return (
-        mainHeight - ToolBarHeight - SearchBarHeight - this.pageHeight - 100
+        mainHeight - ToolBarHeight - SearchBarHeight - this.pageHeight - 50
       );
     },
     componentProps() {
@@ -211,7 +211,7 @@ export default {
 }
 
 .param-query-chart {
-  height: calc(100vh - 207px);
+  // height: calc(100vh - 207px);
 }
 
 .display-container {

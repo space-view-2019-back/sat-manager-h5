@@ -1,30 +1,5 @@
 <template>
   <div v-if="displayType === 'table'">
-    <!-- <vxe-table
-      border
-      align="center"
-      show-overflow
-      ref="xTable1"
-      :height="height"
-      :row-config="{ isHover: true, height: 60 }"
-      :sort-config="{ trigger: 'cell' }"
-    >
-      <vxe-column type="seq" width="80" title="序号"></vxe-column>
-      <vxe-column field="f1" title="所属星"></vxe-column>
-      <vxe-column field="f2" title="入库时间"></vxe-column>
-      <vxe-column field="f3" title="AC001_AIS报文总计数"></vxe-column>
-      <vxe-column field="f4" title="NS008_太阳电池阵A解锁输出电压"></vxe-column>
-      <vxe-column title="指令上注信息" align="left">
-        <template #default="{ row }">
-          <div>
-            <div v-for="(item, index) in row.f5.split(',')" :key="index">
-              {{ item }},
-            </div>
-          </div>
-        </template>
-      </vxe-column>
-    </vxe-table> -->
-
     <vxe-grid
       size="small"
       ref="paramTable"
@@ -36,7 +11,49 @@
       element-loading-background="rgba(255, 255, 255, 0.8)"
       element-loading-spinner="el-icon-loading"
       element-loading-text="参数查询中..."
-    />
+    >
+      <template #pager>
+        <vxe-pager
+          background
+          size="small"
+          :loading="isLoading"
+          :current-page="tablePage.currentPage"
+          :page-size="tablePage.pageSize"
+          :total="tablePage.pageCount"
+          align="center"
+          :layouts="[
+            'PrevPage',
+            'JumpNumber',
+            'NextPage',
+            'FullJump',
+            'PageCount',
+          ]"
+          @page-change="handlePageChange"
+        >
+          <template #right>
+            <div class="page-slot">
+              <el-select
+                filterable
+                allow-create
+                default-first-option
+                @change="changePageSize"
+                :value="tablePage.pageSize"
+                size="mini"
+                style="width: 100px"
+              >
+                <el-option
+                  v-for="item in tablePage.pageSizes"
+                  :key="item.value"
+                  :label="item.label"
+                  :value="item.value"
+                ></el-option>
+              </el-select>
+              <span>当前页共{{ tablePage.totalResult }}条数据</span>
+            </div>
+          </template>
+        </vxe-pager>
+      </template>
+    </vxe-grid>
 
     <!-- canvas used to compute column title width ,invisible -->
     <canvas v-show="false" />
@@ -71,6 +88,18 @@ export default {
         current: 0,
       },
       canvasDom: null,
+      tablePage: {
+        // 全部
+        total: 0,
+        currentPage: 1,
+        pageCount: 1,
+        totalResult: 0,
+        pageSize: 1,
+        pageSizes: [
+          { label: "1天/页", value: 1 },
+          { label: "2天/页", value: 2 },
+        ],
+      },
     };
   },
   mounted() {
@@ -169,6 +198,30 @@ export default {
   },
   methods: {
     /**
+     * 页码改变事件
+     */
+    async handlePageChange({ currentPage }) {
+      this.computePageCount(this.timeRange);
+      this.executeTableQuery(currentPage);
+    },
+    /**
+     * 页码大小改变
+     */
+    changePageSize(value) {
+      const pageSize = parseInt(value);
+      if (pageSize && !isNaN(pageSize)) {
+        this.tablePage.pageSize = pageSize;
+      } else {
+        this.$toastUtil.showMessage(
+          "页码设置格式不规范，必须以数字开头",
+          "warning"
+        );
+        this.tablePage.pageSize = 1;
+        return;
+      }
+      this.queryByCondition(this.tablePage.currentPage);
+    },
+    /**
      * 生产表格列
      */
     produceColumns() {
@@ -176,7 +229,7 @@ export default {
         setTimeout(() => {
           this.produceColumns();
         }, 500);
-        return
+        return;
       }
       const cols = [];
       /* 序号列 */
