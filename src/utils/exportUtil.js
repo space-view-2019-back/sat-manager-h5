@@ -4,10 +4,9 @@ export default {
       // 如果没有data数据就不进行操作
       return
     }
-
     // 获取headers中的filename文件名
     let tempName = res.headers['file-name']
-    tempName = decodeURI(escape(tempName))
+    tempName = decodeURI(encodeURI(tempName))
     const blob = new Blob([data], { type: 'application/vnd.ms-excel' }) // 转换成二进制对象
     if ('download' in document.createElement('a')) {
       // 不是IE浏览器

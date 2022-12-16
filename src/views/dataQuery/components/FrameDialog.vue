@@ -44,7 +44,7 @@
             <span class="byte-info">显示列数</span>
             <span class="required-icon">*</span>
             <el-select
-              @change="initTable"
+              @change="changeByteValue"
               v-model="byteValue"
               size="small"
               placeholder="请选择字节长度"
@@ -76,6 +76,7 @@
             :height="getBottomTableHeight"
             ref="bottomVxeGridRef"
             :loading="loading"
+            @current-change="clickBottomRow"
           ></vxe-grid>
         </div>
       </div>
@@ -93,7 +94,7 @@
         <el-form-item label="导出格式" prop="format">
           <el-select v-model="form.format" size="small" placeholder="请选择导出格式">
             <el-option label="Excel表格" value="excel"></el-option>
-            <el-option label="二进制文件" value="binary" disabled></el-option>
+            <el-option label="二进制文件" value="binary"></el-option>
           </el-select>
         </el-form-item>
       </el-form>
@@ -106,6 +107,10 @@
 </template>
 
 <script>
+import PackageModel from 'api/sat-ait/PackageModel'
+import moment from 'moment'
+import exportUtil from 'utils/exportUtil'
+
 export default {
   props: {
     type: {
@@ -123,8 +128,10 @@ export default {
     currentFrame: {
       handler: function (newValue) {
         if (!newValue) return
+        console.log('newValue', newValue)
         this.row = newValue
         this.initTable()
+        this.initBottomTable()
       },
       deep: true,
     },
@@ -175,14 +182,29 @@ export default {
         },
       ],
       loading: false,
+      /* top-点击上边表格 bottom-点击下边表格 */
+      clickMode: 'top',
+      tableList: [],
+      /* 点击上边table时，获取当前cell的索引 */
+      topCellIndex: -1,
       topGridOptions: {
         border: 'outer',
         showHeaderOverflow: true,
         showOverflow: true,
         align: 'center',
-        cellClassName: ({ row, column }) => {
-          if ((row === this.topTableSelectRow) & (column === this.topTableSelectColumn)) {
-            return '--cell-active'
+        cellClassName: ({ row, rowIndex, column, columnIndex }) => {
+          if (this.clickMode === 'top') {
+            if (
+              (row === this.topTableSelectRow) &
+              (column === this.topTableSelectColumn)
+            ) {
+              return '--cell-active'
+            }
+          } else {
+            const index = rowIndex * this.byteValue + columnIndex
+            if (this.bottomRowIndex.includes(index)) {
+              return '--cell-active-by-bottom'
+            }
           }
         },
         rowConfig: { height: 24, isCurrent: true },
@@ -195,7 +217,22 @@ export default {
         showOverflow: true,
         align: 'center',
         rowConfig: { height: 24, isCurrent: true },
+        rowClassName: ({ row, rowIndex }) => {
+          if (row.index.includes(this.topCellIndex)) {
+            return '--active-bottom-row'
+          }
+        },
+        columns: [
+          { type: 'seq', width: 100, title: '序号' },
+          { field: 'stmCode', title: '参数代号' },
+          { field: 'codeDesc', title: '参数名' },
+          { field: 'stmValue', title: '源码值' },
+          { field: 'valueDesc', title: '工程值' },
+        ],
       },
+      /* 点击下边table时，获取保存当前行内的index属性 */
+      bottomRowIndex: [],
+      bottomGridTableList: [],
       form: {
         format: 'excel',
       },
@@ -222,6 +259,13 @@ export default {
       this.innerVisible = true
     },
     /**
+     * 修改显示列数
+     */
+    changeByteValue() {
+      this.initTable()
+      this.$refs.bottomVxeGridRef?.reloadData(this.bottomGridTableList)
+    },
+    /**
      * 初始化表格
      */
     initTable() {
@@ -232,7 +276,7 @@ export default {
       }
       this.packageName = this.row.currentPackageName
       const rowLength = Math.ceil(this.row.stBin.length / this.byteValue / 2)
-      const tableList = Array.from({ length: rowLength }).map((_, i) => {
+      this.tableList = Array.from({ length: rowLength }).map((_, i) => {
         let item = {}
         Array.from({ length: this.byteValue }).forEach((_, j) => {
           let startIndex = (i * this.byteValue + j) * 2
@@ -245,19 +289,44 @@ export default {
       })
       this.$nextTick(() => {
         this.produceColumns()
-        this.$refs.vxeGridRef?.reloadData(tableList)
+        this.topCellIndex = -1
+        this.bottomRowIndex = []
+        this.$refs.vxeGridRef?.reloadData(this.tableList)
       })
+    },
+    /**
+     * 初始化底部表格
+     */
+    async initBottomTable() {
+      const satelliteGuid = this.row.satelliteGuid
+      const pkgTime = this.row.stItime
+      const pkgCode = this.row.stCode
+      const promise = await PackageModel.getParamByPkg(satelliteGuid, pkgTime, pkgCode)
+      if (!promise.data.status) return
+      this.bottomGridTableList = promise.data.info
+      this.$refs.bottomVxeGridRef?.reloadData(this.bottomGridTableList)
     },
     /**
      * 表格点击事件
      */
-    topTableCellClickEvent({ row, column }) {
+    topTableCellClickEvent({ row, rowIndex, column, columnIndex }) {
       if (!column.field) return
+      this.clickMode = 'top'
       this.topTableSelectRow = row
       this.topTableSelectColumn = column
+      this.topCellIndex = rowIndex * this.byteValue + columnIndex
+      this.$refs.bottomVxeGridRef?.reloadData(this.bottomGridTableList)
     },
     /**
-     * 切换数据
+     * 底部表格点击行
+     */
+    clickBottomRow({ row }) {
+      this.clickMode = 'bottom'
+      this.bottomRowIndex = row.index
+      this.$refs.vxeGridRef?.reloadData(this.tableList)
+    },
+    /**
+     * 切换数据, 上一条下一条
      */
     updateTable(type) {
       this.$EventBus.$emit('updateFrame', type)
@@ -266,13 +335,19 @@ export default {
      * 导出数据
      */
     confirmExport(formName) {
-      this.$refs[formName].validate((valid) => {
+      this.$refs[formName].validate(async (valid) => {
         if (valid) {
-          let type
+          const filename = `${this.currentFrame.codeDesc}_${moment(
+            this.currentFrame.stItime
+          ).format('yyyyMMDD_HHmmss_SSS')}`
           if (this.form.format === 'excel') {
-            this.$refs.vxeGridRef.exportData({ type: 'csv' })
+            /* excel导出 */
+            this.$refs.vxeGridRef.exportData({ filename, type: 'csv' })
           } else {
-            // 后端接口
+            /* 二进制导出 */
+            const data = this.currentFrame.stBin
+            const promise = await PackageModel.downloadBin(filename, data)
+            exportUtil.exportExcel(promise.data, promise)
           }
         }
       })
@@ -410,6 +485,15 @@ export default {
         background-color: #409eff;
       }
     }
+    /deep/.--cell-active-by-bottom {
+      &:hover span {
+        color: #fff !important;
+      }
+      span {
+        color: #fff;
+      }
+      background-color: #409eff;
+    }
     /deep/.vxe-cell--title {
       font-size: 12px;
       color: #000;
@@ -417,6 +501,12 @@ export default {
     /deep/.vxe-cell--label {
       font-size: 12px;
       color: #000;
+    }
+  }
+
+  .table-bottom {
+    /deep/.--active-bottom-row {
+      background-color: #e6f7ff;
     }
   }
 }
