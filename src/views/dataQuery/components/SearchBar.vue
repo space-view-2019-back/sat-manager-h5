@@ -61,7 +61,10 @@
         </el-form-item>
 
         <!-- 时间选择器 -->
-        <el-form-item label="" v-if="nameComponentMaps[selected.name]?.isShowTime">
+        <el-form-item
+          label=""
+          v-if="nameComponentMaps[selected.name]?.isShowTime"
+        >
           <el-date-picker
             style="width: 340px"
             type="datetimerange"
@@ -155,14 +158,16 @@
 </template>
 
 <script>
-import { mapState } from 'vuex'
-import store from 'store/store'
-import CommonThreeTree from 'components/CommonThreeTree'
-import CommonDoubleTree from 'components/CommonDoubleTree'
-import BaiscModel from 'api/sat-ait/BaiscModel'
-import { nameComponentMaps } from '../config/nameComponentMaps'
-import PackageModel from 'api/sat-ait/PackageModel'
-import { uniqBy } from 'lodash'
+import { mapState } from "vuex";
+import store from "store/store";
+import CommonThreeTree from "components/CommonThreeTree";
+import CommonDoubleTree from "components/CommonDoubleTree";
+import BaiscModel from "api/sat-ait/BaiscModel";
+import { nameComponentMaps } from "../config/nameComponentMaps";
+import PackageModel from "api/sat-ait/PackageModel";
+import { uniqBy } from "lodash";
+import { searchData } from '../mockData/index'
+
 
 export default {
   components: {
@@ -174,10 +179,10 @@ export default {
       type: Object,
       default: () => {
         return {
-          className: '数据查询',
-          name: '参数关联',
+          className: "数据查询",
+          name: "参数关联",
           isInOrbit: true,
-        }
+        };
       },
     },
   },
@@ -185,7 +190,7 @@ export default {
     selected: {
       handler: function () {
         /* 切换或初始化tab时 */
-        this.initTab()
+        this.initTab();
       },
       deep: true,
     },
@@ -199,18 +204,18 @@ export default {
       commonTreeCheckedLeafKeys: [],
       timePickerOptions: {
         shortcuts: [
-          this.$fun.generateShortcut('近3时', 'hour', 3),
-          this.$fun.generateShortcut('近6时', 'hour', 6),
-          this.$fun.generateShortcut('近12时', 'hour', 12),
-          this.$fun.generateShortcut('近1天', 'day', 1),
-          this.$fun.generateShortcut('近2天', 'day', 2),
-          this.$fun.generateShortcut('近3天', 'day', 3),
-          this.$fun.generateShortcut('近1周', 'day', 7),
-          this.$fun.generateShortcut('近1月', 'month', 1),
+          this.$fun.generateShortcut("近3时", "hour", 3),
+          this.$fun.generateShortcut("近6时", "hour", 6),
+          this.$fun.generateShortcut("近12时", "hour", 12),
+          this.$fun.generateShortcut("近1天", "day", 1),
+          this.$fun.generateShortcut("近2天", "day", 2),
+          this.$fun.generateShortcut("近3天", "day", 3),
+          this.$fun.generateShortcut("近1周", "day", 7),
+          this.$fun.generateShortcut("近1月", "month", 1),
         ],
       },
       search: {
-        tabName: '', //选择的模块
+        tabName: "", //选择的模块
         isInOrbit: true, // true-在轨 false-测试
         timeRange: [], // 入库时间
         associatedIns: false, // 关联指令信息
@@ -227,15 +232,15 @@ export default {
         chart: false,
         export: false,
       },
-    }
+    };
   },
   mounted() {
-    this.$EventBus.$on('switchLoading', (type, status) => {
-      this.switchLoading(type, status)
-    })
+    this.$EventBus.$on("switchLoading", (type, status) => {
+      this.switchLoading(type, status);
+    });
   },
   beforeDestroy() {
-    this.$EventBus.$off('switchLoading')
+    this.$EventBus.$off("switchLoading");
   },
   methods: {
     initTab() {
@@ -283,10 +288,10 @@ export default {
         nameComponentMaps[this.selected.name]?.isShowTime &&
         this.search.timeRange.length !== 2
       ) {
-        this.$toastUtil.showMessage('未选择待查询时间范围!', 'error')
-        return false
+        this.$toastUtil.showMessage("未选择待查询时间范围!", "error");
+        return false;
       }
-      return true
+      return true;
     },
     /**
      * 参数Table查询
@@ -299,42 +304,54 @@ export default {
       this.search.isInOrbit = this.selected.isInOrbit
       this.search.selectedKeys = [...this.selectedKeys]
       console.log(this.search)
-      this.$EventBus.$emit('onParamTableQuery', this.search)
+      /* 列过滤所需的options */
+      // this.search.satelliteOptions = uniqBy(
+      //   this.$refs.commonThreeTreeRef.getAllLeafOptions([]),
+      //   'value'
+      // )
+      // this.search.pkgOptions = uniqBy(
+      //   this.$refs.commonThreeTreeRef.getAllLeafOptions([]),
+      //   'value'
+      // )
+      // this.$EventBus.$emit('onParamTableQuery', this.search)
     },
     /**
      * 参数Echarts查询
      */
     paramChartQuery() {
-      if (!this.checkSearchCondition()) {
-        return
-      }
-      this.search.tabName = this.selected.name
-      this.search.selectedParams = this.$refs.paramSelect.getSelectedParams()
-      store.commit('dataQuery/SET_SEARCH_CONDITION', this.search)
-      store.commit('dataQuery/SET_DISPLAY_TYPE', 'chart')
-      store.dispatch('dataQuery/setIsShowGroup', true)
-      this.$EventBus.$emit('onParamChartQuery')
+      // if (!this.checkSearchCondition()) {
+      //   return;
+      // }
+      // this.search.tabName = this.selected.name;
+      // this.search.selectedParams = this.$refs.paramSelect.getSelectedParams();
+
+
+      store.commit("dataQuery/SET_SEARCH_CONDITION", searchData);
+      store.commit("dataQuery/SET_DISPLAY_TYPE", "chart");
+      store.dispatch("dataQuery/setIsShowGroup", true);
+      this.$EventBus.$emit("onParamChartQuery");
     },
     /**
      * 遥测参数历史数据导出
      */
     paramChartExport() {
       if (!this.checkSearchCondition()) {
-        return
+        return;
       }
-      this.search.tabName = this.selected.name
-      this.search.selectedKeys = this.$refs.commonSelectRef.getAllLeafCheckedKeys()
-      this.$EventBus.$emit('openParamDataExportDialog', this.search)
+      this.search.tabName = this.selected.name;
+      this.search.selectedKeys =
+        this.$refs.commonSelectRef.getAllLeafCheckedKeys();
+      this.$EventBus.$emit("openParamDataExportDialog", this.search);
     },
     switchLoading(type, status) {
-      if (!['table', 'chart', 'export'].includes(type)) {
-        return
+      if (!["table", "chart", "export"].includes(type)) {
+        return;
       }
-      this.loading[type] = status
+      this.loading[type] = status;
     },
   },
   computed: {},
-}
+};
 </script>
 <style rel="stylesheet/scss" lang="scss"></style>
 

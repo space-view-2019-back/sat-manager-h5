@@ -17,7 +17,20 @@
     </FunctionPageHeader>
 
     <!-- 搜索栏 -->
-    <SearchBar class="search-bar-container" :selected="selected" />
+    <SearchBar
+      class="search-bar-container"
+      id="data-query-SearchBar"
+      :selected="selected"
+      @tableComponentName="tableComponentName"
+    />
+
+    <ToolBar rightAlign="right" id="data-query-ToolBar">
+      <div slot="right">
+        <el-button @click="showCurveGrouping" v-if="comName === 'ParamTable'"
+          >分组</el-button
+        >
+      </div>
+    </ToolBar>
 
     <!-- table -->
     <!-- <ResultTable class="telemetry-frame-table" :selected="selected" :style="checkStyle" /> -->
@@ -47,6 +60,9 @@
 
     <!-- 参数导出 -->
     <!-- <param-query-export /> -->
+
+    <!-- 曲线分组窗口 -->
+    <CurveGroupingModal :visible.sync="curveGroupingVisible" />
   </div>
 </template>
 
@@ -76,6 +92,11 @@ export default {
     PackageTable,
     InstructionTable,
     DataExportDialog,
+    ParamTable,
+    Pagination,
+    CurveGroupingModal,
+    ToolBar,
+    OrderRelevance,
   },
   data() {
     return {
@@ -83,20 +104,32 @@ export default {
       selected: {},
       compName: '',
       isInOrbit: true,
+      comName: "",
       tabNamesMaps: {
-        数据查询: ['参数查询'],
-        数据统计: ['xxxx', 'yyyy'],
+        数据查询: ["参数查询"],
+        数据统计: ["xxxx", "yyyy"],
       },
-    }
+      curveGroupingVisible: false,
+    };
+  },
+  mounted() {
+    this.onPageHeaderHeightChange(1);
   },
   methods: {
+    showCurveGrouping() {
+      this.curveGroupingVisible = true;
+    },
+    tableComponentName(name) {
+      this.comName = name;
+      console.log(this.comName, "this.comName");
+    },
     onNameChange(value) {
       this.selected = value
       this.$set(this.selected, 'isInOrbit', this.isInOrbit)
       this.compName = nameComponentMaps[value.name].tableComponentName
     },
     onPageHeaderHeightChange(height) {
-      this.pageHeight = height
+      this.pageHeight = height;
     },
     /**
      * value: true-在轨 false-测试
@@ -105,32 +138,63 @@ export default {
       this.isInOrbit = !this.isInOrbit
       if (this.isInOrbit) {
         this.tabNamesMaps = {
-          数据查询: ['参数查询'],
-          数据统计: ['xxxx', 'yyyy'],
-        }
+          数据查询: ["参数查询"],
+          数据统计: ["xxxx", "yyyy"],
+        };
       } else {
         this.tabNamesMaps = {
           数据查询: [
-            '参数查询',
-            '指令查询',
-            '帧查询',
-            '包查询',
-            '参数关联查询',
-            '指令关联查询',
+            "参数查询",
+            "指令查询",
+            "帧查询",
+            "包查询",
+            "参数关联查询",
+            "指令关联查询",
           ],
-          数据统计: ['xxxx', 'yyyy'],
-        }
+          数据统计: ["xxxx", "yyyy"],
+        };
       }
     },
   },
   computed: {
+    ...mapState({
+      displayType: (state) => state.dataQuery.displayType,
+    }),
     checkStyle() {
       return {
-        '--page-header-height': this.pageHeight + 'px',
+        "--page-header-height": this.pageHeight + "px",
+      };
+    },
+    containerHeight() {
+      let SearchBarHeight =
+        document.getElementById("data-query-SearchBar")?.clientHeight || 0;
+
+      let ToolBarHeight =
+        document.getElementById("data-query-ToolBar")?.clientHeight || 0;
+
+      let mainHeight = document.querySelector(".el-main")?.clientHeight || 0;
+      return (
+        mainHeight - ToolBarHeight - SearchBarHeight - this.pageHeight - 100
+      );
+    },
+    componentProps() {
+      let currentSelectProps = {};
+      switch (this.comName) {
+        case "ParamTable":
+          currentSelectProps = {
+            height: this.containerHeight,
+          };
+          break;
+        case "B":
+          currentSelectProps = {};
+          break;
       }
+      return {
+        currentSelectProps,
+      };
     },
   },
-}
+};
 </script>
 
 <style rel="stylesheet/scss" lang="scss" scoped>
@@ -151,6 +215,10 @@ export default {
   height: 72px;
 }
 
+.param-query-chart {
+  height: calc(100vh - 207px);
+}
+
 .display-container {
   width: 99%;
   height: calc(100vh - (167px + var(--page-header-height))) !important;
@@ -165,5 +233,16 @@ export default {
   height: calc(100vh - (117px + var(--page-header-height))) !important;
   margin-top: 3px;
   border: 1px solid #ebeef5;
+}
+
+.table {
+  position: relative;
+  width: 100%;
+}
+.pagination {
+  position: fixed;
+  bottom: 10px;
+  right: 0;
+  width: 93%;
 }
 </style>

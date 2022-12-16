@@ -138,7 +138,7 @@ export const nameComponentMaps = {
     isShowTelemetryType: true, // 实时/延时
     isShowQuery: true, // 查询
     isShowExport: true, // 数据导出
-    tableComponentName: 'InsAssociationTable',
+    tableComponentName: 'OrderRelevance',
   },
   xxxx: {
     id: 7,
