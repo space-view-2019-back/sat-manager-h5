@@ -1,85 +1,62 @@
 <template>
-  <div class="main-container">
-    <!-- 工具栏 -->
-    <div class="tool-bar">
-      <div class="startTime">
-        <span>开始时间：</span>
-        <span>
-          {{ timeRange && timeRange[0] ? timeRange[0] : '0000-00-00 00:00:00' }}
-        </span>
-      </div>
-      <div class="endTime">
-        <span>结束时间：</span>
-        <span>
-          {{ timeRange && timeRange[1] ? timeRange[1] : '0000-00-00 00:00:00' }}
-        </span>
-      </div>
-      <div class="append-time">
-        <span>追加时间：</span>
-        <el-input v-model.number="appendTime" size="mini" :min="1" :max="9999"></el-input>
-        <span>分钟</span>
-        <div class="button-reduce">
-          <el-button
-            class="button-reduce-icon"
-            type="text"
-            icon="el-icon-caret-left"
-            @click="appendTimeFn(0)"
-          ></el-button>
-          <div class="button-reduce-hover"><span>减少</span></div>
-        </div>
-        <div class="button-increase">
-          <el-button
-            class="button-increase-icon"
-            type="text"
-            icon="el-icon-caret-right"
-            @click="appendTimeFn(1)"
-          ></el-button>
-          <div class="button-increase-hover"><span>增加</span></div>
-        </div>
-      </div>
-    </div>
-    <!-- 表格 -->
-    <div class="table">
-      <vxe-grid ref="paramDataTable" v-bind="gridOptions" :loading="loading">
-        <template #pager>
-          <vxe-pager
-            background
-            size="small"
-            :loading="loading"
-            :current-page="tablePage.currentPage"
-            :page-size="tablePage.pageSize"
-            :total="tablePage.pageCount"
-            align="center"
-            :layouts="['PrevPage', 'JumpNumber', 'NextPage', 'FullJump', 'PageCount']"
-            @page-change="handlePageChange"
-          >
-            <template #right>
-              <div class="page-slot">
-                <el-select
-                  filterable
-                  allow-create
-                  default-first-option
-                  @change="changePageSize"
-                  :value="tablePage.pageSize"
-                  size="mini"
-                  style="width: 100px"
-                >
-                  <el-option
-                    v-for="item in tablePage.pageSizes"
-                    :key="item.value"
-                    :label="item.label"
-                    :value="item.value"
-                  ></el-option>
-                </el-select>
-                <span>当前页共{{ tablePage.totalResult }}条数据</span>
-              </div>
-            </template>
-          </vxe-pager>
-        </template>
-      </vxe-grid>
-    </div>
-    <!-- 遥测帧dialog -->
-    <FrameDialog ref="frameDialogRef" :type="type" :currentFrame="currentRow" />
+  <div v-if="displayType === 'table'">
+    <vxe-grid
+      size="small"
+      ref="paramTable"
+      :height="height"
+      show-overflow="tooltip"
+      show-header-overflow="tooltip"
+      class="data-table"
+      v-loading.body="isLoading"
+      element-loading-background="rgba(255, 255, 255, 0.8)"
+      element-loading-spinner="el-icon-loading"
+      element-loading-text="参数查询中..."
+    >
+      <template #pager>
+        <vxe-pager
+          background
+          size="small"
+          :loading="isLoading"
+          :current-page="tablePage.currentPage"
+          :page-size="tablePage.pageSize"
+          :total="tablePage.pageCount"
+          align="center"
+          :layouts="[
+            'PrevPage',
+            'JumpNumber',
+            'NextPage',
+            'FullJump',
+            'PageCount',
+          ]"
+          @page-change="handlePageChange"
+        >
+          <template #right>
+            <div class="page-slot">
+              <el-select
+                filterable
+                allow-create
+                default-first-option
+                @change="changePageSize"
+                :value="tablePage.pageSize"
+                size="mini"
+                style="width: 100px"
+              >
+                <el-option
+                  v-for="item in tablePage.pageSizes"
+                  :key="item.value"
+                  :label="item.label"
+                  :value="item.value"
+                ></el-option>
+              </el-select>
+              <span>当前页共{{ tablePage.totalResult }}条数据</span>
+            </div>
+          </template>
+        </vxe-pager>
+      </template>
+    </vxe-grid>
+
+    <!-- canvas used to compute column title width ,invisible -->
+    <canvas v-show="false" />
   </div>
 </template>
 
@@ -135,21 +112,20 @@ export default {
           { label: '2天/页', value: 2 },
         ],
       },
-      loading: false,
-      gridOptions: {
-        border: 'outer',
-        resizable: true,
-        height: 'auto',
-        align: 'center',
-        columnConfig: { resizable: true },
-        showOverflow: true,
+      canvasDom: null,
+      tablePage: {
+        // 全部
+        total: 0,
+        currentPage: 1,
+        pageCount: 1,
+        totalResult: 0,
+        pageSize: 1,
+        pageSizes: [
+          { label: "1天/页", value: 1 },
+          { label: "2天/页", value: 2 },
+        ],
       },
-      /* 表格数据备份 */
-      tableDataBackup: [],
-      /* frame-遥测帧、 package-遥测包 */
-      type: '',
-      currentRow: null,
-    }
+    };
   },
   mounted() {
     this.$EventBus.$on('changeSatellite', (satelliteId) => {
@@ -178,17 +154,40 @@ export default {
   },
   methods: {
     /**
-     * 重置表格
+     * 页码改变事件
      */
-    resetTable() {
-      Object.assign(this.$data, this.$options.data())
-      this.$refs.paramDataTable.reloadColumn([])
+    async handlePageChange({ currentPage }) {
+      this.computePageCount(this.timeRange);
+      this.executeTableQuery(currentPage);
+    },
+    /**
+     * 页码大小改变
+     */
+    changePageSize(value) {
+      const pageSize = parseInt(value);
+      if (pageSize && !isNaN(pageSize)) {
+        this.tablePage.pageSize = pageSize;
+      } else {
+        this.$toastUtil.showMessage(
+          "页码设置格式不规范，必须以数字开头",
+          "warning"
+        );
+        this.tablePage.pageSize = 1;
+        return;
+      }
+      this.queryByCondition(this.tablePage.currentPage);
     },
     /**
      * 生产表格列
      */
     produceColumns() {
-      const cols = []
+      if (!this.$refs.paramTable) {
+        setTimeout(() => {
+          this.produceColumns();
+        }, 500);
+        return;
+      }
+      const cols = [];
       /* 序号列 */
       cols.push({
         title: '序号',

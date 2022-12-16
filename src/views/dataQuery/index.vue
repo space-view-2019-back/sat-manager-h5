@@ -11,7 +11,7 @@
           <svg class="icon" aria-hidden="true">
             <use xlink:href="#iconqiehuan" />
           </svg>
-          {{ isInOrbit ? '在轨' : '测试' }}
+          {{ isInOrbit ? "在轨" : "测试" }}
         </div>
       </template>
     </FunctionPageHeader>
@@ -32,17 +32,22 @@
       </div>
     </ToolBar>
 
-    <!-- table -->
     <!-- <ResultTable class="telemetry-frame-table" :selected="selected" :style="checkStyle" /> -->
     <component
       :is="compName"
       class="telemetry-frame-table"
       :selected="selected"
       :style="checkStyle"
+      :height="containerHeight"
     ></component>
 
     <!-- 数据导出 -->
     <DataExportDialog />
+
+    <!-- QueryChart -->
+    <div style="background-color: #ffffff" class="param-query-chart">
+      <ParamQueryChart />
+    </div>
 
     <!-- 参数Table -->
     <!-- <param-query-table
@@ -67,18 +72,18 @@
 </template>
 
 <script>
-import FunctionPageHeader from 'components/FunctionPageHeader'
-import SearchBar from './components/SearchBar'
-import ParamQueryTable from './components/ParamQueryTable'
-import ParamQueryChart from './components/ParamQueryChart'
-import ParamQueryExport from './components/ParamQueryExport'
-import DataExportDialog from './components/DataExportDialog'
-import ResultTable from './components/ResultTable'
-import ParamTable from './components/ParamTable'
-import PackageTable from './components/PackageTable'
-import InstructionTable from './components/InstructionTable'
-import { nameComponentMaps } from './config/nameComponentMaps'
-import store from 'store/store'
+import FunctionPageHeader from "components/FunctionPageHeader";
+import SearchBar from "./components/SearchBar";
+import ParamQueryTable from "./components/ParamQueryTable";
+import ParamQueryChart from "./components/ParamQueryChart";
+import ParamQueryExport from "./components/ParamQueryExport";
+import DataExportDialog from "./components/DataExportDialog";
+import ResultTable from "./components/ResultTable";
+import ParamTable from "./components/ParamTable";
+import PackageTable from "./components/PackageTable";
+import InstructionTable from "./components/InstructionTable";
+import { nameComponentMaps } from "./config/nameComponentMaps";
+import store from "store/store";
 
 export default {
   components: {
@@ -102,7 +107,7 @@ export default {
     return {
       pageHeight: 0,
       selected: {},
-      compName: '',
+      compName: "",
       isInOrbit: true,
       comName: "",
       tabNamesMaps: {
@@ -124,9 +129,9 @@ export default {
       console.log(this.comName, "this.comName");
     },
     onNameChange(value) {
-      this.selected = value
-      this.$set(this.selected, 'isInOrbit', this.isInOrbit)
-      this.compName = nameComponentMaps[value.name].tableComponentName
+      this.selected = value;
+      this.$set(this.selected, "isInOrbit", this.isInOrbit);
+      this.compName = nameComponentMaps[value.name].tableComponentName;
     },
     onPageHeaderHeightChange(height) {
       this.pageHeight = height;
@@ -135,7 +140,7 @@ export default {
      * value: true-在轨 false-测试
      */
     changeSwitch() {
-      this.isInOrbit = !this.isInOrbit
+      this.isInOrbit = !this.isInOrbit;
       if (this.isInOrbit) {
         this.tabNamesMaps = {
           数据查询: ["参数查询"],
@@ -174,7 +179,7 @@ export default {
 
       let mainHeight = document.querySelector(".el-main")?.clientHeight || 0;
       return (
-        mainHeight - ToolBarHeight - SearchBarHeight - this.pageHeight - 100
+        mainHeight - ToolBarHeight - SearchBarHeight - this.pageHeight - 50
       );
     },
     componentProps() {
@@ -216,7 +221,7 @@ export default {
 }
 
 .param-query-chart {
-  height: calc(100vh - 207px);
+  // height: calc(100vh - 207px);
 }
 
 .display-container {
