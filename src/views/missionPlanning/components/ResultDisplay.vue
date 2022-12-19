@@ -401,7 +401,6 @@ export default {
 
   /* 分析结果操作框 */
   & > .operation-container {
-    width: 99%;
     display: flex;
     justify-content: right;
     position: absolute;
