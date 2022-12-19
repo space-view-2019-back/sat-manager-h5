@@ -4,23 +4,18 @@
     <div class="startTime">
       <span>开始时间：</span>
       <span>
-        {{ timeRange && timeRange[0] ? timeRange[0] : "0000-00-00 00:00:00" }}
+        {{ timeRange && timeRange[0] ? timeRange[0] : '0000-00-00 00:00:00' }}
       </span>
     </div>
     <div class="endTime">
       <span>结束时间：</span>
       <span>
-        {{ timeRange && timeRange[1] ? timeRange[1] : "0000-00-00 00:00:00" }}
+        {{ timeRange && timeRange[1] ? timeRange[1] : '0000-00-00 00:00:00' }}
       </span>
     </div>
     <div class="append-time">
       <span>追加时间：</span>
-      <el-input
-        v-model.number="appendTime"
-        size="mini"
-        :min="1"
-        :max="9999"
-      ></el-input>
+      <el-input v-model.number="appendTime" size="mini" :min="1" :max="9999"></el-input>
       <span>分钟</span>
       <div class="button-reduce">
         <el-button
@@ -53,16 +48,20 @@ export default {
   props: {
     rightAlign: {
       type: String,
-      default: "",
+      default: '',
     },
   },
   data() {
     return {
       appendTime: 30,
       timeRange: [],
-    };
+    }
   },
-  watch: {},
+  watch: {
+    timeRange() {
+      this.$emit('change', this.timeRange)
+    },
+  },
   methods: {
     /**
      * 往前追加时间
@@ -70,30 +69,36 @@ export default {
      */
     appendTimeFn(timeRangeIndex) {
       if (!this.timeRange[timeRangeIndex]) {
-        this.$message.warning("请先选择入库时间后再追加");
-        return;
+        this.$message.warning('请先选择入库时间后再追加')
+        return
       }
       if (isNaN(this.appendTime)) {
-        this.$message.warning("请填写追加时间");
-        return;
+        this.$message.warning('请填写追加时间')
+        return
       }
-      let appendSeconds = 0;
+      let appendSeconds = 0
       if (timeRangeIndex === 0) {
         /* 向前 */
-        appendSeconds = -this.appendTime * 60;
+        appendSeconds = -this.appendTime * 60
       } else {
         /* 向后 */
-        appendSeconds = this.appendTime * 60;
+        appendSeconds = this.appendTime * 60
       }
       const newTime = dateUtil.plusSecond(
         this.timeRange[timeRangeIndex],
         appendSeconds,
-        "string"
-      );
-      this.$set(this.timeRange, timeRangeIndex, newTime);
+        'string'
+      )
+      this.$set(this.timeRange, timeRangeIndex, newTime)
     },
   },
-};
+  mounted() {
+    this.$EventBus.$on('changeTimeRange', (timeRange) => {
+      console.log(timeRange, 'timeRange');
+      this.timeRange = timeRange ? [...timeRange] : []
+    })
+  },
+}
 </script>
 
 <style scoped rel="stylesheet/scss" lang="scss">

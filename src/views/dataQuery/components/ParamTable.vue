@@ -126,18 +126,6 @@ export default {
         ],
       },
       canvasDom: null,
-      tablePage: {
-        // 全部
-        total: 0,
-        currentPage: 1,
-        pageCount: 1,
-        totalResult: 0,
-        pageSize: 1,
-        pageSizes: [
-          { label: '1天/页', value: 1 },
-          { label: '2天/页', value: 2 },
-        ],
-      },
     }
   },
   mounted() {

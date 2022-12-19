@@ -140,7 +140,7 @@ export const nameComponentMaps = {
     isShowTelemetryType: true, // 实时/延时
     isShowQuery: true, // 查询
     isShowExport: true, // 数据导出
-    tableComponentName: 'OrderRelevance',
+    tableComponentName: 'OrderRelevanceTable',
   },
   xxxx: {
     id: 7,

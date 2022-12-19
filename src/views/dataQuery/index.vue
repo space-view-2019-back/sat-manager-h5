@@ -24,8 +24,6 @@
       @tableComponentName="tableComponentName"
     />
 
-
-
     <!-- <ResultTable class="telemetry-frame-table" :selected="selected" :style="checkStyle" /> -->
     <component
       :is="compName"
@@ -59,8 +57,6 @@
 
     <!-- 参数导出 -->
     <!-- <param-query-export /> -->
-
-
   </div>
 </template>
 
@@ -77,7 +73,7 @@ import ParamTable from './components/ParamTable'
 import PackageTable from './components/PackageTable'
 import InstructionTable from './components/InstructionTable'
 import { nameComponentMaps } from './config/nameComponentMaps'
-import OrderRelevance from './components/OrderRelevance'
+import OrderRelevanceTable from './components/OrderRelevanceTable'
 import ToolBar from './components/ToolBar'
 import store from 'store/store'
 
@@ -95,7 +91,7 @@ export default {
     DataExportDialog,
     ParamTable,
     ToolBar,
-    OrderRelevance,
+    OrderRelevanceTable,
   },
   data() {
     return {
@@ -106,7 +102,7 @@ export default {
       comName: '',
       tabNamesMaps: {
         数据查询: ['参数查询'],
-        数据统计: ['xxxx', 'yyyy'],
+        数据统计: ['xxxx', 'yyyy', '指令关联查询'],
       },
       curveGroupingVisible: false,
     }
@@ -115,7 +111,6 @@ export default {
     this.onPageHeaderHeightChange(1)
   },
   methods: {
-
     tableComponentName(name) {
       this.comName = name
       console.log(this.comName, 'this.comName')
