@@ -24,13 +24,7 @@
       @tableComponentName="tableComponentName"
     />
 
-    <ToolBar rightAlign="right" id="data-query-ToolBar">
-      <div slot="right">
-        <el-button @click="showCurveGrouping" v-if="comName === 'ParamTable'">
-          分组
-        </el-button>
-      </div>
-    </ToolBar>
+
 
     <!-- <ResultTable class="telemetry-frame-table" :selected="selected" :style="checkStyle" /> -->
     <component
@@ -66,8 +60,7 @@
     <!-- 参数导出 -->
     <!-- <param-query-export /> -->
 
-    <!-- 曲线分组窗口 -->
-    <CurveGroupingModal :visible.sync="curveGroupingVisible" />
+
   </div>
 </template>
 
@@ -86,7 +79,6 @@ import InstructionTable from './components/InstructionTable'
 import { nameComponentMaps } from './config/nameComponentMaps'
 import OrderRelevance from './components/OrderRelevance'
 import ToolBar from './components/ToolBar'
-import CurveGroupingModal from './components/CurveGroupingModal'
 import store from 'store/store'
 
 export default {
@@ -102,7 +94,6 @@ export default {
     InstructionTable,
     DataExportDialog,
     ParamTable,
-    CurveGroupingModal,
     ToolBar,
     OrderRelevance,
   },
@@ -124,9 +115,7 @@ export default {
     this.onPageHeaderHeightChange(1)
   },
   methods: {
-    showCurveGrouping() {
-      this.curveGroupingVisible = true
-    },
+
     tableComponentName(name) {
       this.comName = name
       console.log(this.comName, 'this.comName')

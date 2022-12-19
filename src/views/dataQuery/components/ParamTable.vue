@@ -1,5 +1,10 @@
 <template>
   <div v-if="displayType === 'table'">
+    <ToolBar rightAlign="right" id="data-query-ToolBar">
+      <div slot="right">
+        <el-button @click="showCurveGrouping">分组</el-button>
+      </div>
+    </ToolBar>
     <vxe-grid
       size="small"
       ref="paramDataTable"
@@ -52,18 +57,24 @@
     <!-- canvas used to compute column title width ,invisible -->
     <canvas v-show="false" />
   </div>
+  <div v-else-if="displayType === 'char'">
+    <!-- 曲线分组窗口 -->
+    <CurveGroupingModal :visible.sync="curveGroupingVisible" />
+  </div>
 </template>
 
 <script>
 import FrameDialog from './FrameDialog'
 import PackageModel from 'api/sat-ait/PackageModel'
+import ToolBar from './ToolBar'
 import aitBisesModel from 'api/sat-ait/BaiscModel'
+import CurveGroupingModal from './CurveGroupingModal'
 import { mapState } from 'vuex'
 import dateUtil from 'utils/dateUtil'
 import { cloneDeep } from 'lodash'
 
 export default {
-  components: { FrameDialog },
+  components: { FrameDialog, ToolBar, CurveGroupingModal },
   props: {
     selected: {
       type: Object,
@@ -99,6 +110,7 @@ export default {
         flag: 48, // 48-实时 49-延时
       },
       appendTime: 30,
+      curveGroupingVisible: false,
       loading: false,
       timeRange: [],
       tablePage: {
@@ -155,6 +167,9 @@ export default {
     this.$EventBus.$off('updateFrame')
   },
   methods: {
+    showCurveGrouping() {
+      this.curveGroupingVisible = true
+    },
     /**
      * 页码改变事件
      */
