@@ -80,13 +80,13 @@ export default {
     }
   },
   mounted() {
-    this.$nextTick(() => {
-      const $table = this.$refs.xTable1
-      this.mockList(500).then((data) => {
-        if ($table) {
-          $table.loadData(data)
-        }
-      })
+    this.$EventBus.$on('onParamTableQuery', (search) => {
+      this.search = search
+      this.search.pkgCodeList = search.selectedKeys
+      this.timeRange = [...search.timeRange]
+      this.tablePage.pageSize = 1
+
+      console.log(search, 'search')
     })
   },
   computed: {
