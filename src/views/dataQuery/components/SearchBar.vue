@@ -19,11 +19,37 @@
           >
             <CommonThreeTree
               v-if="nameComponentMaps[selected.name].name === '参数查询'"
+              :isLazyLoading="nameComponentMaps[selected.name].isLazyLoading"
+              :lazyLoadingApi="nameComponentMaps[selected.name].lazyLoadingApi"
               :tree="paramTree"
               :tabName="selected.name"
               title="卫星"
               ref="commonThreeTreeRef"
             />
+            <div class="OrderTree" v-else-if="isOrderRelationSearch">
+              <!-- 指令树 -->
+              <OrderTree
+                title="参数"
+                checkBoxText="指令选择"
+                name="指令"
+                :isLazyLoading="nameComponentMaps[selected.name].isLazyLoading"
+                :lazyLoadingApi="nameComponentMaps[selected.name].lazyLoadingApi"
+                :tabName="selected.name"
+                ref="OrderTree"
+              />
+
+              <!-- 遥测树 -->
+              <OrderTree
+                title="参数"
+                name="指令"
+                checkBoxText="遥测参数"
+                :isLazyLoading="nameComponentMaps[selected.name].isLazyLoading"
+                :lazyLoadingApi="nameComponentMaps[selected.name].telemeterApi"
+                :tabName="selected.name"
+                ref="TelemeterTree"
+              />
+            </div>
+
             <CommonDoubleTree
               v-else
               :isLazyLoading="nameComponentMaps[selected.name].isLazyLoading"
@@ -78,7 +104,10 @@
         <!-- 关联秒值 -->
         <el-form-item
           label="关联秒值(s):"
-          v-if="nameComponentMaps[selected.name]?.isShowAssociatedSeconds"
+          v-if="
+            nameComponentMaps[selected.name]?.isShowAssociatedSeconds ||
+            isOrderRelationSearch
+          "
         >
           <el-input-number
             style="width: 100px"
@@ -164,11 +193,13 @@ import { nameComponentMaps } from '../config/nameComponentMaps'
 import PackageModel from 'api/sat-ait/PackageModel'
 import { uniqBy } from 'lodash'
 import { searchData } from '../mockData/index'
+import OrderTree from './OrderTree'
 
 export default {
   components: {
     CommonThreeTree,
     CommonDoubleTree,
+    OrderTree,
   },
   props: {
     selected: {
@@ -228,6 +259,10 @@ export default {
         chart: false,
         export: false,
       },
+      orderTree: {
+        orderTree: [],
+        telemeterTree: [],
+      },
     }
   },
   mounted() {
@@ -264,6 +299,13 @@ export default {
      * 隐藏选择框时，获取已选key
      */
     async hidePopover() {
+      // 指令关联查询
+      if (this.nameComponentMaps[this.selected.name].name === '指令关联查询') {
+        this.orderTree.orderTree = this.$refs.OrderTree.getAllLeafCheckedKeys()
+        this.orderTree.telemeterTree = this.$refs.TelemeterTree.getAllLeafCheckedKeys()
+        return
+      }
+
       if (this.selected.name === '参数查询') {
         this.selectedKeys = this.$refs.commonThreeTreeRef.getAllLeafCheckedKeys()
       } else {
@@ -276,7 +318,7 @@ export default {
      */
     checkSearchCondition() {
       let paramsCanBeNull = nameComponentMaps[this.selected.name].paramsCanBeNull
-      if (!paramsCanBeNull && !this.selectedKeys.length) {
+      if (!paramsCanBeNull && !this.selectedKeys.length && !this.isOrderRelationSearch) {
         this.$toastUtil.showMessage('未选择待查询参数!', 'error')
         return false
       }
@@ -299,6 +341,7 @@ export default {
       this.search.tabName = this.selected.name
       this.search.isInOrbit = this.selected.isInOrbit
       this.search.selectedKeys = [...this.selectedKeys]
+      this.search.orderTree = JSON.parse(JSON.stringify(this.orderTree))
       console.log(this.search)
       /* 列过滤所需的options */
       this.$EventBus.$emit('onParamTableQuery', this.search)
@@ -336,7 +379,11 @@ export default {
       this.loading[type] = status
     },
   },
-  computed: {},
+  computed: {
+    isOrderRelationSearch() {
+      return this.nameComponentMaps[this.selected.name].name === '指令关联查询'
+    },
+  },
 }
 </script>
 <style rel="stylesheet/scss" lang="scss"></style>
@@ -393,5 +440,11 @@ export default {
       margin-right: 10px;
     }
   }
+}
+</style>
+
+<style>
+.OrderTree {
+  display: flex;
 }
 </style>

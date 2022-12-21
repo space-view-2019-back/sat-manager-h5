@@ -55,6 +55,9 @@
 <script>
 import { mapState } from 'vuex'
 import ToolBar from './ToolBar'
+import dateUtil from 'utils/dateUtil'
+import BasicModel from 'api/sat-ait/BaiscModel'
+
 export default {
   components: { ToolBar },
   props: {
@@ -65,6 +68,8 @@ export default {
   },
   data() {
     return {
+      search: {},
+      loading: false,
       tablePage: {
         // 全部
         total: 0,
@@ -82,11 +87,11 @@ export default {
   mounted() {
     this.$EventBus.$on('onParamTableQuery', (search) => {
       this.search = search
-      this.search.pkgCodeList = search.selectedKeys
+
       this.timeRange = [...search.timeRange]
       this.tablePage.pageSize = 1
-
-      console.log(search, 'search')
+      this.computePageCount(this.timeRange)
+      this.queryByCondition(1)
     })
   },
   computed: {
@@ -120,108 +125,194 @@ export default {
      * 查询表格数据
      */
     async queryByCondition(current) {
-      this.$EventBus.$emit('switchLoading', 'table', true)
+      console.log(current)
       this.produceColumns()
-      this.isLoading = true
-      this.page.current = current
-      let size = this.page.size
+      this.loading = true
+      /* 根据页码计算当前页的时间范围 */
+      const timeRange = this.computeTimeRangeByPage(current)
+      console.log(timeRange)
+      this.search.startTime = timeRange[0]
+      this.search.endTime = timeRange[1]
+      this.tablePage.totalResult = 0
+      console.log(this.search, '----------');
 
-      let {
-        timeType,
-        timeRange,
-        dataType,
-        isShowInstructionInfo,
-        selectedParams,
-        accurateSatelliteTime,
-      } = this.searchCondition
+      const query = {
+        mainGuidList: this.search.orderTree.orderTree,
+        subGuidList: this.search.orderTree.telemeterTree,
+        startTime: this.search.startTime,
+        endTime: this.search.endTime,
+        joinTime: this.search.associatedSeconds,
+      }
 
-      if (!timeRange || timeRange.length !== 2) {
-        this.$toastUtil.showMessage('未选择查询时间范围！', 'error')
+      const promise = await BasicModel.getJoinParam(query)
+      if (!promise.data.status) {
+        this.$toastUtil.showMessage(`参数历史查询失败，原因：${promise.data.msg}`)
         return
       }
-      if (!selectedParams || selectedParams.length === 0) {
-        this.$toastUtil.showMessage('未选择查询参数！', 'error')
-        return
+      let data = promise.data.info
+      this.tableDataBackup = data
+      if (!data.length) {
+        this.$toastUtil.showMessage(
+          `${timeRange[0]}到${timeRange[1]}之间无历史参数数据！`,
+          'warning'
+        )
       }
-
-      /* 设置table显示选项默认值 */
-      if (timeType === 1) {
-        this.options.showSatelliteTime = true
-        this.options.showInsertTime = false
-      } else if (timeType === 2) {
-        this.options.showSatelliteTime = false
-        this.options.showInsertTime = true
+      this.tablePage.totalResult = data.length
+      console.log(data)
+      this.$refs.paramDataTable.reloadData(data)
+      this.loading = false
+    },
+    /**
+     * 生产表格列
+     */
+    produceColumns() {
+      const cols = []
+      /* 序号列 */
+      cols.push({
+        title: '序号',
+        type: 'seq',
+        minWidth: '70',
+      })
+      /* 所属卫星 */
+      cols.push({
+        title: '所属星',
+        field: 'satelliteDesc',
+        minWidth: '200',
+        filters: this.search.satelliteOptions,
+        filterMethod: ({ value, row, column }) => {
+          return row.satelliteDesc?.toLowerCase().indexOf(value) > -1
+        },
+      })
+      /* 入库时间 */
+      cols.push({
+        title: '入库时间',
+        field: 'stItime',
+        minWidth: '200',
+      })
+      /* 包名称 */
+      cols.push({
+        title: '包名称',
+        field: 'codeDesc',
+        minWidth: '150',
+        filters: this.search.pkgOptions,
+      })
+      /* 实时/延时 */
+      cols.push({
+        title: '实时/延时',
+        field: 'stFlag',
+        minWidth: '150',
+        filters: [
+          {
+            label: '实时',
+            value: 48,
+          },
+          {
+            label: '延时',
+            value: 49,
+          },
+        ],
+        slots: {
+          default: ({ row }) => {
+            if (row.stFlag === 48) {
+              return '实时'
+            } else if (row.stFlag === 49) {
+              return '延时'
+            }
+          },
+        },
+      })
+      /* 帧长度 */
+      cols.push({
+        title: '包长度',
+        width: '200',
+        slots: {
+          default: ({ row }) => {
+            return [<div>{row.stBin.length / 2}</div>]
+          },
+        },
+      })
+      /* 帧数据 */
+      cols.push({
+        title: '包数据',
+        minWidth: '200',
+        slots: {
+          default: ({ row }) => {
+            return [
+              <el-button
+                type="text"
+                style="font-weight:400"
+                onClick={() => this.openFrameDialog(row)}
+              >
+                {row.stBin}
+              </el-button>,
+            ]
+          },
+        },
+      })
+      console.log(cols)
+      this.$refs.paramDataTable.reloadColumn(cols)
+    },
+    /**
+     * 计算分页信息, 计算pageCount
+     */
+    computePageCount(timeRange) {
+      /* 如果是00:00:00开始的，天数 */
+      const days = dateUtil.duration(timeRange[0], timeRange[1], 'days', true)
+      if (Number.isInteger(days)) {
+        /* 如果是整数天 */
+        if (timeRange[1].includes('00:00:00')) {
+          this.tablePage.pageCount = days
+        } else {
+          this.tablePage.pageCount = days + 1
+        }
+      } else {
+        /* 如果是非整数天 */
+        if (timeRange[1].includes('00:00:00')) {
+          this.tablePage.pageCount = Math.floor(days) + 1
+        } else if (dateUtil.compareTimeOnly(timeRange[0], timeRange[1])) {
+          /* 开始日期的时间早于结束日期的时间 */
+          this.tablePage.pageCount = Math.floor(days) + 1
+        } else if (!dateUtil.compareTimeOnly(timeRange[0], timeRange[1])) {
+          /* 开始日期的时间晚于结束日期的时间 */
+          this.tablePage.pageCount = Math.floor(days) + 2
+        }
       }
-
-      let searchStartDate = new Date(timeRange[0])
-      let searchEndDate = new Date(timeRange[1])
-      /* 获取数据总页数 */
-      this.page.total = Math.ceil(
-        (dateUtil.getEndOfDay(searchEndDate).getTime() -
-          dateUtil.getStartOfDay(searchStartDate).getTime()) /
-          (size * 86400000)
-      )
-
+    },
+    /**
+     * 根据页码计算当前需要查询的时间范围
+     */
+    computeTimeRangeByPage(current) {
+      console.log(this.timeRange, current, 'this.timeRange');
       /* 根据当前页数计算时间 */
       let startDate = null
       let endDate = null
-
+      let searchStartDate = new Date(this.timeRange[0])
+      let searchEndDate = new Date(this.timeRange[1])
+      let size = this.tablePage.pageSize
+      this.tablePage.currentPage = current
+      /* 获取总天数 */
       if (current === 1) {
         /* 如果当前为第一页 */
         startDate = searchStartDate
-        endDate = this.$dateUtil.getStartOfDay(this.$dateUtil.plusDay(startDate, size))
+        endDate = dateUtil.getStartOfDay(dateUtil.plusDay(startDate, size))
         if (searchEndDate.getTime() < endDate.getTime()) {
           /* 如果endTime晚于查询结束时间 */
           endDate = searchEndDate
         }
-      } else if (current === this.page.total) {
+      } else if (current === this.tablePage.pageCount) {
         /* 如果当前为最后一页 */
-        startDate = this.$dateUtil.getStartOfDay(
-          this.$dateUtil.plusDay(searchStartDate, size * (current - 1))
-        )
+        let date = dateUtil.plusDay(searchStartDate, size * (current - 1))
+        startDate = dateUtil.getStartOfDay(date)
         endDate = searchEndDate
       } else {
         /* 如果为中间页 */
-        startDate = this.$dateUtil.getStartOfDay(
-          this.$dateUtil.plusDay(searchStartDate, size * (current - 1))
-        )
-        endDate = this.$dateUtil.plusDay(startDate, size)
+        let date = dateUtil.plusDay(searchStartDate, size * (current - 1))
+        startDate = dateUtil.getStartOfDay(date)
+        endDate = dateUtil.plusDay(startDate, size)
       }
-      // this.$toastUtil.showMessage(`查询时间范围（${this.$dateUtil.formatByDefault(startDate)}==>${this.$dateUtil.formatByDefault(endDate)}）`, 'success', 10000)
 
-      /* 根据查询时间进行参数查询 */
-      // let paramIds = selectedParams.map((item) => item.id)
-      // let promise = await ParamDataModel.queryForTable(
-      //   this.satellite.id,
-      //   paramIds,
-      //   dataType,
-      //   timeType,
-      //   [
-      //     this.$dateUtil.formatByDefault(startDate),
-      //     this.$dateUtil.formatByDefault(endDate),
-      //   ],
-      //   isShowInstructionInfo,
-      //   accurateSatelliteTime
-      // )
-      // if (!promise.data.status) {
-      //   this.$toastUtil.showMessage(`参数历史查询失败，原因：${promise.data.msg}`)
-      //   return
-      // }
-      // let data = promise.data.info
-      // if (!Object.keys(data).length) {
-      //   this.$toastUtil.showMessage(
-      //     `${this.$dateUtil.formatByDefault(startDate)}到${this.$dateUtil.formatByDefault(
-      //       endDate
-      //     )}之间无历史参数数据！`,
-      //     'warning',
-      //     10000
-      //   )
-      // }
-      // this.$refs.paramDataTable.reloadData(data)
-      // await threadUtil.sleep(100)
-      // this.$refs.paramDataTable.scrollTo(0, 0)
-      // this.isLoading = false
-      // this.$EventBus.$emit('switchLoading', 'table', false)
+      console.log([startDate, endDate], '0000');
+      return [dateUtil.formatByDefault(startDate), dateUtil.formatByDefault(endDate)]
     },
   },
 }
