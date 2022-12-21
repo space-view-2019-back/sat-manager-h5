@@ -61,7 +61,7 @@
             </template>
           </u-table-column>
           <u-table-column
-            v-if="hasManagePermissions"
+            v-if="auth('manage', $route, satellite)"
             label="操作 "
             align="center"
             width="75"
@@ -112,7 +112,7 @@
     </el-tab-pane>
 
     <el-tab-pane
-      v-if="hasManagePermissions"
+      v-if="auth('manage', $route, satellite)"
       style="padding: 15px"
       name="添加自定义指令"
       label="添加自定义指令"
@@ -175,7 +175,7 @@
 
     <!-- 批量添加指令 -->
     <el-tab-pane
-      v-if="hasManagePermissions"
+      v-if="auth('manage', $route, satellite)"
       style="padding: 15px"
       name="批量添加指令"
       label="批量添加指令"
@@ -220,17 +220,15 @@
 <script>
 import { mapState } from 'vuex'
 import InstructionModel from 'api/sat-instruction/InstructionModel'
+import authMixin from '@/mixins/authMixin'
 
 export default {
+  mixins: [authMixin],
   props: {
     satelliteId: {
       type: Number,
     },
     isShowInsContent: {
-      type: Boolean,
-      default: false,
-    },
-    hasManagePermissions: {
       type: Boolean,
       default: false,
     },
