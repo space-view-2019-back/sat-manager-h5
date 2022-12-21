@@ -127,6 +127,7 @@ export default {
             row.content = valueArr[index + 2]
           }
           row.taskType = 1
+          row.taskType = 1
           tableData.push(row)
         }
         this.tableData = tableData
@@ -166,14 +167,14 @@ export default {
         let content = e.content.replaceAll(/\s*/g, '')
         if (!content.startsWith('03')) {
           this.$toastUtil.showMessage(
-            `第${index + 1}行自定义上注数据格式错误，不以03开头`,
+            `第${index + 1}条自定义上注数据格式错误，不以03开头`,
             'error'
           )
           return true
         }
         if (content.length % 32 !== 0) {
           this.$toastUtil.showMessage(
-            `第${index + 1}行自定义上注数据长度不正确，请检查长度`,
+            `第${index + 1}条自定义上注数据长度不正确，请检查长度`,
             'error'
           )
           return true
