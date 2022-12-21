@@ -164,6 +164,10 @@ export default {
      */
     checkData(table) {
       let insSatelliteCode = '0' + this.satellite['instructionSatelliteCode']
+      if (!table.length) {
+        this.$toastUtil.showMessage(`指令列表为空`, 'error')
+        return true
+      }
       return table.some((e, index) => {
         if (!e.instructionType) {
           this.$toastUtil.showMessage(`第${index + 1}条自定义上注指令类型为空`, 'error')
@@ -175,7 +179,7 @@ export default {
           this.$toastUtil.showMessage(`第${index + 1}条自定义上注指令名称为空`, 'error')
           return true
         }
-        
+
         let content = e.content.replaceAll(/\s*/g, '')
         if (!content.startsWith(insSatelliteCode)) {
           this.$toastUtil.showMessage(
