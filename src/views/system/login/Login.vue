@@ -142,7 +142,8 @@ export default {
      * 注册
      */
     toRegister(){
-      this.$router.push({ path: '/register' })
+      this.$toastUtil.showMessage('暂不支持注册，如需账号请联系管理员!', 'warning')
+      // this.$router.push({ path: '/register' })
     }
   }
 }
