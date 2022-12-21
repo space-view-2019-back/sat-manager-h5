@@ -29,11 +29,19 @@
       :plan="plan"
       :satellite-id="this.satellite.id"/>
 
-    <p class="title">指令详情</p>
+    <div class="instruction-detail">
+      <p class="title">指令详情</p>
+      <div class="right-btns">
+        <el-button type="text" @click="openBatchInsDialog">批量新增</el-button>
+        <el-button type="text" @click="instructionPicker.isVisible = true">新增指令</el-button>
+      </div>
+    </div>
     <plan-instruction-table
       :data="insList"
       @refreshData="getPlanInstructions()"
     />
+
+    <BatchInstructionDialog ref="batchInsRef" @onBatchInsSelected="onBatchInsSelected" />
 
     <el-dialog
       top="5vh"
@@ -48,9 +56,9 @@
         @onInsSelected="onInsSelected"/>
     </el-dialog>
 
-    <span class="add-task-ins" @click="instructionPicker.isVisible=true">
+    <!-- <span class="add-task-ins" @click="instructionPicker.isVisible=true">
       ＋新增圈次指令
-    </span>
+    </span> -->
 
     <div>
       <p class="title">分系统异常</p>
@@ -105,12 +113,14 @@ import TelemetryPlanModel from 'api/sat-basic/TelemetryPlanModel'
 import TelemetryFrameModel from 'api/sat-telemetry/TelemetryFrameModel'
 import InstructionPicker from 'components/InstructionPicker'
 import PlanInstructionTable from './PlanInstructionTable'
+import BatchInstructionDialog from "./BatchInstructionDialog"
 
 export default {
   components: {
     RealTimeFrame,
     InstructionPicker,
-    PlanInstructionTable
+    PlanInstructionTable,
+    BatchInstructionDialog
   },
   data () {
     return {
@@ -128,6 +138,10 @@ export default {
     }
   },
   methods: {
+    /* 批量指令对话框 */
+    openBatchInsDialog(){
+      this.$refs.batchInsRef.showDialog(this.plan)
+    },
     showDialog (plan) {
       this.plan = plan
       this.isVisible = true
@@ -141,6 +155,23 @@ export default {
     async getPlanInstructions () {
       let promise = await TelemetryPlanModel.getTelemetryPlanIns(this.plan.id)
       this.insList = promise.data.info
+    },
+    /**
+     * 指令批量添加
+     */
+    async onBatchInsSelected(insArr) {
+      let batchIns = {
+        telemetryPlanId: this.plan.id,
+        instructionList: insArr,
+      }
+      let promise = await TelemetryPlanModel.saveOrUpdateBatchPlanIns(batchIns)
+      if (promise.data.status) {
+        this.$toastUtil.showSuccessMessage('批量添加成功!')
+        this.$refs.batchInsRef.resetDialog(true)
+        await this.getPlanInstructions()
+      } else {
+        this.$refs.batchInsRef.resetDialog(false)
+      }
     },
     onInsSelected (ins) {
       let planIns = {
@@ -224,5 +255,12 @@ export default {
   box-shadow: 0 0 1px 1px #D9D9D9;
   border: 1px dashed #D9D9D9;
   border-radius: 5px;
+}
+
+.instruction-detail {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 0;
 }
 </style>
