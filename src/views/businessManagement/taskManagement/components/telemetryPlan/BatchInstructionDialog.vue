@@ -163,18 +163,30 @@ export default {
      * 校检数据，如果返回true校检失败
      */
     checkData(table) {
+      let insSatelliteCode = '0' + this.satellite['instructionSatelliteCode']
       return table.some((e, index) => {
+        if (!e.instructionType) {
+          this.$toastUtil.showMessage(`第${index + 1}条自定义上注指令类型为空`, 'error')
+          return true
+        }
+
+        let description = e.description.trim()
+        if (!description) {
+          this.$toastUtil.showMessage(`第${index + 1}条自定义上注指令名称为空`, 'error')
+          return true
+        }
+        
         let content = e.content.replaceAll(/\s*/g, '')
-        if (!content.startsWith('03')) {
+        if (!content.startsWith(insSatelliteCode)) {
           this.$toastUtil.showMessage(
-            `第${index + 1}条自定义上注数据格式错误，不以03开头`,
+            `第${index + 1}条自定义上注指令格式错误，不以${insSatelliteCode}开头`,
             'error'
           )
           return true
         }
         if (content.length % 32 !== 0) {
           this.$toastUtil.showMessage(
-            `第${index + 1}条自定义上注数据长度不正确，请检查长度`,
+            `第${index + 1}条自定义上注指令长度不正确，请检查长度`,
             'error'
           )
           return true
