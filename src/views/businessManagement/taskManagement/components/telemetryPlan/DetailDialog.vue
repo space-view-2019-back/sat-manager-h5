@@ -29,19 +29,11 @@
       :plan="plan"
       :satellite-id="this.satellite.id"/>
 
-    <div class="instruction-detail">
-      <p class="title">指令详情</p>
-      <div class="right-btns">
-        <el-button type="text" @click="openBatchInsDialog">批量新增</el-button>
-        <el-button type="text" @click="instructionPicker.isVisible = true">新增指令</el-button>
-      </div>
-    </div>
+    <p class="title">指令详情</p>
     <plan-instruction-table
       :data="insList"
       @refreshData="getPlanInstructions()"
     />
-
-    <BatchInstructionDialog ref="batchInsRef" @onBatchInsSelected="onBatchInsSelected" />
 
     <el-dialog
       top="5vh"
@@ -49,16 +41,19 @@
       append-to-body
       :visible.sync="instructionPicker.isVisible">
       <instruction-picker
+        ref="instructionPickerRef"
         v-if="satellite"
         :satelliteId="Number(satellite.id)"
         :isShowInsContent="true"
         :tableHeight="getInstructionPickerHeight"
-        @onInsSelected="onInsSelected"/>
+        @onInsSelected="onInsSelected"
+        @onBatchInsSelected="onBatchInsSelected"
+      />
     </el-dialog>
 
-    <!-- <span class="add-task-ins" @click="instructionPicker.isVisible=true">
+    <span class="add-task-ins" @click="instructionPicker.isVisible=true">
       ＋新增圈次指令
-    </span> -->
+    </span>
 
     <div>
       <p class="title">分系统异常</p>
@@ -113,14 +108,12 @@ import TelemetryPlanModel from 'api/sat-basic/TelemetryPlanModel'
 import TelemetryFrameModel from 'api/sat-telemetry/TelemetryFrameModel'
 import InstructionPicker from 'components/InstructionPicker'
 import PlanInstructionTable from './PlanInstructionTable'
-import BatchInstructionDialog from "./BatchInstructionDialog"
 
 export default {
   components: {
     RealTimeFrame,
     InstructionPicker,
     PlanInstructionTable,
-    BatchInstructionDialog
   },
   data () {
     return {
@@ -167,10 +160,11 @@ export default {
       let promise = await TelemetryPlanModel.saveOrUpdateBatchPlanIns(batchIns)
       if (promise.data.status) {
         this.$toastUtil.showSuccessMessage('批量添加成功!')
-        this.$refs.batchInsRef.resetDialog(true)
+        this.$refs.instructionPickerRef.resultFeedback(true)
+        this.instructionPicker.isVisible = false
         await this.getPlanInstructions()
       } else {
-        this.$refs.batchInsRef.resetDialog(false)
+        this.$refs.instructionPickerRef.resultFeedback(false)
       }
     },
     onInsSelected (ins) {
