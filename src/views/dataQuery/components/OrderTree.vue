@@ -119,7 +119,22 @@ export default {
      * 获取所有选中的叶子节key
      */
     getAllLeafCheckedKeys() {
-      return this.$refs.lazyTree?.getCheckedNodes().map(item => item.id)
+      const ids = []
+      const getId = (data = []) => {
+        if (Array.isArray(data)) {
+          data.forEach((node) => {
+            if (node.children.length) {
+              getId(node.children)
+            } else {
+              if (!node.isSatelite && node.sateliteId && !node.isOderGrouping) {
+                ids.push(node.id)
+              }
+            }
+          })
+        }
+      }
+      getId(this.checkData)
+      return ids
     },
     /**
      * 递归设置卫星节点
@@ -178,6 +193,10 @@ export default {
           const res = await BasicModel[this.lazyLoadingApi](node.data.id)
           const { info, status } = res.data
           if (status) {
+            // 第一级设置标记
+            info.forEach((item) => {
+              item.isOderGrouping = true
+            })
             this.treeAll.forEach((item) => {
               if (item.id !== node.data.id && item.children.length) {
                 this.setNode(item.children, node.data.id, info)

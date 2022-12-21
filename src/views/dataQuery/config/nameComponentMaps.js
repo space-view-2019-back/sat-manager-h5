@@ -137,7 +137,7 @@ export const nameComponentMaps = {
     isShowSatellite: true, // 型号卫星
     isShowCommonSelect: true, // 公用选择器
     isShowTime: true, // 入库时间
-    isShowTelemetryType: true, // 实时/延时
+    isShowTelemetryType: false, // 实时/延时
     isShowQuery: true, // 查询
     isShowExport: true, // 数据导出
     lazyLoadingApi: 'getCmdList',

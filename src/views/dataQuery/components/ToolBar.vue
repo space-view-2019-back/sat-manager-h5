@@ -44,11 +44,16 @@
 </template>
 
 <script>
+import dateUtil from 'utils/dateUtil'
 export default {
   props: {
     rightAlign: {
       type: String,
       default: '',
+    },
+    time: {
+      type: [],
+      default: () => [],
     },
   },
   data() {
@@ -60,6 +65,12 @@ export default {
   watch: {
     timeRange() {
       this.$emit('change', this.timeRange)
+    },
+    time() {
+      const [s, e] = this.time
+      const [ns, ne] = this.timeRange
+      if (s === ns && e === ne) return
+      this.timeRange = [...this.time]
     },
   },
   methods: {
@@ -94,7 +105,7 @@ export default {
   },
   mounted() {
     this.$EventBus.$on('changeTimeRange', (timeRange) => {
-      console.log(timeRange, 'timeRange');
+      console.log(timeRange, 'timeRange')
       this.timeRange = timeRange ? [...timeRange] : []
     })
   },

@@ -322,6 +322,24 @@ export default {
         this.$toastUtil.showMessage('未选择待查询参数!', 'error')
         return false
       }
+
+      if (
+        (this.isOrderRelationSearch && !this.orderTree.orderTree.length) ||
+        !this.orderTree.telemeterTree.length
+      ) {
+        if (!this.orderTree.orderTree.length && !this.orderTree.telemeterTree.length) {
+          this.$toastUtil.showMessage('未选择明确的指令参数!', 'error')
+        } else {
+          if (!this.orderTree.orderTree.length) {
+            this.$toastUtil.showMessage('未选择明确的指令参数!', 'error')
+          }
+          if (!this.orderTree.telemeterTree.length) {
+            this.$toastUtil.showMessage('未选择明确的遥测参数!', 'error')
+          }
+        }
+        return false
+      }
+
       if (
         nameComponentMaps[this.selected.name]?.isShowTime &&
         this.search.timeRange.length !== 2

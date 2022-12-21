@@ -1,6 +1,20 @@
 <template>
   <div v-if="displayType === 'table'">
-    <ToolBar rightAlign="right" id="data-query-ToolBar" @change="timeChange" />
+    <ToolBar
+      rightAlign="right"
+      id="data-query-ToolBar"
+      @change="timeChange"
+      :time="this.timeRange"
+    >
+      <div slot="right">
+        <div class="ToolBar-right">
+          显示选项:
+          <el-checkbox v-model="showSatellite" disabled>星上时间</el-checkbox>
+          <el-checkbox v-model="showProject">工程值</el-checkbox>
+          <el-checkbox v-model="showCode">源码值</el-checkbox>
+        </div>
+      </div>
+    </ToolBar>
     <vxe-grid
       size="small"
       ref="paramDataTable"
@@ -8,6 +22,7 @@
       show-overflow="tooltip"
       show-header-overflow="tooltip"
       class="data-table"
+      :row-config="{ height: 50 }"
       v-loading.body="loading"
       element-loading-background="rgba(255, 255, 255, 0.8)"
       element-loading-spinner="el-icon-loading"
@@ -68,8 +83,13 @@ export default {
   },
   data() {
     return {
+      showSatellite: true,
+      showProject: true,
+      showCode: true,
+
       search: {},
       loading: false,
+      timer: '',
       tablePage: {
         // 全部
         total: 0,
@@ -86,12 +106,15 @@ export default {
   },
   mounted() {
     this.$EventBus.$on('onParamTableQuery', (search) => {
-      this.search = search
-
-      this.timeRange = [...search.timeRange]
-      this.tablePage.pageSize = 1
-      this.computePageCount(this.timeRange)
-      this.queryByCondition(1)
+      this.$EventBus.$emit('switchLoading', 'table', true)
+      clearTimeout(this.timer)
+      this.timer = setTimeout(() => {
+        this.search = search
+        this.timeRange = [...search.timeRange]
+        this.tablePage.pageSize = 1
+        this.computePageCount(this.timeRange)
+        this.queryByCondition(1)
+      }, 500)
     })
   },
   computed: {
@@ -101,12 +124,20 @@ export default {
   },
   methods: {
     timeChange(time) {
-      console.log(time)
+      const [s, e] = time
+      const [ns, ne] = this.timeRange
+      console.log(this.timeRange, time)
+      if (s === ns && e === ne) return
+      this.timeRange = [...time]
+      this.computePageCount(this.timeRange)
+      this.queryByCondition(1)
     },
     /**
      * 页码改变事件
      */
-    async handlePageChange({ currentPage }) {},
+    async handlePageChange({ currentPage }) {
+      this.queryByCondition(currentPage)
+    },
     /**
      * 页码大小改变
      */
@@ -125,16 +156,12 @@ export default {
      * 查询表格数据
      */
     async queryByCondition(current) {
-      console.log(current)
-      this.produceColumns()
       this.loading = true
       /* 根据页码计算当前页的时间范围 */
       const timeRange = this.computeTimeRangeByPage(current)
-      console.log(timeRange)
       this.search.startTime = timeRange[0]
       this.search.endTime = timeRange[1]
       this.tablePage.totalResult = 0
-      console.log(this.search, '----------');
 
       const query = {
         mainGuidList: this.search.orderTree.orderTree,
@@ -149,107 +176,109 @@ export default {
         this.$toastUtil.showMessage(`参数历史查询失败，原因：${promise.data.msg}`)
         return
       }
-      let data = promise.data.info
-      this.tableDataBackup = data
-      if (!data.length) {
+
+      const data = promise.data.info
+      this.loading = false
+      this.$EventBus.$emit('switchLoading', 'table', false)
+      // this.tableDataBackup = data
+      if (!data.logList.length) {
         this.$toastUtil.showMessage(
           `${timeRange[0]}到${timeRange[1]}之间无历史参数数据！`,
           'warning'
         )
       }
-      this.tablePage.totalResult = data.length
-      console.log(data)
-      this.$refs.paramDataTable.reloadData(data)
-      this.loading = false
+      this.tablePage.totalResult = data.logList.length
+      this.$refs.paramDataTable.reloadData(data.logList)
+      this.produceColumns(data.columnList)
     },
     /**
      * 生产表格列
      */
-    produceColumns() {
+    produceColumns(columnList = []) {
       const cols = []
       /* 序号列 */
       cols.push({
         title: '序号',
         type: 'seq',
-        minWidth: '70',
+        Width: '70',
       })
       /* 所属卫星 */
       cols.push({
         title: '所属星',
         field: 'satelliteDesc',
         minWidth: '200',
-        filters: this.search.satelliteOptions,
         filterMethod: ({ value, row, column }) => {
+          console.log(row)
           return row.satelliteDesc?.toLowerCase().indexOf(value) > -1
         },
       })
       /* 入库时间 */
       cols.push({
         title: '入库时间',
-        field: 'stItime',
+        field: 'scItime',
         minWidth: '200',
       })
       /* 包名称 */
       cols.push({
-        title: '包名称',
-        field: 'codeDesc',
+        title: '指令代号',
+        field: 'scScode',
         minWidth: '150',
         filters: this.search.pkgOptions,
       })
-      /* 实时/延时 */
+      /* 指令名称 */
       cols.push({
-        title: '实时/延时',
-        field: 'stFlag',
-        minWidth: '150',
-        filters: [
-          {
-            label: '实时',
-            value: 48,
-          },
-          {
-            label: '延时',
-            value: 49,
-          },
-        ],
-        slots: {
-          default: ({ row }) => {
-            if (row.stFlag === 48) {
-              return '实时'
-            } else if (row.stFlag === 49) {
-              return '延时'
-            }
-          },
-        },
+        title: '指令名称',
+        width: '200',
+        field: 'scSname',
       })
-      /* 帧长度 */
+
+      columnList.forEach((item) => {
+        cols.push({
+          title: item.code + '_' + item.name,
+          minWidth: '100',
+          slots: {
+            default: ({ row }) => {
+              const { stmBin, stmValue } = row.paraDataGroup[item.code] || {}
+              let value
+              if (this.showProject && this.showCode) {
+                value = `${stmBin} (${stmValue})`
+              } else {
+                if (this.showProject) {
+                  value = stmBin
+                }
+                if (this.showCode) {
+                  value = stmValue
+                }
+              }
+              value =
+                value !== 'undefined (undefined)' && stmBin && stmValue && value
+                  ? value
+                  : '/'
+              return <div>{value}</div>
+            },
+          },
+        })
+      })
+
       cols.push({
-        title: '包长度',
+        title: '指令上注信息',
         width: '200',
         slots: {
           default: ({ row }) => {
-            return [<div>{row.stBin.length / 2}</div>]
+            return (
+              <div>
+                <div>
+                  {row.scSname} {row.scNexj}
+                </div>
+                <div>
+                  {row.scSname} {row.scPrej}
+                </div>
+              </div>
+            )
           },
         },
       })
-      /* 帧数据 */
-      cols.push({
-        title: '包数据',
-        minWidth: '200',
-        slots: {
-          default: ({ row }) => {
-            return [
-              <el-button
-                type="text"
-                style="font-weight:400"
-                onClick={() => this.openFrameDialog(row)}
-              >
-                {row.stBin}
-              </el-button>,
-            ]
-          },
-        },
-      })
-      console.log(cols)
+
       this.$refs.paramDataTable.reloadColumn(cols)
     },
     /**
@@ -282,7 +311,6 @@ export default {
      * 根据页码计算当前需要查询的时间范围
      */
     computeTimeRangeByPage(current) {
-      console.log(this.timeRange, current, 'this.timeRange');
       /* 根据当前页数计算时间 */
       let startDate = null
       let endDate = null
@@ -311,11 +339,16 @@ export default {
         endDate = dateUtil.plusDay(startDate, size)
       }
 
-      console.log([startDate, endDate], '0000');
       return [dateUtil.formatByDefault(startDate), dateUtil.formatByDefault(endDate)]
     },
   },
 }
 </script>
 
-<style lang="less" scoped></style>
+<style lang="scss" scoped>
+::v-deep(.ToolBar-right) {
+  margin-right: 20px;
+  height: 100%;
+  padding-top: 10px;
+}
+</style>
