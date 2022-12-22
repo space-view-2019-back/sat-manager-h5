@@ -177,37 +177,42 @@
     <el-tab-pane
       v-if="auth('manage', $route, satellite)"
       style="padding: 15px"
+      class="batch-ins-pane"
       name="批量添加指令"
       label="批量添加指令"
       key="批量添加指令"
     >
-      <el-form size="medium" ref="formRef" :model="batchInsForm" :rules="rules">
-        <el-form-item label="数据内容" prop="instructions">
-          <el-input
-            type="textarea"
-            v-model="batchInsForm.instructions"
-            :placeholder="placeholder"
-            :rows="12"
-            @input="handleInput"
-          ></el-input>
-        </el-form-item>
-      </el-form>
-      <vxe-table
-        align="center"
-        :data="tableData"
-        max-height="50%"
-        show-overflow
-        style="margin-bottom: 15px"
-      >
-        <vxe-column type="seq" width="60" title="序号"></vxe-column>
-        <vxe-column field="instructionType" width="100" title="指令类型">
-          <template #default="{ row }">
-            {{ typeInstructionMaps[row.instructionType] }}
-          </template>
-        </vxe-column>
-        <vxe-column field="description" title="指令名称"></vxe-column>
-        <vxe-column field="content" title="指令内容"></vxe-column>
-      </vxe-table>
+      <div class="batch-ins-pane-scroll">
+        <el-form size="medium" ref="formRef" :model="batchInsForm" :rules="rules">
+          <el-form-item label="数据内容" prop="instructions">
+            <el-input
+              type="textarea"
+              v-model="batchInsForm.instructions"
+              :placeholder="placeholder"
+              @input="handleInput"
+              :rows="6"
+              :autosize="{ minRows: 2, maxRows: 7 }"
+            ></el-input>
+            <!-- :resize="true" :autosize="{ minRows: 2, maxRows: 8, }" -->
+          </el-form-item>
+        </el-form>
+        <vxe-table
+          align="center"
+          :data="tableData"
+          max-height="50%"
+          show-overflow
+          style="margin-bottom: 15px"
+        >
+          <vxe-column type="seq" width="60" title="序号"></vxe-column>
+          <vxe-column field="instructionType" width="100" title="指令类型">
+            <template #default="{ row }">
+              {{ typeInstructionMaps[row.instructionType] }}
+            </template>
+          </vxe-column>
+          <vxe-column field="description" title="指令名称"></vxe-column>
+          <vxe-column field="content" title="指令内容"></vxe-column>
+        </vxe-table>
+      </div>
       <div style="float: right">
         <el-button type="primary" size="small" @click="addBatchInstruction">
           添加指令
@@ -270,11 +275,11 @@ export default {
       placeholder:
         '数据块_20221025成像目标20' +
         '\n' +
-        '03E040FF00B000011C13682A2890043ED67750BDB64BD0AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA51B8' +
+        '03E040FF00B000011C13682AAAA...AAA51B8' +
         '\n\n' +
         '指令块_成像任务模板 2022-10-24 14:15:10' +
         '\n' +
-        '03E040FF0080AA00151367063E5653AAAA136708822C01006613670AE60F5503AA13670AE80D5503AA13670AEA0F99261313670AEC0D994C2613670AEE0F1100AA13670AEF0D1100AA13670AF80F3300AA13670B2F0D3300AA13670B302C01056613670B432C01006613670DB60F5503AA13670DB80D5503AA13670DBA0F99261313670DBC0D994C2613670DBE0F1100AA13670DBF0D1100AA13670DC80F3300AA13670DFF0D3300AA13670E002C010166AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA4DDF',
+        '03E040FF00B000011C1368D0AAA...AAA51B8',
       batchInsForm: {
         instructions: '',
       },
@@ -424,12 +429,17 @@ export default {
     addBatchInstruction() {
       this.$refs.formRef.validate(async (valid) => {
         if (valid) {
-          this.isLoading = true
-          if (this.checkBatchIns(this.tableData)) {
-            this.isLoading = false
-            return
+          if (this.checkBatchIns(this.tableData)) return
+          if (this.$route.name === '指令发送') {
+            /* 指令发送页面 */
+            this.$emit('onBatchInsSelected', this.tableData)
+            this.$refs.formRef.resetFields()
+            this.tableData = []
+          } else {
+            /* 任务管理页面 */
+            this.isLoading = true
+            this.$emit('onBatchInsSelected', this.tableData)
           }
-          this.$emit('onBatchInsSelected', this.tableData)
         } else {
           console.log('error submit!!')
         }
@@ -566,7 +576,7 @@ export default {
   },
   computed: {
     ...mapState({
-      satellite: (state) => state.taskManagement.satellite,
+      satellite: (state) => state.commonState.satellite,
     }),
   },
 }
@@ -652,14 +662,20 @@ export default {
   }
 }
 
+/deep/.el-tabs__content {
+  height: 99%;
+  .batch-ins-pane {
+    height: 100%;
+    .batch-ins-pane-scroll {
+      height: calc(100% - 60px);
+      overflow: auto;
+    }
+  }
+}
 /* el-tabs中的选项item */
 /deep/ .el-tabs__item {
   color: gray;
   font-size: 12px;
   text-align: center !important;
-}
-
-/deep/.el-textarea textarea {
-  max-height: calc(40vh - 110px);
 }
 </style>
