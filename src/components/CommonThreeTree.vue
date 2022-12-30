@@ -66,8 +66,7 @@
           ></el-tree>
         </div>
         <div class="bottom-btns">
-          <el-button type="primary" size="small" @click="removeChecked">移除</el-button>
-          <el-button type="primary" size="small" @click="removeAll">清空</el-button>
+          <el-button type="primary" size="small" @click="addChecked">添加</el-button>
         </div>
       </div>
 
@@ -153,6 +152,12 @@ export default {
     }
   },
   methods: {
+    /**
+     * 添加指令
+     */
+    addChecked() {
+      
+    },
     /**
      * 递归设置卫星节点
      */

@@ -27,6 +27,25 @@ export default {
   },
 
   /**
+   * 获取用户拥有权限的遥测包信息和参数信息
+   * @param satelliteId 卫星id,可为空
+   * @param {Boolean} isQueryGroup 是否追加查询分组信息
+   */
+  queryAuthedParamGroup(satelliteId = '', isQueryGroup = false) {
+    return axios.post(`${urlPath}/sat-basic/user/queryAuthedParamGroup`, {
+      satelliteId: '',
+      isQueryGroup,
+    })
+  },
+
+  // 多星是展示：公共参数
+  getComParamTree(satelliteId) {
+    return axios.postJson(`${urlPath}/sat-ait/basic/getComParamTree`, {
+      satelliteIdList: [satelliteId],
+    })
+  },
+
+  /**
    * 获取指令关联列表
    * @param { mainGuidList List<String>, subGuidList:  List<String> , endTime: string, startTime: string, joinTime: Integer    } params 参数
    */
@@ -52,9 +71,9 @@ export default {
   },
   /**
    * 参数查询
-   * @param { Array<String>, startTime: string, endTime: string, flag: number, showInstructionInfo: boolean  } params 参数
+   * @param { paramCodeList: Array<String>, startTime: string, endTime: string, flag: number, showInstructionInfo: boolean  } params 参数
    */
-  getPackageList(data) {
+  getListForTable(data) {
     return axios.postJson(`${urlPath}/sat-ait/paramData/listForTable`, data)
   },
 }

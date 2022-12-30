@@ -26,8 +26,8 @@
 
     <!-- <ResultTable class="telemetry-frame-table" :selected="selected" :style="checkStyle" /> -->
     <component
-      :is="compName"
       class="telemetry-frame-table"
+      :is="compName"
       :selected="selected"
       :style="checkStyle"
       :height="containerHeight"
@@ -35,11 +35,6 @@
 
     <!-- 数据导出 -->
     <DataExportDialog />
-
-    <!-- QueryChart -->
-    <div style="background-color: #ffffff" class="param-query-chart">
-      <ParamQueryChart />
-    </div>
 
     <!-- 参数Table -->
     <!-- <param-query-table
@@ -65,7 +60,6 @@ import { mapState } from 'vuex'
 import FunctionPageHeader from 'components/FunctionPageHeader'
 import SearchBar from './components/SearchBar'
 import ParamQueryTable from './components/ParamQueryTable'
-import ParamQueryChart from './components/ParamQueryChart'
 import ParamQueryExport from './components/ParamQueryExport'
 import DataExportDialog from './components/DataExportDialog'
 import ResultTable from './components/ResultTable'
@@ -73,6 +67,8 @@ import ParamTable from './components/ParamTable'
 import PackageTable from './components/PackageTable'
 import InstructionTable from './components/InstructionTable'
 import { nameComponentMaps } from './config/nameComponentMaps'
+
+
 import OrderRelevanceTable from './components/OrderRelevanceTable'
 import ToolBar from './components/ToolBar'
 import store from 'store/store'
@@ -82,7 +78,6 @@ export default {
     FunctionPageHeader,
     SearchBar,
     ParamQueryTable,
-    ParamQueryChart,
     ParamQueryExport,
     ResultTable,
     ParamTable,
@@ -118,7 +113,16 @@ export default {
     onNameChange(value) {
       this.selected = value
       this.$set(this.selected, 'isInOrbit', this.isInOrbit)
-      this.compName = nameComponentMaps[value.name].tableComponentName
+
+      // 测试组件
+      if (!this.isInOrbit) {
+        this.compName = nameComponentMaps[value.name].tableComponentName
+      } else {
+      // 在轨组件
+        this.compName = nameComponentMaps[value.name].tableComponentName
+      }
+
+
     },
     onPageHeaderHeightChange(height) {
       this.pageHeight = height

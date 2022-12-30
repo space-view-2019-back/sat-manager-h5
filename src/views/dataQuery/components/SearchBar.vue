@@ -8,8 +8,8 @@
       <el-form size="small" :inline="true">
         <!-- 型号卫星 -->
         <el-form-item
-          :label="`${nameComponentMaps[selected.name].abbrName}选择`"
-          v-if="nameComponentMaps[selected.name]?.isShowSatellite"
+          :label="`${componentMaps[selected.name].abbrName}选择`"
+          v-if="componentMaps[selected.name]?.isShowSatellite"
         >
           <el-popover
             placement="bottom-start"
@@ -18,12 +18,12 @@
             @hide="hidePopover"
           >
             <CommonThreeTree
-              v-if="nameComponentMaps[selected.name].name === '参数查询'"
-              :isLazyLoading="nameComponentMaps[selected.name].isLazyLoading"
-              :lazyLoadingApi="nameComponentMaps[selected.name].lazyLoadingApi"
-              :tree="paramTree"
+              v-if="componentMaps[selected.name].isMultipleQueryTree"
               :tabName="selected.name"
-              title="卫星"
+              :lazyLoadingApi="componentMaps[selected.name].lazyLoadingApi"
+              :isInOrbit="selected.isInOrbit"
+              :isSatelliteId="componentMaps[selected.name].isSatelliteId"
+              title="参数"
               ref="commonThreeTreeRef"
             />
             <div class="OrderTree" v-else-if="isOrderRelationSearch">
@@ -32,8 +32,8 @@
                 title="参数"
                 checkBoxText="指令选择"
                 name="指令"
-                :isLazyLoading="nameComponentMaps[selected.name].isLazyLoading"
-                :lazyLoadingApi="nameComponentMaps[selected.name].lazyLoadingApi"
+                :isLazyLoading="componentMaps[selected.name].isLazyLoading"
+                :lazyLoadingApi="componentMaps[selected.name].lazyLoadingApi"
                 :tabName="selected.name"
                 ref="OrderTree"
               />
@@ -43,8 +43,8 @@
                 title="参数"
                 name="指令"
                 checkBoxText="遥测参数"
-                :isLazyLoading="nameComponentMaps[selected.name].isLazyLoading"
-                :lazyLoadingApi="nameComponentMaps[selected.name].telemeterApi"
+                :isLazyLoading="componentMaps[selected.name].isLazyLoading"
+                :lazyLoadingApi="componentMaps[selected.name].telemeterApi"
                 :tabName="selected.name"
                 ref="TelemeterTree"
               />
@@ -52,9 +52,9 @@
 
             <CommonDoubleTree
               v-else
-              :isLazyLoading="nameComponentMaps[selected.name].isLazyLoading"
-              :lazyLoadingApi="nameComponentMaps[selected.name].lazyLoadingApi"
-              :title="nameComponentMaps[selected.name].abbrName"
+              :isLazyLoading="componentMaps[selected.name].isLazyLoading"
+              :lazyLoadingApi="componentMaps[selected.name].lazyLoadingApi"
+              :title="componentMaps[selected.name].abbrName"
               :tree="commonTree"
               ref="commonDoubleTreeRef"
             />
@@ -64,7 +64,7 @@
               slot="reference"
               size="small"
             >
-              {{ `${nameComponentMaps[selected.name].abbrName}选择` }}
+              {{ `${componentMaps[selected.name].abbrName}选择` }}
             </el-button>
           </el-popover>
         </el-form-item>
@@ -73,13 +73,13 @@
         <el-form-item
           label="入库时间:"
           :style="[{ 'margin-right': '0px' }, { 'margin-top': '1px' }]"
-          v-if="nameComponentMaps[selected.name]?.isShowTime"
+          v-if="componentMaps[selected.name]?.isShowTime"
         >
           <el-select
             v-model="search.timeType"
             placeholder="时间类型"
             style="width: 110px"
-            v-if="nameComponentMaps[selected.name]?.isShowTimeType"
+            v-if="componentMaps[selected.name]?.isShowTimeType"
           >
             <el-option :key="1" label="星上时间" :value="1" />
             <el-option :key="2" label="入库时间" :value="2" />
@@ -87,7 +87,7 @@
         </el-form-item>
 
         <!-- 时间选择器 -->
-        <el-form-item label="" v-if="nameComponentMaps[selected.name]?.isShowTime">
+        <el-form-item label="" v-if="componentMaps[selected.name]?.isShowTime">
           <el-date-picker
             style="width: 340px"
             type="datetimerange"
@@ -105,8 +105,7 @@
         <el-form-item
           label="关联秒值(s):"
           v-if="
-            nameComponentMaps[selected.name]?.isShowAssociatedSeconds ||
-            isOrderRelationSearch
+            componentMaps[selected.name]?.isShowAssociatedSeconds || isOrderRelationSearch
           "
         >
           <el-input-number
@@ -121,7 +120,7 @@
         <!-- 实时/延时 -->
         <el-form-item
           label="实时/延时:"
-          v-if="nameComponentMaps[selected.name]?.isShowTelemetryType"
+          v-if="componentMaps[selected.name]?.isShowTelemetryType"
         >
           <el-select v-model="search.frameType" style="width: 105px">
             <el-option :key="1" label="全部" :value="null" />
@@ -131,25 +130,28 @@
         </el-form-item>
 
         <!-- 关联指令信息 -->
-        <el-form-item
-          v-if="nameComponentMaps[selected.name]?.isShowAssociatedInstruction"
-        >
+        <el-form-item v-if="componentMaps[selected.name]?.isShowAssociatedInstruction">
           <el-checkbox v-model="search.associatedIns">关联指令信息</el-checkbox>
         </el-form-item>
 
         <!-- 查询选项 -->
         <el-form-item
           label="查询选项:"
-          v-if="nameComponentMaps[selected.name]?.isShowQueryOptions"
+          v-if="componentMaps[selected.name]?.isShowQueryOptions"
         >
           <el-checkbox v-model="search.telemetryBag">遥测包数据</el-checkbox>
+        </el-form-item>
+
+        <!-- 查询选项 -->
+        <el-form-item v-if="componentMaps[selected.name]?.isAccurate">
+          <el-checkbox v-model="search.accurate">星时精确到毫秒值</el-checkbox>
         </el-form-item>
       </el-form>
 
       <!-- 右侧功能按钮 -->
       <div class="search-container-btns">
         <el-button
-          v-if="nameComponentMaps[selected.name]?.isShowQuery"
+          v-if="componentMaps[selected.name]?.isShowQuery"
           size="small"
           type="primary"
           icon="el-icon-s-grid"
@@ -164,7 +166,7 @@
           icon="el-icon-s-data"
           :loading="loading.chart"
           @click="paramChartQuery"
-          v-if="nameComponentMaps[selected.name]?.isShowChartQuery"
+          v-if="componentMaps[selected.name]?.isShowChartQuery"
         >
           曲线查询
         </el-button>
@@ -174,7 +176,7 @@
           icon="el-icon-share"
           :loading="loading.export"
           @click="paramChartExport"
-          v-if="nameComponentMaps[selected.name]?.isShowExport"
+          v-if="componentMaps[selected.name]?.isShowExport"
         >
           数据导出
         </el-button>
@@ -186,14 +188,14 @@
 <script>
 import { mapState } from 'vuex'
 import store from 'store/store'
-import CommonThreeTree from 'components/CommonThreeTree'
 import CommonDoubleTree from 'components/CommonDoubleTree'
 import BaiscModel from 'api/sat-ait/BaiscModel'
-import { nameComponentMaps } from '../config/nameComponentMaps'
+import { nameComponentMaps, InOrbitComponentMaps } from '../config/nameComponentMaps'
 import PackageModel from 'api/sat-ait/PackageModel'
 import { uniqBy } from 'lodash'
 import { searchData } from '../mockData/index'
 import OrderTree from './OrderTree'
+import CommonThreeTree from './CommonThreeTree.vue'
 
 export default {
   components: {
@@ -224,7 +226,6 @@ export default {
   },
   data() {
     return {
-      nameComponentMaps,
       selectedKeys: [],
       paramTree: [],
       commonTree: [],
@@ -285,7 +286,7 @@ export default {
      */
     async getStyleBatchSateliteList() {
       try {
-        const api = this.nameComponentMaps[this.selected.name].getListApi
+        const api = this.componentMaps[this.selected.name].getListApi
         if (!api) return
         const res = await BaiscModel[api]()
         if (res?.data?.status) {
@@ -300,33 +301,46 @@ export default {
      */
     async hidePopover() {
       // 指令关联查询
-      if (this.nameComponentMaps[this.selected.name].name === '指令关联查询') {
+      if (this.componentMaps[this.selected.name].name === '指令关联查询') {
         this.orderTree.orderTree = this.$refs.OrderTree.getAllLeafCheckedKeys()
         this.orderTree.telemeterTree = this.$refs.TelemeterTree.getAllLeafCheckedKeys()
         return
       }
 
       if (this.selected.name === '参数查询') {
-        this.selectedKeys = this.$refs.commonThreeTreeRef.getAllLeafCheckedKeys()
+        if (this.selected.isInOrbit) {
+          this.search.satelliteId = this.$refs.commonThreeTreeRef.getOldSatelliteId()
+          // this.selectedKeys = this.$refs.commonDoubleTreeRef.getAllLeafCheckedKeys()
+          this.selectedKeys = [{ id: '1401213451648368640', label: 'BD001_有效通道数n' }, { id: '1401213513325608960', label: 'BD002_内部电压标志' }]
+        } else {
+          this.selectedKeys = this.$refs.commonThreeTreeRef.getAllLeafCheckedKeys()
+        }
       } else {
         /* 其他查询 */
         this.selectedKeys = this.$refs.commonDoubleTreeRef.getAllLeafCheckedKeys()
       }
     },
+
     /**
      * 条件校检
      */
     checkSearchCondition() {
-      let paramsCanBeNull = nameComponentMaps[this.selected.name].paramsCanBeNull
+      let paramsCanBeNull = this.componentMaps[this.selected.name].paramsCanBeNull
       if (!paramsCanBeNull && !this.selectedKeys.length && !this.isOrderRelationSearch) {
         this.$toastUtil.showMessage('未选择待查询参数!', 'error')
         return false
       }
 
-      if (
-        (this.isOrderRelationSearch && !this.orderTree.orderTree.length) ||
-        !this.orderTree.telemeterTree.length
-      ) {
+      // 收集卫星唯一ID
+      if (this.componentMaps[this.selected.name]?.isSatelliteId) {
+        if (!this.search.satelliteId) {
+          this.$toastUtil.showMessage('未选择待查询参数!', 'error')
+          return false
+        }
+      }
+
+      // 指令关联查询判断条件
+      if (this.isOrderRelationSearch && !this.orderTree.orderTree.length) {
         if (!this.orderTree.orderTree.length && !this.orderTree.telemeterTree.length) {
           this.$toastUtil.showMessage('未选择明确的指令参数!', 'error')
         } else {
@@ -341,7 +355,7 @@ export default {
       }
 
       if (
-        nameComponentMaps[this.selected.name]?.isShowTime &&
+        this.componentMaps[this.selected.name]?.isShowTime &&
         this.search.timeRange.length !== 2
       ) {
         this.$toastUtil.showMessage('未选择待查询时间范围!', 'error')
@@ -368,16 +382,15 @@ export default {
      * 参数Echarts查询
      */
     paramChartQuery() {
-      // if (!this.checkSearchCondition()) {
-      //   return;
-      // }
-      // this.search.tabName = this.selected.name;
-      // this.search.selectedParams = this.$refs.paramSelect.getSelectedParams();
+      this.search.tabName = this.selected.name
+      this.search.isInOrbit = this.selected.isInOrbit
+      this.search.selectedKeys = [...this.selectedKeys]
+      this.search.orderTree = JSON.parse(JSON.stringify(this.orderTree))
 
       store.commit('dataQuery/SET_SEARCH_CONDITION', searchData)
       store.commit('dataQuery/SET_DISPLAY_TYPE', 'chart')
       store.dispatch('dataQuery/setIsShowGroup', true)
-      this.$EventBus.$emit('onParamChartQuery')
+      this.$EventBus.$emit('onParamChartQuery', this.search)
     },
     /**
      * 遥测参数历史数据导出
@@ -399,7 +412,13 @@ export default {
   },
   computed: {
     isOrderRelationSearch() {
-      return this.nameComponentMaps[this.selected.name].name === '指令关联查询'
+      return this.componentMaps[this.selected.name].name === '指令关联查询'
+    },
+    componentMaps() {
+      if (this.selected.isInOrbit) {
+        return InOrbitComponentMaps
+      }
+      return nameComponentMaps
     },
   },
 }

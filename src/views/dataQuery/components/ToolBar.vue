@@ -1,43 +1,45 @@
 <template>
   <!-- 工具栏 -->
   <div class="tool-bar">
-    <div class="startTime">
-      <span>开始时间：</span>
-      <span>
-        {{ timeRange && timeRange[0] ? timeRange[0] : '0000-00-00 00:00:00' }}
-      </span>
-    </div>
-    <div class="endTime">
-      <span>结束时间：</span>
-      <span>
-        {{ timeRange && timeRange[1] ? timeRange[1] : '0000-00-00 00:00:00' }}
-      </span>
-    </div>
-    <div class="append-time">
-      <span>追加时间：</span>
-      <el-input v-model.number="appendTime" size="mini" :min="1" :max="9999"></el-input>
-      <span>分钟</span>
-      <div class="button-reduce">
-        <el-button
-          class="button-reduce-icon"
-          type="text"
-          icon="el-icon-caret-left"
-          @click="appendTimeFn(0)"
-        ></el-button>
-        <div class="button-reduce-hover"><span>减少</span></div>
+    <div class="left" v-if="!isInOrbit">
+      <div class="startTime">
+        <span>开始时间：</span>
+        <span>
+          {{ timeRange && timeRange[0] ? timeRange[0] : '0000-00-00 00:00:00' }}
+        </span>
       </div>
-      <div class="button-increase">
-        <el-button
-          class="button-increase-icon"
-          type="text"
-          icon="el-icon-caret-right"
-          @click="appendTimeFn(1)"
-        ></el-button>
-        <div class="button-increase-hover"><span>增加</span></div>
+      <div class="endTime">
+        <span>结束时间：</span>
+        <span>
+          {{ timeRange && timeRange[1] ? timeRange[1] : '0000-00-00 00:00:00' }}
+        </span>
+      </div>
+      <div class="append-time">
+        <span>追加时间：</span>
+        <el-input v-model.number="appendTime" size="mini" :min="1" :max="9999"></el-input>
+        <span>分钟</span>
+        <div class="button-reduce">
+          <el-button
+            class="button-reduce-icon"
+            type="text"
+            icon="el-icon-caret-left"
+            @click="appendTimeFn(0)"
+          ></el-button>
+          <div class="button-reduce-hover"><span>减少</span></div>
+        </div>
+        <div class="button-increase">
+          <el-button
+            class="button-increase-icon"
+            type="text"
+            icon="el-icon-caret-right"
+            @click="appendTimeFn(1)"
+          ></el-button>
+          <div class="button-increase-hover"><span>增加</span></div>
+        </div>
       </div>
     </div>
 
-    <div class="right" :class="{ 'right-align-right': rightAlign === 'right' }">
+    <div class="right" :class="{ 'right-align-right': rightAlign === 'right' && !isInOrbit }">
       <slot name="right"></slot>
     </div>
   </div>
@@ -47,6 +49,10 @@
 import dateUtil from 'utils/dateUtil'
 export default {
   props: {
+    isInOrbit: {
+      type: Boolean,
+      default: false,
+    },
     rightAlign: {
       type: String,
       default: '',
@@ -119,6 +125,10 @@ export default {
   background-color: #fff;
   display: flex;
   align-items: center;
+  .left {
+    display: flex;
+    align-items: center;
+  }
   .startTime,
   .endTime {
     margin-left: 28px;
@@ -214,6 +224,7 @@ export default {
     }
   }
   .right {
+    margin-left: 20px;
     flex: 1;
     height: 100%;
   }

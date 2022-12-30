@@ -131,6 +131,10 @@ export default {
     }
   },
   methods: {
+    // 获取卫星ID
+    getOldSatelliteId() {
+      return this.oldSatelliteId
+    },
     /**
      * 递归设置卫星节点
      */

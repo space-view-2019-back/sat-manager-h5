@@ -1,69 +1,101 @@
 <template>
-  <div v-if="displayType === 'table'">
-    <ToolBar rightAlign="right" id="data-query-ToolBar">
+  <div>
+    <ToolBar
+      rightAlign="right"
+      id="data-query-ToolBar"
+      :isInOrbit="selected.isInOrbit"
+      :time="this.timeRange"
+      @change="timeChange"
+    >
       <div slot="right">
-        <el-button @click="showCurveGrouping">分组</el-button>
+        <!-- 在轨时隐藏 -->
+        <div class="ToolBar-right" v-if="displayType === 'table'">
+          <span>
+            <el-checkbox v-model="showSatellite" disabled>星上时间</el-checkbox>
+            <el-checkbox v-model="showProject">工程值</el-checkbox>
+            <el-checkbox v-model="showCode">源码值</el-checkbox>
+          </span>
+        </div>
+        <div v-else-if="displayType === 'chart'" class="ToolBar-right-chart">
+          显示选项:
+          <span>
+            <!-- 曲线分组窗口 -->
+            <el-button type="text" @click="showCurveGrouping">分组</el-button>
+          </span>
+        </div>
       </div>
     </ToolBar>
-    <vxe-grid
-      size="small"
-      ref="paramDataTable"
-      :height="height"
-      show-overflow="tooltip"
-      show-header-overflow="tooltip"
-      class="data-table"
-      v-loading.body="loading"
-      element-loading-background="rgba(255, 255, 255, 0.8)"
-      element-loading-spinner="el-icon-loading"
-      element-loading-text="参数查询中..."
-    >
-      <template #pager>
-        <vxe-pager
-          background
-          size="small"
-          :loading="loading"
-          :current-page="tablePage.currentPage"
-          :page-size="tablePage.pageSize"
-          :total="tablePage.pageCount"
-          align="center"
-          :layouts="['PrevPage', 'JumpNumber', 'NextPage', 'FullJump', 'PageCount']"
-          @page-change="handlePageChange"
-        >
-          <template #right>
-            <div class="page-slot">
-              <el-select
-                filterable
-                allow-create
-                default-first-option
-                @change="changePageSize"
-                :value="tablePage.pageSize"
-                size="mini"
-                style="width: 100px"
-              >
-                <el-option
-                  v-for="item in tablePage.pageSizes"
-                  :key="item.value"
-                  :label="item.label"
-                  :value="item.value"
-                ></el-option>
-              </el-select>
-              <span>当前页共{{ tablePage.totalResult }}条数据</span>
-            </div>
-          </template>
-        </vxe-pager>
-      </template>
-    </vxe-grid>
 
-    <!-- canvas used to compute column title width ,invisible -->
-    <canvas v-show="false" />
-  </div>
-  <div v-else-if="displayType === 'char'">
-    <!-- 曲线分组窗口 -->
-    <CurveGroupingModal :visible.sync="curveGroupingVisible" />
+    <div v-show="displayType === 'table'">
+      <vxe-grid
+        size="small"
+        ref="paramDataTable"
+        align="center"
+        :height="height"
+        show-overflow="tooltip"
+        show-header-overflow="tooltip"
+        class="data-table"
+        v-loading.body="loading"
+        element-loading-background="rgba(255, 255, 255, 0.8)"
+        element-loading-spinner="el-icon-loading"
+        element-loading-text="参数查询中..."
+      >
+        <template #pager>
+          <vxe-pager
+            background
+            size="small"
+            :loading="loading"
+            :current-page="tablePage.currentPage"
+            :page-size="tablePage.pageSize"
+            :total="tablePage.pageCount"
+            align="center"
+            :layouts="['PrevPage', 'JumpNumber', 'NextPage', 'FullJump', 'PageCount']"
+            @page-change="handlePageChange"
+          >
+            <template #right>
+              <div class="page-slot">
+                <el-select
+                  filterable
+                  allow-create
+                  default-first-option
+                  @change="changePageSize"
+                  :value="tablePage.pageSize"
+                  size="mini"
+                  style="width: 100px"
+                >
+                  <el-option
+                    v-for="item in tablePage.pageSizes"
+                    :key="item.value"
+                    :label="item.label"
+                    :value="item.value"
+                  ></el-option>
+                </el-select>
+                <span>当前页共{{ tablePage.totalResult }}条数据</span>
+              </div>
+            </template>
+          </vxe-pager>
+        </template>
+      </vxe-grid>
+
+      <!-- canvas used to compute column title width ,invisible -->
+      <canvas v-show="false" />
+    </div>
+
+    <div
+      v-show="displayType === 'chart'"
+      class="chart"
+      :style="{ height: height - 120 + 'px ' }"
+    >
+      <!-- 曲线分组窗口 -->
+      <CurveGroupingModal :visible.sync="curveGroupingVisible" />
+
+      <ParamQueryChart />
+    </div>
   </div>
 </template>
 
 <script>
+import store from 'store/store'
 import FrameDialog from './FrameDialog'
 import PackageModel from 'api/sat-ait/PackageModel'
 import ToolBar from './ToolBar'
@@ -71,10 +103,11 @@ import aitBisesModel from 'api/sat-ait/BaiscModel'
 import CurveGroupingModal from './CurveGroupingModal'
 import { mapState } from 'vuex'
 import dateUtil from 'utils/dateUtil'
-import { cloneDeep } from 'lodash'
+import ParamQueryChart from './ParamQueryChart'
+import ParamDataModel from 'api/sat-telemetry/ParamDataModel'
 
 export default {
-  components: { FrameDialog, ToolBar, CurveGroupingModal },
+  components: { FrameDialog, ToolBar, CurveGroupingModal, ParamQueryChart },
   props: {
     selected: {
       type: Object,
@@ -101,6 +134,10 @@ export default {
   },
   data() {
     return {
+      showSatellite: true,
+      showProject: true,
+      showCode: true,
+
       search: {
         startTime: '',
         endTime: '',
@@ -129,32 +166,28 @@ export default {
     }
   },
   mounted() {
-    // this.$EventBus.$on('changeSatellite', (satelliteId) => {
-    //   console.log(satelliteId)
-    // })
-    // this.$EventBus.$on('changeTimeRange', (timeRange) => {
-    //   this.timeRange = timeRange ? [...timeRange] : []
-    // })
-    // this.$EventBus.$on('onParamTableQuery', (search) => {
-    //   this.search = search
-    //   this.timeRange = [...search.timeRange]
-    //   this.tablePage.pageSize = 1
-    //   this.computePageCount(this.timeRange)
-    //   this.executeTableQuery(1)
-    // })
-    // this.$EventBus.$on('updateFrame', (type) => {
-    //   /* type: 'preSamePackage'、'nextSamePackage'、'prePackage'、'nextPackage' */
-    //   this.updateFrameItem(type)
-    // })
-    this.executeTableQuery(1)
+    this.$EventBus.$on('onParamTableQuery', (search) => {
+      store.commit('dataQuery/SET_DISPLAY_TYPE', 'table')
+      console.log(search, 'search')
+      this.timeRange = [...search.timeRange]
+      this.search = search
+      this.computePageCount(this.timeRange)
+      this.executeTableQuery(1)
+    })
   },
   beforeDestroy() {
-    this.$EventBus.$off('changeSatellite')
-    this.$EventBus.$off('changeTimeRange')
     this.$EventBus.$off('onParamTableQuery')
-    this.$EventBus.$off('updateFrame')
   },
   methods: {
+    timeChange(time) {
+      const [s, e] = time
+      const [ns, ne] = this.timeRange
+      console.log(this.timeRange, time)
+      if (s === ns && e === ne) return
+      this.timeRange = [...time]
+      this.computePageCount(this.timeRange)
+      this.queryByCondition(1)
+    },
     showCurveGrouping() {
       this.curveGroupingVisible = true
     },
@@ -166,24 +199,10 @@ export default {
       this.executeTableQuery(currentPage)
     },
     /**
-     * 页码大小改变
-     */
-    changePageSize(value) {
-      const pageSize = parseInt(value)
-      if (pageSize && !isNaN(pageSize)) {
-        this.tablePage.pageSize = pageSize
-      } else {
-        this.$toastUtil.showMessage('页码设置格式不规范，必须以数字开头', 'warning')
-        this.tablePage.pageSize = 1
-        return
-      }
-      this.queryByCondition(this.tablePage.currentPage)
-    },
-    /**
      * 生产表格列
      */
     produceColumns() {
-      if (!this.$refs.paramTable) {
+      if (!this.$refs.paramDataTable) {
         setTimeout(() => {
           this.produceColumns()
         }, 500)
@@ -194,85 +213,37 @@ export default {
       cols.push({
         title: '序号',
         type: 'seq',
-        minWidth: '70',
+        width: '70',
       })
       /* 所属卫星 */
-      cols.push({
-        title: '所属星',
-        field: 'satelliteDesc',
-        minWidth: '200',
-        filters: this.search.satelliteOptions,
-        filterMethod: ({ value, row, column }) => {
-          return row.satelliteDesc?.toLowerCase().indexOf(value) > -1
-        },
-      })
+      // cols.push({
+      //   title: '所属星',
+      //   field: 'satelliteDesc',
+      //   minWidth: '200',
+      //   filters: this.search.satelliteOptions,
+      //   filterMethod: ({ value, row, column }) => {
+      //     return row.satelliteDesc?.toLowerCase().indexOf(value) > -1
+      //   },
+      // })
       /* 入库时间 */
       cols.push({
         title: '入库时间',
-        field: 'stItime',
+        field: 'insertTime',
         minWidth: '200',
       })
-      /* 包名称 */
-      cols.push({
-        title: '包名称',
-        field: 'codeDesc',
-        minWidth: '150',
-        filters: this.search.pkgOptions,
+
+      this.search.selectedKeys.forEach((item) => {
+        cols.push({
+          title: item.label,
+          minWidth: '200',
+          slots: {
+            default: ({ row }) => {
+              return <div>{row[item.id].paramValueDetail}</div>
+            },
+          },
+        })
       })
-      /* 实时/延时 */
-      cols.push({
-        title: '实时/延时',
-        field: 'stFlag',
-        minWidth: '150',
-        filters: [
-          {
-            label: '实时',
-            value: 48,
-          },
-          {
-            label: '延时',
-            value: 49,
-          },
-        ],
-        slots: {
-          default: ({ row }) => {
-            if (row.stFlag === 48) {
-              return '实时'
-            } else if (row.stFlag === 49) {
-              return '延时'
-            }
-          },
-        },
-      })
-      /* 帧长度 */
-      cols.push({
-        title: '包长度',
-        width: '200',
-        slots: {
-          default: ({ row }) => {
-            return [<div>{row.stBin.length / 2}</div>]
-          },
-        },
-      })
-      /* 帧数据 */
-      cols.push({
-        title: '包数据',
-        minWidth: '200',
-        slots: {
-          default: ({ row }) => {
-            return [
-              <el-button
-                type="text"
-                style="font-weight:400"
-                onClick={() => this.openFrameDialog(row)}
-              >
-                {row.stBin}
-              </el-button>,
-            ]
-          },
-        },
-      })
-      console.log(cols)
+
       this.$refs.paramDataTable.reloadColumn(cols)
     },
     /**
@@ -389,13 +360,6 @@ export default {
       }
     },
     /**
-     * 页码改变事件
-     */
-    async handlePageChange({ currentPage }) {
-      this.computePageCount(this.timeRange)
-      this.executeTableQuery(currentPage)
-    },
-    /**
      * 页码大小改变
      */
     changePageSize(value) {
@@ -433,6 +397,7 @@ export default {
     computePageCount(timeRange) {
       /* 如果是00:00:00开始的，天数 */
       const days = dateUtil.duration(timeRange[0], timeRange[1], 'days', true)
+      console.log(days, 'days')
       if (Number.isInteger(days)) {
         /* 如果是整数天 */
         if (timeRange[1].includes('00:00:00')) {
@@ -459,27 +424,42 @@ export default {
     async executeTableQuery(current) {
       // console.log(current);
       this.produceColumns()
-      // this.loading = true;
-      // /* 根据页码计算当前页的时间范围 */
-      // const timeRange = this.computeTimeRangeByPage(current);
-      // console.log(timeRange);
-      // this.search.startTime = timeRange[0];
-      // this.search.endTime = timeRange[1];
-      // console.log(this.search);
-      // this.tablePage.totalResult = 0;
-      const query = {
-        paramCodeList: [
-          'PAR_8255322870671933440_BBB00001',
-          'PAR_8255322870671933440_AAA00001',
-        ],
-        startTime: '2022-11-13 00:00:00',
-        endTime: '2022-11-18 00:00:00',
-        flag: 48,
-        showInstructionInfo: true,
-      }
-      const res = await aitBisesModel.getPackageList(query)
 
-      // const res = await PackageModel.getListPage(this.search);
+      this.loading = true
+      // /* 根据页码计算当前页的时间范围 */
+      const timeRange = this.computeTimeRangeByPage(current)
+      // console.log(timeRange);
+      this.search.startTime = timeRange[0]
+      this.search.endTime = timeRange[1]
+      // console.log(this.search);
+      this.tablePage.totalResult = 0
+
+      let res
+      // 在轨
+      if (this.selected.isInOrbit) {
+        const query = {
+          satelliteId: '9',
+          paramIds: this.search.selectedKeys.map((n) => n.id),
+          searchTimeRange: [this.search.startTime, this.search.endTime],
+          timeType: 2,
+          paramType: 1,
+          showInstructionInfo: this.search.associatedIns,
+          accurateSatelliteTime: this.search.accurate,
+        }
+        res = await ParamDataModel.queryTable(query)
+      } else {
+        const query = {
+          paramCodeList: this.search.selectedKeys,
+          startTime: this.search.startTime,
+          endTime: this.search.endTime,
+          flag: this.search.frameType,
+          showInstructionInfo: this.search.associatedIns,
+        }
+        res = await aitBisesModel.getListForTable(query)
+      }
+
+      this.loading = false
+
       if (!res.data.status) {
         this.$toastUtil.showMessage(`参数历史查询失败，原因：${res.data.msg}`)
         return
@@ -539,6 +519,22 @@ export default {
 }
 </script>
 <style rel="stylesheet/scss" lang="scss" scoped>
+::v-deep(.ToolBar-right) {
+  margin-right: 20px;
+  height: 100%;
+  padding-top: 10px;
+}
+
+::v-deep(.ToolBar-right-chart) {
+  margin-right: 20px;
+  height: 100%;
+}
+
+.chart {
+  height: 90%;
+  background-color: #fff;
+}
+
 .main-container {
   .tool-bar {
     height: 38px;

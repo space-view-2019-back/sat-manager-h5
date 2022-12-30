@@ -12,11 +12,14 @@
  * isLazyLoading  是否为懒加载树
  * lazyLoadingApi  懒加载树API
  */
+
+// 测试数据
 export const nameComponentMaps = {
   参数查询: {
     id: 1,
     name: '参数查询',
     abbrName: '参数',
+    isMultipleQueryTree: true, // 多选指令树
     isShowSatellite: true, // 型号卫星
     isShowTime: true, // 入库时间
     isShowTelemetryType: true, // 实时/延时
@@ -24,7 +27,7 @@ export const nameComponentMaps = {
     isShowQuery: true, // 查询
     isShowChartQuery: true, // 曲线查询
     isLazyLoading: true,
-    lazyLoadingApi: 'getCmdList',
+    lazyLoadingApi: 'getComParamTree',
     isShowExport: true, // 数据导出
     exportConfig: [
       {
@@ -153,5 +156,77 @@ export const nameComponentMaps = {
     id: 8,
     name: 'yyyy',
     abbrName: 'yy',
+  },
+}
+
+// 在轨数据
+export const InOrbitComponentMaps = {
+  参数查询: {
+    id: 1,
+    name: '参数查询',
+    abbrName: '参数',
+    isAccurate: true,
+    isSatelliteId: true, // 收集卫星唯一ID
+    isMultipleQueryTree: true, // 多选指令树
+    isShowSatellite: true, // 型号卫星
+    isShowTime: true, // 入库时间
+    isShowTelemetryType: true, // 实时/延时
+    isShowAssociatedInstruction: true, // 关联指令信息
+    isShowQuery: true, // 查询
+    isShowChartQuery: true, // 曲线查询
+    isLazyLoading: true,
+    lazyLoadingApi: 'queryAuthedParamGroup',
+    isShowExport: true, // 数据导出
+    exportConfig: [
+      {
+        name: 'seq',
+        label: '序号',
+        disabled: true,
+        defaultValue: true,
+      },
+      {
+        name: 'satellite',
+        label: '所属星',
+        disabled: true,
+        defaultValue: true,
+      },
+      {
+        name: 'warehousingTime',
+        label: '入库时间',
+        disabled: true,
+        defaultValue: true,
+      },
+      {
+        name: 'onboardTime',
+        label: '星上时间',
+        disabled: false,
+        defaultValue: false,
+      },
+      {
+        name: 'frameLength',
+        label: '帧长度',
+        disabled: false,
+        defaultValue: false,
+      },
+      {
+        name: 'frameData',
+        label: '帧数据',
+        disabled: false,
+        defaultValue: false,
+      },
+      {
+        name: 'describe',
+        label: '包描述',
+        disabled: false,
+        defaultValue: false,
+      },
+      {
+        name: 'package',
+        label: '包数据',
+        disabled: false,
+        defaultValue: false,
+      },
+    ],
+    tableComponentName: 'ParamTable',
   },
 }

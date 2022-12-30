@@ -1,6 +1,6 @@
 <template>
   <div class="satellite-select__main-container">
-    <div class="title">{{ title }}选择</div>
+    <div class="title" v-if="!rightHide">{{ title }}选择</div>
     <div class="select-containers">
       <!-- 指令选择 -->
 
@@ -37,7 +37,7 @@
       </div>
 
       <!-- 所选指令 -->
-      <div class="satellite-result">
+      <div class="satellite-result" v-if="!rightHide">
         <div class="summary">
           <span>所选{{ name }}</span>
           <span>{{ `${checkedKeys.length}/${selectedLeafKeys.length}` }}</span>
@@ -71,6 +71,10 @@ export default {
     lazyLoadingApi: String,
     checkBoxText: String,
     name: String,
+    rightHide: {
+      type: Boolean,
+      default: false,
+    },
     title: {
       type: String,
       default: '',
@@ -96,6 +100,9 @@ export default {
     }
   },
   methods: {
+    getCheckData() {
+      return JSON.parse(JSON.stringify(this.checkData))
+    },
     // 遥测参数全选框
     telemeterQueryAllChange(e) {
       if (e) {

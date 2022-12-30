@@ -104,6 +104,9 @@ export default {
       },
     }
   },
+  beforeDestroy() {
+    this.$EventBus.$off('onParamTableQuery')
+  },
   mounted() {
     this.$EventBus.$on('onParamTableQuery', (search) => {
       this.$EventBus.$emit('switchLoading', 'table', true)
