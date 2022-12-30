@@ -9,7 +9,9 @@
         :isShowInsContent="isShowInstructionContent"
         :hasManagePermissions="isShowInstructionContent"
         :tableHeight="getInsChoseTableHeight"
-        @onInsSelected="onInsSelected"/>
+        @onInsSelected="onInsSelected"
+        @onBatchInsSelected="onBatchInsSelected"
+        />
     </div>
 
     <!-- 已选指令框 -->
@@ -43,6 +45,9 @@ export default {
   methods: {
     onInsSelected (ins) {
       this.$refs.instructionSelected.addSelectedInstruction(ins)
+    },
+    onBatchInsSelected (insArr){
+      this.$refs.instructionSelected.batchAddSelectedInstruction(insArr)
     }
   },
   computed: {
