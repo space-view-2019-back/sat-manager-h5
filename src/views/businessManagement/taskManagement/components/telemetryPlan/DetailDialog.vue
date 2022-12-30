@@ -41,11 +41,14 @@
       append-to-body
       :visible.sync="instructionPicker.isVisible">
       <instruction-picker
+        ref="instructionPickerRef"
         v-if="satellite"
         :satelliteId="Number(satellite.id)"
         :isShowInsContent="true"
         :tableHeight="getInstructionPickerHeight"
-        @onInsSelected="onInsSelected"/>
+        @onInsSelected="onInsSelected"
+        @onBatchInsSelected="onBatchInsSelected"
+      />
     </el-dialog>
 
     <span class="add-task-ins" @click="instructionPicker.isVisible=true">
@@ -110,7 +113,7 @@ export default {
   components: {
     RealTimeFrame,
     InstructionPicker,
-    PlanInstructionTable
+    PlanInstructionTable,
   },
   data () {
     return {
@@ -128,6 +131,10 @@ export default {
     }
   },
   methods: {
+    /* 批量指令对话框 */
+    openBatchInsDialog(){
+      this.$refs.batchInsRef.showDialog(this.plan)
+    },
     showDialog (plan) {
       this.plan = plan
       this.isVisible = true
@@ -141,6 +148,24 @@ export default {
     async getPlanInstructions () {
       let promise = await TelemetryPlanModel.getTelemetryPlanIns(this.plan.id)
       this.insList = promise.data.info
+    },
+    /**
+     * 指令批量添加
+     */
+    async onBatchInsSelected(insArr) {
+      let batchIns = {
+        telemetryPlanId: this.plan.id,
+        instructionList: insArr,
+      }
+      let promise = await TelemetryPlanModel.saveOrUpdateBatchPlanIns(batchIns)
+      if (promise.data.status) {
+        this.$toastUtil.showSuccessMessage('批量添加成功!')
+        this.$refs.instructionPickerRef.resultFeedback(true)
+        this.instructionPicker.isVisible = false
+        await this.getPlanInstructions()
+      } else {
+        this.$refs.instructionPickerRef.resultFeedback(false)
+      }
     },
     onInsSelected (ins) {
       let planIns = {
@@ -224,5 +249,12 @@ export default {
   box-shadow: 0 0 1px 1px #D9D9D9;
   border: 1px dashed #D9D9D9;
   border-radius: 5px;
+}
+
+.instruction-detail {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 0;
 }
 </style>
