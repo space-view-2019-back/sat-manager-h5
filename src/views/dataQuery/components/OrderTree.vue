@@ -4,8 +4,8 @@
     <div class="select-containers">
       <!-- 指令选择 -->
 
-      <div class="satellite-select tree-select">
-        <div class="title">
+      <div class="satellite-select tree-select" :class="{ hideBoder:  rightHide }">
+        <div class="title" v-if="!rightHide">
           <el-checkbox
             :indeterminate="isIndeterminate"
             v-model="checkAll"
@@ -73,14 +73,15 @@ export default {
     name: String,
     rightHide: {
       type: Boolean,
-      default: false,
+      default: false
     },
     title: {
       type: String,
-      default: '',
+      default: ''
     },
+    testData: Array
   },
-  data() {
+  data () {
     return {
       loading: false,
       filterText: '',
@@ -96,15 +97,21 @@ export default {
       keysAll: [],
 
       treeAll: [], // 完整的树
-      oldSatelliteId: '',
+      oldSatelliteId: ''
     }
   },
   methods: {
-    getCheckData() {
+    getCheckedKeys () {
+      return this.$refs.lazyTree.getCheckedKeys(true)
+    },
+    setCheckedKeys (data) {
+      this.$refs.lazyTree.setCheckedKeys(data)
+    },
+    getCheckData () {
       return JSON.parse(JSON.stringify(this.checkData))
     },
     // 遥测参数全选框
-    telemeterQueryAllChange(e) {
+    telemeterQueryAllChange (e) {
       if (e) {
         this.$refs.lazyTree.setCheckedKeys([])
         this.checkChange()
@@ -119,13 +126,13 @@ export default {
     /**
      * 点击右侧选中列表的回调
      */
-    checkSelectedChange() {
+    checkSelectedChange () {
       this.checkedKeys = this.$refs.treeResult.getCheckedKeys(true)
     },
     /**
      * 获取所有选中的叶子节key
      */
-    getAllLeafCheckedKeys() {
+    getAllLeafCheckedKeys () {
       const ids = []
       const getId = (data = []) => {
         if (Array.isArray(data)) {
@@ -146,21 +153,20 @@ export default {
     /**
      * 递归设置卫星节点
      */
-    setIsSatelite(data) {
+    setIsSatelite (data) {
       data.forEach((item) => {
         this.keysAll.push(item.id)
         item.isSatelite = true
-        if (item.children.length) {
+        if (item.children?.length) {
           this.setIsSatelite(item.children)
         }
       })
-      return
     },
 
     /**
      * 卫星节点的children赋值sateliteId
      */
-    setNodeSatelliteId(tree, id) {
+    setNodeSatelliteId (tree, id) {
       if (!Array.isArray(tree)) return
       tree.forEach((e) => {
         e.sateliteId = id
@@ -170,7 +176,7 @@ export default {
       })
     },
 
-    setNode(data, id, info) {
+    setNode (data, id, info) {
       data.forEach((item) => {
         if (item.id !== id && item.children.length) {
           this.setNode(item.children, id, info)
@@ -182,9 +188,18 @@ export default {
       })
     },
 
-    async loadNode(node, resolve) {
+    async loadNode (node, resolve) {
+      console.log(node, 'node ---')
       /* 初始化时调用卫星接口 */
       if (!node.data) {
+        const infoTest = JSON.parse(JSON.stringify(this.testData))
+        console.log(infoTest, ' infoTest')
+        this.setIsSatelite(infoTest)
+        this.treeAll = JSON.parse(JSON.stringify(infoTest))
+        this.keysAll = [...new Set(this.keysAll)]
+        resolve(infoTest)
+        return
+
         const res = await BasicModel.getStyleBatchSateliteList()
         const { info, status } = res.data
         if (status) {
@@ -223,14 +238,15 @@ export default {
 
       resolve([])
     },
-    filterNode(value, data) {
+    filterNode (value, data) {
       if (!value) return true
       return data.label.indexOf(value) !== -1
     },
     /**
      * 懒加载勾选事件
      */
-    handleLazyCheck(data, checked) {
+    handleLazyCheck (data, checked) {
+      console.log(data, checked, 'checkedchecked')
       if (data.isSatelite || data.sateliteId !== this.oldSatelliteId) {
         // 如果点击的是卫星 或 不同卫星
         this.$refs.lazyTree.setCheckedKeys([])
@@ -246,7 +262,7 @@ export default {
      * 卫星全选事件
      * @param {Boolean} e 是否选中
      */
-    handleCheckAllChange(e) {
+    handleCheckAllChange (e) {
       if (e) {
         this.$refs.lazyTree.setCheckedKeys(this.keysAll)
         // 设置选中的节点
@@ -266,8 +282,8 @@ export default {
     /**
      * 获取已勾选keys,获取新组成的tree
      */
-    getCheckedTree(treeData, keys) {
-      function recursion(tree) {
+    getCheckedTree (treeData, keys) {
+      function recursion (tree) {
         if (!tree || !Array.isArray(tree)) return
         let checkData = []
         tree.forEach((e) => {
@@ -292,9 +308,9 @@ export default {
     /**
      * 获取所有叶子节点组成的key
      */
-    getTreeLeafKeys(tree, tag = 'id') {
+    getTreeLeafKeys (tree, tag = 'id') {
       let leafKeys = []
-      function treeLeafNode(tree) {
+      function treeLeafNode (tree) {
         tree.forEach((e) => {
           if (e.children && e.children.length) {
             treeLeafNode(e.children)
@@ -309,7 +325,7 @@ export default {
     /**
      * 移除已勾选
      */
-    removeChecked() {
+    removeChecked () {
       let refName = 'lazyTree'
       /* 获取checkData所有选中和未选中的key */
       const keysAll = this.getTreeLeafKeys(this.checkData)
@@ -324,24 +340,24 @@ export default {
       this.checkData = this.getCheckedTree(this.treeAll, resultKeys)
       this.selectedLeafKeys = this.getTreeLeafKeys(this.checkData)
     },
-    removeAll() {
+    removeAll () {
       this.$refs.lazyTree.setCheckedKeys([])
       this.checkData = []
       this.selectedLeafKeys = []
-    },
+    }
   },
   watch: {
-    filterText(val) {
+    filterText (val) {
       this.$refs.lazyTree.filter(val)
-    },
-  },
+    }
+  }
 }
 </script>
 
 <style lang="scss" rel="stylesheet/scss" scoped>
 .satellite-select__main-container {
   height: 533px;
-  min-width: 650px;
+  // min-width: 650px;
   padding: 0 15px;
   .select-containers {
     display: flex;
@@ -401,6 +417,9 @@ export default {
           overflow: visible !important;
         }
       }
+    }
+    .hideBoder {
+      border: 0;
     }
     .satellite-result {
       .summary {

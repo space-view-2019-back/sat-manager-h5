@@ -309,7 +309,8 @@ export default {
 
       if (this.selected.name === '参数查询') {
         if (this.selected.isInOrbit) {
-          this.search.satelliteId = this.$refs.commonThreeTreeRef.getOldSatelliteId()
+          // this.search.satelliteId = this.$refs.commonThreeTreeRef.getOldSatelliteId()
+          this.search.satelliteId = '9'
           // this.selectedKeys = this.$refs.commonDoubleTreeRef.getAllLeafCheckedKeys()
           this.selectedKeys = [{ id: '1401213451648368640', label: 'BD001_有效通道数n' }, { id: '1401213513325608960', label: 'BD002_内部电压标志' }]
         } else {
