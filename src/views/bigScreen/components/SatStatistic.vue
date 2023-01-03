@@ -45,7 +45,7 @@
         </div>
         <div class="orbit-sat-sum">
           累积研制卫星数量：
-          <span>{{ totalInfo.totalCount }}</span>
+          <span>{{ totalInfo.totalCount + 8 }}</span>
         </div>
       </div>
     </div>
