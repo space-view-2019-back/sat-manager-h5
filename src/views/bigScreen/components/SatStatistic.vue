@@ -213,9 +213,9 @@ export default {
           display: inline-block;
           font-family: '站酷酷黑';
           transform: scaleY(1.5);
-          transform-origin: 0 60%;
+          transform-origin: 0 50%;
           letter-spacing: 2px;
-          margin-left: 24px;
+          margin-left: 8px;
           color: #18fefe;
           font-size: 18px;
         }
@@ -223,7 +223,7 @@ export default {
       .orbit-sat-sum {
         margin-top: 10px;
         span {
-          margin-left: 10px;
+          // margin-left: 10px;
         }
       }
     }
