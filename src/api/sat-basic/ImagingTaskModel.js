@@ -27,5 +27,11 @@ export default {
    */
   update (data) {
     return axios.postJson(`${BaseUrl}/sat-basic/imagingTask/update`, data)
+  },
+  /**
+   * 成像任务修改
+   */
+  showDetail (data) {
+    return axios.post(`${BaseUrl}/sat-basic/imagingTask/showDetail`, data)
   }
 }

@@ -177,8 +177,10 @@ export default {
       this.table.page.current = current
       const satelliteId = this.satellite.id
       let timeRange = this.condition.timeRange
+      let datFileParseFlag = this.condition.datFileParseFlag
       let promise = await DataTransmissionTaskModel.listPaging({
         dataTransmissionTask: {
+          datFileParseFlag,
           satelliteId: satelliteId,
           scheduledStartTime: arrayUtil.isNotEmpty(timeRange) ? timeRange[0] : null,
           scheduledEndTime: arrayUtil.isNotEmpty(timeRange) ? timeRange[1] : null

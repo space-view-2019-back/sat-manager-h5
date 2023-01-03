@@ -44,6 +44,13 @@
       <u-table-column align="center" label="成像任务描述" min-width="260" prop="description"/>
       <u-table-column
         v-if="auth('manage',$route,satellite)"
+        label="任务详情" align="center" min-width="80">
+        <template slot-scope="{row}">
+          <el-link type="primary" @click="showDetailDialog(row)">查看详情</el-link>
+        </template>
+      </u-table-column>
+      <u-table-column
+        v-if="auth('manage',$route,satellite)"
         align="center"
         label="操作"
         min-width="90">
@@ -54,6 +61,8 @@
         </template>
       </u-table-column>
     </u-table>
+
+    <DetailDialog ref="detailDialog"/>
 
     <div class="pagination-container">
       <el-pagination
@@ -71,6 +80,7 @@
 <script>
 import ImagingTaskModel from 'api/sat-basic/ImagingTaskModel'
 import imagingTaskDialog from './imagingTaskDialog'
+import DetailDialog from './DetailDialog'
 import authMixin from '@/mixins/authMixin'
 import heightMinix from 'utils/heightMinix'
 import { mapState } from 'vuex'
@@ -79,7 +89,8 @@ export default {
   name: 'index',
   mixins: [authMixin, heightMinix],
   components: {
-    imagingTaskDialog
+    imagingTaskDialog,
+    DetailDialog
   },
   props: {
     defaultPageHeight: {
@@ -135,6 +146,9 @@ export default {
     current (e) {
       this.page.current = e
       this.getData()
+    },
+    showDetailDialog (plan) {
+      this.$refs.detailDialog.showDialog(plan)
     },
     editTask (row) {
       this.$EventBus.$emit('imagingTaskEditDialog', row)
