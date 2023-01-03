@@ -41,6 +41,26 @@
             start-placeholder="开始时间" end-placeholder="结束时间">
           </el-date-picker>
         </el-form-item>
+        
+        <el-form-item
+          label="数传解析状态:"
+          v-if="condition.taskType === enums.taskType.DATA_TRANSMISSION_TASK.value"
+        >
+          <el-select
+            size="small"
+            v-model="condition.datFileParseFlag"
+            placeholder="请选择"
+            style="width: 150px"
+            clearable>
+            <el-option
+              v-for="item in taskDataStatusOptions"
+              :key="item.value"
+              :label="item.label"
+              :value="item.value"
+              :disabled="item.disabled">
+            </el-option>
+          </el-select>
+        </el-form-item>
       </el-form>
     </div>
 
@@ -108,6 +128,24 @@ export default {
           label: '成像任务'
         }]
       }],
+      taskDataStatusOptions: [
+        {
+          label: '未处理',
+          value: 0
+        },
+        {
+          label: '处理中',
+          value: 1
+        },
+        {
+          label: '处理成功',
+          value: 2
+        },
+        {
+          label: '处理失败',
+          value: 3
+        },
+      ],
       timePickerOptions: {
         shortcuts: [
           this.$fun.generateShortcut('近1天', 'day', 2, true),
@@ -118,7 +156,9 @@ export default {
       },
       condition: {
         taskType: 1,
-        timeRange: []
+        timeRange: [],
+        /* 0-未处理 1-处理中 2-处理成功 3-处理失败 */
+        datFileParseFlag: '',
       },
       isMergeMode: false
     }
