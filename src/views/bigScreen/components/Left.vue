@@ -58,9 +58,13 @@ export default {
       totalInfo: {
         runCount: 0,
         runTime: '0',
+        runTime0: '-',
+        runTime1: '-',
         satelliteList: [],
         totalCount: 0,
         totalTime: '0',
+        totalTime0: '-',
+        totalTime1: '-',
       },
       /* msgType消息类型: 1-出入境提醒, 4-异常报警 */
       currentMsgType: 1,
@@ -163,9 +167,30 @@ export default {
         const promise = await SatelliteModel.totalInfo()
         if (promise?.data?.status) {
           this.totalInfo = promise.data.info
+          let [runTime0, runTime1] = this.conversionMinute(Number(this.totalInfo.runTime))
+          let [totalTime0, totalTime1] = this.conversionMinute(
+            Number(this.totalInfo.totalTime)
+          )
+          this.totalInfo.runTime0 = runTime0
+          this.totalInfo.runTime1 = runTime1
+          this.totalInfo.totalTime0 = totalTime0
+          this.totalInfo.totalTime1 = totalTime1
         }
-        await this.$threadUtil.sleep(1000 * 60 * 30)
+        await this.$threadUtil.sleep(1000 * 60 * 1)
       }
+    },
+    /**
+     * 分钟 转成 x年x天 x小时x分
+     * @param { Number } minutes
+     */
+    conversionMinute(minutes) {
+      const years = Math.floor(minutes / 60 / 24 / 30 / 12)
+      const days = Math.floor((minutes - years * 60 * 24 * 30 * 12) / 60 / 24)
+      const hours = Math.floor(
+        (minutes - years * 60 * 24 * 30 * 12 - days * 60 * 24) / 60
+      )
+      const mins = minutes - years * 60 * 24 * 30 * 12 - days * 60 * 24 - hours * 60
+      return [`${years}年${days}天`, `${hours}小时${mins}分`]
     },
     /**
      * 获取用户消息
