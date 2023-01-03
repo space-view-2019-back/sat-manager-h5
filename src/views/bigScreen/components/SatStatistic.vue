@@ -20,8 +20,10 @@
             <div class="orbit-time">{{ totalInfo.runTime1 }}</div>
             <div class="orbit-desc">
               <img :src="batteryGreenUrl" alt="" />
-              <p>在轨卫星时</p>
-              <p>Manage Time</p>
+              <div>
+                <p>在轨卫星时</p>
+                <p>Manage Time</p>
+              </div>
             </div>
           </div>
           <div class="divide"></div>
@@ -30,8 +32,10 @@
             <div class="manage-time">{{ totalInfo.totalTime1 }}</div>
             <div class="manage-desc">
               <img :src="batteryWhiteUrl" alt="" />
-              <p>累积卫星时</p>
-              <p>Total Time</p>
+              <div>
+                <p>累积卫星时</p>
+                <p>Total Time</p>
+              </div>
             </div>
           </div>
         </div>
@@ -149,34 +153,33 @@ export default {
         .orbit,
         .manage {
           width: 100px;
-          height: 82px;
+          height: 88px;
           color: #fff;
           &-date {
             width: 100%;
             font-size: 12px;
             line-height: 16px;
             text-align: center;
-            margin-top: 6px;
+            margin-top: 8px;
             letter-spacing: 1px;
           }
           &-time {
             width: 100%;
             font-size: 14px;
             font-weight: 600;
+            margin: 2px 0;
             text-align: center;
           }
           &-desc {
-            position: relative;
+            display: flex;
             height: 28px;
-            margin-left: 12px;
+            justify-content: center;
+            align-items: center;
             margin-top: 2px;
             img {
-              position: absolute;
               width: 6px;
               height: 24px;
-              left: -12px;
-              top: 50%;
-              transform: translateY(-50%);
+              margin-right: 5px;
             }
             p:nth-of-type(1) {
               font-size: 12px;
@@ -199,7 +202,7 @@ export default {
       }
       .development-sat-sum,
       .orbit-sat-sum {
-        margin-top: 28px;
+        margin-top: 10px;
         width: 197px;
         height: 36px;
         line-height: 36px;
