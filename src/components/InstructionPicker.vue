@@ -549,6 +549,7 @@ export default {
           let row = {}
           if (index % 3 === 0) {
             row.instructionType = this.instructionTypeMaps[valueArr[index]]
+            row.type = row.instructionType
             let description = valueArr[index + 1]
             if (reg.test(description)) {
               row.description = description.split('.')[0]
