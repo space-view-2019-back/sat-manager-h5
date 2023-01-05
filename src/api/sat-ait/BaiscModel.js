@@ -39,9 +39,10 @@ export default {
   },
 
   // 多星是展示：公共参数
-  getComParamTree(satelliteId) {
+  // satelliteIds: [string]
+  getComParamTree(satelliteIds) {
     return axios.postJson(`${urlPath}/sat-ait/basic/getComParamTree`, {
-      satelliteIdList: [satelliteId],
+      satelliteIdList: satelliteIds,
     })
   },
 
@@ -75,5 +76,18 @@ export default {
    */
   getListForTable(data) {
     return axios.postJson(`${urlPath}/sat-ait/paramData/listForTable`, data)
+  },
+  /**
+   * 参数曲线查询
+   * @param {
+   *  paramCodeList: Array<String> 卫星ID必传
+   *  flag: Integer   0x30实时 0x31延时
+   *  showInstructionInfo: boolean 是否关联指令查询（queryForTable接口用）
+   *  startTime:  "yyyy-MM-dd HH:mm:ss" 开始时间
+   *  endTime:  "yyyy-MM-dd HH:mm:ss" 结束时间
+   *  }
+   */
+  getQueryForEcharts(data) {
+    return axios.postJson(`${urlPath}/sat-ait/paramData/listForEcharts`, data)
   },
 }

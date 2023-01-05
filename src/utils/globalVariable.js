@@ -11,6 +11,7 @@
   // satManager: 'https://backend.satmanager.qxsjcloud.com',
   // satManager: 'http://10.67.194.2:31688',
   satManager: 'http://10.67.206.161:7000',
+
   /**
    * 短连接服务URL
    */

@@ -166,7 +166,7 @@ export const InOrbitComponentMaps = {
     name: '参数查询',
     abbrName: '参数',
     isAccurate: true,
-    isSatelliteId: true, // 收集卫星唯一ID
+    isSatelliteId: false, // 收集卫星唯一ID
     isMultipleQueryTree: true, // 多选指令树
     isShowSatellite: true, // 型号卫星
     isShowTime: true, // 入库时间

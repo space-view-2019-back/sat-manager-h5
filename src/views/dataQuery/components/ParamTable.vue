@@ -17,10 +17,10 @@
           </span>
         </div>
         <div v-else-if="displayType === 'chart'" class="ToolBar-right-chart">
-          显示选项:
           <span>
             <!-- 曲线分组窗口 -->
-            <el-button type="text" @click="showCurveGrouping">分组</el-button>
+            <el-button @click="showCurveGrouping">分组查看</el-button>
+            <el-button @click="showParamList">参数列表</el-button>
           </span>
         </div>
       </div>
@@ -84,13 +84,14 @@
     <div
       v-show="displayType === 'chart'"
       class="chart"
-      :style="{ height: height - 120 + 'px ' }"
+      :style="{ height: getCurveTableHeight + 'px ' }"
     >
       <!-- 曲线分组窗口 -->
       <CurveGroupingModal :visible.sync="curveGroupingVisible" />
 
-      <ParamQueryChart />
+      <ParamQueryChart :defaultPageHeight="getCurveTableHeight" />
     </div>
+    <ParamListTable :paramListVisible="paramListVisible" v-show="paramListVisible" />
   </div>
 </template>
 
@@ -105,9 +106,16 @@ import { mapState } from 'vuex'
 import dateUtil from 'utils/dateUtil'
 import ParamQueryChart from './ParamQueryChart'
 import ParamDataModel from 'api/sat-telemetry/ParamDataModel'
+import ParamListTable from './ParamListTable'
 
 export default {
-  components: { FrameDialog, ToolBar, CurveGroupingModal, ParamQueryChart },
+  components: {
+    FrameDialog,
+    ToolBar,
+    CurveGroupingModal,
+    ParamQueryChart,
+    ParamListTable,
+  },
   props: {
     selected: {
       type: Object,
@@ -127,13 +135,14 @@ export default {
     selected: {
       handler: function () {
         /* 切换tab时，重置表格 */
-        this.resetTable()
+        // this.resetTable()
       },
       deep: true,
     },
   },
   data() {
     return {
+      paramListVisible: false,
       showSatellite: true,
       showProject: true,
       showCode: true,
@@ -179,6 +188,9 @@ export default {
     this.$EventBus.$off('onParamTableQuery')
   },
   methods: {
+    showParamList() {
+      this.paramListVisible = !this.paramListVisible
+    },
     timeChange(time) {
       const [s, e] = time
       const [ns, ne] = this.timeRange
@@ -202,6 +214,7 @@ export default {
      * 生产表格列
      */
     produceColumns() {
+      console.log(this.search.checkTreeNode, ' this.search.checkTreeNode')
       if (!this.$refs.paramDataTable) {
         setTimeout(() => {
           this.produceColumns()
@@ -215,34 +228,54 @@ export default {
         type: 'seq',
         width: '70',
       })
-      /* 所属卫星 */
-      // cols.push({
-      //   title: '所属星',
-      //   field: 'satelliteDesc',
-      //   minWidth: '200',
-      //   filters: this.search.satelliteOptions,
-      //   filterMethod: ({ value, row, column }) => {
-      //     return row.satelliteDesc?.toLowerCase().indexOf(value) > -1
-      //   },
-      // })
-      /* 入库时间 */
-      cols.push({
-        title: '入库时间',
-        field: 'insertTime',
-        minWidth: '200',
-      })
 
-      this.search.selectedKeys.forEach((item) => {
+      this.search.selectedKeys.forEach((key, index) => {
+        /* 所属卫星 */
+        if (!index) {
+          cols.push({
+            title: '所属星',
+            minWidth: '200',
+            slots: {
+              default: ({ row }) => {
+                const current = this.search.checkTreeNode.filter(
+                  (node) => row.paraDataMap[node.value]
+                )[0]
+                const currentData = row.paraDataMap[current.value] || {}
+                return <div>{currentData.satelliteDesc}</div>
+              },
+            },
+          })
+
+          /* 入库时间 */
+          cols.push({
+            title: '入库时间',
+            field: 'time',
+            minWidth: '200',
+          })
+        }
+        let current = this.search.checkTreeNode.find((node) => node.id === key)
         cols.push({
-          title: item.label,
+          title: current?.label,
           minWidth: '200',
           slots: {
             default: ({ row }) => {
-              return <div>{row[item.id].paramValueDetail}</div>
+              const currentData = row.paraDataMap[current.value] || {}
+              return <div>{currentData.stmItime || '---'}</div>
             },
           },
         })
       })
+      // this.search.selectedKeys.forEach((item) => {
+      //   cols.push({
+      //     title: item.label,
+      //     minWidth: '200',
+      //     slots: {
+      //       default: ({ row }) => {
+      //         return <div>{row[item.id].paramValueDetail}</div>
+      //       },
+      //     },
+      //   })
+      // })
 
       this.$refs.paramDataTable.reloadColumn(cols)
     },
@@ -433,7 +466,6 @@ export default {
       this.search.endTime = timeRange[1]
       // console.log(this.search);
       this.tablePage.totalResult = 0
-
       let res
       // 在轨
       if (this.selected.isInOrbit) {
@@ -512,6 +544,12 @@ export default {
     },
   },
   computed: {
+    getCurveTableHeight() {
+      if (this.paramListVisible) {
+        return this.height - 120 - 200
+      }
+      return this.height - 120
+    },
     ...mapState({
       displayType: (state) => state.dataQuery.displayType,
     }),

@@ -308,12 +308,13 @@ export default {
       }
 
       if (this.selected.name === '参数查询') {
+        this.search.checkTreeNode = this.$refs.commonThreeTreeRef.checkTreeNode
         if (this.selected.isInOrbit) {
-          // this.search.satelliteId = this.$refs.commonThreeTreeRef.getOldSatelliteId()
-          this.search.satelliteId = '9'
+          this.search.satelliteId = this.$refs.commonThreeTreeRef.getOldSatelliteId()
           // this.selectedKeys = this.$refs.commonDoubleTreeRef.getAllLeafCheckedKeys()
-          this.selectedKeys = [{ id: '1401213451648368640', label: 'BD001_有效通道数n' }, { id: '1401213513325608960', label: 'BD002_内部电压标志' }]
+          // this.selectedKeys = [{ id: '1401213451648368640', label: 'BD001_有效通道数n' }, { id: '1401213513325608960', label: 'BD002_内部电压标志' }]
         } else {
+          this.search.satelliteId = this.$refs.commonThreeTreeRef.getOldSatelliteId()
           this.selectedKeys = this.$refs.commonThreeTreeRef.getAllLeafCheckedKeys()
         }
       } else {
@@ -391,6 +392,7 @@ export default {
       store.commit('dataQuery/SET_SEARCH_CONDITION', searchData)
       store.commit('dataQuery/SET_DISPLAY_TYPE', 'chart')
       store.dispatch('dataQuery/setIsShowGroup', true)
+      console.log(999);
       this.$EventBus.$emit('onParamChartQuery', this.search)
     },
     /**

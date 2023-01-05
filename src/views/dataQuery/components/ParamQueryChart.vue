@@ -22,6 +22,7 @@ import { mapGetters, mapState } from 'vuex'
 import ParamDataModel from 'api/sat-telemetry/ParamDataModel'
 import EchartComponent from 'views/paramQuery/components/EchartComponent'
 import { cloneDeep } from 'lodash'
+import BaiscModel from 'api/sat-ait/BaiscModel'
 import heightMinix from 'utils/heightMinix'
 
 export default {
@@ -54,8 +55,11 @@ export default {
     EchartComponent,
   },
   created() {
+    console.log(
+      'onParamChartQuery ----------------------------------------------------------'
+    )
     this.$EventBus.$on('onParamChartQuery', (search) => {
-      console.log(search, '--------');
+      console.log(search, '--------')
       this.search = search
       this.$nextTick(() => {
         this.initChart()
@@ -167,19 +171,29 @@ export default {
     },
 
     /**
-     * 查询表格数据
+     * 查询数据
      */
     async queryByCondition() {
-      const query = {
-        satelliteId: '9',
-        paramIds: this.search.selectedKeys.map((n) => n.id),
-        searchTimeRange: this.search.timeRange,
-        timeType: 2,
-        paramType: 1,
+      let flag
+      if (!this.search.frameType) {
+        flag = null
+      } else {
+        flag = this.search.frameType === 48 ? 30 : 31
       }
 
-      console.log(query, 'query -----');
-      let promise = await ParamDataModel.queryEcharts(query)
+      const query = {
+        paramCodeList: this.search.checkTreeNode.map((n) => n.id),
+        flag,
+        showInstructionInfo: false,
+        startTime: this.search.timeRange[0],
+        endTime: this.search.timeRange[1],
+      }
+
+      console.log(query, 'query -----')
+
+      let promise = BaiscModel.getQueryForEcharts(query)
+      // let promise = await ParamDataModel.queryEcharts(query)
+      console.log(promise, 'promise -----')
 
       if (!promise.data.status) {
         this.$toastUtil.showMessage(`参数历史查询失败，原因：${promise.data.msg}`)

@@ -118,6 +118,7 @@ export default {
       this.selectedLeafKeys = []
       this.checkedTreeQueryKeys = []
       this.checkQueryData = []
+      this.checkTreeNode = []
       this.$refs.tree.setCheckedKeys([])
       this.checkAll = false
     },
@@ -137,8 +138,8 @@ export default {
       selectedLeafKeys: [],
       checkedTreeQueryKeys: [],
       checkLeafKeys: [],
-      satelliteId: '',
-
+      satelliteId: [],
+      checkTreeNode: [],
       treeAll: [], // 完整的树
       oldSatelliteId: '',
 
@@ -147,7 +148,7 @@ export default {
   },
   methods: {
     getAllLeafCheckedKeys() {
-      return this.checkLeafKeys
+      return [...new Set(this.checkLeafKeys)]
     },
     getOldSatelliteId() {
       return this.satelliteId
@@ -162,7 +163,7 @@ export default {
           this.treeData = info
           this.treeAll = JSON.parse(JSON.stringify(info))
           this.leafKeys = this.getTreeLeafKeys(this.treeData)
-          return resolve(info)
+          // return resolve(info)
         }
       } catch (e) {
         console.error(e)
@@ -173,9 +174,11 @@ export default {
      */
     addChecked() {
       this.checkLeafKeys = []
+      this.checkTreeNode = []
       let keys = this.$refs.treeResult.getCheckedNodes().map((node) => node.id)
       this.checkQueryData = this.getCheckedTree(this.treeAll, keys)
       this.getSelectedLeafKeys(this.checkQueryData, this.checkLeafKeys)
+      console.log( this.checkLeafKeys, this.checkTreeNode,  ' this.checkLeafKeys');
     },
     /**
      * 递归设置卫星节点
@@ -223,57 +226,40 @@ export default {
       })
     },
 
-    async checkChange(data) {
+    async checkChange() {
       this.checkData = []
       this.selectedLeafKeys = []
 
-      if (this.isSatelliteId) {
-        if (!this.satelliteId) {
-          this.satelliteId = data.id
-        } else if (this.satelliteId !== data.id) {
-          this.$refs.tree.setCheckedKeys([data.id])
-          this.satelliteId = data.id
-        } else if (this.satelliteId === data.id) {
-          this.$refs.tree.setCheckedKeys([])
-          this.satelliteId = ''
-        }
-      }
-
-      return
-
+      this.satelliteId = []
       const nodes = this.$refs.tree.getCheckedNodes().filter((node) => node.isSatelite)
       this.checkedSum = nodes.length
-      const promise = nodes.map((node) => {
-        return BasicModel[this.lazyLoadingApi](node.id)
-      })
-      const resolve = await Promise.all(promise)
 
-      console.log(resolve, 'resolve')
-      resolve.forEach((res, index) => {
-        const { info } = res.data
-        const current = { ...nodes[index] }
-        current.children = info
+      const keys = nodes.map((node) => node.id)
+      this.satelliteId = keys
+      const res = await BasicModel[this.lazyLoadingApi](keys)
+      const { info } = res.data
 
-        this.setChildrenId(info, current.id)
+      //   // 设置完整的树
+      this.setTreeAll(info, keys)
 
-        // 设置完整的树
-        this.setTreeAll(info, current.id)
-        this.checkData.push(current)
-
-        this.getSelectedLeafKeys(info, this.selectedLeafKeys)
-      })
+      this.getSelectedLeafKeys(info, this.selectedLeafKeys)
+      this.checkData.push(...info)
+      // })
     },
+
     /**
      * 获取所有叶子节点组成的key
      */
     getSelectedLeafKeys(tree, data, tag = 'id') {
       let leafKeys = []
+      const _this = this
       function treeLeafNode(tree) {
         tree.forEach((e) => {
           if (e.children && e.children.length) {
             treeLeafNode(e.children)
           } else {
             e[tag].indexOf('PAR_') > -1 && leafKeys.push(e[tag])
+            _this.checkTreeNode.push(e)
           }
         })
       }
@@ -281,25 +267,31 @@ export default {
       data.push(...leafKeys)
     },
     // 设置完整的树形数据结构
-    setTreeAll(info, nodeId) {
-      const setChildren = (data, id) => {
+    setTreeAll(info, keys) {
+      const setChildren = (data, keys) => {
         data.forEach((item) => {
-          if (item.id !== id && item.children.length) {
-            setChildren(item.children, id)
+          if (!keys.includes(item.id) && item.children.length) {
+            setChildren(item.children, keys)
           }
-          if (item.id === id) {
-            item.children = JSON.parse(JSON.stringify(info))
+          if (keys.includes(item.id)) {
+            const children = JSON.parse(JSON.stringify(info))
+            this.setChildrenId(children, item.subId)
+            item.children = children
           }
         })
       }
-      setChildren(this.treeAll, nodeId)
+      const treeAll = JSON.parse(JSON.stringify(this.treeData))
+      setChildren(treeAll, keys)
+      this.treeAll = treeAll
     },
+
     /**
      * 点击右侧选中列表的回调
      */
     checkSelectedChange() {
       this.checkedKeys = this.$refs.treeResult.getCheckedKeys(true)
-      console.log(this.checkedKeys, 'checkedKeys')
+
+      this.checkedKeys = this.checkedKeys.filter((key) => key.indexOf('PAR_') !== -1)
     },
     checkTreeQueryChange() {
       this.checkedTreeQueryKeys = this.$refs.treeQuery.getCheckedKeys(true)

@@ -23,13 +23,12 @@
 
         <!-- 节点过滤 -->
         <div class="tree">
-          <OrderTree
+          <GroupingTree
             title="参数"
-            :testData="data"
             name="指令"
             :rightHide="true"
             checkBoxText="遥测参数"
-            lazyLoadingApi="getParamsList"
+            lazyLoadingApi="getComParamTree"
             tabName="指令"
             ref="TelemeterTree"
           />
@@ -42,8 +41,9 @@
             <el-button
               type="text"
               @click="setTreeData(`tree-${index}`, item.data, index)"
-              >移除</el-button
             >
+              移除
+            </el-button>
             <el-button type="text">清空</el-button>
             <span class="check">0 / 13</span>
           </div>
@@ -72,21 +72,21 @@
 
 <script>
 import EditText from 'components/EditText'
-import OrderTree from './OrderTree'
+import GroupingTree from './GroupingTree.vue'
 export default {
   props: {
     visible: {
       type: Boolean,
-      default: false
-    }
+      default: false,
+    },
   },
-  data () {
+  data() {
     const groupingData = JSON.parse(localStorage.getItem('groupingData')) || [
       {
         value: '分组1',
         label: '分组1',
-        data: []
-      }
+        data: [],
+      },
     ]
     return {
       dialogVisible: false,
@@ -105,15 +105,15 @@ export default {
               children: [
                 {
                   id: 9,
-                  label: '三级 1-1-1'
+                  label: '三级 1-1-1',
                 },
                 {
                   id: 10,
-                  label: '三级 1-1-2'
-                }
-              ]
-            }
-          ]
+                  label: '三级 1-1-2',
+                },
+              ],
+            },
+          ],
         },
         {
           id: 2,
@@ -121,13 +121,13 @@ export default {
           children: [
             {
               id: 5,
-              label: '二级 2-1'
+              label: '二级 2-1',
             },
             {
               id: 6,
-              label: '二级 2-2'
-            }
-          ]
+              label: '二级 2-2',
+            },
+          ],
         },
         {
           id: 3,
@@ -135,31 +135,34 @@ export default {
           children: [
             {
               id: 7,
-              label: '二级 3-1'
+              label: '二级 3-1',
             },
             {
               id: 8,
-              label: '二级 3-2'
-            }
-          ]
-        }
+              label: '二级 3-2',
+            },
+          ],
+        },
       ],
       defaultProps: {
         children: 'children',
-        label: 'label'
-      }
+        label: 'label',
+      },
+      currentGroupingName: '',
     }
   },
   methods: {
     // 选择分组
-    groupingChange () {
-      const currentGrouping = this.groupingData.find(e => e.value === this.currentGrouping)
-
+    groupingChange() {
+      this.$refs.TelemeterTree.setCheckedKeys([])
+      const currentGrouping = this.groupingData.find(
+        (e) => e.value === this.currentGrouping
+      )
       // 获取所有的子节点
       const nodeKeyAll = []
       const getNode = (data) => {
         if (Array.isArray(data)) {
-          data.forEach(item => {
+          data.forEach((item) => {
             if (item.children?.length) {
               getNode(item.children)
             } else {
@@ -170,13 +173,11 @@ export default {
       }
       getNode(currentGrouping.data)
       const checkNode = this.$refs.TelemeterTree.getCheckedKeys(true)
-      this.$refs.TelemeterTree.setCheckedKeys([...nodeKeyAll, ...checkNode])
+      this.$refs.TelemeterTree.setCheckedKeys([...new Set([...nodeKeyAll, ...checkNode])])
     },
     // 修改
-    setTreeData (refName, tree, index) {
-      const checkKey = this.$refs[refName][0]
-        .getCheckedNodes()
-        .map((node) => node.id)
+    setTreeData(refName, tree, index) {
+      const checkKey = this.$refs[refName][0].getCheckedNodes().map((node) => node.id)
       console.log(checkKey, 'checkKey')
 
       const getTree = (data) => {
@@ -200,12 +201,12 @@ export default {
       this.groupingData[index].data = newTree
       this.saveOptions()
     },
-    setOptions (value, data) {
+    setOptions(value, data) {
       data.label = value
       data.value = value
     },
     // 添加数据
-    addQuery () {
+    addQuery() {
       if (!this.currentGrouping) {
         this.$toastUtil.showMessage('请选择分组!', 'warning')
         return
@@ -216,7 +217,7 @@ export default {
         this.groupingData.push({
           value: this.currentGrouping,
           label: this.currentGrouping,
-          data: checkData
+          data: checkData,
         })
         this.$toastUtil.showMessage('添加成功!', 'success')
       } else {
@@ -231,32 +232,32 @@ export default {
       this.saveOptions()
     },
     // 保存数据
-    saveOptions () {
+    saveOptions() {
       localStorage.setItem('groupingData', JSON.stringify(this.groupingData))
     },
-    handleNodeClick (data) {
+    handleNodeClick(data) {
       console.log(data)
     },
-    filterNode (value, data) {
+    filterNode(value, data) {
       if (!value) return true
       return data.label.indexOf(value) !== -1
-    }
+    },
   },
   watch: {
-    visible () {
+    visible() {
       this.dialogVisible = this.visible
     },
-    dialogVisible () {
+    dialogVisible() {
       this.$emit('update:visible', this.dialogVisible)
     },
-    filterText (val) {
+    filterText(val) {
       this.$refs.tree.filter(val)
-    }
+    },
   },
   components: {
     EditText,
-    OrderTree
-  }
+    GroupingTree,
+  },
 }
 </script>
 
