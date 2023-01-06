@@ -4,7 +4,7 @@
 
 <script>
 import { mapState } from 'vuex'
-import ParamDataModel from 'api/sat-telemetry/ParamDataModel'
+import BaiscModel from 'api/sat-ait/BaiscModel'
 
 export default {
   name: 'EchartComponent',
@@ -21,6 +21,16 @@ export default {
         return 'default'
       },
     },
+    search: {
+      type: Object,
+      default: () => {
+        return {}
+      },
+    },
+    isResult: {
+      type: Boolean,
+      default: false,
+    },
   },
   data() {
     return {
@@ -32,6 +42,7 @@ export default {
           total: 0,
           current: 0,
         },
+        checkTreeNode: [],
       },
     }
   },
@@ -44,6 +55,8 @@ export default {
   watch: {
     selectedParams() {
       this.chart.obj.resize()
+      this.initChart()
+      this.queryByCondition(1)
     },
   },
   computed: {
@@ -61,7 +74,6 @@ export default {
           if (e.children && e.children.length) {
             treeLeafNode(e.children)
           } else {
-            console.log( e.id, e, '--- e.id----');
             e.id.indexOf('PAR_') > -1 && checkTreeNode.push(e)
           }
         })
@@ -137,14 +149,15 @@ export default {
 
       let selectedParamIds = []
       let paramIdParamMap = {}
-      console.log('----------initChar----------');
-      const checkTreeNode = this.getNodes(this.selectedParams)
-      console.log(checkTreeNode, '-----checkTreeNode')
-      checkTreeNode.forEach((param) => {
+      this.checkTreeNode = this.selectedParams
+      if (!this.isResult) {
+        this.checkTreeNode = this.getNodes(this.selectedParams)
+      }
+      this.checkTreeNode.forEach((param) => {
         selectedParamIds.push(param.id)
         paramIdParamMap[param.id] = param
         option.series.push({
-          name: `${param.paraName}`,
+          name: `${param.tagName}`,
           paramId: param.value,
           type: 'line',
           sampling: 'lttb',
@@ -162,7 +175,7 @@ export default {
      */
     async queryByCondition(current) {
       const query = {
-        paramCodeList: this.search.checkTreeNode.map((n) => n.id),
+        paramCodeList: this.checkTreeNode.map((n) => n.id),
         flag: this.search.frameType,
         showInstructionInfo: false,
         startTime: this.search.timeRange[0],
@@ -170,7 +183,6 @@ export default {
       }
 
       let promise = await BaiscModel.getQueryForEcharts(query)
-      // let promise = await ParamDataModel.queryEcharts(query)
       console.log(promise, 'promise -----')
 
       if (!promise.data.status) {
@@ -214,8 +226,10 @@ export default {
     appendDataToChart(allData) {
       let series = this.chart.obj.getOption().series
       series.forEach((seriesItem) => {
-        seriesItem.data = seriesItem.data.concat(allData[seriesItem.paramId])
+        seriesItem.data = seriesItem.data.concat(allData[seriesItem.name])
       })
+
+      console.log(series, '---series---')
       this.chart.obj.setOption({
         series: series,
       })

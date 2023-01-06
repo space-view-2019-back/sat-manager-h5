@@ -6,11 +6,11 @@
       <div class="echarts-box-list" :style="checkStyle">
         <div v-if="eChartList.length > 0" class="charts-item">
           <span class="query-chart-title">未分组</span>
-          <echart-component :selected-params="eChartList" dkey="default" />
+          <echart-component :selected-params="search.checkTreeNode" :search="search" :isResult="true" dkey="default" />
         </div>
         <div v-for="(item, index) in chartGroupList" :key="index" class="charts-item">
-          <span class="query-chart-title">{{ item.name }}</span>
-          <echart-component :dkey="index + ''" :selected-params="item.data" />
+          <span class="query-chart-title">{{ item.label }}</span>
+          <echart-component :dkey="index + ''" :search="search"  :selected-params="item.data" />
         </div>
       </div>
     </div>
@@ -58,6 +58,7 @@ export default {
   created() {
     this.$EventBus.$on('onParamChartQuery', (search) => {
       console.log(search, '--------')
+      this.showGroup = true
       this.search = search
       this.$nextTick(() => {
         this.initChart()
@@ -68,8 +69,8 @@ export default {
     // 分组展示
     this.$EventBus.$on('onShowGroupingList', () => {
       this.chartGroupList = JSON.parse(localStorage.getItem('groupingData')) || []
+      console.log('----onShowGroupingList----');
       this.showGroup = false
-      console.log('----------------onShowGroupingList-------------------');
     })
   },
   beforeDestroy() {
@@ -215,8 +216,6 @@ export default {
       series.forEach((seriesItem) => {
         seriesItem.data = seriesItem.data.concat(allData[seriesItem.name])
       })
-      console.log(allData, '----------allData---------------');
-      console.log(series,  '-----------seriesItem.data----------------');
       this.chart.obj.setOption({
         series: series,
       })
@@ -266,7 +265,7 @@ export default {
     }),
     checkStyle() {
       return {
-        '--page-header-height': this.defaultPageHeight + 'px',
+        'height': this.defaultPageHeight + 'px',
       }
     },
   },
@@ -305,7 +304,6 @@ export default {
 
   .echarts-box-list {
     width: 100%;
-    height: calc(100vh - (180px + var(--page-header-height)));
     overflow-y: scroll;
     display: flex;
     flex-wrap: wrap;

@@ -44,7 +44,7 @@
             >
               移除
             </el-button>
-            <el-button type="text">清空</el-button>
+            <el-button type="text" @click="remove(index)">清空</el-button>
             <span class="check">0 / 13</span>
           </div>
         </div>
@@ -152,6 +152,10 @@ export default {
     }
   },
   methods: {
+    remove(index) {
+      this.groupingData[index].data = []
+      this.saveOptions()
+    },
     // 显示分组
     showGroupingList() {
       this.$EventBus.$emit('onShowGroupingList')
@@ -183,7 +187,6 @@ export default {
     // 修改
     setTreeData(refName, tree, index) {
       const checkKey = this.$refs[refName][0].getCheckedNodes().map((node) => node.id)
-      console.log(checkKey, 'checkKey')
 
       const getTree = (data) => {
         if (!Array.isArray(data)) return
