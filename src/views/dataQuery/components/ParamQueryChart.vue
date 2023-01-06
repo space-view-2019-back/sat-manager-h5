@@ -156,12 +156,13 @@ export default {
 
       let selectedParamIds = []
       let paramIdParamMap = {}
+      console.log(this.search.checkTreeNode, 'this.search.checkTreeNode----------');
       this.search.checkTreeNode.forEach((param) => {
         selectedParamIds.push(param.id)
         paramIdParamMap[param.id] = param
         option.series.push({
           // ${param.paraCode}_
-          name: `${param.label}`,
+          name: `${param.tagName}`,
           paramId: param.value,
           type: 'line',
           sampling: 'lttb',
@@ -212,8 +213,10 @@ export default {
     appendDataToChart(allData) {
       let series = this.chart.obj.getOption().series
       series.forEach((seriesItem) => {
-        seriesItem.data = seriesItem.data.concat(allData[seriesItem.paramId])
+        seriesItem.data = seriesItem.data.concat(allData[seriesItem.name])
       })
+      console.log(allData, '----------allData---------------');
+      console.log(series,  '-----------seriesItem.data----------------');
       this.chart.obj.setOption({
         series: series,
       })
