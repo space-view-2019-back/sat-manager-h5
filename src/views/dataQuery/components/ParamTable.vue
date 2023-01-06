@@ -32,7 +32,7 @@
         ref="paramDataTable"
         align="center"
         :height="height"
-        show-overflow="tooltip"
+        :show-overflow="true"
         show-header-overflow="tooltip"
         class="data-table"
         v-loading.body="loading"
@@ -198,7 +198,7 @@ export default {
       if (s === ns && e === ne) return
       this.timeRange = [...time]
       this.computePageCount(this.timeRange)
-      this.queryByCondition(1)
+      this.executeTableQuery(1)
     },
     showCurveGrouping() {
       this.curveGroupingVisible = true
@@ -214,7 +214,6 @@ export default {
      * 生产表格列
      */
     produceColumns() {
-      console.log(this.search.checkTreeNode, ' this.search.checkTreeNode')
       if (!this.$refs.paramDataTable) {
         setTimeout(() => {
           this.produceColumns()
@@ -228,43 +227,83 @@ export default {
         type: 'seq',
         width: '70',
       })
+      cols.push({
+        title: '所属星',
+        minWidth: '200',
+        slots: {
+          default: ({ row }) => {
+            return <div>{row.satelliteDesc}</div>
+          },
+        },
+      })
 
-      this.search.selectedKeys.forEach((key, index) => {
-        /* 所属卫星 */
-        if (!index) {
-          cols.push({
-            title: '所属星',
-            minWidth: '200',
-            slots: {
-              default: ({ row }) => {
-                const current = this.search.checkTreeNode.filter(
-                  (node) => row.paraDataMap[node.value]
-                )[0]
-                const currentData = row.paraDataMap[current.value] || {}
-                return <div>{currentData.satelliteDesc}</div>
-              },
-            },
-          })
+      /* 入库时间 */
+      cols.push({
+        title: '入库时间',
+        field: 'time',
+        minWidth: '200',
+      })
 
-          /* 入库时间 */
-          cols.push({
-            title: '入库时间',
-            field: 'time',
-            minWidth: '200',
-          })
-        }
-        let current = this.search.checkTreeNode.find((node) => node.id === key)
+      const nodes = this.columnList.map((item) => {
+        let current = this.search.checkTreeNode.find((node) => node.value === item.code)
+        return current
+      })
+      nodes.forEach((node, index) => {
         cols.push({
-          title: current?.label,
+          title: node?.label,
           minWidth: '200',
           slots: {
             default: ({ row }) => {
+              if (!row.paraDataMap) {
+                return <div>---</div>
+              }
+              const current = nodes.filter((n) => row.paraDataMap[n.value])[0] || {}
               const currentData = row.paraDataMap[current.value] || {}
-              return <div>{currentData.stmItime || '---'}</div>
+              const { stmBin, stmValue } = currentData
+              let value
+              if (this.showProject && this.showCode) {
+                value = `${stmBin} (${stmValue})`
+              } else {
+                if (this.showProject) {
+                  value = stmBin
+                }
+                if (this.showCode) {
+                  value = stmValue
+                }
+              }
+              value =
+                value !== 'undefined (undefined)' && stmBin && stmValue && value
+                  ? value
+                  : '/'
+
+              return <div>{value}</div>
             },
           },
         })
       })
+
+      if (this.search.associatedIns) {
+        cols.push({
+          title: '指令上注信息',
+          minWidth: '200',
+          slots: {
+            default: ({ row }) => {
+              if (row.logList && row.logList[0]) {
+                const data = row.logList[0] || {}
+                return (
+                  <div>
+                    {data.scSname} {data.scPrej} {data.scNexj}
+                  </div>
+                )
+              }
+              if (!row.paraDataMap) {
+                return <div>---</div>
+              }
+            },
+          },
+        })
+      }
+
       // this.search.selectedKeys.forEach((item) => {
       //   cols.push({
       //     title: item.label,
@@ -456,7 +495,6 @@ export default {
      */
     async executeTableQuery(current) {
       // console.log(current);
-      this.produceColumns()
 
       this.loading = true
       // /* 根据页码计算当前页的时间范围 */
@@ -490,13 +528,16 @@ export default {
         res = await aitBisesModel.getListForTable(query)
       }
 
-      this.loading = false
-
       if (!res.data.status) {
         this.$toastUtil.showMessage(`参数历史查询失败，原因：${res.data.msg}`)
         return
       }
-      let data = res.data.info
+
+      this.columnList = res.data.info.columnList
+      this.produceColumns()
+      this.loading = false
+
+      let data = res.data.info.paraList
       this.tableDataBackup = data
       if (!data.length) {
         this.$toastUtil.showMessage(

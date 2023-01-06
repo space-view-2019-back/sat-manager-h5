@@ -216,11 +216,12 @@ export default {
       return data.label.indexOf(value) !== -1
     },
 
-    setChildrenId(data, id) {
+    setChildrenId(data, id, label) {
       data.forEach((item) => {
         if (item.children.length) {
-          this.setChildrenId(item.children, id)
+          this.setChildrenId(item.children, id, label)
         } else if (item.id.length < 20) {
+          item.tagName = `${label}_${item.id}`
           item.id = `PAR_${id}_${item.id}`
         }
       })
@@ -275,7 +276,8 @@ export default {
           }
           if (keys.includes(item.id)) {
             const children = JSON.parse(JSON.stringify(info))
-            this.setChildrenId(children, item.subId)
+            console.log(item, '-------item.subId---------');
+            this.setChildrenId(children, item.subId, item.label)
             item.children = children
           }
         })

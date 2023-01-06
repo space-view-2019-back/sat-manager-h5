@@ -10,7 +10,7 @@
         </div>
         <div v-for="(item, index) in chartGroupList" :key="index" class="charts-item">
           <span class="query-chart-title">{{ item.name }}</span>
-          <echart-component :dkey="index + ''" :selected-params="item.params" />
+          <echart-component :dkey="index + ''" :selected-params="item.data" />
         </div>
       </div>
     </div>
@@ -20,7 +20,7 @@
 <script>
 import { mapGetters, mapState } from 'vuex'
 import ParamDataModel from 'api/sat-telemetry/ParamDataModel'
-import EchartComponent from 'views/paramQuery/components/EchartComponent'
+import EchartComponent from './EchartComponent.vue'
 import { cloneDeep } from 'lodash'
 import BaiscModel from 'api/sat-ait/BaiscModel'
 import heightMinix from 'utils/heightMinix'
@@ -49,15 +49,13 @@ export default {
       groupVisible: false,
       groupForm: {},
       search: {},
+      showGroup: true,
     }
   },
   components: {
     EchartComponent,
   },
   created() {
-    console.log(
-      'onParamChartQuery ----------------------------------------------------------'
-    )
     this.$EventBus.$on('onParamChartQuery', (search) => {
       console.log(search, '--------')
       this.search = search
@@ -66,9 +64,17 @@ export default {
         this.queryByCondition(1)
       })
     })
+
+    // 分组展示
+    this.$EventBus.$on('onShowGroupingList', () => {
+      this.chartGroupList = JSON.parse(localStorage.getItem('groupingData')) || []
+      this.showGroup = false
+      console.log('----------------onShowGroupingList-------------------')
+    })
   },
   beforeDestroy() {
     this.$EventBus.$off('onParamChartQuery')
+    this.$EventBus.$off('onShowGroupingList')
   },
   methods: {
     initChart() {
@@ -150,13 +156,14 @@ export default {
 
       let selectedParamIds = []
       let paramIdParamMap = {}
-      this.search.selectedKeys.forEach((param) => {
+      console.log(this.search.checkTreeNode, 'this.search.checkTreeNode----------')
+      this.search.checkTreeNode.forEach((param) => {
         selectedParamIds.push(param.id)
         paramIdParamMap[param.id] = param
         option.series.push({
           // ${param.paraCode}_
-          name: `${param.label}`,
-          paramId: param.id,
+          name: `${param.tagName}`,
+          paramId: param.value,
           type: 'line',
           sampling: 'lttb',
           showSymbol: false,
@@ -174,24 +181,15 @@ export default {
      * 查询数据
      */
     async queryByCondition() {
-      let flag
-      if (!this.search.frameType) {
-        flag = null
-      } else {
-        flag = this.search.frameType === 48 ? 30 : 31
-      }
-
       const query = {
         paramCodeList: this.search.checkTreeNode.map((n) => n.id),
-        flag,
+        flag: this.search.frameType,
         showInstructionInfo: false,
         startTime: this.search.timeRange[0],
         endTime: this.search.timeRange[1],
       }
 
-      console.log(query, 'query -----')
-
-      let promise = BaiscModel.getQueryForEcharts(query)
+      let promise = await BaiscModel.getQueryForEcharts(query)
       // let promise = await ParamDataModel.queryEcharts(query)
       console.log(promise, 'promise -----')
 
@@ -214,10 +212,11 @@ export default {
      */
     appendDataToChart(allData) {
       let series = this.chart.obj.getOption().series
-      console.log(this.chart.obj, 'this.chart.obj')
       series.forEach((seriesItem) => {
-        seriesItem.data = seriesItem.data.concat(allData[seriesItem.paramId])
+        seriesItem.data = seriesItem.data.concat(allData[seriesItem.name])
       })
+      console.log(allData, '----------allData---------------')
+      console.log(series, '-----------seriesItem.data----------------')
       this.chart.obj.setOption({
         series: series,
       })
@@ -265,7 +264,6 @@ export default {
       searchCondition: (state) => state.dataQuery.searchCondition,
       displayType: (state) => state.dataQuery.displayType,
     }),
-    ...mapGetters(['showGroup']),
     checkStyle() {
       return {
         '--page-header-height': this.defaultPageHeight + 'px',

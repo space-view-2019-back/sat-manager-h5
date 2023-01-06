@@ -15,16 +15,19 @@
               <el-option label="二进制文件" value="binary"></el-option>
             </el-select>
           </el-form-item>
-          <el-form-item label="导出配置" prop="config">
-            <el-checkbox-group v-model="form.config">
-              <el-checkbox label="序号" name="seq" disabled></el-checkbox>
-              <el-checkbox label="所属星" name="satellite" disabled></el-checkbox>
-              <el-checkbox label="入库时间" name="warehousingTime" disabled></el-checkbox>
-              <el-checkbox label="星上时间" name="onboardTime"></el-checkbox>
-              <el-checkbox label="帧长度" name="frameLength"></el-checkbox>
-              <el-checkbox label="帧数据" name="frameData"></el-checkbox>
-              <el-checkbox label="包描述" name="describe"></el-checkbox>
-              <el-checkbox label="包数据" name="package"></el-checkbox>
+          <el-form-item
+            label="导出配置"
+            prop="checkedList"
+            v-if="form.format === 'excel'"
+          >
+            <el-checkbox-group v-model="form.checkedList">
+              <el-checkbox
+                v-for="item in formConfig"
+                :key="item.name"
+                :label="item.label"
+                :name="item.name"
+                :disabled="item.disabled"
+              ></el-checkbox>
             </el-checkbox-group>
           </el-form-item>
         </el-form>
@@ -38,18 +41,47 @@
 </template>
 
 <script>
+import BaiscModel from 'api/sat-ait/BaiscModel'
+import moment from 'moment'
+import { nameComponentMaps, InOrbitComponentMaps } from '../config/nameComponentMaps'
+import exportUtil from 'utils/exportUtil'
+
 export default {
+  props: {
+    selected: {
+      type: Object,
+      default: () => {
+        return {
+          className: '数据查询',
+          name: '参数关联',
+          isInOrbit: true,
+        }
+      },
+    },
+  },
+  watch: {
+    selected: {
+      handler: function (value) {
+        /* 切换或初始化tab时 */
+        this.initForm(value)
+      },
+      deep: true,
+    },
+  },
   data() {
     return {
+      nameComponentMaps: {},
       dialogVisible: false,
+      formConfig: [],
       form: {
         format: 'excel',
-        config: ['序号', '所属星', '入库时间'],
+        checkedList: [], // 勾选
       },
       rules: {
         format: [{ required: true, message: '请选择导出格式', trigger: 'change' }],
-        config: [{ required: true, message: '请选择活动性质', trigger: 'change' }],
+        checkedList: [{ required: true, message: '请选择活动性质', trigger: 'change' }],
       },
+      searchCondition: null,
     }
   },
   mounted() {
@@ -61,20 +93,97 @@ export default {
     this.$EventBus.$off('openParamDataExportDialog')
   },
   methods: {
+    initForm(value) {
+      if (value && value.isInOrbit) {
+        this.nameComponentMaps = InOrbitComponentMaps
+      } else {
+        this.nameComponentMaps = nameComponentMaps
+      }
+      let tabName = this.selected.name
+      this.formConfig = this.nameComponentMaps[tabName]['exportConfig'] || []
+      this.formConfig.forEach((e) => {
+        e.defaultValue && this.form.checkedList.push(e.label)
+      })
+    },
     openDialog() {
       this.dialogVisible = true
     },
     openParamDataExportDialog(searchCondition) {
       this.dialogVisible = true
-      console.log(searchCondition)
+      this.searchCondition = searchCondition
+    },
+    getExcelCfgList() {
+      let excelCfgList = []
+      if (this.form.format === 'excel') {
+        /* excel导出 */
+        this.formConfig.forEach((e) => {
+          if (this.form.checkedList.includes(e.label)) {
+            excelCfgList.push({
+              name: e.label,
+              fieldList: [e.name],
+              joinType: 'EMPTY',
+            })
+          }
+        })
+      } else {
+        /* 二进制导出 */
+        this.formConfig.some((e) => {
+          if (e.name === this.nameComponentMaps[this.selected.name]['importBinField']) {
+            excelCfgList.push({
+              name: e.label,
+              fieldList: [e.name],
+              joinType: 'EMPTY',
+            })
+            return true
+          }
+        })
+      }
+      return excelCfgList
+    },
+    getReqPrams() {
+      const pkgCodeList = this.searchCondition.selectedKeys
+      const satelliteGuidList = pkgCodeList
+      const flag = this.searchCondition.frameType
+      const [startTime, endTime] = this.searchCondition.timeRange
+      return JSON.stringify({
+        pkgCodeList,
+        satelliteGuidList,
+        flag,
+        startTime,
+        endTime,
+      })
     },
     /**
      * 导出数据
      */
     confirmExport(formName) {
-      this.$refs[formName].validate((valid) => {
+      this.$refs[formName].validate(async (valid) => {
         if (valid) {
-          alert('submit!')
+          const excelCfgList = this.getExcelCfgList()
+          const reqUrl = this.nameComponentMaps[this.selected.name]['exportConfigApi']
+          const reqPrams = this.getReqPrams()
+          const name = this.nameComponentMaps[this.selected.name]['tableComponentName']
+          const filename = `${name}_${moment().format('yyyyMMDD_HHmmss_SSS')}`
+          const dataFiled = ''
+          if (this.form.format === 'excel') {
+            const promise = await BaiscModel.importExcel(
+              excelCfgList,
+              reqUrl,
+              reqPrams,
+              filename,
+              dataFiled
+            )
+            exportUtil.exportExcel(promise.data, promise)
+          } else {
+            const promise = await BaiscModel.importBin(
+              excelCfgList,
+              reqUrl,
+              reqPrams,
+              filename,
+              dataFiled
+            )
+            exportUtil.exportExcel(promise.data, promise)
+          }
         }
       })
     },

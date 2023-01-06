@@ -90,4 +90,85 @@ export default {
   getQueryForEcharts(data) {
     return axios.postJson(`${urlPath}/sat-ait/paramData/listForEcharts`, data)
   },
+
+  /**
+   * 指令列表查询
+   * @param { mainGuidList List<String>, subGuidList:  List<String> , endTime: string, startTime: string, joinTime: Integer    } params 参数
+   */
+  getInsListPage(data) {
+    return axios.postJson(`${urlPath}/sat-ait/instruction/listPage`, data)
+  },
+
+  /**
+   * 获取参数关联列表
+   * @param { mainGuidList List<String>, subGuidList:  List<String> , endTime: string, startTime: string, joinTime: Integer    } params 参数
+   */
+  getJoinParamList(data) {
+    return axios.postJson(`${urlPath}/sat-ait/paramData/joinParam`, data)
+  },
+
+  /**
+   * 包列表
+   * @param { {
+   *  pkgCodeList: Array<String>,
+   *  flag: Number,
+   *  startTime: String,
+   *  endTime: String,
+   * } } params 参数
+   */
+  getListPage(params) {
+    return axios.postJson(`${urlPath}/sat-ait/package/listPage`, params)
+  },
+
+  /**
+   * 导出Excel
+   * @param { Array<ImportExcel> } excelCfgList
+   * @param { { name:String, fieldList:String[], joinType:ExcelJoinType } } ImportExcel
+   * @param { 'EMPTY' | 'ROW_BRACKETS_JOIN' | 'COLUMN_CR_JOIN' } ExcelJoinType 空类型直接取值(默认) | 横向用括号拼接('name') | 纵向用换行拼接
+   * @param { String } reqUrl 请求地址
+   * @param { String } reqPrams 转成JSON
+   * @param { String } fileName 文件名
+   * @param { String } dataFiled 数据取值字段 可为空
+   */
+  importExcel(excelCfgList, reqUrl, reqPrams, fileName, dataFiled) {
+    return axios.postJson(
+      `${urlPath}/sat-ait/basic/importExcel`,
+      {
+        excelCfgList,
+        reqUrl,
+        reqPrams,
+        fileName,
+        dataFiled,
+      },
+      {
+        responseType: 'arraybuffer',
+      }
+    )
+  },
+
+  /**
+   * 导出二进制
+   * @param { Array<ImportExcel> } excelCfgList
+   * @param { { name:String, fieldList:String[], joinType:ExcelJoinType } } ImportExcel
+   * @param { 'EMPTY' | 'ROW_BRACKETS_JOIN' | 'COLUMN_CR_JOIN' } ExcelJoinType 空类型直接取值(默认) | 横向用括号拼接('name') | 纵向用换行拼接
+   * @param { String } reqUrl 请求地址
+   * @param { String } reqPrams 转成JSON
+   * @param { String } fileName 文件名
+   * @param { String } dataFiled 数据取值字段 可为空
+   */
+  importBin(excelCfgList, reqUrl, reqPrams, fileName, dataFiled) {
+    return axios.postJson(
+      `${urlPath}/sat-ait/basic/importBin`,
+      {
+        excelCfgList,
+        reqUrl,
+        reqPrams,
+        fileName,
+        dataFiled,
+      },
+      {
+        responseType: 'arraybuffer',
+      }
+    )
+  },
 }

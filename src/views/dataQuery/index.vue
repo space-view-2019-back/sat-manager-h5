@@ -34,7 +34,7 @@
     ></component>
 
     <!-- 数据导出 -->
-    <DataExportDialog />
+    <DataExportDialog :selected="selected" />
 
     <!-- 参数Table -->
     <!-- <param-query-table
@@ -65,9 +65,10 @@ import DataExportDialog from './components/DataExportDialog'
 import ResultTable from './components/ResultTable'
 import ParamTable from './components/ParamTable'
 import PackageTable from './components/PackageTable'
+import FrameTable from './components/FrameTable'
 import InstructionTable from './components/InstructionTable'
+import ParamAssociationTable from './components/ParamAssociationTable'
 import { nameComponentMaps } from './config/nameComponentMaps'
-
 
 import OrderRelevanceTable from './components/OrderRelevanceTable'
 import ToolBar from './components/ToolBar'
@@ -82,7 +83,9 @@ export default {
     ResultTable,
     ParamTable,
     PackageTable,
+    FrameTable,
     InstructionTable,
+    ParamAssociationTable,
     DataExportDialog,
     ParamTable,
     ToolBar,
@@ -96,8 +99,22 @@ export default {
       isInOrbit: true,
       comName: '',
       tabNamesMaps: {
-        数据查询: ['参数查询'],
-        数据统计: ['xxxx', 'yyyy', '指令关联查询'],
+        数据查询: [
+          '参数查询',
+          '指令查询',
+          '帧查询',
+          '包查询',
+          '参数关联查询',
+          '指令关联查询',
+        ],
+        数据统计: [
+          '模拟量统计',
+          '数字量统计',
+          '指令统计',
+          '指令覆盖',
+          '分系统发送比',
+          '加电时间',
+        ],
       },
       curveGroupingVisible: false,
     }
@@ -118,11 +135,9 @@ export default {
       if (!this.isInOrbit) {
         this.compName = nameComponentMaps[value.name].tableComponentName
       } else {
-      // 在轨组件
+        // 在轨组件
         this.compName = nameComponentMaps[value.name].tableComponentName
       }
-
-
     },
     onPageHeaderHeightChange(height) {
       this.pageHeight = height
@@ -132,24 +147,7 @@ export default {
      */
     changeSwitch() {
       this.isInOrbit = !this.isInOrbit
-      if (this.isInOrbit) {
-        this.tabNamesMaps = {
-          数据查询: ['参数查询'],
-          数据统计: ['xxxx', 'yyyy'],
-        }
-      } else {
-        this.tabNamesMaps = {
-          数据查询: [
-            '参数查询',
-            '指令查询',
-            '帧查询',
-            '包查询',
-            '参数关联查询',
-            '指令关联查询',
-          ],
-          数据统计: ['xxxx', 'yyyy'],
-        }
-      }
+      this.$set(this.selected, 'isInOrbit', this.isInOrbit)
     },
   },
   computed: {
