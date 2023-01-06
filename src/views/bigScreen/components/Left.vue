@@ -184,12 +184,12 @@ export default {
      * @param { Number } minutes
      */
     conversionMinute(minutes) {
-      const years = Math.floor(minutes / 60 / 24 / 30 / 12)
-      const days = Math.floor((minutes - years * 60 * 24 * 30 * 12) / 60 / 24)
+      const years = Math.floor(minutes / 60 / 24 / 365)
+      const days = Math.floor((minutes - years * 60 * 24 * 365) / 60 / 24)
       const hours = Math.floor(
-        (minutes - years * 60 * 24 * 30 * 12 - days * 60 * 24) / 60
+        (minutes - years * 60 * 24 * 365 - days * 60 * 24) / 60
       )
-      const mins = minutes - years * 60 * 24 * 30 * 12 - days * 60 * 24 - hours * 60
+      const mins = minutes - years * 60 * 24 * 365 - days * 60 * 24 - hours * 60
       return [`${years}年${days}天`, `${hours}小时${mins}分`]
     },
     /**
@@ -240,7 +240,7 @@ export default {
     width: 409px;
     height: calc(100% - 322px);
     .key-information-btns {
-      margin-top: 16px;
+      margin: 16px 0 4px;
       display: flex;
       justify-content: space-between;
       padding: 0 2px;
