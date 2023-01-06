@@ -108,6 +108,7 @@ export default {
       this.$refs.lazyTree.setCheckedKeys(data)
     },
     getCheckData() {
+      console.log(this.checkData, 'stringify-checkData');
       return JSON.parse(JSON.stringify(this.checkData))
     },
     // 遥测参数全选框
@@ -214,7 +215,8 @@ export default {
             })
             this.treeAll.forEach((item) => {
               if (item.id !== node.data.id && item.children.length) {
-                this.setNode(item.children, node.data.subId, info)
+                console.log(node.data, '---node.data--');
+                this.setNode(item.children, node.data.id, info, subId)
               }
             })
             this.selectedLeafKeys = this.getTreeLeafKeys(this.checkData)
@@ -240,14 +242,15 @@ export default {
      */
     handleLazyCheck(data, checked) {
       console.log(data, checked, 'checkedchecked')
-      if (data.isSatelite || data.sateliteId !== this.oldSatelliteId) {
-        // 如果点击的是卫星 或 不同卫星
-        this.$refs.lazyTree.setCheckedKeys([])
-        this.$refs.lazyTree.setCheckedKeys(checked.checkedKeys)
-      }
-      this.oldSatelliteId = data.sateliteId
+      // if (data.isSatelite || data.sateliteId !== this.oldSatelliteId) {
+      //   // 如果点击的是卫星 或 不同卫星
+      //   this.$refs.lazyTree.setCheckedKeys([])
+      //   this.$refs.lazyTree.setCheckedKeys(checked.checkedKeys)
+      // }
+      // this.oldSatelliteId = data.sateliteId
 
       // 设置选中的节点
+      console.log(this.treeAll, '---treeAll---');
       this.checkData = this.getCheckedTree(this.treeAll, checked.checkedKeys)
       this.selectedLeafKeys = this.getTreeLeafKeys(this.checkData)
     },
@@ -296,6 +299,7 @@ export default {
         })
         return checkData
       }
+      console.log(recursion(treeData), 'recursion(treeData)');
       return recursion(treeData)
     },
     /**

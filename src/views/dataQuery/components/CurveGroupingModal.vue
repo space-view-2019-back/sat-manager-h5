@@ -65,7 +65,7 @@
     </div>
     <span slot="footer" class="dialog-footer">
       <el-button @click="dialogVisible = false">取 消</el-button>
-      <el-button type="primary" @click="dialogVisible = false">确 定</el-button>
+      <el-button type="primary" @click="showGroupingList">确 定</el-button>
     </span>
   </el-dialog>
 </template>
@@ -152,6 +152,11 @@ export default {
     }
   },
   methods: {
+    // 显示分组
+    showGroupingList() {
+      this.$EventBus.$emit('onShowGroupingList')
+      this.dialogVisible = false
+    },
     // 选择分组
     groupingChange() {
       this.$refs.TelemeterTree.setCheckedKeys([])
@@ -221,6 +226,7 @@ export default {
         })
         this.$toastUtil.showMessage('添加成功!', 'success')
       } else {
+        console.log(checkData, 'checkData');
         this.groupingData.forEach((item) => {
           if (item.value === this.currentGrouping) {
             item.data = checkData

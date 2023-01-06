@@ -237,11 +237,11 @@ export default {
             minWidth: '200',
             slots: {
               default: ({ row }) => {
-                const current = this.search.checkTreeNode.filter(
-                  (node) => row.paraDataMap[node.value]
-                )[0]
-                const currentData = row.paraDataMap[current.value] || {}
-                return <div>{currentData.satelliteDesc}</div>
+                // const current = this.search.checkTreeNode.filter(
+                //   (node) => row.paraDataMap[node.value]
+                // )[0]
+                // const currentData = row || {}
+                return <div>{row.satelliteDesc}</div>
               },
             },
           })
