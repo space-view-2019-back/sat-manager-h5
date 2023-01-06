@@ -276,7 +276,7 @@ export default {
       if (currentStep !== 1 || judgeObj.type !== 201) return true
       /* 判断除id之后的值是不是全为非空 */
       let flag = Object.keys(judgeObj.errorInfo).every((key) => {
-        if (key === 'id' || key === 'relatedSystem') {
+        if (key === 'id') {
           return true
         } else {
           return !!String(judgeObj.errorInfo[key]).trim()

@@ -111,6 +111,15 @@ export default {
     )
   },
   /**
+   * 获取发送用户
+   */
+  getSendDirectlyUser (params) {
+    return axios.post(
+      `${globalVariable.baseUrl.satManager}/sat-basic/user/getSendDirectlyUser`,
+      params
+    )
+  },
+  /**
    * 修改用户状态：禁用、正常、审核中、风险
    */
   toggleUserStatus (user) {

@@ -86,8 +86,10 @@ export default {
       if (flow[0].type === 201) {
         let config = flow[0].successHandleConfig[2].children[0].config
         this.setEmptyFormulaInfoToNull(config)
-        flow[0].failHandleConfig[2].children[0].config[0].postFormulaInfo = null
-        flow[0].failHandleConfig[2].children[0].config[0].preFormulaInfo = null
+        if (flow[0].failHandleConfig[2].children[0]?.config[0]) {
+          flow[0].failHandleConfig[2].children[0].config[0].postFormulaInfo = null
+          flow[0].failHandleConfig[2].children[0].config[0].preFormulaInfo = null
+        }
       }
       try {
         let promise = await WatchRule.saveOrUpdateList(flow)

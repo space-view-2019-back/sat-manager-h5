@@ -6,7 +6,27 @@
         <div class="nodes">
           <div class="larkflow-path-startnode">
             <div class="larkflow-path-startnode-text">开始</div>
-            <div class="larkflow-path-startnode-bottom-line"></div>
+            <div class="larkflow-path-startnode-bottom-line">
+              <div class="larkflow-path-startnode-bottom-line-btn">
+                <i class="el-icon-circle-plus-outline add-node-btns bottom-btn">
+                  <div class="expand-bottom-btn"></div>
+                  <div class="bottom-btn-hover">
+                    <div @click="addBranchOrCard('card')">
+                      <svg class="flow-icon">
+                        <use :xlink:href="'#iconleidian'" />
+                      </svg>
+                      <span>操作</span>
+                    </div>
+                    <div @click="addBranchOrCard('branch')">
+                      <svg class="flow-icon">
+                        <use :xlink:href="'#iconfenzhi'" />
+                      </svg>
+                      <span>分支</span>
+                    </div>
+                  </div>
+                </i>
+              </div>
+            </div>
           </div>
           <flow-editor-node
             v-for="item in faultInsConfig"
@@ -36,7 +56,7 @@ export default {
   },
   created() {
     /* 第一个子元素不允许删除，添加isFirstCard字段标记 */
-    this.faultInsConfig[0].isFirstCard = true
+    // this.faultInsConfig[0].isFirstCard = true
   },
   methods: {
     /**
@@ -129,6 +149,13 @@ export default {
         }
       }
     },
+    addBranchOrCard(type) {
+      if (type === 'card') {
+        this.faultInsConfig.unshift(createInstruction())
+      } else {
+        this.faultInsConfig.unshift(createBranch())
+      }
+    },
   },
   mounted() {
     this.$EventBus.$on('addSiblingBranch', (item) => {
@@ -215,7 +242,7 @@ export default {
           flex-direction: column;
           align-items: center;
           margin-top: 20px;
-          height: 78px;
+          height: 118px;
           width: 310px;
           position: relative;
           text-align: center;
@@ -231,9 +258,89 @@ export default {
             font-size: 14px;
           }
           .larkflow-path-startnode-bottom-line {
+            position: relative;
             flex: 1;
             width: 2px;
             background-color: #c2c5cc;
+            &-btn {
+              display: inline-block;
+              position: absolute;
+              width: 40px;
+              top: 30%;
+              transform: translateX(-50%);
+              .add-node-btns {
+                font-size: 27px;
+                color: #3370ff;
+                border-radius: 50%;
+                background-color: #fff;
+                cursor: pointer;
+              }
+              .bottom-btn-hover {
+                background-color: #fff;
+                display: none;
+                position: absolute;
+                padding: 10px;
+                left: 34px;
+                top: -22px;
+                width: 180px;
+                border-radius: 8px;
+                z-index: 99;
+                box-shadow: 0 4px 16px 0 rgba(0, 0, 0, 0.075);
+                div {
+                  display: flex;
+                  align-items: center;
+                  flex-direction: column;
+                  width: 76px;
+                  padding: 4px;
+                  border-radius: 4px;
+                  span {
+                    padding: 4px;
+                    font-size: 14px;
+                  }
+                  .flow-icon {
+                    width: 1em;
+                    height: 1em;
+                    vertical-align: -0.15em;
+                    fill: #1677ff;
+                    overflow: hidden;
+                  }
+                }
+                & > div:hover {
+                  background-color: #4d82ff33;
+                }
+                &:after {
+                  content: '';
+                  position: absolute;
+                  background-color: #fff;
+                  width: 10px;
+                  height: 10px;
+                  border-top: solid 4px #fff;
+                  border-right: solid 4px #fff;
+                  transform: rotate(-135deg);
+                  left: -3px;
+                  top: 28px;
+                  z-index: -1;
+                }
+              }
+              .bottom-btn {
+                position: relative;
+                &:hover .bottom-btn-hover {
+                  display: flex !important;
+                  justify-content: space-between;
+                }
+              }
+              .expand-bottom-btn {
+                position: absolute;
+                top: 0;
+                left: 0;
+                width: 35px;
+                height: 35px;
+                &:hover + .bottom-btn .bottom-btn-hover {
+                  display: flex !important;
+                  justify-content: space-between;
+                }
+              }
+            }
           }
         }
         .larkflow-path-endnode {
