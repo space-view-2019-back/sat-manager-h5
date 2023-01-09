@@ -377,8 +377,12 @@ export default {
      */
     addDataBlock() {
       let content = this.dataBlock.content.replaceAll(/\s*/g, '')
-      if (!content.startsWith('03')) {
-        this.$toastUtil.showMessage('自定义上注数据格式错误，不以03开头,', 'error')
+      let insSatelliteCode = '0' + this.satellite['instructionSatelliteCode']
+      if (!content.startsWith(insSatelliteCode)) {
+        this.$toastUtil.showMessage(
+          `自定义上注数据格式错误，不以${insSatelliteCode}开头,`,
+          'error'
+        )
         return
       }
       if (content.length % 32 !== 0) {
