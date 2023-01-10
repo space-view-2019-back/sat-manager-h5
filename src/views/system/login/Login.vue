@@ -121,8 +121,7 @@ export default {
       if (value === '') {
         return callback(new Error('请输入密码'))
       }
-      const pattern = /^(?![\d]+$)(?![a-zA-Z]+$)(?![^\da-zA-Z]+$).{6,16}$/
-      if (pattern.test(value)) {
+      if (value.length > 5 && value.length < 17) {
         callback()
       } else {
         callback(new Error('请输入正确的密码'))
