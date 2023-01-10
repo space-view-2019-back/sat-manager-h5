@@ -243,7 +243,7 @@ export default {
     display: flex;
     padding-left: 16%;
     align-items: center;
-    background-size: 100% 100%;
+    background-size: cover;;
     .qianxing-logo {
       position: absolute;
       width: 48px;
