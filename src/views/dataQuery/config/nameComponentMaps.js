@@ -90,10 +90,55 @@ export const nameComponentMaps = {
     isShowTime: true, // 入库时间
     isShowQuery: true, // 查询
     isShowExport: true, // 数据导出
-    paramsCanBeNull: true, //查询参数是否可为空
+    paramsCanBeNull: false, //查询参数是否可为空
     isLazyLoading: true,
     lazyLoadingApi: 'getCmdList',
     tableComponentName: 'InstructionTable',
+    exportConfigApi: '/sat-ait/instruction/listPage',
+    exportConfig: [
+      {
+        name: 'satelliteDesc',
+        label: '所属星',
+        disabled: true,
+        defaultValue: true,
+      },
+      {
+        name: 'scItime',
+        label: '入库时间',
+        disabled: true,
+        defaultValue: true,
+      },
+      {
+        name: 'scSname',
+        label: '指令名称',
+        disabled: false,
+        defaultValue: true,
+      },
+      {
+        name: 'scBin',
+        label: '指令码',
+        disabled: true,
+        defaultValue: true,
+      },
+      {
+        name: 'scResult',
+        label: '上注结果',
+        disabled: false,
+        defaultValue: false,
+      },
+      {
+        name: 'scPrej',
+        label: '前判结果',
+        disabled: false,
+        defaultValue: false,
+      },
+      {
+        name: 'scNexj',
+        label: '后判结果',
+        disabled: false,
+        defaultValue: false,
+      },
+    ],
   },
   帧查询: {
     id: 3,
@@ -105,7 +150,54 @@ export const nameComponentMaps = {
     isShowQueryOptions: true, // 查询选项
     isShowQuery: true, // 查询
     isShowExport: true, // 数据导出
+    getListApi: 'getPackageTree',
     tableComponentName: 'FrameTable',
+    exportConfigApi: '/sat-ait/package/listPage',
+    importBinField: 'stBin', // 导出的二进制字段
+    exportConfig: [
+      {
+        name: 'satelliteDesc',
+        label: '所属星',
+        disabled: true,
+        defaultValue: true,
+      },
+      {
+        name: 'stItime',
+        label: '入库时间',
+        disabled: true,
+        defaultValue: true,
+      },
+      {
+        name: 'stStime',
+        label: '星上时间',
+        disabled: false,
+        defaultValue: false,
+      },
+      {
+        name: 'codeDesc',
+        label: '包名称',
+        disabled: false,
+        defaultValue: false,
+      },
+      {
+        name: 'stFlag',
+        label: '实时延时',
+        disabled: false,
+        defaultValue: false,
+      },
+      {
+        name: 'stLen',
+        label: '包长度',
+        disabled: false,
+        defaultValue: false,
+      },
+      {
+        name: 'stBin',
+        label: '包数据',
+        disabled: false,
+        defaultValue: false,
+      },
+    ],
   },
   包查询: {
     id: 4,
@@ -114,11 +206,59 @@ export const nameComponentMaps = {
     isShowSatellite: true, // 型号卫星
     isShowCommonSelect: true, // 公用选择器
     isShowTime: true, // 入库时间
+    isShowTimeType: false,
     isShowTelemetryType: true, // 实时/延时
+    isShowError: true, // 正常/异常
     isShowQuery: true, // 查询
     isShowExport: true, // 数据导出
     getListApi: 'getPackageTree',
     tableComponentName: 'PackageTable',
+    exportConfigApi: '/sat-ait/package/listPage',
+    importBinField: 'stBin', // 导出的二进制字段
+    exportConfig: [
+      {
+        name: 'satelliteDesc',
+        label: '所属星',
+        disabled: true,
+        defaultValue: true,
+      },
+      {
+        name: 'stItime',
+        label: '入库时间',
+        disabled: true,
+        defaultValue: true,
+      },
+      {
+        name: 'stStime',
+        label: '星上时间',
+        disabled: false,
+        defaultValue: false,
+      },
+      {
+        name: 'codeDesc',
+        label: '包名称',
+        disabled: false,
+        defaultValue: false,
+      },
+      {
+        name: 'stFlag',
+        label: '实时延时',
+        disabled: false,
+        defaultValue: false,
+      },
+      {
+        name: 'stLen',
+        label: '包长度',
+        disabled: false,
+        defaultValue: false,
+      },
+      {
+        name: 'stBin',
+        label: '包数据',
+        disabled: false,
+        defaultValue: false,
+      },
+    ],
   },
   参数关联查询: {
     id: 5,
@@ -131,6 +271,8 @@ export const nameComponentMaps = {
     isShowTelemetryType: true, // 实时/延时
     isShowQuery: true, // 查询
     isShowExport: true, // 数据导出
+    isLazyLoading: true,
+    lazyLoadingApi: 'getParamsList',
     tableComponentName: 'ParamAssociationTable',
   },
   指令关联查询: {
@@ -146,16 +288,6 @@ export const nameComponentMaps = {
     lazyLoadingApi: 'getCmdList',
     telemeterApi: 'getParamsList',
     tableComponentName: 'OrderRelevanceTable',
-  },
-  xxxx: {
-    id: 7,
-    name: 'xxxx',
-    abbrName: 'xx',
-  },
-  yyyy: {
-    id: 8,
-    name: 'yyyy',
-    abbrName: 'yy',
   },
 }
 
@@ -228,5 +360,197 @@ export const InOrbitComponentMaps = {
       },
     ],
     tableComponentName: 'ParamTable',
+  },
+  指令查询: {
+    id: 2,
+    name: '指令查询',
+    abbrName: '指令',
+    isShowSatellite: true, // 型号卫星
+    isShowCommonSelect: true, // 公用选择器
+    isShowTime: true, // 入库时间
+    isShowQuery: true, // 查询
+    isShowExport: true, // 数据导出
+    paramsCanBeNull: false, //查询参数是否可为空
+    isLazyLoading: true,
+    lazyLoadingApi: 'getCmdList',
+    tableComponentName: 'InstructionTable',
+    exportConfigApi: '/sat-ait/instruction/listPage',
+    exportConfig: [
+      {
+        name: 'satelliteDesc',
+        label: '所属星',
+        disabled: true,
+        defaultValue: true,
+      },
+      {
+        name: 'scItime',
+        label: '入库时间',
+        disabled: true,
+        defaultValue: true,
+      },
+      {
+        name: 'scSname',
+        label: '指令名称',
+        disabled: false,
+        defaultValue: true,
+      },
+      {
+        name: 'scBin',
+        label: '指令码',
+        disabled: true,
+        defaultValue: true,
+      },
+      {
+        name: 'scResult',
+        label: '上注结果',
+        disabled: false,
+        defaultValue: false,
+      },
+      {
+        name: 'scPrej',
+        label: '前判结果',
+        disabled: false,
+        defaultValue: false,
+      },
+      {
+        name: 'scNexj',
+        label: '后判结果',
+        disabled: false,
+        defaultValue: false,
+      },
+    ],
+  },
+  帧查询: {
+    id: 3,
+    name: '帧查询',
+    abbrName: '帧',
+    isShowSatellite: true, // 型号卫星
+    isShowTime: true, // 入库时间
+    isShowTelemetryType: true, // 实时/延时
+    isShowQueryOptions: true, // 查询选项
+    isShowQuery: true, // 查询
+    isShowExport: true, // 数据导出
+    tableComponentName: 'FrameTable',
+    exportConfigApi: '/sat-ait/package/listPage',
+    importBinField: 'stBin', // 导出的二进制字段
+    exportConfig: [
+      {
+        name: 'satelliteDesc',
+        label: '所属星',
+        disabled: true,
+        defaultValue: true,
+      },
+      {
+        name: 'stItime',
+        label: '入库时间',
+        disabled: true,
+        defaultValue: true,
+      },
+      {
+        name: 'stStime',
+        label: '星上时间',
+        disabled: false,
+        defaultValue: false,
+      },
+      {
+        name: 'codeDesc',
+        label: '包名称',
+        disabled: false,
+        defaultValue: false,
+      },
+      {
+        name: 'stFlag',
+        label: '实时延时',
+        disabled: false,
+        defaultValue: false,
+      },
+      {
+        name: 'stLen',
+        label: '包长度',
+        disabled: false,
+        defaultValue: false,
+      },
+      {
+        name: 'stBin',
+        label: '包数据',
+        disabled: false,
+        defaultValue: false,
+      },
+    ],
+  },
+  包查询: {
+    id: 4,
+    name: '包查询',
+    abbrName: '遥测包',
+    isShowSatellite: true, // 型号卫星
+    isShowCommonSelect: true, // 公用选择器
+    isShowTime: true, // 入库时间
+    isShowTelemetryType: true, // 实时/延时
+    isShowError: true, // 正常/异常
+    isShowQuery: true, // 查询
+    isShowExport: true, // 数据导出
+    getListApi: 'getPackageTree',
+    tableComponentName: 'PackageTable',
+    exportConfigApi: '/sat-ait/package/listPage',
+    importBinField: 'stBin', // 导出的二进制字段
+    exportConfig: [
+      {
+        name: 'satelliteDesc',
+        label: '所属星',
+        disabled: true,
+        defaultValue: true,
+      },
+      {
+        name: 'stItime',
+        label: '入库时间',
+        disabled: true,
+        defaultValue: true,
+      },
+      {
+        name: 'stStime',
+        label: '星上时间',
+        disabled: false,
+        defaultValue: false,
+      },
+      {
+        name: 'codeDesc',
+        label: '包名称',
+        disabled: false,
+        defaultValue: false,
+      },
+      {
+        name: 'stFlag',
+        label: '实时延时',
+        disabled: false,
+        defaultValue: false,
+      },
+      {
+        name: 'stLen',
+        label: '包长度',
+        disabled: false,
+        defaultValue: false,
+      },
+      {
+        name: 'stBin',
+        label: '包数据',
+        disabled: false,
+        defaultValue: false,
+      },
+    ],
+  },
+  参数关联查询: {
+    id: 5,
+    name: '参数关联查询',
+    abbrName: '参数',
+    isShowSatellite: true, // 型号卫星
+    isShowCommonSelect: true, // 公用选择器
+    isShowTime: true, // 入库时间
+    isShowAssociatedSeconds: true, //关联秒值
+    isShowTelemetryType: true, // 实时/延时
+    isShowQuery: true, // 查询
+    isShowExport: true, // 数据导出
+    isLazyLoading: true,
+    lazyLoadingApi: 'getParamsList',
+    tableComponentName: 'ParamAssociationTable',
   },
 }

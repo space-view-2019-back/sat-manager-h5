@@ -108,6 +108,7 @@ export default {
       this.$refs.lazyTree.setCheckedKeys(data)
     },
     getCheckData() {
+      console.log(this.checkData, 'stringify-checkData')
       return JSON.parse(JSON.stringify(this.checkData))
     },
     // 遥测参数全选框
@@ -291,6 +292,7 @@ export default {
         })
         return checkData
       }
+      console.log(recursion(treeData), 'recursion(treeData)')
       return recursion(treeData)
     },
     /**

@@ -69,7 +69,6 @@ export default {
     // 分组展示
     this.$EventBus.$on('onShowGroupingList', () => {
       this.chartGroupList = JSON.parse(localStorage.getItem('groupingData')) || []
-      console.log('----onShowGroupingList----');
       this.showGroup = false
     })
   },
@@ -157,7 +156,6 @@ export default {
 
       let selectedParamIds = []
       let paramIdParamMap = {}
-      console.log(this.search.checkTreeNode, 'this.search.checkTreeNode----------');
       this.search.checkTreeNode.forEach((param) => {
         selectedParamIds.push(param.id)
         paramIdParamMap[param.id] = param
@@ -216,6 +214,8 @@ export default {
       series.forEach((seriesItem) => {
         seriesItem.data = seriesItem.data.concat(allData[seriesItem.name])
       })
+      console.log(allData, '----------allData---------------')
+      console.log(series, '-----------seriesItem.data----------------')
       this.chart.obj.setOption({
         series: series,
       })

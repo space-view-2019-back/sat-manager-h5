@@ -93,7 +93,7 @@
 
 <script>
 import FrameDialog from './FrameDialog'
-import PackageModel from 'api/sat-ait/PackageModel'
+import BaiscModel from 'api/sat-ait/BaiscModel'
 import dateUtil from 'utils/dateUtil'
 import { cloneDeep } from 'lodash'
 
@@ -227,21 +227,18 @@ export default {
         },
       })
       /* 指令名称 */
-      if (!this.search.pkgCodeList.length) {
-        cols.push({
-          title: '指令名称',
-          field: 'scSname',
-          width: '180',
-          filters: [{ data: '' }],
-          filterMethod: ({ option, row }) => {
-            return row.scSname.toUpperCase().includes(option.data.toUpperCase())
-          },
-          slots: {
-            filter: 'filter',
-          },
-        })
-      } else {
-      }
+      cols.push({
+        title: '指令名称',
+        field: 'scSname',
+        width: '180',
+        filters: [{ data: '' }],
+        filterMethod: ({ option, row }) => {
+          return row.scSname.toUpperCase().includes(option.data.toUpperCase())
+        },
+        slots: {
+          filter: 'filter',
+        },
+      })
 
       /* 指令码 */
       cols.push({
@@ -270,12 +267,26 @@ export default {
         title: '前判结果',
         minWidth: '160',
         field: 'scPrej',
+        filters: [{ data: '' }],
+        filterMethod: ({ option, row }) => {
+          return row.scPrej.toUpperCase().includes(option.data.toUpperCase())
+        },
+        slots: {
+          filter: 'filter',
+        },
       })
       /* 后判结果 */
       cols.push({
         title: '后判结果',
         minWidth: '160',
         field: 'scNexj',
+        filters: [{ data: '' }],
+        filterMethod: ({ option, row }) => {
+          return row.scNexj.toUpperCase().includes(option.data.toUpperCase())
+        },
+        slots: {
+          filter: 'filter',
+        },
       })
       this.$refs.paramDataTable.reloadColumn(cols)
     },
@@ -475,7 +486,12 @@ export default {
       console.log(this.search)
       this.tablePage.totalResult = 0
       this.search.satelliteGuidList = ['e6539ef39618a6a7ea55d6cbf337e523']
-      const promise = await PackageModel.getInslistPage(this.search)
+      const query = {
+        satelliteGuidList: this.search.selectedKeys,
+        startTime: this.search.startTime,
+        endTime: this.search.endTime,
+      }
+      const promise = await BaiscModel.getInsListPage(query)
       if (!promise.data.status) {
         this.$toastUtil.showMessage(`参数历史查询失败，原因：${promise.data.msg}`)
         return

@@ -183,7 +183,6 @@ export default {
       }
 
       let promise = await BaiscModel.getQueryForEcharts(query)
-      console.log(promise, 'promise -----')
 
       if (!promise.data.status) {
         this.$toastUtil.showMessage(`参数历史查询失败，原因：${promise.data.msg}`)

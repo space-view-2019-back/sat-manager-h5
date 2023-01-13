@@ -30,8 +30,8 @@
               <!-- 指令树 -->
               <OrderTree
                 title="参数"
-                checkBoxText="指令选择"
-                name="指令"
+                :checkBoxText="`${componentMaps[selected.name].abbrName}选择`"
+                :name="componentMaps[selected.name].abbrName"
                 :isLazyLoading="componentMaps[selected.name].isLazyLoading"
                 :lazyLoadingApi="componentMaps[selected.name].lazyLoadingApi"
                 :tabName="selected.name"
@@ -41,7 +41,7 @@
               <!-- 遥测树 -->
               <OrderTree
                 title="参数"
-                name="指令"
+                :name="componentMaps[selected.name].abbrName"
                 checkBoxText="遥测参数"
                 :isLazyLoading="componentMaps[selected.name].isLazyLoading"
                 :lazyLoadingApi="componentMaps[selected.name].telemeterApi"
@@ -49,7 +49,14 @@
                 ref="TelemeterTree"
               />
             </div>
-
+            <DoubleTreeMainKey
+              v-else-if="selected.name === '参数关联查询'"
+              :isLazyLoading="componentMaps[selected.name].isLazyLoading"
+              :lazyLoadingApi="componentMaps[selected.name].lazyLoadingApi"
+              :title="componentMaps[selected.name].abbrName"
+              :tree="commonTree"
+              ref="DoubleTreeMainKeyRef"
+            />
             <CommonDoubleTree
               v-else
               :isLazyLoading="componentMaps[selected.name].isLazyLoading"
@@ -89,7 +96,7 @@
         <!-- 时间选择器 -->
         <el-form-item label="" v-if="componentMaps[selected.name]?.isShowTime">
           <el-date-picker
-            style="width: 340px"
+            style="width: 340px; margin-top: 2px"
             type="datetimerange"
             range-separator="至"
             start-placeholder="开始时间"
@@ -110,10 +117,10 @@
         >
           <el-input-number
             style="width: 100px"
-            v-model="search.associatedSeconds"
+            v-model="search.joinTime"
             controls-position="right"
             :min="1"
-            :max="9999"
+            :max="6000"
           ></el-input-number>
         </el-form-item>
 
@@ -126,6 +133,15 @@
             <el-option :key="1" label="全部" :value="null" />
             <el-option :key="2" label="实时遥测" :value="48" />
             <el-option :key="3" label="延时遥测" :value="49" />
+          </el-select>
+        </el-form-item>
+
+        <!-- 正常/异常 -->
+        <el-form-item label="正常/异常:" v-if="componentMaps[selected.name]?.isShowError">
+          <el-select v-model="search.error" style="width: 105px">
+            <el-option :key="1" label="全部" value="" />
+            <el-option :key="2" label="正常" :value="false" />
+            <el-option :key="3" label="异常" :value="true" />
           </el-select>
         </el-form-item>
 
@@ -196,12 +212,14 @@ import { uniqBy } from 'lodash'
 import { searchData } from '../mockData/index'
 import OrderTree from './OrderTree'
 import CommonThreeTree from './CommonThreeTree.vue'
+import DoubleTreeMainKey from './DoubleTreeMainKey'
 
 export default {
   components: {
     CommonThreeTree,
     CommonDoubleTree,
     OrderTree,
+    DoubleTreeMainKey,
   },
   props: {
     selected: {
@@ -248,11 +266,15 @@ export default {
         timeRange: [], // 入库时间
         associatedIns: false, // 关联指令信息
         telemetryBag: false, // 遥测包数据
-        associatedSeconds: 30, // 关联秒值
+        timeType: 1, //星上时间
+        joinTime: 30, // 关联秒值
         selectedKeys: [],
         pkgOptions: [],
         satelliteOptions: [],
         frameType: 48, // 1-全部 2-实时 3-延时
+        error: '', // true-正常/false-异常
+        mainGuidList: [],
+        subGuidList: [],
       },
       loading: {
         selectLoading: false,
@@ -317,6 +339,12 @@ export default {
           this.search.satelliteId = this.$refs.commonThreeTreeRef.getOldSatelliteId()
           this.selectedKeys = this.$refs.commonThreeTreeRef.getAllLeafCheckedKeys()
         }
+      } else if (this.selected.name === '参数关联查询') {
+        let [mainGuidList, subGuidList] =
+          this.$refs.DoubleTreeMainKeyRef.getMainGuidListAndSubGuidList()
+        this.search.mainGuidList = mainGuidList
+        this.search.subGuidList = subGuidList
+        this.selectedKeys = [...mainGuidList, ...subGuidList]
       } else {
         /* 其他查询 */
         this.selectedKeys = this.$refs.commonDoubleTreeRef.getAllLeafCheckedKeys()
@@ -339,6 +367,15 @@ export default {
           this.$toastUtil.showMessage('未选择待查询参数!', 'error')
           return false
         }
+      }
+
+      // 参数关联查询校检mainGuidList和subGuidList必须都为非空
+      if (
+        this.selected.name === '参数关联查询' &&
+        (!this.search.mainGuidList.length || !this.search.subGuidList.length)
+      ) {
+        this.$toastUtil.showMessage('未设置主参数!', 'error')
+        return false
       }
 
       // 指令关联查询判断条件
@@ -392,7 +429,7 @@ export default {
       store.commit('dataQuery/SET_SEARCH_CONDITION', searchData)
       store.commit('dataQuery/SET_DISPLAY_TYPE', 'chart')
       store.dispatch('dataQuery/setIsShowGroup', true)
-      console.log(999);
+      console.log(999)
       this.$EventBus.$emit('onParamChartQuery', this.search)
     },
     /**
@@ -403,7 +440,9 @@ export default {
         return
       }
       this.search.tabName = this.selected.name
-      this.search.selectedKeys = this.$refs.commonSelectRef.getAllLeafCheckedKeys()
+      this.search.isInOrbit = this.selected.isInOrbit
+      this.search.selectedKeys = [...this.selectedKeys]
+      this.search.orderTree = JSON.parse(JSON.stringify(this.orderTree))
       this.$EventBus.$emit('openParamDataExportDialog', this.search)
     },
     switchLoading(type, status) {
@@ -415,7 +454,7 @@ export default {
   },
   computed: {
     isOrderRelationSearch() {
-      return this.componentMaps[this.selected.name].name === '指令关联查询'
+      return this.componentMaps[this.selected.name]?.name === '指令关联查询'
     },
     componentMaps() {
       if (this.selected.isInOrbit) {

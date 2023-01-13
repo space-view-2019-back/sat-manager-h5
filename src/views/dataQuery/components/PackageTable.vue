@@ -2,19 +2,28 @@
   <div class="main-container">
     <!-- 工具栏 -->
     <div class="tool-bar">
-      <div class="startTime">
+      <div class="startTime" v-if="!selected.isInOrbit">
         <span>开始时间：</span>
         <span>
           {{ timeRange && timeRange[0] ? timeRange[0] : '0000-00-00 00:00:00' }}
         </span>
       </div>
-      <div class="endTime">
+      <div class="endTime" v-if="!selected.isInOrbit">
         <span>结束时间：</span>
         <span>
           {{ timeRange && timeRange[1] ? timeRange[1] : '0000-00-00 00:00:00' }}
         </span>
       </div>
-      <div class="append-time">
+      <div class="checkbox-group" v-if="selected.isInOrbit">
+        <span>显示选项：</span>
+        <el-checkbox v-model="options.showStmStime" :disabled="options.stmStimeDisabled">
+          星上时间
+        </el-checkbox>
+        <el-checkbox v-model="options.showStItime" :disabled="options.stItimeDisabled">
+          入库时间
+        </el-checkbox>
+      </div>
+      <div class="append-time" v-if="!selected.isInOrbit">
         <span>追加时间：</span>
         <el-input v-model.number="appendTime" size="mini" :min="1" :max="9999"></el-input>
         <span>分钟</span>
@@ -85,7 +94,7 @@
 
 <script>
 import FrameDialog from './FrameDialog'
-import PackageModel from 'api/sat-ait/PackageModel'
+import BaiscModel from 'api/sat-ait/BaiscModel'
 import dateUtil from 'utils/dateUtil'
 import { cloneDeep } from 'lodash'
 
@@ -149,6 +158,12 @@ export default {
       /* frame-遥测帧、 package-遥测包 */
       type: '',
       currentRow: null,
+      options: {
+        showStmStime: false, // 星上时间
+        showStItime: false, // 入库时间
+        stmStimeDisabled: true,
+        stItimeDisabled: true,
+      },
     }
   },
   mounted() {
@@ -160,6 +175,19 @@ export default {
       this.search.pkgCodeList = search.selectedKeys
       this.timeRange = [...search.timeRange]
       this.tablePage.pageSize = 1
+      if (search.timeType === 1) {
+        /* 星上时间 */
+        this.options.showStmStime = true
+        this.options.showStItime = false
+        this.options.stmStimeDisabled = true
+        this.options.stItimeDisabled = false
+      } else {
+        /* 入库时间 */
+        this.options.showStmStime = false
+        this.options.showStItime = true
+        this.options.stmStimeDisabled = false
+        this.options.stItimeDisabled = true
+      }
       this.computePageCount(this.timeRange)
       this.executeTableQuery(1)
     })
@@ -491,7 +519,7 @@ export default {
       this.search.endTime = timeRange[1]
       console.log(this.search)
       this.tablePage.totalResult = 0
-      const promise = await PackageModel.getListPage(this.search)
+      const promise = await BaiscModel.getListPage(this.search)
       if (!promise.data.status) {
         this.$toastUtil.showMessage(`参数历史查询失败，原因：${promise.data.msg}`)
         return
@@ -553,7 +581,8 @@ export default {
     display: flex;
     align-items: center;
     .startTime,
-    .endTime {
+    .endTime,
+    .checkbox-group {
       margin-left: 28px;
       span:first-child {
         font-weight: 600;
