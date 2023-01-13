@@ -5,10 +5,12 @@
 <script>
 import { mapState } from 'vuex'
 import BaiscModel from 'api/sat-ait/BaiscModel'
+import store from 'store/store'
 
 export default {
   name: 'EchartComponent',
   props: {
+    label: String,
     selectedParams: {
       type: Array,
       default: () => {
@@ -44,19 +46,33 @@ export default {
         },
         checkTreeNode: [],
       },
+      isRequest: true,
+      paramListTable: [],
     }
   },
   mounted() {
     this.$nextTick(() => {
       this.initChart()
-      this.queryByCondition(1)
+      this.queryByCondition()
     })
+  },
+  created() {
+    // 参数列表
+    this.$EventBus.$on('onParamListTable', (tableData) => {
+      console.log('收到对象', tableData)
+      this.paramListTable = tableData
+    })
+
+    this.$EventBus.$emit('initGroupingChart')
+  },
+  beforeDestroy() {
+    this.$EventBus.$off('onParamListTable')
   },
   watch: {
     selectedParams() {
       this.chart.obj.resize()
       this.initChart()
-      this.queryByCondition(1)
+      this.queryByCondition()
     },
   },
   computed: {
@@ -83,11 +99,12 @@ export default {
     },
     initChart() {
       if (this.chart.obj) {
-        this.chart.obj.clear()
+        console.log(this.chart.obj, 'this.chart.obj')
+        this.chart.obj.dispose()
       }
       let option = {
         title: {
-          text: '参数曲线',
+          text: '',
         },
         legend: {
           type: 'scroll',
@@ -169,11 +186,43 @@ export default {
         document.querySelector(`.charts-box-${this.dkey}`),
         option
       )
+
+      this.setEchartsEvents()
+    },
+
+    // 注册图表交互事件
+    setEchartsEvents() {
+      console.log('---------------')
+      this.chart.obj.off('legendselectchanged') //解决重复触发
+      this.chart.obj.on('legendSelectchanged', (params) => {
+        this.setSelected(params)
+      })
+
+      this.chart.obj.on('legendinverseselect', (params) => {
+        this.setSelected(params)
+      })
+    },
+    setSelected(params) {
+      const { selected } = params
+      this.chart.obj.setOption({
+        legend: { selected },
+      })
+      const keys = Object.keys(selected)
+      keys.forEach((k) => {
+        this.paramListTable.find((param) => {
+          if (param.tagName === k) {
+            param.isShow = selected[k]
+            param.targetValue = 0
+            return true
+          }
+        })
+      })
+      // this.$EventBus.$emit('onParamListTableSave')
     },
     /**
      * 查询表格数据
      */
-    async queryByCondition(current) {
+    async queryByCondition() {
       const query = {
         paramCodeList: this.checkTreeNode.map((n) => n.id),
         flag: this.search.frameType,
@@ -182,22 +231,21 @@ export default {
         endTime: this.search.timeRange[1],
       }
 
-      let promise = await BaiscModel.getQueryForEcharts(query)
-      console.log(promise, 'promise -----')
+      let promise
+      if (this.isRequest) {
+        promise = await BaiscModel.getQueryForEcharts(query)
+        this.promise = promise
+      }
+      this.isRequest = true
 
-      if (!promise.data.status) {
-        this.$toastUtil.showMessage(`参数历史查询失败，原因：${promise.data.msg}`)
+      if (!this.promise.data.status) {
+        this.$toastUtil.showMessage(`参数历史查询失败，原因：${this.promise.data.msg}`)
         this.$EventBus.$emit('switchLoading', 'chart', false)
         return
       }
-      let data = promise.data.info
+      let data = this.promise.data.info
       this.appendDataToChart(data)
-
-      if (this.chart.page.current < this.chart.page.total) {
-        await this.queryByCondition(++current)
-      } else {
-        this.$EventBus.$emit('switchLoading', 'chart', false)
-      }
+      this.$EventBus.$emit('switchLoading', 'chart', false)
     },
     /**
      * 格式化echartsToolTipsInfo
@@ -212,12 +260,22 @@ export default {
       }
       let formattedTime = params[0].axisValueLabel
       let tipString = `${formattedTime}<br/>`
+      this.paramListTable.forEach(item => item.targetValue = 0)
       for (let i = 0; i < paramLength; i++) {
         let param = params[i]
         let data = param.data
         tipString += `<span style='display:inline-block;margin-right:5px;border-radius:10px;width:9px;height:9px;background:${params[i].color}'></span>`
         tipString += `${param.seriesName} : ${data[2]}<br/>`
+        this.paramListTable.forEach((item) => {
+          if (item.tagName === param.seriesName) {
+            item.targetValue = param.data[1]
+          }
+        })
       }
+      clearTimeout(this.timer)
+      this.timer = setTimeout(() => {
+        store.commit('dataQuery/SET_CURRENT_CHARTS_LABEL', this.label)
+      }, 100)
       return tipString
     },
     /**
@@ -229,7 +287,6 @@ export default {
         seriesItem.data = seriesItem.data.concat(allData[seriesItem.name])
       })
 
-      console.log(series, '---series---')
       this.chart.obj.setOption({
         series: series,
       })

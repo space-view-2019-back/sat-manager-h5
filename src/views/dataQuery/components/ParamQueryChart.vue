@@ -6,11 +6,22 @@
       <div class="echarts-box-list" :style="checkStyle">
         <div v-if="eChartList.length > 0" class="charts-item">
           <span class="query-chart-title">未分组</span>
-          <echart-component :selected-params="search.checkTreeNode" :search="search" :isResult="true" dkey="default" />
+          <echart-component
+            :selected-params="search.checkTreeNode"
+            :search="search"
+            label="未分组"
+            :isResult="true"
+            dkey="default"
+          />
         </div>
         <div v-for="(item, index) in chartGroupList" :key="index" class="charts-item">
           <span class="query-chart-title">{{ item.label }}</span>
-          <echart-component :dkey="index + ''" :search="search"  :selected-params="item.data" />
+          <echart-component
+            :dkey="index + ''"
+            :search="search"
+            :selected-params="item.data"
+            :label="item.label"
+          />
         </div>
       </div>
     </div>
@@ -18,12 +29,12 @@
 </template>
 
 <script>
-import { mapGetters, mapState } from 'vuex'
-import ParamDataModel from 'api/sat-telemetry/ParamDataModel'
+import { mapState } from 'vuex'
 import EchartComponent from './EchartComponent.vue'
 import { cloneDeep } from 'lodash'
 import BaiscModel from 'api/sat-ait/BaiscModel'
 import heightMinix from 'utils/heightMinix'
+import { echartsDefaultColor } from 'utils/colorUtil'
 
 export default {
   mixins: [heightMinix],
@@ -49,7 +60,10 @@ export default {
       groupVisible: false,
       groupForm: {},
       search: {},
+      promise: {},
       showGroup: true,
+      isRequest: true,
+      paramListTable: [],
     }
   },
   components: {
@@ -57,35 +71,50 @@ export default {
   },
   created() {
     this.$EventBus.$on('onParamChartQuery', (search) => {
-      console.log(search, '--------')
       this.showGroup = true
+      this.isRequest = true
       this.search = search
       this.$nextTick(() => {
         this.initChart()
-        this.queryByCondition(1)
+        this.queryByCondition()
+      })
+    })
+    this.$EventBus.$on('onEchartsReset', () => {
+      this.$nextTick(() => {
+        this.initChart()
+        this.isRequest = false
+        this.queryByCondition()
       })
     })
 
     // 分组展示
     this.$EventBus.$on('onShowGroupingList', () => {
       this.chartGroupList = JSON.parse(localStorage.getItem('groupingData')) || []
-      console.log('----onShowGroupingList----');
       this.showGroup = false
+    })
+
+    // 参数列表
+    this.$EventBus.$on('onParamListTable', (tableData) => {
+      this.paramListTable = tableData
     })
   },
   beforeDestroy() {
     this.$EventBus.$off('onParamChartQuery')
     this.$EventBus.$off('onShowGroupingList')
+    this.$EventBus.$off('onParamListTable')
+    this.$EventBus.$off('onEchartsReset')
   },
   methods: {
     initChart() {
       if (this.chart.obj) {
-        this.chart.obj.clear()
+        this.chart.obj.dispose()
       }
+      const colors = echartsDefaultColor
       let option = {
         grid: {
           top: '10%',
         },
+        color: colors,
         legend: {
           top: '5%',
           type: 'scroll',
@@ -102,6 +131,7 @@ export default {
               title: '反选',
             },
           ],
+          selected: {},
         },
         tooltip: {
           trigger: 'axis',
@@ -157,10 +187,20 @@ export default {
 
       let selectedParamIds = []
       let paramIdParamMap = {}
-      console.log(this.search.checkTreeNode, 'this.search.checkTreeNode----------');
+      let colorIndex = 0
+      const paramListConfig = JSON.parse(localStorage.getItem('paramListConfig')) || []
       this.search.checkTreeNode.forEach((param) => {
+        if (colorIndex > 8) {
+          colorIndex = 0
+        }
+        const config = paramListConfig.find((item) => item.id === param.id) || {}
+        const color = config.color || colors[colorIndex]
+
         selectedParamIds.push(param.id)
         paramIdParamMap[param.id] = param
+        if (!config.isShow) {
+          option.legend.selected[param.tagName] = false
+        }
         option.series.push({
           // ${param.paraCode}_
           name: `${param.tagName}`,
@@ -169,13 +209,52 @@ export default {
           sampling: 'lttb',
           showSymbol: false,
           data: [],
+          itemStyle: {
+            normal: {
+              color, //改变折线点的颜色
+              lineStyle: {
+                color, //改变折线颜色
+              },
+            },
+          },
         })
+        colorIndex = colorIndex + 1
       })
 
       this.chart.obj = this.$echartsUtil.initEChart(
         document.getElementById('paramQueryChart'),
         option
       )
+
+      this.setEchartsEvents()
+    },
+
+    setEchartsEvents() {
+      this.chart.obj.off('legendselectchanged') //解决重复触发
+      this.chart.obj.on('legendSelectchanged', (params) => {
+        this.setSelected(params)
+      })
+
+      this.chart.obj.on('legendinverseselect', (params) => {
+        this.setSelected(params)
+      })
+    },
+    setSelected(params) {
+      const { selected } = params
+      this.chart.obj.setOption({
+        legend: { selected },
+      })
+      const keys = Object.keys(selected)
+      keys.forEach((k) => {
+        this.paramListTable.find((param) => {
+          if (param.tagName === k) {
+            param.isShow = selected[k]
+            param.targetValue = 0
+            return true
+          }
+        })
+      })
+      this.$EventBus.$emit('onParamListTableSave')
     },
 
     /**
@@ -189,24 +268,20 @@ export default {
         startTime: this.search.timeRange[0],
         endTime: this.search.timeRange[1],
       }
+      let promise
+      if (this.isRequest) {
+        promise = await BaiscModel.getQueryForEcharts(query)
+        this.promise = promise
+      }
 
-      let promise = await BaiscModel.getQueryForEcharts(query)
-      // let promise = await ParamDataModel.queryEcharts(query)
-      console.log(promise, 'promise -----')
-
-      if (!promise.data.status) {
-        this.$toastUtil.showMessage(`参数历史查询失败，原因：${promise.data.msg}`)
+      if (!this.promise.data.status) {
+        this.$toastUtil.showMessage(`参数历史查询失败，原因：${this.promise.data.msg}`)
         this.$EventBus.$emit('switchLoading', 'chart', false)
         return
       }
-      let data = promise.data.info
+      let data = this.promise.data.info
       this.appendDataToChart(data)
-
-      if (this.chart.page.current < this.chart.page.total) {
-        await this.queryByCondition(++current)
-      } else {
-        this.$EventBus.$emit('switchLoading', 'chart', false)
-      }
+      this.$EventBus.$emit('switchLoading', 'chart', false)
     },
     /**
      * 追加数据到Echarts当中
@@ -228,6 +303,7 @@ export default {
       if (!params) {
         return ''
       }
+
       let paramLength = params.length
       if (!paramLength) {
         return
@@ -236,6 +312,11 @@ export default {
       let tipString = `${formattedTime}<br/>`
       for (let i = 0; i < paramLength; i++) {
         let param = params[i]
+        this.paramListTable.forEach((item) => {
+          if (item.tagName === param.seriesName) {
+            item.targetValue = param.data[1]
+          }
+        })
         let data = param.data
         tipString += `<span style='display:inline-block;margin-right:5px;border-radius:10px;width:9px;height:9px;background:${params[i].color}'></span>`
         tipString += `${param.seriesName} : ${data[2]}<br/>`
@@ -265,7 +346,7 @@ export default {
     }),
     checkStyle() {
       return {
-        'height': this.defaultPageHeight + 'px',
+        height: this.defaultPageHeight + 'px',
       }
     },
   },

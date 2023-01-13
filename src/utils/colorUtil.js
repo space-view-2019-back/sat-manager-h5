@@ -144,11 +144,23 @@ const colorNameColorHexMap = {
   White: '#FFFFFF',
   WhiteSmoke: '#F5F5F5',
   Yellow: '#FFFF00',
-  YellowGreen: '#9ACD32'
+  YellowGreen: '#9ACD32',
 }
 
+export const echartsDefaultColor = [
+  '#5470c6',
+  '#91cc75',
+  '#fac858',
+  '#ee6666',
+  '#73c0de',
+  '#3ba272',
+  '#fc8452',
+  '#9a60b4',
+  '#ea7ccc',
+]
+
 export default {
-  getSelectOptions () {
+  getSelectOptions() {
     let options = []
     for (let name in colorNameColorHexMap) {
       let option = {}
@@ -158,7 +170,7 @@ export default {
     }
     return options
   },
-  getColorNameByColorHex (hex) {
+  getColorNameByColorHex(hex) {
     for (let name in colorNameColorHexMap) {
       if (colorNameColorHexMap[name] === hex) {
         return name
@@ -166,7 +178,7 @@ export default {
     }
     return 'White'
   },
-  getColorHexByColorName (name) {
+  getColorHexByColorName(name) {
     return colorNameColorHexMap[name]
-  }
+  },
 }

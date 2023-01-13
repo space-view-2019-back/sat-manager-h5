@@ -20,6 +20,8 @@
    * 数据平台URL
    */
   dataPlatform: 'https://backend.qxsjcloud.com',
+  // dataPlatform: 'https://10.67.206.161:7000',
+
   // dataPlatform: 'http://192.168.10.108:7000',
   /**
    * 天地图

@@ -6,6 +6,8 @@ export default {
     searchCondition: {}, // 参数查询或曲线查询的查询条件
     displayType: 'table', // 数据展示形式,table/chart/export
     showGroup: true, // 是否不显示分组
+    paramListVisible: false,
+    currentChartsLabel: '',
   },
   mutations: {
     SET_SATELLITE_IDS: (state, value) => {
@@ -20,6 +22,12 @@ export default {
     SET_SHOW_GROUP: (state, show) => {
       state.showGroup = show
     },
+    SET_PARAM_LIST_VISIBLE: (state, show) => {
+      state.paramListVisible = show
+    },
+    SET_CURRENT_CHARTS_LABEL: (state, label) => {
+      state.currentChartsLabel = label
+    }
   },
   actions: {
     setIsShowGroup({ commit }, data) {

@@ -4,7 +4,7 @@
     <div class="select-containers">
       <!-- 指令选择 -->
 
-      <div class="satellite-select tree-select" :class="{ hideBoder: rightHide }">
+      <div class="satellite-select tree-select" :class="{ hideBorder: rightHide }">
         <div class="title" v-if="!rightHide">
           <el-checkbox
             :indeterminate="isIndeterminate"
@@ -64,6 +64,7 @@
 
 <script>
 import BasicModel from 'api/sat-ait/BaiscModel'
+import arrayUtil from 'utils/arrayUtil'
 export default {
   props: {
     titleCheckBox: Boolean,
@@ -101,6 +102,22 @@ export default {
     }
   },
   methods: {
+    getCheckedNodes() {
+      let node = this.$refs.lazyTree
+        .getCheckedNodes()
+        .map((node) => {
+          if (node.children.length) {
+            return node.children
+          }
+          return node
+        })
+        .flat()
+      node = node.filter((item) => item.id?.indexOf('PAR_') > -1)
+
+      // 去重
+      node = arrayUtil.duplicateRemoval(node)
+      return node
+    },
     getCheckedKeys() {
       return this.$refs.lazyTree.getCheckedKeys(true)
     },
@@ -153,12 +170,17 @@ export default {
     /**
      * 递归设置卫星节点
      */
-    setIsSatelite(data) {
+    setIsSatelite(data, label) {
       data.forEach((item) => {
+        if (label) {
+          item.satelliteName = item.satelliteName
+            ? `${item.satelliteName}/${label}/${item.label}`
+            : `${label}/${item.label}`
+        }
         this.keysAll.push(item.id)
         item.isSatelite = true
         if (item.children?.length) {
-          this.setIsSatelite(item.children)
+          this.setIsSatelite(item.children,  item.satelliteName || item.label)
         }
       })
     },
@@ -176,6 +198,7 @@ export default {
         if (!e.children.length) {
           e.tagName = `${parent.label}_${e.id}`
           e.id = `PAR_${id}_${e.id}`
+          e.satelliteName = parent.satelliteName
         }
       })
     },
@@ -406,7 +429,7 @@ export default {
         }
       }
     }
-    .hideBoder {
+    .hideBorder {
       border: 0;
     }
     .satellite-result {

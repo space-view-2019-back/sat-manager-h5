@@ -30,7 +30,7 @@
       :is="compName"
       :selected="selected"
       :style="checkStyle"
-      :height="containerHeight"
+      :height="height"
     ></component>
 
     <!-- 数据导出 -->
@@ -68,7 +68,6 @@ import PackageTable from './components/PackageTable'
 import InstructionTable from './components/InstructionTable'
 import { nameComponentMaps } from './config/nameComponentMaps'
 
-
 import OrderRelevanceTable from './components/OrderRelevanceTable'
 import ToolBar from './components/ToolBar'
 import store from 'store/store'
@@ -100,12 +99,26 @@ export default {
         数据统计: ['xxxx', 'yyyy', '指令关联查询'],
       },
       curveGroupingVisible: false,
+      height: 0,
     }
   },
   mounted() {
-    this.onPageHeaderHeightChange(1)
+    this.containerHeight()
   },
   methods: {
+    containerHeight() {
+      let SearchBarHeight =
+        document.getElementById('data-query-SearchBar')?.clientHeight || 0
+      let ToolBarHeight = document.getElementById('data-query-ToolBar')?.clientHeight || 0
+      let mainHeight = document.querySelector('.el-main')?.clientHeight || 0
+      const height = mainHeight - ToolBarHeight - SearchBarHeight - this.pageHeight - 50
+      if (height < 0 || !SearchBarHeight || !ToolBarHeight) {
+        setTimeout(() => {
+          this.containerHeight()
+        }, 50)
+      }
+      this.height = height
+    },
     tableComponentName(name) {
       this.comName = name
       console.log(this.comName, 'this.comName')
@@ -118,14 +131,14 @@ export default {
       if (!this.isInOrbit) {
         this.compName = nameComponentMaps[value.name].tableComponentName
       } else {
-      // 在轨组件
+        // 在轨组件
         this.compName = nameComponentMaps[value.name].tableComponentName
       }
-
-
     },
     onPageHeaderHeightChange(height) {
       this.pageHeight = height
+      console.log(height)
+      this.containerHeight()
     },
     /**
      * value: true-在轨 false-测试
@@ -160,15 +173,6 @@ export default {
       return {
         '--page-header-height': this.pageHeight + 'px',
       }
-    },
-    containerHeight() {
-      let SearchBarHeight =
-        document.getElementById('data-query-SearchBar')?.clientHeight || 0
-
-      let ToolBarHeight = document.getElementById('data-query-ToolBar')?.clientHeight || 0
-
-      let mainHeight = document.querySelector('.el-main')?.clientHeight || 0
-      return mainHeight - ToolBarHeight - SearchBarHeight - this.pageHeight - 50
     },
     componentProps() {
       let currentSelectProps = {}
