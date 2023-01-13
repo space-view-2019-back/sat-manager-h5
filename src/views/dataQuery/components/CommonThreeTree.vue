@@ -147,6 +147,12 @@ export default {
     }
   },
   methods: {
+    getCheckedTreeQueryKeys() {
+      return this.checkedTreeQueryKeys
+    },
+    getTreeQuery() {
+      return [...this.checkQueryData]
+    },
     getAllLeafCheckedKeys() {
       return [...new Set(this.checkLeafKeys)]
     },
@@ -178,18 +184,20 @@ export default {
       let keys = this.$refs.treeResult.getCheckedNodes().map((node) => node.id)
       this.checkQueryData = this.getCheckedTree(this.treeAll, keys)
       this.getSelectedLeafKeys(this.checkQueryData, this.checkLeafKeys)
-      console.log( this.checkLeafKeys, this.checkTreeNode,  ' this.checkLeafKeys');
     },
     /**
      * 递归设置卫星节点
      */
-    setIsSatelite(data) {
+    setIsSatelite(data, label) {
       data.forEach((item) => {
+        if (label) {
+          item.satelliteName = item.satelliteName ? `${item.satelliteName}/${label}/${item.label}` : `${label}/${item.label}`
+        }
         if (item.children.length) {
           if (this.isSatelliteId) {
             item.disabled = true
           }
-          this.setIsSatelite(item.children)
+          this.setIsSatelite(item.children,  item.satelliteName || item.label)
         } else {
           item.isSatelite = true
         }
@@ -216,17 +224,6 @@ export default {
       return data.label.indexOf(value) !== -1
     },
 
-    setChildrenId(data, id, label) {
-      data.forEach((item) => {
-        if (item.children.length) {
-          this.setChildrenId(item.children, id, label)
-        } else if (item.id.length < 20) {
-          item.tagName = `${label}_${item.id}`
-          item.id = `PAR_${id}_${item.id}`
-        }
-      })
-    },
-
     async checkChange() {
       this.checkData = []
       this.selectedLeafKeys = []
@@ -241,7 +238,7 @@ export default {
       const { info } = res.data
 
       //   // 设置完整的树
-      this.setTreeAll(info, keys)
+      this.setTreeAll(info, nodes)
 
       this.getSelectedLeafKeys(info, this.selectedLeafKeys)
       this.checkData.push(...info)
@@ -268,23 +265,41 @@ export default {
       data.push(...leafKeys)
     },
     // 设置完整的树形数据结构
-    setTreeAll(info, keys) {
-      const setChildren = (data, keys) => {
+    setTreeAll(info, nodes) {
+      const setChildren = (data, nodes) => {
         data.forEach((item) => {
-          if (!keys.includes(item.id) && item.children.length) {
-            setChildren(item.children, keys)
+          const currentNode = nodes.find((n) => n.id === item.id) || {}
+
+          if (!currentNode.id && item.children.length) {
+            setChildren(item.children, nodes)
           }
-          if (keys.includes(item.id)) {
+          if (currentNode.id) {
             const children = JSON.parse(JSON.stringify(info))
-            console.log(item, '-------item.subId---------');
-            this.setChildrenId(children, item.subId, item.label)
+            this.setChildrenId(
+              children,
+              item.subId,
+              item.label,
+              currentNode.satelliteName
+            )
             item.children = children
           }
         })
       }
       const treeAll = JSON.parse(JSON.stringify(this.treeData))
-      setChildren(treeAll, keys)
+      setChildren(treeAll, nodes)
       this.treeAll = treeAll
+    },
+
+    setChildrenId(data, id, label, satelliteName) {
+      data.forEach((item) => {
+        if (item.children.length) {
+          this.setChildrenId(item.children, id, label, satelliteName)
+        } else if (item.id.length < 20) {
+          item.tagName = `${label}_${item.id}`
+          item.id = `PAR_${id}_${item.id}`
+          item.satelliteName = satelliteName
+        }
+      })
     },
 
     /**

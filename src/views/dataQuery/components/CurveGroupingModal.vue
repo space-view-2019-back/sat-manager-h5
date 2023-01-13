@@ -81,7 +81,7 @@ export default {
     },
   },
   data() {
-    const groupingData = JSON.parse(localStorage.getItem('groupingData')) || [
+    const groupingData = JSON.parse(localStorage.getItem('groupingData') || '[]') || [
       {
         value: '分组1',
         label: '分组1',
@@ -94,56 +94,7 @@ export default {
       groupingData,
       value: [],
       filterText: '',
-      data: [
-        {
-          id: 1,
-          label: '一级 1',
-          children: [
-            {
-              id: 4,
-              label: '二级 1-1',
-              children: [
-                {
-                  id: 9,
-                  label: '三级 1-1-1',
-                },
-                {
-                  id: 10,
-                  label: '三级 1-1-2',
-                },
-              ],
-            },
-          ],
-        },
-        {
-          id: 2,
-          label: '一级 2',
-          children: [
-            {
-              id: 5,
-              label: '二级 2-1',
-            },
-            {
-              id: 6,
-              label: '二级 2-2',
-            },
-          ],
-        },
-        {
-          id: 3,
-          label: '一级 3',
-          children: [
-            {
-              id: 7,
-              label: '二级 3-1',
-            },
-            {
-              id: 8,
-              label: '二级 3-2',
-            },
-          ],
-        },
-      ],
+      data: [],
       defaultProps: {
         children: 'children',
         label: 'label',
@@ -154,6 +105,8 @@ export default {
   methods: {
     remove(index) {
       this.groupingData[index].data = []
+      this.groupingData[index].checkNodes = []
+      this.groupingData[index].checkedKeys = []
       this.saveOptions()
     },
     // 显示分组
@@ -220,19 +173,24 @@ export default {
         return
       }
       const checkData = this.$refs.TelemeterTree.getCheckData()
+      const nodes = this.$refs.TelemeterTree.getCheckedNodes()
+      const checkedKeys = this.$refs.TelemeterTree.getCheckedKeys(true)
       // 没有这个分组则添加
       if (!this.groupingData.find((n) => n.value === this.currentGrouping)) {
         this.groupingData.push({
           value: this.currentGrouping,
           label: this.currentGrouping,
           data: checkData,
+          checkedKeys,
+          checkNodes: nodes,
         })
         this.$toastUtil.showMessage('添加成功!', 'success')
       } else {
-        console.log(checkData, 'checkData');
         this.groupingData.forEach((item) => {
           if (item.value === this.currentGrouping) {
             item.data = checkData
+            item.checkedKeys = checkedKeys
+            item.checkNodes = nodes
           }
         })
       }
@@ -255,6 +213,9 @@ export default {
   watch: {
     visible() {
       this.dialogVisible = this.visible
+      if (this.visible) {
+        this.groupingData = JSON.parse(localStorage.getItem('groupingData') || '[]')
+      }
     },
     dialogVisible() {
       this.$emit('update:visible', this.dialogVisible)

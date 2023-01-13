@@ -338,6 +338,7 @@ export default {
         } else {
           this.search.satelliteId = this.$refs.commonThreeTreeRef.getOldSatelliteId()
           this.selectedKeys = this.$refs.commonThreeTreeRef.getAllLeafCheckedKeys()
+          this.$EventBus.$emit('onQueryTree', this.$refs.commonThreeTreeRef.getTreeQuery())
         }
       } else if (this.selected.name === '参数关联查询') {
         let [mainGuidList, subGuidList] =

@@ -1,5 +1,5 @@
 <template>
-  <div>
+  <div >
     <ToolBar
       rightAlign="right"
       id="data-query-ToolBar"
@@ -26,7 +26,7 @@
       </div>
     </ToolBar>
 
-    <div v-show="displayType === 'table'">
+    <div v-show="displayType === 'table'" :style="{height: height + 'px'}" class="-----------------------------">
       <vxe-grid
         size="small"
         ref="paramDataTable"
@@ -91,7 +91,10 @@
 
       <ParamQueryChart :defaultPageHeight="getCurveTableHeight" />
     </div>
-    <ParamListTable :paramListVisible="paramListVisible" v-show="paramListVisible" />
+    <ParamListTable
+      v-show="paramListVisible"
+      :paramListVisible="paramListVisible"
+    />
   </div>
 </template>
 
@@ -175,9 +178,9 @@ export default {
     }
   },
   mounted() {
+    // 列表查询
     this.$EventBus.$on('onParamTableQuery', (search) => {
       store.commit('dataQuery/SET_DISPLAY_TYPE', 'table')
-      console.log(search, 'search')
       this.timeRange = [...search.timeRange]
       this.search = search
       this.computePageCount(this.timeRange)
@@ -194,7 +197,6 @@ export default {
     timeChange(time) {
       const [s, e] = time
       const [ns, ne] = this.timeRange
-      console.log(this.timeRange, time)
       if (s === ns && e === ne) return
       this.timeRange = [...time]
       this.computePageCount(this.timeRange)
@@ -290,9 +292,11 @@ export default {
             default: ({ row }) => {
               if (row.logList && row.logList[0]) {
                 const data = row.logList[0] || {}
-                return <div>
-                 { data.scSname } { data.scPrej } { data.scNexj}
-                </div>
+                return (
+                  <div>
+                    {data.scSname} {data.scPrej} {data.scNexj}
+                  </div>
+                )
               }
               if (!row.paraDataMap) {
                 return <div>---</div>
@@ -301,18 +305,6 @@ export default {
           },
         })
       }
-
-      // this.search.selectedKeys.forEach((item) => {
-      //   cols.push({
-      //     title: item.label,
-      //     minWidth: '200',
-      //     slots: {
-      //       default: ({ row }) => {
-      //         return <div>{row[item.id].paramValueDetail}</div>
-      //       },
-      //     },
-      //   })
-      // })
 
       this.$refs.paramDataTable.reloadColumn(cols)
     },
@@ -450,7 +442,6 @@ export default {
       this.type = 'frame'
       this.$refs.frameDialogRef?.openDialog()
       this.currentRow = row
-      console.log('row', row)
     },
     /**
      * 打开遥测包详情
@@ -467,7 +458,6 @@ export default {
     computePageCount(timeRange) {
       /* 如果是00:00:00开始的，天数 */
       const days = dateUtil.duration(timeRange[0], timeRange[1], 'days', true)
-      console.log(days, 'days')
       if (Number.isInteger(days)) {
         /* 如果是整数天 */
         if (timeRange[1].includes('00:00:00')) {
@@ -492,15 +482,12 @@ export default {
      * 查询
      */
     async executeTableQuery(current) {
-      // console.log(current);
 
       this.loading = true
       // /* 根据页码计算当前页的时间范围 */
       const timeRange = this.computeTimeRangeByPage(current)
-      // console.log(timeRange);
       this.search.startTime = timeRange[0]
       this.search.endTime = timeRange[1]
-      // console.log(this.search);
       this.tablePage.totalResult = 0
       let res
       // 在轨
@@ -544,7 +531,6 @@ export default {
         )
       }
       this.tablePage.totalResult = data.length
-      console.log(data)
       this.$refs.paramDataTable.reloadData(data)
       this.loading = false
     },
@@ -585,9 +571,9 @@ export default {
   computed: {
     getCurveTableHeight() {
       if (this.paramListVisible) {
-        return this.height - 120 - 200
+        return this.height - 230
       }
-      return this.height - 120
+      return this.height
     },
     ...mapState({
       displayType: (state) => state.dataQuery.displayType,
