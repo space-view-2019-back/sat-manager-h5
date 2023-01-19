@@ -173,6 +173,8 @@ export default {
       form: {
         username: '',
         password: '',
+        smsCode: '',
+        mobile: '',
       },
       rules: {
         mobile: [
@@ -262,10 +264,12 @@ export default {
      */
     submitForm() {
       this.$refs.ruleForm.validate((valid) => {
-        if (valid && this.form.smsCode) {
-          this.verify.visible = true
-        } else {
-          this.$toastUtil.showMessage('验证码不能为空!', 'warning')
+        if (valid) {
+          if (this.form.smsCode.length === 6) {
+            this.verify.visible = true
+          } else {
+            this.$toastUtil.showMessage('验证码不符合要求!', 'error')
+          }
         }
       })
     },
