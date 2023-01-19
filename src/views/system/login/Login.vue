@@ -16,8 +16,32 @@
     <el-card class="login-page__login-card">
       <h3 class="login-page__title">卫星运管系统</h3>
       <el-form :rules="rules" ref="ruleForm" :model="form">
+        <el-form-item prop="mobile" v-if="mode === 'mobile'">
+          <el-input size="mini" v-model.trim="form.mobile"></el-input>
+          <span class="label">手机号</span>
+          <svg class="icon username-icon" fill="currentColor" aria-hidden="true">
+            <use xlink:href="#iconjinggao" />
+          </svg>
+        </el-form-item>
+
+        <el-form-item path="smsCode" v-if="mode === 'mobile'">
+          <el-input
+            class="login-input"
+            v-model="form.smsCode"
+            placeholder="验证码"
+          ></el-input>
+          <el-button
+            class="sms-button"
+            @click="getVerificationCode"
+            :disabled="isCodeSent"
+          >
+            <span v-if="isCodeSent">{{ count }}s后重试</span>
+            <span v-else>获取验证码</span>
+          </el-button>
+        </el-form-item>
+
         <!-- 用户名 -->
-        <el-form-item prop="username">
+        <el-form-item prop="username" v-if="mode !== 'mobile'">
           <el-input
             size="mini"
             v-model.trim="form.username"
@@ -29,7 +53,7 @@
           </svg>
         </el-form-item>
         <!-- 密码 -->
-        <el-form-item prop="password">
+        <el-form-item prop="password" v-if="mode !== 'mobile'">
           <el-input
             size="mini"
             show-password
@@ -71,14 +95,14 @@
           </el-popover>
         </el-form-item>
       </el-form>
-      <div class="login-page__apply-container">
+      <div class="login-page__apply-container" v-if="false">
         <div class="other-line">
           <div></div>
           <span>或者</span>
           <div></div>
         </div>
         <el-button class="login-page__message-button" @click="toPhoneLogin" round>
-          短信登陆
+          用户名登陆
         </el-button>
         <el-button class="login-page__apply-button" @click="toRegister" round>
           立即注册
@@ -91,7 +115,7 @@
 <script>
 import UserModel from 'api/sat-basic/UserModel'
 import auth from 'utils/authUtil'
-import { validateTelephone } from 'utils/validate'
+import { validateMobile } from 'utils/validate'
 
 export default {
   computed: {
@@ -106,6 +130,19 @@ export default {
     },
   },
   data() {
+    const checkMobile = (_, value, callback) => {
+      if (!value) {
+        return callback(new Error('手机号不能为空'))
+      }
+      const pattern =
+        /^((13[0-9])|(14[5,7,9])|(15([0-3]|[5-9]))|(16[5,6])|(17[0-8])|(18[0-9])|(19[1,5,8,9]))\\d{8}$/
+      if (pattern.test(value)) {
+        callback()
+      } else {
+        callback(new Error('手机号不符合要求'))
+      }
+    }
+
     const checkUsername = (_, value, callback) => {
       if (!value) {
         return callback(new Error('用户名不能为空'))
@@ -128,12 +165,23 @@ export default {
       }
     }
     return {
+      mode: 'mobile',
+      isCodeSent: false,
+      count: 60,
+      timer: null,
       logoUrl: require('images/logo/qxsj-transparent-logo.png'),
       form: {
         username: '',
         password: '',
       },
       rules: {
+        mobile: [
+          {
+            required: true,
+            validator: validateMobile,
+            trigger: 'blur',
+          },
+        ],
         username: [
           {
             required: true,
@@ -157,12 +205,37 @@ export default {
     this.$refs.verify.reset()
   },
   methods: {
+    getVerificationCode() {
+      this.$refs.ruleForm.validate(async (valid) => {
+        if (valid) {
+          let { mobile } = this.form
+          let promise = await UserModel.sendSmsCode(mobile)
+          let result = promise.data
+          if (result.status) {
+            this.$toastUtil.showMessage('验证码发送成功!', 'success')
+            if (!this.timer) {
+              this.count = 60
+              this.isCodeSent = true
+              this.timer = setInterval(() => {
+                if (this.count > 0 && this.count <= 60) {
+                  this.count--
+                } else {
+                  this.isCodeSent = false
+                  clearInterval(this.timer)
+                  this.timer = null
+                }
+              }, 1000)
+            }
+          }
+        }
+      })
+    },
     /**
      * 验证码验证成功
      */
     async onSuccess() {
-      let { username, password } = this.form
-      let promise = await UserModel.doLogin(username, password)
+      let { mobile, smsCode } = this.form
+      let promise = await UserModel.doLoginByMobile(mobile, smsCode)
       let result = promise.data
       if (result.status) {
         auth.setToken(result.info.token)
@@ -189,11 +262,14 @@ export default {
      */
     submitForm() {
       this.$refs.ruleForm.validate((valid) => {
-        if (valid) {
+        if (valid && this.form.smsCode) {
           this.verify.visible = true
+        } else {
+          this.$toastUtil.showMessage('验证码不能为空!', 'warning')
         }
       })
     },
+
     /**
      * 重置表单
      */
@@ -243,7 +319,7 @@ export default {
     display: flex;
     padding-left: 16%;
     align-items: center;
-    background-size: cover;;
+    background-size: cover;
     .qianxing-logo {
       position: absolute;
       width: 48px;
@@ -275,11 +351,14 @@ export default {
   &__login-card {
     padding: 36px 60px;
     width: 303px;
-    height: 458px;
+    height: 280px;
     /deep/.el-form-item {
       margin-top: 30px !important;
       .el-form-item__content {
         position: relative;
+        .login-input {
+          width: 178px;
+        }
         .el-input {
           input {
             border: none;

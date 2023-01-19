@@ -15,6 +15,22 @@ export default {
         password: password
       }
     )
+  }, 
+
+  sendSmsCode (mobile) {
+    return axios.post(
+      `${globalVariable.baseUrl.satManager}/sat-basic/user/sendSmsCode`, {
+        mobile,
+      }
+    )
+  },
+  doLoginByMobile (mobile, smsCode) {
+    return axios.postJson(
+      `${globalVariable.baseUrl.satManager}/sat-basic/user/loginByMobile`, {
+        mobile,
+        smsCode,
+      }
+    )
   },
   /**
    * 用户登录

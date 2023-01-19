@@ -21,7 +21,7 @@
             <div class="orbit-desc">
               <img :src="batteryGreenUrl" alt="" />
               <div>
-                <p>在轨卫星时</p>
+                <p>在管卫星星时</p>
                 <p>Manage Time</p>
               </div>
             </div>
@@ -33,7 +33,7 @@
             <div class="manage-desc">
               <img :src="batteryWhiteUrl" alt="" />
               <div>
-                <p>累积卫星时</p>
+                <p>累计星时</p>
                 <p>Total Time</p>
               </div>
             </div>
@@ -183,7 +183,6 @@ export default {
             }
             p:nth-of-type(1) {
               font-size: 12px;
-              letter-spacing: 1px;
               line-height: 14px;
             }
             p:nth-of-type(2) {
