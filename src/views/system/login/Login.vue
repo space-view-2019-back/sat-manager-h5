@@ -25,19 +25,23 @@
         </el-form-item>
 
         <el-form-item path="smsCode" v-if="mode === 'mobile'">
-          <el-input
-            class="login-input"
-            v-model="form.smsCode"
-            placeholder="验证码"
-          ></el-input>
-          <el-button
-            class="sms-button"
-            @click="getVerificationCode"
-            :disabled="isCodeSent"
-          >
-            <span v-if="isCodeSent">{{ count }}s后重试</span>
-            <span v-else>获取验证码</span>
-          </el-button>
+          <div class="login-input">
+            <span class="label">验证码</span>
+            <el-input
+              size="mini"
+              v-model="form.smsCode"
+              @keyup.enter.native="submitForm"
+            ></el-input>
+            <el-button
+              class="sms-button"
+              @click="getVerificationCode"
+              :disabled="isCodeSent"
+              size="small"
+            >
+              <span v-if="isCodeSent">{{ count }}s后重试</span>
+              <span v-else>获取验证码</span>
+            </el-button>
+          </div>
         </el-form-item>
 
         <!-- 用户名 -->
@@ -130,19 +134,6 @@ export default {
     },
   },
   data() {
-    const checkMobile = (_, value, callback) => {
-      if (!value) {
-        return callback(new Error('手机号不能为空'))
-      }
-      const pattern =
-        /^((13[0-9])|(14[5,7,9])|(15([0-3]|[5-9]))|(16[5,6])|(17[0-8])|(18[0-9])|(19[1,5,8,9]))\\d{8}$/
-      if (pattern.test(value)) {
-        callback()
-      } else {
-        callback(new Error('手机号不符合要求'))
-      }
-    }
-
     const checkUsername = (_, value, callback) => {
       if (!value) {
         return callback(new Error('用户名不能为空'))
@@ -268,7 +259,7 @@ export default {
           if (this.form.smsCode.length === 6) {
             this.verify.visible = true
           } else {
-            this.$toastUtil.showMessage('验证码不符合要求!', 'error')
+            this.$toastUtil.showMessage('验证码不符合要求！', 'error')
           }
         }
       })
@@ -358,11 +349,17 @@ export default {
     height: 280px;
     /deep/.el-form-item {
       margin-top: 30px !important;
+      .login-input {
+        display: flex;
+        align-items: baseline;
+        .el-button {
+          height: 32px;
+          padding: 4px 10px;
+          margin-left: 4px;
+        }
+      }
       .el-form-item__content {
         position: relative;
-        .login-input {
-          width: 178px;
-        }
         .el-input {
           input {
             border: none;
