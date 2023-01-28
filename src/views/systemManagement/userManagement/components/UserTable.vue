@@ -6,7 +6,7 @@
         <el-input
           placeholder="昵称查询"
           prefix-icon="el-icon-search"
-          @input="searchNicknameAction"
+          @input="getAllUserByConditions"
           v-model="filterValue"
           clearable
           >
@@ -189,7 +189,7 @@ export default {
   },
   mounted() {
     this.$EventBus.$on('refreshUserInfo', () => {
-      this.getAllUserInfos()
+      this.getAllUserByConditions()
     })
     this.$EventBus.$on('refreshQueryAllUserList', (isVisible = true) => {
       this.showPermListDialog(isVisible)
@@ -231,7 +231,7 @@ export default {
     /**
      * 昵称过滤防抖
      */
-    searchNicknameAction() {
+    getAllUserByConditions() {
       this.timer && clearTimeout(this.timer)
       this.timer = setTimeout(() => {
         const leafRoleIds = this.roleValue.map(e => {
