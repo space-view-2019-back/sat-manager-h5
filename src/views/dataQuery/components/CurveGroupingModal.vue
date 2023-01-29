@@ -184,7 +184,6 @@ export default {
           checkedKeys,
           checkNodes: nodes,
         })
-        this.$toastUtil.showMessage('添加成功!', 'success')
       } else {
         this.groupingData.forEach((item) => {
           if (item.value === this.currentGrouping) {
@@ -197,6 +196,7 @@ export default {
 
       this.groupingData = [...this.groupingData]
       this.saveOptions()
+      this.$toastUtil.showMessage('添加成功!', 'success')
     },
     // 保存数据
     saveOptions() {

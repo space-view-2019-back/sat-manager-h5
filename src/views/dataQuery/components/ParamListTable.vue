@@ -20,6 +20,7 @@
         <template slot-scope="scope">
           <el-checkbox
             v-model="scope.row.isShow"
+            :indeterminate="scope.row.isIndeterminate"
             @change="showParam(scope.row)"
           ></el-checkbox>
         </template>
@@ -37,10 +38,9 @@
       <el-table-column
         prop="satelliteName"
         label="星座卫星"
-        width="200"
       ></el-table-column>
-      <el-table-column prop="value" label="参数代号" width="120"></el-table-column>
-      <el-table-column prop="label" label="参数名称" width="120"></el-table-column>
+      <el-table-column prop="value" label="参数代号"></el-table-column>
+      <el-table-column prop="label" label="参数名称"></el-table-column>
       <el-table-column prop="targetValue" label="当前值" width="120"></el-table-column>
       <el-table-column prop="name" label="单位" width="120"></el-table-column>
       <el-table-column prop="name" label="参数分组">
@@ -108,17 +108,31 @@ export default {
       this.isCheckedAll = checkedCount === this.tableData.length
       this.isIndeterminate = checkedCount > 0 && !this.isCheckedAll
     },
+    // 参数显示|隐藏
     showParam(row) {
       this.setCheckedAll()
       this.tableData.some((item) => item.isShow)
       const paramListConfig = JSON.parse(localStorage.getItem('paramListConfig') || '[]')
+      const chartGroupList = JSON.parse(localStorage.getItem('groupingData') || '[]')
       const param = paramListConfig.find((item) => item.id === row.id)
       if (param) {
         param.isShow = row.isShow
       } else {
         paramListConfig.push({ id: row.id, isShow: row.isShow })
       }
+      
       this.save(paramListConfig)
+      chartGroupList.forEach(item => {
+        item.checkNodes.forEach(node => {
+          if (row.id === node.id) {
+            node.isShow = row.isShow
+          }
+        })
+      })
+      localStorage.setItem('groupingData', JSON.stringify(chartGroupList))
+      if (!this.showChart) {
+        this.init({ checkTreeNode: this.checkNodes })
+      }
     },
     showParamAll() {
       this.isIndeterminate = false
@@ -165,6 +179,15 @@ export default {
           const checkData = this.getCheckedTree(this.treeQueryArr, keys)
           const nodes = this.getSelectedNodes(checkData, keys)
 
+          // if (Array.isArray(item.checkNodes)) {
+          //   nodes.forEach(node => {
+          //     item.checkNodes.forEach(item => {
+          //       if (item.id === node.id) {
+          //         node.isShow = item.isShow
+          //       }
+          //     })
+          //   })
+          // }
           item.checkedKeys = keys
           item.data = checkData
           item.checkNodes = nodes
@@ -229,7 +252,8 @@ export default {
       treeLeafNode(tree)
       return leafKeys
     },
-    // 初始化s
+
+    // 初始化
     init(search) {
       const dataArr = []
       let colorIndex = 0
@@ -237,7 +261,7 @@ export default {
       const groupingData = JSON.parse(localStorage.getItem('groupingData') || '[]')
       const grouping = []
       this.groupingOptions = []
-      groupingData.forEach((item, index) => {
+      groupingData.forEach((item) => {
         const obj = {
           name: item.value,
           data: this.getNodes(item.data).map((item) => item.id),
@@ -252,13 +276,38 @@ export default {
         const config = paramListConfig.find((item) => item.id === node.id) || {}
         const color = config.color || echartsDefaultColor[colorIndex]
 
+        // 曲线查询
+        let isShow = config.isShow === false ? false : true
+        let isIndeterminate = false
+        if (!this.showChart && isShow) {
+          // 判断每个分组中是否都打开
+          groupingData.forEach((item) => {
+            item.checkNodes.forEach((checkNode) => {
+              if (checkNode.id === node.id) {
+                // 是否一直是勾选
+                if (isShow) {
+                  isShow = checkNode.isShow === false ? false : true
+                }
+                // 是否一次都未勾选
+                if (!isIndeterminate) {
+                  isIndeterminate = checkNode.isShow === false ? false : true
+                }
+              }
+            })
+          })
+          if (isShow) {
+            isIndeterminate = false
+          }
+        }
+
         const param = {
           value: node.value,
           label: node.label.split('_')[1],
           satelliteName: node.satelliteName,
           color,
           id: node.id,
-          isShow: config.isShow === false ? false : true,
+          isShow,
+          isIndeterminate,
           tagName: node.tagName,
           targetValue: 0,
           grouping: grouping
@@ -272,6 +321,9 @@ export default {
         dataArr.push(param)
         colorIndex = colorIndex + 1
       })
+
+      // 数据跑排序
+      dataArr.sort((a, b) => a.tagName.localeCompare(b.tagName, 'zh'))
       this.tableData = dataArr
       // 把对象抛出去
       this.$EventBus.$emit('onParamListTable', this.tableData)
@@ -292,36 +344,49 @@ export default {
     },
   },
   created() {
+    // 曲线查询的参数
     this.$EventBus.$on('onParamChartQuery', (search) => {
+      this.search = search
       this.init(search)
     })
 
+    // 曲线查询的树形结构
     this.$EventBus.$on('onQueryTree', (queryTree) => {
       this.treeQueryArr = queryTree
     })
 
-    this.$EventBus.$on('onParamListTableSave', () => {
-      this.paramListTableSave()
-    })
-
+    // 曲线查询初始化后调用
     this.$EventBus.$on('initGroupingChart', () => {
       this.$EventBus.$emit('onParamListTable', this.tableData)
     })
 
+    // 分组查看
     this.$EventBus.$on('onShowGroupingList', () => {
       const chartGroupList = JSON.parse(localStorage.getItem('groupingData') || '[]')
-      const nodes = arrayUtil.duplicateRemoval(
-        chartGroupList
-          .map((item) => item.checkNodes)
-          .filter((item) => item)
-          .flat()
-      )
-      this.init({ checkTreeNode: nodes })
+
+      const checkNodes = chartGroupList
+        .map((item) => item.checkNodes)
+        .filter((item) => item)
+        .flat()
+        .concat(this.search.checkTreeNode)
+      this.checkNodes = arrayUtil.duplicateRemoval(checkNodes)
+      this.init({ checkTreeNode: this.checkNodes })
+    })
+
+    // 列表重绘
+    this.$EventBus.$on('onListTablesReset', () => {
+      this.init({ checkTreeNode: this.checkNodes })
+    })
+
+    // 参数保存
+    this.$EventBus.$on('onParamListTableSave', () => {
+      this.paramListTableSave()
     })
   },
   computed: {
     ...mapState({
       currentChartsLabel: (state) => state.dataQuery.currentChartsLabel,
+      showChart: (state) => state.dataQuery.showChart,
     }),
   },
   watch: {
@@ -329,7 +394,10 @@ export default {
       const groupingData = JSON.parse(localStorage.getItem('groupingData') || '[]')
       const checkedKeys = groupingData.find(
         (item) => item.value === this.currentChartsLabel
-      ).checkedKeys
+      )?.checkedKeys
+
+      if (!checkedKeys) return
+
       this.tableData.forEach((item) => {
         if (!checkedKeys.includes(item.id)) {
           item.targetValue = 0

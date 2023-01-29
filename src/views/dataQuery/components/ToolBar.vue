@@ -85,6 +85,7 @@ export default {
      * @param { 0 | 1 } timeRangeIndex, 0-减少 1-增加
      */
     appendTimeFn(timeRangeIndex) {
+      console.log(this.timeRange, '---this.timeRange---');
       if (!this.timeRange[timeRangeIndex]) {
         this.$message.warning('请先选择入库时间后再追加')
         return

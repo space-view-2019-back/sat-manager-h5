@@ -8,6 +8,7 @@ export default {
     showGroup: true, // 是否不显示分组
     paramListVisible: false,
     currentChartsLabel: '',
+    showChart: true,
   },
   mutations: {
     SET_SATELLITE_IDS: (state, value) => {
@@ -27,6 +28,10 @@ export default {
     },
     SET_CURRENT_CHARTS_LABEL: (state, label) => {
       state.currentChartsLabel = label
+    },
+    SET_SHOW_CHAR: (state, show) => {
+      console.log(show, 'show');
+      state.showChart = show
     }
   },
   actions: {

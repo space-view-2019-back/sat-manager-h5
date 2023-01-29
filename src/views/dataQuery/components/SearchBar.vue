@@ -430,7 +430,6 @@ export default {
       store.commit('dataQuery/SET_SEARCH_CONDITION', searchData)
       store.commit('dataQuery/SET_DISPLAY_TYPE', 'chart')
       store.dispatch('dataQuery/setIsShowGroup', true)
-      console.log(999)
       this.$EventBus.$emit('onParamChartQuery', this.search)
     },
     /**

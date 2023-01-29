@@ -6,12 +6,19 @@
 import { mapState } from 'vuex'
 import BaiscModel from 'api/sat-ait/BaiscModel'
 import store from 'store/store'
+import { echartsDefaultColor } from 'utils/colorUtil'
 
 export default {
   name: 'EchartComponent',
   props: {
     label: String,
     selectedParams: {
+      type: Array,
+      default: () => {
+        return []
+      },
+    },
+    timeRange: {
       type: Array,
       default: () => {
         return []
@@ -59,14 +66,23 @@ export default {
   created() {
     // 参数列表
     this.$EventBus.$on('onParamListTable', (tableData) => {
-      console.log('收到对象', tableData)
       this.paramListTable = tableData
     })
 
     this.$EventBus.$emit('initGroupingChart')
+
+    // 重回图表
+    this.$EventBus.$on('onEchartsReset', () => {
+      if (this.showChart) return
+      this.$nextTick(() => {
+        this.initChart()
+        this.isRequest = false
+        this.queryByCondition()
+      })
+    })
   },
   beforeDestroy() {
-    this.$EventBus.$off('onParamListTable')
+    this.$EventBus.$off('onEchartsReset')
   },
   watch: {
     selectedParams() {
@@ -74,11 +90,19 @@ export default {
       this.initChart()
       this.queryByCondition()
     },
+    timeRange: {
+      handler: function () {
+        this.initChart()
+        this.queryByCondition()
+      },
+      deep: true,
+    },
   },
   computed: {
     ...mapState({
       satellite: (state) => state.paramQuery.satellite,
       searchCondition: (state) => state.paramQuery.searchCondition,
+      showChart: (state) => state.dataQuery.showChart,
     }),
   },
   methods: {
@@ -99,13 +123,14 @@ export default {
     },
     initChart() {
       if (this.chart.obj) {
-        console.log(this.chart.obj, 'this.chart.obj')
         this.chart.obj.dispose()
       }
+      const colors = echartsDefaultColor
       let option = {
         title: {
           text: '',
         },
+        color: colors,
         legend: {
           type: 'scroll',
           animation: false,
@@ -121,6 +146,7 @@ export default {
               title: '反选',
             },
           ],
+          selected: {},
         },
         tooltip: {
           trigger: 'axis',
@@ -166,13 +192,42 @@ export default {
 
       let selectedParamIds = []
       let paramIdParamMap = {}
+      const paramListConfig = JSON.parse(localStorage.getItem('paramListConfig')) || []
+      const chartGroupList = JSON.parse(localStorage.getItem('groupingData')) || []
+
+      let colorIndex = 0
+
       this.checkTreeNode = this.selectedParams
       if (!this.isResult) {
         this.checkTreeNode = this.getNodes(this.selectedParams)
       }
       this.checkTreeNode.forEach((param) => {
+        if (colorIndex > 8) {
+          colorIndex = 0
+        }
+
+        const config = paramListConfig.find((item) => item.id === param.id) || {}
+        const color = config.color || colors[colorIndex]
+        let hide = !config.isShow
+        if (!hide) {
+          chartGroupList.forEach((item) => {
+            if (item.value === this.label) {
+              item.checkNodes.find((node) => {
+                if (node.id === param.id) {
+                  hide = node.isShow === false ? true : false
+                }
+              })
+            }
+          })
+        }
+
         selectedParamIds.push(param.id)
         paramIdParamMap[param.id] = param
+
+        if (hide) {
+          option.legend.selected[param.tagName] = false
+        }
+
         option.series.push({
           name: `${param.tagName}`,
           paramId: param.value,
@@ -180,19 +235,26 @@ export default {
           sampling: 'lttb',
           showSymbol: false,
           data: [],
+          itemStyle: {
+            normal: {
+              color, //改变折线点的颜色
+              lineStyle: {
+                color, //改变折线颜色
+              },
+            },
+          },
         })
+        colorIndex = colorIndex + 1
       })
       this.chart.obj = this.$echartsUtil.initEChart(
         document.querySelector(`.charts-box-${this.dkey}`),
         option
       )
-
       this.setEchartsEvents()
     },
 
     // 注册图表交互事件
     setEchartsEvents() {
-      console.log('---------------')
       this.chart.obj.off('legendselectchanged') //解决重复触发
       this.chart.obj.on('legendSelectchanged', (params) => {
         this.setSelected(params)
@@ -203,21 +265,43 @@ export default {
       })
     },
     setSelected(params) {
+      const paramListConfig = JSON.parse(localStorage.getItem('paramListConfig') || '[]')
       const { selected } = params
       this.chart.obj.setOption({
         legend: { selected },
       })
-      const keys = Object.keys(selected)
-      keys.forEach((k) => {
-        this.paramListTable.find((param) => {
-          if (param.tagName === k) {
-            param.isShow = selected[k]
-            param.targetValue = 0
-            return true
-          }
-        })
+      // 找到对应的数据
+      const chartGroupList = JSON.parse(localStorage.getItem('groupingData')) || []
+      chartGroupList.find((item) => {
+        if (item.value === this.label) {
+          const keys = Object.keys(selected)
+          keys.forEach((k) => {
+            item.checkNodes.find((param) => {
+              if (param.tagName === k) {
+                param.isShow = selected[k]
+                if (param.isShow) {
+                  paramListConfig.forEach((config) => {
+                    if (config.id === param.id) {
+                      config.isShow = true
+                    }
+                  })
+                }
+                return true
+              }
+            })
+            this.paramListTable.find((param) => {
+              if (param.tagName === k) {
+                param.targetValue = 0
+                return true
+              }
+            })
+          })
+          return true
+        }
       })
-      // this.$EventBus.$emit('onParamListTableSave')
+
+      localStorage.setItem('groupingData', JSON.stringify(chartGroupList))
+      this.$EventBus.$emit('onListTablesReset')
     },
     /**
      * 查询表格数据
@@ -227,8 +311,8 @@ export default {
         paramCodeList: this.checkTreeNode.map((n) => n.id),
         flag: this.search.frameType,
         showInstructionInfo: false,
-        startTime: this.search.timeRange[0],
-        endTime: this.search.timeRange[1],
+        startTime: this.timeRange[0],
+        endTime: this.timeRange[1],
       }
 
       let promise
@@ -260,7 +344,7 @@ export default {
       }
       let formattedTime = params[0].axisValueLabel
       let tipString = `${formattedTime}<br/>`
-      this.paramListTable.forEach(item => item.targetValue = 0)
+      this.paramListTable.forEach((item) => (item.targetValue = 0))
       for (let i = 0; i < paramLength; i++) {
         let param = params[i]
         let data = param.data

@@ -1,14 +1,15 @@
 <template>
   <div v-if="displayType === 'chart'" class="chart-box">
-    <div v-if="chartGroupList.length === 0 || showGroup" id="paramQueryChart" />
+    <div v-if="chartGroupList.length === 0 || showChart" id="paramQueryChart" />
 
-    <div v-if="chartGroupList.length > 0 && !showGroup">
+    <div v-if="chartGroupList.length > 0 && !showChart">
       <div class="echarts-box-list" :style="checkStyle">
         <div v-if="eChartList.length > 0" class="charts-item">
           <span class="query-chart-title">未分组</span>
           <echart-component
             :selected-params="search.checkTreeNode"
             :search="search"
+            :timeRange="timeRange"
             label="未分组"
             :isResult="true"
             dkey="default"
@@ -17,6 +18,7 @@
         <div v-for="(item, index) in chartGroupList" :key="index" class="charts-item">
           <span class="query-chart-title">{{ item.label }}</span>
           <echart-component
+            :timeRange="timeRange"
             :dkey="index + ''"
             :search="search"
             :selected-params="item.data"
@@ -35,10 +37,11 @@ import { cloneDeep } from 'lodash'
 import BaiscModel from 'api/sat-ait/BaiscModel'
 import heightMinix from 'utils/heightMinix'
 import { echartsDefaultColor } from 'utils/colorUtil'
+import globalFunction from 'utils/globalFunction'
 
 export default {
   mixins: [heightMinix],
-  props: ['defaultPageHeight'],
+  props: ['defaultPageHeight', 'timeRange'],
   data() {
     return {
       chart: {
@@ -61,7 +64,6 @@ export default {
       groupForm: {},
       search: {},
       promise: {},
-      showGroup: true,
       isRequest: true,
       paramListTable: [],
     }
@@ -70,41 +72,47 @@ export default {
     EchartComponent,
   },
   created() {
-    this.$EventBus.$on('onParamChartQuery', (search) => {
-      this.showGroup = true
-      this.isRequest = true
-      this.search = search
-      this.$nextTick(() => {
-        this.initChart()
-        this.queryByCondition()
-      })
-    })
-    this.$EventBus.$on('onEchartsReset', () => {
-      this.$nextTick(() => {
-        this.initChart()
-        this.isRequest = false
-        this.queryByCondition()
-      })
-    })
-
-    // 分组展示
-    this.$EventBus.$on('onShowGroupingList', () => {
-      this.chartGroupList = JSON.parse(localStorage.getItem('groupingData')) || []
-      this.showGroup = false
-    })
-
-    // 参数列表
-    this.$EventBus.$on('onParamListTable', (tableData) => {
-      this.paramListTable = tableData
-    })
+    this.setEvents()
   },
   beforeDestroy() {
-    this.$EventBus.$off('onParamChartQuery')
-    this.$EventBus.$off('onShowGroupingList')
-    this.$EventBus.$off('onParamListTable')
-    this.$EventBus.$off('onEchartsReset')
+    this.offEvents()
   },
   methods: {
+    setEvents() {
+      this.$EventBus.$on('onParamChartQuery', (search) => {
+        this.isRequest = true
+        this.search = search
+        this.$store.commit('dataQuery/SET_SHOW_CHAR', true)
+        this.$nextTick(() => {
+          this.initChart()
+          this.queryByCondition()
+        })
+      })
+      this.$EventBus.$on('onEchartsReset', () => {
+        this.$nextTick(() => {
+          this.initChart()
+          this.isRequest = false
+          this.queryByCondition()
+        })
+      })
+
+      // 分组展示
+      this.$EventBus.$on('onShowGroupingList', () => {
+        this.$store.commit('dataQuery/SET_SHOW_CHAR', false)
+        this.chartGroupList = JSON.parse(localStorage.getItem('groupingData')) || []
+      })
+
+      // 参数列表
+      this.$EventBus.$on('onParamListTable', (tableData) => {
+        this.paramListTable = tableData
+      })
+    },
+    offEvents() {
+      this.$EventBus.$off('onParamChartQuery')
+      this.$EventBus.$off('onEchartsReset')
+      this.$EventBus.$off('onShowGroupingList')
+      this.$EventBus.$off('onParamListTable')
+    },
     initChart() {
       if (this.chart.obj) {
         this.chart.obj.dispose()
@@ -221,12 +229,15 @@ export default {
         colorIndex = colorIndex + 1
       })
 
-      this.chart.obj = this.$echartsUtil.initEChart(
-        document.getElementById('paramQueryChart'),
-        option
-      )
-
-      this.setEchartsEvents()
+      if (this.showChart) {
+        setTimeout(() => {
+          this.chart.obj = this.$echartsUtil.initEChart(
+            document.getElementById('paramQueryChart'),
+            option
+          )
+          this.setEchartsEvents()
+        }, 1)
+      }
     },
 
     setEchartsEvents() {
@@ -260,13 +271,13 @@ export default {
     /**
      * 查询数据
      */
-    async queryByCondition() {
+    queryByCondition: globalFunction.debounce(async function () {
       const query = {
         paramCodeList: this.search.checkTreeNode.map((n) => n.id),
         flag: this.search.frameType,
         showInstructionInfo: false,
-        startTime: this.search.timeRange[0],
-        endTime: this.search.timeRange[1],
+        startTime: this.timeRange[0],
+        endTime: this.timeRange[1],
       }
       let promise
       if (this.isRequest) {
@@ -282,7 +293,7 @@ export default {
       let data = this.promise.data.info
       this.appendDataToChart(data)
       this.$EventBus.$emit('switchLoading', 'chart', false)
-    },
+    }, 200),
     /**
      * 追加数据到Echarts当中
      */
@@ -291,8 +302,6 @@ export default {
       series.forEach((seriesItem) => {
         seriesItem.data = seriesItem.data.concat(allData[seriesItem.name])
       })
-      console.log(allData, '----------allData---------------')
-      console.log(series, '-----------seriesItem.data----------------')
       this.chart.obj.setOption({
         series: series,
       })
@@ -305,7 +314,7 @@ export default {
       if (!params) {
         return ''
       }
-
+      this.paramListTable.forEach((item) => (item.targetValue = 0))
       let paramLength = params.length
       if (!paramLength) {
         return
@@ -345,6 +354,7 @@ export default {
       satellite: (state) => state.dataQuery.satellite,
       searchCondition: (state) => state.dataQuery.searchCondition,
       displayType: (state) => state.dataQuery.displayType,
+      showChart: (state) => state.dataQuery.showChart,
     }),
     checkStyle() {
       return {
@@ -353,11 +363,25 @@ export default {
     },
   },
   watch: {
-    showGroup(newData) {
+    showChart(newData) {
       if (newData) this.shortList = []
+      if (newData) {
+        this.$EventBus.$off('onParamListTable')
+        // 参数列表
+        this.$EventBus.$on('onParamListTable', (tableData) => {
+          this.paramListTable = tableData
+        })
+      }
     },
     defaultPageHeight() {
       this.chart.obj?.resize()
+    },
+    timeRange: {
+      handler: function () {
+        this.initChart()
+        this.queryByCondition()
+      },
+      deep: true,
     },
   },
 }

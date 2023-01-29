@@ -1,5 +1,5 @@
 <template>
-  <div >
+  <div>
     <ToolBar
       rightAlign="right"
       id="data-query-ToolBar"
@@ -26,7 +26,7 @@
       </div>
     </ToolBar>
 
-    <div v-show="displayType === 'table'" :style="{height: height + 'px'}" class="-----------------------------">
+    <div v-show="displayType === 'table'" :style="{ height: height + 'px' }">
       <vxe-grid
         size="small"
         ref="paramDataTable"
@@ -89,19 +89,15 @@
       <!-- 曲线分组窗口 -->
       <CurveGroupingModal :visible.sync="curveGroupingVisible" />
 
-      <ParamQueryChart :defaultPageHeight="getCurveTableHeight" />
+      <ParamQueryChart :defaultPageHeight="getCurveTableHeight" :timeRange="timeRange" />
     </div>
-    <ParamListTable
-      v-show="paramListVisible"
-      :paramListVisible="paramListVisible"
-    />
+    <ParamListTable :paramListVisible="paramListVisible" />
   </div>
 </template>
 
 <script>
 import store from 'store/store'
 import FrameDialog from './FrameDialog'
-import PackageModel from 'api/sat-ait/PackageModel'
 import ToolBar from './ToolBar'
 import aitBisesModel from 'api/sat-ait/BaiscModel'
 import CurveGroupingModal from './CurveGroupingModal'
@@ -186,9 +182,13 @@ export default {
       this.computePageCount(this.timeRange)
       this.executeTableQuery(1)
     })
+    this.$EventBus.$on('onParamChartQuery', (search) => {
+      this.timeRange = [...search.timeRange]
+    })
   },
   beforeDestroy() {
     this.$EventBus.$off('onParamTableQuery')
+    this.$EventBus.$off('onParamChartQuery')
   },
   methods: {
     showParamList() {
@@ -200,7 +200,9 @@ export default {
       if (s === ns && e === ne) return
       this.timeRange = [...time]
       this.computePageCount(this.timeRange)
-      this.executeTableQuery(1)
+      if (this.displayType === 'table') {
+        this.executeTableQuery(1)
+      }
     },
     showCurveGrouping() {
       this.curveGroupingVisible = true
@@ -482,7 +484,6 @@ export default {
      * 查询
      */
     async executeTableQuery(current) {
-
       this.loading = true
       // /* 根据页码计算当前页的时间范围 */
       const timeRange = this.computeTimeRangeByPage(current)

@@ -6,11 +6,11 @@
    * 后端微服务URL
    */
   // webSocket: '10.67.194.2:31688',
-  // webSocket: '10.67.206.161:7000',
-  webSocket: 'backend.satmanager.qxsjcloud.com',
-  satManager: 'https://backend.satmanager.qxsjcloud.com',
+  webSocket: '10.67.206.53:7000',
+  // webSocket: 'backend.satmanager.qxsjcloud.com',
+  // satManager: 'https://backend.satmanager.qxsjcloud.com',
   // satManager: 'http://10.67.194.2:31688',
-  // satManager: 'http://10.67.206.161:7000',
+  satManager: 'http://10.67.206.53:7000',
 
   /**
    * 短连接服务URL
@@ -19,8 +19,8 @@
   /**
    * 数据平台URL
    */
-  dataPlatform: 'https://backend.qxsjcloud.com',
-  // dataPlatform: 'https://10.67.206.161:7000',
+  // dataPlatform: 'https://backend.qxsjcloud.com',
+  dataPlatform: 'https://10.67.206.53:7000',
 
   // dataPlatform: 'http://192.168.10.108:7000',
   /**
