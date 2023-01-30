@@ -189,17 +189,8 @@ export default {
     },
 
     async loadNode(node, resolve) {
-      console.log(node, 'node ---')
       /* 初始化时调用卫星接口 */
       if (!node.data) {
-        // const infoTest = JSON.parse(JSON.stringify(this.testData))
-        // console.log(infoTest, ' infoTest')
-        // this.setIsSatelite(infoTest)
-        // this.treeAll = JSON.parse(JSON.stringify(infoTest))
-        // this.keysAll = [...new Set(this.keysAll)]
-        // resolve(infoTest)
-        // return
-
         const res = await BasicModel.getStyleBatchSateliteList()
         const { info, status } = res.data
         if (status) {
@@ -210,6 +201,7 @@ export default {
         }
       }
       /* 点击卫星叶子节点 */
+      console.log(node.data, 'node.data')
       if (!node.data?.children?.length && node.data.isSatelite) {
         try {
           let query = node.data.id

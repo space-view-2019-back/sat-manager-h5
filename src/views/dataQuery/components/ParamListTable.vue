@@ -422,6 +422,7 @@ export default {
 .table {
   height: 0;
   transition: all 0.5s;
+  overflow: hidden;
 }
 .showTable {
   height: 250px;

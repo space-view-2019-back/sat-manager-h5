@@ -102,6 +102,7 @@ export default {
           { label: '2天/页', value: 2 },
         ],
       },
+      timeRange: [],
     }
   },
   beforeDestroy() {
@@ -177,6 +178,8 @@ export default {
       const promise = await BasicModel.getJoinParam(query)
       if (!promise.data.status) {
         this.$toastUtil.showMessage(`参数历史查询失败，原因：${promise.data.msg}`)
+        this.$EventBus.$emit('switchLoading', 'table', false)
+        this.loading = false
         return
       }
 
@@ -226,7 +229,6 @@ export default {
         title: '指令代号',
         field: 'scScode',
         minWidth: '150',
-        filters: this.search.pkgOptions,
       })
       /* 指令名称 */
       cols.push({
