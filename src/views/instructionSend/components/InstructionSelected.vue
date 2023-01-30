@@ -154,6 +154,19 @@ export default {
       this.setSelectedInstruction(this.table.data)
     },
     /**
+     * 批量添加指令
+     */
+    batchAddSelectedInstruction (insArr) {
+      insArr.forEach(e => {
+        e.uuid = this.$fun.getUUID()
+        e.code = '-'
+        e.name = e.description
+        e.instructionSendType = 1
+        this.table.data.push(this.$objectUtil.deepClone(e))
+      })
+      this.setSelectedInstruction(this.table.data)
+    },
+    /**
      * 初始化“已选指令table”拖拽事件
      */
     initInsSelectedTableDrag () {

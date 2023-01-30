@@ -19,7 +19,7 @@ export default {
     satIdPackageNameBParamsMaps: '',
     /* 参数树 */
     packageNameTree: null,
-    /* 用户可选列表key:id, label:nickname */
+    /* 用户可选列表key: mobile, label: nickname */
     userOptions: [],
     /* 主分支数据 */
     flowMainData: {},

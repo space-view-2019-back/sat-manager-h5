@@ -92,6 +92,14 @@ export default {
     return axios.postJson(`${globalVariable.baseUrl.satManager}/sat-basic/telemetryPlan/saveOrUpdatePlanIns`, planInstruction)
   },
   /**
+   * 批量添加指令到测控圈次
+   *
+   * @param batchInstruction 批量圈次指令对象
+   */
+  saveOrUpdateBatchPlanIns (batchInstruction) {
+    return axios.postJson(`${globalVariable.baseUrl.satManager}/sat-basic/telemetryPlan/batchSavePlanIns`, batchInstruction)
+  },
+  /**
    * 删除圈次指令
    *
    * @param planInsId 圈次指令id

@@ -4,7 +4,6 @@
       <div class="larkflow-steps-empty-card">
         <i
           class="el-icon-close filter-close"
-          v-if="!data.isFirstCard"
           @click.stop="delCard"
         ></i>
         <!-- <div class="larkflow-card-title">标题</div> -->

@@ -191,7 +191,7 @@ export default {
   methods: {
     initForm() {
       let code = this.getRuleType(this.data.form.ruleType)
-      if (code === 'in' || code === 'notIn') {
+      if (code === 'at' || code === 'notIn') {
         this.formCondition.values = [cloneDeep(this.data.form.values)]
       } else {
         this.formCondition.values = cloneDeep(this.data.form.values)
