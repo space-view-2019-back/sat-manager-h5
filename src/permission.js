@@ -5,7 +5,7 @@ import { setRem } from 'utils/toRem'
 import NProgress from 'nprogress'
 import 'nprogress/nprogress.css'
 
-const whiteList = ['/login', '/404', '/register', '/bigScreen'] // 白名单,不需要登录的路由
+const whiteList = ['/login', '/404'] // 白名单,不需要登录的路由
 
 router.beforeEach(async (to, from, next) => {
   
@@ -17,6 +17,9 @@ router.beforeEach(async (to, from, next) => {
 
   /* 获取页面跳转路径 */
   let toPath = to.fullPath
+
+  /* 校验路径信息 */
+  toPath = checkPath(to, next)
 
   /* 权限校验->用户已登录逻辑 */
   if (auth.getToken()) {
@@ -73,4 +76,17 @@ function checkUnknownRouter (to, next) {
   if (!to.matched.length) {
     next('/404')
   }
+}
+
+/**
+ * 路径信息校验
+ */
+function checkPath (to) {
+  const token = to.query.token
+  /* 判断页面路径是否存在token，若存在则进行登录操作 */
+  if (!auth.getToken() && token) {
+    auth.setToken(token)
+    return to.path
+  }
+  return to.fullPath
 }

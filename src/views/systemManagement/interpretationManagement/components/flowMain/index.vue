@@ -47,7 +47,7 @@ import { mapState } from 'vuex'
 import store from 'store/store'
 import storageUtil from 'utils/storageUtil'
 import FlowCard from './FlowCard.vue'
-
+import { uniqBy } from 'lodash'
 export default {
   components: { Application, CornerButton, FlowCard },
   data() {
@@ -59,6 +59,7 @@ export default {
   },
   computed: {
     ...mapState({
+      satellite: (state) => state.commonState.satellite,
       cardCount: (state) => state.flowManagement.cardCount,
       flowMainData: (state) => state.flowManagement.flowMainData,
       drawerVisible: (state) => state.flowManagement.drawerVisible,
@@ -125,16 +126,17 @@ export default {
       let params = {
         size: 5000,
         current: 1,
+        satelliteId: this.satellite.id
       }
-      let promise = await UserModel.getAllUserInfos(params)
+      let promise = await UserModel.getSendDirectlyUser(params)
       if (!promise.data.status) return
-      let userOptions = promise.data.info.records.map((e) => {
+      let userOptions = (promise.data.info || []).map((e) => {
         return {
           label: e.nickname,
-          value: e.id,
+          value: e.mobile,
         }
       })
-      store.commit('flowManagement/SET_USER_OPTIONS', userOptions)
+      store.commit('flowManagement/SET_USER_OPTIONS', uniqBy(userOptions, 'value'))
     },
   },
 }

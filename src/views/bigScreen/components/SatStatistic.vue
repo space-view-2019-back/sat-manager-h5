@@ -16,31 +16,36 @@
       <div class="sat-statistic-detail">
         <div class="sat-duration">
           <div class="orbit">
-            <div class="orbit-num">{{ totalInfo.runTime }}</div>
+            <div class="orbit-date">{{ totalInfo.runTime0 }}</div>
+            <div class="orbit-time">{{ totalInfo.runTime1 }}</div>
             <div class="orbit-desc">
               <img :src="batteryGreenUrl" alt="" />
-              <p>在轨卫星时</p>
-              <p>On-orbit Hour</p>
+              <div>
+                <p>在管卫星星时</p>
+                <p>Manage Time</p>
+              </div>
             </div>
           </div>
           <div class="divide"></div>
           <div class="manage">
-            <div class="manage-num">{{ totalInfo.totalTime }}</div>
+            <div class="manage-date">{{ totalInfo.totalTime0 }}</div>
+            <div class="manage-time">{{ totalInfo.totalTime1 }}</div>
             <div class="manage-desc">
               <img :src="batteryWhiteUrl" alt="" />
-              <p>在管卫星时</p>
-
-              <p>Manage Hour</p>
+              <div>
+                <p>累计星时</p>
+                <p>Total Time</p>
+              </div>
             </div>
           </div>
         </div>
         <div class="development-sat-sum">
-          累计研制卫星数量：
-          <span>{{ totalInfo.totalCount }}</span>
+          在轨运管卫星数量：
+          <span>{{ totalInfo.runCount }}</span>
         </div>
         <div class="orbit-sat-sum">
-          在轨运管卫星总数量：
-          <span>{{ totalInfo.runCount }}</span>
+          累积研制卫星数量：
+          <span>{{ totalInfo.totalCount + 8 }}</span>
         </div>
       </div>
     </div>
@@ -60,10 +65,12 @@ export default {
       default: () => {
         return {
           runCount: 0,
-          runTime: '0',
+          runTime0: '-',
+          runTime1: '-',
           satelliteList: [],
           totalCount: 0,
-          totalTime: '0',
+          totalTime0: '-',
+          totalTime1: '-',
         }
       },
     },
@@ -146,30 +153,36 @@ export default {
         .orbit,
         .manage {
           width: 100px;
-          height: 68px;
+          height: 88px;
           color: #fff;
-          &-num {
+          &-date {
             width: 100%;
-            font-size: 22px;
-            line-height: 36px;
-            font-family: '站酷酷黑';
+            font-size: 12px;
+            line-height: 16px;
+            text-align: center;
+            margin-top: 8px;
             letter-spacing: 1px;
-            transform: scaleY(1.5);
+          }
+          &-time {
+            width: 100%;
+            font-size: 14px;
+            font-weight: 600;
+            margin: 2px 0;
+            text-align: center;
           }
           &-desc {
-            position: relative;
+            display: flex;
             height: 28px;
-            margin-left: 12px;
+            justify-content: center;
+            align-items: center;
+            margin-top: 2px;
             img {
-              position: absolute;
               width: 6px;
               height: 24px;
-              left: -12px;
-              top: 50%;
-              transform: translateY(-50%);
+              margin-right: 5px;
             }
             p:nth-of-type(1) {
-              font-size: 14px;
+              font-size: 12px;
               line-height: 14px;
             }
             p:nth-of-type(2) {
@@ -188,7 +201,7 @@ export default {
       }
       .development-sat-sum,
       .orbit-sat-sum {
-        margin-top: 28px;
+        margin-top: 10px;
         width: 197px;
         height: 36px;
         line-height: 36px;
@@ -199,9 +212,9 @@ export default {
           display: inline-block;
           font-family: '站酷酷黑';
           transform: scaleY(1.5);
-          transform-origin: 0 60%;
+          transform-origin: 0 50%;
           letter-spacing: 2px;
-          margin-left: 24px;
+          margin-left: 8px;
           color: #18fefe;
           font-size: 18px;
         }
@@ -209,7 +222,7 @@ export default {
       .orbit-sat-sum {
         margin-top: 10px;
         span {
-          margin-left: 10px;
+          // margin-left: 10px;
         }
       }
     }

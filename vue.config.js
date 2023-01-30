@@ -2,7 +2,7 @@ const CopyWebpackPlugin = require('copy-webpack-plugin')
 const path = require('path')
 const UpdatePopup = require('@femessage/update-popup')
 const webpack = require('webpack')
-const Timestamp = new Date().getTime()
+const timestamp = new Date().getTime()
 const cesiumSource = './node_modules/cesium/Source'
 const cesiumWorkers = '../Build/Cesium/Workers'
 // 后续 import 引入 cesium 为改路径下的
@@ -57,10 +57,18 @@ module.exports = {
     https: false,
     hotOnly: false
   },
+  css: {
+    // 是否使用 css 分离插件 ExtractTextPlugin
+    extract: {
+      // 输出编译后的文件名称：【文件名称.时间戳】、【文件名称.版本号.时间戳】...
+      filename: `assets/css/[name].${timestamp}.css`,
+      chunkFilename: `assets/css/[name].${timestamp}.css`
+    }
+  },
   configureWebpack: { // webpack 配置
     output: { // 输出重构  打包编译后的 文件名称  【模块名称.版本号.时间戳】
-      filename: `assets/js/[name].${Timestamp}.js`,
-      chunkFilename: `assets/js/[name].${Timestamp}.js`
+      filename: `assets/js/[name].${timestamp}.js`,
+      chunkFilename: `assets/js/[name].${timestamp}.js`
     },
     plugins: [
       new CopyWebpackPlugin([

@@ -46,8 +46,10 @@ $gray-color: #9ba3aa;
   pre {
     margin: 0;
   }
+  .title,
   .message {
     font-family: '微软雅黑';
+    font-size: 13px;
   }
 }
 </style>

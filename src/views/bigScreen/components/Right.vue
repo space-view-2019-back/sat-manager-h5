@@ -5,7 +5,7 @@
         <div class="transit-icon">
           <el-button type="text" @click="goTransitInfoPage">
             <svg class="icon" fill="currentColor" aria-hidden="true">
-              <use xlink:href="#iconjinru" />
+              <use xlink:href="#iconjinru"/>
             </svg>
           </el-button>
         </div>
@@ -14,7 +14,7 @@
           <span>[SAT]</span>
           <span>Satellite List of Constellation</span>
         </div>
-        <div class="transit-informations">
+        <div :class="['transit-informations',{'transit-informations-full':!auth('showDutyStaff', $route)}]">
           <div class="information-scroll-container">
             <div class="information-scroll">
               <transit-information
@@ -31,7 +31,10 @@
             :overview="overview"
           />
         </div>
-        <duty-staff :persons="dutyPersons" />
+        <duty-staff
+          v-if="auth('showDutyStaff', $route)"
+          :persons="dutyPersons"
+        />
       </div>
     </div>
     <div class="mask"></div>
@@ -39,17 +42,24 @@
 </template>
 
 <script>
+import $ from 'jquery'
+import authMixin from '@/mixins/authMixin'
+
 import TransitInformation from 'components/TransitInformation.vue'
 import TransitStatistics from './TransitStatistics.vue'
 import DutyStaff from './DutyStaff.vue'
 
 import TelemetryPlanModel from 'api/sat-basic/TelemetryPlanModel'
 import SatelliteModel from 'api/sat-basic/SatelliteModel'
-import $ from 'jquery'
 
 export default {
-  components: { TransitInformation, TransitStatistics, DutyStaff },
-  data() {
+  mixins: [authMixin],
+  components: {
+    TransitInformation,
+    TransitStatistics,
+    DutyStaff
+  },
+  data () {
     return {
       transitDetailsArr: [],
       // 过境统计
@@ -109,10 +119,10 @@ export default {
     /**
      * 切到过境信息页面
      */
-    goTransitInfoPage() {
+    goTransitInfoPage () {
       this.$router.push('/transitInformation')
     },
-    async getSendDirectlyUser() {
+    async getSendDirectlyUser () {
       while (!this.isExit) {
         const promise = await TelemetryPlanModel.getSendDirectlyUser()
         if (promise?.data?.status) {
@@ -121,7 +131,7 @@ export default {
         await this.$threadUtil.sleep(1000 * 60 * 10)
       }
     },
-    async getTelemetryPlanTotal() {
+    async getTelemetryPlanTotal () {
       while (!this.isExit) {
         const promise = await TelemetryPlanModel.getTelemetryPlanTotal()
         if (promise?.data?.status) {
@@ -133,7 +143,7 @@ export default {
         await this.$threadUtil.sleep(1000 * 10)
       }
     },
-    async getParamTotal() {
+    async getParamTotal () {
       while (!this.isExit) {
         const promise = await SatelliteModel.getParamTotal()
         if (promise?.data?.status) {
@@ -147,7 +157,7 @@ export default {
     /**
      * 自动聚焦到正在过境
      */
-    async startAutoFocusOnTransiting() {
+    async startAutoFocusOnTransiting () {
       while (true) {
         if (this.isExit) {
           break
@@ -176,7 +186,7 @@ export default {
     /**
      * 鼠标滚动发送进度栏时自动暂停
      */
-    smartSuspendAutoFocus() {
+    smartSuspendAutoFocus () {
       $('.information-scroll')[0].addEventListener('wheel', () => {
         this.isAutoFocus = false
         if (this.autoFocusTimeoutId) {
@@ -192,7 +202,7 @@ export default {
       })
     },
   },
-  async created() {
+  async created () {
     /* 获取值班人员信息 */
     this.getSendDirectlyUser()
     /* 获取圈次信息统计 */
@@ -200,11 +210,11 @@ export default {
     /* 获取参数统计信息 */
     this.getParamTotal()
   },
-  mounted() {
+  mounted () {
     this.startAutoFocusOnTransiting()
     this.smartSuspendAutoFocus()
   },
-  beforeDestroy() {
+  beforeDestroy () {
     this.isExit = true
   },
 }
@@ -223,43 +233,57 @@ $green-color: #18fefe;
   z-index: 8;
   background-color: rgba(0, 0, 0, 0.27);
   backdrop-filter: blur(20px);
+
   .sat-transit-information {
     position: relative;
+
     .transit-icon {
       position: absolute;
       top: 5px;
       right: -18px;
+
       .el-button {
         color: #676767;
         padding: 0;
         margin: 0;
+
         &:hover {
           color: #18fefe;
         }
       }
     }
+
     .title {
       color: #fff;
       font-size: 24px;
       line-height: 30px;
     }
+
     .sub-title {
       color: #808080;
       font-size: 12px;
+
       span:nth-child(1) {
         color: $green-color;
         margin-right: 2px;
       }
     }
+
+    .transit-informations-full {
+      height: calc(100vh - 164px) !important;
+    }
+
     .transit-informations {
       position: relative;
       width: 260px;
       height: calc(100vh - 430px);
+
       .information-scroll-container {
         width: 190px;
         height: 100%;
         overflow: auto;
       }
+
       .transit-statistics {
         position: absolute;
         right: 0;
@@ -268,6 +292,7 @@ $green-color: #18fefe;
     }
   }
 }
+
 .mask {
   position: absolute;
   top: 0;

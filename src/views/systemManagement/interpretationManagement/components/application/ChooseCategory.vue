@@ -75,7 +75,7 @@
               ></el-option>
             </el-select>
           </el-form-item>
-          <el-form-item label="相关分系统">
+          <el-form-item label="相关分系统" required>
             <el-select
               multiple
               :value="relatedSystemArr"
