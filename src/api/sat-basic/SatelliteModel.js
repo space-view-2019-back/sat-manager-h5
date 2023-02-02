@@ -217,4 +217,12 @@ export default {
   getAuthSatelliteList () {
     return axios.get(`${urlPath}/sat-basic/satellite/getAuthSatelliteList`)
   },
+  /**
+   * 获取枚举配置
+  */
+  getSatelliteValue (enumKey) {
+    return axios.post(`${urlPath}/sat-basic/enums/getValue`, {
+      enumKey,
+    })
+  },
 }

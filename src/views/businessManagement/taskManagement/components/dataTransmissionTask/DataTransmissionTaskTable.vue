@@ -135,6 +135,7 @@ import TaskEditDialog from './TaskEditDialog'
 import DataTransmissionTaskModel from 'api/sat-basic/DataTransmissionTaskModel'
 import authMixin from '@/mixins/authMixin'
 import heightMinix from 'utils/heightMinix'
+import SatelliteModel from 'api/sat-basic/SatelliteModel'
 
 export default {
   mixins: [authMixin, heightMinix],
@@ -160,8 +161,12 @@ export default {
           total: 0,
           current: 1
         }
-      }
+      },
+      satelliteIdSecondMaps: null,
     }
+  },
+  created () {
+    this.getSatelliteValue()
   },
   async mounted () {
     await this.getDataTransmissionTasksPaging(1)
@@ -173,6 +178,12 @@ export default {
     this.$EventBus.$off('refreshDataTransmissionTaskTable')
   },
   methods: {
+    async getSatelliteValue () {
+      const promise = await SatelliteModel.getSatelliteValue('FIX_TRANS_DATA_TIME_LIST')
+      if (promise?.data?.status) {
+        this.satelliteIdSecondMaps = JSON.parse(promise.data.info)
+      }
+    },
     async getDataTransmissionTasksPaging (current) {
       this.table.page.current = current
       const satelliteId = this.satellite.id
@@ -207,17 +218,6 @@ export default {
     showDetailDialog (task) {
       this.$refs.detailDialog.showDialog(task)
     },
-    /**
-     * 计算接受率（实际文件大小/预计文件大小）
-     */
-    getAcceptanceRate (task) {
-      if (task.datFileSize && task.scheduledDuration && task.codeRate) {
-        let scheduledFileSize = task.scheduledDuration * task.codeRate * 0.125
-        let fileRate = task.datFileSize / 1024 / 1024 / scheduledFileSize
-        return `${(fileRate * 100).toFixed(2)}%`
-      }
-      return '暂无'
-    }
   },
   computed: {
     ...mapState({
@@ -230,6 +230,26 @@ export default {
 
       let routerViewContainer = this.innerHeight
       return routerViewContainer - this.defaultPageHeight
+    },
+    /**
+     * 计算接受率（实际文件大小/预计文件大小）
+     */
+    getAcceptanceRate () {
+      return (task) => {
+        let satelliteId = this.satellite.id
+        let second = 0
+        if (this.satelliteIdSecondMaps) {
+          second = this.satelliteIdSecondMaps[satelliteId]
+          second = second ? second : 0
+        }
+        if (task.datFileSize && (task.scheduledDuration - second) && task.codeRate) {
+          let scheduledFileSize = task.scheduledDuration * task.codeRate * 0.125
+          let fileRate = task.datFileSize / 1024 / 1024 / scheduledFileSize
+          let fileRateCorrect = fileRate > 1 ? 1 : fileRate
+          return `${(fileRateCorrect * 100).toFixed(2)}%`
+        }
+        return '暂无'
+      }
     }
   },
   watch: {
