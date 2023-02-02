@@ -116,8 +116,10 @@ export default {
     onParamSelectAll (selection) {
       /* 先从已选参数中找到当前包的已选参数，全部剔除 */
       let pkgNodeIndex = this.selectedParamsTree.findIndex(e => e.label === this.selectedPackageName)
-      this.selectedParamsTree.splice(pkgNodeIndex, 1)
-      this.refreshSelectedParams()
+      if (pkgNodeIndex > -1) {
+        this.selectedParamsTree.splice(pkgNodeIndex, 1)
+        this.refreshSelectedParams()
+      }
 
       /* 若是全选，则全部勾选 */
       if (selection.length) {
