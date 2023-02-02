@@ -242,8 +242,8 @@ export default {
           second = this.satelliteIdSecondMaps[satelliteId]
           second = second ? second : 0
         }
-        if (task.datFileSize && (task.scheduledDuration - second) && task.codeRate) {
-          let scheduledFileSize = task.scheduledDuration * task.codeRate * 0.125
+        if (task.datFileSize && task.scheduledDuration && task.codeRate) {
+          let scheduledFileSize = (task.scheduledDuration - second) * task.codeRate * 0.125
           let fileRate = task.datFileSize / 1024 / 1024 / scheduledFileSize
           let fileRateCorrect = fileRate > 1 ? 1 : fileRate
           return `${(fileRateCorrect * 100).toFixed(2)}%`
