@@ -57,7 +57,7 @@ export default {
   data () {
     return {
       enums: enums,
-      defaultPageHeight: 225,
+      defaultPageHeight: 227,
       path: '/'
     }
   },
@@ -71,7 +71,7 @@ export default {
 
     // 获取pager-header的高度
     onPageHeaderHeightChange (height) {
-      this.defaultPageHeight = height + 225
+      this.defaultPageHeight = height + 227
     }
   },
   computed: {
@@ -95,8 +95,8 @@ export default {
 
 .condition-bar {
   width: 100%;
-  height: 8vh;
-  max-height: 100px;
+  height: 76px;
+  max-height: 78px;
 }
 
 .display-container {
