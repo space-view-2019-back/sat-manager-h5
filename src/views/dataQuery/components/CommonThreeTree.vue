@@ -191,13 +191,15 @@ export default {
     setIsSatelite(data, label) {
       data.forEach((item) => {
         if (label) {
-          item.satelliteName = item.satelliteName ? `${item.satelliteName}/${label}/${item.label}` : `${label}/${item.label}`
+          item.satelliteName = item.satelliteName
+            ? `${item.satelliteName}/${label}/${item.label}`
+            : `${label}/${item.label}`
         }
         if (item.children.length) {
           if (this.isSatelliteId) {
             item.disabled = true
           }
-          this.setIsSatelite(item.children,  item.satelliteName || item.label)
+          this.setIsSatelite(item.children, item.satelliteName || item.label)
         } else {
           item.isSatelite = true
         }
@@ -236,13 +238,10 @@ export default {
       this.satelliteId = keys
       const res = await BasicModel[this.lazyLoadingApi](keys)
       const { info } = res.data
-
       //   // 设置完整的树
-      this.setTreeAll(info, nodes)
+      this.checkData = this.setTreeAll(info, nodes)
 
-      this.getSelectedLeafKeys(info, this.selectedLeafKeys)
-      this.checkData.push(...info)
-      // })
+      this.getSelectedLeafKeys(this.checkData, this.selectedLeafKeys)
     },
 
     /**
@@ -266,6 +265,7 @@ export default {
     },
     // 设置完整的树形数据结构
     setTreeAll(info, nodes) {
+      let children = []
       const setChildren = (data, nodes) => {
         data.forEach((item) => {
           const currentNode = nodes.find((n) => n.id === item.id) || {}
@@ -274,7 +274,7 @@ export default {
             setChildren(item.children, nodes)
           }
           if (currentNode.id) {
-            const children = JSON.parse(JSON.stringify(info))
+            children = JSON.parse(JSON.stringify(info))
             this.setChildrenId(
               children,
               item.subId,
@@ -288,6 +288,7 @@ export default {
       const treeAll = JSON.parse(JSON.stringify(this.treeData))
       setChildren(treeAll, nodes)
       this.treeAll = treeAll
+      return children
     },
 
     setChildrenId(data, id, label, satelliteName) {
@@ -296,7 +297,8 @@ export default {
           this.setChildrenId(item.children, id, label, satelliteName)
         } else if (item.id.length < 20) {
           item.tagName = `${label}_${item.id}`
-          item.id = `PAR_${id}_${item.id}`
+          let newId = id.replace('SAT_', '')
+          item.id = `PAR_${newId}_${item.id}`
           item.satelliteName = satelliteName
         }
       })

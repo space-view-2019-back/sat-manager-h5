@@ -12,6 +12,7 @@
             :timeRange="timeRange"
             label="未分组"
             :isResult="true"
+            :localStorageKey="localStorageKey"
             dkey="default"
           />
         </div>
@@ -23,6 +24,7 @@
             :search="search"
             :selected-params="item.data"
             :label="item.label"
+            :localStorageKey="localStorageKey"
           />
         </div>
       </div>
@@ -38,10 +40,11 @@ import BaiscModel from 'api/sat-ait/BaiscModel'
 import heightMinix from 'utils/heightMinix'
 import { echartsDefaultColor } from 'utils/colorUtil'
 import globalFunction from 'utils/globalFunction'
+import { nameComponentMaps, InOrbitComponentMaps } from '../config/nameComponentMaps'
 
 export default {
   mixins: [heightMinix],
-  props: ['defaultPageHeight', 'timeRange'],
+  props: ['defaultPageHeight', 'timeRange', 'selected', 'localStorageKey'],
   data() {
     return {
       chart: {
@@ -80,6 +83,7 @@ export default {
   methods: {
     setEvents() {
       this.$EventBus.$on('onParamChartQuery', (search) => {
+        console.log('onParamChartQuery')
         this.isRequest = true
         this.search = search
         this.$store.commit('dataQuery/SET_SHOW_CHAR', true)
@@ -89,6 +93,7 @@ export default {
         })
       })
       this.$EventBus.$on('onEchartsReset', () => {
+        console.log('onEchartsReset')
         this.$nextTick(() => {
           this.initChart()
           this.isRequest = false
@@ -99,7 +104,7 @@ export default {
       // 分组展示
       this.$EventBus.$on('onShowGroupingList', () => {
         this.$store.commit('dataQuery/SET_SHOW_CHAR', false)
-        this.chartGroupList = JSON.parse(localStorage.getItem('groupingData')) || []
+        this.chartGroupList = this.getGroupingData()
       })
 
       // 参数列表
@@ -131,7 +136,8 @@ export default {
           align: 'right',
           selector: [
             {
-              type: 'all or inverse',
+              type: 'all',
+              // 可以是任意你喜欢的 title
               title: '全选',
             },
             {
@@ -196,7 +202,7 @@ export default {
       let selectedParamIds = []
       let paramIdParamMap = {}
       let colorIndex = 0
-      const paramListConfig = JSON.parse(localStorage.getItem('paramListConfig')) || []
+      const paramListConfig = this.getParamListConfig()
       this.search.checkTreeNode.forEach((param) => {
         if (colorIndex > 8) {
           colorIndex = 0
@@ -206,7 +212,7 @@ export default {
 
         selectedParamIds.push(param.id)
         paramIdParamMap[param.id] = param
-        if (!config.isShow) {
+        if (config.isShow === false) {
           option.legend.selected[param.tagName] = false
         }
         option.series.push({
@@ -241,12 +247,21 @@ export default {
     },
 
     setEchartsEvents() {
-      this.chart.obj.off('legendselectchanged') //解决重复触发
+      this.chart.obj.off('legendSelectchanged') //解决重复触发
+      this.chart.obj.off('legendinverseselect') //解决重复触发
+      this.chart.obj.off('legendselectall') //解决重复触发
       this.chart.obj.on('legendSelectchanged', (params) => {
+        console.log('legendSelectchanged')
         this.setSelected(params)
       })
 
       this.chart.obj.on('legendinverseselect', (params) => {
+        console.log('legendinverseselect')
+        this.setSelected(params)
+      })
+
+      this.chart.obj.on('legendselectall', (params) => {
+        console.log('legendselectall')
         this.setSelected(params)
       })
     },
@@ -272,6 +287,8 @@ export default {
      * 查询数据
      */
     queryByCondition: globalFunction.debounce(async function () {
+      console.log(888)
+
       const query = {
         paramCodeList: this.search.checkTreeNode.map((n) => n.id),
         flag: this.search.frameType,
@@ -348,6 +365,12 @@ export default {
       }
       this.chartVisible = true
     },
+    getGroupingData() {
+      return JSON.parse(localStorage.getItem(this.localStorageKey.groupingData) || '[]')
+    },
+    getParamListConfig() {
+      return JSON.parse(localStorage.getItem(this.localStorageKey.paramListConfig)) || []
+    },
   },
   computed: {
     ...mapState({
@@ -356,6 +379,12 @@ export default {
       displayType: (state) => state.dataQuery.displayType,
       showChart: (state) => state.dataQuery.showChart,
     }),
+    localStorageKey() {
+      if (this.selected.isInOrbit) {
+        return InOrbitComponentMaps[this.selected.name].localStorageKey
+      }
+      return nameComponentMaps[this.selected.name].localStorageKey
+    },
     checkStyle() {
       return {
         height: this.defaultPageHeight + 'px',
@@ -378,8 +407,10 @@ export default {
     },
     timeRange: {
       handler: function () {
-        this.initChart()
-        this.queryByCondition()
+        if (this.displayType === 'chart') {
+          this.initChart()
+          this.queryByCondition()
+        }
       },
       deep: true,
     },

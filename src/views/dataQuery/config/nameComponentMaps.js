@@ -80,6 +80,10 @@ export const nameComponentMaps = {
       },
     ],
     tableComponentName: 'ParamTable',
+    localStorageKey: {
+      groupingData: 'groupingData',
+      paramListConfig: 'paramListConfig',
+    }
   },
   指令查询: {
     id: 2,
@@ -289,6 +293,7 @@ export const nameComponentMaps = {
     telemeterApi: 'getParamsList',
     tableComponentName: 'OrderRelevanceTable',
   },
+
 }
 
 // 在轨数据
@@ -305,9 +310,11 @@ export const InOrbitComponentMaps = {
     isShowTelemetryType: true, // 实时/延时
     isShowAssociatedInstruction: true, // 关联指令信息
     isShowQuery: true, // 查询
+    paramsCanBeNull: false, //查询参数是否可为空
     isShowChartQuery: true, // 曲线查询
     isLazyLoading: true,
-    lazyLoadingApi: 'queryAuthedParamGroup',
+    // lazyLoadingApi: 'queryAuthedParamGroup',
+    lazyLoadingApi: 'getComParamTree',
     isShowExport: true, // 数据导出
     exportConfig: [
       {
@@ -360,6 +367,10 @@ export const InOrbitComponentMaps = {
       },
     ],
     tableComponentName: 'ParamTable',
+    localStorageKey: {
+      groupingData: 'inOrbitGroupingData',
+      paramListConfig: 'inOrbitParamListConfig',
+    },
   },
   指令查询: {
     id: 2,
@@ -552,5 +563,19 @@ export const InOrbitComponentMaps = {
     isLazyLoading: true,
     lazyLoadingApi: 'getParamsList',
     tableComponentName: 'ParamAssociationTable',
+  },
+  指令关联查询: {
+    id: 6,
+    name: '指令关联查询',
+    abbrName: '指令',
+    isShowSatellite: true, // 型号卫星
+    isShowCommonSelect: true, // 公用选择器
+    isShowTime: true, // 入库时间
+    isShowTelemetryType: false, // 实时/延时
+    isShowQuery: true, // 查询
+    isShowExport: true, // 数据导出
+    lazyLoadingApi: 'getCmdList',
+    telemeterApi: 'getParamsList',
+    tableComponentName: 'OrderRelevanceTable',
   },
 }

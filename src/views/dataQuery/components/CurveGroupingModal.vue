@@ -79,19 +79,27 @@ export default {
       type: Boolean,
       default: false,
     },
-  },
-  data() {
-    const groupingData = JSON.parse(localStorage.getItem('groupingData') || '[]') || [
-      {
-        value: '分组1',
-        label: '分组1',
-        data: [],
+    selected: {
+      type: Object,
+      default: () => {
+        return {
+          className: '数据查询',
+          name: '参数关联',
+          isInOrbit: false,
+        }
       },
-    ]
+    },
+    localStorageKey: {
+      type: Object,
+      default: () => ({}),
+    },
+  },
+  created() {},
+  data() {
     return {
       dialogVisible: false,
       currentGrouping: '',
-      groupingData,
+      groupingData: [],
       value: [],
       filterText: '',
       data: [],
@@ -200,7 +208,10 @@ export default {
     },
     // 保存数据
     saveOptions() {
-      localStorage.setItem('groupingData', JSON.stringify(this.groupingData))
+      localStorage.setItem(
+        this.localStorageKey.groupingData,
+        JSON.stringify(this.groupingData)
+      )
     },
     handleNodeClick(data) {
       console.log(data)
@@ -214,7 +225,19 @@ export default {
     visible() {
       this.dialogVisible = this.visible
       if (this.visible) {
-        this.groupingData = JSON.parse(localStorage.getItem('groupingData') || '[]')
+        const defaultData = [
+          {
+            value: '分组1',
+            label: '分组1',
+            data: [],
+          },
+        ]
+        this.groupingData = JSON.parse(
+          localStorage.getItem(this.localStorageKey.groupingData) || '[]'
+        )
+        if (!this.groupingData.length) {
+          this.groupingData = defaultData
+        }
       }
     },
     dialogVisible() {

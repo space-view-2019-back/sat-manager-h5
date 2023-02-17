@@ -9,6 +9,7 @@ export default {
     paramListVisible: false,
     currentChartsLabel: '',
     showChart: true,
+    showChartMask: false,
   },
   mutations: {
     SET_SATELLITE_IDS: (state, value) => {
@@ -30,8 +31,10 @@ export default {
       state.currentChartsLabel = label
     },
     SET_SHOW_CHAR: (state, show) => {
-      console.log(show, 'show');
       state.showChart = show
+    },
+    SET_SHOW_CHART_MASK: (state, show) => {
+      state.showChartMask = show
     }
   },
   actions: {

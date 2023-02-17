@@ -85,13 +85,23 @@
       v-show="displayType === 'chart'"
       class="chart"
       :style="{ height: getCurveTableHeight + 'px ' }"
+      :class="{ chartMask: showChartMask }"
     >
       <!-- 曲线分组窗口 -->
-      <CurveGroupingModal :visible.sync="curveGroupingVisible" />
+      <CurveGroupingModal
+        :visible.sync="curveGroupingVisible"
+        :selected="selected"
+        :localStorageKey="localStorageKey"
+      />
 
-      <ParamQueryChart :defaultPageHeight="getCurveTableHeight" :timeRange="timeRange" />
+      <ParamQueryChart
+        :defaultPageHeight="getCurveTableHeight"
+        :timeRange="timeRange"
+        :selected="selected"
+        :localStorageKey="localStorageKey"
+      />
     </div>
-    <ParamListTable :paramListVisible="paramListVisible" />
+    <ParamListTable :paramListVisible="paramListVisible" :selected="selected" />
   </div>
 </template>
 
@@ -106,6 +116,7 @@ import dateUtil from 'utils/dateUtil'
 import ParamQueryChart from './ParamQueryChart'
 import ParamDataModel from 'api/sat-telemetry/ParamDataModel'
 import ParamListTable from './ParamListTable'
+import { nameComponentMaps, InOrbitComponentMaps } from '../config/nameComponentMaps'
 
 export default {
   components: {
@@ -122,6 +133,7 @@ export default {
         return {
           className: '数据查询',
           name: '参数关联',
+          isInOrbit: false,
         }
       },
     },
@@ -252,6 +264,9 @@ export default {
         let current = this.search.checkTreeNode.find((node) => node.value === item.code)
         return current
       })
+      const isNull = (str) => {
+        return str !== 'undefined (undefined)' || str !== ''
+      }
       nodes.forEach((node, index) => {
         cols.push({
           title: node?.label,
@@ -275,11 +290,7 @@ export default {
                   value = stmValue
                 }
               }
-              value =
-                value !== 'undefined (undefined)' && stmBin && stmValue && value
-                  ? value
-                  : '/'
-
+              value = isNull(value) && isNull(stmBin) && isNull(stmValue) ? value : '/'
               return <div>{value}</div>
             },
           },
@@ -493,16 +504,25 @@ export default {
       let res
       // 在轨
       if (this.selected.isInOrbit) {
+        // const query = {
+        //   satelliteId: '9',
+        //   paramIds: this.search.selectedKeys.map((n) => n.id),
+        //   searchTimeRange: [this.search.startTime, this.search.endTime],
+        //   timeType: 2,
+        //   paramType: 1,
+        //   showInstructionInfo: this.search.associatedIns,
+        //   accurateSatelliteTime: this.search.accurate,
+        // }
+        // res = await ParamDataModel.queryTable(query)
         const query = {
-          satelliteId: '9',
-          paramIds: this.search.selectedKeys.map((n) => n.id),
-          searchTimeRange: [this.search.startTime, this.search.endTime],
-          timeType: 2,
-          paramType: 1,
+          paramCodeList: this.search.selectedKeys,
+          startTime: this.search.startTime,
+          endTime: this.search.endTime,
+          flag: this.search.frameType,
           showInstructionInfo: this.search.associatedIns,
           accurateSatelliteTime: this.search.accurate,
         }
-        res = await ParamDataModel.queryTable(query)
+        res = await aitBisesModel.getListForTable(query)
       } else {
         const query = {
           paramCodeList: this.search.selectedKeys,
@@ -570,15 +590,22 @@ export default {
     },
   },
   computed: {
+    ...mapState({
+      displayType: (state) => state.dataQuery.displayType,
+      showChartMask: (state) => state.dataQuery.showChartMask,
+    }),
     getCurveTableHeight() {
       if (this.paramListVisible) {
         return this.height - 230
       }
       return this.height
     },
-    ...mapState({
-      displayType: (state) => state.dataQuery.displayType,
-    }),
+    localStorageKey() {
+      if (this.selected.isInOrbit) {
+        return InOrbitComponentMaps[this.selected.name].localStorageKey
+      }
+      return nameComponentMaps[this.selected.name].localStorageKey
+    },
   },
 }
 </script>
@@ -729,6 +756,20 @@ export default {
         margin-left: 10px;
       }
     }
+  }
+}
+
+.chartMask {
+  position: relative;
+  &::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 10;
+    background-color: rgba(255, 255, 255, 0.432);
   }
 }
 </style>

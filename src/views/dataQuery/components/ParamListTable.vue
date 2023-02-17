@@ -31,14 +31,12 @@
             type="color"
             name="bgColor"
             :value="scope.row.color"
+            @click="showMask"
             @change="colorChange($event, scope.row)"
           />
         </template>
       </el-table-column>
-      <el-table-column
-        prop="satelliteName"
-        label="星座卫星"
-      ></el-table-column>
+      <el-table-column prop="satelliteName" label="星座卫星"></el-table-column>
       <el-table-column prop="value" label="参数代号"></el-table-column>
       <el-table-column prop="label" label="参数名称"></el-table-column>
       <el-table-column prop="targetValue" label="当前值" width="120"></el-table-column>
@@ -69,10 +67,21 @@
 import { echartsDefaultColor } from 'utils/colorUtil'
 import arrayUtil from 'utils/arrayUtil'
 import { mapState } from 'vuex'
+import { nameComponentMaps, InOrbitComponentMaps } from '../config/nameComponentMaps'
 
 export default {
   props: {
     paramListVisible: Boolean,
+    selected: {
+      type: Object,
+      default: () => {
+        return {
+          className: '数据查询',
+          name: '数据查询',
+          isInOrbit: false,
+        }
+      },
+    },
   },
   data() {
     return {
@@ -84,14 +93,33 @@ export default {
     }
   },
   methods: {
+    getGroupingData() {
+      return JSON.parse(localStorage.getItem(this.localStorageKey.groupingData) || '[]')
+    },
+    getParamListConfig() {
+      return JSON.parse(localStorage.getItem(this.localStorageKey.paramListConfig)) || []
+    },
+    setGroupingData(chartGroupList) {
+      localStorage.setItem(
+        this.localStorageKey.groupingData,
+        JSON.stringify(chartGroupList)
+      )
+    },
+    setParamListConfig(data) {
+      localStorage.setItem(this.localStorageKey.paramListConfig, JSON.stringify(data))
+    },
+
     handleSelectionChange(val) {
       this.multipleSelection = val
+    },
+    showMask() {
+      this.$store.commit('dataQuery/SET_SHOW_CHART_MASK', true)
     },
     // 颜色选择
     colorChange(e, row) {
       const color = e.target.value
       row.color = color
-      const paramListConfig = JSON.parse(localStorage.getItem('paramListConfig')) || []
+      const paramListConfig = this.getParamListConfig()
       const param = paramListConfig.find((item) => item.id === row.id)
       if (param) {
         param.color = color
@@ -100,6 +128,7 @@ export default {
       }
       // 缓存颜色
       this.save(paramListConfig)
+      this.$store.commit('dataQuery/SET_SHOW_CHART_MASK', false)
     },
     setCheckedAll() {
       const checkedCount = this.tableData
@@ -112,31 +141,31 @@ export default {
     showParam(row) {
       this.setCheckedAll()
       this.tableData.some((item) => item.isShow)
-      const paramListConfig = JSON.parse(localStorage.getItem('paramListConfig') || '[]')
-      const chartGroupList = JSON.parse(localStorage.getItem('groupingData') || '[]')
+      const paramListConfig = this.getParamListConfig()
+      const chartGroupList = this.getGroupingData()
       const param = paramListConfig.find((item) => item.id === row.id)
       if (param) {
         param.isShow = row.isShow
       } else {
         paramListConfig.push({ id: row.id, isShow: row.isShow })
       }
-      
+
       this.save(paramListConfig)
-      chartGroupList.forEach(item => {
-        item.checkNodes.forEach(node => {
+      chartGroupList.forEach((item) => {
+        item.checkNodes.forEach((node) => {
           if (row.id === node.id) {
             node.isShow = row.isShow
           }
         })
       })
-      localStorage.setItem('groupingData', JSON.stringify(chartGroupList))
+      this.setGroupingData(chartGroupList)
       if (!this.showChart) {
         this.init({ checkTreeNode: this.checkNodes })
       }
     },
     showParamAll() {
       this.isIndeterminate = false
-      const paramListConfig = JSON.parse(localStorage.getItem('paramListConfig') || '[]')
+      const paramListConfig = this.getParamListConfig()
       this.tableData.forEach((item) => {
         item.isShow = this.isCheckedAll
         const param = paramListConfig.find((n) => n.id === item.id)
@@ -149,7 +178,7 @@ export default {
       this.save(paramListConfig)
     },
     save(data) {
-      localStorage.setItem('paramListConfig', JSON.stringify(data))
+      this.setParamListConfig(data)
       this.$EventBus.$emit('onEchartsReset')
     },
     // 获取节点树上的node
@@ -171,7 +200,7 @@ export default {
 
     // 生成数据
     setGrouping(row) {
-      const groupingData = JSON.parse(localStorage.getItem('groupingData') || '[]')
+      const groupingData = this.getGroupingData()
       groupingData.forEach((item) => {
         // 对应缓存数据中没有则增加
         if (row.grouping?.includes(item.value) && !item.checkedKeys?.includes(row.id)) {
@@ -205,7 +234,7 @@ export default {
         }
       })
 
-      localStorage.setItem('groupingData', JSON.stringify(groupingData))
+      this.setGroupingData(groupingData)
       this.$EventBus.$emit('onShowGroupingList')
     },
     /**
@@ -257,8 +286,8 @@ export default {
     init(search) {
       const dataArr = []
       let colorIndex = 0
-      const paramListConfig = JSON.parse(localStorage.getItem('paramListConfig') || '[]')
-      const groupingData = JSON.parse(localStorage.getItem('groupingData') || '[]')
+      const paramListConfig = this.getParamListConfig()
+      const groupingData = this.getGroupingData()
       const grouping = []
       this.groupingOptions = []
       groupingData.forEach((item) => {
@@ -330,7 +359,7 @@ export default {
       this.setCheckedAll()
     },
     paramListTableSave() {
-      const paramListConfig = JSON.parse(localStorage.getItem('paramListConfig') || '[]')
+      const paramListConfig = this.getParamListConfig()
       this.tableData.forEach((item) => {
         const param = paramListConfig.find((param) => param.id === item.id)
         if (param) {
@@ -362,7 +391,7 @@ export default {
 
     // 分组查看
     this.$EventBus.$on('onShowGroupingList', () => {
-      const chartGroupList = JSON.parse(localStorage.getItem('groupingData') || '[]')
+      const chartGroupList = this.getGroupingData()
 
       const checkNodes = chartGroupList
         .map((item) => item.checkNodes)
@@ -388,10 +417,16 @@ export default {
       currentChartsLabel: (state) => state.dataQuery.currentChartsLabel,
       showChart: (state) => state.dataQuery.showChart,
     }),
+    localStorageKey() {
+      if (this.selected.isInOrbit) {
+        return InOrbitComponentMaps[this.selected.name].localStorageKey
+      }
+      return nameComponentMaps[this.selected.name].localStorageKey
+    },
   },
   watch: {
     currentChartsLabel() {
-      const groupingData = JSON.parse(localStorage.getItem('groupingData') || '[]')
+      const groupingData = this.getGroupingData()
       const checkedKeys = groupingData.find(
         (item) => item.value === this.currentChartsLabel
       )?.checkedKeys
@@ -427,5 +462,6 @@ export default {
 .showTable {
   height: 250px;
   transition: all 0.5s;
+  overflow: visible;
 }
 </style>

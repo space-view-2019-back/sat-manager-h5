@@ -331,18 +331,10 @@ export default {
 
       if (this.selected.name === '参数查询') {
         this.search.checkTreeNode = this.$refs.commonThreeTreeRef.checkTreeNode
-        if (this.selected.isInOrbit) {
-          this.search.satelliteId = this.$refs.commonThreeTreeRef.getOldSatelliteId()
-          // this.selectedKeys = this.$refs.commonDoubleTreeRef.getAllLeafCheckedKeys()
-          // this.selectedKeys = [{ id: '1401213451648368640', label: 'BD001_有效通道数n' }, { id: '1401213513325608960', label: 'BD002_内部电压标志' }]
-        } else {
-          this.search.satelliteId = this.$refs.commonThreeTreeRef.getOldSatelliteId()
-          this.selectedKeys = this.$refs.commonThreeTreeRef.getAllLeafCheckedKeys()
-          this.$EventBus.$emit(
-            'onQueryTree',
-            this.$refs.commonThreeTreeRef.getTreeQuery()
-          )
-        }
+
+        this.search.satelliteId = this.$refs.commonThreeTreeRef.getOldSatelliteId()
+        this.selectedKeys = this.$refs.commonThreeTreeRef.getAllLeafCheckedKeys()
+        this.$EventBus.$emit('onQueryTree', this.$refs.commonThreeTreeRef.getTreeQuery())
       } else if (this.selected.name === '参数关联查询') {
         let [mainGuidList, subGuidList] =
           this.$refs.DoubleTreeMainKeyRef.getMainGuidListAndSubGuidList()
@@ -361,6 +353,8 @@ export default {
     checkSearchCondition() {
       let paramsCanBeNull = this.componentMaps[this.selected.name].paramsCanBeNull
       if (!paramsCanBeNull && !this.selectedKeys.length && !this.isOrderRelationSearch) {
+        console.log(paramsCanBeNull, this.selectedKeys, this.isOrderRelationSearch)
+        console.log(1)
         this.$toastUtil.showMessage('未选择待查询参数!', 'error')
         return false
       }
@@ -368,6 +362,7 @@ export default {
       // 收集卫星唯一ID
       if (this.componentMaps[this.selected.name]?.isSatelliteId) {
         if (!this.search.satelliteId) {
+          console.log(2)
           this.$toastUtil.showMessage('未选择待查询参数!', 'error')
           return false
         }
@@ -382,7 +377,7 @@ export default {
         return false
       }
 
-      // 指令关联查询判断条件
+      //
       if (this.isOrderRelationSearch && !this.orderTree.orderTree.length) {
         if (!this.orderTree.orderTree.length && !this.orderTree.telemeterTree.length) {
           this.$toastUtil.showMessage('未选择明确的指令参数!', 'error')
@@ -417,8 +412,8 @@ export default {
       this.search.isInOrbit = this.selected.isInOrbit
       this.search.selectedKeys = [...this.selectedKeys]
       this.search.orderTree = JSON.parse(JSON.stringify(this.orderTree))
-      console.log(this.search)
       /* 列过滤所需的options */
+      store.commit('dataQuery/SET_DISPLAY_TYPE', 'table')
       this.$EventBus.$emit('onParamTableQuery', this.search)
     },
     /**

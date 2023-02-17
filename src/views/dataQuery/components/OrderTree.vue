@@ -4,7 +4,7 @@
     <div class="select-containers">
       <!-- 指令选择 -->
 
-      <div class="satellite-select tree-select" :class="{ hideBoder: rightHide }">
+      <div class="satellite-select tree-select" :class="{ hideBorder: rightHide }">
         <div class="title" v-if="!rightHide">
           <el-checkbox
             :indeterminate="isIndeterminate"
@@ -157,6 +157,7 @@ export default {
       data.forEach((item) => {
         this.keysAll.push(item.id)
         item.isSatelite = true
+        item.disabled = true
         if (item.children?.length) {
           this.setIsSatelite(item.children)
         }
@@ -197,12 +198,14 @@ export default {
           this.setIsSatelite(info)
           this.treeAll = JSON.parse(JSON.stringify(info))
           this.keysAll = [...new Set(this.keysAll)]
+          this.leafKeys = this.getTreeLeafKeys(this.treeAll)
           return resolve(info)
         }
       }
       /* 点击卫星叶子节点 */
-      console.log(node.data, 'node.data')
       if (!node.data?.children?.length && node.data.isSatelite) {
+        console.log(node)
+        node.data.disabled = false
         try {
           let query = node.data.id
           if (this.lazyLoadingApi === 'getComParamTree') {
@@ -221,6 +224,8 @@ export default {
               }
             })
             this.selectedLeafKeys = this.getTreeLeafKeys(this.checkData)
+            this.checkedSum = this.selectedLeafKeys.length
+            this.leafKeys = this.getTreeLeafKeys(this.treeAll)
             return resolve(info)
           }
         } catch (error) {
@@ -242,7 +247,6 @@ export default {
      * 懒加载勾选事件
      */
     handleLazyCheck(data, checked) {
-      console.log(data, checked, 'checkedchecked')
       if (data.isSatelite || data.sateliteId !== this.oldSatelliteId) {
         // 如果点击的是卫星 或 不同卫星
         this.$refs.lazyTree.setCheckedKeys([])
@@ -253,6 +257,7 @@ export default {
       // 设置选中的节点
       this.checkData = this.getCheckedTree(this.treeAll, checked.checkedKeys)
       this.selectedLeafKeys = this.getTreeLeafKeys(this.checkData)
+      this.checkedSum = this.selectedLeafKeys.length
     },
     /**
      * 卫星全选事件
@@ -414,7 +419,7 @@ export default {
         }
       }
     }
-    .hideBoder {
+    .hideBorder {
       border: 0;
     }
     .satellite-result {

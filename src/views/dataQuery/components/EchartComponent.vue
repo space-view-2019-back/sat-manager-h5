@@ -40,6 +40,10 @@ export default {
       type: Boolean,
       default: false,
     },
+    localStorageKey: {
+      type: Object,
+      default: () => ({}),
+    },
   },
   data() {
     return {
@@ -138,7 +142,7 @@ export default {
           align: 'right',
           selector: [
             {
-              type: 'all or inverse',
+              type: 'all',
               title: '全选',
             },
             {
@@ -192,8 +196,8 @@ export default {
 
       let selectedParamIds = []
       let paramIdParamMap = {}
-      const paramListConfig = JSON.parse(localStorage.getItem('paramListConfig')) || []
-      const chartGroupList = JSON.parse(localStorage.getItem('groupingData')) || []
+      const paramListConfig = this.getParamListConfig()
+      const chartGroupList = this.getGroupingData()
 
       let colorIndex = 0
 
@@ -208,18 +212,25 @@ export default {
 
         const config = paramListConfig.find((item) => item.id === param.id) || {}
         const color = config.color || colors[colorIndex]
-        let hide = !config.isShow
-        if (!hide) {
-          chartGroupList.forEach((item) => {
-            if (item.value === this.label) {
-              item.checkNodes.find((node) => {
-                if (node.id === param.id) {
-                  hide = node.isShow === false ? true : false
+        // 全部关闭时
+        let hide = config.isShow === false
+        // 是否有特定开打的
+        chartGroupList.forEach((item) => {
+          if (item.value === this.label) {
+            item.checkNodes.find((node) => {
+              console.log()
+              if (node.id === param.id) {
+                if (node.isShow === true) {
+                  hide = false
                 }
-              })
-            }
-          })
-        }
+                if (node.isShow === false) {
+                  hide = true
+                }
+                return true
+              }
+            })
+          }
+        })
 
         selectedParamIds.push(param.id)
         paramIdParamMap[param.id] = param
@@ -263,15 +274,20 @@ export default {
       this.chart.obj.on('legendinverseselect', (params) => {
         this.setSelected(params)
       })
+
+      this.chart.obj.on('legendselectall', (params) => {
+        this.setSelected(params)
+      })
     },
     setSelected(params) {
-      const paramListConfig = JSON.parse(localStorage.getItem('paramListConfig') || '[]')
+      const paramListConfig = this.getParamListConfig()
       const { selected } = params
       this.chart.obj.setOption({
         legend: { selected },
       })
       // 找到对应的数据
-      const chartGroupList = JSON.parse(localStorage.getItem('groupingData')) || []
+      const chartGroupList = this.getGroupingData()
+
       chartGroupList.find((item) => {
         if (item.value === this.label) {
           const keys = Object.keys(selected)
@@ -285,6 +301,7 @@ export default {
                       config.isShow = true
                     }
                   })
+                  this.setParamListConfig(paramListConfig)
                 }
                 return true
               }
@@ -299,14 +316,25 @@ export default {
           return true
         }
       })
+      this.setGroupingData(chartGroupList)
 
-      localStorage.setItem('groupingData', JSON.stringify(chartGroupList))
       this.$EventBus.$emit('onListTablesReset')
     },
+    setGroupingData(chartGroupList) {
+      localStorage.setItem(
+        this.localStorageKey.groupingData,
+        JSON.stringify(chartGroupList)
+      )
+    },
+    setParamListConfig(data) {
+      localStorage.setItem(this.localStorageKey.paramListConfig, JSON.stringify(data))
+    },
+
     /**
      * 查询表格数据
      */
     async queryByCondition() {
+      console.log(999);
       const query = {
         paramCodeList: this.checkTreeNode.map((n) => n.id),
         flag: this.search.frameType,
@@ -374,6 +402,12 @@ export default {
       this.chart.obj.setOption({
         series: series,
       })
+    },
+    getGroupingData() {
+      return JSON.parse(localStorage.getItem(this.localStorageKey.groupingData) || '[]')
+    },
+    getParamListConfig() {
+      return JSON.parse(localStorage.getItem(this.localStorageKey.paramListConfig)) || []
     },
   },
 }
