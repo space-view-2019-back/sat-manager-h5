@@ -16,7 +16,7 @@
         <span>{{ row.updateInfoDTO.updateTime || '-' }}</span>
       </template>
       <template #operate="{ row }">
-        <el-button type="text" @click="getInsDetails(row)" :loading="loading">
+        <el-button type="text" @click="getInsDetails(row)" :loading="row.loading">
           详情
         </el-button>
         <el-button type="text" @click="editInstruction(row)">编辑</el-button>
@@ -120,13 +120,14 @@ export default {
      * 获取指令详情
      */
     async getInsDetails(row) {
-      this.loading = true
+      this.$set(row, 'loading', true)
+      row.loading = true
       const promise = await InstructionGroupModel.getInsLogList(row.id)
       if (promise.data.status) {
         let logList = promise.data.info
         this.$EventBus.$emit('showInstructionDetails', row, logList)
       }
-      this.loading = false
+      this.$set(row, 'loading', false)
     },
     /**
      * 编辑指令
