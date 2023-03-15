@@ -16,6 +16,7 @@ import monitorCenter from './modules/monitorCenter'
 import imagingPlanning from './modules/imagingPlanning'
 import dataManagement from './modules/dataManagement'
 import flowManagement from './modules/flowManagement'
+import instructionManagement from './modules/instructionManagement'
 
 Vue.use(Vuex)
 
@@ -35,7 +36,8 @@ export default new Vuex.Store({
     monitorCenter,
     imagingPlanning,
     dataManagement,
-    flowManagement
+    flowManagement,
+    instructionManagement
   },
   getters
 })
