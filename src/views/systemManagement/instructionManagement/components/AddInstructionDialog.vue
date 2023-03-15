@@ -35,26 +35,26 @@
         <el-form-item label="星上代号" prop="fileCode" v-if="form.addType === 'single'">
           <el-input
             size="small"
-            v-model="form.fileCode"
+            v-model.trim="form.fileCode"
             placeholder="请输入星上代号"
           ></el-input>
         </el-form-item>
         <el-form-item label="指令代号" v-if="form.addType === 'single'">
           <el-input
             size="small"
-            v-model="form.code"
+            v-model.trim="form.code"
             placeholder="请输入指令代号"
           ></el-input>
         </el-form-item>
         <el-form-item label="指令名称" prop="name" v-if="form.addType === 'single'">
           <el-input
             size="small"
-            v-model="form.name"
+            v-model.trim="form.name"
             placeholder="请输入指令名称"
           ></el-input>
         </el-form-item>
         <el-form-item label="指令内容" prop="content" v-if="form.addType === 'single'">
-          <el-input v-model="form.content" type="textarea" :rows="6"></el-input>
+          <el-input v-model.trim="form.content" type="textarea" :rows="6"></el-input>
         </el-form-item>
         <!-- 批量添加 -->
         <el-form-item label="下载模板" v-if="form.addType === 'batch'">
@@ -110,6 +110,17 @@ import insMixins from '../mixins'
 export default {
   mixins: [insMixins],
   data() {
+    const checkInsContent = (_, value, callback) => {
+      if (!value) {
+        return callback(new Error('指令内容不能为空'))
+      }
+      const pattern = /^[a-zA-Z0-9]{1,}$/
+      if (pattern.test(value)) {
+        callback()
+      } else {
+        callback(new Error('指令内容必须是由字母或数字的一种或两种组成'))
+      }
+    }
     return {
       visible: false,
       form: {
@@ -132,7 +143,9 @@ export default {
         type: [{ required: true, message: '请选择指令类型', trigger: 'change' }],
         fileCode: [{ required: true, message: '请输入星上代号', trigger: 'blur' }],
         name: [{ required: true, message: '请输入指令名称', trigger: 'blur' }],
-        content: [{ required: true, message: '请输入指令内容', trigger: 'blur' }],
+        content: [
+          { required: true, validator: checkInsContent, trigger: ['blur', 'change'] },
+        ],
         fileList: [{ required: true, message: '文件不能为空', trigger: 'change' }],
       },
       loading: false,
@@ -179,6 +192,10 @@ export default {
             this.$message.success('添加成功')
             this.visible = false
             this.$EventBus.$emit('updateGroupByAddIns', this.form.groupId)
+            this.form = this.$options.data().form
+            this.$nextTick(() => {
+              this.$refs.form.clearValidate()
+            })
           }
           this.loading = false
         } else {
