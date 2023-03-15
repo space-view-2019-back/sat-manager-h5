@@ -115,7 +115,10 @@ export default {
         return callback(new Error('指令内容不能为空'))
       }
       const pattern = /^[a-zA-Z0-9]{1,}$/
-      if (pattern.test(value)) {
+      if (value.length % 2 !== 0) {
+        //长度为偶数
+        callback(new Error('指令长度必须为偶数'))
+      } else if (pattern.test(value)) {
         callback()
       } else {
         callback(new Error('指令内容必须是由字母或数字的一种或两种组成'))
