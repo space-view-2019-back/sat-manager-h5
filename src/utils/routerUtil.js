@@ -12,16 +12,20 @@ export const getRouterByName = (routerName) => {
  * 为权限路由异步添加组件
  */
 export const produceAsyncRouter = (routers) => {
+  const errorRouterIndexs = []
   routers.forEach((router, index) => {
     try {
       router.component = loadView(router.component)
     } catch (e) {
       console.log(`动态路由生成异常！原因：${e}`)
-      routers.splice(index, 1)
-      return
+      errorRouterIndexs.push(index)
     }
     if (arrayUtil.isNotEmpty(router.children)) {
       router.children = produceAsyncRouter(router.children)
+    }
+    if (errorRouterIndexs.length && index === routers.length - 1) {
+      // 过滤掉异常的路由
+      routers = routers.filter((_, i) => !errorRouterIndexs.includes(i))
     }
   })
   return routers
