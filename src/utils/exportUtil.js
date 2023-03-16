@@ -1,5 +1,5 @@
 export default {
-  exportExcel (data, res) {
+  exportExcel(data, res) {
     if (!data) {
       // 如果没有data数据就不进行操作
       return
@@ -7,7 +7,7 @@ export default {
 
     // 获取headers中的filename文件名
     let tempName = res.headers['file-name']
-    tempName = decodeURI(escape(tempName))
+    tempName = decodeURI(tempName)
     const blob = new Blob([data], { type: 'application/vnd.ms-excel' }) // 转换成二进制对象
     if ('download' in document.createElement('a')) {
       // 不是IE浏览器
@@ -23,5 +23,5 @@ export default {
     } else {
       window.navigator.msSaveBlob(blob, tempName)
     }
-  }
+  },
 }

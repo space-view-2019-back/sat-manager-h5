@@ -1,0 +1,372 @@
+<template>
+  <div class="add-instruction-container">
+    <el-dialog title="添加指令" :visible.sync="visible">
+      <el-form :model="form" :rules="rules" ref="form" label-width="100px">
+        <el-form-item label="添加方式" prop="addType">
+          <el-radio-group v-model="form.addType" size="small">
+            <el-radio label="single" border>单个添加</el-radio>
+            <el-radio label="batch" border>批量添加</el-radio>
+          </el-radio-group>
+        </el-form-item>
+        <!-- 单个添加 -->
+        <el-form-item label="指令分组" prop="groupId" v-if="form.addType === 'single'">
+          <el-select
+            size="small"
+            v-model="form.groupId"
+            placeholder="请选择指令分组"
+            filterable
+          >
+            <el-option
+              v-for="item in groupList"
+              :label="item.groupInfo"
+              :value="item.id"
+              :key="item.id"
+            ></el-option>
+          </el-select>
+        </el-form-item>
+        <el-form-item label="指令类型" prop="type" v-if="form.addType === 'single'">
+          <el-select size="small" v-model="form.type" placeholder="请选择指令类型">
+            <el-option label="直接指令" :value="1"></el-option>
+            <el-option label="间接指令" :value="2"></el-option>
+            <el-option label="程控指令块" :value="3"></el-option>
+            <el-option label="程控数据块" :value="4"></el-option>
+          </el-select>
+        </el-form-item>
+        <el-form-item label="星上代号" prop="fileCode" v-if="form.addType === 'single'">
+          <el-input
+            size="small"
+            v-model.trim="form.fileCode"
+            placeholder="请输入星上代号"
+          ></el-input>
+        </el-form-item>
+        <el-form-item label="指令代号" v-if="form.addType === 'single'">
+          <el-input
+            size="small"
+            v-model.trim="form.code"
+            placeholder="请输入指令代号"
+          ></el-input>
+        </el-form-item>
+        <el-form-item label="指令名称" prop="name" v-if="form.addType === 'single'">
+          <el-input
+            size="small"
+            v-model.trim="form.name"
+            placeholder="请输入指令名称"
+          ></el-input>
+        </el-form-item>
+        <el-form-item label="指令内容" prop="content" v-if="form.addType === 'single'">
+          <el-input v-model.trim="form.content" type="textarea" :rows="6"></el-input>
+        </el-form-item>
+        <!-- 批量添加 -->
+        <el-form-item label="下载模板" v-if="form.addType === 'batch'">
+          <el-button plain icon="el-icon-download" size="small" @click="getExcelTemplate">
+            指令批量导入模板
+          </el-button>
+        </el-form-item>
+        <el-form-item label="文件上传" v-if="form.addType === 'batch'" prop="fileList">
+          <el-upload
+            drag
+            :limit="upload.limitNum"
+            :auto-upload="false"
+            accept=".xlsx"
+            :action="UploadUrl()"
+            :before-upload="beforeUploadFile"
+            :on-change="onFileChange"
+            :on-remove="onFileRemove"
+            :on-exceed="onFileExceed"
+            :on-error="onUploadError"
+            :file-list="upload.fileList"
+          >
+            <i class="el-icon-upload"></i>
+            <div class="el-upload__text">
+              将文件拖到此处，或
+              <em>点击上传</em>
+            </div>
+          </el-upload>
+        </el-form-item>
+      </el-form>
+      <div class="import-data-title" v-if="form.addType === 'batch'">导入数据</div>
+      <vxe-grid
+        ref="xGridRef"
+        v-show="form.addType === 'batch' && this.tableList.length"
+        v-bind="gridOptions"
+        max-height="400"
+      ></vxe-grid>
+      <div slot="footer" class="dialog-footer">
+        <el-button @click="visible = false" size="small">取 消</el-button>
+        <el-button type="primary" size="small" @click="confirmAddIns" :loading="loading">
+          确 定
+        </el-button>
+      </div>
+    </el-dialog>
+  </div>
+</template>
+
+<script>
+import InstructionGroupModel from 'api/sat-basic/InstructionGroupModel'
+import { mapState } from 'vuex'
+import exportUtil from 'utils/exportUtil'
+import insMixins from '../mixins'
+
+export default {
+  mixins: [insMixins],
+  data() {
+    const checkInsContent = (_, value, callback) => {
+      if (!value) {
+        return callback(new Error('指令内容不能为空'))
+      }
+      const pattern = /^[a-zA-Z0-9]{1,}$/
+      if (value.length % 2 !== 0) {
+        //长度为偶数
+        callback(new Error('指令长度必须为偶数'))
+      } else if (pattern.test(value)) {
+        callback()
+      } else {
+        callback(new Error('指令内容必须是由字母或数字的一种或两种组成'))
+      }
+    }
+    return {
+      visible: false,
+      form: {
+        addType: 'single',
+        groupId: '',
+        type: '',
+        code: '',
+        fileCode: '',
+        name: '',
+        content: '',
+        fileList: [],
+      },
+      upload: {
+        limitNum: 1, // 上传excel时，同时允许上传的最大数
+        fileList: [], // excel文件列表
+      },
+      rules: {
+        addType: [{ required: true, message: '请选择添加方式', trigger: 'change' }],
+        groupId: [{ required: true, message: '请选择指令分组', trigger: 'change' }],
+        type: [{ required: true, message: '请选择指令类型', trigger: 'change' }],
+        fileCode: [{ required: true, message: '请输入星上代号', trigger: 'blur' }],
+        name: [{ required: true, message: '请输入指令名称', trigger: 'blur' }],
+        content: [
+          { required: true, validator: checkInsContent, trigger: ['blur', 'change'] },
+        ],
+        fileList: [{ required: true, message: '文件不能为空', trigger: 'change' }],
+      },
+      loading: false,
+      tableList: [],
+      gridOptions: {
+        loading: false,
+        stripe: true,
+        showOverflow: true,
+        align: 'center',
+        rowConfig: { isHover: true, height: 40 },
+        columns: [
+          { type: 'checkbox', width: 80, title: '序号' },
+          { field: 'group', title: '指令分组' },
+          { field: 'insCode', title: '指令代号' },
+          { field: 'fileCode', title: '星上代号', showHeaderOverflow: true },
+          {
+            field: 'insType',
+            title: '指令类型',
+            showOverflow: true,
+          },
+          { field: 'insName', title: '指令名称', showOverflow: true },
+          { field: 'insContent', title: '指令数据', showOverflow: true },
+        ],
+      },
+    }
+  },
+  mounted() {
+    this.$EventBus.$on('addInstruction', () => {
+      this.visible = true
+    })
+  },
+  methods: {
+    /**
+     * 指令添加
+     */
+    confirmAddIns() {
+      this.$refs.form.validate(async (valid) => {
+        if (!valid) return
+        if (this.form.addType === 'single') {
+          this.loading = true
+          this.form.satelliteId = this.satellite.id
+          const promise = await InstructionGroupModel.saveOrUpdateIns(this.form)
+          if (promise.data.status) {
+            this.$message.success('添加成功')
+            this.visible = false
+            this.$EventBus.$emit('updateGroupByAddIns', this.form.groupId)
+            this.form = this.$options.data().form
+            this.$nextTick(() => {
+              this.$refs.form.clearValidate()
+            })
+          }
+          this.loading = false
+        } else {
+          await this.handleSelectedIns()
+        }
+      })
+    },
+    /**
+     * 添加已勾选的指令
+     */
+    async handleSelectedIns() {
+      const dataList = this.$refs.xGridRef.getCheckboxRecords()
+      if (dataList.length === 0) {
+        this.$message.error('请至少选择一条指令')
+        return
+      }
+      this.loading = true
+      const promise = await InstructionGroupModel.excelBatchImport({
+        dataList,
+        satelliteId: this.satellite.id,
+      })
+      if (promise.data.status) {
+        this.$message.success('批量添加成功')
+        this.visible = false
+        this.onFileRemove()
+        // 更新分组
+        this.$EventBus.$emit('updateGroupList', {
+          mode: 'batchAddIns',
+          groupId: null,
+        })
+      }
+      this.loading = false
+    },
+    /**
+     * 获取Excel导出模板
+     */
+    async getExcelTemplate() {
+      const satId = this.satellite.id
+      const promise = await InstructionGroupModel.getExcelTemplate(satId)
+      exportUtil.exportExcel(promise.data, promise)
+    },
+    /**
+     * 文件超出个数限制时的钩子
+     */
+    onFileExceed(files, fileList) {
+      this.$toastUtil.showWarningMessage(
+        `只能选择 ${this.upload.limitNum} 个文件，当前共选择了 ${
+          files.length + fileList.length
+        } 个`
+      )
+    },
+    /**
+     * 文件状态改变时的钩子
+     */
+    async onFileChange(file, fileList) {
+      this.$refs.form.clearValidate()
+      this.upload.fileList.push(file.raw)
+      this.form.fileList.push(file.raw)
+      await this.uploadFile()
+    },
+    /**
+     * 文件删除时触发
+     */
+    onFileRemove(file, fileList) {
+      this.upload.fileList = []
+      this.form.fileList = []
+      this.tableList = []
+      this.$refs.xGridRef.reloadData([])
+    },
+    /**
+     * 上传文件之前的钩子, 参数为上传的文件,若返回 false 或者返回 Promise 且被 reject，则停止上传
+     */
+    beforeUploadFile(file) {
+      let extension = file.name.substring(file.name.lastIndexOf('.') + 1)
+      let fileSize = file.size / 1024 / 1024
+      if (extension !== 'xlsx') {
+        this.$toastUtil.showMessage('只能上传后缀是.xlsx的文件', 'warning')
+      }
+      if (fileSize > 20) {
+        this.$toastUtil.showWarningMessage('文件大小不得超过20M')
+      }
+    },
+    /**
+     * 文件上传失败时的钩子
+     */
+    onUploadError(err, file, fileList) {
+      this.$toastUtil.showErrorMessage(`文件上传失败，原因：${err}`)
+    },
+    /**
+     * 文件上传, 回显数据
+     */
+    async uploadFile() {
+      this.$refs.form.validate(async (valid) => {
+        if (!valid) return
+        const fileList = this.upload.fileList
+        if (!fileList.length) {
+          this.$toastUtil.showErrorMessage('上传文件为空！')
+          return
+        }
+        let form = new FormData()
+        form.append('file', fileList[0])
+        let promise = await InstructionGroupModel.handleExportExcel(form)
+        if (promise.data.status) {
+          this.tableList = promise.data.info
+          this.$refs.xGridRef.reloadData(this.tableList)
+        }
+      })
+    },
+    /**
+     * 因为action参数是必填项，我们使用二次确认进行文件上传时，直接填上传文件的url会因为没有参数导致api报404
+     * 所以这里将action设置为一个返回为空的方法就行，避免抛错
+     */
+    UploadUrl: function () {
+      return ''
+    },
+  },
+  watch: {
+    groupList: function () {
+      // 删除分组会导致groupList变化
+      this.form.groupId = ''
+    },
+  },
+  computed: {
+    ...mapState({
+      groupList: (state) => state.instructionManagement.groupList,
+      satellite: (state) => state.commonState.satellite,
+    }),
+  },
+  beforeDestroy() {
+    this.$EventBus.$off('addInstruction')
+  },
+}
+</script>
+
+<style lang="scss" scoped>
+/deep/.el-dialog {
+  // width: 50%;
+  min-width: 632px;
+  margin-top: 8vh !important;
+  .el-dialog__body {
+    max-height: 70vh;
+    padding: 10px 20px;
+    overflow-y: auto;
+  }
+  .el-radio {
+    margin-right: 10px;
+  }
+  .el-select {
+    width: 320px;
+    .el-input {
+      width: 100%;
+    }
+  }
+  .el-input {
+    width: 320px;
+  }
+  .el-textarea {
+    width: 60%;
+  }
+  .dialog-footer {
+    position: relative;
+    .del-button {
+      position: absolute;
+      left: 0;
+    }
+  }
+  .import-data-title {
+    margin-left: 30px;
+  }
+}
+</style>

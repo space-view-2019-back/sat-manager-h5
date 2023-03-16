@@ -60,7 +60,7 @@
               <div v-text="row.content" @dblclick="onInsSelected(row)" />
             </template>
           </u-table-column>
-          <u-table-column
+          <!-- <u-table-column
             v-if="auth('manage', $route, satellite)"
             label="操作 "
             align="center"
@@ -76,7 +76,7 @@
                 <el-button slot="reference" type="danger" size="mini">禁用</el-button>
               </el-popconfirm>
             </template>
-          </u-table-column>
+          </u-table-column> -->
         </u-table>
       </el-card>
     </el-tab-pane>
