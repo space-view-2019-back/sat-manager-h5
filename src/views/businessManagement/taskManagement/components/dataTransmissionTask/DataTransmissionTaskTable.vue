@@ -216,7 +216,13 @@ export default {
       return `${(rightCount / totalCount).toFixed(2) * 100}%`
     },
     showDetailDialog (task) {
-      this.$refs.detailDialog.showDialog(task)
+      // 获取校正秒值
+      let second = 0
+      if (this.satelliteIdSecondMaps) {
+        second = this.satelliteIdSecondMaps[this.satellite.id]
+        second = second ? second : 0
+      }
+      this.$refs.detailDialog.showDialog(task, second)
     },
   },
   computed: {

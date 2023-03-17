@@ -199,7 +199,8 @@ export default {
       enums: enums,
       task: null,
       isVisible: false,
-      virtualChannelQuality: null
+      virtualChannelQuality: null,
+      second: 0, // 校正秒值
     }
   },
   methods: {
@@ -213,14 +214,15 @@ export default {
     /* 计算接受率（实际文件大小/预计文件大小） */
     getAcceptanceRate(task) {
       if (task.datFileSize && task.scheduledDuration && task.codeRate) {
-        let scheduledFileSize = task.scheduledDuration * task.codeRate * 0.125
+        let scheduledFileSize = (task.scheduledDuration - this.second) * task.codeRate * 0.125
         let fileRate = task.datFileSize / 1024 / 1024 / scheduledFileSize
-        let fileRateStr = (fileRate * 100).toFixed(2) + '%'
-        return fileRateStr
+        let fileRateCorrect = fileRate > 1 ? 1 : fileRate
+        return `${(fileRateCorrect * 100).toFixed(2)}%`
       }
-      return '未知'
+      return '暂无'
     },
-    async showDialog (task) {
+    async showDialog (task, second) {
+      this.second = second
       this.task = task
       this.virtualChannelQuality = null
       this.isLoading = true
