@@ -223,7 +223,7 @@ export default {
             }
           })
         }
-        await this.$threadUtil.sleep(1000 * 30)
+        await this.$threadUtil.sleep(1000 * 3)
       }
     },
     /**

@@ -140,7 +140,7 @@ export default {
             e.value = promise.data.info[e.key]
           })
         }
-        await this.$threadUtil.sleep(1000 * 10)
+        await this.$threadUtil.sleep(1000 * 3)
       }
     },
     async getParamTotal () {
