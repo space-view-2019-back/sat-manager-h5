@@ -152,7 +152,7 @@ export default {
 </script>
 
 <style lang="scss" scoped>
-  /deep/.el-table__row.disabled {
+  ::v-deep .el-table__row.disabled {
     background-color: #dddddd;
   }
 </style>

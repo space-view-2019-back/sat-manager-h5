@@ -179,7 +179,7 @@ export default {
   background-color: unset;
   height: unset;
 
-  /deep/ .el-form-item {
+  ::v-deep .el-form-item {
     margin-right: 24px;
   }
 }

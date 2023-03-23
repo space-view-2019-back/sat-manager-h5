@@ -627,7 +627,7 @@ export default {
 
 /* 指令table */
 .ins-table {
-  /deep/ td {
+  ::v-deep td {
     .cell {
       height: 100%;
       padding: 0 !important;
@@ -646,7 +646,7 @@ export default {
 }
 
 /* el-tabs样式 */
-/deep/ .el-tabs__header {
+::v-deep .el-tabs__header {
   width: 20%;
   height: 100%;
   min-width: 100px;
@@ -667,7 +667,7 @@ export default {
   }
 }
 
-/deep/.el-tabs__content {
+::v-deep .el-tabs__content {
   height: 99%;
   .batch-ins-pane {
     height: 100%;
@@ -678,7 +678,7 @@ export default {
   }
 }
 /* el-tabs中的选项item */
-/deep/ .el-tabs__item {
+::v-deep .el-tabs__item {
   color: gray;
   font-size: 12px;
   text-align: center !important;

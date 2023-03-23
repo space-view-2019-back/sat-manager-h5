@@ -164,7 +164,7 @@ export default {
         display: inline-block;
         font-size: 12px;
         transform: scaleY(1.4);
-        /deep/.transit-type {
+        ::v-deep .transit-type {
           display: inline-block;
           transform: scaleY(1.3);
           color: #fff;
@@ -178,7 +178,7 @@ export default {
     margin-top: 4px;
     .no-transit,
     .overtime-transit {
-      /deep/.el-progress-bar__innerText {
+      ::v-deep .el-progress-bar__innerText {
         font-size: 12px;
         // line-height: 12px;
         // transform: scaleX(0.8) scaleY(0.85) translateY(-2px);
@@ -189,7 +189,7 @@ export default {
         font-family: '站酷高端黑';
       }
     }
-    /deep/.el-progress-bar__innerText {
+    ::v-deep .el-progress-bar__innerText {
       font-size: 12px;
       // line-height: 12px;
       // transform: scaleX(0.8) scaleY(0.85) translateY(-2px);
@@ -199,7 +199,7 @@ export default {
       font-style: italic;
       font-family: '站酷高端黑';
     }
-    /deep/.el-progress-bar__outer {
+    ::v-deep .el-progress-bar__outer {
       background-color: #333639;
     }
   }

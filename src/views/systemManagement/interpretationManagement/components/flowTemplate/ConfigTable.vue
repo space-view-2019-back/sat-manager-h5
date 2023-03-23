@@ -448,7 +448,7 @@ export default {
     span:nth-child(n + 2) {
       margin-left: 20px;
     }
-    /deep/.el-input {
+    ::v-deep .el-input {
       width: 280px;
     }
   }

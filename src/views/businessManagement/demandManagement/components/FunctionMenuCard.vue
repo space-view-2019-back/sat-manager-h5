@@ -349,7 +349,7 @@ export default {
   white-space: nowrap;
 }
 
-.el-date-editor /deep/ .el-range-separator {
+.el-date-editor ::v-deep .el-range-separator {
   width: auto;
 }
 

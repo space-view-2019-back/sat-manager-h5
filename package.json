@@ -3,9 +3,9 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "serve": "vue-cli-service serve",
-    "build": "vue-cli-service build",
-    "lint": "vue-cli-service lint"
+    "serve": "set NODE_OPTIONS=--openssl-legacy-provider & vue-cli-service serve",
+    "build": "set NODE_OPTIONS=--openssl-legacy-provider & vue-cli-service build",
+    "lint": "set NODE_OPTIONS=--openssl-legacy-provider & vue-cli-service lint"
   },
   "dependencies": {
     "@femessage/update-popup": "^1.1.3",
@@ -33,14 +33,14 @@
     "lib-flexible": "^0.3.2",
     "lodash": "^4.17.21",
     "moment": "^2.29.1",
-    "node-sass": "6.0.1",
     "nprogress": "^0.2.0",
     "pako": "^2.0.4",
     "postcss-import": "^12.0.1",
     "postcss-pxtorem": "^4.0.1",
     "qs": "^6.10.1",
     "register-service-worker": "^1.7.2",
-    "sass-loader": "^10.2.1",
+    "sass": "^1.59.3",
+    "sass-loader": "10.4.1",
     "shapefile": "^0.6.6",
     "snapsvg-cjs": "0.0.6",
     "snowflake-id": "^1.1.0",

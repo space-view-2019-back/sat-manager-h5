@@ -202,7 +202,7 @@ export default {
 <style lang="scss" scoped>
 .instruction-table {
   .vxe-grid {
-    /deep/.vxe-cell {
+    ::v-deep .vxe-cell {
       font-size: 12px;
     }
     .el-button--text {
@@ -211,7 +211,7 @@ export default {
     .el-tag {
       width: 72px;
     }
-    /deep/.ins-disable {
+    ::v-deep .ins-disable {
       background-color: #f4c90d !important;
     }
   }

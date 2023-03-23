@@ -226,7 +226,7 @@ export default {
   background-color: pink;
 
   .approval-details {
-    /deep/.el-dialog {
+    ::v-deep .el-dialog {
       max-width: 700px;
     }
     .dialog-footer {
@@ -236,12 +236,12 @@ export default {
       padding: 0 20px;
     }
 
-    /deep/ .el-dialog__body {
+    ::v-deep .el-dialog__body {
       height: 500px;
       padding: 10px 30px 20px !important;
     }
 
-    /deep/ .el-textarea__inner {
+    ::v-deep .el-textarea__inner {
       margin-top: 20px;
       max-height: 52px;
     }

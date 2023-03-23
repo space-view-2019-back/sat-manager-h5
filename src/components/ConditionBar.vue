@@ -83,7 +83,7 @@ export default {
       width: 100%;
       height: 45px;
 
-      > /deep/ .el-form-item {
+      > ::v-deep .el-form-item {
         margin-left: 1%;
       }
     }

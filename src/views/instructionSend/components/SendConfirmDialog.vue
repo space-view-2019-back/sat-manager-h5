@@ -122,7 +122,7 @@ export default {
 
 <style rel="stylesheet/scss" lang="scss" scoped>
 .main-dialog {
-  /deep/ > .el-dialog__body {
+  ::v-deep > .el-dialog__body {
     height: 800px;
   }
 }

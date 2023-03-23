@@ -434,7 +434,7 @@ export default {
 
 <style rel="stylesheet/scss" lang="scss" scoped>
 .edit-dialog {
-  /deep/ .el-dialog__body {
+  ::v-deep .el-dialog__body {
     height: 60vh;
 
     .el-tabs__content {
@@ -448,7 +448,7 @@ export default {
   }
 
   /* 分系统异常填写 */
-  /deep/ .error-log-container {
+  ::v-deep .error-log-container {
     display: flex;
     flex-direction: column;
 

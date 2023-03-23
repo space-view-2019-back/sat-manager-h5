@@ -664,7 +664,7 @@ export default {
       color: #515a6e;
     }
 
-    & > /deep/ .el-input {
+    & > ::v-deep .el-input {
       width: 42%;
       font-size: 13px;
     }
@@ -674,12 +674,12 @@ export default {
   .table {
     width: 100%;
     /* 选中栏样式 */
-    /deep/ .el-table__body tr.current-row > td {
+    ::v-deep .el-table__body tr.current-row > td {
       background: #ebeef5 !important;
     }
 
     /* row warning样式 */
-    /deep/ .el-table .error-param-row td {
+    ::v-deep .el-table .error-param-row td {
       background: #ffb2b2 !important;
     }
   }

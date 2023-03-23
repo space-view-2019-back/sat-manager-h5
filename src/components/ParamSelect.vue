@@ -385,17 +385,17 @@ export default {
   padding-bottom: 18px;
 
   /* 使el-tabs可滚动 */
-  /deep/ .el-tabs__nav-scroll {
+  ::v-deep .el-tabs__nav-scroll {
     overflow-y: scroll;
   }
 
   /* 取消el-tabs padding */
-  /deep/ .el-tabs__nav-wrap {
+  ::v-deep .el-tabs__nav-wrap {
     padding: 0 !important;
   }
 
   /* 设置elTabsItem字体大小 */
-  /deep/ .el-tabs__item {
+  ::v-deep .el-tabs__item {
     font-size: 12px;
   }
 
@@ -406,12 +406,12 @@ export default {
     flex-wrap: nowrap;
     flex-shrink: 0;
 
-    /deep/ .el-tabs__header {
+    ::v-deep .el-tabs__header {
       width: 35%;
       overflow-y: hidden;
     }
 
-    /deep/ .el-tabs__content {
+    ::v-deep .el-tabs__content {
       width: 65%;
 
       .el-input {
@@ -427,7 +427,7 @@ export default {
     margin-left: 3px;
     padding-left: 5px;
 
-    /deep/ .el-tree {
+    ::v-deep .el-tree {
       height: 500px;
       overflow-y: scroll;
 
@@ -443,8 +443,8 @@ export default {
   }
 
   /* 隐藏查询参数中遥测包选择Tab的翻页箭头 */
-  /deep/ .el-tabs__nav-prev,
-  /deep/ .el-tabs__nav-next {
+  ::v-deep .el-tabs__nav-prev,
+  ::v-deep .el-tabs__nav-next {
     display: none;
   }
 }

@@ -366,11 +366,11 @@ export default {
     width: 90%;
     padding: 0.5% 0 0.5% 2%;
 
-    /deep/ .el-checkbox {
+    ::v-deep .el-checkbox {
       width: 160px;
     }
 
-    /deep/ .el-checkbox__label {
+    ::v-deep .el-checkbox__label {
       font-size: 12px !important;
       color: #606266 !important;
     }

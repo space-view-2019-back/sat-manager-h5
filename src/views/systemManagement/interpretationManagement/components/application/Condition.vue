@@ -373,10 +373,10 @@ export default {
       width: 100%;
       display: flex;
     }
-    /deep/.el-form-item__content {
+    ::v-deep .el-form-item__content {
       width: 100% !important;
     }
-    /deep/.el-form-item__label {
+    ::v-deep .el-form-item__label {
       white-space: nowrap;
     }
     *:nth-child(n + 2) {
@@ -386,7 +386,7 @@ export default {
   .rule-times {
     display: flex;
     margin-bottom: 6px !important;
-    /deep/.el-form-item__content {
+    ::v-deep .el-form-item__content {
       display: flex;
       align-items: center;
       width: 100%;

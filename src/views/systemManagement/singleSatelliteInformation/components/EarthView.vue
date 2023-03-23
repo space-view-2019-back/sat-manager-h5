@@ -104,15 +104,15 @@ export default {
 .viewer-container {
   width: 100%;
   height: 100%;
-  /deep/ .cesium-viewer-toolbar {
+  ::v-deep .cesium-viewer-toolbar {
     right: 300px;
     top: 96px;
   }
-  /deep/.cesium-viewer-animationContainer {
+  ::v-deep .cesium-viewer-animationContainer {
     left: 448px;
     z-index: 4;
   }
-  /deep/.cesium-timeline-main {
+  ::v-deep .cesium-timeline-main {
     left: 448px;
     width: calc(100% - 898px);
     z-index: 4;
@@ -156,14 +156,14 @@ export default {
         border-radius: 4px;
         padding: 5px;
         background-color: rgba($color: #212837, $alpha: 0.8);
-        /deep/.el-checkbox__inner {
+        ::v-deep .el-checkbox__inner {
           background-color: transparent;
         }
-        /deep/.el-checkbox__label {
+        ::v-deep .el-checkbox__label {
           color: #e5e5e5;
         }
         .is-checked {
-          /deep/.el-checkbox__inner {
+          ::v-deep .el-checkbox__inner {
             background-color: #18fef0;
             border-color: #18fef0;
             &::after {
@@ -171,7 +171,7 @@ export default {
             }
           }
         }
-        /deep/.el-checkbox__input.is-checked + .el-checkbox__label {
+        ::v-deep .el-checkbox__input.is-checked + .el-checkbox__label {
           color: #18fef0;
         }
       }

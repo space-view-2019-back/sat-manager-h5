@@ -124,7 +124,7 @@ select {
 }
 
 /* 提高全局TooltipPopper的堆叠显示优先级 */
-/deep/ .el-tooltip__popper {
+::v-deep .el-tooltip__popper {
   z-index: 3000 !important;
 }
 

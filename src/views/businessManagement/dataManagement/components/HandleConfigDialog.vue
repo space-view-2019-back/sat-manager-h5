@@ -108,7 +108,7 @@ export default {
 </script>
 
 <style rel="stylesheet/scss" lang="scss" scoped>
-/deep/ .el-dialog__body {
+::v-deep .el-dialog__body {
   display: flex;
   justify-content: center;
   width: 100%;

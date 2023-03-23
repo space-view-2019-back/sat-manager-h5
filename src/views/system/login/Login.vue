@@ -337,7 +337,7 @@ export default {
       top: 15px;
       text-shadow: #000 1px 0 2px;
     }
-    /deep/.el-card__body {
+    ::v-deep .el-card__body {
       padding: 0;
     }
   }
@@ -347,7 +347,7 @@ export default {
     padding: 36px 60px;
     width: 303px;
     height: 280px;
-    /deep/.el-form-item {
+    ::v-deep .el-form-item {
       margin-top: 30px !important;
       .login-input {
         display: flex;
@@ -391,7 +391,7 @@ export default {
         }
       }
     }
-    /deep/.is-error {
+    ::v-deep .is-error {
       .username-icon {
         display: block !important;
       }

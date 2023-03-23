@@ -15,7 +15,7 @@
   width: 100%;
   height: 100%;
 
-  /deep/ .el-alert--info.is-light {
+  ::v-deep .el-alert--info.is-light {
     width: 100%;
     height: 100%;
     background-color: rgba(230, 247, 255, 1) !important;
@@ -23,22 +23,22 @@
     padding: 2px 16px !important;
   }
 
-  /deep/ .el-alert__description span {
+  ::v-deep .el-alert__description span {
     display: flex;
     justify-content: space-between;
     align-items: center;
   }
 
-  /deep/ .el-alert__content {
+  ::v-deep .el-alert__content {
     width: 100%;
   }
 
-  /deep/ .el-icon-info {
+  ::v-deep .el-icon-info {
     color: #268FE7 !important;
     font-size: 18px !important;
   }
 
-  /deep/ .color {
+  ::v-deep .color {
     color: #1890FF;
     cursor: pointer;
     margin: 0 5px;

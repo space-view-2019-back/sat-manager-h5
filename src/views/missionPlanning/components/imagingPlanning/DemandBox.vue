@@ -159,7 +159,7 @@ $tableHeight: 360px;
   .content {
     background-color: #4C4C4CBA;
 
-    /deep/ .plTableBox {
+    ::v-deep .plTableBox {
       & * {
         background-color: transparent !important;
         color: whitesmoke;

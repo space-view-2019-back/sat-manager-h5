@@ -296,7 +296,7 @@ export default {
 }
 
 .satellite-select-container {
-  /deep/ .el-select {
+  ::v-deep .el-select {
     input {
       background: transparent;
       border: none;
@@ -307,7 +307,7 @@ export default {
   }
 }
 
-/deep/ .icon {
+::v-deep .icon {
   width: 50px;
   height: 50px;
   vertical-align: middle;

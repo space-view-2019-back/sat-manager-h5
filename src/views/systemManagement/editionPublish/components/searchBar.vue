@@ -211,7 +211,7 @@ export default {
       width: 100%;
     }
 
-    /deep/ .el-input__inner {
+    ::v-deep .el-input__inner {
       height: 32px;
     }
   }

@@ -159,7 +159,7 @@ export default {
   }
 
   /* 右侧选项 */
-  /deep/ .right-choices {
+  ::v-deep .right-choices {
     display: flex;
     flex-wrap: wrap;
     padding: 10px 30px 10px 30px;

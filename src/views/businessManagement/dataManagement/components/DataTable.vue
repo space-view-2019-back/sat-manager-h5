@@ -274,7 +274,7 @@ export default {
     margin-right: 5px;
   }
 
-  /deep/ .child-row {
+  ::v-deep .child-row {
     background-color: antiquewhite;
   }
 }

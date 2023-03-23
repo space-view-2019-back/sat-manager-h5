@@ -1086,20 +1086,20 @@ export default {
 }
 
 .visible-param {
-  /deep/ .el-table__header-wrapper .el-checkbox {
+  ::v-deep .el-table__header-wrapper .el-checkbox {
     display: none;
   }
 }
 
 .table-dialog {
-  /deep/ .el-dialog__body {
+  ::v-deep .el-dialog__body {
     padding: 10px 15px;
     height: 600px;
     //overflow-y: scroll;
     position: relative;
   }
 
-  /deep/ .el-tabs__content {
+  ::v-deep .el-tabs__content {
     height: 540px;
     overflow-y: scroll;
   }

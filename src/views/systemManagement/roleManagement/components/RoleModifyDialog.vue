@@ -350,7 +350,7 @@ export default {
     margin-top: 1%;
     margin-left: 5%;
   }
-  /deep/.el-dialog {
+  ::v-deep .el-dialog {
     max-width: 700px;
     margin-top: 10vh !important;
     .el-dialog__body {

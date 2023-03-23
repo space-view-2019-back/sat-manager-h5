@@ -115,7 +115,7 @@ export default {
       font-style: unset;
       letter-spacing: 2px;
     }
-    /deep/.constellation {
+    ::v-deep .constellation {
       width: 178px;
       .el-input__inner {
         background-color: transparent;
@@ -128,7 +128,7 @@ export default {
         padding-right: 0;
       }
     }
-    /deep/.satellite-select {
+    ::v-deep .satellite-select {
       width: 50px;
       .el-input__inner {
         background-color: transparent;

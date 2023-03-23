@@ -363,7 +363,7 @@ export default {
 </script>
 
 <style lang="scss" rel="stylesheet/scss" scoped>
-/deep/ .el-collapse-item__content {
+::v-deep .el-collapse-item__content {
   padding-bottom: 0;
 }
 </style>

@@ -184,7 +184,7 @@ export default {
 
 <style lang="scss" scoped>
 .main-container {
-  /deep/ .task-table {
+  ::v-deep .task-table {
     .cell {
       padding: 0 !important;
     }

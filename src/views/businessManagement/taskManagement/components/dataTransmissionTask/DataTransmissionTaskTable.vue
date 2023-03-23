@@ -275,7 +275,7 @@ export default {
   flex-direction: column;
   align-items: center;
 
-  /deep/ .task-table {
+  ::v-deep .task-table {
     .cell {
       padding: 0 !important;
     }

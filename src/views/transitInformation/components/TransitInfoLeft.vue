@@ -350,7 +350,7 @@ export default {
       line-height: 58px;
       color: #fff;
     }
-    /deep/.el-select {
+    ::v-deep .el-select {
       margin-left: 40px;
       .el-input__inner {
         color: #fff;
@@ -374,7 +374,7 @@ export default {
   /* 进度条 */
   .no-transit,
   .overtime-transit {
-    /deep/.el-progress-bar__innerText {
+    ::v-deep .el-progress-bar__innerText {
       font-size: 12px;
       transform: scale(0.75);
       transform-origin: 0 -88%;
@@ -383,7 +383,7 @@ export default {
       font-family: '站酷高端黑';
     }
   }
-  /deep/.el-progress-bar__innerText {
+  ::v-deep .el-progress-bar__innerText {
     font-size: 12px;
     transform: scale(0.75);
     transform-origin: 0 -88%;
@@ -391,7 +391,7 @@ export default {
     font-style: italic;
     font-family: '站酷高端黑';
   }
-  /deep/.el-progress-bar__outer {
+  ::v-deep .el-progress-bar__outer {
     background-color: #34373c;
   }
 
@@ -426,13 +426,13 @@ export default {
       top: 10px;
       right: -2px;
     }
-    /deep/.transiting-row {
+    ::v-deep .transiting-row {
       height: 40px;
       background-color: rgba($color: #fff, $alpha: 0.1) !important;
     }
   }
   /*滚动条整体部分*/
-  /deep/.mytable-scrollbar ::-webkit-scrollbar {
+  ::v-deep .mytable-scrollbar ::-webkit-scrollbar {
     width: 5px;
     height: 5px;
   }
@@ -449,27 +449,27 @@ export default {
     display: none;
   }
 
-  /deep/.vxe-header--gutter {
+  ::v-deep .vxe-header--gutter {
     display: none;
   }
-  /deep/.vxe-table--header-wrapper {
+  ::v-deep .vxe-table--header-wrapper {
     color: #fff;
     font-size: 18px;
     font-family: '黑体';
     font-weight: 'normal' !important;
     background-color: transparent !important;
   }
-  /deep/.vxe-table--body-wrapper {
+  ::v-deep .vxe-table--body-wrapper {
     background-color: transparent !important;
     .white-front {
       color: #fff !important;
     }
   }
-  /deep/.vxe-table--border-line {
+  ::v-deep .vxe-table--border-line {
     border-color: #4d4e4e;
     border-radius: 12px !important;
   }
-  /deep/.vxe-table--header-border-line {
+  ::v-deep .vxe-table--header-border-line {
     position: relative;
     transform: translateX(10px);
     width: calc(100% - 20px) !important;
@@ -493,7 +493,7 @@ export default {
       right: 0;
     }
   }
-  /deep/.vxe-table--render-default {
+  ::v-deep .vxe-table--render-default {
     color: #a1a1a1;
   }
   .el-button--text {

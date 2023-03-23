@@ -494,7 +494,7 @@ export default {
   }
   &__result {
     margin-left: 620px;
-    /deep/.el-dialog__body {
+    ::v-deep .el-dialog__body {
       height: 240px;
       display: flex;
       flex-direction: column;

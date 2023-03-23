@@ -75,7 +75,7 @@ export default {
   height: 100%;
 }
 
-/deep/ .el-steps {
+::v-deep .el-steps {
   height: 100%;
   justify-content: center;
 

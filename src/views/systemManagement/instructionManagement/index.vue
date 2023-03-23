@@ -81,7 +81,7 @@ export default {
   background-color: #fff;
 }
 
-/deep/ .beautifyTableClass ::-webkit-scrollbar {
+::v-deep .beautifyTableClass ::-webkit-scrollbar {
   height: 1px !important;
 }
 </style>

@@ -79,10 +79,10 @@ export default {
   .grid-table ::-webkit-scrollbar-corner {
     display: none;
   }
-  /deep/.vxe-header--gutter {
+  ::v-deep .vxe-header--gutter {
     display: none;
   }
-  /deep/.vxe-table--header-wrapper {
+  ::v-deep .vxe-table--header-wrapper {
     color: #bababa;
     background-color: rgba($color: #fff, $alpha: 0.1) !important;
     margin-bottom: 4px;
@@ -91,19 +91,19 @@ export default {
       padding: 0 !important;
     }
   }
-  /deep/.vxe-table--header-border-line {
+  ::v-deep .vxe-table--header-border-line {
     display: none;
   }
-  /deep/.vxe-table--body-wrapper {
+  ::v-deep .vxe-table--body-wrapper {
     background-color: transparent !important;
     .white-front {
       color: #fff !important;
     }
   }
-  /deep/.vxe-table--border-line {
+  ::v-deep .vxe-table--border-line {
     border: none;
   }
-  /deep/.vxe-table--render-default {
+  ::v-deep .vxe-table--render-default {
     color: #999;
   }
 }

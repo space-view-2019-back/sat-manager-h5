@@ -308,7 +308,7 @@ export default {
 </script>
 
 <style rel="stylesheet/scss" lang="scss" scoped>
-/deep/ .main-dialog {
+::v-deep .main-dialog {
   height: 80vh !important;
 
   .dialog-body {

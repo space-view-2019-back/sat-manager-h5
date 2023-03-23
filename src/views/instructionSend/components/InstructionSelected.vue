@@ -399,7 +399,7 @@ export default {
         margin-right: 10px;
       }
 
-      /deep/ & .el-radio__label {
+      ::v-deep & .el-radio__label {
         padding-left: 4px;
       }
     }

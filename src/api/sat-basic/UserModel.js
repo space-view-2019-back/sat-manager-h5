@@ -15,12 +15,12 @@ export default {
         password: password
       }
     )
-  }, 
+  },
 
   sendSmsCode (mobile) {
     return axios.post(
       `${globalVariable.baseUrl.satManager}/sat-basic/user/sendSmsCode`, {
-        mobile,
+        mobile
       }
     )
   },
@@ -28,7 +28,7 @@ export default {
     return axios.postJson(
       `${globalVariable.baseUrl.satManager}/sat-basic/user/loginByMobile`, {
         mobile,
-        smsCode,
+        smsCode
       }
     )
   },
@@ -94,15 +94,6 @@ export default {
     return axios.post(`${BaseUrl}/sat-basic/user/queryAuthedParamGroup`, {
       satelliteId,
       isQueryGroup
-    })
-  },
-  /**
-   * 取消订阅参数（单个）
-   * @param {String} id 传aliasId
-   */
-  cancelSubscribe (id) {
-    return axios.post(`${BaseUrl}/sat-basic/user/cancelSubscribe`, {
-      id
     })
   },
   /**
@@ -314,7 +305,7 @@ export default {
     return axios.postJson(
       `${globalVariable.baseUrl.satManager}/sat-basic/user/getUserMessage`,
       {
-        "msgType": msgType,
+        msgType: msgType
       }
     )
   }

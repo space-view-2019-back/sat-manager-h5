@@ -61,7 +61,7 @@ $dialogBodyHeight: 70vh;
 .notice {
   position: relative;
 
-  /deep/ .el-dialog__header {
+  ::v-deep .el-dialog__header {
     overflow: hidden;
 
     img {
@@ -109,7 +109,7 @@ $dialogBodyHeight: 70vh;
     }
   }
 
-  /deep/ .notice-dialog {
+  ::v-deep .notice-dialog {
     width: 40%;
     min-width: 600px !important;
     max-width: 800px !important;

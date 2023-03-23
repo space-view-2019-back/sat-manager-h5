@@ -193,7 +193,7 @@ export default {
 
     .right-btns {
       padding-right: 10px;
-      /deep/.el-button {
+      ::v-deep .el-button {
         color: #409eff;
         border-color: #409eff;
         &:hover {
@@ -201,7 +201,7 @@ export default {
           background-color: #409eff;
         }
       }
-      /deep/.icon {
+      ::v-deep .icon {
         margin-right: 4px;
         font-size: 12px !important;
         height: 12px !important;

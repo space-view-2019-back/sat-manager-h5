@@ -427,7 +427,7 @@ export default {
         }
       });
     },
-    
+
   },
   watch: {
     form: {
@@ -463,10 +463,10 @@ export default {
   border: 1px dashed #D9D9D9;
   border-radius: 5px;
 }
-/deep/.el-dialog {
+::v-deep .el-dialog {
   width: 70%;
 }
-/deep/.el-tag {
+::v-deep .el-tag {
   width: 50px;
   text-align: center;
 }

@@ -93,11 +93,11 @@ export default {
 </script>
 
 <style rel="stylesheet/scss" lang="scss" scoped>
-/deep/ td {
+::v-deep td {
   border: unset !important;
 }
 
-/deep/ .el-descriptions {
+::v-deep .el-descriptions {
   margin-bottom: 15px;
 }
 

@@ -77,7 +77,7 @@ export default {
 </script>
 
 <style rel="stylesheet/scss" lang="scss" scoped>
-/deep/ .el-dialog__body {
+::v-deep .el-dialog__body {
   padding-top: 10px;
 }
 
@@ -88,7 +88,7 @@ export default {
     color: darkred;
   }
 
-  /deep/ .el-form-item__label {
+  ::v-deep .el-form-item__label {
     font-size: 13px;
     font-weight: bold;
     padding-bottom: 0;

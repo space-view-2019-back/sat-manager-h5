@@ -290,7 +290,7 @@ export default {
   flex-direction: column;
   align-items: center;
 
-  /deep/ .telemetry-plan-table {
+  ::v-deep .telemetry-plan-table {
     height: calc(100% - 38px);
     overflow-y: scroll;
 

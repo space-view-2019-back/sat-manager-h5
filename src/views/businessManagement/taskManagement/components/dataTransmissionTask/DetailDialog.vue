@@ -246,11 +246,11 @@ export default {
 </script>
 
 <style rel="stylesheet/scss" lang="scss" scoped>
-/deep/ .el-dialog {
+::v-deep .el-dialog {
   margin-top: 5vh !important;
 }
 
-/deep/ .el-dialog__body {
+::v-deep .el-dialog__body {
   height: 80vh;
   padding: 20px 50px;
   overflow-y: scroll;
@@ -259,14 +259,14 @@ export default {
 .el-descriptions {
   margin-bottom: 25px;
 
-  /deep/ .el-descriptions__table td {
+  ::v-deep .el-descriptions__table td {
     border-bottom: unset !important;
   }
 
-  /deep/ .el-descriptions-row {
+  ::v-deep .el-descriptions-row {
     height: 50px;
 
-    /deep/ .el-descriptions-item__label {
+    ::v-deep .el-descriptions-item__label {
       font-weight: bold;
     }
   }

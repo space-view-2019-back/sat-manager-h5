@@ -264,7 +264,7 @@ export default {
   //   }
   // }
 
-  /deep/.el-timeline-item__timestamp {
+  ::v-deep .el-timeline-item__timestamp {
     color: #fff;
   }
 }

@@ -370,7 +370,7 @@ export default {
 
 <style rel="stylesheet/scss" lang="scss" scoped>
 .permission-approval-dialog__main-container {
-  /deep/ .el-dialog {
+  ::v-deep .el-dialog {
     max-width: 1000px;
     width: 70vw;
     margin-top: 20vh !important;
@@ -399,12 +399,12 @@ export default {
     }
   }
 
-  /deep/ .el-dialog__body {
+  ::v-deep .el-dialog__body {
     height: 500px;
     padding: 10px 30px 10px !important;
   }
 
-  /deep/ .el-textarea__inner {
+  ::v-deep .el-textarea__inner {
     margin-top: 0px;
     max-height: 52px;
   }

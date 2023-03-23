@@ -305,7 +305,7 @@ export default {
 }
 </style>
 <style lang="scss" scoped>
-/deep/.check-instruction-outer {
+::v-deep .check-instruction-outer {
   width: 85%;
   height: 80%;
   margin-top: 10vh !important;

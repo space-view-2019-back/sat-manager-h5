@@ -140,7 +140,7 @@ export default {
   top: 50px;
 }
 
-/deep/ .el-progress {
+::v-deep .el-progress {
   width: calc(100% - 35px);
 }
 
@@ -160,7 +160,7 @@ export default {
   font-weight: bolder;
 }
 
-/deep/ .el-progress-bar__outer, /deep/ .el-progress-bar__inner {
+::v-deep .el-progress-bar__outer, ::v-deep .el-progress-bar__inner {
   border-radius: 0;
 }
 

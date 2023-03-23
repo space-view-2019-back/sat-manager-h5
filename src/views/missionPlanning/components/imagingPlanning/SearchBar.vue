@@ -156,16 +156,16 @@ $searchInputML: 18px;
   align-items: center;
   margin-left: $searchInputML;
 
-  /deep/ .el-input, /deep/ .el-input__inner {
+  ::v-deep .el-input, ::v-deep .el-input__inner {
     width: $searchInputWidth;
     height: $searchInputHeight;
   }
 
-  /deep/ .el-input__inner {
+  ::v-deep .el-input__inner {
     border-radius: 25px;
   }
 
-  /deep/ .el-input__icon {
+  ::v-deep .el-input__icon {
     line-height: 32px;
   }
 

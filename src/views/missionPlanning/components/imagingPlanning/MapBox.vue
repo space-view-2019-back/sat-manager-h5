@@ -685,7 +685,7 @@ $searchBarWidth: 400px;
   }
 
   /* leaflet相关样式 */
-  /deep/ .leaflet-control-container {
+  ::v-deep .leaflet-control-container {
     /* leaflet工具栏 */
     .leaflet-left {
       left: 0;

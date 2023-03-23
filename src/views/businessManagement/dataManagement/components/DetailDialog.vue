@@ -240,7 +240,7 @@ export default {
   margin-top: 20px;
 }
 
-/deep/ .el-steps {
+::v-deep .el-steps {
   overflow-y: scroll;
 
   &::-webkit-scrollbar {

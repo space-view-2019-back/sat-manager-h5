@@ -279,27 +279,27 @@ export default {
         margin-left: 10px;
       }
     }
-    /deep/.vxe-header--gutter {
+    ::v-deep .vxe-header--gutter {
       display: none;
     }
-    /deep/.vxe-table--header-wrapper {
+    ::v-deep .vxe-table--header-wrapper {
       color: #fff;
       font-size: 14px;
       font-family: '微软雅黑';
       font-weight: 'normal' !important;
       background-color: transparent !important;
     }
-    /deep/.vxe-table--body-wrapper {
+    ::v-deep .vxe-table--body-wrapper {
       background-color: transparent !important;
       .white-front {
         color: #fff !important;
       }
     }
-    /deep/.vxe-table--border-line {
+    ::v-deep .vxe-table--border-line {
       border-color: #4d4e4e;
       border-radius: 12px !important;
     }
-    /deep/.vxe-table--header-border-line {
+    ::v-deep .vxe-table--header-border-line {
       position: relative;
       transform: translateX(10px);
       width: calc(100% - 20px) !important;
@@ -323,10 +323,10 @@ export default {
         right: 0;
       }
     }
-    /deep/.is--filter-active .vxe-cell--filter .vxe-filter--btn {
+    ::v-deep .is--filter-active .vxe-cell--filter .vxe-filter--btn {
       color: #18fefe !important;
     }
-    /deep/.vxe-table--filter-wrapper {
+    ::v-deep .vxe-table--filter-wrapper {
       background-color: #000;
       color: #fff;
       .is--checked.vxe-checkbox,
@@ -382,7 +382,7 @@ export default {
         }
       }
     }
-    /deep/.vxe-table--filter-footer {
+    ::v-deep .vxe-table--filter-footer {
       button:hover {
         color: #18fefe;
       }
@@ -399,7 +399,7 @@ export default {
     }
   }
   /*滚动条整体部分*/
-  /deep/.mytable-scrollbar ::-webkit-scrollbar {
+  ::v-deep .mytable-scrollbar ::-webkit-scrollbar {
     width: 5px;
     height: 5px;
   }
@@ -508,7 +508,7 @@ export default {
       &::-webkit-scrollbar-corner {
         background: #18fefe;
       }
-      /deep/.active-node {
+      ::v-deep .active-node {
         .el-timeline-item__node {
           width: 16px !important;
           height: 16px !important;
@@ -518,12 +518,12 @@ export default {
           background-size: 100% 100%;
         }
       }
-      /deep/.active-line {
+      ::v-deep .active-line {
         .el-timeline-item__tail {
           border: 1px solid #18fefe;
         }
       }
-      /deep/.no-active-line {
+      ::v-deep .no-active-line {
         .el-timeline-item__tail {
           border: 1px dashed #fff;
         }

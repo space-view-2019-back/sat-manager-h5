@@ -156,28 +156,28 @@ export default {
   .el-tabs {
     height: 480px;
   }
-  /deep/ .el-tabs__nav-scroll {
+  ::v-deep .el-tabs__nav-scroll {
     overflow-y: scroll;
   }
-  /deep/ .el-tabs__header {
+  ::v-deep .el-tabs__header {
     width: 180px !important;
   }
-  /deep/ .el-tabs__content {
+  ::v-deep .el-tabs__content {
     width: 360px !important;
   }
   /* 取消el-tabs padding */
-  /deep/ .el-tabs__nav-wrap {
+  ::v-deep .el-tabs__nav-wrap {
     padding: 0 !important;
   }
 
   /* 设置elTabsItem字体大小 */
-  /deep/ .el-tabs__item {
+  ::v-deep .el-tabs__item {
     font-size: 12px;
   }
 
   /* 隐藏查询参数中遥测包选择Tab的翻页箭头 */
-  /deep/ .el-tabs__nav-prev,
-  /deep/ .el-tabs__nav-next {
+  ::v-deep .el-tabs__nav-prev,
+  ::v-deep .el-tabs__nav-next {
     display: none;
   }
 }

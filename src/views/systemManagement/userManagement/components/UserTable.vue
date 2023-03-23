@@ -400,10 +400,10 @@ export default {
       span:nth-child(n+2) {
         margin-left: 20px;
       }
-      /deep/.el-input {
+      ::v-deep .el-input {
         width: 207px;
       }
-      /deep/.el-cascader {
+      ::v-deep .el-cascader {
         .el-input {
           width: 237px;
         }
@@ -445,7 +445,7 @@ export default {
       margin-top: 4px;
     }
   }
-  /deep/.vxe-buttons--wrapper {
+  ::v-deep .vxe-buttons--wrapper {
     display: flex;
     align-items: center;
     padding: 0 50px;
@@ -455,15 +455,15 @@ export default {
     }
   }
 
-  /deep/.row-green {
+  ::v-deep .row-green {
     background-color: #00ff0024 !important;
   }
 
-  /deep/.row-red {
+  ::v-deep .row-red {
     background-color: #ff000024 !important;
   }
 
-  /deep/.row-yellow {
+  ::v-deep .row-yellow {
     background-color: #ffff0024 !important;
   }
 }

@@ -128,7 +128,7 @@ export default {
   }
 
   /* 地面站选择 */
-  /deep/ .plan-station-select {
+  ::v-deep .plan-station-select {
     .el-input__inner {
       width: 200px;
       border: unset;

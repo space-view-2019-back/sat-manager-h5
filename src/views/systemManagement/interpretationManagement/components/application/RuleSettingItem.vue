@@ -363,7 +363,7 @@ export default {
 .el-dialog__wrapper {
   z-index: 10001 !important;
 }
-/deep/.instruction-config-dialog {
+::v-deep .instruction-config-dialog {
   width: 99vw;
   margin: 1vh auto !important;
   .el-dialog__body {

@@ -261,7 +261,7 @@ export default {
 </script>
 
 <style rel="stylesheet/scss" lang="scss" scoped>
-/deep/ .el-dialog__body {
+::v-deep .el-dialog__body {
   height: 80vh;
   padding: 20px 20px;
   overflow-y: scroll;

@@ -334,7 +334,7 @@ export default {
 </script>
 
 <style lang="scss" scoped>
-/deep/.el-dialog {
+::v-deep .el-dialog {
   // width: 50%;
   min-width: 632px;
   margin-top: 8vh !important;

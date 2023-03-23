@@ -446,11 +446,11 @@ export default {
 
 <style rel="stylesheet/scss" lang="scss" scoped>
 .edit-dialog {
-  /deep/ .el-dialog {
+  ::v-deep .el-dialog {
     width: 1050px !important;
   }
 
-  /deep/ .el-dialog__body {
+  ::v-deep .el-dialog__body {
     height: 60vh;
 
     .el-tabs__content {

@@ -57,7 +57,7 @@ export default {
 </script>
 
 <style rel="stylesheet/scss" lang="scss" scoped>
-/deep/ .el-submenu, /deep/ .el-menu-item {
+::v-deep .el-submenu, ::v-deep .el-menu-item {
   a {
     color: unset;
   }

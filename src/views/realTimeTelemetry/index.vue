@@ -100,7 +100,7 @@
         </div>
       </div>
     </div>
-    
+
     <web-socket ref="webSocket" :pageName="'[实时遥测]'" @reconnect="reconnectSocket" />
   </div>
 </template>
@@ -272,7 +272,7 @@ export default {
 
 <style lang="scss" rel="stylesheet/scss" scoped>
 /* 固定“暂无参数”图片大小，避免chart-container隐藏时图片缩小 */
-/deep/ .el-image__inner {
+::v-deep .el-image__inner {
   width: 25rem;
 }
 

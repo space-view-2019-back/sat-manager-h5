@@ -297,7 +297,7 @@ export default {
     justify-content: center;
     align-items: center;
     &__result {
-      /deep/.el-dialog__body {
+      ::v-deep .el-dialog__body {
         height: 240px;
         display: flex;
         flex-direction: column;
@@ -341,10 +341,10 @@ export default {
       &__button-container {
         margin-top: 20px;
         text-align: center;
-        /deep/.el-form-item__content {
+        ::v-deep .el-form-item__content {
           margin-left: 0 !important;
         }
-        /deep/.el-button {
+        ::v-deep .el-button {
           font-size: 14px;
           height: 38px;
           width: 100%;

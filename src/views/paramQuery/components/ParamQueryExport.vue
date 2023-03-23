@@ -208,19 +208,19 @@ export default {
 </script>
 
 <style lang="scss" rel="stylesheet/scss" scoped>
-/deep/ .el-dialog__body {
+::v-deep .el-dialog__body {
   padding: 0 20px;
   max-height: 600px;
   overflow: scroll;
 }
 
-/deep/ .el-form-item__label {
+::v-deep .el-form-item__label {
   font-weight: bold;
   font-size: 14px;
   padding-bottom: 0 !important;
 }
 
-/deep/ .el-form-item__content {
+::v-deep .el-form-item__content {
   line-height: unset !important;
 
   .param-select-checkbox {

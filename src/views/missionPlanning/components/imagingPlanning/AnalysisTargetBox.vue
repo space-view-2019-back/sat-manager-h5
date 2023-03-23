@@ -413,14 +413,14 @@ export default {
   }
 }
 
-/deep/ .elx-table {
+::v-deep .elx-table {
   .elx-cell {
     padding: 0 !important;
   }
 }
 
 /* 调整table中的el-date-picker样式 */
-/deep/ .el-date-editor {
+::v-deep .el-date-editor {
   padding: 3px 0 !important;
   width: 245px !important;
 

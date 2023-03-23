@@ -425,7 +425,7 @@ export default {
 .data-table {
   max-height: calc(100vh - 255px) !important;
   /* 取消设置table中td最高高度 */
-  /deep/ .vxe-cell {
+  ::v-deep .vxe-cell {
     max-height: unset !important;
   }
 }

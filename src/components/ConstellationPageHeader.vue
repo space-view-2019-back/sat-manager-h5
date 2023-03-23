@@ -82,7 +82,7 @@ export default {
     .pager-header-title-btn {
       width: 100%;
 
-      > /deep/ span {
+      > ::v-deep span {
         display: flex;
         flex-direction: row;
         flex-wrap: nowrap;

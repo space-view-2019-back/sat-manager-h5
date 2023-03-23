@@ -56,10 +56,10 @@ export default {
 </script>
 
 <style lang="scss" rel="stylesheet/scss" scoped>
-/deep/.el-drawer {
+::v-deep .el-drawer {
   width: 620px !important;
 }
-/deep/.el-drawer__header {
+::v-deep .el-drawer__header {
   font-size: 20px;
   font-weight: 700;
   color: #333;

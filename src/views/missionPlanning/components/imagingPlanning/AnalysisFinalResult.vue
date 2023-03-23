@@ -669,7 +669,7 @@ export default {
   }
 }
 
-/deep/ .elx-table {
+::v-deep .elx-table {
   .elx-cell {
     padding: 0 !important;
   }

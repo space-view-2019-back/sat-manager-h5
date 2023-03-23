@@ -92,33 +92,33 @@ export default {
 </script>
 
 <style lang="scss" scoped>
-/deep/ .el-tabs__item.is-active {
+::v-deep .el-tabs__item.is-active {
   background-color: #FFFFFF;
 }
 
-/deep/ .el-tabs__header {
+::v-deep .el-tabs__header {
   margin: 0;
   border-bottom: none !important;
 }
 
-/deep/ .el-tabs__item.is-active.is-closable {
+::v-deep .el-tabs__item.is-active.is-closable {
   border-radius: 4px !important;
 }
 
 .el-tabs.is-fixed {
   position: relative;
 
-  /deep/ .el-tabs__header {
+  ::v-deep .el-tabs__header {
     position: fixed;
     width: calc(25vw - 10px);
     z-index: 999;
   }
 
-  /deep/ .el-tab-pane {
+  ::v-deep .el-tab-pane {
     margin-top: 40px;
   }
 
-  /deep/ .el-tabs__nav-scroll {
+  ::v-deep .el-tabs__nav-scroll {
     background-color: #f2f2f2;
   }
 }
