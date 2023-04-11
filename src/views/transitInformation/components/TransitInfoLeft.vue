@@ -41,6 +41,7 @@
         <template #duration="{ row }">{{ getTimeDesc(row) }}</template>
         <template #progress="{ row }">
           <el-progress
+            :key="row.id"
             :text-inside="true"
             :stroke-width="9"
             :percentage="getPercentage(row)"
@@ -88,6 +89,9 @@ export default {
         round: true,
         height: '100%',
         showHeaderOverflow: true,
+        rowConfig: {
+          useKey: true,
+        },
         columns: [
           {
             type: 'seq',

@@ -58,7 +58,7 @@
       :loading="loading"
       :row-class-name="getRowClassName"
       :height="getHeight"
-      :row-config="{ isHover: true, height: 80 }"
+      :row-config="{ isHover: true, useKey: true, height: 80 }"
       :data="userList"
       :sort-config="{ trigger: 'cell' }"
     >
@@ -79,16 +79,15 @@
       <vxe-column field="position" title="职位"></vxe-column>
       <vxe-column field="mobile" title="手机号"></vxe-column>
       <vxe-column field="telephone" title="座机号"></vxe-column>
-      <vxe-column title="角色" min-width="90">
+      <vxe-column title="角色" width="200">
         <template #default="{ row }">
           <div class="role-tag">
             <el-tag
-              v-for="(roleName, index) in getRoleNames(row.roleNames)"
-              v-text="roleName"
+              v-for="(roleName, index) in getRoleNames(row.roleNames,row.id)"
               :key="index"
               type="primary"
-              style="margin-left: 3px"
-            >
+              style="margin: 0 3px 3px 0px"
+            ><span>{{ roleName }}</span>
             </el-tag>
           </div>
         </template>
@@ -439,11 +438,11 @@ export default {
   }
   .role-tag {
     display: flex;
-    flex-direction: column;
+    flex-wrap: wrap;
     align-items: center;
-    span:nth-child(n+1) {
-      margin-top: 4px;
-    }
+    justify-content: center;
+    height: 80px;
+    overflow-y: auto;
   }
   ::v-deep .vxe-buttons--wrapper {
     display: flex;
