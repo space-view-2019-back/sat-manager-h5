@@ -335,9 +335,9 @@ export default {
 
 <style lang="scss" scoped>
 ::v-deep .el-dialog {
-  // width: 50%;
+  width: 35% !important;
   min-width: 632px;
-  margin-top: 8vh !important;
+  max-width: 732px;
   .el-dialog__body {
     max-height: 70vh;
     padding: 10px 20px;

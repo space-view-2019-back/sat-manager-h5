@@ -216,7 +216,7 @@ export default {
 
 <style lang="scss" scoped>
 ::v-deep .el-dialog {
-  width: 50%;
+  width: 45%;
   .el-dialog__body {
     padding: 10px 20px;
   }

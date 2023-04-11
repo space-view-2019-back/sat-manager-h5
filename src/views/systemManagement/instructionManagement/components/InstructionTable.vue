@@ -77,7 +77,12 @@ export default {
             },
           },
           { field: 'name', title: '指令名称', showOverflow: true },
-          { field: 'content', title: '指令数据', showOverflow: true, minWidth: 150 },
+          {
+            field: 'content',
+            title: '指令数据',
+            showOverflow: true,
+            minWidth: 150,
+          },
           {
             field: 'status',
             title: '指令状态',
@@ -205,14 +210,17 @@ export default {
     ::v-deep .vxe-cell {
       font-size: 12px;
     }
+
     .el-button--text {
       font-size: 12px;
     }
+
     .el-tag {
       width: 72px;
     }
+
     ::v-deep .ins-disable {
-      background-color: #f4c90d !important;
+      background-color: #ffffdb !important;
     }
   }
 }
