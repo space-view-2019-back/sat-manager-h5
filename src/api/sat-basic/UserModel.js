@@ -90,10 +90,11 @@ export default {
    * @param satelliteId 卫星id,可为空
    * @param {Boolean} isQueryGroup 是否追加查询分组信息
    */
-  queryAuthedParamGroup (satelliteId = '', isQueryGroup = false) {
+  queryAuthedParamGroup (satelliteId = '', isQueryGroup = false, showParamIdMapping  = false) {
     return axios.post(`${BaseUrl}/sat-basic/user/queryAuthedParamGroup`, {
       satelliteId,
-      isQueryGroup
+      isQueryGroup,
+      showParamIdMapping
     })
   },
   /**

@@ -3,13 +3,16 @@
     <el-tabs
       v-model="selectedPackageName"
       v-loading="loading"
-      style="height: 100%;overflow-y: scroll" tab-position="left">
+      style="height: 100%; overflow-y: scroll"
+      tab-position="left"
+    >
       <el-tab-pane
         v-for="pkgName in packageNameBParamsMap.packages"
         :key="pkgName"
         :label="pkgName"
-        :name="pkgName">
-        <div v-if="pkgName===selectedPackageName">
+        :name="pkgName"
+      >
+        <div v-if="pkgName === selectedPackageName">
           <el-input
             clearable
             size="small"
@@ -20,12 +23,21 @@
 
           <el-table
             ref="paramTable"
-            :data="getParams(pkgName)" :height="560" fit size="mini"
+            :data="getParams(pkgName)"
+            :height="560"
+            fit
+            size="mini"
             @select="onParamSelect"
-            @select-all="onParamSelectAll">
-            <el-table-column type="selection" width="55"/>
-            <el-table-column label="参数代号" prop="paraCode" width="80"/>
-            <el-table-column label="参数名称" prop="paraName" show-overflow-tooltip width="240"/>
+            @select-all="onParamSelectAll"
+          >
+            <el-table-column type="selection" width="55" />
+            <el-table-column label="参数代号" prop="paraCode" width="80" />
+            <el-table-column
+              label="参数名称"
+              prop="paraName"
+              show-overflow-tooltip
+              width="240"
+            />
           </el-table>
         </div>
       </el-tab-pane>
@@ -39,7 +51,8 @@
             v-model="selectedSearchCondition"
             placeholder="请输入参数代号/名称"
             prefix-icon="el-icon-search"
-            size="small"/>
+            size="small"
+          />
         </el-form-item>
       </el-form>
 
@@ -57,16 +70,10 @@
 
       <!-- 移除、清空 -->
       <div>
-        <el-button
-          size="small"
-          type="primary"
-          @click="removeSelectedParams">
+        <el-button size="small" type="primary" @click="removeSelectedParams">
           移除
         </el-button>
-        <el-button
-          size="small"
-          type="primary"
-          @click="emptySelectedParams">
+        <el-button size="small" type="primary" @click="emptySelectedParams">
           清空
         </el-button>
         <slot name="btn"></slot>
@@ -76,13 +83,12 @@
 </template>
 
 <script>
-
 import UserModel from 'api/sat-basic/UserModel'
 import { uniqBy } from 'lodash'
 
 export default {
-  props: ['satellite'],
-  data () {
+  props: ['satellite', 'ParamSelectRowIndex', 'ParamSelectRowData'],
+  data() {
     return {
       loading: false,
       satIdPackageNameBParamsMaps: null,
@@ -92,30 +98,38 @@ export default {
       selectedParams: [],
       selectedParamsTree: [],
       selectSearchCondition: '',
-      selectedSearchCondition: ''
+      selectedSearchCondition: '',
     }
   },
   methods: {
     /**
+     * 父组件传递下来的索引
+     */
+    getParamSelectRowIndex() {
+      return this.ParamSelectRowIndex
+    },
+    /**
      * 组件显示时触发此事件
      */
-    async onParamSelectVisible () {
+    async onParamSelectVisible() {
       /* 组件显示时,勾选已选择的参数 */
       this.recheckParamTableCheckbox()
     },
     /**
      * 查询用户拥有权限的参数
      */
-    async queryAuthedParamGroup () {
-      let res = await UserModel.queryAuthedParamGroup('', true)
+    async queryAuthedParamGroup() {
+      let res = await UserModel.queryAuthedParamGroup(this.satellite.id, true)
       this.satIdPackageNameBParamsMaps = res.data.info
     },
     /**
      * 参数包全选触发事件
      */
-    onParamSelectAll (selection) {
+    onParamSelectAll(selection) {
       /* 先从已选参数中找到当前包的已选参数，全部剔除 */
-      let pkgNodeIndex = this.selectedParamsTree.findIndex(e => e.label === this.selectedPackageName)
+      let pkgNodeIndex = this.selectedParamsTree.findIndex(
+        (e) => e.label === this.selectedPackageName
+      )
       if (pkgNodeIndex > -1) {
         this.selectedParamsTree.splice(pkgNodeIndex, 1)
         this.refreshSelectedParams()
@@ -123,7 +137,7 @@ export default {
 
       /* 若是全选，则全部勾选 */
       if (selection.length) {
-        selection.forEach(row => {
+        selection.forEach((row) => {
           this.onParamSelect(selection, row)
         })
       }
@@ -131,14 +145,15 @@ export default {
     /**
      * 参数选择变更触发事件
      */
-    onParamSelect (selection, row) {
+    onParamSelect(selection, row) {
       /* 判断勾选还是取消勾选 */
       let selected = !!selection.length && selection.includes(row)
 
-      if (selected) { /* 如果是勾选参数 */
+      if (selected) {
+        /* 如果是勾选参数 */
         /* 判断tree中是否已存在参数对应pkg */
         let pkgCode = row.paraCode.substr(0, 2)
-        let pkgNodeIndex = this.selectedParamsTree.findIndex(node => {
+        let pkgNodeIndex = this.selectedParamsTree.findIndex((node) => {
           return node.label.includes(pkgCode)
         })
         if (pkgNodeIndex !== -1) {
@@ -149,7 +164,7 @@ export default {
             paraName: row.paraName,
             procId: row.procId,
             procDesc: row.procDesc,
-            paraCode: row.paraCode
+            paraCode: row.paraCode,
           })
         } else {
           /* 如果不存在则创建pkgNode,并添加新paramNode */
@@ -157,20 +172,23 @@ export default {
           this.selectedParamsTree.push({
             id: pkgName,
             label: pkgName,
-            children: [{
-              id: row.id,
-              label: `${row.paraCode}_${row.paraName}`,
-              paraName: row.paraName,
-              procId: row.procId,
-              procDesc: row.procDesc,
-              paraCode: row.paraCode
-            }]
+            children: [
+              {
+                id: row.id,
+                label: `${row.paraCode}_${row.paraName}`,
+                paraName: row.paraName,
+                procId: row.procId,
+                procDesc: row.procDesc,
+                paraCode: row.paraCode,
+              },
+            ],
           })
         }
-      } else { /* 如果是取消勾选参数 */
+      } else {
+        /* 如果是取消勾选参数 */
         /* 找到对应的pkgNode */
         let pkgCode = row.paraCode.substr(0, 2)
-        let pkgNodeIndex = this.selectedParamsTree.findIndex(node => {
+        let pkgNodeIndex = this.selectedParamsTree.findIndex((node) => {
           return node.label.includes(pkgCode)
         })
         let pkgNode = this.selectedParamsTree[pkgNodeIndex]
@@ -181,7 +199,7 @@ export default {
           this.selectedParamsTree.splice(pkgNodeIndex, 1)
         } else {
           // 删除对应的paramNode
-          let paramNodeIndex = paramNodes.findIndex(paramNode => {
+          let paramNodeIndex = paramNodes.findIndex((paramNode) => {
             return paramNode.id === row.id
           })
           paramNodes.splice(paramNodeIndex, 1)
@@ -194,11 +212,11 @@ export default {
     /**
      * 移除已选参数
      */
-    removeSelectedParams () {
+    removeSelectedParams() {
       let checkedNodes = this.$refs.selectedParamTree.getCheckedNodes(true, true)
 
       /* 获取被删除的参数id */
-      let checkedParamId = checkedNodes.map(node => {
+      let checkedParamId = checkedNodes.map((node) => {
         return node.id
       })
 
@@ -206,7 +224,7 @@ export default {
       let selectedParamsTree = []
       this.selectedParamsTree.forEach((packageNode) => {
         let paramNodes = []
-        packageNode.children.forEach(paramNode => {
+        packageNode.children.forEach((paramNode) => {
           if (checkedParamId.indexOf(paramNode.id) === -1) {
             paramNodes.push(paramNode)
           }
@@ -222,7 +240,7 @@ export default {
 
       /* 删除已选参数ids */
       checkedNodes.forEach((node) => {
-        let selectedParamIds = this.selectedParams.map(param => {
+        let selectedParamIds = this.selectedParams.map((param) => {
           return param.id
         })
         let index = selectedParamIds.indexOf(node.id)
@@ -236,7 +254,7 @@ export default {
     /**
      * 清空已选参数
      */
-    emptySelectedParams () {
+    emptySelectedParams() {
       this.selectedParamsTree = []
       this.refreshSelectedParams()
       this.recheckParamTableCheckbox()
@@ -244,15 +262,15 @@ export default {
     /**
      * 根据已选参数勾选paramTable的checkbox
      */
-    recheckParamTableCheckbox () {
+    recheckParamTableCheckbox() {
       if (!this.$refs.paramTable) {
         return
       }
       this.$refs.paramTable[0]?.clearSelection()
       /* 组件显示时,勾选已选择的参数 */
-      let selectedParamIds = this.selectedParams.map(param => param.id)
+      let selectedParamIds = this.selectedParams.map((param) => param.id)
       this.$nextTick(() => {
-        this.packageNameBParamsMap[this.selectedPackageName]?.forEach(row => {
+        this.packageNameBParamsMap[this.selectedPackageName]?.forEach((row) => {
           if (selectedParamIds.includes(row.id)) {
             this.$refs.paramTable[0].toggleRowSelection(row, true)
           }
@@ -262,37 +280,39 @@ export default {
     /**
      * 父组件获取子组件当前已选择参数
      */
-    getSelectedParams () {
+    getSelectedParams() {
       return this.$objectUtil.deepClone(this.selectedParams)
     },
     /**
      * 更新当前已选择参数
      */
-    refreshSelectedParams () {
+    refreshSelectedParams() {
       let selectedParams = []
-      this.selectedParamsTree.forEach(pkgNode => {
-        selectedParams = selectedParams.concat(pkgNode.children.map(paramNode => {
-          return {
-            id: paramNode.id,
-            paraName: paramNode.paraName,
-            procId: paramNode.procId,
-            procDesc: paramNode.procDesc,
-            paraCode: paramNode.paraCode
-          }
-        }))
+      this.selectedParamsTree.forEach((pkgNode) => {
+        selectedParams = selectedParams.concat(
+          pkgNode.children.map((paramNode) => {
+            return {
+              id: paramNode.id,
+              paraName: paramNode.paraName,
+              procId: paramNode.procId,
+              procDesc: paramNode.procDesc,
+              paraCode: paramNode.paraCode,
+            }
+          })
+        )
       })
       this.selectedParams = selectedParams
     },
     /**
      * tree 过滤
      */
-    filterNode (value, data) {
+    filterNode(value, data) {
       return data.label.includes(value)
     },
     /**
      * 查询用户可选择参数
      */
-    async getParamOptions (satId) {
+    async getParamOptions(satId) {
       this.packageNameBParamsMap = this.satIdPackageNameBParamsMaps[satId]
       if (!this.packageNameBParamsMap) {
         this.$message.warning('您无此卫星参数查询权限！')
@@ -302,7 +322,7 @@ export default {
       /* 构造this.pkgCodePkgNameMap */
       let pkgNameArr = this.packageNameBParamsMap.packages
       this.pkgCodePkgNameMap = {}
-      pkgNameArr.forEach(pkgName => {
+      pkgNameArr.forEach((pkgName) => {
         this.pkgCodePkgNameMap[pkgName.substr(0, 2)] = pkgName
       })
 
@@ -312,19 +332,19 @@ export default {
       /* 切换卫星清空已选择参数 */
       this.selectedParamsTree = []
       this.selectedParams = []
-    }
+    },
   },
   computed: {
-    getParams () {
+    getParams() {
       return (pkgName) => {
         const condition = this.selectSearchCondition.toUpperCase()
         if (!condition) {
           return this.packageNameBParamsMap[pkgName]
         }
         let searchResultArr = []
-        Object.values(this.packageNameBParamsMap).forEach(e => {
-          let itemResArr = e.filter(v => {
-              return v?.paraCode?.includes(condition) || v?.paraName?.includes(condition)
+        Object.values(this.packageNameBParamsMap).forEach((e) => {
+          let itemResArr = e.filter((v) => {
+            return v?.paraCode?.includes(condition) || v?.paraName?.includes(condition)
           })
           if (this.$arrayUtil.isNotEmpty(itemResArr)) {
             searchResultArr.push(...itemResArr)
@@ -332,12 +352,12 @@ export default {
         })
         return uniqBy(searchResultArr, 'id')
       }
-    }
+    },
   },
   watch: {
     satellite: {
       immediate: true,
-      async handler (newSat, oldSat) {
+      async handler(newSat, oldSat) {
         if (!newSat || !newSat.id) {
           return
         }
@@ -356,12 +376,12 @@ export default {
         } finally {
           this.loading = false
         }
-      }
+      },
     },
     /**
      * 监控Tabs切换，el-tabs中无对应tab切换事件，故监听绑定值来实现
      */
-    selectedPackageName (newVal, oldVal) {
+    selectedPackageName(newVal, oldVal) {
       if (this.$refs.paramTable) {
         this.recheckParamTableCheckbox()
       }
@@ -369,10 +389,21 @@ export default {
     /**
      * 已选参数根据参数名称搜索
      */
-    selectedSearchCondition (val) {
+    selectedSearchCondition(val) {
       this.$refs.selectedParamTree.filter(val.toUpperCase())
-    }
-  }
+    },
+    /**
+     * 父组件传递选择参数
+     */
+    ParamSelectRowData() {
+      this.selectedParams = this.ParamSelectRowData
+      if (this.$refs.paramTable) {
+        this.recheckParamTableCheckbox()
+        /* 获取已选参数id */
+        this.onParamSelectAll(this.selectedParams)
+      }
+    },
+  },
 }
 </script>
 
@@ -423,7 +454,7 @@ export default {
   /* 右侧，已选 遥测包与参数树 */
   & > div:nth-of-type(2) {
     width: 40% !important;
-    border-left: 3px solid #E4E7ED;
+    border-left: 3px solid #e4e7ed;
     margin-left: 3px;
     padding-left: 5px;
 
@@ -431,7 +462,8 @@ export default {
       height: 500px;
       overflow-y: scroll;
 
-      .el-tree-node__label, .el-form-item__label {
+      .el-tree-node__label,
+      .el-form-item__label {
         font-size: 12px;
       }
     }
@@ -448,5 +480,4 @@ export default {
     display: none;
   }
 }
-
 </style>

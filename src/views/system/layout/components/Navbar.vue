@@ -64,9 +64,6 @@ export default {
       getRouterByName,
     }
   },
-  mounted() {
-    console.log(this.$route, 'route');
-  },
   methods: {
     async logout () {
       await UserModel.logout()
