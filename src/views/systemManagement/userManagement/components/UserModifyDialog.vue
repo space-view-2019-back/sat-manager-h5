@@ -19,11 +19,10 @@
           <el-form-item>
             <el-avatar
               v-show="currentUser.nickname"
-              v-text="currentUser.nickname"
               class="avatar"
               shape="square"
               :size="60"
-            />
+            >{{ currentUser.nickname }}</el-avatar>
           </el-form-item>
           <el-form-item label="用户名" prop="username">
             <el-input type="text" v-model="currentUser.username" :disabled="mode === 'modify'" />
@@ -35,7 +34,7 @@
             <el-input type="text" v-model.trim="currentUser.mobile" />
           </el-form-item>
           <el-form-item label="座机号" prop="telephone">
-            <el-input type="text" v-model="currentUser.telephone" />
+            <el-input type="text" v-model="currentUser.telephone" auto-complete="new-password" />
           </el-form-item>
           <el-form-item
             v-if="mode === 'create'"
@@ -47,6 +46,7 @@
               show-password
               v-model="currentUser.password"
               placeholder="请输入密码"
+              auto-complete="new-password"
             />
           </el-form-item>
           <el-form-item
@@ -58,6 +58,7 @@
               show-password
               v-model="currentUser.password"
               placeholder="不填则表示不修改"
+              auto-complete="new-password"
             />
           </el-form-item>
           <el-form-item label="性别" prop="gender">
@@ -168,7 +169,7 @@ import RoleModel from 'api/sat-basic/RoleModel'
 import SatelliteModel from 'api/sat-basic/SatelliteModel'
 import UserModel from 'api/sat-basic/UserModel'
 import store from 'store/store'
-import { checkNickname, validateEmail, validatePassword, validateTelephone } from '@/utils/validate'
+import { checkNickname, validateEmail, validateTelephone } from '@/utils/validate'
 import _ from 'lodash'
 import systemManagementMixin from '@/mixins/systemManagementMixin'
 import CommonVxeTable from 'components/CommonVxeTable'
@@ -204,7 +205,7 @@ export default {
       if (!value) {
         return callback(new Error('手机号不能为空'))
       }
-      const pattern = /^[1][3,4,5,7,8][0-9]{9}$/
+      const pattern = /^[1][3,4,5,6,7,8,9][0-9]{9}$/
       if (pattern.test(value)) {
         if (value !== this.originMobile) {
           this.getUserDepartmentInfo(value)
@@ -212,6 +213,17 @@ export default {
         callback()
       } else {
         callback(new Error('请输入正确的手机号'))
+      }
+    }
+    const validatePassword = (_, value, callback) => {
+      if (!value) {
+        return callback()
+      }
+      const pattern =  /^(?![\d]+$)(?![a-zA-Z]+$)(?![^\da-zA-Z]+$).{6,}$/
+      if (pattern.test(value)) {
+        callback()
+      } else {
+        callback(new Error('密需数字、字母、特殊字符任意两种组合，且至少6位'))
       }
     }
     return {
@@ -231,7 +243,7 @@ export default {
         nickname: [{ required: true, validator: checkNickname, trigger: 'blur' }],
         mobile: [{ required: true, validator: validateMobile, trigger: 'blur' }],
         telephone: [{ validator: validateTelephone, trigger: 'blur' }],
-        password: [{ required: true, validator: validatePassword, trigger: 'blur' }],
+        password: [{ validator: validatePassword, trigger: 'blur' }],
         gender: [{ required: true, trigger: 'blur', message: '性别不能为空' }],
         email: [{ required: true, validator: validateEmail, trigger: 'blur' }],
         department: [{ required: true, trigger: 'blur', message: '部门不能为空' }],
