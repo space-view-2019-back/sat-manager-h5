@@ -169,7 +169,7 @@ import RoleModel from 'api/sat-basic/RoleModel'
 import SatelliteModel from 'api/sat-basic/SatelliteModel'
 import UserModel from 'api/sat-basic/UserModel'
 import store from 'store/store'
-import { checkNickname, validateEmail, validateTelephone } from '@/utils/validate'
+import { checkNickname, validateEmail, validateMobile, validateTelephone } from '@/utils/validate'
 import _ from 'lodash'
 import systemManagementMixin from '@/mixins/systemManagementMixin'
 import CommonVxeTable from 'components/CommonVxeTable'
@@ -200,21 +200,7 @@ export default {
       } else {
         callback(new Error('4到16位 (字母, 数字, 下划线, 减号)'))
       }
-    }
-    const validateMobile = (_, value, callback) => {
-      if (!value) {
-        return callback(new Error('手机号不能为空'))
-      }
-      const pattern = /^[1][3,4,5,6,7,8,9][0-9]{9}$/
-      if (pattern.test(value)) {
-        if (value !== this.originMobile) {
-          this.getUserDepartmentInfo(value)
-        }
-        callback()
-      } else {
-        callback(new Error('请输入正确的手机号'))
-      }
-    }
+    
     const validatePassword = (_, value, callback) => {
       if (!value) {
         return callback()

@@ -48,7 +48,7 @@ export const validateMobile = (_, value, callback) => {
   if (!value) {
     return callback(new Error('手机号不能为空'));
   }
-  const pattern =  /^[1][3,4,5,7,8][0-9]{9}$/
+  const pattern = /^[1][3,4,5,6,7,8,9][0-9]{9}$/
   if (pattern.test(value)) {
     callback();
   } else {
