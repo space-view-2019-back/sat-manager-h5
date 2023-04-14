@@ -200,7 +200,7 @@ export default {
       } else {
         callback(new Error('4到16位 (字母, 数字, 下划线, 减号)'))
       }
-    
+    }
     const validatePassword = (_, value, callback) => {
       if (!value) {
         return callback()
