@@ -619,7 +619,6 @@ export default {
       /* 数据回显 */
       this.$EventBus.$on('showTableInfo', (data) => {
         const query = JSON.parse(data.reportCondition)
-        console.log(query)
         this.setTableParams(query.paramList)
       })
     },
@@ -693,7 +692,6 @@ export default {
             categoryOptions.push(item)
           })
           this.categoryOptions = categoryOptions
-          console.log(this.categoryOptions, 'categoryOptions')
         }
       },
       immediate: true,
@@ -715,7 +713,6 @@ export default {
     ParamSelectVisible() {
       if (!this.ParamSelectVisible) {
         const params = this.$refs.paramSelect.getSelectedParams()
-        console.log()
         const rowIndex = this.$refs.paramSelect.getParamSelectRowIndex()
         this.tableData[rowIndex].paramList = params.map((item) => {
           item.procDescOptions = []

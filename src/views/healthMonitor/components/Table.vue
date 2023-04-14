@@ -48,9 +48,10 @@
       </template>
 
       <template #empty>
-        <span>
+        <div class="empty">
           <img src="~@/assets/images/background/empty.png" style="width: 40%" />
-        </span>
+          <div class="empty-text">暂无统计信息，请选择“统计参数”进行查询</div>
+        </div>
       </template>
     </vxe-grid>
 
@@ -199,7 +200,6 @@ export default {
     showChart(row) {
       this.search.paramId = row.paramId
       this.chartData = row
-      console.log(this.chartData, 'row');
       this.chartVisible = true
     },
 
@@ -448,6 +448,20 @@ export default {
         overflow-y: auto;
       }
     }
+  }
+}
+
+/deep/ .empty {
+  font-style: normal;
+  font-weight: 500;
+  font-size: 16px;
+  line-height: 24px;
+  text-align: center;
+  color: #909399;
+  user-select: none;
+  font-family: revert;
+  .empty-text {
+    margin-top: 20px;
   }
 }
 </style>

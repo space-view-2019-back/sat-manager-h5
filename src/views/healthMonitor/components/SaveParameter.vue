@@ -182,7 +182,6 @@ export default {
     },
     async saveParameter() {
       let query = {}
-      console.log(this.formData)
       query.queryInfo = {
         paramList: this.queryParams,
       }

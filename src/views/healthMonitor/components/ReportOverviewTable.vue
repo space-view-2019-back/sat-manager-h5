@@ -107,7 +107,7 @@ export default {
       }
     },
     getName(id) {
-      return this.paramIdMapping[id] || '111'
+      return this.paramIdMapping[id] || '-'
     },
     getTotalTime(reportCondition) {
       // 转换JSON为对象

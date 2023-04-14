@@ -19,7 +19,6 @@ export default {
   methods: {
     initChart(id) {
       const chartDom = document.getElementById('chart')
-      console.log(this.search)
       this.chart = echarts.init(chartDom)
       let option = {
         grid: {

@@ -144,12 +144,11 @@ export default {
         id: '',
       },
       rules: {
-        reportName: [{ required: true, message: '请输入活动名称', trigger: 'blur' }],
-        roleGroup: [{ required: true, message: '请输入活动名称', trigger: 'blur' }],
-        permissionType: [{ required: true, message: '请输入活动名称', trigger: 'blur' }],
-        permissionInfo: [{ required: true, message: '请输入活动名称', trigger: 'blur' }],
-        users: [{ required: true, message: '请输入活动名称', trigger: 'blur' }],
-        groups: [{ required: true, message: '请输入活动名称', trigger: 'blur' }],
+        reportName: [{ required: true, message: '请输入报表名称', trigger: 'blur' }],
+        roleGroup: [{ required: true, message: '请选择专业组', trigger: 'blur' }],
+        permissionType: [{ required: true, message: '请选择可见范围', trigger: 'blur' }],
+        users: [{ required: true, message: '请选择指定人', trigger: 'blur' }],
+        groups: [{ required: true, message: '请选择指定组', trigger: 'blur' }],
       },
       // 配置类型
       configurationTypes: [
@@ -220,7 +219,6 @@ export default {
     },
     setForm(data) {
       try {
-        console.log(data)
         this.formData.permissionType = data.permissionType
         this.formData.reportName = data.reportName
         this.formData.roleGroup = data.roleGroup
@@ -228,8 +226,6 @@ export default {
         if (data.reportCondition) {
           this.formData.queryInfo = JSON.parse(data.reportCondition)
         }
-        console.log(this.formData.permissionType)
-        console.log(this.formData)
         if (this.formData.permissionType === 3) {
           this.formData.groups = data.permissionInfo.split(',')
         }
