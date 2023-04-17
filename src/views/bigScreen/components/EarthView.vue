@@ -1,6 +1,11 @@
 <template>
   <div class="viewer-container">
-    <vc-viewer ref="vcViewer" v-bind="viewerOptions" @ready="ready">
+    <vc-viewer
+      ref="vcViewer"
+      v-bind="viewerOptions"
+      @ready="ready"
+      @LEFT_CLICK="clickViewer"
+    >
       <!--加载天地图图层-->
       <vc-layer-imagery>
         <vc-provider-imagery-tianditu
@@ -18,6 +23,7 @@
       <vc-datasource-czml
         :czml="czml"
         @click="clickCzml"
+        @ready="readyCzml"
         @dblclick="goSingleSatellitePage"
         @clickout="clickCzmlOut"
         :show="true"
@@ -63,17 +69,35 @@
         </el-checkbox-group>
         <div class="triangle" v-show="sationListModal"></div>
       </div>
-      <el-button type="text" @click="handleCzmlVisible">
+      <el-button type="text" @click="handleSatelliteCoverage">
+        <svg
+          class="icon"
+          :class="{ isActive: isActiveAllSatelliteCoverage }"
+          aria-hidden="true"
+        >
+          <use xlink:href="#iconjinzita" />
+        </svg>
+      </el-button>
+      <el-button type="text" v-if="!czmlLoading" @click="handleCzmlVisible">
         <svg class="icon" :class="{ isActive: czml }" aria-hidden="true">
           <use xlink:href="#iconweixing" />
         </svg>
       </el-button>
+      <el-button v-else type="text" icon="el-icon-loading"></el-button>
     </div>
+    <!-- 视椎体编辑面板 -->
     <!-- 鹰眼地图 -->
     <eye-view
       class="eye-view"
       :currentClickedCzml="currentClickedCzml"
       :multiplier="multiplier"
+    />
+    <!-- 编辑卫星视椎体面板 -->
+    <edit-angle-panel
+      class="edit-angle-panel"
+      :form="form"
+      :show="show"
+      @input="changeForm"
     />
     <!-- 底部蒙版 -->
     <div class="bottom-mask"></div>
@@ -87,11 +111,12 @@ import cesiumUtil from 'utils/cesiumUtil'
 import StationModel from 'api/sat-basic/StationModel'
 import EyeView from './EyeView.vue'
 import { cloneDeep } from 'lodash'
-import store from 'store/store'
+import SatelliteCoverageSimulation from 'utils/cesiumPlugin/SatelliteCoverageSimulation'
+import EditAnglePanel from './EditAnglePanel.vue'
 
 let vm
 export default {
-  components: { EyeView },
+  components: { EyeView, EditAnglePanel },
   name: 'EarthView',
   props: {
     subscribeSatelliteIds: {
@@ -114,22 +139,25 @@ export default {
       },
       tk: '436ce7e50d27eede2f2929307e6b33c0',
       czml: null,
-      czmlBackup: null,
+      czmlLoading: false,
       currentClickedCzml: [],
+      currentClickedSatelliteId: '',
       satellitePosition: null,
       sationListModal: false,
-      baseStationIdEntityMap: {},
-      baseStationArr: [],
+      // czmlBackup: null, //不需要响应式
+      // baseStationIdEntityMap: {}, //不需要响应式
+      // baseStationArr: [], //不需要响应式
+      // satelliteIdCoverageSimulationMap: {}, //不需要响应式
+      // cesiumObject: null, //不需要响应式
       providerList: [],
       checkSationList: [],
       currentStationDetails: [],
       baseStationEntities: [], // 基站信息
       sceneMode: '3D',
       multiplier: 1,
-      camera: {
-        position: null,
-        orientation: null,
-      },
+      isActiveAllSatelliteCoverage: false, // 默认不开启卫星覆盖
+      show: false, // 卫星视椎体角度编辑面板
+      form: {}, // 角度编辑表单
     }
   },
   mounted() {
@@ -137,19 +165,27 @@ export default {
   },
   created() {
     this.getProviderList()
+    this.baseStationIdEntityMap = {}
+    this.baseStationArr = []
+    this.satelliteIdCoverageSimulationMap = {}
   },
   methods: {
     /**
      * cesium实例加载完成
      */
     ready(cesiumInstance) {
-      const { Cesium, viewer } = cesiumInstance
+      const { viewer } = cesiumInstance
       this.viewer = viewer
+      // 关闭HDR
+      viewer.scene.highDynamicRange = false
       viewer.scene.globe.depthTestAgainstTerrain = false
       viewer.scene.globe.enableLighting = true
+      // 注册鼠标左键单击事件
       this.registerLeftClick(viewer)
-      /* 获取初始化相机 */
+      // 获取初始化相机
       this.getInitCamera()
+      // 绑定雷达渲染事件
+      cesiumUtil.bindRendering()
     },
     /**
      * 获取供应商列表
@@ -169,7 +205,7 @@ export default {
       const promise = await StationModel.listStationsByCondition(providerIdList)
       if (promise?.data?.status) {
         this.baseStationArr = promise.data.info
-        this.baseStationArr.forEach((e, index) => {
+        this.baseStationArr.forEach((e) => {
           this.baseStationIdEntityMap[e.id] = e
         })
       }
@@ -184,20 +220,49 @@ export default {
      * 加载czml
      */
     async getCzmlData(satelliteIds) {
+      this.czmlLoading = true
       let result = await TleModel.getCzmlByCondition(satelliteIds)
       this.czml = this.handleCzmlColor(result.data)
       this.czmlBackup = cloneDeep(this.czml)
+      this.czmlLoading = false
+    },
+    /**
+     * 显示和隐藏视椎体
+     */
+    handleSatelliteCoverage() {
+      // 此时失去焦点， 当前激活卫星id为空
+      this.currentClickedSatelliteId = ''
+
+      if (!this.czml) {
+        this.$message.warning('先加载卫星之后，再开启卫星视椎体')
+        return
+      }
+
+      if (this.isActiveAllSatelliteCoverage) {
+        this.removeSatelliteCoverage()
+        this.isActiveAllSatelliteCoverage = false
+      } else {
+        this.addSatelliteCoverage(this.cesiumObject)
+        this.isActiveAllSatelliteCoverage = true
+      }
     },
     /**
      * czml显示和隐藏
      */
     async handleCzmlVisible() {
+      // 此时拾取焦点， 当前激活卫星id为空
+      this.currentClickedSatelliteId = ''
+
       if (this.czml) {
+        // 删除卫星视椎体
+        this.removeSatelliteCoverage()
+        this.isActiveAllSatelliteCoverage = false
+        // 隐藏czml
         this.czml = null
         this.currentClickedCzml = null
       } else {
         if (!this.czmlBackup) {
-          this.getCzmlData()
+          await this.getCzmlData()
         } else {
           this.czml = cloneDeep(this.czmlBackup)
         }
@@ -219,6 +284,7 @@ export default {
      */
     clickCzml(e) {
       const pickedFeatureId = e.pickedFeature.id.id
+      this.addSatelliteCoverageByClicked(pickedFeatureId)
       this.currentClickedCzml = this.czml.filter((e) => {
         return e.id === pickedFeatureId
       })
@@ -227,31 +293,51 @@ export default {
       }
     },
     /**
+     * 加载czml之后
+     */
+    readyCzml({ cesiumObject }) {
+      if (!cesiumObject || cesiumObject.entities.values.length === 0) {
+        return
+      }
+      this.cesiumObject = cesiumObject
+      // 默认不开启
+      //this.addSatelliteCoverage(cesiumObject)
+    },
+    /**
      * 点击czml以外区域
      */
     clickCzmlOut() {
       this.currentClickedCzml = []
+      this.currentClickedSatelliteId = ''
     },
     /**
      * 加载基站entity
      */
     addBaseStation() {
-      this.baseStationEntities = []
-      this.baseStationArr.forEach((e) => {
-        const entity = {
+      this.baseStationEntities = this.baseStationArr.map((e) => {
+        return {
           id: e.id,
           name: `${e.name}-${e.providerName}`,
-          position: Cesium.Cartesian3.fromDegrees(e.longitude, e.latitude),
+          position: Cesium.Cartesian3.fromDegrees(e.longitude, e.latitude, 100.0),
           billboard: {
             image: require('images/bigScreen/base-station.png'),
             scale: 1.0,
-            width: 24,
-            height: 24,
+            width: 12,
+            height: 12,
             scaleByDistance: new Cesium.NearFarScalar(1.5e2, 2.0, 1.5e7, 0.5),
             heightReference: Cesium.RELATIVE_TO_GROUND,
           },
+          ellipse: {
+            height: 12,
+            semiMinorAxis: 2000000.0,
+            semiMajorAxis: 2000000.0,
+            material: new Cesium.EllipsoidFadeMaterialProperty(
+              new Cesium.Color(24 / 255, 1, 240 / 255, 0.5),
+              2000
+            )
+
+          },
         }
-        this.baseStationEntities.push(new Cesium.Entity(entity))
       })
       this.baseStationEntities.forEach((entity) => {
         this.viewer.entities.add(entity)
@@ -323,6 +409,7 @@ export default {
      * 重置相机视角
      */
     resetView() {
+      if (!this.camera) return
       this.viewer.camera.flyTo({
         destination: this.camera.position,
         orientation: this.camera.orientation,
@@ -367,6 +454,121 @@ export default {
       // this.$storageUtil.setLocalStorage('czml', currentCzml)
       // this.$router.push('/satelliteInformation')
     },
+    clickViewer() {
+      if (this.sationListModal) {
+        this.sationListModal = false
+      }
+    },
+    /**
+     * 添加卫星椎体
+     */
+    addSatelliteCoverage(cesiumObject) {
+      if (!cesiumObject) return
+      this.removeSatelliteCoverage()
+      this.satelliteIdCoverageSimulationMap = {}
+      cesiumObject.entities.values.forEach((entity) => {
+        function _update() {
+          return entity.position.getValue(vm.viewer.clock.currentTime)
+        }
+
+        this.satelliteIdCoverageSimulationMap[entity.id] =
+          new SatelliteCoverageSimulation(this.viewer, {
+            position: new Cesium.CallbackProperty(_update, false),
+            angle1: 30,
+            angle2: 20,
+            areaType: 2,
+            rotation: {
+              heading: Cesium.Math.toRadians(0),
+              pitch: Cesium.Math.toRadians(0),
+              roll: Cesium.Math.toRadians(0),
+            },
+            color: {
+              red: 0.4313,
+              green: 0.9607,
+              blue: 0,
+              alpha: 0.8,
+            },
+          })
+      })
+    },
+    /**
+     * 添加当前被点击的卫星的是视椎体
+     */
+    addSatelliteCoverageByClicked(pickedFeatureId) {
+      if (!pickedFeatureId || !this.cesiumObject) return
+      if (this.isActiveAllSatelliteCoverage) {
+        this.currentClickedSatelliteId = pickedFeatureId
+      } else {
+        if (this.satelliteIdCoverageSimulationMap[pickedFeatureId]) {
+          // 如果视椎体已激活则移除
+          this.removeSatelliteCoverageById(pickedFeatureId)
+          this.currentClickedSatelliteId = ''
+        } else {
+          this.currentClickedSatelliteId = pickedFeatureId
+          // 如果未激活，则添加
+          for (let i = 0; i < this.cesiumObject.entities.values.length; i++) {
+            const entity = this.cesiumObject.entities.values[i]
+            if (entity.id === pickedFeatureId) {
+              function _update() {
+                return entity.position.getValue(vm.viewer.clock.currentTime)
+              }
+              this.satelliteIdCoverageSimulationMap[entity.id] =
+                new SatelliteCoverageSimulation(vm.viewer, {
+                  position: new Cesium.CallbackProperty(_update, false),
+                  angle1: 30,
+                  angle2: 20,
+                  areaType: 2,
+                  rotation: {
+                    heading: Cesium.Math.toRadians(0),
+                    pitch: Cesium.Math.toRadians(0),
+                    roll: Cesium.Math.toRadians(0),
+                  },
+                  color: {
+                    red: 0.4313,
+                    green: 0.9607,
+                    blue: 0,
+                    alpha: 0.8,
+                  },
+                })
+              break
+            }
+          }
+        }
+      }
+    },
+    /**
+     * 删除卫星视椎体
+     */
+    removeSatelliteCoverage() {
+      if (Object.values(this.satelliteIdCoverageSimulationMap).length === 0) return
+      Object.values(this.satelliteIdCoverageSimulationMap).forEach((entity) => {
+        entity.remove()
+      })
+      this.satelliteIdCoverageSimulationMap = {}
+    },
+    /**
+     * 删除卫星视椎体
+     */
+    removeSatelliteCoverageById(id) {
+      const entity = this.satelliteIdCoverageSimulationMap[id]
+      if (entity) {
+        entity.remove()
+        delete vm.satelliteIdCoverageSimulationMap[id]
+      }
+    },
+    /**
+     * 修改视椎体角度
+     */
+    changeForm({ type, value }) {
+      const satelliteId = this.currentClickedSatelliteId
+      const entity = this.satelliteIdCoverageSimulationMap[satelliteId]
+      if (!satelliteId || !entity) return
+      if (['heading', 'roll', 'pitch'].includes(type)) {
+        entity[type] = Cesium.Math.toRadians(value)
+      } else {
+        entity[type] = value
+      }
+    },
   },
   watch: {
     subscribeSatelliteIds: {
@@ -377,6 +579,24 @@ export default {
     },
     'viewer.clockViewModel.multiplier': function (newValue) {
       this.multiplier = newValue
+    },
+    // 监听被点击的卫星，控制显示可隐藏角度编辑面板
+    currentClickedSatelliteId: function (satelliteId) {
+      const satelliteCoverage = this.satelliteIdCoverageSimulationMap[satelliteId]
+      if (satelliteId && satelliteCoverage) {
+        this.show = true
+        const { angle1, angle2, heading, pitch, roll } = satelliteCoverage
+        this.form = {
+          angle1,
+          angle2,
+          heading,
+          pitch,
+          roll,
+        }
+      } else {
+        this.show = false
+        this.form = {}
+      }
     },
   },
 }
@@ -408,7 +628,6 @@ export default {
     top: 100px;
     right: 306px;
     width: 34px;
-    height: 116px;
     padding: 5px 0px;
     background-color: rgba($color: #212837, $alpha: 0.8);
     border-radius: 17px;
@@ -417,7 +636,8 @@ export default {
       width: 24px;
       height: 24px;
       padding: 0;
-      margin: 0;
+      margin: 2px 0;
+      cursor: pointer !important;
       :hover {
         color: #18fefe;
       }
@@ -426,6 +646,7 @@ export default {
       position: relative;
       width: 24px;
       height: 24px;
+      margin-bottom: 4px;
       .el-checkbox-group {
         display: flex;
         flex-direction: column;
@@ -485,6 +706,16 @@ export default {
     z-index: 4;
     bottom: 40px;
     right: 298px;
+  }
+  .edit-angle-panel {
+    position: absolute;
+    width: 220px;
+    z-index: 4;
+    top: 80px;
+    left: 460px;
+    padding: 4px;
+    border-radius: 6px;
+    background-color: rgba($color: #000000, $alpha: 0.4);
   }
   .bottom-mask {
     position: absolute;
