@@ -138,8 +138,8 @@ export default {
     position: relative;
     height: 30px;
     .serial-num {
-      width: 18px;
       height: 18px;
+      padding: 0 1px;
       font-size: 14px;
       text-align: center;
       line-height: 18px;
