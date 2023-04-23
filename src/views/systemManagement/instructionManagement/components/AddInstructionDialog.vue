@@ -26,7 +26,6 @@
         </el-form-item>
         <el-form-item label="指令类型" prop="type" v-if="form.addType === 'single'">
           <el-select size="small" v-model="form.type" placeholder="请选择指令类型">
-            <el-option label="直接指令" :value="1"></el-option>
             <el-option label="间接指令" :value="2"></el-option>
             <el-option label="程控指令块" :value="3"></el-option>
             <el-option label="程控数据块" :value="4"></el-option>
