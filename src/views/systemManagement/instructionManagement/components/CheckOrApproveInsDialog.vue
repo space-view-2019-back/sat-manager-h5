@@ -205,6 +205,8 @@ export default {
         this.innerVisible = false
         this.outerVisible = false
         this.$EventBus.$emit('updateGroupByAddIns', null)
+        // 重置form数据
+        this.form = this.$options.data().form
       }
       this.loading = false
     },
