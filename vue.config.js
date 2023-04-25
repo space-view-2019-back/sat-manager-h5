@@ -7,6 +7,7 @@ const cesiumSource = './node_modules/cesium/Source'
 const cesiumWorkers = '../Build/Cesium/Workers'
 // 后续 import 引入 cesium 为改路径下的
 const cesiumBuild = './node_modules/cesium/Build/Cesium'
+const UglifyJsPlugin = require("uglifyjs-webpack-plugin")
 
 function resolve (dir) {
   // path.join(String[]) 用于将字符串拼接成路径，字符串中间加上'\'用于分割父子目录
@@ -101,7 +102,19 @@ module.exports = {
     ],
     module: {
       unknownContextCritical: false
-    }
+    },
+    optimization: {
+      minimizer: [
+         new UglifyJsPlugin({
+            uglifyOptions: {
+              // 删除注释
+              output: {
+                comments: false
+              }
+            }
+         })
+      ]
+    },
   },
   /* pwa配置 */
   pwa: {
