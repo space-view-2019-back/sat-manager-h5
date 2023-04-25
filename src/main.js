@@ -43,6 +43,8 @@ import Router from 'vue-router'
 /* 23所密钥监听 */
 import listen23Promise from 'utils/listen23Promise'
 import '@/assets/css/iconfont.css'
+import '@/assets/css/iconfont.js'
+
 /* 前端更新提示 femessage/update-popup */
 // import '@femessage/update-popup/app/main'
 /* 系统全局样式引入 */
