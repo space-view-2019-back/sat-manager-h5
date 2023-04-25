@@ -6,6 +6,188 @@
   "description": "运管系统iconji'he",
   "glyphs": [
     {
+      "icon_id": "16167356",
+      "name": "金字塔",
+      "font_class": "jinzita",
+      "unicode": "e678",
+      "unicode_decimal": 59000
+    },
+    {
+      "icon_id": "712326",
+      "name": "日历",
+      "font_class": "icon-calendar",
+      "unicode": "e65b",
+      "unicode_decimal": 58971
+    },
+    {
+      "icon_id": "1160251",
+      "name": "user-check",
+      "font_class": "usercheck",
+      "unicode": "e6b8",
+      "unicode_decimal": 59064
+    },
+    {
+      "icon_id": "201575",
+      "name": "3.1-疑问",
+      "font_class": "31yiwen",
+      "unicode": "e612",
+      "unicode_decimal": 58898
+    },
+    {
+      "icon_id": "10137612",
+      "name": "编辑",
+      "font_class": "edit-square",
+      "unicode": "e611",
+      "unicode_decimal": 58897
+    },
+    {
+      "icon_id": "124495",
+      "name": "警告",
+      "font_class": "jinggao",
+      "unicode": "e610",
+      "unicode_decimal": 58896
+    },
+    {
+      "icon_id": "5643521",
+      "name": "切换",
+      "font_class": "qiehuan",
+      "unicode": "e60e",
+      "unicode_decimal": 58894
+    },
+    {
+      "icon_id": "9788133",
+      "name": "caret-right",
+      "font_class": "caret-right",
+      "unicode": "e6ed",
+      "unicode_decimal": 59117
+    },
+    {
+      "icon_id": "9788134",
+      "name": "caret-left",
+      "font_class": "caret-left",
+      "unicode": "e6ee",
+      "unicode_decimal": 59118
+    },
+    {
+      "icon_id": "9788214",
+      "name": "step-backward",
+      "font_class": "step-backward",
+      "unicode": "e6f0",
+      "unicode_decimal": 59120
+    },
+    {
+      "icon_id": "9788215",
+      "name": "step-forward",
+      "font_class": "step-forward",
+      "unicode": "e6f1",
+      "unicode_decimal": 59121
+    },
+    {
+      "icon_id": "12754406",
+      "name": "亮度",
+      "font_class": "liangdu_huaban",
+      "unicode": "e643",
+      "unicode_decimal": 58947
+    },
+    {
+      "icon_id": "5387665",
+      "name": "闹钟",
+      "font_class": "naozhong",
+      "unicode": "eb29",
+      "unicode_decimal": 60201
+    },
+    {
+      "icon_id": "12990824",
+      "name": "禁止te-circle-线",
+      "font_class": "jinzhite-circle-xian",
+      "unicode": "e8db",
+      "unicode_decimal": 59611
+    },
+    {
+      "icon_id": "16022364",
+      "name": "正确-线性",
+      "font_class": "zhengque-xianxing",
+      "unicode": "e79c",
+      "unicode_decimal": 59292
+    },
+    {
+      "icon_id": "33017360",
+      "name": "参数",
+      "font_class": "canshu",
+      "unicode": "e60d",
+      "unicode_decimal": 58893
+    },
+    {
+      "icon_id": "1328",
+      "name": "进入",
+      "font_class": "jinru",
+      "unicode": "e60b",
+      "unicode_decimal": 58891
+    },
+    {
+      "icon_id": "32876351",
+      "name": "五点",
+      "font_class": "wudian",
+      "unicode": "e60c",
+      "unicode_decimal": 58892
+    },
+    {
+      "icon_id": "1304888",
+      "name": "提醒",
+      "font_class": "tixing",
+      "unicode": "e622",
+      "unicode_decimal": 58914
+    },
+    {
+      "icon_id": "15644310",
+      "name": "报警",
+      "font_class": "baojing",
+      "unicode": "e6ba",
+      "unicode_decimal": 59066
+    },
+    {
+      "icon_id": "22382243",
+      "name": "地图网格",
+      "font_class": "dituwangge",
+      "unicode": "edca",
+      "unicode_decimal": 60874
+    },
+    {
+      "icon_id": "792223",
+      "name": "the earth2-地球",
+      "font_class": "theearth2diqiu",
+      "unicode": "e629",
+      "unicode_decimal": 58921
+    },
+    {
+      "icon_id": "12193412",
+      "name": "radio station",
+      "font_class": "radiostation",
+      "unicode": "ebcb",
+      "unicode_decimal": 60363
+    },
+    {
+      "icon_id": "4686545",
+      "name": "刷新",
+      "font_class": "shuaxin",
+      "unicode": "ec08",
+      "unicode_decimal": 60424
+    },
+    {
+      "icon_id": "9149476",
+      "name": "开关",
+      "font_class": "kaiguan",
+      "unicode": "e71e",
+      "unicode_decimal": 59166
+    },
+    {
+      "icon_id": "22227209",
+      "name": "运动记录",
+      "font_class": "daochu1024-14",
+      "unicode": "e616",
+      "unicode_decimal": 58902
+    },
+    {
       "icon_id": "32608185",
       "name": "9方格菜单",
       "font_class": "a-9fanggecaidan",
