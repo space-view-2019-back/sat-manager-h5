@@ -5,6 +5,7 @@
       v-bind="tableOptions"
       :merge-cells="mergeCells"
       :height="getTableHeight"
+      :loading="loading"
     >
       <!-- 参数名称 -->
       <template #parameterName="{ row, column }">
@@ -138,6 +139,7 @@ export default {
       onePadding: 0,
       paramIdMapping: {},
       reportInfo: {},
+      loading: false,
       tableOptions: {
         border: true,
         resizable: true,
@@ -269,6 +271,7 @@ export default {
       return [errorParameter, errorVerdict, ...errorAnalysis]
     },
     async getList(query) {
+      this.loading = true
       this.reportInfo = {}
       const res = await monitor.queryReportDetail(query)
       if (res.data.status) {
@@ -277,6 +280,7 @@ export default {
       }
     },
     async getTableInfo(reportId) {
+      this.loading = true
       const res = await monitor.getReportDetail({ reportId })
       if (res.data.status) {
         this.setData(res.data.info)
@@ -365,6 +369,7 @@ export default {
           }
         }
       })
+      this.loading = false
     },
   },
   computed: {

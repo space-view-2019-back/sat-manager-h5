@@ -441,8 +441,10 @@ export default {
       this.recheckParamTableCheckbox()
     },
     deleteparamList(rowIndex, id) {
-      const deleteIndex = this.tableData[rowIndex].paramList.findIndex((i) => i.id === id)
-      this.tableData[rowIndex].paramList.splice(deleteIndex, 1)
+      const deleteIndex = this.tableData
+        .find((i) => i.rowIndex == rowIndex)
+        .paramList.findIndex((i) => i.id === id)
+      this.tableData.find((i) => i.rowIndex == rowIndex).paramList.splice(deleteIndex, 1)
     },
     /**
      * 展示设置配置项
@@ -455,7 +457,10 @@ export default {
       this.ParamSelectRowData.forEach((item) => (item.id = item.paramId))
       this.ParamSelectVisible = true
       setTimeout(() => {
-        this.ParamSelectRowData = this.ParamSelectRowData.map((item) => ({ ...item, paraName: item.paraName.split(item.paraCode + '_')[1]  }))
+        this.ParamSelectRowData = this.ParamSelectRowData.map((item) => ({
+          ...item,
+          paraName: item.paraName.split(item.paraCode + '_')[1],
+        }))
       }, 100)
     },
     /* 单选事件 */
@@ -661,6 +666,7 @@ export default {
       })
       /* 数据回显 */
       this.$EventBus.$on('showTableInfo', (data) => {
+        this.queryConfig = ''
         const query = JSON.parse(data.reportCondition)
         this.setTableParams(query.paramList)
       })
