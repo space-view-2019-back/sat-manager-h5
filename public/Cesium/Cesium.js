@@ -330,7 +330,7 @@ EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  * Autolinker.js
  * 0.17.1
  *
- * Copyright(c) 2015 Gregory Jacobs <greg@greg-jacobs.com>
+ * Copyright(c) 2015 Gregory Jacobs
  * MIT Licensed. http://www.opensource.org/licenses/mit-license.php
  *
  * https://github.com/gregjacobs/Autolinker.js
@@ -396,7 +396,7 @@ EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 /**
  * @license
- * Copyright (c) 2000-2005, Sean O'Neil (s_p_oneil@hotmail.com)
+ * Copyright (c) 2000-2005, Sean O'Neil
  * All rights reserved.
  *
  * Redistribution and use in source and binary forms, with or without
