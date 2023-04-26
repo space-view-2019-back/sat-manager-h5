@@ -206,6 +206,17 @@ export default {
         }
       }
 
+      if (this.selectSearchCondition) {
+        setTimeout(() => {
+          let selectedParamIds = this.selectedParams.map((param) => param.id)
+          this.getParams(this.pkgName).forEach((row) => {
+            if (selectedParamIds.includes(row.id)) {
+              this.$refs.paramTable[0].toggleRowSelection(row, true)
+            }
+          })
+        }, 100)
+      }
+
       /* 获取已选参数id */
       this.refreshSelectedParams()
     },
@@ -281,6 +292,15 @@ export default {
      * 父组件获取子组件当前已选择参数
      */
     getSelectedParams() {
+      if (this.ParamSelectRowData) {
+        this.ParamSelectRowData.forEach((item) => {
+          this.selectedParams.forEach((i) => {
+            if (i.id == item.id) {
+              i.validInfo = item.validInfo
+            }
+          })
+        })
+      }
       return this.$objectUtil.deepClone(this.selectedParams)
     },
     /**
@@ -341,6 +361,7 @@ export default {
         if (!condition) {
           return this.packageNameBParamsMap[pkgName]
         }
+        this.pkgName = pkgName
         let searchResultArr = []
         Object.values(this.packageNameBParamsMap).forEach((e) => {
           let itemResArr = e.filter((v) => {
@@ -396,12 +417,20 @@ export default {
      * 父组件传递选择参数
      */
     ParamSelectRowData() {
-      this.selectedParams = this.ParamSelectRowData
-      if (this.$refs.paramTable) {
-        this.recheckParamTableCheckbox()
-        /* 获取已选参数id */
-        this.onParamSelectAll(this.selectedParams)
+      const init = () => {
+        this.selectedParamsTree = []
+        this.selectedParams = this.ParamSelectRowData
+        if (this.$refs.paramTable) {
+          this.recheckParamTableCheckbox()
+          /* 获取已选参数id */
+          this.onParamSelectAll(this.selectedParams)
+        } else {
+          setTimeout(() => {
+            init()
+          }, 100)
+        }
       }
+      init()
     },
   },
 }

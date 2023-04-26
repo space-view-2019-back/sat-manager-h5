@@ -28,10 +28,11 @@
             :height="560"
             fit
             size="mini"
+            row-key="id"
             @select="onParamSelect"
             @select-all="onParamSelectAll"
           >
-            <el-table-column type="selection" width="55" />
+            <el-table-column type="selection" width="55" row-key="id" />
             <el-table-column label="参数代号" prop="paraCode" width="80" />
             <el-table-column
               label="参数名称"
@@ -145,12 +146,17 @@
             </template>
           </el-table-column>
           <el-table-column
-            prop="paraName"
             label="统计主参数"
             align="center"
             show-overflow-tooltip
-            width="150"
-          ></el-table-column>
+            width="200"
+          >
+            <template #default="{ row }">
+              <div class="count-name">
+                {{ row.paraName }}
+              </div>
+            </template>
+          </el-table-column>
           <el-table-column label="统计关联参数" align="center">
             <template #default="{ row }">
               <div class="relevance-query">
@@ -166,7 +172,7 @@
                         effect="dark"
                         :content="item.paraName"
                         placement="top"
-                        v-if="getParaNameLength(item.paraName) > 7"
+                        v-if="getParaNameLength(item.paraName) > 14"
                       >
                         <span>{{ getParamNameSubstr(item.paraName) }}...</span>
                       </el-tooltip>
@@ -299,6 +305,9 @@ export default {
   },
   methods: {
     getParaNameLength(paraName) {
+      if (!paraName) {
+        return
+      }
       const en = paraName.length - paraName.match(/[\u4E00-\u9FA5]/g)?.length
       return Math.ceil(en / 2) + paraName.match(/[\u4E00-\u9FA5]/g)?.length
     },
@@ -308,7 +317,7 @@ export default {
       let en = 2
       let cn = 0
       strArr.forEach((i) => {
-        if (cn > 5) return
+        if (cn > 12) return
         if (i.match(/[\u4E00-\u9FA5]/)) {
           str += i
           cn++
@@ -339,8 +348,15 @@ export default {
     /* 获取参数名称 */
     getParamName(id) {
       const [key, index] = this.paramIdMapping[id]?.split('@')
-      return this.packageNameBParamsMap[key][index]?.paraName
+      const value = this.packageNameBParamsMap[key][index] || {}
+      return value.paraCode + '_' + value.paraName
     },
+    getParamsValue(id) {
+      const [key, index] = this.paramIdMapping[id]?.split('@')
+      const value = this.packageNameBParamsMap[key][index] || {}
+      return value
+    },
+
     /* 设置查询参数 */
     setParams() {
       if (!this.queryConfig) {
@@ -356,7 +372,20 @@ export default {
         rowIndex: this.tableData.length,
         min: item.totalType === 1 ? item.validInfo.split(',')[0] : '1',
         max: item.totalType === 1 ? item.validInfo.split(',')[1] : '10',
-        paramList: item.joinParamList,
+        paramList: item.joinParamList.map((param) => {
+          const value = this.getParamsValue(param.paramId)
+          return {
+            ...param,
+            paraName: this.getParamName(param.paramId),
+            paraCode: value.paraCode,
+            procDesc: value.procDesc,
+            procId: value.procId,
+            procDescOptions: value.procDesc.split('|').map((node) => {
+              let [value, label] = node.split('-')
+              return { value, label }
+            }),
+          }
+        }),
       }))
       this.recheckParamTableCheckbox()
     },
@@ -387,11 +416,9 @@ export default {
           joinParamList: item.paramList.map((node) => {
             const { paramId, totalType, validInfo } = node
             return {
-              paramList: {
-                totalType,
-                validInfo,
-                paramId,
-              },
+              totalType,
+              validInfo,
+              paramId,
             }
           }),
         }
@@ -423,9 +450,13 @@ export default {
     showParamSelectDialog(index) {
       this.ParamSelectRowIndex = index
       this.ParamSelectRowData = JSON.parse(
-        JSON.stringify(this.tableData[index].paramList)
+        JSON.stringify(this.tableData.find((i) => i.rowIndex == index).paramList)
       )
+      this.ParamSelectRowData.forEach((item) => (item.id = item.paramId))
       this.ParamSelectVisible = true
+      setTimeout(() => {
+        this.ParamSelectRowData = this.ParamSelectRowData.map((item) => ({ ...item, paraName: item.paraName.split(item.paraCode + '_')[1]  }))
+      }, 100)
     },
     /* 单选事件 */
     handleSelectionChange(selection, row) {
@@ -463,7 +494,7 @@ export default {
     async queryAuthedParamGroup() {
       let res = await UserModel.queryAuthedParamGroup(this.satellite.id, true, true)
       this.satIdPackageNameBParamsMaps = res.data.info
-      this.paramIdMapping = res.data.info['1'].paramIdMapping
+      this.paramIdMapping = res.data.info[this.satellite.id].paramIdMapping
       this.$EventBus.$emit(
         'paramIdMapping',
         this.paramIdMapping,
@@ -506,11 +537,23 @@ export default {
           min: '1',
           max: '10',
           paramList: [],
+          paraName: row.paraCode + '_' + row.paraName,
         })
       } else {
         /* 如果是取消勾选参数 */
         const index = this.tableData.findIndex((i) => i.id === row.id)
         this.tableData.splice(index, 1)
+      }
+
+      if (this.selectSearchCondition) {
+        let selectedParamIds = this.tableData.map((param) => param.id)
+        setTimeout(() => {
+          this.getParams(this.pkgName).forEach((row) => {
+            if (selectedParamIds.includes(row.id)) {
+              this.$refs.paramTable[0].toggleRowSelection(row, true)
+            }
+          })
+        }, 100)
       }
     },
     /**
@@ -630,6 +673,7 @@ export default {
         if (!condition) {
           return this.packageNameBParamsMap[pkgName]
         }
+        this.pkgName = pkgName
         let searchResultArr = []
         Object.values(this.packageNameBParamsMap).forEach((e) => {
           if (!Array.isArray(e)) {
@@ -714,31 +758,39 @@ export default {
       if (!this.ParamSelectVisible) {
         const params = this.$refs.paramSelect.getSelectedParams()
         const rowIndex = this.$refs.paramSelect.getParamSelectRowIndex()
-        this.tableData[rowIndex].paramList = params.map((item) => {
-          item.procDescOptions = []
-          if (item.procDesc) {
-            if (item.procDesc.includes('|')) {
-              item.procDescOptions = item.procDesc.split('|').map((node) => {
-                let [value, label] = node.split('-')
-                return { value, label }
-              })
-            } else {
-              let [value, label] = item.procDesc.split('-')
-              item.procDescOptions = [{ value, label }]
+        this.tableData.find((i) => i.rowIndex == rowIndex).paramList = params.map(
+          (item) => {
+            item.procDescOptions = []
+            if (item.procId == 77) {
+              if (item.procDesc) {
+                if (item.procDesc.includes('|')) {
+                  item.procDescOptions = item.procDesc.split('|').map((node) => {
+                    let [value, label] = node.split('-')
+                    return { value, label }
+                  })
+                } else {
+                  let [value, label] = item.procDesc.split('-')
+                  item.procDescOptions = [{ value, label }]
+                }
+              }
+            }
+
+            return {
+              paraCode: item.paraCode,
+              paraName: item.paraName.includes(item.paraCode)
+                ? item.paraName
+                : item.paraCode + '_' + item.paraName,
+              procDescOptions: item.procDescOptions,
+              procDesc: item.procDesc,
+              paramId: item.id,
+              totalType: '3',
+              validInfo: item.validInfo,
+              paramList: [],
+              id: item.id,
+              procId: item.procId,
             }
           }
-          return {
-            paraCode: item.paraCode,
-            paraName: item.paraName,
-            procDescOptions: item.procDescOptions,
-            procDesc: item.procDesc,
-            paramId: item.id,
-            totalType: '3',
-            validInfo: '',
-            paramList: [],
-            id: item.id,
-          }
-        })
+        )
       }
     },
     tableData: {
@@ -781,6 +833,10 @@ export default {
 
   /* 设置elTabsItem字体大小 */
   /deep/ .el-tabs__item {
+    font-size: 12px;
+  }
+
+  /deep/ .count-name {
     font-size: 12px;
   }
 
@@ -852,7 +908,7 @@ export default {
             width: 80px;
           }
           input {
-            font-size: 14px;
+            font-size: 12px;
             padding-left: 5px;
             padding-right: 20px;
             border-top-right-radius: 0 !important;
@@ -870,7 +926,7 @@ export default {
           .el-input {
             &:nth-child(1) {
               input {
-                font-size: 14px;
+                font-size: 12px;
                 padding-right: 0;
                 padding-left: 10px;
                 border-top-left-radius: 0 !important;
@@ -884,7 +940,7 @@ export default {
 
             &:nth-child(3) {
               input {
-                font-size: 14px;
+                font-size: 12px;
                 padding: 0 5px;
                 border-left: 0;
                 border-top-left-radius: 0 !important;
@@ -930,6 +986,7 @@ export default {
             white-space: nowrap; /* 设置文本不换行 */
             overflow: hidden; /* 设置溢出隐藏 */
             text-overflow: ellipsis; /* 设置溢出时用省略号替代 */
+            font-size: 12px;
             .item {
               display: block;
               width: 100%;

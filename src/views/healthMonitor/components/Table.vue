@@ -30,8 +30,12 @@
           </div>
           <!-- 副关联参数 row.joinParamList -->
 
-          <div class="relevance" v-for="item in row.joinParamList" :key="item.paramDesc">
-            {{ item.paramDesc }}
+          <div class="relevance" v-if="row.joinParamList.length">
+            [
+            <span v-for="item in row.joinParamList" :key="item.paramDesc">
+              {{ getParamName(item.paramId) }}
+            </span>
+            ]
           </div>
         </div>
       </template>
@@ -44,7 +48,11 @@
       </template>
 
       <template #text="{ row, column }">
-        <div v-if="!row.footerName">{{ row[column.field] }}</div>
+        <div class="value_list">
+          <div v-for="(item, index) in row[column.field]" :key="index">
+            <span v-if="!row.footerName">{{ item }}</span>
+          </div>
+        </div>
       </template>
 
       <template #empty>
@@ -157,8 +165,8 @@ export default {
     getParamName(id) {
       if (!id) return
       const [name, index] = this.paramIdMapping[id]?.split('@')
-      const value = this.packageNameBParamsMaps[name][index]
-      return value.paraName
+      const value = this.packageNameBParamsMaps[name][index - 1]
+      return value.paraCode + '_' + value.paraName
     },
     /* 该更异常结论文本 */
     changeErrorText: globalFunction.debounce(async function (row, column, value) {
@@ -341,7 +349,7 @@ export default {
                   index++
                   this.obj = { paramInfo: {} }
                 }
-                const value = data.valueList[0]
+                const value = data.valueList
                 const keyName = titles[index]
                 this.obj[keyName] = value
               }
@@ -367,9 +375,12 @@ export default {
       if (!total) {
         return basicHeight
       }
-      if (total * 48 < basicHeight - 200) {
-        return (total + 1) * 48
-      }
+      const typeList = this.tableOptions.data
+        .map((i) => i.totalType)
+        .filter((i) => i && (i == 2 || i == 3)).length
+      // if ((total + 1 + typeList * 2) * 48 < basicHeight - 200) {
+      //   return (total + 1 + typeList * 2) * 48
+      // }
       return this.innerHeight - (height + 260 + this.pageHeight)
     },
 
@@ -446,7 +457,18 @@ export default {
       .param-keys {
         height: 120px;
         overflow-y: auto;
+        div {
+          width: 100%;
+          white-space: initial !important;
+        }
       }
+    }
+  }
+  .vxe-cell {
+    max-height: 120px !important;
+    .value_list {
+      max-height: 120px;
+      overflow-y: auto;
     }
   }
 }
