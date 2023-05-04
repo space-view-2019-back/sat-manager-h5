@@ -33,6 +33,12 @@ export default {
     return axios.postJson(`${BaseUrl}/sat-basic/instruction/getList`, data)
   },
   /**
+   * 根据指令分组获取指令列表
+   */
+  getManageList(data) {
+    return axios.postJson(`${BaseUrl}/sat-basic/instruction/getManageList`, data)
+  },
+  /**
    * 指令分组添加、修改
    */
   saveOrUpdateIns(data) {
@@ -74,12 +80,12 @@ export default {
   /**
    * 操作指令（校对/审批）
    * @param {string[]} insList 指令id
-   * @param {number} status 【3-审核中 2-校检失败】【5-审核通过 2-审核失败】
+   * @param {number} success 【3-审核中 2-校检失败】【5-审核通过 2-审核失败】
    */
-  operateIns(insList, status, description) {
+  operateIns(insList, success, description) {
     return axios.postJson(`${BaseUrl}/sat-basic/instruction/operateIns`, {
       insList,
-      status,
+      success,
       description,
     })
   },

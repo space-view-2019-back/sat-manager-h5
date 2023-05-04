@@ -108,36 +108,8 @@ export default {
           name: '指令状态',
         },
         {
-          label: 'updateInfoDTO:addUser',
-          name: '创建人',
-        },
-        {
-          label: 'updateInfoDTO:addTime',
-          name: '创建时间',
-        },
-        {
-          label: 'updateInfoDTO:applyUser',
-          name: '审核人',
-        },
-        {
-          label: 'updateInfoDTO:applyTime',
-          name: '审核时间',
-        },
-        {
-          label: 'updateInfoDTO:updateUser',
-          name: '编辑人',
-        },
-        {
-          label: 'updateInfoDTO:updateTime',
-          name: '编辑时间',
-        },
-        {
-          label: 'updateInfoDTO:verifyUser',
-          name: '校对人',
-        },
-        {
-          label: 'updateInfoDTO:verifyTime',
-          name: '校对时间',
+          label: 'dialog',
+          name: '操作日志',
         },
       ],
     }

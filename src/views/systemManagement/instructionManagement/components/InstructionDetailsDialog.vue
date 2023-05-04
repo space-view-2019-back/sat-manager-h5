@@ -3,37 +3,11 @@
     <el-dialog title="详情" :visible.sync="visible">
       <div class="top-line"></div>
       <el-descriptions title="指令详情">
-        <el-descriptions-item label="创建人">
-          {{ insDetails.updateInfoDTO?.addUser }}
-        </el-descriptions-item>
-        <el-descriptions-item label="创建时间">
-          {{ insDetails.updateInfoDTO?.addTime }}
-        </el-descriptions-item>
-        <el-descriptions-item label="审核人">
-          {{ insDetails.updateInfoDTO?.applyUser }}
-        </el-descriptions-item>
-        <el-descriptions-item label="审核时间">
-          {{ insDetails.updateInfoDTO?.applyTime }}
-        </el-descriptions-item>
-        <el-descriptions-item label="校对人">
-          {{ insDetails.updateInfoDTO?.verifyUser }}
-        </el-descriptions-item>
-        <el-descriptions-item label="校对时间">
-          {{ insDetails.updateInfoDTO?.verifyTime }}
-        </el-descriptions-item>
-        <el-descriptions-item label="编辑人">
-          {{ insDetails.updateInfoDTO?.updateUser }}
-        </el-descriptions-item>
-        <el-descriptions-item label="编辑时间">
-          {{ insDetails.updateInfoDTO?.updateTime }}
-        </el-descriptions-item>
-      </el-descriptions>
-      <el-descriptions>
         <el-descriptions-item label="指令分组">
-          {{ insDetails.groupInfo }}
+          {{ idGroupMaps && idGroupMaps[insDetails.groupId]?.groupInfo }}
         </el-descriptions-item>
         <el-descriptions-item label="指令类型">
-          {{ insDetails.typeDesc }}
+          {{ getInsType(insDetails.type) }}
         </el-descriptions-item>
         <el-descriptions-item label="指令代号">
           {{ insDetails.code }}
@@ -58,7 +32,6 @@
         <div class="log-item" v-for="item in logList" :key="item.id">
           <div class="operate-type">
             <span>{{ getOperateType(item) }}</span>
-            <i class="el-icon-more"></i>
           </div>
           <div style="margin: 8px 0">{{ item.userInfo?.nickname }}</div>
           <div class="date">
@@ -117,9 +90,6 @@
                 </template>
               </vxe-column>
             </vxe-table>
-            <el-avatar class="avatar" shape="circle" size="medium">
-              {{ nickname.substr(0, 1) }}
-            </el-avatar>
           </div>
         </div>
       </div>
@@ -216,7 +186,7 @@ export default {
         if (item.insStatus === 1) {
           switch (item.operateType) {
             case 1:
-              return '添加'
+              return '创建'
             case 2:
               return '编辑'
             case 3:
@@ -313,14 +283,9 @@ export default {
           border-bottom: none;
         }
         .operate-type {
-          display: flex;
-          justify-content: space-between;
           span {
             color: #475569;
             font-weight: 600;
-          }
-          .el-icon-more {
-            transform: rotateZ(90deg);
           }
         }
         .date {
@@ -375,21 +340,6 @@ export default {
                 padding: 0;
                 text-align: left;
               }
-            }
-          }
-          .el-avatar {
-            position: absolute;
-            width: 40px;
-            height: 40px;
-            right: 0;
-            bottom: 0;
-            font-size: 16px;
-            line-height: 40px;
-            background-color: #6495ed;
-            transform: rotate(0deg);
-            transition: transform ease 1s;
-            &:hover {
-              transform: rotate(720deg);
             }
           }
         }

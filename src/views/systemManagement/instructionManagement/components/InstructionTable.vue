@@ -13,13 +13,16 @@
       </template>
       <!-- 更新时间 -->
       <template #updateTime="{ row }">
-        <span>{{ row.updateInfoDTO.updateTime || '-' }}</span>
+        <span>{{ row.updateInfoDTO?.updateTime || '-' }}</span>
       </template>
       <template #operate="{ row }">
         <el-button type="text" @click="getInsDetails(row)" :loading="row.loading">
           详情
         </el-button>
         <el-button type="text" @click="editInstruction(row)">编辑</el-button>
+      </template>
+      <template #empty>
+        <img class="empty-table-img" src="~@/assets/images/background/empty_table.png" />
       </template>
     </vxe-grid>
   </div>
@@ -93,17 +96,11 @@ export default {
             },
           },
           {
-            field: 'updateInfoDTO',
+            field: 'updateTime',
             title: '更新时间',
             showOverflow: true,
             sortType: 'string',
             sortable: true,
-            sortBy: ({ row }) => {
-              return row.updateInfoDTO.updateTime
-            },
-            slots: {
-              default: 'updateTime',
-            },
           },
           {
             field: 'operate',
@@ -177,7 +174,7 @@ export default {
   computed: {
     getTableHeight() {
       let routerViewContainer = this.innerHeight
-      return routerViewContainer - this.defaultPageHeight + 65
+      return routerViewContainer - this.defaultPageHeight
     },
     // 获取指令类别
   },
@@ -220,7 +217,10 @@ export default {
     }
 
     ::v-deep .ins-disable {
-      background-color: #ffffdb !important;
+      background-color: #ff000024 !important;
+    }
+    .empty-table-img {
+      width: 50%;
     }
   }
 }
