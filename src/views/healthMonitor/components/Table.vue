@@ -440,20 +440,20 @@ export default {
 </script>
 
 <style lang="scss" scoped>
-/deep/ .vxe-table--main-wrapper {
+::v-deep .vxe-table--main-wrapper {
   position: relative;
 }
-/deep/ .vxe-grid {
+::v-deep .vxe-grid {
   .vxe-table--body-wrapper {
     position: static;
   }
 }
 
-/deep/ .custom-footer {
+::v-deep .custom-footer {
   text-align: center;
 }
 
-/deep/ tr td {
+::v-deep tr td {
   &:nth-child(1) {
     height: 100%;
     .vxe-cell {
@@ -478,7 +478,7 @@ export default {
   }
 }
 
-/deep/ .empty {
+::v-deep .empty {
   font-style: normal;
   font-weight: 500;
   font-size: 16px;

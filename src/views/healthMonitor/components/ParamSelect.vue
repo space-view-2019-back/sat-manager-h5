@@ -818,7 +818,7 @@ export default {
 }
 </script>
 
-<style lang="scss" rel="stylesheet/scss" scoped>
+<style lang="scss"  scoped>
 .main-container {
   height: 600px;
   width: 100%;
@@ -827,38 +827,34 @@ export default {
   padding-bottom: 18px;
   border: 0 !important;
 
-  /* 使el-tabs可滚动 */
-  /deep/ .el-tabs__nav-scroll {
+  ::v-deep .el-tabs__nav-scroll {
     overflow-y: scroll;
   }
 
-  /* 取消el-tabs padding */
-  /deep/ .el-tabs__nav-wrap {
+  ::v-deep .el-tabs__nav-wrap {
     padding: 0 !important;
   }
 
-  /* 设置elTabsItem字体大小 */
-  /deep/ .el-tabs__item {
+  ::v-deep .el-tabs__item {
     font-size: 12px;
   }
 
-  /deep/ .count-name {
+  ::v-deep .count-name {
     font-size: 12px;
   }
 
-  /* 左侧，遥测包及参数选择 */
   & > div:nth-of-type(1) {
     width: 40%;
     display: flex;
     flex-wrap: nowrap;
     flex-shrink: 0;
 
-    /deep/ .el-tabs__header {
+    ::v-deep .el-tabs__header {
       width: 35%;
       overflow-y: hidden;
     }
 
-    /deep/ .el-tabs__content {
+    ::v-deep .el-tabs__content {
       width: 65%;
 
       .el-input {
@@ -867,9 +863,8 @@ export default {
     }
   }
 
-  /* 隐藏查询参数中遥测包选择Tab的翻页箭头 */
-  /deep/ .el-tabs__nav-prev,
-  /deep/ .el-tabs__nav-next {
+  ::v-deep .el-tabs__nav-prev,
+  ::v-deep .el-tabs__nav-next {
     display: none;
   }
   .search-input {
@@ -891,7 +886,7 @@ export default {
       align-items: center;
       .select {
         position: relative;
-        /deep/ input {
+        ::v-deep input {
           text-indent: 20px;
         }
       }
@@ -905,7 +900,7 @@ export default {
       }
     }
     .body {
-      /deep/ .statistical-type {
+      ::v-deep .statistical-type {
         position: relative;
         display: flex;
         .select {
@@ -989,9 +984,12 @@ export default {
             flex: 1;
             text-align: right;
             margin-right: 5px;
-            white-space: nowrap; /* 设置文本不换行 */
-            overflow: hidden; /* 设置溢出隐藏 */
-            text-overflow: ellipsis; /* 设置溢出时用省略号替代 */
+            // 设置文本不换行
+            white-space: nowrap; 
+            // 设置溢出隐藏
+            // 设置溢出时用省略号替代
+            overflow: hidden; 
+            text-overflow: ellipsis;
             font-size: 12px;
             .item {
               display: block;
@@ -1028,7 +1026,7 @@ export default {
 }
 
 .param-select-dialog {
-  /deep/.el-dialog__header {
+  ::v-deep.el-dialog__header {
     height: 0;
     padding: 0;
   }

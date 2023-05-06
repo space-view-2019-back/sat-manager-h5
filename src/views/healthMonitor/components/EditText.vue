@@ -18,12 +18,12 @@ export default {
   props: {
     text: {
       type: String,
-      default: "",
+      default: '',
     },
     type: {
       type: String,
-      default: 'number'
-    }
+      default: 'number',
+    },
   },
   data() {
     return {
@@ -31,17 +31,17 @@ export default {
       value: '',
     }
   },
- computed: {
-  isError() {
-    if (this.type === 'number' && Number(this.text)) {
-      return true  
-    }
-    if (this.type === 'string' && this.text !== '正常') {
-      return true  
-    }
-    return false
-  }
- },
+  computed: {
+    isError() {
+      if (this.type === 'number' && Number(this.text)) {
+        return true
+      }
+      if (this.type === 'string' && this.text !== '正常') {
+        return true
+      }
+      return false
+    },
+  },
   watch: {
     text() {
       this.value = this.text
@@ -81,7 +81,7 @@ export default {
     height: 23px;
     border: 0;
   }
-  /deep/ .el-input {
+  ::v-deep .el-input {
     input {
       padding: 0 5px;
     }
