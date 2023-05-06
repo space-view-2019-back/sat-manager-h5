@@ -4,10 +4,15 @@ import auth from 'utils/authUtil'
 import { setRem } from 'utils/toRem'
 import NProgress from 'nprogress'
 import 'nprogress/nprogress.css'
+import versionTood from 'utils/versionUpdate'
 
 const whiteList = ['/login', '/404'] // 白名单,不需要登录的路由
 
 router.beforeEach(async (to, from, next) => {
+  
+  //判断当前代码版本是否与服务器中代码版本一致，如不一致则刷新页面获取最新
+  versionTood.isNewVersion()
+
   /* 进度条显示 */
   NProgress.start()
 

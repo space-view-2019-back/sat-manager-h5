@@ -5,7 +5,7 @@ import routers, { initRouter } from '@/router/index'
  * 根据路由名称寻找路由
  */
 export const getRouterByName = (routerName) => {
-  return routers.getRoutes().find(e => e.name === routerName)
+  return routers.getRoutes().find((e) => e.name === routerName)
 }
 
 /**
@@ -35,8 +35,14 @@ export const produceAsyncRouter = (routers) => {
  * 加载组件
  */
 export const loadView = (view) => {
-  const _import = require(`@/router/_import_${process.env.NODE_ENV}`)
-  return _import(view)
+  let component
+  try {
+    const _import = require(`@/router/_import_${process.env.NODE_ENV}`)
+    component = _import(view)
+  } catch (error) {
+    console.error('组件查找失败', String(error).split('\n')[0])
+  }
+  return component
 }
 
 /**
