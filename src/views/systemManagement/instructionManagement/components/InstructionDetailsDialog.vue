@@ -19,7 +19,7 @@
           {{ insDetails.name }}
         </el-descriptions-item>
         <el-descriptions-item label="指令状态">
-          <el-tag :type="getTagType(insDetails.status)" size="small">
+          <el-tag :type="getTagType(insDetails.status)" size="mini">
             {{ getInsStatus(insDetails.status) }}
           </el-tag>
         </el-descriptions-item>
@@ -29,6 +29,7 @@
       </el-descriptions>
       <div class="log-container">
         <div class="log-title">操作日志</div>
+        <div v-if="logList.length === 0">无</div>
         <div class="log-item" v-for="item in logList" :key="item.id">
           <div class="operate-type">
             <span>{{ getOperateType(item) }}</span>
@@ -73,7 +74,7 @@
                 <template #default="{ row }">
                   <el-tag
                     :type="row.insModifyOrKeep === '保持' ? '' : 'warning'"
-                    size="small"
+                    size="mini"
                   >
                     {{ row.insModifyOrKeep }}
                   </el-tag>
@@ -90,6 +91,45 @@
                 </template>
               </vxe-column>
             </vxe-table>
+            <!-- 校对和审批过程 -->
+            <div v-else class="check-approve">
+              <div class="row-header">
+                <span>属性</span>
+                <span>描述</span>
+              </div>
+              <div class="row-user" v-if="item.applyInfo">
+                <span class="row-result-title">会签人</span>
+                <div class="row-user-container">
+                  <el-tag
+                    size="mini"
+                    v-for="(item, index) in getApplyInfo(item.applyInfo)"
+                    :type="
+                      item.status === 3
+                        ? 'info'
+                        : item.status === 4
+                        ? 'danger'
+                        : 'success'
+                    "
+                    :key="index"
+                  >
+                    {{ item.user }}
+                  </el-tag>
+                </div>
+              </div>
+              <div class="row-result">
+                <span>结果</span>
+                <el-tag
+                  size="mini"
+                  :type="[3, 5].includes(item.insStatus) ? 'success' : 'danger'"
+                >
+                  {{ [3, 5].includes(item.insStatus) ? '通过' : '拒绝' }}
+                </el-tag>
+              </div>
+              <div class="row-description">
+                <span>评论</span>
+                <span>{{ item.description }}</span>
+              </div>
+            </div>
           </div>
         </div>
       </div>
@@ -174,11 +214,27 @@ export default {
       }
       return tableList
     },
+    /**
+     * 获取会签人
+     */
+    getApplyInfo(applyInfo) {
+      if (!applyInfo) return []
+      const applyInfoList = JSON.parse(applyInfo)
+      const userList = []
+      applyInfoList.forEach((e) => {
+        if (e.id && this.idUserMaps[e.id]) {
+          e.user = this.idUserMaps[e.id].nickname
+          userList.push(e)
+        }
+      })
+      return userList
+    },
   },
   computed: {
     ...mapState({
       satellite: (state) => state.commonState.satellite,
       idGroupMaps: (state) => state.instructionManagement.idGroupMaps,
+      idUserMaps: (state) => state.instructionManagement.idUserMaps,
       nickname: (state) => state.user.nickname,
     }),
     getOperateType() {
@@ -195,17 +251,10 @@ export default {
               return '禁用'
           }
         } else {
-          switch (item.insStatus) {
-            case 1:
-              return '校检中'
-            case 2:
-              return '校检失败'
-            case 3:
-              return '审核中'
-            case 4:
-              return '审核失败'
-            case 5:
-              return '审核通过'
+          if ([1, 2].includes(item.insStatus)) {
+            return '校对'
+          } else if ([3, 4, 5].includes(item.insStatus)) {
+            return '审批'
           }
         }
       }
@@ -342,6 +391,42 @@ export default {
               }
             }
           }
+          .check-approve {
+            .row-header {
+              display: flex;
+              margin-bottom: 6px;
+              color: #0064c8;
+              span:nth-child(1) {
+                display: block;
+                width: 80px;
+                margin-right: 48px;
+              }
+            }
+            .row-user {
+              display: flex;
+              margin-bottom: 6px;
+              .row-result-title {
+                display: block;
+                width: 80px;
+                margin-right: 36px;
+              }
+              .row-user-container {
+                .el-tag {
+                  margin-right: 8px;
+                }
+              }
+            }
+            .row-result,
+            .row-description {
+              margin-bottom: 6px;
+              display: flex;
+              span:nth-child(1) {
+                display: block;
+                width: 80px;
+                margin-right: 36px;
+              }
+            }
+          }
         }
       }
     }
@@ -349,6 +434,10 @@ export default {
       padding: 0 12px;
       color: #2a67eb;
       background-color: #dbeafe;
+    }
+    .el-tag--info {
+      color: #979797;
+      background-color: #d8d8d8;
     }
     .el-tag--success {
       color: #16a34a;

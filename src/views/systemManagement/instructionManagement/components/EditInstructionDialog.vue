@@ -192,6 +192,7 @@ export default {
           this.$message.success('修改成功')
           this.visible = false
           this.$EventBus.$emit('updateInsTable', null, 'keepGroupId')
+          this.$EventBus.$emit('updateCheckOrApproveCount')
         }
       })
     },

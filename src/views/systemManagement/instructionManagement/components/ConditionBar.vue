@@ -123,7 +123,6 @@ export default {
         this.loading = true
         const promise = await InstructionGroupModel.getManageList({
           groupIdList: [],
-          satelliteId: this.satellite.id,
         })
         if (promise.data.status) {
           this.checkOrApproveCount = promise.data.info.length
@@ -138,7 +137,6 @@ export default {
     async getCheckOrApproveCount() {
       const promise = await InstructionGroupModel.getManageList({
         groupIdList: [],
-        satelliteId: this.satellite.id,
       })
       if (promise.data.status) {
         this.checkOrApproveCount = promise.data.info.length

@@ -127,11 +127,7 @@
       >
         <!-- 校对人 -->
         <template #verifyId="{ row }">
-          <el-tag
-            :type="row.status === 3 ? 'info' : row.status === 4 ? 'danger' : 'success'"
-            :class="{ 'tag-checking': row.status === 3 }"
-            size="small"
-          >
+          <el-tag type="info" size="small">
             <span>{{ row.verifyInfo }}</span>
           </el-tag>
         </template>
@@ -141,10 +137,7 @@
             <el-tag
               v-for="item in getApplyUserList(row.applyInfoList)"
               :key="item.id"
-              :type="
-                item.status === 3 ? 'info' : item.status === 4 ? 'danger' : 'success'
-              "
-              :class="{ 'tag-checking': item.status === 3 }"
+              type="info"
               size="small"
               style="margin: 0 3px 3px 0px"
             >
@@ -232,9 +225,12 @@ export default {
         stripe: true,
         showOverflow: true,
         align: 'center',
-        rowConfig: { isHover: true, height: 40 },
+        rowConfig: { isHover: true, useKey: true, height: 40 },
+        checkboxConfig: {
+          labelField: 'index',
+        },
         columns: [
-          { type: 'checkbox', width: 80, title: '序号' },
+          { type: 'checkbox', field: 'index', width: 80, title: '序号' },
           { field: 'group', title: '指令分组' },
           { field: 'insCode', title: '指令代号' },
           { field: 'fileCode', title: '星上代号', showHeaderOverflow: true },
@@ -408,7 +404,10 @@ export default {
         form.append('file', fileList[0])
         let promise = await InstructionGroupModel.handleExportExcel(form)
         if (promise.data.status) {
-          this.tableList = promise.data.info
+          this.tableList = promise.data.info.map((e, index) => {
+            e.index = index + 1
+            return e
+          })
           this.$refs.xGridRef.reloadData(this.tableList)
         }
       })
@@ -422,7 +421,12 @@ export default {
     },
     getApplyUserList(applyInfoList) {
       if (!applyInfoList) return
-      return applyInfoList.filter((user) => user.id)
+      applyInfoList.forEach((e) => {
+        if (e.id && this.idUserMaps[e.id]) {
+          e.user = this.idUserMaps[e.id].nickname
+        }
+      })
+      return applyInfoList.filter((e) => e.id && e.user)
     },
   },
   watch: {
@@ -433,6 +437,7 @@ export default {
   },
   computed: {
     ...mapState({
+      idUserMaps: (state) => state.instructionManagement.idUserMaps,
       groupList: (state) => state.instructionManagement.groupList,
       satellite: (state) => state.commonState.satellite,
     }),
@@ -482,6 +487,10 @@ export default {
   }
   .el-radio {
     margin-right: 10px;
+  }
+  .el-tag--info {
+    color: #979797;
+    background-color: #d8d8d8;
   }
   .el-select {
     width: 320px;

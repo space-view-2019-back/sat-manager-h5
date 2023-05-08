@@ -24,15 +24,15 @@ export default {
       return (status) => {
         switch (status) {
           case 1:
-            return '校检中'
+            return '校对中'
           case 2:
-            return '校检失败'
+            return '校对失败'
           case 3:
-            return '审核中'
+            return '审批中'
           case 4:
-            return '审核失败'
+            return '审批失败'
           case 5:
-            return '审核通过'
+            return '审批通过'
         }
       }
     },

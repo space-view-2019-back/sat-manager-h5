@@ -2,7 +2,7 @@
   <div class="check-instruction-container">
     <el-dialog
       custom-class="check-instruction-outer"
-      title="校对审批指令"
+      title="校对审批"
       :visible.sync="outerVisible"
     >
       <vxe-grid ref="outerTable" v-bind="gridOptions" height="96%">
@@ -93,7 +93,7 @@
       >
         <template #title>
           <i class="el-icon-info"></i>
-          校对审批指令
+          校对审批单
         </template>
         <vxe-grid ref="innerTable" v-bind="gridOptionsInner" height="96%">
           <!-- 校对审批 -->
@@ -270,6 +270,10 @@ export default {
         cols.push({ field: 'defRowIndex', width: 80, title: '序号' })
       }
       cols.push(
+        {
+          field: 'satelliteName',
+          title: '卫星名',
+        },
         {
           field: 'status',
           title: '校对审批',

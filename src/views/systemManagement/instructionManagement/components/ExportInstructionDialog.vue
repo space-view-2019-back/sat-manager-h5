@@ -107,10 +107,6 @@ export default {
           label: 'statusDesc',
           name: '指令状态',
         },
-        {
-          label: 'dialog',
-          name: '操作日志',
-        },
       ],
     }
   },
@@ -124,9 +120,10 @@ export default {
       this.$refs.form.validate(async (valid) => {
         if (!valid) return
         const excelCfgList = this.getExcelCfgList()
-        const reqUrl = 'sat-basic/instruction/getList'
+        const reqUrl = '/sat-basic/instruction/getList'
         const reqPrams = JSON.stringify({
           groupIdList: this.form.groupIdList,
+          showDetail: true,
         })
         const fileName = `指令导出_${moment().format('yyyyMMDD_HHmmss_SSS')}`
 
@@ -139,7 +136,13 @@ export default {
         )
         this.loading = false
         exportUtil.exportExcel(promise.data, promise)
-        this.visible = false
+        if (promise.data) {
+          this.visible = false
+          this.form = this.$options.data().form
+          this.$nextTick(() => {
+            this.$refs.form.clearValidate()
+          })
+        }
       })
     },
     /**
