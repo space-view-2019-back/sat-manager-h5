@@ -14,8 +14,8 @@
     </div>
     <!-- 添加/编辑分组 -->
     <add-edit-group-dialog />
-    <add-instruction-dialog />
-    <edit-instruction-dialog />
+    <add-instruction-dialog :userList="userList" />
+    <edit-instruction-dialog :userList="userList" />
     <check-or-approve-ins-dialog />
     <export-instruction-dialog />
     <instruction-details-dialog />
@@ -33,6 +33,8 @@ import EditInstructionDialog from './components/EditInstructionDialog.vue'
 import CheckOrApproveInsDialog from './components/CheckOrApproveInsDialog.vue'
 import ExportInstructionDialog from './components/ExportInstructionDialog.vue'
 import InstructionDetailsDialog from './components/InstructionDetailsDialog.vue'
+import UserModel from 'api/sat-basic/UserModel'
+import store from 'store/store'
 
 export default {
   components: {
@@ -49,13 +51,27 @@ export default {
   },
   data() {
     return {
-      defaultPageHeight: 227,
+      defaultPageHeight: 162,
+      userList: [],
+    }
+  },
+  async created() {
+    /**
+     * 获取所有用户信息
+     */
+    const res = await UserModel.getAllUserInfos({
+      size: 5000,
+      current: 1,
+    })
+    if (res?.data?.status) {
+      this.userList = Object.freeze(res.data.info.records)
+      store.commit('instructionManagement/SET_ID_USER_MAPS', this.userList)
     }
   },
   methods: {
     // 获取pager-header的高度
     onPageHeaderHeightChange(height) {
-      this.defaultPageHeight = height + 227
+      this.defaultPageHeight = height + 162
     },
   },
   computed: {

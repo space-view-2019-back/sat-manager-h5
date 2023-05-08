@@ -43,30 +43,24 @@
         >
           添加指令
         </el-button>
-        <el-button
-          size="small"
-          plain
-          :loading="checkLoading"
-          v-if="auth('checkIns', $route, satellite) && satellite"
-          @click="handleInstruction('checkInstruction')"
+        <el-badge
+          :value="checkOrApproveCount"
+          :hidden="checkOrApproveCount === 0"
+          :max="99"
         >
-          <svg class="icon" aria-hidden="true">
-            <use xlink:href="#iconzhiling" />
-          </svg>
-          校对指令
-        </el-button>
-        <el-button
-          size="small"
-          plain
-          :loading="approveLoading"
-          v-if="auth('approveIns', $route, satellite) && satellite"
-          @click="handleInstruction('approveInstruction')"
-        >
-          <svg class="icon" aria-hidden="true">
-            <use xlink:href="#iconusercheck" />
-          </svg>
-          审批指令
-        </el-button>
+          <el-button
+            size="small"
+            plain
+            :loading="loading"
+            v-if="auth('approveIns', $route, satellite) && satellite"
+            @click="handleInstruction('checkOrApproveInstruction')"
+          >
+            <svg class="icon" aria-hidden="true">
+              <use xlink:href="#iconusercheck" />
+            </svg>
+            校对审批
+          </el-button>
+        </el-badge>
         <el-button
           size="small"
           plain
@@ -94,9 +88,10 @@ export default {
         type: null,
         keyWords: '',
       },
-      checkLoading: false,
-      approveLoading: false,
+      loading: false,
       timer: null,
+      isDestroy: false, // 当前组件是否被销毁
+      checkOrApproveCount: 0,
     }
   },
   methods: {
@@ -119,33 +114,44 @@ export default {
     },
     /**
      * 处理指令
-     * @param {'addInstruction' | 'checkInstruction' | 'approveInstruction' | 'exportInstruction'} type
+     * @param {'addInstruction' | 'checkOrApproveInstruction' | 'exportInstruction'} type
      */
     async handleInstruction(type) {
       if (type === 'addInstruction' || type === 'exportInstruction') {
         this.$EventBus.$emit(type)
-      } else if (type === 'checkInstruction') {
-        this.checkLoading = true
-        const promise = await InstructionGroupModel.getInsList({
+      } else if (type === 'checkOrApproveInstruction') {
+        this.loading = true
+        const promise = await InstructionGroupModel.getManageList({
           groupIdList: [],
-          satelliteId: this.satellite.id,
-          status: 1,
         })
         if (promise.data.status) {
-          this.$EventBus.$emit('checkOrApprove', 'check', promise.data.info)
+          this.checkOrApproveCount = promise.data.info.length
+          this.$EventBus.$emit('checkOrApproveInstruction', promise.data.info)
         }
-        this.checkLoading = false
-      } else if (type === 'approveInstruction') {
-        this.approveLoading = true
-        const promise = await InstructionGroupModel.getInsList({
-          groupIdList: [],
-          satelliteId: this.satellite.id,
-          status: 3,
-        })
-        if (promise.data.status) {
-          this.$EventBus.$emit('checkOrApprove', 'approve', promise.data.info)
+        this.loading = false
+      }
+    },
+    /**
+     * 获取校对和审批消息数
+     */
+    async getCheckOrApproveCount() {
+      const promise = await InstructionGroupModel.getManageList({
+        groupIdList: [],
+      })
+      if (promise.data.status) {
+        this.checkOrApproveCount = promise.data.info.length
+      }
+    },
+    /**
+     * 自动监听校对和审批消息，每隔60秒刷新一次
+     */
+    async startAutoCheckOrApproveMesssage() {
+      while (true) {
+        if (this.isDestroy) {
+          break
         }
-        this.approveLoading = false
+        await this.getCheckOrApproveCount()
+        await this.$threadUtil.sleep(1000 * 60)
       }
     },
   },
@@ -154,6 +160,16 @@ export default {
       satellite: (state) => state.commonState.satellite,
     }),
   },
+  async mounted() {
+    this.$EventBus.$on('updateCheckOrApproveCount', () => {
+      this.getCheckOrApproveCount()
+    })
+    await this.startAutoCheckOrApproveMesssage()
+  },
+  beforeDestroy() {
+    this.$EventBus.$off('updateCheckOrApproveCount')
+    this.isDestroy = true
+  },
 }
 </script>
 
@@ -161,7 +177,6 @@ export default {
 .instruction-management__main-container {
   flex: 1;
   display: flex;
-  // flex-shrink: 0;
   align-items: center;
   border: 1px solid #ebeef5;
   background-color: #fff;
@@ -193,6 +208,14 @@ export default {
 
     .right-btns {
       padding-right: 10px;
+      .el-badge {
+        margin: 0 18px;
+        position: relative;
+        top: -1px;
+        ::v-deep .el-badge__content.is-fixed {
+          right: 16px;
+        }
+      }
       ::v-deep .el-button {
         color: #409eff;
         border-color: #409eff;

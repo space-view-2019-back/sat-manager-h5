@@ -3,37 +3,11 @@
     <el-dialog title="详情" :visible.sync="visible">
       <div class="top-line"></div>
       <el-descriptions title="指令详情">
-        <el-descriptions-item label="创建人">
-          {{ insDetails.updateInfoDTO?.addUser }}
-        </el-descriptions-item>
-        <el-descriptions-item label="创建时间">
-          {{ insDetails.updateInfoDTO?.addTime }}
-        </el-descriptions-item>
-        <el-descriptions-item label="审核人">
-          {{ insDetails.updateInfoDTO?.applyUser }}
-        </el-descriptions-item>
-        <el-descriptions-item label="审核时间">
-          {{ insDetails.updateInfoDTO?.applyTime }}
-        </el-descriptions-item>
-        <el-descriptions-item label="校对人">
-          {{ insDetails.updateInfoDTO?.verifyUser }}
-        </el-descriptions-item>
-        <el-descriptions-item label="校对时间">
-          {{ insDetails.updateInfoDTO?.verifyTime }}
-        </el-descriptions-item>
-        <el-descriptions-item label="编辑人">
-          {{ insDetails.updateInfoDTO?.updateUser }}
-        </el-descriptions-item>
-        <el-descriptions-item label="编辑时间">
-          {{ insDetails.updateInfoDTO?.updateTime }}
-        </el-descriptions-item>
-      </el-descriptions>
-      <el-descriptions>
         <el-descriptions-item label="指令分组">
-          {{ insDetails.groupInfo }}
+          {{ idGroupMaps && idGroupMaps[insDetails.groupId]?.groupInfo }}
         </el-descriptions-item>
         <el-descriptions-item label="指令类型">
-          {{ insDetails.typeDesc }}
+          {{ getInsType(insDetails.type) }}
         </el-descriptions-item>
         <el-descriptions-item label="指令代号">
           {{ insDetails.code }}
@@ -45,7 +19,7 @@
           {{ insDetails.name }}
         </el-descriptions-item>
         <el-descriptions-item label="指令状态">
-          <el-tag :type="getTagType(insDetails.status)" size="small">
+          <el-tag :type="getTagType(insDetails.status)" size="mini">
             {{ getInsStatus(insDetails.status) }}
           </el-tag>
         </el-descriptions-item>
@@ -55,10 +29,10 @@
       </el-descriptions>
       <div class="log-container">
         <div class="log-title">操作日志</div>
+        <div v-if="logList.length === 0">无</div>
         <div class="log-item" v-for="item in logList" :key="item.id">
           <div class="operate-type">
             <span>{{ getOperateType(item) }}</span>
-            <i class="el-icon-more"></i>
           </div>
           <div style="margin: 8px 0">{{ item.userInfo?.nickname }}</div>
           <div class="date">
@@ -100,7 +74,7 @@
                 <template #default="{ row }">
                   <el-tag
                     :type="row.insModifyOrKeep === '保持' ? '' : 'warning'"
-                    size="small"
+                    size="mini"
                   >
                     {{ row.insModifyOrKeep }}
                   </el-tag>
@@ -117,9 +91,45 @@
                 </template>
               </vxe-column>
             </vxe-table>
-            <el-avatar class="avatar" shape="circle" size="medium">
-              {{ nickname.substr(0, 1) }}
-            </el-avatar>
+            <!-- 校对和审批过程 -->
+            <div v-else class="check-approve">
+              <div class="row-header">
+                <span>属性</span>
+                <span>描述</span>
+              </div>
+              <div class="row-user" v-if="item.applyInfo">
+                <span class="row-result-title">会签人</span>
+                <div class="row-user-container">
+                  <el-tag
+                    size="mini"
+                    v-for="(item, index) in getApplyInfo(item.applyInfo)"
+                    :type="
+                      item.status === 3
+                        ? 'info'
+                        : item.status === 4
+                        ? 'danger'
+                        : 'success'
+                    "
+                    :key="index"
+                  >
+                    {{ item.user }}
+                  </el-tag>
+                </div>
+              </div>
+              <div class="row-result">
+                <span>结果</span>
+                <el-tag
+                  size="mini"
+                  :type="[3, 5].includes(item.insStatus) ? 'success' : 'danger'"
+                >
+                  {{ [3, 5].includes(item.insStatus) ? '通过' : '拒绝' }}
+                </el-tag>
+              </div>
+              <div class="row-description">
+                <span>评论</span>
+                <span>{{ item.description }}</span>
+              </div>
+            </div>
           </div>
         </div>
       </div>
@@ -204,11 +214,27 @@ export default {
       }
       return tableList
     },
+    /**
+     * 获取会签人
+     */
+    getApplyInfo(applyInfo) {
+      if (!applyInfo) return []
+      const applyInfoList = JSON.parse(applyInfo)
+      const userList = []
+      applyInfoList.forEach((e) => {
+        if (e.id && this.idUserMaps[e.id]) {
+          e.user = this.idUserMaps[e.id].nickname
+          userList.push(e)
+        }
+      })
+      return userList
+    },
   },
   computed: {
     ...mapState({
       satellite: (state) => state.commonState.satellite,
       idGroupMaps: (state) => state.instructionManagement.idGroupMaps,
+      idUserMaps: (state) => state.instructionManagement.idUserMaps,
       nickname: (state) => state.user.nickname,
     }),
     getOperateType() {
@@ -216,7 +242,7 @@ export default {
         if (item.insStatus === 1) {
           switch (item.operateType) {
             case 1:
-              return '添加'
+              return '创建'
             case 2:
               return '编辑'
             case 3:
@@ -225,17 +251,10 @@ export default {
               return '禁用'
           }
         } else {
-          switch (item.insStatus) {
-            case 1:
-              return '校检中'
-            case 2:
-              return '校检失败'
-            case 3:
-              return '审核中'
-            case 4:
-              return '审核失败'
-            case 5:
-              return '审核通过'
+          if ([1, 2].includes(item.insStatus)) {
+            return '校对'
+          } else if ([3, 4, 5].includes(item.insStatus)) {
+            return '审批'
           }
         }
       }
@@ -313,14 +332,9 @@ export default {
           border-bottom: none;
         }
         .operate-type {
-          display: flex;
-          justify-content: space-between;
           span {
             color: #475569;
             font-weight: 600;
-          }
-          .el-icon-more {
-            transform: rotateZ(90deg);
           }
         }
         .date {
@@ -377,19 +391,40 @@ export default {
               }
             }
           }
-          .el-avatar {
-            position: absolute;
-            width: 40px;
-            height: 40px;
-            right: 0;
-            bottom: 0;
-            font-size: 16px;
-            line-height: 40px;
-            background-color: #6495ed;
-            transform: rotate(0deg);
-            transition: transform ease 1s;
-            &:hover {
-              transform: rotate(720deg);
+          .check-approve {
+            .row-header {
+              display: flex;
+              margin-bottom: 6px;
+              color: #0064c8;
+              span:nth-child(1) {
+                display: block;
+                width: 80px;
+                margin-right: 48px;
+              }
+            }
+            .row-user {
+              display: flex;
+              margin-bottom: 6px;
+              .row-result-title {
+                display: block;
+                width: 80px;
+                margin-right: 36px;
+              }
+              .row-user-container {
+                .el-tag {
+                  margin-right: 8px;
+                }
+              }
+            }
+            .row-result,
+            .row-description {
+              margin-bottom: 6px;
+              display: flex;
+              span:nth-child(1) {
+                display: block;
+                width: 80px;
+                margin-right: 36px;
+              }
             }
           }
         }
@@ -399,6 +434,10 @@ export default {
       padding: 0 12px;
       color: #2a67eb;
       background-color: #dbeafe;
+    }
+    .el-tag--info {
+      color: #979797;
+      background-color: #d8d8d8;
     }
     .el-tag--success {
       color: #16a34a;
