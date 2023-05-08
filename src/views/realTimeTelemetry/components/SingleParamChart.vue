@@ -127,7 +127,7 @@ export default {
       if (!this.currentTelemetryPlan) {
         return
       }
-      let promise = await ParamDataModel.query(this.param.satelliteId, [this.param.id], 2, 2
+      let promise = await ParamDataModel.query(this.satellite.id, [this.param.id], 2, 2
         , [this.currentTelemetryPlan.actualStartTime, this.$dateUtil.getCurrentTime()])
       let allData = promise.data.info
       let tableDataArr = []
@@ -151,6 +151,7 @@ export default {
   },
   computed: {
     ...mapState({
+      satellite: state => state.commonState.satellite,
       currentTelemetryPlan: state => state.realTimeDisplay.currentTelemetryPlan,
       subscribedParamsMap: state => state.realTimeDisplay.subscribedParamsMap
     }),
