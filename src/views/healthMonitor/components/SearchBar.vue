@@ -195,14 +195,16 @@ export default {
           totalType: item.totalType,
           paramId: item.id,
           validInfo: `${item.min},${item.max}`,
-          joinParamList: item.paramList.map((node) => {
-            const { paramId, totalType, validInfo } = node
-            return {
-              totalType,
-              validInfo,
-              paramId,
-            }
-          }),
+          joinParamList: item.paramList
+            .map((node) => {
+              const { paramId, totalType, validInfo } = node
+              return {
+                totalType,
+                validInfo,
+                paramId,
+              }
+            })
+            .filter((i) => i.validInfo),
         }
         item.totalType != 1 ? (data.validInfo = '') : ''
         return data

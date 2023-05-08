@@ -295,6 +295,7 @@ export default {
       this.tableOptions.data = []
       this.footData = []
       const titles = []
+      this.obj = {}
 
       data.forEach((item, item_index) => {
         /* 设置表头 */
@@ -307,18 +308,21 @@ export default {
               column = {
                 title: menu[title],
                 field: title,
+                width: 160,
                 slots: { default: 'parameterName' },
               }
             } else if (title === 'TOTAL_TYPE') {
               column = {
                 title: menu[title],
                 field: title,
+                minWidth: 120,
                 slots: { default: 'statisticalType' },
               }
             } else {
               column = {
                 title,
                 field: title,
+                minWidth: 100,
                 slots: { default: 'text' },
               }
             }

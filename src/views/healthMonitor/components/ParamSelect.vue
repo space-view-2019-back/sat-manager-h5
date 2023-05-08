@@ -198,7 +198,7 @@
                     <div class="icons" style="font-size: 14px">
                       <i
                         class="el-icon-delete"
-                        @click="deleteparamList(row.rowIndex, item.id)"
+                        @click="deleteparamList(row.rowIndex, item.paramId)"
                       ></i>
                       <i
                         class="el-icon-circle-plus"
@@ -380,10 +380,13 @@ export default {
             paraCode: value.paraCode,
             procDesc: value.procDesc,
             procId: value.procId,
-            procDescOptions: value.procDesc.split('|').map((node) => {
-              let [value, label] = node.split('-')
-              return { value, label }
-            }),
+            procDescOptions: value.procDesc
+              ?.split('|')
+              .map((node) => {
+                let [value, label] = node.split('-')
+                return { value, label }
+              })
+              .filter((i) => i.value),
           }
         }),
       }))
@@ -443,7 +446,7 @@ export default {
     deleteparamList(rowIndex, id) {
       const deleteIndex = this.tableData
         .find((i) => i.rowIndex == rowIndex)
-        .paramList.findIndex((i) => i.id === id)
+        .paramList.findIndex((i) => i.paramId === id)
       this.tableData.find((i) => i.rowIndex == rowIndex).paramList.splice(deleteIndex, 1)
     },
     /**
@@ -818,7 +821,7 @@ export default {
 }
 </script>
 
-<style lang="scss"  scoped>
+<style lang="scss" scoped>
 .main-container {
   height: 600px;
   width: 100%;
@@ -985,10 +988,10 @@ export default {
             text-align: right;
             margin-right: 5px;
             // 设置文本不换行
-            white-space: nowrap; 
+            white-space: nowrap;
             // 设置溢出隐藏
             // 设置溢出时用省略号替代
-            overflow: hidden; 
+            overflow: hidden;
             text-overflow: ellipsis;
             font-size: 12px;
             .item {
