@@ -31,12 +31,12 @@
           </div>
           <!-- 副关联参数 row.joinParamList -->
 
-          <div class="relevance" v-if="row.joinParamList.length">
-            [
+          <div class="relevance" v-if="row.joinParamList && row.joinParamList.length">
+           
             <span v-for="item in row.joinParamList" :key="item.paramDesc">
-              {{ getParamName(item.paramId) }}
+              [ {{ getParamName(item.paramId) }}  ] <br />
             </span>
-            ]
+          
           </div>
         </div>
       </template>
@@ -277,7 +277,23 @@ export default {
       if (res.data.status) {
         this.setData(res.data.info)
         this.$EventBus.$emit('tableDataSaveData', res.data.info)
+        this.setScroll()
       }
+    },
+    setScroll() {
+      this.$nextTick(() => {
+        const tableBodyS = document.querySelectorAll('.vxe-table--body-wrapper.body--wrapper')
+        tableBodyS.forEach((body, index) => {
+          body.addEventListener('scroll', (e) => {
+            const scrollLeft = e.target.scrollLeft
+            if (index === 0) {
+              tableBodyS[1].scrollLeft = scrollLeft
+            } else {
+              tableBodyS[0].scrollLeft = scrollLeft
+            }
+          })
+        })
+      })
     },
     async getTableInfo(reportId) {
       this.loading = true
@@ -285,6 +301,7 @@ export default {
       if (res.data.status) {
         this.setData(res.data.info)
       }
+      this.setScroll()
     },
     setData(data) {
       this.tableDataRes = data
@@ -309,6 +326,7 @@ export default {
                 title: menu[title],
                 field: title,
                 width: 160,
+                fixed: "left",
                 slots: { default: 'parameterName' },
               }
             } else if (title === 'TOTAL_TYPE') {
@@ -316,6 +334,7 @@ export default {
                 title: menu[title],
                 field: title,
                 minWidth: 120,
+                fixed: "left",
                 slots: { default: 'statisticalType' },
               }
             } else {
@@ -445,11 +464,11 @@ export default {
 
 <style lang="scss" scoped>
 ::v-deep .vxe-table--main-wrapper {
-  position: relative;
+  // position: relative;
 }
 ::v-deep .vxe-grid {
   .vxe-table--body-wrapper {
-    position: static;
+    // position: static;
   }
 }
 
@@ -464,7 +483,7 @@ export default {
       height: 80%;
       max-height: 80% !important;
       .param-keys {
-        height: 120px;
+        height: 100%;
         overflow-y: auto;
         div {
           width: 100%;

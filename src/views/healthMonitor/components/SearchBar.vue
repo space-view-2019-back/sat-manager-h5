@@ -297,6 +297,22 @@ export default {
         this.$toastUtil.showMessage('未选择待查询时间范围!', 'error')
         return false
       }
+
+      function getDiffDay(start, end) {
+        let totalDays, diffDate
+        let date1 = Date.parse(start)
+        let date2 = Date.parse(end)
+        diffDate = Math.abs(date1 - date2)
+        totalDays = Math.floor(diffDate / (1000 * 3600 * 24))
+        return totalDays
+      }
+
+      const day = getDiffDay(this.search.timeRange[0], this.search.timeRange[1])
+      if (day + 1 > 30) {
+        this.$toastUtil.showMessage(`最大可选时间30天当前${day + 1}天`, 'error')
+        return false
+      }
+
       return true
     },
     switchLoading(type, status) {

@@ -183,9 +183,13 @@
                     <div class="select">
                       <el-select
                         v-model="item.validInfo"
-                        :placeholder="item.procDescOptions.length ? '请选择' : ''"
+                        :placeholder="
+                          item.procDescOptions && item.procDescOptions.length
+                            ? '请选择'
+                            : ''
+                        "
                         size="mini"
-                        :disabled="!item.procDescOptions.length"
+                        :disabled="!(item.procDescOptions && item.procDescOptions.length)"
                       >
                         <el-option
                           :label="item.label"
@@ -347,13 +351,14 @@ export default {
     },
     /* 获取参数名称 */
     getParamName(id) {
+      window.xx = this.paramIdMapping
       const [key, index] = this.paramIdMapping[id]?.split('@')
-      const value = this.packageNameBParamsMap[key][index] || {}
+      const value = this.packageNameBParamsMap[key][index - 1] || {}
       return value.paraCode + '_' + value.paraName
     },
     getParamsValue(id) {
       const [key, index] = this.paramIdMapping[id]?.split('@')
-      const value = this.packageNameBParamsMap[key][index] || {}
+      const value = this.packageNameBParamsMap[key][index - 1] || {}
       return value
     },
 
@@ -644,6 +649,7 @@ export default {
     },
     /* 回显表格查询参数 */
     setTableParams(data) {
+      console.log('----------------------', data)
       this.onParamSelectAll([])
       this.tableData = data.map((item) => ({
         ...item,
@@ -652,7 +658,24 @@ export default {
         rowIndex: this.tableData.length,
         min: item.totalType === 1 ? item.validInfo.split(',')[0] : '1',
         max: item.totalType === 1 ? item.validInfo.split(',')[1] : '10',
-        paramList: item.joinParamList,
+        paramList: item.joinParamList.map((param) => {
+          const value = this.getParamsValue(param.paramId)
+
+          return {
+            ...param,
+            paraName: this.getParamName(param.paramId),
+            paraCode: value.paraCode,
+            procDesc: value.procDesc,
+            procId: value.procId,
+            procDescOptions: value.procDesc
+              ?.split('|')
+              .map((node) => {
+                let [value, label] = node.split('-')
+                return { value, label }
+              })
+              .filter((i) => i.value),
+          }
+        }),
       }))
       this.recheckParamTableCheckbox()
       this.$nextTick(() => {
