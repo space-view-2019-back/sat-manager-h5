@@ -107,38 +107,6 @@ export default {
           label: 'statusDesc',
           name: '指令状态',
         },
-        {
-          label: 'updateInfoDTO:addUser',
-          name: '创建人',
-        },
-        {
-          label: 'updateInfoDTO:addTime',
-          name: '创建时间',
-        },
-        {
-          label: 'updateInfoDTO:applyUser',
-          name: '审核人',
-        },
-        {
-          label: 'updateInfoDTO:applyTime',
-          name: '审核时间',
-        },
-        {
-          label: 'updateInfoDTO:updateUser',
-          name: '编辑人',
-        },
-        {
-          label: 'updateInfoDTO:updateTime',
-          name: '编辑时间',
-        },
-        {
-          label: 'updateInfoDTO:verifyUser',
-          name: '校对人',
-        },
-        {
-          label: 'updateInfoDTO:verifyTime',
-          name: '校对时间',
-        },
       ],
     }
   },
@@ -152,9 +120,10 @@ export default {
       this.$refs.form.validate(async (valid) => {
         if (!valid) return
         const excelCfgList = this.getExcelCfgList()
-        const reqUrl = 'sat-basic/instruction/getList'
+        const reqUrl = '/sat-basic/instruction/getList'
         const reqPrams = JSON.stringify({
           groupIdList: this.form.groupIdList,
+          showDetail: true,
         })
         const fileName = `指令导出_${moment().format('yyyyMMDD_HHmmss_SSS')}`
 
@@ -167,7 +136,13 @@ export default {
         )
         this.loading = false
         exportUtil.exportExcel(promise.data, promise)
-        this.visible = false
+        if (promise.data) {
+          this.visible = false
+          this.form = this.$options.data().form
+          this.$nextTick(() => {
+            this.$refs.form.clearValidate()
+          })
+        }
       })
     },
     /**

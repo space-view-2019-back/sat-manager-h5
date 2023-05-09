@@ -1,6 +1,10 @@
 <template>
   <div class="add-instruction-container">
-    <el-dialog title="添加指令" :visible.sync="visible">
+    <el-dialog
+      title="添加指令"
+      :visible.sync="visible"
+      :class="{ 'bigger-width': this.tableList.length && form.addType === 'batch' }"
+    >
       <el-form :model="form" :rules="rules" ref="form" label-width="100px">
         <el-form-item label="添加方式" prop="addType">
           <el-radio-group v-model="form.addType" size="small">
@@ -31,18 +35,18 @@
             <el-option label="程控数据块" :value="4"></el-option>
           </el-select>
         </el-form-item>
-        <el-form-item label="星上代号" prop="fileCode" v-if="form.addType === 'single'">
-          <el-input
-            size="small"
-            v-model.trim="form.fileCode"
-            placeholder="请输入星上代号"
-          ></el-input>
-        </el-form-item>
-        <el-form-item label="指令代号" v-if="form.addType === 'single'">
+        <el-form-item label="指令代号" prop="code" v-if="form.addType === 'single'">
           <el-input
             size="small"
             v-model.trim="form.code"
             placeholder="请输入指令代号"
+          ></el-input>
+        </el-form-item>
+        <el-form-item label="星上代号" v-if="form.addType === 'single'">
+          <el-input
+            size="small"
+            v-model.trim="form.fileCode"
+            placeholder="请输入星上代号"
           ></el-input>
         </el-form-item>
         <el-form-item label="指令名称" prop="name" v-if="form.addType === 'single'">
@@ -53,7 +57,38 @@
           ></el-input>
         </el-form-item>
         <el-form-item label="指令内容" prop="content" v-if="form.addType === 'single'">
-          <el-input v-model.trim="form.content" type="textarea" :rows="6"></el-input>
+          <el-input v-model.trim="form.content" type="textarea" :rows="4"></el-input>
+        </el-form-item>
+        <el-form-item label="校对人" prop="verifyId" v-if="form.addType === 'single'">
+          <el-select
+            size="small"
+            v-model="form.verifyId"
+            placeholder="请选择校对人"
+            filterable
+          >
+            <el-option
+              v-for="item in userList"
+              :label="item.nickname"
+              :value="item.id"
+              :key="item.id"
+            ></el-option>
+          </el-select>
+        </el-form-item>
+        <el-form-item label="审批人" prop="applyInfoMap" v-if="form.addType === 'single'">
+          <el-select
+            size="small"
+            v-model="form.applyInfoMap"
+            placeholder="请选择审批人"
+            filterable
+            multiple
+          >
+            <el-option
+              v-for="item in userList"
+              :label="item.nickname"
+              :value="item.id"
+              :key="item.id"
+            ></el-option>
+          </el-select>
         </el-form-item>
         <!-- 批量添加 -->
         <el-form-item label="下载模板" v-if="form.addType === 'batch'">
@@ -89,7 +124,28 @@
         v-show="form.addType === 'batch' && this.tableList.length"
         v-bind="gridOptions"
         max-height="400"
-      ></vxe-grid>
+      >
+        <!-- 校对人 -->
+        <template #verifyId="{ row }">
+          <el-tag type="info" size="small">
+            <span>{{ row.verifyInfo }}</span>
+          </el-tag>
+        </template>
+        <!-- 审批人 -->
+        <template #applyInfoList="{ row }">
+          <div class="apply-user">
+            <el-tag
+              v-for="item in getApplyUserList(row.applyInfoList)"
+              :key="item.id"
+              type="info"
+              size="small"
+              style="margin: 0 3px 3px 0px"
+            >
+              <span>{{ item.user }}</span>
+            </el-tag>
+          </div>
+        </template>
+      </vxe-grid>
       <div slot="footer" class="dialog-footer">
         <el-button @click="visible = false" size="small">取 消</el-button>
         <el-button type="primary" size="small" @click="confirmAddIns" :loading="loading">
@@ -108,6 +164,14 @@ import insMixins from '../mixins'
 
 export default {
   mixins: [insMixins],
+  props: {
+    userList: {
+      type: Array,
+      default: () => {
+        return []
+      },
+    },
+  },
   data() {
     const checkInsContent = (_, value, callback) => {
       if (!value) {
@@ -134,6 +198,8 @@ export default {
         name: '',
         content: '',
         fileList: [],
+        verifyId: '',
+        applyInfoMap: [],
       },
       upload: {
         limitNum: 1, // 上传excel时，同时允许上传的最大数
@@ -143,12 +209,14 @@ export default {
         addType: [{ required: true, message: '请选择添加方式', trigger: 'change' }],
         groupId: [{ required: true, message: '请选择指令分组', trigger: 'change' }],
         type: [{ required: true, message: '请选择指令类型', trigger: 'change' }],
-        fileCode: [{ required: true, message: '请输入星上代号', trigger: 'blur' }],
+        code: [{ required: true, message: '请输入指令代号', trigger: 'blur' }],
         name: [{ required: true, message: '请输入指令名称', trigger: 'blur' }],
         content: [
           { required: true, validator: checkInsContent, trigger: ['blur', 'change'] },
         ],
         fileList: [{ required: true, message: '文件不能为空', trigger: 'change' }],
+        verifyId: [{ required: true, message: '请选择校对人', trigger: 'change' }],
+        applyInfoMap: [{ required: true, message: '请选择审批人', trigger: 'change' }],
       },
       loading: false,
       tableList: [],
@@ -157,9 +225,12 @@ export default {
         stripe: true,
         showOverflow: true,
         align: 'center',
-        rowConfig: { isHover: true, height: 40 },
+        rowConfig: { isHover: true, useKey: true, height: 40 },
+        checkboxConfig: {
+          labelField: 'index',
+        },
         columns: [
-          { type: 'checkbox', width: 80, title: '序号' },
+          { type: 'checkbox', field: 'index', width: 80, title: '序号' },
           { field: 'group', title: '指令分组' },
           { field: 'insCode', title: '指令代号' },
           { field: 'fileCode', title: '星上代号', showHeaderOverflow: true },
@@ -170,6 +241,23 @@ export default {
           },
           { field: 'insName', title: '指令名称', showOverflow: true },
           { field: 'insContent', title: '指令数据', showOverflow: true },
+          {
+            field: 'verifyId',
+            title: '校对人',
+            sortable: true,
+            slots: {
+              default: 'verifyId',
+            },
+          },
+          {
+            field: 'applyInfoList',
+            width: 220,
+            title: '审批人',
+            sortable: true,
+            slots: {
+              default: 'applyInfoList',
+            },
+          },
         ],
       },
     }
@@ -189,10 +277,23 @@ export default {
         if (this.form.addType === 'single') {
           this.loading = true
           this.form.satelliteId = this.satellite.id
-          const promise = await InstructionGroupModel.saveOrUpdateIns(this.form)
+          const applyInfoList = this.form.applyInfoMap.map((id) => {
+            const currentUser = this.userList.find((user) => user.id === id)
+            return {
+              id,
+              user: currentUser.nickname,
+            }
+          })
+          const promise = await InstructionGroupModel.saveOrUpdateIns({
+            ...this.form,
+            applyInfoList,
+          })
           if (promise.data.status) {
             this.$message.success('添加成功')
             this.visible = false
+            // 操作完成之后，刷新校对审批消息数目
+            this.$EventBus.$emit('updateCheckOrApproveCount')
+            // 更新表格
             this.$EventBus.$emit('updateGroupByAddIns', this.form.groupId)
             this.form = this.$options.data().form
             this.$nextTick(() => {
@@ -223,6 +324,8 @@ export default {
         this.$message.success('批量添加成功')
         this.visible = false
         this.onFileRemove()
+        // 操作完成之后，刷新校对审批消息数目
+        this.$EventBus.$emit('updateCheckOrApproveCount')
         // 更新分组
         this.$EventBus.$emit('updateGroupList', {
           mode: 'batchAddIns',
@@ -301,7 +404,10 @@ export default {
         form.append('file', fileList[0])
         let promise = await InstructionGroupModel.handleExportExcel(form)
         if (promise.data.status) {
-          this.tableList = promise.data.info
+          this.tableList = promise.data.info.map((e, index) => {
+            e.index = index + 1
+            return e
+          })
           this.$refs.xGridRef.reloadData(this.tableList)
         }
       })
@@ -313,6 +419,15 @@ export default {
     UploadUrl: function () {
       return ''
     },
+    getApplyUserList(applyInfoList) {
+      if (!applyInfoList) return
+      applyInfoList.forEach((e) => {
+        if (e.id && this.idUserMaps[e.id]) {
+          e.user = this.idUserMaps[e.id].nickname
+        }
+      })
+      return applyInfoList.filter((e) => e.id && e.user)
+    },
   },
   watch: {
     groupList: function () {
@@ -322,6 +437,7 @@ export default {
   },
   computed: {
     ...mapState({
+      idUserMaps: (state) => state.instructionManagement.idUserMaps,
       groupList: (state) => state.instructionManagement.groupList,
       satellite: (state) => state.commonState.satellite,
     }),
@@ -333,17 +449,48 @@ export default {
 </script>
 
 <style lang="scss" scoped>
+.bigger-width {
+  ::v-deep .el-dialog {
+    width: 55% !important;
+    min-width: 732px;
+    max-width: 1032px;
+  }
+}
 ::v-deep .el-dialog {
   width: 35% !important;
   min-width: 632px;
   max-width: 732px;
   .el-dialog__body {
-    max-height: 70vh;
+    max-height: calc(80vh - 56px - 62px - 20px); // 56-top 62-footer 20-padding
     padding: 10px 20px;
     overflow-y: auto;
+    .el-form {
+      .el-form-item {
+        margin-bottom: 12px !important;
+        .el-textarea {
+          padding: 4px 0;
+        }
+        .el-form-item__error {
+          padding-top: 0;
+          font-size: 8px;
+        }
+      }
+    }
+    .apply-user {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      height: 48px;
+      overflow-y: auto;
+    }
   }
   .el-radio {
     margin-right: 10px;
+  }
+  .el-tag--info {
+    color: #979797;
+    background-color: #d8d8d8;
   }
   .el-select {
     width: 320px;
