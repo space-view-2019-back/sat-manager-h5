@@ -10,7 +10,7 @@
       <!-- 参数名称 -->
       <template #parameterName="{ row, column }">
         <!-- 表体 -->
-        <div class="param-keys">
+        <div class="param-keys" :class="[row.TOTAL_TYPE[0]]">
           <!-- 主键 -->
           <div class="major-key">
             <div>
@@ -32,11 +32,10 @@
           <!-- 副关联参数 row.joinParamList -->
 
           <div class="relevance" v-if="row.joinParamList && row.joinParamList.length">
-           
             <span v-for="item in row.joinParamList" :key="item.paramDesc">
-              [ {{ getParamName(item.paramId) }}  ] <br />
+              [ {{ getParamName(item.paramId) }} ]
+              <br />
             </span>
-          
           </div>
         </div>
       </template>
@@ -49,7 +48,7 @@
       </template>
 
       <template #text="{ row, column }">
-        <div class="value_list">
+        <div class="value_list" :class="[row.TOTAL_TYPE[0]]">
           <div v-for="(item, index) in row[column.field]" :key="index">
             <span v-if="!row.footerName">{{ item }}</span>
           </div>
@@ -65,13 +64,15 @@
     </vxe-grid>
 
     <vxe-grid
-      height="160"
+      height="170"
       empty-text=" "
       :columns="tableOptions.columns"
+      :row-config="{ height: '100' }"
       :data="footData"
       :border="true"
       :show-header="false"
       :merge-cells="mergeFooter()"
+      class="foot-grid"
       v-if="tableOptions.data.length"
     >
       <template #parameterName="{ row, column }">
@@ -85,6 +86,7 @@
         <div>
           <EditText
             :type="row.footerName === 'EXCEPTION_PARAM' ? 'number' : 'string'"
+            :footerData="row"
             :text="row[column.field]"
             @change="changeErrorText(row, column, $event)"
           />
@@ -144,10 +146,13 @@ export default {
         border: true,
         resizable: true,
         showOverflow: true,
-        height: 600 - 160,
+        height: 600 - 270,
         align: 'left',
         columns: [],
         data: [],
+        'row-config': {
+          height: '40',
+        },
       },
       typeName: {
         min: '最小值',
@@ -282,15 +287,24 @@ export default {
     },
     setScroll() {
       this.$nextTick(() => {
-        const tableBodyS = document.querySelectorAll('.vxe-table--body-wrapper.body--wrapper')
+        const tableBodyS = document.querySelectorAll(
+          '.vxe-table--body-wrapper.body--wrapper'
+        )
         tableBodyS.forEach((body, index) => {
+          if (index > 1) {
+            return
+          }
+          let scrollTimer = ''
           body.addEventListener('scroll', (e) => {
-            const scrollLeft = e.target.scrollLeft
-            if (index === 0) {
-              tableBodyS[1].scrollLeft = scrollLeft
-            } else {
-              tableBodyS[0].scrollLeft = scrollLeft
-            }
+            clearTimeout(scrollTimer)
+            scrollTimer = setTimeout(() => {
+              const scrollLeft = e.target?.scrollLeft
+              if (index === 0) {
+                tableBodyS[1].scrollLeft = scrollLeft
+              } else {
+                tableBodyS[0].scrollLeft = scrollLeft
+              }
+            }, 10)
           })
         })
       })
@@ -325,8 +339,8 @@ export default {
               column = {
                 title: menu[title],
                 field: title,
-                width: 160,
-                fixed: "left",
+                minWidth: 250,
+                fixed: 'left',
                 slots: { default: 'parameterName' },
               }
             } else if (title === 'TOTAL_TYPE') {
@@ -334,7 +348,7 @@ export default {
                 title: menu[title],
                 field: title,
                 minWidth: 120,
-                fixed: "left",
+                fixed: 'left',
                 slots: { default: 'statisticalType' },
               }
             } else {
@@ -392,7 +406,21 @@ export default {
           }
         }
       })
+
+      this.setClassName()
       this.loading = false
+    },
+    setClassName() {
+      setTimeout(() => {
+        document.querySelectorAll('.LAST_COUNT').forEach((node) => {
+          node.parentNode.style.maxHeight = '80px'
+          node.parentNode.parentNode.style.height = '80px'
+        })
+        document.querySelectorAll('.STATUS').forEach((node) => {
+          node.parentNode.style.maxHeight = '80px'
+          node.parentNode.parentNode.style.height = '80px'
+        })
+      }, 100)
     },
   },
   computed: {
@@ -409,7 +437,7 @@ export default {
       // if ((total + 1 + typeList * 2) * 48 < basicHeight - 200) {
       //   return (total + 1 + typeList * 2) * 48
       // }
-      return this.innerHeight - (height + 260 + this.pageHeight)
+      return this.innerHeight - (height + 250 + this.pageHeight)
     },
 
     mergeCells() {
@@ -481,7 +509,7 @@ export default {
     height: 100%;
     .vxe-cell {
       height: 80%;
-      max-height: 80% !important;
+      // max-height: 80% !important;
       .param-keys {
         height: 100%;
         overflow-y: auto;
@@ -493,9 +521,9 @@ export default {
     }
   }
   .vxe-cell {
-    max-height: 120px !important;
+    // max-height: 120px !important;
     .value_list {
-      max-height: 120px;
+      // max-height: 120px;
       overflow-y: auto;
     }
   }
@@ -512,6 +540,12 @@ export default {
   font-family: revert;
   .empty-text {
     margin-top: 20px;
+  }
+}
+
+::v-deep(.foot-grid) {
+  .vxe-body--column {
+    padding: 0;
   }
 }
 </style>

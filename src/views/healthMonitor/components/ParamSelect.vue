@@ -172,7 +172,7 @@
                         effect="dark"
                         :content="item.paraName"
                         placement="top"
-                        v-if="getParaNameLength(item.paraName) > 14"
+                        v-if="getParaNameLength(item.paraName) > 11"
                       >
                         <span>{{ getParamNameSubstr(item.paraName) }}...</span>
                       </el-tooltip>
@@ -202,22 +202,18 @@
                     <div class="icons" style="font-size: 14px">
                       <i
                         class="el-icon-delete"
-                        @click="deleteparamList(row.rowIndex, item.paramId)"
+                        @click="deleteparamList(row.id, item.paramId)"
                       ></i>
                       <i
                         class="el-icon-circle-plus"
                         style="color: #409eff; margin-left: 5px"
-                        @click="showParamSelectDialog(row.rowIndex)"
+                        @click="showParamSelectDialog(row)"
                       ></i>
                     </div>
                   </div>
                 </div>
                 <div v-else>
-                  <el-tag
-                    effect="dark"
-                    size="small"
-                    @click="showParamSelectDialog(row.rowIndex)"
-                  >
+                  <el-tag effect="dark" size="small" @click="showParamSelectDialog(row)">
                     设置关联参数
                   </el-tag>
                 </div>
@@ -351,10 +347,13 @@ export default {
     },
     /* 获取参数名称 */
     getParamName(id) {
-      window.xx = this.paramIdMapping
-      const [key, index] = this.paramIdMapping[id]?.split('@')
-      const value = this.packageNameBParamsMap[key][index - 1] || {}
-      return value.paraCode + '_' + value.paraName
+      try {
+        const [key, index] = this.paramIdMapping[id]?.split('@')
+        const value = this.packageNameBParamsMap[key][index - 1] || {}
+        return value.paraCode + '_' + value.paraName
+      } catch (error) {
+        console.log(id, '参数名称查询失败')
+      }
     },
     getParamsValue(id) {
       const [key, index] = this.paramIdMapping[id]?.split('@')
@@ -363,20 +362,33 @@ export default {
     },
 
     /* 设置查询参数 */
-    setParams() {
+    async setParams() {
       if (!this.queryConfig) {
         return
       }
       const params = this.queryConfigs.find((item) => item.id === this.queryConfig)
-      const condition = JSON.parse(params.conditionContent)
+      let condition = JSON.parse(params.conditionContent)
+      // 星座配置
+      if (params.conditionType === 2) {
+        const query = {
+          conditionId: params.id,
+          satelliteId: this.satellite.id,
+        }
+        const res = await monitor.showConditionDetail(query)
+        if (!res.data.status) {
+          return
+        }
+        condition = res.data.info
+      }
+
       this.onParamSelectAll([])
       this.tableData = condition.paramList.map((item) => ({
         ...item,
         id: item.paramId,
         paraName: this.getParamName(item.paramId),
         rowIndex: this.tableData.length,
-        min: item.totalType === 1 ? item.validInfo.split(',')[0] : '1',
-        max: item.totalType === 1 ? item.validInfo.split(',')[1] : '10',
+        min: item.totalType === 1 ? item.validInfo && item.validInfo.split(',')[0] : '',
+        max: item.totalType === 1 ? item.validInfo && item.validInfo.split(',')[1] : '',
         paramList: item.joinParamList.map((param) => {
           const value = this.getParamsValue(param.paramId)
           return {
@@ -385,13 +397,15 @@ export default {
             paraCode: value.paraCode,
             procDesc: value.procDesc,
             procId: value.procId,
-            procDescOptions: value.procDesc
-              ?.split('|')
-              .map((node) => {
-                let [value, label] = node.split('-')
-                return { value, label }
-              })
-              .filter((i) => i.value),
+            procDescOptions:
+              value.procId == 77 &&
+              value.procDesc
+                ?.split('|')
+                .map((node) => {
+                  let [value, label] = node.split('-')
+                  return { value, label }
+                })
+                .filter((i) => i.value),
           }
         }),
       }))
@@ -448,19 +462,19 @@ export default {
       this.statisticalIds = []
       this.recheckParamTableCheckbox()
     },
-    deleteparamList(rowIndex, id) {
+    deleteparamList(id, paramId) {
       const deleteIndex = this.tableData
-        .find((i) => i.rowIndex == rowIndex)
-        .paramList.findIndex((i) => i.paramId === id)
-      this.tableData.find((i) => i.rowIndex == rowIndex).paramList.splice(deleteIndex, 1)
+        .find((i) => i.id == id)
+        .paramList.findIndex((i) => i.paramId === paramId)
+      this.tableData.find((i) => i.id == id).paramList.splice(deleteIndex, 1)
     },
     /**
      * 展示设置配置项
      */
-    showParamSelectDialog(index) {
-      this.ParamSelectRowIndex = index
+    showParamSelectDialog(row) {
+      this.ParamSelectRowIndex = row.id
       this.ParamSelectRowData = JSON.parse(
-        JSON.stringify(this.tableData.find((i) => i.rowIndex == index).paramList)
+        JSON.stringify(this.tableData.find((i) => i.id == row.id).paramList)
       )
       this.ParamSelectRowData.forEach((item) => (item.id = item.paramId))
       this.ParamSelectVisible = true
@@ -507,12 +521,20 @@ export default {
     async queryAuthedParamGroup() {
       let res = await UserModel.queryAuthedParamGroup(this.satellite.id, true, true)
       this.satIdPackageNameBParamsMaps = res.data.info
+      this.paramIdMappingAll = res.data.info
       this.paramIdMapping = res.data.info[this.satellite.id].paramIdMapping
       this.$EventBus.$emit(
         'paramIdMapping',
         this.paramIdMapping,
         this.satIdPackageNameBParamsMaps[this.satellite.id]
       )
+    },
+    /**
+     * 多星配置下的映射
+     */
+    async getAuthedParamGroup(satelliteId) {
+      paramIdMapping = this.paramIdMappingAll[satelliteId].paramIdMapping
+      return paramIdMapping
     },
     /**
      * 参数包全选触发事件
@@ -546,9 +568,9 @@ export default {
           ...row,
           rowIndex: this.tableData.length,
           totalType: 1,
-          validInfo: '1, 10',
-          min: '1',
-          max: '10',
+          validInfo: ',',
+          min: '',
+          max: '',
           paramList: [],
           paraName: row.paraCode + '_' + row.paraName,
         })
@@ -649,15 +671,14 @@ export default {
     },
     /* 回显表格查询参数 */
     setTableParams(data) {
-      console.log('----------------------', data)
       this.onParamSelectAll([])
       this.tableData = data.map((item) => ({
         ...item,
         id: item.paramId,
         paraName: this.getParamName(item.paramId),
         rowIndex: this.tableData.length,
-        min: item.totalType === 1 ? item.validInfo.split(',')[0] : '1',
-        max: item.totalType === 1 ? item.validInfo.split(',')[1] : '10',
+        min: item.totalType === 1 ? item.validInfo && item.validInfo.split(',')[0] : '',
+        max: item.totalType === 1 ? item.validInfo && item.validInfo.split(',')[1] : '',
         paramList: item.joinParamList.map((param) => {
           const value = this.getParamsValue(param.paramId)
 
@@ -732,6 +753,7 @@ export default {
         /* 清空已选参数 */
         this.emptySelectedParams()
         this.getConditionList()
+        this.queryConfig = ''
 
         /* 清空搜索框的值 */
         this.selectSearchCondition = ''
@@ -787,11 +809,11 @@ export default {
       this.$refs.selectedParamTree.filter(val.toUpperCase())
     },
     ParamSelectVisible() {
-      if (!this.ParamSelectVisible) {
-        const params = this.$refs.paramSelect.getSelectedParams()
-        const rowIndex = this.$refs.paramSelect.getParamSelectRowIndex()
-        this.tableData.find((i) => i.rowIndex == rowIndex).paramList = params.map(
-          (item) => {
+      try {
+        if (!this.ParamSelectVisible) {
+          const params = this.$refs.paramSelect.getSelectedParams()
+          const id = this.$refs.paramSelect.getParamSelectRowIndex()
+          this.tableData.find((i) => i.id == id).paramList = params.map((item) => {
             item.procDescOptions = []
             if (item.procId == 77) {
               if (item.procDesc) {
@@ -821,8 +843,10 @@ export default {
               id: item.id,
               procId: item.procId,
             }
-          }
-        )
+          })
+        }
+      } catch (error) {
+        console.log(error)
       }
     },
     tableData: {

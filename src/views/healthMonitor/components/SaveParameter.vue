@@ -183,7 +183,10 @@ export default {
     async saveParameter() {
       let query = {}
       query.queryInfo = {
-        paramList: this.queryParams,
+        paramList: this.queryParams.map((i) => ({
+          ...i,
+          validInfo: i.validInfo == ',' ? '' : i.validInfo,
+        })),
       }
 
       query.satelliteId = this.satellite.id

@@ -98,6 +98,7 @@ export default {
     async getAllRole() {
       const res = await monitor.getAllRole(this.satellite.id)
       if (res.data.status) {
+        this.professionalGroup = []
         Object.keys(res.data.info).forEach((key) => {
           this.professionalGroup.push({
             label: res.data.info[key],

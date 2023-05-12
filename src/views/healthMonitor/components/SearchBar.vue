@@ -55,6 +55,10 @@
 
         <!-- 统计周期 -->
         <el-form-item label="统计周期:">
+          <el-input
+            v-model="search.orbitCycle"
+            style="width: 50px; margin-right: 3px"
+          ></el-input>
           <el-select v-model="search.cycleType" style="width: 105px" size="small">
             <el-option
               :label="item.label"
@@ -139,6 +143,7 @@ export default {
         cycleType: '',
         delayFlag: '',
         paramList: [],
+        orbitCycle: '',
       },
       loading: {
         table: false,
@@ -159,6 +164,7 @@ export default {
       this.search.timeType = query.timeType
       this.search.paramList = query.paramList
       this.search.delayFlag = query.delayFlag == null ? '' : query.delayFlag
+      this.search.orbitCycle = query.orbitCycle
     })
 
     this.getCycleTotalSelect()
@@ -214,6 +220,9 @@ export default {
     },
     /* 获取报表详情 */
     async queryReportDetail(query) {
+      if (JSON.stringify(query) == JSON.stringify(this.search.paramList)) {
+        return
+      }
       this.search.paramList = query
     },
     /* 获取周期统计下拉框 */
@@ -255,8 +264,12 @@ export default {
         startTime: this.search.timeRange[0],
         endTime: this.search.timeRange[1],
         delayFlag: this.search.delayFlag,
-        paramList: this.search.paramList,
+        paramList: this.search.paramList.map((i) => ({
+          ...i,
+          validInfo: i.validInfo == ',' ? '' : i.validInfo,
+        })),
         timeType: this.search.timeType,
+        orbitCycle: this.search.orbitCycle,
       }
       this.$EventBus.$emit('monitorQueryList', query)
     },

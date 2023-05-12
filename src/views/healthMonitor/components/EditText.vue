@@ -1,15 +1,33 @@
 <template>
-  <div class="edit" @click="isEdit = true">
-    <span v-if="!isEdit" :class="{ error: isError }">
-      {{ text }}
-    </span>
-    <el-input
-      v-else
-      v-model="value"
-      autofocus
-      ref="input"
-      @blur="isEdit = false"
-    ></el-input>
+  <div :class="{ errorInput: !isTextarea, errorTextarea: isTextarea }">
+    <div
+      @click="isEdit = true"
+      :class="{
+        edit: !isEdit || !isTextarea,
+      }"
+    >
+      <span v-if="!isEdit" :class="{ error: isError }">
+        {{ text }}
+      </span>
+      <el-input
+        v-else-if="!isTextarea"
+        v-model="value"
+        autofocus
+        ref="input"
+        @blur="isEdit = false"
+      ></el-input>
+
+      <el-input
+        v-else-if="isEdit"
+        type="textarea"
+        ref="textarea"
+        class="foot-textarea"
+        :autosize="{ minRows: 2, maxRows: 2 }"
+        placeholder="请输入内容"
+        @blur="textareaBlur"
+        v-model="value"
+      ></el-input>
+    </div>
   </div>
 </template>
 
@@ -24,12 +42,21 @@ export default {
       type: String,
       default: 'number',
     },
+    footerData: {
+      type: Object,
+      default: () => ({}),
+    },
   },
   data() {
     return {
       isEdit: false,
       value: '',
     }
+  },
+  methods: {
+    textareaBlur() {
+      this.isEdit = false
+    },
   },
   computed: {
     isError() {
@@ -41,6 +68,9 @@ export default {
       }
       return false
     },
+    isTextarea() {
+      return this.footerData.footerName === 'EXCEPTION_RESULT'
+    },
   },
   watch: {
     text() {
@@ -50,7 +80,11 @@ export default {
     isEdit() {
       if (this.isEdit) {
         setTimeout(() => {
-          this.$refs.input.focus()
+          if (this.isTextarea) {
+            this.$refs.textarea.focus()
+          } else {
+            this.$refs.input.focus()
+          }
         }, 0)
       } else {
         this.$emit('change', this.value)
@@ -67,7 +101,7 @@ export default {
 .edit {
   display: inline-block;
   cursor: pointer;
-  min-width: 60%;
+  min-width: 80%;
   max-width: 90%;
   height: 23px;
   padding: 0 5px;
@@ -85,6 +119,22 @@ export default {
     input {
       padding: 0 5px;
     }
+  }
+}
+::v-deep .foot-textarea {
+  width: 80% !important;
+  height: 80px !important;
+}
+
+ .errorInput {
+  padding: 5px 0 !important;
+}
+
+ .errorTextarea {
+  padding-top: 10px;
+  height: 64px;
+  .edit {
+    height: 50px;
   }
 }
 </style>
