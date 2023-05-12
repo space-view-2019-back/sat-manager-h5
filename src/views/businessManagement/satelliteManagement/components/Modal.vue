@@ -53,7 +53,7 @@
                       v-model="formData.launchTime"
                       placeholder="选择日期时间"
                       type="datetime"
-                      value-format="yyyy-MM-dd hh:mm:ss">
+                      value-format="yyyy-MM-dd HH:mm:ss">
                     </el-date-picker>
                   </el-form-item>
                 </el-col>

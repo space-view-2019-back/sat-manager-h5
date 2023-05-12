@@ -81,10 +81,10 @@
                   width="150">
                   <template slot-scope="{row}">
                     <template v-if="row.instructionType === 1">
-                      <div @click="openModal(row)">
+                      <el-button type="text" @click="openModal(row)">
                         <span v-if="!row.instructionOption">选择固定值</span>
                         <span v-else>{{ row.instructionOption }}</span>
-                      </div>
+                      </el-button>
                     </template>
                     <template v-if="row.instructionType === 2">
                       <el-button @click="open(row)">设置自选值</el-button>
@@ -317,12 +317,15 @@ export default {
       if (!data || data === '') {
         this.$refs.plTable.reloadData(this.oldTable)
       } else {
-        const codeArr = this.oldTable.filter(v => v?.category.indexOf(data) !== -1)
-        const nameArr = this.oldTable.filter(v => v?.code.indexOf(data) !== -1)
-        const name1Arr = this.oldTable.filter(v => v?.name.indexOf(data) !== -1)
-        const name2Arr = this.oldTable.filter(v => v?.content.indexOf(data) !== -1)
-        const arr = uniqBy([...codeArr, ...nameArr, ...name1Arr, ...name2Arr], 'id')
-        this.$refs.plTable.reloadData(arr)
+        const filterTable = this.oldTable.filter((v) => {
+          return (
+            v?.category?.includes(data) ||
+            v?.code?.includes(data) ||
+            v?.name?.includes(data) ||
+            v?.content?.includes(data)
+          )
+        })
+        this.$refs.plTable.reloadData(filterTable)
       }
     },
     changeTable () {
