@@ -255,6 +255,7 @@ import { uniqBy } from 'lodash'
 import ParamSelect from 'components/ParamSelect'
 import monitor from 'api/sat-basic/monitor'
 import { visibleRanges } from './config'
+import globalFunction from 'utils/globalFunction'
 
 export default {
   props: ['satellite'],
@@ -413,7 +414,7 @@ export default {
     },
 
     /* 获取参数查询条件列表 */
-    async getConditionList() {
+    getConditionList: globalFunction.debounce(async function (change) {
       if (!this.satellite) {
         setTimeout(() => {
           this.getConditionList()
@@ -428,7 +429,7 @@ export default {
           label: item.conditionName,
         }))
       }
-    },
+    }, 100),
     getQueryParams() {
       return this.tableData.map((item) => {
         const data = {

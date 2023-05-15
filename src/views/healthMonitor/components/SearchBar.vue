@@ -110,6 +110,8 @@ import monitor from 'api/sat-basic/monitor'
 import WatchRule from 'api/sat-basic/WatchRuleModel'
 import ParamSelect from './ParamSelect'
 import moment from 'moment'
+import dateUtil from 'utils/dateUtil'
+import globalFunction from 'utils/globalFunction'
 
 export default {
   components: {
@@ -226,24 +228,32 @@ export default {
       this.search.paramList = query
     },
     /* 获取周期统计下拉框 */
-    async getCycleTotalSelect() {
+    getCycleTotalSelect: globalFunction.debounce(async function (change) {
+      console.log('getCycleTotalSelect');
       if (!this.satellite || !this.satellite.id) {
         setTimeout(() => {
           this.getCycleTotalSelect()
         }, 10)
         return
       }
-
       const date = moment().format('YYYY-MM-DD HH:mm:ss')
-      const res = await monitor.getCycleTotalSelect({
+      let query = {
         satelliteId: this.satellite.id,
-        startTime: date,
+        startTime: dateUtil.formatByDefault(dateUtil.minusDay(Date.now(), 7)),
         endTime: date,
-      })
+      }
+      if (change || this.search.timeRange.length > 1) {
+        const [start, end] = this.search.timeRange
+        query.startTime = start
+        query.endTime = end
+        this.search.cycleType = ''
+      }
+
+      const res = await monitor.getCycleTotalSelect(query)
       if (res.data.status) {
         this.cycleTypes = res.data.info
       }
-    },
+    }, 300),
     /* 展示报表总览 */
     showReportOverview() {
       this.$emit('showReportOverview')
@@ -344,6 +354,17 @@ export default {
     search: {
       handler(val) {
         this.$EventBus.$emit('searchDataChange', this.search)
+      },
+      deep: true,
+    },
+    satellite() {
+      if (this.satellite?.id) {
+        this.getCycleTotalSelect()
+      }
+    },
+    'search.timeRange': {
+      handler(val) {
+        this.getCycleTotalSelect(true)
       },
       deep: true,
     },

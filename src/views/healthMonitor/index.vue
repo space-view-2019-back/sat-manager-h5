@@ -49,6 +49,7 @@ import ReportOverviewTable from './components/ReportOverviewTable.vue'
 import store from 'store/store'
 import monitor from 'api/sat-basic/monitor'
 import SaveParameter from './components/SaveParameter.vue'
+import globalFunction from 'utils/globalFunction'
 import { mapState } from 'vuex'
 
 export default {
@@ -96,7 +97,7 @@ export default {
       }
     },
     /* 获取专业组 */
-    async getAllRole() {
+    getAllRole: globalFunction.debounce(async function () {
       const res = await monitor.getAllRole(this.satellite.id)
       if (res.data.status) {
         this.professionalGroup = []
@@ -107,7 +108,7 @@ export default {
           })
         })
       }
-    },
+    }, 0),
   },
   mounted() {
     this.$EventBus.$on('paramIdMapping', (paramIdMapping) => {
