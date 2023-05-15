@@ -86,6 +86,7 @@ export default {
     async getUserAll() {
       const res = await monitor.getAllUser(this.satellite.id)
       if (res.data.status) {
+        this.userList = []
         Object.keys(res.data.info).forEach((key) => {
           this.userList.push({
             label: res.data.info[key],
@@ -132,6 +133,4 @@ export default {
 }
 </script>
 
-<style lang="scss" scoped>
-
-</style>
+<style lang="scss" scoped></style>

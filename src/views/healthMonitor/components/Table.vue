@@ -487,6 +487,13 @@ export default {
     this.$EventBus.$off('paramIdMapping')
     this.$EventBus.$off('showTableInfo')
   },
+  watch: {
+    satellite() {
+      if (this.satellite?.id) {
+        this.tableOptions.data = []
+      }
+    },
+  },
 }
 </script>
 

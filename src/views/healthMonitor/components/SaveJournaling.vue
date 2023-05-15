@@ -208,6 +208,7 @@ export default {
         const res = await monitor.saveOrUpdateReport(query)
         if (res.data.status) {
           this.$message.success('保存成功!')
+          this.clearData()
           this.isSaveDialog = false
           if (this.title === '编辑') {
             this.$EventBus.$emit('renovate')
@@ -240,7 +241,7 @@ export default {
   mounted() {
     // 请求参数
     this.$EventBus.$on('monitorQueryList', (query) => {
-      this.setForm({ id: null })
+      this.clearData()
       this.search = query
       this.isSave = true
     })
@@ -278,6 +279,9 @@ export default {
   },
   watch: {
     isSaveDialog() {
+      if (!this.isSaveDialog && this.title == '编辑') {
+        this.clearData()
+      }
       if (!this.isSaveDialog && !this.formData.id) {
         this.clearData()
       }
