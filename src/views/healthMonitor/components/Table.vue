@@ -416,7 +416,7 @@ export default {
           node.parentNode.style.maxHeight = '80px'
           node.parentNode.parentNode.style.height = '80px'
         })
-        document.querySelectorAll('.STATUS').forEach((node) => {
+        document.querySelectorAll('.STATUS_RATIO').forEach((node) => {
           node.parentNode.style.maxHeight = '80px'
           node.parentNode.parentNode.style.height = '80px'
         })
