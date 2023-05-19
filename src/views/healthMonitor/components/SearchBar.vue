@@ -70,13 +70,13 @@
         </el-form-item>
 
         <!-- 遥测类型 -->
-        <el-form-item label="遥测类型:">
+        <!-- <el-form-item label="遥测类型:">
           <el-select v-model="search.delayFlag" style="width: 105px" size="small">
             <el-option :key="1" label="全部遥测" value="" />
             <el-option :key="2" label="实时遥测" :value="true" />
             <el-option :key="3" label="延时遥测" :value="false" />
           </el-select>
-        </el-form-item>
+        </el-form-item> -->
 
         <el-form-item label="" style="float: right">
           <el-button
@@ -129,6 +129,9 @@ export default {
           this.$fun.generateShortcut('近3天', 'day', 3),
           this.$fun.generateShortcut('近1周', 'day', 7),
           this.$fun.generateShortcut('近1月', 'month', 1),
+          this.$fun.generateShortcut('近3月', 'month', 3),
+          this.$fun.generateShortcut('近6月', 'month', 6),
+          this.$fun.generateShortcut('近12月', 'month', 12),
         ],
       },
       // 周期选择参数
@@ -142,10 +145,10 @@ export default {
       search: {
         timeType: 1,
         timeRange: [],
-        cycleType: '',
+        cycleType: 3,
         delayFlag: '',
         paramList: [],
-        orbitCycle: '',
+        orbitCycle: 1,
       },
       loading: {
         table: false,
@@ -205,10 +208,17 @@ export default {
           validInfo: `${item.min},${item.max}`,
           joinParamList: item.paramList
             .map((node) => {
-              const { paramId, totalType, validInfo } = node
-              return {
+              const {
+                paramId,
                 totalType,
                 validInfo,
+                validInfoMax,
+                validInfoMin,
+                procId,
+              } = node
+              return {
+                totalType: procId == 77 ? totalType : 1,
+                validInfo: procId == 77 ? validInfo : `${validInfoMin},${validInfoMax}`,
                 paramId,
               }
             })
@@ -229,7 +239,6 @@ export default {
     },
     /* 获取周期统计下拉框 */
     getCycleTotalSelect: globalFunction.debounce(async function (change) {
-      console.log('getCycleTotalSelect');
       if (!this.satellite || !this.satellite.id) {
         setTimeout(() => {
           this.getCycleTotalSelect()
@@ -246,7 +255,7 @@ export default {
         const [start, end] = this.search.timeRange
         query.startTime = start
         query.endTime = end
-        this.search.cycleType = ''
+        this.search.cycleType = 3
       }
 
       const res = await monitor.getCycleTotalSelect(query)
@@ -321,21 +330,6 @@ export default {
         return false
       }
 
-      function getDiffDay(start, end) {
-        let totalDays, diffDate
-        let date1 = Date.parse(start)
-        let date2 = Date.parse(end)
-        diffDate = Math.abs(date1 - date2)
-        totalDays = Math.floor(diffDate / (1000 * 3600 * 24))
-        return totalDays
-      }
-
-      const day = getDiffDay(this.search.timeRange[0], this.search.timeRange[1])
-      if (day + 1 > 30) {
-        this.$toastUtil.showMessage(`最大可选时间30天当前${day + 1}天`, 'error')
-        return false
-      }
-
       return true
     },
     switchLoading(type, status) {
@@ -375,7 +369,7 @@ export default {
 .monitor-search-bar__popover-content {
   height: 650px;
   width: 1350px;
-  overflow: hidden;
+  overflow-x: auto;
 }
 </style>
 
@@ -390,20 +384,19 @@ export default {
 
   > .description {
     position: relative;
-    width: 90px;
-    height: 72px;
+    width: 5vw;
+    min-width: 3.75rem;
     display: flex;
     flex-shrink: 0;
     align-items: center;
     background-color: #f8f8f8;
+    height: 72px;
 
     p {
       position: absolute;
       color: #181818;
       left: 0;
       width: 100%;
-      height: 72px;
-      line-height: 72px;
       font-size: 13px;
       font-weight: 700;
       text-align: center;

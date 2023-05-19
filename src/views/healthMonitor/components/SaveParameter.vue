@@ -70,7 +70,7 @@
           </el-select>
         </el-form-item>
 
-        <el-form-item label="指定组可见" prop="groups" v-if="formData.visibleRange === 3">
+        <!-- <el-form-item label="指定组可见" prop="groups" v-if="formData.visibleRange === 3">
           <el-select
             v-model="formData.groups"
             multiple
@@ -87,7 +87,7 @@
               :value="item.value"
             ></el-option>
           </el-select>
-        </el-form-item>
+        </el-form-item> -->
       </el-form>
     </div>
 

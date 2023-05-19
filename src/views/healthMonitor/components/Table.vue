@@ -339,7 +339,7 @@ export default {
               column = {
                 title: menu[title],
                 field: title,
-                minWidth: 250,
+                width: 200,
                 fixed: 'left',
                 slots: { default: 'parameterName' },
               }
@@ -347,7 +347,7 @@ export default {
               column = {
                 title: menu[title],
                 field: title,
-                minWidth: 120,
+                width: 200,
                 fixed: 'left',
                 slots: { default: 'statisticalType' },
               }
@@ -412,15 +412,23 @@ export default {
     },
     setClassName() {
       setTimeout(() => {
-        document.querySelectorAll('.LAST_COUNT').forEach((node) => {
-          node.parentNode.style.maxHeight = '80px'
-          node.parentNode.parentNode.style.height = '80px'
-        })
-        document.querySelectorAll('.STATUS_RATIO').forEach((node) => {
-          node.parentNode.style.maxHeight = '80px'
-          node.parentNode.parentNode.style.height = '80px'
-        })
-      }, 100)
+        function setValueList(data, value) {
+          data.forEach((node) => {
+            node.parentNode.style.maxHeight = value
+            node.parentNode.style.height = 'auto'
+            node.parentNode.parentNode.style.height = value
+          })
+        }
+
+        setValueList(document.querySelectorAll('.LAST_COUNT'), '80px')
+        setValueList(document.querySelectorAll('.STATUS_RATIO'), '80px')
+
+        setValueList(document.querySelectorAll('.param-keys.MAX'), '120')
+
+        setValueList(document.querySelectorAll('.value_list.MAX'), '40px')
+        setValueList(document.querySelectorAll('.value_list.MIN'), '40px')
+        setValueList(document.querySelectorAll('.value_list.AVG'), '40px')
+      }, 50)
     },
   },
   computed: {
@@ -530,7 +538,7 @@ export default {
   .vxe-cell {
     // max-height: 120px !important;
     .value_list {
-      // max-height: 120px;
+      // max-height: 100%;
       overflow-y: auto;
     }
   }

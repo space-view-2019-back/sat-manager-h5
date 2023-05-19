@@ -28,11 +28,11 @@ export const visibleRanges = [
     value: 2,
     type: 'success',
   },
-  {
-    label: '指定组可见',
-    value: 3,
-    type: 'warning',
-  },
+  // {
+  //   label: '指定组可见',
+  //   value: 3,
+  //   type: 'warning',
+  // },
   {
     label: '指定人可见',
     value: 4,

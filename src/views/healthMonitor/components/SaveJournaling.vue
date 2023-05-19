@@ -73,7 +73,7 @@
           </el-select>
         </el-form-item>
 
-        <el-form-item
+        <!-- <el-form-item
           label="指定组可见"
           prop="groups"
           v-if="formData.permissionType === 3"
@@ -94,7 +94,7 @@
               :value="item.value"
             ></el-option>
           </el-select>
-        </el-form-item>
+        </el-form-item> -->
       </el-form>
 
       <span slot="footer" class="dialog-footer">

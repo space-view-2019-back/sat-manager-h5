@@ -105,7 +105,6 @@ export default {
   max-width: 90%;
   height: 23px;
   padding: 0 5px;
-  border: 1px solid #ccc;
 
   .error {
     color: red;
@@ -113,7 +112,7 @@ export default {
 
   ::v-deep .el-input__inner {
     height: 23px;
-    border: 0;
+    // border: 0;
   }
   ::v-deep .el-input {
     input {

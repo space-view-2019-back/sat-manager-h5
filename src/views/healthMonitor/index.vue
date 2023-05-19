@@ -98,16 +98,24 @@ export default {
     },
     /* 获取专业组 */
     getAllRole: globalFunction.debounce(async function () {
-      const res = await monitor.getAllRole(this.satellite.id)
-      if (res.data.status) {
-        this.professionalGroup = []
-        Object.keys(res.data.info).forEach((key) => {
-          this.professionalGroup.push({
-            label: res.data.info[key],
-            value: key,
-          })
-        })
-      }
+      this.professionalGroup = [
+        { label: '电源组', value: 1 },
+        { label: '轨道组', value: 2 },
+        { label: '控制组', value: 3 },
+        { label: '热控组', value: 4 },
+        { label: '通信组', value: 5 },
+        { label: '星载机组', value: 6 },
+        { label: '载荷组', value: 7 },
+      ]
+      // const res = await monitor.getAllRole(this.satellite.id)
+      // if (res.data.status) {
+      //   Object.keys(res.data.info).forEach((key) => {
+      //     this.professionalGroup.push({
+      //       label: res.data.info[key],
+      //       value: key,
+      //     })
+      //   })
+      // }
     }, 0),
   },
   mounted() {

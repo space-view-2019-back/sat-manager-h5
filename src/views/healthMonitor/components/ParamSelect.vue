@@ -181,7 +181,14 @@
                       </div>
                     </div>
                     <div class="select">
+                      <div class="limits" v-if="!item.procDescOptions.length">
+                        <el-input v-model="item.validInfoMin" size="mini"></el-input>
+                        <span>－</span>
+                        <el-input v-model="item.validInfoMax" size="mini"></el-input>
+                      </div>
+
                       <el-select
+                        v-else
                         v-model="item.validInfo"
                         :placeholder="
                           item.procDescOptions && item.procDescOptions.length
@@ -392,12 +399,15 @@ export default {
         max: item.totalType === 1 ? item.validInfo && item.validInfo.split(',')[1] : '',
         paramList: item.joinParamList.map((param) => {
           const value = this.getParamsValue(param.paramId)
+          const { totalType, validInfo = '' } = param
           return {
             ...param,
             paraName: this.getParamName(param.paramId),
             paraCode: value.paraCode,
             procDesc: value.procDesc,
             procId: value.procId,
+            validInfoMin: totalType == 1 ? validInfo.split(',')[0] : '',
+            validInfoMax: totalType == 1 ? validInfo.split(',')[1] : '',
             procDescOptions:
               value.procId == 77 &&
               value.procDesc
@@ -437,10 +447,11 @@ export default {
           paramId: item.id,
           validInfo: `${item.min},${item.max}`,
           joinParamList: item.paramList.map((node) => {
-            const { paramId, totalType, validInfo } = node
+            const { paramId, totalType, validInfo, validInfoMax, validInfoMin, procId } =
+              node
             return {
-              totalType,
-              validInfo,
+              totalType: procId == 77 ? totalType : 1,
+              validInfo: procId == 77 ? validInfo : `${validInfoMin},${validInfoMax}`,
               paramId,
             }
           }),
@@ -682,7 +693,6 @@ export default {
         max: item.totalType === 1 ? item.validInfo && item.validInfo.split(',')[1] : '',
         paramList: item.joinParamList.map((param) => {
           const value = this.getParamsValue(param.paramId)
-
           return {
             ...param,
             paraName: this.getParamName(param.paramId),
@@ -840,6 +850,8 @@ export default {
               paramId: item.id,
               totalType: '3',
               validInfo: item.validInfo,
+              validInfoMin: '',
+              validInfoMax: '',
               paramList: [],
               id: item.id,
               procId: item.procId,
@@ -973,40 +985,6 @@ export default {
           top: 0;
           left: 0;
         }
-        .limits {
-          display: flex;
-          .el-input {
-            &:nth-child(1) {
-              input {
-                font-size: 12px;
-                padding-right: 0;
-                padding-left: 10px;
-                border-top-left-radius: 0 !important;
-                border-bottom-left-radius: 0 !important;
-                border-right: 0;
-                border-top-right-radius: 0 !important;
-                border-bottom-right-radius: 0 !important;
-                text-align: center;
-              }
-            }
-
-            &:nth-child(3) {
-              input {
-                font-size: 12px;
-                padding: 0 5px;
-                border-left: 0;
-                border-top-left-radius: 0 !important;
-                border-bottom-left-radius: 0 !important;
-                text-align: center;
-              }
-            }
-          }
-          > span {
-            display: block;
-            border-top: 1px solid #dcdfe6;
-            border-bottom: 1px solid #dcdfe6;
-          }
-        }
       }
       ::v-deep(.relevance-query) {
         width: 100%;
@@ -1080,6 +1058,47 @@ export default {
   ::v-deep.el-dialog__header {
     height: 0;
     padding: 0;
+  }
+}
+
+::v-deep .relevance-query-list {
+  .select {
+    width: 100px;
+  }
+}
+
+::v-deep .limits {
+  display: flex;
+  .el-input {
+    &:nth-child(1) {
+      input {
+        font-size: 12px;
+        padding-right: 0;
+        padding-left: 10px;
+        border-top-left-radius: 0 !important;
+        border-bottom-left-radius: 0 !important;
+        border-right: 0;
+        border-top-right-radius: 0 !important;
+        border-bottom-right-radius: 0 !important;
+        text-align: center;
+      }
+    }
+
+    &:nth-child(3) {
+      input {
+        font-size: 12px;
+        padding: 0 5px;
+        border-left: 0;
+        border-top-left-radius: 0 !important;
+        border-bottom-left-radius: 0 !important;
+        text-align: center;
+      }
+    }
+  }
+  > span {
+    display: block;
+    border-top: 1px solid #dcdfe6;
+    border-bottom: 1px solid #dcdfe6;
   }
 }
 </style>
