@@ -10,7 +10,7 @@
       <!-- 参数名称 -->
       <template #parameterName="{ row, column }">
         <!-- 表体 -->
-        <div class="param-keys" :class="[row.TOTAL_TYPE[0]]">
+        <div class="param-keys" :class="[row.TOTAL_TYPE[0], typeConfig[row.totalType]]">
           <!-- 主键 -->
           <div class="major-key">
             <div>
@@ -88,6 +88,7 @@
             :type="row.footerName === 'EXCEPTION_PARAM' ? 'number' : 'string'"
             :footerData="row"
             :text="row[column.field]"
+            :reportInfo="reportInfo"
             @change="changeErrorText(row, column, $event)"
           />
         </div>
@@ -419,15 +420,14 @@ export default {
             node.parentNode.parentNode.style.height = value
           })
         }
+        setValueList(document.querySelectorAll('.value_list.MAX'), '40px')
+        setValueList(document.querySelectorAll('.value_list.MIN'), '40px')
+        setValueList(document.querySelectorAll('.value_list.AVG'), '40px')
 
         setValueList(document.querySelectorAll('.LAST_COUNT'), '80px')
         setValueList(document.querySelectorAll('.STATUS_RATIO'), '80px')
 
-        setValueList(document.querySelectorAll('.param-keys.MAX'), '120')
-
-        setValueList(document.querySelectorAll('.value_list.MAX'), '40px')
-        setValueList(document.querySelectorAll('.value_list.MIN'), '40px')
-        setValueList(document.querySelectorAll('.value_list.AVG'), '40px')
+        setValueList(document.querySelectorAll('.param-keys.MAX'), '120px')
       }, 50)
     },
   },
@@ -523,7 +523,12 @@ export default {
   &:nth-child(1) {
     height: 100%;
     .vxe-cell {
-      height: 80%;
+      overflow-y: scroll !important;
+      &::-webkit-scrollbar {
+        width: 0;
+        height: 0;
+      }
+      // height: 80%;
       // max-height: 80% !important;
       .param-keys {
         height: 100%;

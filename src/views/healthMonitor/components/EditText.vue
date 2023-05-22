@@ -1,7 +1,7 @@
 <template>
   <div :class="{ errorInput: !isTextarea, errorTextarea: isTextarea }">
     <div
-      @click="isEdit = true"
+      @click="showEdit"
       :class="{
         edit: !isEdit || !isTextarea,
       }"
@@ -32,6 +32,7 @@
 </template>
 
 <script>
+import store from 'store/store'
 export default {
   props: {
     text: {
@@ -46,6 +47,10 @@ export default {
       type: Object,
       default: () => ({}),
     },
+    reportInfo: {
+      type: Object,
+      default: () => ({}),
+    },
   },
   data() {
     return {
@@ -54,6 +59,17 @@ export default {
     }
   },
   methods: {
+    showEdit() {
+      if (!this.reportInfo.createUserId) {
+        this.isEdit = true
+        return
+      }
+      if (this.reportInfo.createUserId !== store.state.user.id) {
+        this.$message.warning('非创建人，不能修改报表!')
+        return
+      }
+      this.isEdit = true
+    },
     textareaBlur() {
       this.isEdit = false
     },
@@ -125,11 +141,11 @@ export default {
   height: 80px !important;
 }
 
- .errorInput {
+.errorInput {
   padding: 5px 0 !important;
 }
 
- .errorTextarea {
+.errorTextarea {
   padding-top: 10px;
   height: 64px;
   .edit {

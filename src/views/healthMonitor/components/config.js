@@ -39,3 +39,15 @@ export const visibleRanges = [
     type: 'warning',
   },
 ]
+
+// 配置类型
+export const configurationTypes = [
+  {
+    label: '单星配置',
+    value: 1,
+  },
+  {
+    label: '星座配置',
+    value: 2,
+  },
+]

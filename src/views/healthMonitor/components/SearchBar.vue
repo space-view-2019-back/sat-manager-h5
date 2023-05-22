@@ -16,7 +16,9 @@
             @after-enter="onParamSelectPopoverAfterEnter"
             @hide="onPopoverHide"
           >
-            <ParamSelect :satellite="satellite" ref="paramSelect" v-bind="$attrs" />
+            <div class="box">
+              <ParamSelect :satellite="satellite" ref="paramSelect" v-bind="$attrs" />
+            </div>
             <el-button slot="reference" size="small">参数选择</el-button>
           </el-popover>
         </el-form-item>
@@ -216,15 +218,20 @@ export default {
                 validInfoMin,
                 procId,
               } = node
+
+              let valid = ''
+              if (validInfoMin || validInfoMax) {
+                valid = `${validInfoMin},${validInfoMax}`
+              }
+
               return {
                 totalType: procId == 77 ? totalType : 1,
-                validInfo: procId == 77 ? validInfo : `${validInfoMin},${validInfoMax}`,
+                validInfo: procId == 77 ? validInfo : valid,
                 paramId,
               }
             })
-            .filter((i) => i.validInfo),
         }
-        item.totalType != 1 ? (data.validInfo = '') : ''
+        // item.totalType != 1 ? (data.validInfo = '') : ''
         return data
       })
 
@@ -367,9 +374,49 @@ export default {
 </script>
 <style rel="stylesheet/scss" lang="scss">
 .monitor-search-bar__popover-content {
-  height: 650px;
-  width: 1350px;
+  // height: 650px;
+  max-width: 70vw;
   overflow-x: auto;
+  .box {
+    overflow-x: scroll;
+    &::-webkit-scrollbar {
+      width: 10px;
+      height: 10px;
+    }
+
+    /* 显示滚动条 */
+    &::-webkit-scrollbar {
+      width: 10px;
+    }
+
+    /* 滚动条轨道 */
+    &::-webkit-scrollbar-track {
+      background-color: #f1f1f1;
+    }
+
+    /* 滚动条滑块 */
+    &::-webkit-scrollbar-thumb {
+      background-color: #c1c1c1;
+    }
+
+    /* 鼠标悬停在滚动条上时的样式 */
+    &::-webkit-scrollbar-thumb:hover {
+      background-color: #a8a8a8;
+    }
+
+    /* 滚动条上的三角形 */
+    &::-webkit-scrollbar-thumb::before {
+      content: '';
+      display: block;
+      width: 0;
+      height: 0;
+      border-style: solid;
+      border-width: 5px;
+      border-color: #555 transparent transparent transparent;
+      transform: rotate(45deg);
+      margin: 2px auto;
+    }
+  }
 }
 </style>
 
