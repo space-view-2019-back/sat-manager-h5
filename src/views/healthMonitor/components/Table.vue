@@ -96,12 +96,18 @@
     </vxe-grid>
 
     <!-- 图表数据 -->
-    <el-dialog
-      width="50%"
-      class="chart-d"
-      :visible.sync="chartVisible"
-      :title="getParamName(search.paramId)"
-    >
+    <el-dialog width="50%" class="chart-d" :visible.sync="chartVisible" title="">
+      <template #title="{ close }">
+        <div class="chart-header">
+          <h4>
+            {{ getParamName(search.paramId) }}
+            <div class="loading" v-if="chartLoading">
+              <i class="el-icon-loading"></i>
+              加载中
+            </div>
+          </h4>
+        </div>
+      </template>
       <Charts
         :paramIdMapping="paramIdMapping"
         :satellite="satellite"
@@ -110,6 +116,7 @@
         :title="getParamName(search.paramId)"
         :chartVisible="chartVisible"
         :getParamName="getParamName"
+        @closeChartLoaded="chartLoading = false"
       />
     </el-dialog>
   </div>
@@ -137,6 +144,7 @@ export default {
       menu,
       typeConfig,
       chartVisible: false,
+      chartLoading: false,
       chartData: {},
       verdictInfeedPadding: 0,
       onePadding: 0,
@@ -171,10 +179,12 @@ export default {
     },
     /* 获取参数名称 */
     getParamName(id) {
-      if (!id) return
-      const [name, index] = this.paramIdMapping[id]?.split('@')
-      const value = this.packageNameBParamsMaps[name][index - 1]
-      return value.paraCode + '_' + value.paraName
+      try {
+        if (!id) return
+        const [name, index] = this.paramIdMapping[id]?.split('@')
+        const value = this.packageNameBParamsMaps[name][index - 1]
+        return value.paraCode + '_' + value.paraName
+      } catch (error) {}
     },
     /* 该更异常结论文本 */
     changeErrorText: globalFunction.debounce(async function (row, column, value) {
@@ -216,6 +226,7 @@ export default {
     showChart(row) {
       this.search.paramId = row.paramId
       this.chartData = row
+      this.chartLoading = true
       this.chartVisible = true
     },
 
@@ -517,6 +528,26 @@ export default {
 
 ::v-deep .custom-footer {
   text-align: center;
+}
+
+::v-deep .chart-header {
+  h4 {
+    display: flex;
+    font-size: 18px;
+    .loading {
+      display: flex;
+      align-items: center;
+      color: #3390ff;
+      font-size: 14px;
+    }
+
+    i {
+      margin-left: 20px;
+      margin-right: 10px;
+      color: #3390ff;
+      font-size: 16px;
+    }
+  }
 }
 
 ::v-deep tr td {

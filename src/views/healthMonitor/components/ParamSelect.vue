@@ -51,7 +51,7 @@
         <div class="title">统计参数</div>
 
         <div class="select">
-          <img src="~@/assets/images/icon/user.png" alt="" style="margin-right: 5px;" />
+          <img src="~@/assets/images/icon/user.png" alt="" style="margin-right: 5px" />
           <el-button type="text" @click="ParamsConfigVisible = true">
             {{ queryConfig ? queryConfig : '参数配置' }}
           </el-button>
@@ -654,19 +654,24 @@ export default {
         max: item.totalType === 1 ? item.validInfo && item.validInfo.split(',')[1] : '',
         paramList: item.joinParamList.map((param) => {
           const value = this.getParamsValue(param.paramId)
+          const { totalType, validInfo = '' } = param
           return {
             ...param,
             paraName: this.getParamName(param.paramId),
             paraCode: value.paraCode,
             procDesc: value.procDesc,
             procId: value.procId,
-            procDescOptions: value.procDesc
-              ?.split('|')
-              .map((node) => {
-                let [value, label] = node.split('-')
-                return { value, label }
-              })
-              .filter((i) => i.value),
+            validInfoMin: totalType == 1 ? validInfo.split(',')[0] : '',
+            validInfoMax: totalType == 1 ? validInfo.split(',')[1] : '',
+            procDescOptions:
+              value.procId == 77 &&
+              value.procDesc
+                ?.split('|')
+                .map((node) => {
+                  let [value, label] = node.split('-')
+                  return { value, label }
+                })
+                .filter((i) => i.value),
           }
         }),
       }))

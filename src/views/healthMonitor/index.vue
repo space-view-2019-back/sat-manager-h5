@@ -85,6 +85,9 @@ export default {
     },
     /* 获取用户列表 */
     async getUserAll() {
+      if (!this.satellite) {
+        return
+      }
       const res = await monitor.getAllUser(this.satellite.id)
       if (res.data.status) {
         this.userList = []
