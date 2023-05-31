@@ -3,6 +3,18 @@ import globalVariable from 'utils/globalVariable'
 
 export default {
   /**
+   * 获取参数查询详情
+   * @param conditionId  卫星id
+   * @param satelliteId  卫星id
+   */
+  showConditionDetail(data) {
+    return axios.post(
+      `${globalVariable.baseUrl.satManager}/sat-basic/param/showConditionDetail`,
+      data
+    )
+  },
+
+  /**
    * 获取用户列表
    * @param satelliteId 卫星id
    */

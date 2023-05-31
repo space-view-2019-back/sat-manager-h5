@@ -16,7 +16,9 @@
             @after-enter="onParamSelectPopoverAfterEnter"
             @hide="onPopoverHide"
           >
-            <ParamSelect :satellite="satellite" ref="paramSelect" v-bind="$attrs" />
+            <div class="box">
+              <ParamSelect :satellite="satellite" ref="paramSelect" v-bind="$attrs" />
+            </div>
             <el-button slot="reference" size="small">参数选择</el-button>
           </el-popover>
         </el-form-item>
@@ -55,6 +57,10 @@
 
         <!-- 统计周期 -->
         <el-form-item label="统计周期:">
+          <el-input
+            v-model="search.orbitCycle"
+            style="width: 50px; margin-right: 3px"
+          ></el-input>
           <el-select v-model="search.cycleType" style="width: 105px" size="small">
             <el-option
               :label="item.label"
@@ -66,13 +72,13 @@
         </el-form-item>
 
         <!-- 遥测类型 -->
-        <el-form-item label="遥测类型:">
+        <!-- <el-form-item label="遥测类型:">
           <el-select v-model="search.delayFlag" style="width: 105px" size="small">
             <el-option :key="1" label="全部遥测" value="" />
             <el-option :key="2" label="实时遥测" :value="true" />
             <el-option :key="3" label="延时遥测" :value="false" />
           </el-select>
-        </el-form-item>
+        </el-form-item> -->
 
         <el-form-item label="" style="float: right">
           <el-button
@@ -106,6 +112,8 @@ import monitor from 'api/sat-basic/monitor'
 import WatchRule from 'api/sat-basic/WatchRuleModel'
 import ParamSelect from './ParamSelect'
 import moment from 'moment'
+import dateUtil from 'utils/dateUtil'
+import globalFunction from 'utils/globalFunction'
 
 export default {
   components: {
@@ -123,6 +131,9 @@ export default {
           this.$fun.generateShortcut('近3天', 'day', 3),
           this.$fun.generateShortcut('近1周', 'day', 7),
           this.$fun.generateShortcut('近1月', 'month', 1),
+          this.$fun.generateShortcut('近3月', 'month', 3),
+          this.$fun.generateShortcut('近6月', 'month', 6),
+          this.$fun.generateShortcut('近12月', 'month', 12),
         ],
       },
       // 周期选择参数
@@ -136,9 +147,10 @@ export default {
       search: {
         timeType: 1,
         timeRange: [],
-        cycleType: '',
+        cycleType: 3,
         delayFlag: '',
         paramList: [],
+        orbitCycle: 1,
       },
       loading: {
         table: false,
@@ -159,6 +171,7 @@ export default {
       this.search.timeType = query.timeType
       this.search.paramList = query.paramList
       this.search.delayFlag = query.delayFlag == null ? '' : query.delayFlag
+      this.search.orbitCycle = query.orbitCycle
     })
 
     this.getCycleTotalSelect()
@@ -197,16 +210,28 @@ export default {
           validInfo: `${item.min},${item.max}`,
           joinParamList: item.paramList
             .map((node) => {
-              const { paramId, totalType, validInfo } = node
-              return {
+              const {
+                paramId,
                 totalType,
                 validInfo,
+                validInfoMax,
+                validInfoMin,
+                procId,
+              } = node
+
+              let valid = ''
+              if (validInfoMin || validInfoMax) {
+                valid = `${validInfoMin},${validInfoMax}`
+              }
+
+              return {
+                totalType: procId == 77 ? totalType : 1,
+                validInfo: procId == 77 ? validInfo : valid,
                 paramId,
               }
             })
-            .filter((i) => i.validInfo),
         }
-        item.totalType != 1 ? (data.validInfo = '') : ''
+        // item.totalType != 1 ? (data.validInfo = '') : ''
         return data
       })
 
@@ -214,27 +239,37 @@ export default {
     },
     /* 获取报表详情 */
     async queryReportDetail(query) {
+      if (JSON.stringify(query) == JSON.stringify(this.search.paramList)) {
+        return
+      }
       this.search.paramList = query
     },
     /* 获取周期统计下拉框 */
-    async getCycleTotalSelect() {
+    getCycleTotalSelect: globalFunction.debounce(async function (change) {
       if (!this.satellite || !this.satellite.id) {
         setTimeout(() => {
           this.getCycleTotalSelect()
         }, 10)
         return
       }
-
       const date = moment().format('YYYY-MM-DD HH:mm:ss')
-      const res = await monitor.getCycleTotalSelect({
+      let query = {
         satelliteId: this.satellite.id,
-        startTime: date,
+        startTime: dateUtil.formatByDefault(dateUtil.minusDay(Date.now(), 7)),
         endTime: date,
-      })
+      }
+      if (change || this.search.timeRange.length > 1) {
+        const [start, end] = this.search.timeRange
+        query.startTime = start
+        query.endTime = end
+        this.search.cycleType = 3
+      }
+
+      const res = await monitor.getCycleTotalSelect(query)
       if (res.data.status) {
         this.cycleTypes = res.data.info
       }
-    },
+    }, 300),
     /* 展示报表总览 */
     showReportOverview() {
       this.$emit('showReportOverview')
@@ -255,8 +290,12 @@ export default {
         startTime: this.search.timeRange[0],
         endTime: this.search.timeRange[1],
         delayFlag: this.search.delayFlag,
-        paramList: this.search.paramList,
+        paramList: this.search.paramList.map((i) => ({
+          ...i,
+          validInfo: i.validInfo == ',' ? '' : i.validInfo,
+        })),
         timeType: this.search.timeType,
+        orbitCycle: this.search.orbitCycle,
       }
       this.$EventBus.$emit('monitorQueryList', query)
     },
@@ -298,21 +337,6 @@ export default {
         return false
       }
 
-      function getDiffDay(start, end) {
-        let totalDays, diffDate
-        let date1 = Date.parse(start)
-        let date2 = Date.parse(end)
-        diffDate = Math.abs(date1 - date2)
-        totalDays = Math.floor(diffDate / (1000 * 3600 * 24))
-        return totalDays
-      }
-
-      const day = getDiffDay(this.search.timeRange[0], this.search.timeRange[1])
-      if (day + 1 > 30) {
-        this.$toastUtil.showMessage(`最大可选时间30天当前${day + 1}天`, 'error')
-        return false
-      }
-
       return true
     },
     switchLoading(type, status) {
@@ -334,14 +358,65 @@ export default {
       },
       deep: true,
     },
+    satellite() {
+      if (this.satellite?.id) {
+        this.getCycleTotalSelect()
+      }
+    },
+    'search.timeRange': {
+      handler(val) {
+        this.getCycleTotalSelect(true)
+      },
+      deep: true,
+    },
   },
 }
 </script>
 <style rel="stylesheet/scss" lang="scss">
 .monitor-search-bar__popover-content {
-  height: 650px;
-  width: 1350px;
-  overflow: hidden;
+  // height: 650px;
+  max-width: 70vw;
+  overflow-x: auto;
+  .box {
+    overflow-x: scroll;
+    &::-webkit-scrollbar {
+      width: 10px;
+      height: 10px;
+    }
+
+    /* 显示滚动条 */
+    &::-webkit-scrollbar {
+      width: 10px;
+    }
+
+    /* 滚动条轨道 */
+    &::-webkit-scrollbar-track {
+      background-color: #f1f1f1;
+    }
+
+    /* 滚动条滑块 */
+    &::-webkit-scrollbar-thumb {
+      background-color: #c1c1c1;
+    }
+
+    /* 鼠标悬停在滚动条上时的样式 */
+    &::-webkit-scrollbar-thumb:hover {
+      background-color: #a8a8a8;
+    }
+
+    /* 滚动条上的三角形 */
+    &::-webkit-scrollbar-thumb::before {
+      content: '';
+      display: block;
+      width: 0;
+      height: 0;
+      border-style: solid;
+      border-width: 5px;
+      border-color: #555 transparent transparent transparent;
+      transform: rotate(45deg);
+      margin: 2px auto;
+    }
+  }
 }
 </style>
 
@@ -356,20 +431,19 @@ export default {
 
   > .description {
     position: relative;
-    width: 90px;
-    height: 72px;
+    width: 5vw;
+    min-width: 3.75rem;
     display: flex;
     flex-shrink: 0;
     align-items: center;
     background-color: #f8f8f8;
+    height: 72px;
 
     p {
       position: absolute;
       color: #181818;
       left: 0;
       width: 100%;
-      height: 72px;
-      line-height: 72px;
       font-size: 13px;
       font-weight: 700;
       text-align: center;

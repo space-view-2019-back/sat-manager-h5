@@ -49,67 +49,12 @@
     <div class="config">
       <div class="header">
         <div class="title">统计参数</div>
+
         <div class="select">
-          <el-select
-            v-model="queryConfig"
-            clearable
-            placeholder="请选择统计参数配置"
-            size="mini"
-            @change="setParams"
-            style="width: 300px"
-          >
-            <el-option
-              v-for="item in queryConfigs"
-              :key="item.value"
-              :label="item.label"
-              :value="item.value"
-              class="param-select-config-select"
-            >
-              <span style="float: left">
-                <div v-for="(range, index) in visibleRanges" :key="index">
-                  <div v-if="range.value === item.permissionType">
-                    <span
-                      size="mini"
-                      :class="[range.type, 'tag']"
-                      effect="dark"
-                      :type="range.type"
-                    >
-                      <span>
-                        {{ range.label }}
-                      </span>
-                    </span>
-                    <span style="margin-left: 5px">{{ item.label }}</span>
-                  </div>
-                </div>
-              </span>
-              <span
-                style="float: right; color: #8492a6; font-size: 13px"
-                @click.stop="() => {}"
-              >
-                <el-button
-                  type="text"
-                  circle
-                  style="margin-right: 10px"
-                  class="el-icon-edit"
-                  @click="edit(item)"
-                ></el-button>
-                <el-popconfirm
-                  confirm-button-text="确定"
-                  cancel-button-text="取消"
-                  icon="el-icon-info"
-                  icon-color="red"
-                  title="确定删除?"
-                  @click.stop="() => {}"
-                  @confirm="removeParamCondition(item)"
-                >
-                  <el-button slot="reference" type="text">
-                    <i class="el-icon-delete"></i>
-                  </el-button>
-                </el-popconfirm>
-              </span>
-            </el-option>
-          </el-select>
-          <img src="~@/assets/images/icon/user.png" alt="" />
+          <img src="~@/assets/images/icon/user.png" alt="" style="margin-right: 5px" />
+          <el-button type="text" @click="ParamsConfigVisible = true">
+            {{ queryConfig ? queryConfig : '参数配置' }}
+          </el-button>
         </div>
       </div>
       <div class="body">
@@ -172,7 +117,7 @@
                         effect="dark"
                         :content="item.paraName"
                         placement="top"
-                        v-if="getParaNameLength(item.paraName) > 14"
+                        v-if="getParaNameLength(item.paraName) > 11"
                       >
                         <span>{{ getParamNameSubstr(item.paraName) }}...</span>
                       </el-tooltip>
@@ -181,7 +126,14 @@
                       </div>
                     </div>
                     <div class="select">
+                      <div class="limits" v-if="!item.procDescOptions.length">
+                        <el-input v-model="item.validInfoMin" size="mini"></el-input>
+                        <span>－</span>
+                        <el-input v-model="item.validInfoMax" size="mini"></el-input>
+                      </div>
+
                       <el-select
+                        v-else
                         v-model="item.validInfo"
                         :placeholder="
                           item.procDescOptions && item.procDescOptions.length
@@ -202,22 +154,18 @@
                     <div class="icons" style="font-size: 14px">
                       <i
                         class="el-icon-delete"
-                        @click="deleteparamList(row.rowIndex, item.paramId)"
+                        @click="deleteparamList(row.id, item.paramId)"
                       ></i>
                       <i
                         class="el-icon-circle-plus"
                         style="color: #409eff; margin-left: 5px"
-                        @click="showParamSelectDialog(row.rowIndex)"
+                        @click="showParamSelectDialog(row)"
                       ></i>
                     </div>
                   </div>
                 </div>
                 <div v-else>
-                  <el-tag
-                    effect="dark"
-                    size="small"
-                    @click="showParamSelectDialog(row.rowIndex)"
-                  >
+                  <el-tag effect="dark" size="small" @click="showParamSelectDialog(row)">
                     设置关联参数
                   </el-tag>
                 </div>
@@ -233,6 +181,15 @@
         </el-button>
       </div>
     </div>
+
+    <!-- 参数配置弹窗 -->
+    <ParamsConfigDIalog
+      :dialogVisible.sync="ParamsConfigVisible"
+      :userList="userList"
+      :satellite="satellite"
+      :professionalGroup="professionalGroup"
+      @showConfigInfo="showConfigInfo"
+    />
 
     <!-- 设置关联参数弹窗 -->
     <el-dialog
@@ -259,16 +216,20 @@ import { uniqBy } from 'lodash'
 import ParamSelect from 'components/ParamSelect'
 import monitor from 'api/sat-basic/monitor'
 import { visibleRanges } from './config'
+import globalFunction from 'utils/globalFunction'
+import ParamsConfigDIalog from './ParamsConfigDIalog.vue'
 
 export default {
-  props: ['satellite'],
+  props: ['satellite', 'userList', 'professionalGroup'],
   components: {
     ParamSelect,
+    ParamsConfigDIalog,
   },
   data() {
     return {
       visibleRanges,
       loading: false,
+      ParamsConfigVisible: false,
       paramIdMapping: {},
       satIdPackageNameBParamsMaps: null,
       packageNameBParamsMap: {},
@@ -308,6 +269,10 @@ export default {
     }
   },
   methods: {
+    // 显示配置详情
+    showConfigInfo(params) {
+      this.setParams(params)
+    },
     getParaNameLength(paraName) {
       if (!paraName) {
         return
@@ -351,10 +316,13 @@ export default {
     },
     /* 获取参数名称 */
     getParamName(id) {
-      window.xx = this.paramIdMapping
-      const [key, index] = this.paramIdMapping[id]?.split('@')
-      const value = this.packageNameBParamsMap[key][index - 1] || {}
-      return value.paraCode + '_' + value.paraName
+      try {
+        const [key, index] = this.paramIdMapping[id]?.split('@')
+        const value = this.packageNameBParamsMap[key][index - 1] || {}
+        return value.paraCode + '_' + value.paraName
+      } catch (error) {
+        console.log(id, '参数名称查询失败')
+      }
     },
     getParamsValue(id) {
       const [key, index] = this.paramIdMapping[id]?.split('@')
@@ -363,35 +331,53 @@ export default {
     },
 
     /* 设置查询参数 */
-    setParams() {
-      if (!this.queryConfig) {
-        return
+    async setParams(params) {
+      // if (!this.queryConfig) {
+      //   return
+      // }
+      // const params = this.queryConfigs.find((item) => item.id === this.queryConfig)
+      let condition = JSON.parse(params.conditionContent)
+      // 星座配置
+      if (params.conditionType === 2) {
+        const query = {
+          conditionId: params.id,
+          satelliteId: this.satellite.id,
+        }
+        const res = await monitor.showConditionDetail(query)
+        if (!res.data.status) {
+          return
+        }
+        condition = res.data.info
       }
-      const params = this.queryConfigs.find((item) => item.id === this.queryConfig)
-      const condition = JSON.parse(params.conditionContent)
+
       this.onParamSelectAll([])
       this.tableData = condition.paramList.map((item) => ({
         ...item,
         id: item.paramId,
         paraName: this.getParamName(item.paramId),
         rowIndex: this.tableData.length,
-        min: item.totalType === 1 ? item.validInfo.split(',')[0] : '1',
-        max: item.totalType === 1 ? item.validInfo.split(',')[1] : '10',
+        min: item.totalType === 1 ? item.validInfo && item.validInfo.split(',')[0] : '',
+        max: item.totalType === 1 ? item.validInfo && item.validInfo.split(',')[1] : '',
         paramList: item.joinParamList.map((param) => {
           const value = this.getParamsValue(param.paramId)
+          const { totalType, validInfo = '' } = param
           return {
             ...param,
             paraName: this.getParamName(param.paramId),
             paraCode: value.paraCode,
             procDesc: value.procDesc,
             procId: value.procId,
-            procDescOptions: value.procDesc
-              ?.split('|')
-              .map((node) => {
-                let [value, label] = node.split('-')
-                return { value, label }
-              })
-              .filter((i) => i.value),
+            validInfoMin: totalType == 1 ? validInfo.split(',')[0] : '',
+            validInfoMax: totalType == 1 ? validInfo.split(',')[1] : '',
+            procDescOptions:
+              value.procId == 77 &&
+              value.procDesc
+                ?.split('|')
+                .map((node) => {
+                  let [value, label] = node.split('-')
+                  return { value, label }
+                })
+                .filter((i) => i.value),
           }
         }),
       }))
@@ -399,7 +385,7 @@ export default {
     },
 
     /* 获取参数查询条件列表 */
-    async getConditionList() {
+    getConditionList: globalFunction.debounce(async function (change) {
       if (!this.satellite) {
         setTimeout(() => {
           this.getConditionList()
@@ -414,7 +400,7 @@ export default {
           label: item.conditionName,
         }))
       }
-    },
+    }, 100),
     getQueryParams() {
       return this.tableData.map((item) => {
         const data = {
@@ -422,10 +408,11 @@ export default {
           paramId: item.id,
           validInfo: `${item.min},${item.max}`,
           joinParamList: item.paramList.map((node) => {
-            const { paramId, totalType, validInfo } = node
+            const { paramId, totalType, validInfo, validInfoMax, validInfoMin, procId } =
+              node
             return {
-              totalType,
-              validInfo,
+              totalType: procId == 77 ? totalType : 1,
+              validInfo: procId == 77 ? validInfo : `${validInfoMin},${validInfoMax}`,
               paramId,
             }
           }),
@@ -448,19 +435,19 @@ export default {
       this.statisticalIds = []
       this.recheckParamTableCheckbox()
     },
-    deleteparamList(rowIndex, id) {
+    deleteparamList(id, paramId) {
       const deleteIndex = this.tableData
-        .find((i) => i.rowIndex == rowIndex)
-        .paramList.findIndex((i) => i.paramId === id)
-      this.tableData.find((i) => i.rowIndex == rowIndex).paramList.splice(deleteIndex, 1)
+        .find((i) => i.id == id)
+        .paramList.findIndex((i) => i.paramId === paramId)
+      this.tableData.find((i) => i.id == id).paramList.splice(deleteIndex, 1)
     },
     /**
      * 展示设置配置项
      */
-    showParamSelectDialog(index) {
-      this.ParamSelectRowIndex = index
+    showParamSelectDialog(row) {
+      this.ParamSelectRowIndex = row.id
       this.ParamSelectRowData = JSON.parse(
-        JSON.stringify(this.tableData.find((i) => i.rowIndex == index).paramList)
+        JSON.stringify(this.tableData.find((i) => i.id == row.id).paramList)
       )
       this.ParamSelectRowData.forEach((item) => (item.id = item.paramId))
       this.ParamSelectVisible = true
@@ -507,12 +494,20 @@ export default {
     async queryAuthedParamGroup() {
       let res = await UserModel.queryAuthedParamGroup(this.satellite.id, true, true)
       this.satIdPackageNameBParamsMaps = res.data.info
+      this.paramIdMappingAll = res.data.info
       this.paramIdMapping = res.data.info[this.satellite.id].paramIdMapping
       this.$EventBus.$emit(
         'paramIdMapping',
         this.paramIdMapping,
         this.satIdPackageNameBParamsMaps[this.satellite.id]
       )
+    },
+    /**
+     * 多星配置下的映射
+     */
+    async getAuthedParamGroup(satelliteId) {
+      paramIdMapping = this.paramIdMappingAll[satelliteId].paramIdMapping
+      return paramIdMapping
     },
     /**
      * 参数包全选触发事件
@@ -546,9 +541,9 @@ export default {
           ...row,
           rowIndex: this.tableData.length,
           totalType: 1,
-          validInfo: '1, 10',
-          min: '1',
-          max: '10',
+          validInfo: ',',
+          min: '',
+          max: '',
           paramList: [],
           paraName: row.paraCode + '_' + row.paraName,
         })
@@ -649,31 +644,34 @@ export default {
     },
     /* 回显表格查询参数 */
     setTableParams(data) {
-      console.log('----------------------', data)
       this.onParamSelectAll([])
       this.tableData = data.map((item) => ({
         ...item,
         id: item.paramId,
         paraName: this.getParamName(item.paramId),
         rowIndex: this.tableData.length,
-        min: item.totalType === 1 ? item.validInfo.split(',')[0] : '1',
-        max: item.totalType === 1 ? item.validInfo.split(',')[1] : '10',
+        min: item.totalType === 1 ? item.validInfo && item.validInfo.split(',')[0] : '',
+        max: item.totalType === 1 ? item.validInfo && item.validInfo.split(',')[1] : '',
         paramList: item.joinParamList.map((param) => {
           const value = this.getParamsValue(param.paramId)
-
+          const { totalType, validInfo = '' } = param
           return {
             ...param,
             paraName: this.getParamName(param.paramId),
             paraCode: value.paraCode,
             procDesc: value.procDesc,
             procId: value.procId,
-            procDescOptions: value.procDesc
-              ?.split('|')
-              .map((node) => {
-                let [value, label] = node.split('-')
-                return { value, label }
-              })
-              .filter((i) => i.value),
+            validInfoMin: totalType == 1 ? validInfo.split(',')[0] : '',
+            validInfoMax: totalType == 1 ? validInfo.split(',')[1] : '',
+            procDescOptions:
+              value.procId == 77 &&
+              value.procDesc
+                ?.split('|')
+                .map((node) => {
+                  let [value, label] = node.split('-')
+                  return { value, label }
+                })
+                .filter((i) => i.value),
           }
         }),
       }))
@@ -685,6 +683,7 @@ export default {
 
     onEvents() {
       this.$EventBus.$on('saveParameterClose', () => {
+        this.queryConfig = ''
         this.getConditionList()
       })
       this.$EventBus.$on('paramIdMapping', (paramIdMapping) => {
@@ -723,6 +722,15 @@ export default {
     },
   },
   watch: {
+    ParamsConfigVisible() {
+      if (!this.ParamsConfigVisible) {
+        setTimeout(() => {
+          document.querySelector('.el-popover__reference-wrapper .el-button').click()
+        }, 10)
+      } else {
+        document.querySelector('.el-popover__reference-wrapper .el-button').click()
+      }
+    },
     satellite: {
       immediate: true,
       async handler(newSat, oldSat) {
@@ -732,6 +740,7 @@ export default {
         /* 清空已选参数 */
         this.emptySelectedParams()
         this.getConditionList()
+        this.queryConfig = ''
 
         /* 清空搜索框的值 */
         this.selectSearchCondition = ''
@@ -787,11 +796,11 @@ export default {
       this.$refs.selectedParamTree.filter(val.toUpperCase())
     },
     ParamSelectVisible() {
-      if (!this.ParamSelectVisible) {
-        const params = this.$refs.paramSelect.getSelectedParams()
-        const rowIndex = this.$refs.paramSelect.getParamSelectRowIndex()
-        this.tableData.find((i) => i.rowIndex == rowIndex).paramList = params.map(
-          (item) => {
+      try {
+        if (!this.ParamSelectVisible) {
+          const params = this.$refs.paramSelect.getSelectedParams()
+          const id = this.$refs.paramSelect.getParamSelectRowIndex()
+          this.tableData.find((i) => i.id == id).paramList = params.map((item) => {
             item.procDescOptions = []
             if (item.procId == 77) {
               if (item.procDesc) {
@@ -817,12 +826,16 @@ export default {
               paramId: item.id,
               totalType: '3',
               validInfo: item.validInfo,
+              validInfoMin: '',
+              validInfoMax: '',
               paramList: [],
               id: item.id,
               procId: item.procId,
             }
-          }
-        )
+          })
+        }
+      } catch (error) {
+        console.log(error)
       }
     },
     tableData: {
@@ -871,17 +884,20 @@ export default {
 
   & > div:nth-of-type(1) {
     width: 40%;
+    min-width: 480px;
     display: flex;
     flex-wrap: nowrap;
     flex-shrink: 0;
 
     ::v-deep .el-tabs__header {
-      width: 35%;
+      // width: 35%;
+      min-width: 150px;
       overflow-y: hidden;
     }
 
     ::v-deep .el-tabs__content {
-      width: 65%;
+      // width: 65%;
+      min-width: 330px;
 
       .el-input {
         width: 60%;
@@ -904,6 +920,7 @@ export default {
 
   .config {
     width: 60%;
+    min-width: 750px;
     height: 100%;
     padding: 0 10px;
     .header {
@@ -912,18 +929,23 @@ export default {
       align-items: center;
       .select {
         position: relative;
+        min-width: 100px;
+        .el-button {
+          padding: 0;
+        }
+
         ::v-deep input {
           text-indent: 20px;
         }
       }
 
-      img {
-        position: absolute;
-        left: 10px;
-        top: 50%;
-        transform: translateY(-50%);
-        width: 14px;
-      }
+      // img {
+      //   position: absolute;
+      //   left: 10px;
+      //   top: 50%;
+      //   transform: translateY(-50%);
+      //   width: 14px;
+      // }
     }
     .body {
       ::v-deep .statistical-type {
@@ -947,40 +969,6 @@ export default {
           position: absolute;
           top: 0;
           left: 0;
-        }
-        .limits {
-          display: flex;
-          .el-input {
-            &:nth-child(1) {
-              input {
-                font-size: 12px;
-                padding-right: 0;
-                padding-left: 10px;
-                border-top-left-radius: 0 !important;
-                border-bottom-left-radius: 0 !important;
-                border-right: 0;
-                border-top-right-radius: 0 !important;
-                border-bottom-right-radius: 0 !important;
-                text-align: center;
-              }
-            }
-
-            &:nth-child(3) {
-              input {
-                font-size: 12px;
-                padding: 0 5px;
-                border-left: 0;
-                border-top-left-radius: 0 !important;
-                border-bottom-left-radius: 0 !important;
-                text-align: center;
-              }
-            }
-          }
-          > span {
-            display: block;
-            border-top: 1px solid #dcdfe6;
-            border-bottom: 1px solid #dcdfe6;
-          }
         }
       }
       ::v-deep(.relevance-query) {
@@ -1055,6 +1043,47 @@ export default {
   ::v-deep.el-dialog__header {
     height: 0;
     padding: 0;
+  }
+}
+
+::v-deep .relevance-query-list {
+  .select {
+    width: 100px;
+  }
+}
+
+::v-deep .limits {
+  display: flex;
+  .el-input {
+    &:nth-child(1) {
+      input {
+        font-size: 12px;
+        padding-right: 0;
+        padding-left: 10px;
+        border-top-left-radius: 0 !important;
+        border-bottom-left-radius: 0 !important;
+        border-right: 0;
+        border-top-right-radius: 0 !important;
+        border-bottom-right-radius: 0 !important;
+        text-align: center;
+      }
+    }
+
+    &:nth-child(3) {
+      input {
+        font-size: 12px;
+        padding: 0 5px;
+        border-left: 0;
+        border-top-left-radius: 0 !important;
+        border-bottom-left-radius: 0 !important;
+        text-align: center;
+      }
+    }
+  }
+  > span {
+    display: block;
+    border-top: 1px solid #dcdfe6;
+    border-bottom: 1px solid #dcdfe6;
   }
 }
 </style>

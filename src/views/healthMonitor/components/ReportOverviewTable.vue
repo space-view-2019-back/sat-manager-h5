@@ -117,7 +117,7 @@ export default {
       return `${startTime} ~ ${endTime}`
     },
     getCycleType(roleGroup) {
-      return this.professionalGroup.find((e) => e.value === roleGroup)?.label
+      return this.professionalGroup.find((e) => e.value == roleGroup)?.label
     },
     showTableInfo(row) {
       this.$EventBus.$emit('showTableInfo', row)
