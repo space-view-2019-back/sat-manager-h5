@@ -231,7 +231,7 @@ export default {
   mixins: [authMixin],
   props: {
     satelliteId: {
-      type: Number,
+      type: String,
     },
     isShowInsContent: {
       type: Boolean,

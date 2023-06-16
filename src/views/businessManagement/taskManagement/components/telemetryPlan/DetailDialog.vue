@@ -43,7 +43,7 @@
       <instruction-picker
         ref="instructionPickerRef"
         v-if="satellite"
-        :satelliteId="Number(satellite.id)"
+        :satelliteId="String(satellite.id)"
         :isShowInsContent="true"
         :tableHeight="getInstructionPickerHeight"
         @onInsSelected="onInsSelected"

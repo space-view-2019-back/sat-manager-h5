@@ -34,7 +34,7 @@
       v-if="satellite"
       ref="planSelectPage"
       :missionType="1"
-      :satelliteId="satellite && Number(satellite.id)"
+      :satelliteId="satellite && String(satellite.id)"
       @onPlanSelected="onPlanSelected"/>
 
     <!-- Tcp管理Dialog -->

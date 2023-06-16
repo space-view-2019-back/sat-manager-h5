@@ -50,7 +50,7 @@ import TaskPlanModel from 'api/sat-basic/TaskPlanModel'
 export default {
   props: {
     satelliteId: {
-      type: Number
+      type: String
     },
     missionType: {
       type: Number

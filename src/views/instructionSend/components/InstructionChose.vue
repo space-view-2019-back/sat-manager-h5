@@ -5,7 +5,7 @@
     <div class="instruction-picker-container card-style-div">
       <instruction-picker
         v-if="satellite"
-        :satelliteId="Number(satellite.id)"
+        :satelliteId="String(satellite.id)"
         :isShowInsContent="isShowInstructionContent"
         :hasManagePermissions="isShowInstructionContent"
         :tableHeight="getInsChoseTableHeight"
