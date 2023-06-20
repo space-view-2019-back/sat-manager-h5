@@ -286,7 +286,7 @@ export default {
     },
     async queryGroupList (param) {
       this.loading = true
-      const satelliteId = param.satelliteId
+      const satelliteId = this.satellite.id
       const paramId = param.id
       const subscribeGroup = { satelliteId, paramId }
       const res = await UserModel.querySubscribeGroup(subscribeGroup)
