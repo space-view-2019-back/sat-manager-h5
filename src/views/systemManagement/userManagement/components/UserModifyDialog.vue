@@ -36,31 +36,6 @@
           <el-form-item label="座机号" prop="telephone">
             <el-input type="text" v-model="currentUser.telephone" auto-complete="new-password" />
           </el-form-item>
-          <el-form-item
-            v-if="mode === 'create'"
-            key="create"
-            label="密码"
-            prop="password"
-          >
-            <el-input
-              show-password
-              v-model="currentUser.password"
-              placeholder="请输入密码"
-              auto-complete="new-password"
-            />
-          </el-form-item>
-          <el-form-item
-            v-else
-            key="modify"
-            label="新密码"
-          >
-            <el-input
-              show-password
-              v-model="currentUser.password"
-              placeholder="不填则表示不修改"
-              auto-complete="new-password"
-            />
-          </el-form-item>
           <el-form-item label="性别" prop="gender">
             <el-select v-model="currentUser.gender" placeholder="请选择用户性别">
               <el-option
@@ -201,17 +176,6 @@ export default {
         callback(new Error('4到16位 (字母, 数字, 下划线, 减号)'))
       }
     }
-    const validatePassword = (_, value, callback) => {
-      if (!value) {
-        return callback()
-      }
-      const pattern =  /^(?![\d]+$)(?![a-zA-Z]+$)(?![^\da-zA-Z]+$).{6,}$/
-      if (pattern.test(value)) {
-        callback()
-      } else {
-        callback(new Error('密需数字、字母、特殊字符任意两种组合，且至少6位'))
-      }
-    }
     return {
       visible: false,
       mode: 'create',
@@ -229,7 +193,6 @@ export default {
         nickname: [{ required: true, validator: checkNickname, trigger: 'blur' }],
         mobile: [{ required: true, validator: validateMobile, trigger: 'blur' }],
         telephone: [{ validator: validateTelephone, trigger: 'blur' }],
-        password: [{ validator: validatePassword, trigger: 'blur' }],
         gender: [{ required: true, trigger: 'blur', message: '性别不能为空' }],
         email: [{ required: true, validator: validateEmail, trigger: 'blur' }],
         department: [{ required: true, trigger: 'blur', message: '部门不能为空' }],
