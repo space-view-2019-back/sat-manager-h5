@@ -296,7 +296,7 @@ export default {
         if (item.children.length) {
           this.setChildrenId(item.children, id, label, satelliteName)
         } else if (item.id.length < 20) {
-          item.tagName = `${label}_${item.id}`
+          item.tagName = `${label}`
           let newId = id.replace('SAT_', '')
           item.id = `PAR_${newId}_${item.id}`
           item.satelliteName = satelliteName

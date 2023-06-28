@@ -197,8 +197,9 @@ export default {
           this.setNodeSatelliteId(e.children, id, parent)
         }
         if (!e.children.length) {
-          e.tagName = `${parent.label}_${e.id}`
-          e.id = `PAR_${id}_${e.id}`
+          e.tagName = `${parent.label}`
+          let newId = id.replace('SAT_', '')
+          e.id = `PAR_${newId}_${e.id}`
           e.satelliteName = parent.satelliteName
         }
       })
