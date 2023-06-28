@@ -1,19 +1,19 @@
 <template>
   <el-container class="app__main-container">
     <!-- Header -->
-    <el-header class="app__header">
+    <el-header class="app__header" v-if="isShowHeaderAndAside">
       <Navbar/>
     </el-header>
 
     <!-- Container -->
     <el-container>
       <!-- 侧边栏菜单 -->
-      <el-aside width="64" class="app__aside">
+      <el-aside width="64" class="app__aside" v-if="isShowHeaderAndAside">
         <Sidebar/>
       </el-aside>
 
       <!-- 页面内容container -->
-      <el-main class="app__main">
+      <el-main class="app__main" :style="{'--show-header': isShowHeaderAndAside ? 1 : 0}">
         <router-view ref="contentContainer"/>
       </el-main>
     </el-container>
@@ -77,8 +77,9 @@ export default {
 
   computed: {
     ...mapState({
-      isCollapse: state => state.sidebar.isCollapse
-    })
+      isCollapse: state => state.sidebar.isCollapse,
+      isShowHeaderAndAside: state => state.commonState.isShowHeaderAndAside
+    }),
   }
 }
 </script>
@@ -116,6 +117,11 @@ body,
 
   /* 主体 */
   &__main {
+
+    &-container {
+      display: flex;
+      flex-direction: column;
+    }
     /* 隐藏主体区的滚动条 防止影响页面样式 */
     &::-webkit-scrollbar {
       display: none;
@@ -124,7 +130,10 @@ body,
     overflow: hidden !important;
     margin-left: 5px;
     padding: 0 !important;
-    height: calc(100vh - 54px);
+    height: calc(100vh - var(--show-header) * 54px);
+  }
+  &__main-no-header {
+    height: 100vh;
   }
 }
 

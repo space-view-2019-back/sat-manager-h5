@@ -4,7 +4,6 @@ export default {
       // 如果没有data数据就不进行操作
       return
     }
-
     // 获取headers中的filename文件名
     let tempName = res.headers['file-name']
     tempName = decodeURI(tempName)

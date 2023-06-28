@@ -1,0 +1,576 @@
+<template>
+  <div class="main-container">
+    <!-- 工具栏 -->
+    <div class="tool-bar">
+      <div class="startTime">
+        <span>开始时间：</span>
+        <span>
+          {{ timeRange && timeRange[0] ? timeRange[0] : '0000-00-00 00:00:00' }}
+        </span>
+      </div>
+      <div class="endTime">
+        <span>结束时间：</span>
+        <span>
+          {{ timeRange && timeRange[1] ? timeRange[1] : '0000-00-00 00:00:00' }}
+        </span>
+      </div>
+      <div class="append-time">
+        <span>追加时间：</span>
+        <el-input v-model.number="appendTime" size="mini" :min="1" :max="9999"></el-input>
+        <span>分钟</span>
+        <div class="button-reduce">
+          <el-button
+            class="button-reduce-icon"
+            type="text"
+            icon="el-icon-caret-left"
+            @click="appendTimeFn(0)"
+          ></el-button>
+          <div class="button-reduce-hover"><span>减少</span></div>
+        </div>
+        <div class="button-increase">
+          <el-button
+            class="button-increase-icon"
+            type="text"
+            icon="el-icon-caret-right"
+            @click="appendTimeFn(1)"
+          ></el-button>
+          <div class="button-increase-hover"><span>增加</span></div>
+        </div>
+      </div>
+    </div>
+    <!-- 表格 -->
+    <div class="table" :class="{ 'table__no-header': !isShowHeaderAndAside }">
+      <vxe-grid ref="paramDataTable" v-bind="gridOptions" :loading="loading">
+        <!-- 指令代号过滤 -->
+        <template #filter="{ $panel, column }">
+          <input
+            type="type"
+            v-for="(option, index) in column.filters"
+            :key="index"
+            v-model="option.data"
+            @input="$panel.changeOption($event, !!option.data, option)"
+          />
+        </template>
+        <template #pager>
+          <vxe-pager
+            background
+            size="small"
+            :loading="loading"
+            :current-page="tablePage.currentPage"
+            :page-size="tablePage.pageSize"
+            :total="tablePage.pageCount"
+            align="center"
+            :layouts="['PrevPage', 'JumpNumber', 'NextPage', 'FullJump', 'PageCount']"
+            @page-change="handlePageChange"
+          >
+            <template #right>
+              <div class="page-slot">
+                <el-select
+                  filterable
+                  allow-create
+                  default-first-option
+                  @change="changePageSize"
+                  :value="tablePage.pageSize"
+                  size="mini"
+                  style="width: 100px"
+                >
+                  <el-option
+                    v-for="item in tablePage.pageSizes"
+                    :key="item.value"
+                    :label="item.label"
+                    :value="item.value"
+                  ></el-option>
+                </el-select>
+                <span>当前页共{{ tablePage.totalResult }}条数据</span>
+              </div>
+            </template>
+          </vxe-pager>
+        </template>
+      </vxe-grid>
+    </div>
+  </div>
+</template>
+
+<script>
+import BaiscModel from 'api/sat-ait/BaiscModel'
+import dateUtil from 'utils/dateUtil'
+import { mapState } from 'vuex'
+
+export default {
+  props: {
+    selected: {
+      type: Object,
+      default: () => {
+        return {
+          className: '数据查询',
+          name: '参数关联',
+        }
+      },
+    },
+  },
+  watch: {
+    selected: {
+      handler: function () {
+        /* 切换tab时，重置表格 */
+        this.resetTable()
+      },
+      deep: true,
+    },
+  },
+  data() {
+    return {
+      search: {
+        startTime: '',
+        endTime: '',
+        pkgCodeList: [],
+        satelliteOptions: [],
+        pkgOptions: [],
+        flag: 48, // 48-实时 49-延时
+      },
+      appendTime: 30,
+      timeRange: [],
+      tablePage: {
+        // 全部
+        total: 0,
+        currentPage: 1,
+        pageCount: 1,
+        totalResult: 0,
+        pageSize: 1,
+        pageSizes: [
+          { label: '1天/页', value: 1 },
+          { label: '2天/页', value: 2 },
+        ],
+      },
+      loading: false,
+      gridOptions: {
+        border: 'outer',
+        resizable: true,
+        height: 'auto',
+        align: 'center',
+        columnConfig: { resizable: true },
+        showOverflow: true,
+      },
+      /* 表格数据备份 */
+      tableDataBackup: [],
+      /* frame-遥测帧、 package-遥测包 */
+      type: '',
+      currentRow: null,
+    }
+  },
+  computed: {
+    ...mapState({
+      isShowHeaderAndAside: (state) => state.commonState.isShowHeaderAndAside,
+    }),
+  },
+  mounted() {
+    this.$EventBus.$on('changeTimeRange', (timeRange) => {
+      this.timeRange = timeRange ? [...timeRange] : []
+    })
+    this.$EventBus.$on('onParamTableQuery', (search) => {
+      this.search = search
+      this.search.pkgCodeList = search.selectedKeys
+      this.timeRange = [...search.timeRange]
+      this.tablePage.pageSize = 1
+      this.computePageCount(this.timeRange)
+      this.executeTableQuery(1)
+    })
+  },
+  beforeDestroy() {
+    this.$EventBus.$off('changeSatellite')
+    this.$EventBus.$off('changeTimeRange')
+    this.$EventBus.$off('onParamTableQuery')
+  },
+  methods: {
+    /**
+     * 重置表格
+     */
+    resetTable() {
+      Object.assign(this.$data, this.$options.data())
+      this.$refs.paramDataTable.reloadColumn([])
+    },
+    /**
+     * 生产表格列
+     */
+    produceColumns() {
+      const cols = []
+      /* 序号列 */
+      cols.push({
+        title: '序号',
+        type: 'seq',
+        width: '70',
+      })
+      /* 所属卫星 */
+      cols.push({
+        title: '所属星',
+        field: 'satelliteDesc',
+        width: '220',
+      })
+      /* 入库时间 */
+      cols.push({
+        title: '入库时间',
+        field: 'scItime',
+        minWidth: '180',
+      })
+      /* 指令代号 */
+      cols.push({
+        title: '指令代号',
+        field: 'scScode',
+        width: '180',
+        filters: [{ data: '' }],
+        filterMethod: ({ option, row }) => {
+          return row.scScode.toUpperCase().includes(option.data.toUpperCase())
+        },
+        slots: {
+          filter: 'filter',
+        },
+      })
+      /* 指令名称 */
+      cols.push({
+        title: '指令名称',
+        field: 'scSname',
+        width: '180',
+        filters: [{ data: '' }],
+        filterMethod: ({ option, row }) => {
+          return row.scSname.toUpperCase().includes(option.data.toUpperCase())
+        },
+        slots: {
+          filter: 'filter',
+        },
+      })
+
+      /* 指令码 */
+      cols.push({
+        title: '指令码',
+        field: 'scBin',
+        width: '180',
+      })
+      /* 上注结果 */
+      cols.push({
+        title: '上注结果',
+        field: 'scResult',
+        width: '180',
+        filters: [],
+        slots: {
+          default: ({ row }) => {
+            if (row.scResult === 48) {
+              return '结果1'
+            } else {
+              return '结果2'
+            }
+          },
+        },
+      })
+      /* 前判结果 */
+      cols.push({
+        title: '前判结果',
+        minWidth: '160',
+        field: 'scPrej',
+        filters: [{ data: '' }],
+        filterMethod: ({ option, row }) => {
+          return row.scPrej.toUpperCase().includes(option.data.toUpperCase())
+        },
+        slots: {
+          filter: 'filter',
+        },
+      })
+      /* 后判结果 */
+      cols.push({
+        title: '后判结果',
+        minWidth: '160',
+        field: 'scNexj',
+        filters: [{ data: '' }],
+        filterMethod: ({ option, row }) => {
+          return row.scNexj.toUpperCase().includes(option.data.toUpperCase())
+        },
+        slots: {
+          filter: 'filter',
+        },
+      })
+      this.$refs.paramDataTable.reloadColumn(cols)
+    },
+    /**
+     * 往前追加时间
+     * @param { 0 | 1 } timeRangeIndex, 0-减少 1-增加
+     */
+    appendTimeFn(timeRangeIndex) {
+      if (!this.timeRange[timeRangeIndex]) {
+        this.$message.warning('请先选择入库时间后再追加')
+        return
+      }
+      if (isNaN(this.appendTime)) {
+        this.$message.warning('请填写追加时间')
+        return
+      }
+      let appendSeconds = 0
+      if (timeRangeIndex === 0) {
+        /* 向前 */
+        appendSeconds = -this.appendTime * 60
+      } else {
+        /* 向后 */
+        appendSeconds = this.appendTime * 60
+      }
+      const newTime = dateUtil.plusSecond(
+        this.timeRange[timeRangeIndex],
+        appendSeconds,
+        'string'
+      )
+      this.$set(this.timeRange, timeRangeIndex, newTime)
+      this.computePageCount(this.timeRange)
+      this.executeTableQuery(this.tablePage.currentPage)
+    },
+    /**
+     * 页码改变事件
+     */
+    async handlePageChange({ currentPage }) {
+      this.computePageCount(this.timeRange)
+      this.executeTableQuery(currentPage)
+    },
+    /**
+     * 页码大小改变
+     */
+    changePageSize(value) {
+      const pageSize = parseInt(value)
+      if (pageSize && !isNaN(pageSize)) {
+        this.tablePage.pageSize = pageSize
+      } else {
+        this.$toastUtil.showMessage('页码设置格式不规范，必须以数字开头', 'warning')
+        this.tablePage.pageSize = 1
+        return
+      }
+      this.executeTableQuery(this.tablePage.currentPage)
+    },
+    /**
+     * 计算分页信息, 计算pageCount
+     */
+    computePageCount(timeRange) {
+      /* 如果是00:00:00开始的，天数 */
+      const days = dateUtil.duration(timeRange[0], timeRange[1], 'days', true)
+      if (Number.isInteger(days)) {
+        /* 如果是整数天 */
+        if (timeRange[1].includes('00:00:00')) {
+          this.tablePage.pageCount = days
+        } else {
+          this.tablePage.pageCount = days + 1
+        }
+      } else {
+        /* 如果是非整数天 */
+        if (timeRange[1].includes('00:00:00')) {
+          this.tablePage.pageCount = Math.floor(days) + 1
+        } else if (dateUtil.compareTimeOnly(timeRange[0], timeRange[1])) {
+          /* 开始日期的时间早于结束日期的时间 */
+          this.tablePage.pageCount = Math.floor(days) + 1
+        } else if (!dateUtil.compareTimeOnly(timeRange[0], timeRange[1])) {
+          /* 开始日期的时间晚于结束日期的时间 */
+          this.tablePage.pageCount = Math.floor(days) + 2
+        }
+      }
+    },
+    /**
+     * 查询
+     */
+    async executeTableQuery(current) {
+      this.produceColumns()
+      this.loading = true
+      /* 根据页码计算当前页的时间范围 */
+      const timeRange = this.computeTimeRangeByPage(current)
+      this.search.startTime = timeRange[0]
+      this.search.endTime = timeRange[1]
+      console.log(this.search)
+      this.tablePage.totalResult = 0
+      this.search.satelliteGuidList = ['e6539ef39618a6a7ea55d6cbf337e523']
+      const query = {
+        satelliteGuidList: this.search.selectedKeys,
+        startTime: this.search.startTime,
+        endTime: this.search.endTime,
+      }
+      const promise = await BaiscModel.getInsListPage(query)
+      if (!promise.data.status) {
+        this.$toastUtil.showMessage(`参数历史查询失败，原因：${promise.data.msg}`)
+        return
+      }
+      let data = promise.data.info
+      console.log(data)
+      this.tableDataBackup = data
+      if (!data.length) {
+        this.$toastUtil.showMessage(
+          `${timeRange[0]}到${timeRange[1]}之间无历史参数数据！`,
+          'warning'
+        )
+      }
+      this.tablePage.totalResult = data.length
+      this.$refs.paramDataTable.reloadData(data)
+      this.loading = false
+    },
+    /**
+     * 根据页码计算当前需要查询的时间范围
+     */
+    computeTimeRangeByPage(current) {
+      /* 根据当前页数计算时间 */
+      let startDate = null
+      let endDate = null
+      let searchStartDate = new Date(this.timeRange[0])
+      let searchEndDate = new Date(this.timeRange[1])
+      let size = this.tablePage.pageSize
+      this.tablePage.currentPage = current
+      /* 获取总天数 */
+      if (current === 1) {
+        /* 如果当前为第一页 */
+        startDate = searchStartDate
+        endDate = dateUtil.getStartOfDay(dateUtil.plusDay(startDate, size))
+        if (searchEndDate.getTime() < endDate.getTime()) {
+          /* 如果endTime晚于查询结束时间 */
+          endDate = searchEndDate
+        }
+      } else if (current === this.tablePage.pageCount) {
+        /* 如果当前为最后一页 */
+        let date = dateUtil.plusDay(searchStartDate, size * (current - 1))
+        startDate = dateUtil.getStartOfDay(date)
+        endDate = searchEndDate
+      } else {
+        /* 如果为中间页 */
+        let date = dateUtil.plusDay(searchStartDate, size * (current - 1))
+        startDate = dateUtil.getStartOfDay(date)
+        endDate = dateUtil.plusDay(startDate, size)
+      }
+      return [dateUtil.formatByDefault(startDate), dateUtil.formatByDefault(endDate)]
+    },
+  },
+}
+</script>
+<style rel="stylesheet/scss" lang="scss" scoped>
+.main-container {
+  .tool-bar {
+    height: 38px;
+    border: 1px solid #eee;
+    background-color: #fff;
+    display: flex;
+    align-items: center;
+    .startTime,
+    .endTime {
+      margin-left: 28px;
+      span:first-child {
+        font-weight: 600;
+      }
+    }
+    .append-time {
+      width: 250px;
+      display: flex;
+      align-items: center;
+      margin-left: 60px;
+      span:first-child {
+        font-weight: 600;
+      }
+      span:not(:first-child) {
+        margin-left: 10px;
+      }
+      .el-input {
+        width: 75px;
+        ::v-deep .el-input__inner {
+          text-align: center;
+        }
+      }
+      .button-reduce {
+        position: relative;
+        margin-left: 15px;
+        .button-reduce-icon:hover + .button-reduce-hover {
+          display: block;
+          z-index: 1;
+        }
+        .button-reduce-hover {
+          display: none;
+          position: absolute;
+          width: 28px;
+          height: 10px;
+          bottom: -18px;
+          right: -6px;
+          border: 1px solid #808080;
+          text-align: center;
+          span {
+            position: relative;
+            top: -7px;
+            left: 1px;
+            display: inline-block;
+            color: #808080;
+            font-size: 12px;
+            transform: scale(0.7);
+            transform-origin: 50% 50%;
+          }
+        }
+      }
+      .button-increase {
+        position: relative;
+        .button-increase-icon:hover + .button-increase-hover {
+          display: block;
+          z-index: 1;
+        }
+        .button-increase-hover {
+          display: none;
+          position: absolute;
+          width: 28px;
+          height: 10px;
+          bottom: -18px;
+          left: -1px;
+          border: 1px solid #808080;
+          text-align: center;
+          span {
+            position: relative;
+            top: -7px;
+            left: 1px;
+            display: inline-block;
+            color: #808080;
+            font-size: 12px;
+            transform: scale(0.7);
+            transform-origin: 50% 50%;
+          }
+        }
+      }
+      .button-increase {
+        position: relative;
+        margin-left: 6px;
+      }
+      .el-button {
+        width: 16px;
+        height: 23px;
+        font-size: 20px;
+        padding: 0;
+        color: #383838;
+        &:hover {
+          color: #409eff;
+        }
+      }
+    }
+  }
+
+  .table {
+    height: calc(100% - 97px);
+    ::v-deep .vxe-header--row {
+      .vxe-header--column:not(:first-child) {
+        border-left: 1px solid #d9dddf;
+      }
+    }
+    .column-frame {
+      cursor: pointer;
+      &:hover {
+        color: #409eff;
+      }
+    }
+    ::v-deep .el-button {
+      padding: 0;
+      margin: 0 6px 0 0;
+      color: #383838;
+      &:hover {
+        color: #409eff;
+      }
+    }
+    .page-slot {
+      display: flex;
+      span {
+        margin-left: 10px;
+      }
+    }
+  }
+  .table__no-header {
+    height: calc(100% - 47px);
+  }
+}
+</style>

@@ -168,6 +168,7 @@ export default {
         return
       }
       this.search.selectedParams = this.$refs.paramSelect.getSelectedParams()
+      console.log(this.search, 'this.search');
       store.commit('paramQuery/SET_SEARCH_CONDITION', this.search)
       store.commit('paramQuery/SET_DISPLAY_TYPE', 'chart')
       store.dispatch('paramQuery/setIsShowGroup', true)
