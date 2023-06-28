@@ -142,12 +142,15 @@ export default {
     },
     getReqPrams() {
       const pkgCodeList = this.searchCondition.selectedKeys
+      const satelliteIdList = pkgCodeList
       const satelliteGuidList = pkgCodeList
       const flag = this.searchCondition.frameType
       const [startTime, endTime] = this.searchCondition.timeRange
       return JSON.stringify({
         pkgCodeList,
+        satelliteIdList,
         satelliteGuidList,
+        queryPkg: true,
         flag,
         startTime,
         endTime,

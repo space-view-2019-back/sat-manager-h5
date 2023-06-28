@@ -48,7 +48,7 @@
       </div>
     </div>
     <!-- 表格 -->
-    <div class="table">
+    <div class="table" :class="{'table__no-header' : !isShowHeaderAndAside}">
       <vxe-grid ref="paramDataTable" v-bind="gridOptions" :loading="loading">
         <template #pager>
           <vxe-pager
@@ -88,18 +88,18 @@
       </vxe-grid>
     </div>
     <!-- 遥测帧dialog -->
-    <FrameDialog ref="frameDialogRef" :type="type" :currentFrame="currentRow" />
+    <FrameDialogByPackage ref="frameDialogRef" :type="type" :currentFrame="currentRow" />
   </div>
 </template>
 
 <script>
-import FrameDialog from './FrameDialog'
+import FrameDialogByPackage from './FrameDialogByPackage'
 import BaiscModel from 'api/sat-ait/BaiscModel'
 import dateUtil from 'utils/dateUtil'
-import { cloneDeep } from 'lodash'
+import { mapState } from 'vuex'
 
 export default {
-  components: { FrameDialog },
+  components: { FrameDialogByPackage },
   props: {
     selected: {
       type: Object,
@@ -165,6 +165,11 @@ export default {
         stItimeDisabled: true,
       },
     }
+  },
+  computed: {
+    ...mapState({
+      isShowHeaderAndAside: state => state.commonState.isShowHeaderAndAside
+    })
   },
   mounted() {
     this.$EventBus.$on('changeTimeRange', (timeRange) => {
@@ -469,16 +474,6 @@ export default {
       this.type = 'frame'
       this.$refs.frameDialogRef?.openDialog()
       this.currentRow = row
-      console.log('row', row)
-    },
-    /**
-     * 打开遥测包详情
-     */
-    openPackageDialog(row, item) {
-      this.type = 'package'
-      this.$refs.frameDialogRef?.openDialog()
-      this.currentRow = row
-      this.$set(this.currentRow, 'currentPackageName', item)
     },
     /**
      * 计算分页信息, 计算pageCount
@@ -704,6 +699,9 @@ export default {
         margin-left: 10px;
       }
     }
+  }
+  .table__no-header {
+    height: calc(100% - 47px);
   }
 }
 </style>

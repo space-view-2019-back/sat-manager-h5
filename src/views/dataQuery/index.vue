@@ -6,7 +6,7 @@
       @onNameChange="onNameChange"
       :tabNamesMaps="tabNamesMaps"
     >
-      <template #header-title-right>
+      <template #header-title-right >
         <div class="toggle-btn" @click="changeSwitch">
           <svg class="icon" aria-hidden="true">
             <use xlink:href="#iconqiehuan" />
@@ -62,7 +62,6 @@ import SearchBar from './components/SearchBar'
 import ParamQueryTable from './components/ParamQueryTable'
 import ParamQueryExport from './components/ParamQueryExport'
 import DataExportDialog from './components/DataExportDialog'
-import ResultTable from './components/ResultTable'
 import ParamTable from './components/ParamTable'
 import PackageTable from './components/PackageTable'
 import FrameTable from './components/FrameTable'
@@ -80,7 +79,6 @@ export default {
     SearchBar,
     ParamQueryTable,
     ParamQueryExport,
-    ResultTable,
     ParamTable,
     PackageTable,
     FrameTable,
@@ -122,6 +120,9 @@ export default {
   },
   mounted() {
     this.containerHeight()
+    if (!this.isShowHeaderAndAside) {
+      this.isInOrbit = false
+    }
   },
   methods: {
     containerHeight() {
@@ -169,6 +170,7 @@ export default {
   computed: {
     ...mapState({
       displayType: (state) => state.dataQuery.displayType,
+      isShowHeaderAndAside: (state) => state.commonState.isShowHeaderAndAside,
     }),
     checkStyle() {
       return {

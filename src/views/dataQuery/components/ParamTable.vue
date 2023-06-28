@@ -107,20 +107,17 @@
 
 <script>
 import store from 'store/store'
-import FrameDialog from './FrameDialog'
 import ToolBar from './ToolBar'
 import aitBisesModel from 'api/sat-ait/BaiscModel'
 import CurveGroupingModal from './CurveGroupingModal'
 import { mapState } from 'vuex'
 import dateUtil from 'utils/dateUtil'
 import ParamQueryChart from './ParamQueryChart'
-import ParamDataModel from 'api/sat-telemetry/ParamDataModel'
 import ParamListTable from './ParamListTable'
 import { nameComponentMaps, InOrbitComponentMaps } from '../config/nameComponentMaps'
 
 export default {
   components: {
-    FrameDialog,
     ToolBar,
     CurveGroupingModal,
     ParamQueryChart,
@@ -350,91 +347,6 @@ export default {
       this.$set(this.timeRange, timeRangeIndex, newTime)
     },
     /**
-     * 更新帧条目（前一条|后一条）
-     * 'preSamePackage'、'nextSamePackage'、'prePackage'、'nextPackage'
-     * @param {'preSamePackage' | 'nextSamePackage' | 'prePackage' | 'nextPackage'} type
-     */
-    updateFrameItem(type) {
-      let currentIndex
-      let currentItem = this.tableDataBackup.find((e, index) => {
-        if (e.id === this.currentRow.id) {
-          currentIndex = index
-          return true
-        }
-      })
-      if (!currentItem) return
-      /* 如果是跨包 */
-      if (type === 'prePackage') {
-        /* 跨包前一条 */
-        if (currentIndex > 0) {
-          this.currentRow = this.tableDataBackup[currentIndex - 1]
-        } else {
-          this.$toastUtil.showMessage('当前已经是第一条', 'warning')
-        }
-      } else if (type === 'nextPackage') {
-        /* 跨包后一条 */
-        if (currentIndex < this.tableDataBackup.length - 1) {
-          this.currentRow = this.tableDataBackup[currentIndex + 1]
-        } else {
-          this.$toastUtil.showMessage('当前已经是最后一条', 'warning')
-        }
-      } else if (type === 'preSamePackage') {
-        /* 同包前一条 */
-        if (currentIndex > 0) {
-          let currentItem = this.tableDataBackup.slice(0, currentIndex).find((e) => {
-            return e.codeDesc === this.currentRow.codeDesc
-          })
-          if (currentItem) {
-            this.currentRow = currentItem
-          } else {
-            this.$toastUtil.showMessage('同包前一条不存在', 'success')
-          }
-        } else {
-          this.$toastUtil.showMessage('当前已经是第一条', 'warning')
-        }
-      } else if (type === 'nextSamePackage') {
-        /* 同包前一条 */
-        if (currentIndex < this.tableDataBackup.length - 1) {
-          let currentItem = this.tableDataBackup
-            .slice(currentIndex + 1, this.tableDataBackup.length)
-            .find((e) => {
-              return e.codeDesc === this.currentRow.codeDesc
-            })
-          if (currentItem) {
-            this.currentRow = currentItem
-          } else {
-            this.$toastUtil.showMessage('同包后一条不存在', 'success')
-          }
-        } else {
-          this.$toastUtil.showMessage('当前已经是最后一条', 'warning')
-        }
-      }
-    },
-    /**
-     * 更新帧页码（前一页|后一页）
-     * @param {'prePage' | 'nextPage'} type
-     */
-    async updateFramePage(type) {
-      let currentPage = this.tablePage.currentPage
-      if (type === 'prePage') {
-        if (currentPage === 1) {
-          this.$toastUtil.showMessage('当前已经是第一页')
-        } else {
-          this.tablePage.currentPage = currentPage - 1
-          await this.executeTableQuery(currentPage - 1)
-          this.currentRow = this.tableDataBackup[0] || {}
-        }
-      } else {
-        if (currentPage === this.tablePage.pageCount) {
-          this.$toastUtil.showMessage('当前已经是最后一页')
-        } else {
-          this.tablePage.currentPage = currentPage + 1
-          await this.executeTableQuery(currentPage + 1)
-          this.currentRow = this.tableDataBackup[0] || {}
-        }
-      }
-    },
-    /**
      * 页码大小改变
      */
     changePageSize(value) {
@@ -447,23 +359,6 @@ export default {
         return
       }
       this.executeTableQuery(this.tablePage.currentPage)
-    },
-    /**
-     * 打开遥测帧详情
-     */
-    openFrameDialog(row) {
-      this.type = 'frame'
-      this.$refs.frameDialogRef?.openDialog()
-      this.currentRow = row
-    },
-    /**
-     * 打开遥测包详情
-     */
-    openPackageDialog(row, item) {
-      this.type = 'package'
-      this.$refs.frameDialogRef?.openDialog()
-      this.currentRow = row
-      this.$set(this.currentRow, 'currentPackageName', item)
     },
     /**
      * 计算分页信息, 计算pageCount
@@ -504,16 +399,6 @@ export default {
       let res
       // 在轨
       if (this.selected.isInOrbit) {
-        // const query = {
-        //   satelliteId: '9',
-        //   paramIds: this.search.selectedKeys.map((n) => n.id),
-        //   searchTimeRange: [this.search.startTime, this.search.endTime],
-        //   timeType: 2,
-        //   paramType: 1,
-        //   showInstructionInfo: this.search.associatedIns,
-        //   accurateSatelliteTime: this.search.accurate,
-        // }
-        // res = await ParamDataModel.queryTable(query)
         const query = {
           paramCodeList: this.search.selectedKeys,
           startTime: this.search.startTime,

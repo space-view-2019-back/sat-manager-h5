@@ -39,7 +39,7 @@
       </div>
     </div>
     <!-- 表格 -->
-    <div class="table">
+    <div class="table" :class="{ 'table__no-header': !isShowHeaderAndAside }">
       <vxe-grid ref="paramDataTable" v-bind="gridOptions" :loading="loading">
         <!-- 指令代号过滤 -->
         <template #filter="{ $panel, column }">
@@ -92,13 +92,11 @@
 </template>
 
 <script>
-import FrameDialog from './FrameDialog'
 import BaiscModel from 'api/sat-ait/BaiscModel'
 import dateUtil from 'utils/dateUtil'
-import { cloneDeep } from 'lodash'
+import { mapState } from 'vuex'
 
 export default {
-  components: { FrameDialog },
   props: {
     selected: {
       type: Object,
@@ -159,6 +157,11 @@ export default {
       currentRow: null,
     }
   },
+  computed: {
+    ...mapState({
+      isShowHeaderAndAside: (state) => state.commonState.isShowHeaderAndAside,
+    }),
+  },
   mounted() {
     this.$EventBus.$on('changeTimeRange', (timeRange) => {
       this.timeRange = timeRange ? [...timeRange] : []
@@ -171,16 +174,11 @@ export default {
       this.computePageCount(this.timeRange)
       this.executeTableQuery(1)
     })
-    this.$EventBus.$on('updateFrame', (type) => {
-      /* type: 'preSamePackage'、'nextSamePackage'、'prePackage'、'nextPackage' */
-      this.updateFrameItem(type)
-    })
   },
   beforeDestroy() {
     this.$EventBus.$off('changeSatellite')
     this.$EventBus.$off('changeTimeRange')
     this.$EventBus.$off('onParamTableQuery')
-    this.$EventBus.$off('updateFrame')
   },
   methods: {
     /**
@@ -321,94 +319,6 @@ export default {
       this.executeTableQuery(this.tablePage.currentPage)
     },
     /**
-     * 更新帧条目（前一条|后一条）
-     * 'preSamePackage'、'nextSamePackage'、'prePackage'、'nextPackage'
-     * @param {'preSamePackage' | 'nextSamePackage' | 'prePackage' | 'nextPackage'} type
-     */
-    updateFrameItem(type) {
-      let currentIndex
-      let currentItem = this.tableDataBackup.find((e, index) => {
-        if (e.id === this.currentRow.id) {
-          currentIndex = index
-          return true
-        }
-      })
-      if (!currentItem) return
-      /* 如果是跨包 */
-      if (type === 'prePackage') {
-        /* 跨包前一条 */
-        if (currentIndex > 0) {
-          this.currentRow = this.tableDataBackup[currentIndex - 1]
-        } else {
-          this.$toastUtil.showMessage('当前已经是第一条', 'warning')
-        }
-      } else if (type === 'nextPackage') {
-        /* 跨包后一条 */
-        if (currentIndex < this.tableDataBackup.length - 1) {
-          this.currentRow = this.tableDataBackup[currentIndex + 1]
-        } else {
-          this.$toastUtil.showMessage('当前已经是最后一条', 'warning')
-        }
-      } else if (type === 'preSamePackage') {
-        /* 同包前一条, 从后往前找 */
-        if (currentIndex > 0) {
-          let currentItem = this.tableDataBackup
-            .slice(0, currentIndex)
-            .reverse()
-            .find((e) => {
-              return e.codeDesc === this.currentRow.codeDesc
-            })
-          if (currentItem) {
-            this.currentRow = currentItem
-          } else {
-            this.$toastUtil.showMessage('同包前一条不存在', 'success')
-          }
-        } else {
-          this.$toastUtil.showMessage('当前已经是第一条', 'warning')
-        }
-      } else if (type === 'nextSamePackage') {
-        /* 同包前一条 */
-        if (currentIndex < this.tableDataBackup.length - 1) {
-          let currentItem = this.tableDataBackup
-            .slice(currentIndex + 1, this.tableDataBackup.length)
-            .find((e) => {
-              return e.codeDesc === this.currentRow.codeDesc
-            })
-          if (currentItem) {
-            this.currentRow = currentItem
-          } else {
-            this.$toastUtil.showMessage('同包后一条不存在', 'success')
-          }
-        } else {
-          this.$toastUtil.showMessage('当前已经是最后一条', 'warning')
-        }
-      }
-    },
-    /**
-     * 更新帧页码（前一页|后一页）
-     * @param {'prePage' | 'nextPage'} type
-     */
-    async updateFramePage(type) {
-      let currentPage = this.tablePage.currentPage
-      if (type === 'prePage') {
-        if (currentPage === 1) {
-          this.$toastUtil.showMessage('当前已经是第一页')
-        } else {
-          this.tablePage.currentPage = currentPage - 1
-          await this.executeTableQuery(currentPage - 1)
-          this.currentRow = this.tableDataBackup[0] || {}
-        }
-      } else {
-        if (currentPage === this.tablePage.pageCount) {
-          this.$toastUtil.showMessage('当前已经是最后一页')
-        } else {
-          this.tablePage.currentPage = currentPage + 1
-          await this.executeTableQuery(currentPage + 1)
-          this.currentRow = this.tableDataBackup[0] || {}
-        }
-      }
-    },
-    /**
      * 页码改变事件
      */
     async handlePageChange({ currentPage }) {
@@ -428,24 +338,6 @@ export default {
         return
       }
       this.executeTableQuery(this.tablePage.currentPage)
-    },
-    /**
-     * 打开遥测帧详情
-     */
-    openFrameDialog(row) {
-      this.type = 'frame'
-      this.$refs.frameDialogRef?.openDialog()
-      this.currentRow = row
-      console.log('row', row)
-    },
-    /**
-     * 打开遥测包详情
-     */
-    openPackageDialog(row, item) {
-      this.type = 'package'
-      this.$refs.frameDialogRef?.openDialog()
-      this.currentRow = row
-      this.$set(this.currentRow, 'currentPackageName', item)
     },
     /**
      * 计算分页信息, 计算pageCount
@@ -676,6 +568,9 @@ export default {
         margin-left: 10px;
       }
     }
+  }
+  .table__no-header {
+    height: calc(100% - 47px);
   }
 }
 </style>

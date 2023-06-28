@@ -4,23 +4,21 @@
       <template #title>
         <div class="dialog-header">
           <div class="dialog-header-left">
-            <!-- <el-select
-              v-if="type === 'package'"
+            <el-select
               v-model="packageName"
+              @change="changePkg"
               size="small"
               placeholder="请选择"
             >
               <el-option
                 v-for="item in packageOptions"
                 :key="item.value"
-                :label="item.value"
+                :label="item.label"
                 :value="item.value"
               ></el-option>
-            </el-select> -->
-
-            <div>{{ row.codeDesc }}</div>
-            <div style="margin-left: 20px">插入时间：{{ row.stItime }}</div>
-            <div style="margin-left: 20px">星上时间：{{ row.stStime }}</div>
+            </el-select>
+            <div style="margin-left: 20px">插入时间：{{ row.sdItime }}</div>
+            <div style="margin-left: 20px">星上时间：{{ stStime }}</div>
           </div>
           <div class="dialog-header-right">
             <el-tooltip
@@ -32,8 +30,8 @@
               popper-class="def-popper-class"
             >
               <div class="move-frame">
-                <span v-if="index === 0">同包</span>
-                <span v-if="index === 2">跨包</span>
+                <span v-if="index === 0">帧内</span>
+                <span v-if="index === 2">跨帧</span>
                 <el-button type="text" @click="updateTable(item.value)">
                   <svg class="icon" fill="currentColor" aria-hidden="true">
                     <use :xlink:href="item.href" />
@@ -61,23 +59,37 @@
         </div>
       </template>
       <div class="export-dialog__body">
-        <div class="table-top">
+        <div class="table-top" v-if="packageName !== 'all'">
           <vxe-grid
             v-bind="topGridOptions"
             @cell-click="topTableCellClickEvent"
             :height="getTopTableHeight"
             ref="vxeGridRef"
-            :loading="loading"
+            :loading="topLoading"
           ></vxe-grid>
         </div>
-        <div class="table-bottom">
+        <div class="table-bottom" v-if="packageName !== 'all'">
           <vxe-grid
             v-bind="bottomGridOptions"
             :height="getBottomTableHeight"
             ref="bottomVxeGridRef"
-            :loading="loading"
+            :loading="bottomLoading"
             @current-change="clickBottomRow"
           ></vxe-grid>
+        </div>
+        <div class="multi-table" v-else>
+          <div v-for="item in pkgList" :key="item.blockId">
+            <div class="package-name">{{ item.stCode }}</div>
+            <vxe-grid
+              :height="150"
+              :ref="item.stCode"
+              border="outer"
+              :showHeaderOverflow="true"
+              :showOverflow="true"
+              align="center"
+              :row-config="{ height: 24, isCurrent: true }"
+            ></vxe-grid>
+          </div>
         </div>
       </div>
     </el-dialog>
@@ -112,30 +124,6 @@ import moment from 'moment'
 import exportUtil from 'utils/exportUtil'
 
 export default {
-  props: {
-    type: {
-      type: String,
-      default: '',
-    },
-    currentFrame: {
-      type: Object,
-      default: () => {
-        return {}
-      },
-    },
-  },
-  watch: {
-    currentFrame: {
-      handler: function (newValue) {
-        if (!newValue) return
-        console.log('newValue', newValue)
-        this.row = newValue
-        this.initTable()
-        this.initBottomTable()
-      },
-      deep: true,
-    },
-  },
   data() {
     return {
       dialogVisible: false,
@@ -163,6 +151,7 @@ export default {
         },
       ],
       row: {}, // 点击的行数据
+      package: null, // 包数据
       byteValue: 32,
       byteOptions: [16, 32, 64, 128, 512, 1024].map((item) => {
         return {
@@ -171,17 +160,9 @@ export default {
         }
       }),
       packageName: '',
-      packageOptions: [
-        {
-          label: '延时_AD采集数据',
-          value: '延时_AD采集数据',
-        },
-        {
-          label: '实时_固定遥测详情',
-          value: '实时_固定遥测详情',
-        },
-      ],
-      loading: false,
+      packageOptions: [],
+      topLoading: false,
+      bottomLoading: false,
       /* top-点击上边表格 bottom-点击下边表格 */
       clickMode: 'top',
       tableList: [],
@@ -194,10 +175,7 @@ export default {
         align: 'center',
         cellClassName: ({ row, rowIndex, column, columnIndex }) => {
           if (this.clickMode === 'top') {
-            if (
-              (row === this.topTableSelectRow) &
-              (column === this.topTableSelectColumn)
-            ) {
+            if (row === this.topTableSelectRow && column === this.topTableSelectColumn) {
               return '--cell-active'
             }
           } else {
@@ -239,6 +217,9 @@ export default {
       rules: {
         format: [{ required: true, message: '请选择导出格式', trigger: 'change' }],
       },
+      pkgList: [],
+      stStime: '', // 星上时间
+      bin: '', // 二进制数据
     }
   },
   computed: {
@@ -252,66 +233,153 @@ export default {
     },
   },
   methods: {
-    openDialog() {
+    openDialog(row, pkg) {
+      console.log(row, pkg)
+      this.row = row
+      this.package = pkg
       this.dialogVisible = true
+      this.setPackageOptions(row, pkg)
+      if (this.packageName === 'all') {
+        // 显示所有包详情
+        this.changePkg('all')
+      } else if (this.packageName.length) {
+        // 显示单个包
+        this.initTable()
+        this.initBottomTable()
+      } else if (!this.packageName) {
+        // 不存在包
+        this.initTable()
+        this.$refs.bottomVxeGridRef?.reloadData([])
+      }
     },
     openInnerDialog() {
       this.innerVisible = true
     },
     /**
+     * 设置包可选内容
+     */
+    setPackageOptions(row, pkg) {
+      if (!row.pkgList || !pkg) {
+        this.packageOptions = []
+        this.pkgList = []
+        this.packageName = ''
+        return
+      }
+      this.pkgList = row.pkgList
+      this.packageName = pkg.blockId
+      this.packageOptions = row.pkgList.map((pkg) => {
+        return {
+          label: pkg.codeDesc,
+          value: pkg.blockId,
+        }
+      })
+      this.packageOptions.push({
+        label: '全部包详情',
+        value: 'all',
+      })
+    },
+    /**
+     * 重新选择包
+     */
+    changePkg(packageValue) {
+      if (packageValue === 'all') {
+        let cols = this.produceColumns()
+        this.$nextTick(() => {
+          this.pkgList.forEach((e) => {
+            let tableList = this.stringToTableList(e.stBin)
+            this.$refs[e.stCode][0]?.reloadColumn(cols)
+            this.$refs[e.stCode][0]?.reloadData(tableList)
+          })
+        })
+      } else {
+        this.package = this.row.pkgList.find((e) => e.blockId === packageValue)
+        this.initTable()
+        this.initBottomTable()
+      }
+    },
+    /**
      * 修改显示列数
      */
     changeByteValue() {
-      this.initTable()
-      this.$refs.bottomVxeGridRef?.reloadData(this.bottomGridTableList)
+      if (this.packageName === 'all') {
+        this.changePkg('all')
+      } else {
+        this.initTable()
+        this.$refs.bottomVxeGridRef?.reloadData(this.bottomGridTableList)
+      }
     },
     /**
      * 初始化表格
      */
-    initTable() {
-      if (!this.row || !this.row.stBin) {
-        /* 如果数据不存在，清空表格 */
-        this.$refs.vxeGridRef?.reloadData([])
+    async initTable() {
+      this.bin = ''
+      this.$refs.vxeGridRef?.reloadData([])
+      const satelliteId = this.row.satelliteId
+      const frameId = this.row.guId
+      this.topLoading = true
+      const promise = await PackageModel.getFrameDetail(satelliteId, frameId)
+      if (!promise.data.status) {
+        this.topLoading = false
         return
       }
-      this.packageName = this.row.currentPackageName
-      const rowLength = Math.ceil(this.row.stBin.length / this.byteValue / 2)
-      this.tableList = Array.from({ length: rowLength }).map((_, i) => {
-        let item = {}
-        Array.from({ length: this.byteValue }).forEach((_, j) => {
-          let startIndex = (i * this.byteValue + j) * 2
-          item[`B${j}`] = this.row.stBin.substring(startIndex, startIndex + 2)
-        })
-        return {
-          id: i,
-          ...item,
-        }
-      })
+      this.topLoading = false
+      this.stStime = promise.data.info.datablock.sdStime
+      this.bin = promise.data.info.datablock.sdBin
+      this.pkgList = promise.data.info.pkgList
+      this.tableList = this.stringToTableList(this.bin)
       this.$nextTick(() => {
-        this.produceColumns()
+        const cols = this.produceColumns()
+        this.$refs.vxeGridRef?.reloadColumn(cols)
         this.topCellIndex = -1
         this.bottomRowIndex = []
         this.$refs.vxeGridRef?.reloadData(this.tableList)
       })
     },
     /**
+     * 字符串转表格数据
+     * @param {string} bin
+     */
+    stringToTableList(bin) {
+      const rowLength = Math.ceil(bin.length / this.byteValue / 2)
+      const tableList = Array.from({ length: rowLength }).map((_, i) => {
+        let item = {}
+        Array.from({ length: this.byteValue }).forEach((_, j) => {
+          let startIndex = (i * this.byteValue + j) * 2
+          item[`B${j}`] = bin.substring(startIndex, startIndex + 2)
+        })
+        return {
+          id: i,
+          ...item,
+        }
+      })
+      return tableList
+    },
+    /**
      * 初始化底部表格
      */
     async initBottomTable() {
-      const satelliteGuid = this.row.satelliteGuid
-      const pkgTime = this.row.stItime
-      const pkgCode = this.row.stCode
+      this.bottomLoading = true
+      const satelliteGuid = this.row.satelliteId
+      const pkgTime = this.row.sdItime
+      const pkgCode = this.package.stCode
       const promise = await PackageModel.getParamByPkg(satelliteGuid, pkgTime, pkgCode)
-      if (!promise.data.status) return
-      this.bottomGridTableList = promise.data.info
-      this.$refs.bottomVxeGridRef?.reloadData(this.bottomGridTableList)
+      if (promise.data.status) {
+        this.bottomGridTableList = promise.data.info
+        this.$refs.bottomVxeGridRef?.reloadData(this.bottomGridTableList)
+      }
+      this.bottomLoading = false
     },
     /**
      * 表格点击事件
      */
     topTableCellClickEvent({ row, rowIndex, column, columnIndex }) {
-      if (!column.field) return
       this.clickMode = 'top'
+      if (!column.field) {
+        this.topTableSelectColumn = null
+        this.topCellIndex = -1
+        this.$refs.bottomVxeGridRef?.reloadData(this.bottomGridTableList)
+        return
+      }
       this.topTableSelectRow = row
       this.topTableSelectColumn = column
       this.topCellIndex = rowIndex * this.byteValue + columnIndex
@@ -329,7 +397,8 @@ export default {
      * 切换数据, 上一条下一条
      */
     updateTable(type) {
-      this.$EventBus.$emit('updateFrame', type)
+      // this.$EventBus.$emit('updateFrame', type)
+      this.$EventBus.$emit('updateFrame', { type, from: 'byFrame' })
     },
     /**
      * 导出数据
@@ -337,18 +406,19 @@ export default {
     confirmExport(formName) {
       this.$refs[formName].validate(async (valid) => {
         if (valid) {
-          const filename = `${this.currentFrame.codeDesc}_${moment(
-            this.currentFrame.stItime
-          ).format('yyyyMMDD_HHmmss_SSS')}`
+          const filename = `${this.package.codeDesc}_${moment(this.stStime).format(
+            'yyyyMMDD_HHmmss_SSS'
+          )}`
           if (this.form.format === 'excel') {
             /* excel导出 */
             this.$refs.vxeGridRef.exportData({ filename, type: 'csv' })
           } else {
             /* 二进制导出 */
-            const data = this.currentFrame.stBin
+            const data = this.bin
             const promise = await PackageModel.downloadBin(filename, data)
             exportUtil.exportExcel(promise.data, promise)
           }
+          this.innerVisible = false
         }
       })
     },
@@ -372,7 +442,7 @@ export default {
         }
       })
       cols.push(...dataCols)
-      this.$refs.vxeGridRef?.reloadColumn(cols)
+      return cols
     },
   },
 }
@@ -507,6 +577,16 @@ export default {
   .table-bottom {
     /deep/.--active-bottom-row {
       background-color: #e6f7ff;
+    }
+  }
+
+  .multi-table {
+    height: calc(90vh - 62px);
+    overflow: scroll;
+    .package-name {
+      font-size: 16px;
+      font-weight: 700;
+      margin-left: 10px;
     }
   }
 }

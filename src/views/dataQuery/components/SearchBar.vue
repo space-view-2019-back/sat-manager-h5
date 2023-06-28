@@ -155,7 +155,7 @@
           label="查询选项:"
           v-if="componentMaps[selected.name]?.isShowQueryOptions"
         >
-          <el-checkbox v-model="search.telemetryBag">遥测包数据</el-checkbox>
+          <el-checkbox v-model="search.queryPkg">遥测包数据</el-checkbox>
         </el-form-item>
 
         <!-- 查询选项 -->
@@ -265,7 +265,7 @@ export default {
         isInOrbit: true, // true-在轨 false-测试
         timeRange: [], // 入库时间
         associatedIns: false, // 关联指令信息
-        telemetryBag: false, // 遥测包数据
+        queryPkg: false, // 遥测包数据
         timeType: 1, //星上时间
         joinTime: 30, // 关联秒值
         selectedKeys: [],
