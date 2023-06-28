@@ -379,12 +379,6 @@ export default {
       displayType: (state) => state.dataQuery.displayType,
       showChart: (state) => state.dataQuery.showChart,
     }),
-    localStorageKey() {
-      if (this.selected.isInOrbit) {
-        return InOrbitComponentMaps[this.selected.name].localStorageKey
-      }
-      return nameComponentMaps[this.selected.name].localStorageKey
-    },
     checkStyle() {
       return {
         height: this.defaultPageHeight + 'px',

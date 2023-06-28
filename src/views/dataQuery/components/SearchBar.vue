@@ -12,10 +12,10 @@
           v-if="componentMaps[selected.name]?.isShowSatellite"
         >
           <el-popover
+            ref="popoverRef"
             placement="bottom-start"
             :visible-arrow="false"
             trigger="click"
-            @hide="hidePopover"
           >
             <CommonThreeTree
               v-if="componentMaps[selected.name].isMultipleQueryTree"
@@ -208,7 +208,7 @@ import CommonDoubleTree from 'components/CommonDoubleTree'
 import BaiscModel from 'api/sat-ait/BaiscModel'
 import { nameComponentMaps, InOrbitComponentMaps } from '../config/nameComponentMaps'
 import PackageModel from 'api/sat-ait/PackageModel'
-import { uniqBy } from 'lodash'
+import { cloneDeep } from 'lodash'
 import { searchData } from '../mockData/index'
 import OrderTree from './OrderTree'
 import CommonThreeTree from './CommonThreeTree.vue'
@@ -353,8 +353,6 @@ export default {
     checkSearchCondition() {
       let paramsCanBeNull = this.componentMaps[this.selected.name].paramsCanBeNull
       if (!paramsCanBeNull && !this.selectedKeys.length && !this.isOrderRelationSearch) {
-        console.log(paramsCanBeNull, this.selectedKeys, this.isOrderRelationSearch)
-        console.log(1)
         this.$toastUtil.showMessage('未选择待查询参数!', 'error')
         return false
       }
@@ -405,6 +403,7 @@ export default {
      * 参数Table查询
      */
     async paramTableQuery() {
+      await this.hidePopover()
       if (!this.checkSearchCondition()) {
         return
       }
@@ -419,7 +418,8 @@ export default {
     /**
      * 参数Echarts查询
      */
-    paramChartQuery() {
+    async paramChartQuery() {
+      await this.hidePopover()
       this.search.tabName = this.selected.name
       this.search.isInOrbit = this.selected.isInOrbit
       this.search.selectedKeys = [...this.selectedKeys]
@@ -433,7 +433,8 @@ export default {
     /**
      * 遥测参数历史数据导出
      */
-    paramChartExport() {
+    async paramChartExport() {
+      await this.hidePopover()
       if (!this.checkSearchCondition()) {
         return
       }

@@ -446,8 +446,9 @@ export const InOrbitComponentMaps = {
     isShowQueryOptions: true, // 查询选项
     isShowQuery: true, // 查询
     isShowExport: true, // 数据导出
+    getListApi: 'getStyleBatchSateliteList',
     tableComponentName: 'FrameTable',
-    exportConfigApi: '/sat-ait/package/listPage',
+    exportConfigApi: '/sat-ait/frame/listPage',
     importBinField: 'stBin', // 导出的二进制字段
     exportConfig: [
       {
