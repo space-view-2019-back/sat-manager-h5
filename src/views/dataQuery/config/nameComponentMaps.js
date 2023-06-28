@@ -83,7 +83,7 @@ export const nameComponentMaps = {
     localStorageKey: {
       groupingData: 'groupingData',
       paramListConfig: 'paramListConfig',
-    }
+    },
   },
   指令查询: {
     id: 2,
@@ -154,9 +154,9 @@ export const nameComponentMaps = {
     isShowQueryOptions: true, // 查询选项
     isShowQuery: true, // 查询
     isShowExport: true, // 数据导出
-    getListApi: 'getPackageTree',
+    getListApi: 'getStyleBatchSateliteList',
     tableComponentName: 'FrameTable',
-    exportConfigApi: '/sat-ait/package/listPage',
+    exportConfigApi: '/sat-ait/frame/listPage',
     importBinField: 'stBin', // 导出的二进制字段
     exportConfig: [
       {
@@ -166,41 +166,47 @@ export const nameComponentMaps = {
         defaultValue: true,
       },
       {
-        name: 'stItime',
+        name: 'sdItime',
         label: '入库时间',
         disabled: true,
         defaultValue: true,
       },
       {
-        name: 'stStime',
+        name: 'sdStime',
         label: '星上时间',
-        disabled: false,
+        disabled: true,
         defaultValue: false,
       },
       {
-        name: 'codeDesc',
-        label: '包名称',
-        disabled: false,
+        name: 'sdLen',
+        label: '帧长度',
+        disabled: true,
         defaultValue: false,
       },
       {
-        name: 'stFlag',
+        name: 'flag',
         label: '实时延时',
         disabled: false,
         defaultValue: false,
       },
       {
-        name: 'stLen',
-        label: '包长度',
+        name: 'count',
+        label: '帧计数',
         disabled: false,
         defaultValue: false,
       },
       {
-        name: 'stBin',
-        label: '包数据',
+        name: 'sdBin',
+        label: '帧数据',
         disabled: false,
-        defaultValue: false,
+        defaultValue: true,
       },
+      // {
+      //   name: 'stBin',
+      //   label: '包数据',
+      //   disabled: false,
+      //   defaultValue: false,
+      // },
     ],
   },
   包查询: {
@@ -293,7 +299,6 @@ export const nameComponentMaps = {
     telemeterApi: 'getParamsList',
     tableComponentName: 'OrderRelevanceTable',
   },
-
 }
 
 // 在轨数据

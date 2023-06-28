@@ -48,8 +48,13 @@
       </div>
     </div>
     <!-- 表格 -->
-    <div class="table">
-      <vxe-grid ref="paramDataTable" v-bind="gridOptions" :loading="loading">
+    <div class="table" :class="{'table__no-header' : !isShowHeaderAndAside}">
+      <vxe-grid
+        ref="paramDataTable"
+        v-bind="gridOptions"
+        :loading="loading"
+        @scroll="scrollTable"
+      >
         <template #pager>
           <vxe-pager
             background
@@ -81,6 +86,7 @@
                   ></el-option>
                 </el-select>
                 <span>当前页共{{ tablePage.totalResult }}条数据</span>
+                <span v-show="hasNext" class="has-next-tip">滚动到底部继续加载数据</span>
               </div>
             </template>
           </vxe-pager>
@@ -88,18 +94,21 @@
       </vxe-grid>
     </div>
     <!-- 遥测帧dialog -->
-    <FrameDialog ref="frameDialogRef" :type="type" :currentFrame="currentRow" />
+    <FrameDetailsDialog ref="detailsDialogRef" />
+    <FrameDialogByFrame ref="packageRef" />
   </div>
 </template>
 
 <script>
-import FrameDialog from './FrameDialog'
+import FrameDetailsDialog from './FrameDetailsDialog'
+import FrameDialogByFrame from './FrameDialogByFrame'
 import BaiscModel from 'api/sat-ait/BaiscModel'
 import dateUtil from 'utils/dateUtil'
-import { cloneDeep } from 'lodash'
+import { mapState } from 'vuex'
+
 
 export default {
-  components: { FrameDialog },
+  components: { FrameDetailsDialog, FrameDialogByFrame },
   props: {
     selected: {
       type: Object,
@@ -155,16 +164,22 @@ export default {
       },
       /* 表格数据备份 */
       tableDataBackup: [],
-      /* frame-遥测帧、 package-遥测包 */
-      type: '',
       currentRow: null,
+      currentPkg: null,
       options: {
         showStmStime: false, // 星上时间
         showStItime: false, // 入库时间
         stmStimeDisabled: true,
         stItimeDisabled: true,
       },
+      actualCurrentPage: 1, // 当前分页真实页码
+      hasNext: false, // 下一页是否存在
     }
+  },
+  computed: {
+    ...mapState({
+      isShowHeaderAndAside: state => state.commonState.isShowHeaderAndAside
+    })
   },
   mounted() {
     this.$EventBus.$on('changeTimeRange', (timeRange) => {
@@ -189,11 +204,13 @@ export default {
         this.options.stItimeDisabled = true
       }
       this.computePageCount(this.timeRange)
+      this.produceColumns()
+      this.actualCurrentPage = 1
       this.executeTableQuery(1)
     })
-    this.$EventBus.$on('updateFrame', (type) => {
+    this.$EventBus.$on('updateFrame', ({ type, from }) => {
       /* type: 'preSamePackage'、'nextSamePackage'、'prePackage'、'nextPackage' */
-      this.updateFrameItem(type)
+      this.updateFrameItem({ type, from })
     })
   },
   beforeDestroy() {
@@ -234,15 +251,18 @@ export default {
       /* 入库时间 */
       cols.push({
         title: '入库时间',
-        field: 'stItime',
+        field: 'sdItime',
         width: '220',
       })
-      /* 包名称 */
+      /* 帧长度 */
       cols.push({
-        title: '包名称',
-        field: 'codeDesc',
-        width: '180',
-        filters: this.search.pkgOptions,
+        title: '帧长度',
+        width: '160',
+        slots: {
+          default: ({ row }) => {
+            return [<div>{row.sdBin.length / 2}</div>]
+          },
+        },
       })
       /* 实时/延时 */
       cols.push({
@@ -261,25 +281,21 @@ export default {
         ],
         slots: {
           default: ({ row }) => {
-            if (row.stFlag === 48) {
+            if (row.flag === 48) {
               return '实时'
-            } else if (row.stFlag === 49) {
+            } else if (row.flag === 49) {
               return '延时'
             }
           },
         },
       })
-      /* 帧长度 */
+      /* 帧计数 */
       cols.push({
-        title: '包长度',
+        title: '帧计数',
+        field: 'count',
         width: '160',
-        slots: {
-          default: ({ row }) => {
-            return [<div>{row.stBin.length / 2}</div>]
-          },
-        },
       })
-      /* 帧长度 */
+      /* 正常/异常 */
       cols.push({
         title: '正常/异常',
         width: '160',
@@ -304,7 +320,7 @@ export default {
       })
       /* 帧数据 */
       cols.push({
-        title: '包数据',
+        title: '帧数据',
         minWidth: '200',
         slots: {
           default: ({ row }) => {
@@ -314,13 +330,38 @@ export default {
                 style={[{ 'font-weight': 400 }, { color: row.error ? 'red' : '' }]}
                 onClick={() => this.openFrameDialog(row)}
               >
-                {row.stBin}
+                {row.sdBin}
               </el-button>,
             ]
           },
         },
       })
-      console.log(cols)
+      /* 遥测包数据 */
+      if (this.search.queryPkg) {
+        cols.push({
+          title: '遥测包数据',
+          minWidth: '200',
+          slots: {
+            default: ({ row }) => {
+              if (row.pkgList && row.pkgList.length) {
+                return row.pkgList?.map((e) => {
+                  return (
+                    <el-button
+                      type="text"
+                      style={[{ 'font-weight': 400 }, { color: e.error ? 'red' : '' }]}
+                      onClick={() => this.openPackageDialog(row, e)}
+                    >
+                      {e.stCode}
+                    </el-button>
+                  )
+                })
+              } else {
+                return '-'
+              }
+            },
+          },
+        })
+      }
       this.$refs.paramDataTable.reloadColumn(cols)
     },
     /**
@@ -351,17 +392,18 @@ export default {
       )
       this.$set(this.timeRange, timeRangeIndex, newTime)
       this.computePageCount(this.timeRange)
-      this.executeTableQuery(this.tablePage.currentPage)
+      // 追加时间，当前页内容不变
+      // this.executeTableQuery(this.tablePage.currentPage)
     },
     /**
      * 更新帧条目（前一条|后一条）
      * 'preSamePackage'、'nextSamePackage'、'prePackage'、'nextPackage'
      * @param {'preSamePackage' | 'nextSamePackage' | 'prePackage' | 'nextPackage'} type
      */
-    updateFrameItem(type) {
+    updateFrameItem({ type, from }) {
       let currentIndex
       let currentItem = this.tableDataBackup.find((e, index) => {
-        if (e.id === this.currentRow.id) {
+        if (e.guId === this.currentRow.guId) {
           currentIndex = index
           return true
         }
@@ -374,6 +416,7 @@ export default {
           this.currentRow = this.tableDataBackup[currentIndex - 1]
         } else {
           this.$toastUtil.showMessage('当前已经是第一条', 'warning')
+          return
         }
       } else if (type === 'nextPackage') {
         /* 跨包后一条 */
@@ -381,6 +424,7 @@ export default {
           this.currentRow = this.tableDataBackup[currentIndex + 1]
         } else {
           this.$toastUtil.showMessage('当前已经是最后一条', 'warning')
+          return
         }
       } else if (type === 'preSamePackage') {
         /* 同包前一条, 从后往前找 */
@@ -389,15 +433,17 @@ export default {
             .slice(0, currentIndex)
             .reverse()
             .find((e) => {
-              return e.codeDesc === this.currentRow.codeDesc
+              return e.satelliteDesc === this.currentRow.satelliteDesc
             })
           if (currentItem) {
             this.currentRow = currentItem
           } else {
             this.$toastUtil.showMessage('同包前一条不存在', 'success')
+            return
           }
         } else {
           this.$toastUtil.showMessage('当前已经是第一条', 'warning')
+          return
         }
       } else if (type === 'nextSamePackage') {
         /* 同包前一条 */
@@ -405,47 +451,58 @@ export default {
           let currentItem = this.tableDataBackup
             .slice(currentIndex + 1, this.tableDataBackup.length)
             .find((e) => {
-              return e.codeDesc === this.currentRow.codeDesc
+              return e.satelliteDesc === this.currentRow.satelliteDesc
             })
           if (currentItem) {
             this.currentRow = currentItem
           } else {
             this.$toastUtil.showMessage('同包后一条不存在', 'success')
+            return
           }
         } else {
           this.$toastUtil.showMessage('当前已经是最后一条', 'warning')
+          return
         }
+      }
+      if (from === 'byDetails') {
+        // 来自FrameDetailsDialog.vue组件的事件
+        this.$refs.detailsDialogRef?.openDialog(this.currentRow)
+      } else if (from === 'byFrame') {
+        // 来自FrameDialogByFrame.vue组件的事件
+        this.currentPkg = this.currentRow.pkgList ? this.currentRow.pkgList[0] : null
+        this.$refs.packageRef?.openDialog(this.currentRow, this.currentPkg)
       }
     },
     /**
      * 更新帧页码（前一页|后一页）
      * @param {'prePage' | 'nextPage'} type
      */
-    async updateFramePage(type) {
-      let currentPage = this.tablePage.currentPage
-      if (type === 'prePage') {
-        if (currentPage === 1) {
-          this.$toastUtil.showMessage('当前已经是第一页')
-        } else {
-          this.tablePage.currentPage = currentPage - 1
-          await this.executeTableQuery(currentPage - 1)
-          this.currentRow = this.tableDataBackup[0] || {}
-        }
-      } else {
-        if (currentPage === this.tablePage.pageCount) {
-          this.$toastUtil.showMessage('当前已经是最后一页')
-        } else {
-          this.tablePage.currentPage = currentPage + 1
-          await this.executeTableQuery(currentPage + 1)
-          this.currentRow = this.tableDataBackup[0] || {}
-        }
-      }
-    },
+    // async updateFramePage(type) {
+    //   let currentPage = this.tablePage.currentPage
+    //   if (type === 'prePage') {
+    //     if (currentPage === 1) {
+    //       this.$toastUtil.showMessage('当前已经是第一页')
+    //     } else {
+    //       this.tablePage.currentPage = currentPage - 1
+    //       await this.executeTableQuery(currentPage - 1)
+    //       this.currentRow = this.tableDataBackup[0] || {}
+    //     }
+    //   } else {
+    //     if (currentPage === this.tablePage.pageCount) {
+    //       this.$toastUtil.showMessage('当前已经是最后一页')
+    //     } else {
+    //       this.tablePage.currentPage = currentPage + 1
+    //       await this.executeTableQuery(currentPage + 1)
+    //       this.currentRow = this.tableDataBackup[0] || {}
+    //     }
+    //   }
+    // },
     /**
      * 页码改变事件
      */
     async handlePageChange({ currentPage }) {
       this.computePageCount(this.timeRange)
+      this.actualCurrentPage = 1
       this.executeTableQuery(currentPage)
     },
     /**
@@ -460,25 +517,24 @@ export default {
         this.tablePage.pageSize = 1
         return
       }
+      this.actualCurrentPage = 1
+      this.$refs.paramDataTable.scrollTo(0, 0)
       this.executeTableQuery(this.tablePage.currentPage)
     },
     /**
      * 打开遥测帧详情
      */
     openFrameDialog(row) {
-      this.type = 'frame'
-      this.$refs.frameDialogRef?.openDialog()
+      this.$refs.detailsDialogRef?.openDialog(row)
       this.currentRow = row
-      console.log('row', row)
     },
     /**
      * 打开遥测包详情
      */
-    openPackageDialog(row, item) {
-      this.type = 'package'
-      this.$refs.frameDialogRef?.openDialog()
+    openPackageDialog(row, pkg) {
       this.currentRow = row
-      this.$set(this.currentRow, 'currentPackageName', item)
+      this.currentPkg = pkg
+      this.$refs.packageRef?.openDialog(row, pkg)
     },
     /**
      * 计算分页信息, 计算pageCount
@@ -510,30 +566,43 @@ export default {
      * 查询
      */
     async executeTableQuery(current) {
-      this.produceColumns()
       this.loading = true
+      // this.produceColumns()
       /* 根据页码计算当前页的时间范围 */
       const timeRange = this.computeTimeRangeByPage(current)
-      console.log(timeRange)
       this.search.startTime = timeRange[0]
       this.search.endTime = timeRange[1]
-      console.log(this.search)
       this.tablePage.totalResult = 0
-      const promise = await BaiscModel.getListPage(this.search)
+      const search = {
+        currentPage: this.actualCurrentPage,
+        pageSize: 1000,
+        satelliteIdList: this.search.selectedKeys,
+        flag: this.search.frameType,
+        startTime: this.search.startTime,
+        endTime: this.search.endTime,
+        queryPkg: this.search.queryPkg,
+      }
+      const promise = await BaiscModel.getListFramePage(search)
       if (!promise.data.status) {
         this.$toastUtil.showMessage(`参数历史查询失败，原因：${promise.data.msg}`)
         return
       }
-      let data = promise.data.info
-      this.tableDataBackup = data
-      if (!data.length) {
+      let { hasNext, records } = promise.data.info
+      if (this.actualCurrentPage === 1) {
+        this.tableDataBackup = records
+      } else {
+        // 其它页追加到第一页
+        this.tableDataBackup = this.tableDataBackup.concat(records)
+      }
+      this.hasNext = hasNext
+      if (this.tableDataBackup && !this.tableDataBackup.length) {
         this.$toastUtil.showMessage(
           `${timeRange[0]}到${timeRange[1]}之间无历史参数数据！`,
           'warning'
         )
       }
-      this.tablePage.totalResult = data.length
-      this.$refs.paramDataTable.reloadData(data)
+      this.tablePage.totalResult = this.tableDataBackup.length
+      this.$refs.paramDataTable.reloadData(this.tableDataBackup)
       this.loading = false
     },
     /**
@@ -568,6 +637,20 @@ export default {
         endDate = dateUtil.plusDay(startDate, size)
       }
       return [dateUtil.formatByDefault(startDate), dateUtil.formatByDefault(endDate)]
+    },
+    /**
+     * 表格滚动
+     */
+    async scrollTable(e) {
+      if (!this.hasNext) return
+      const table = document.getElementsByClassName('vxe-table--body-wrapper')[0]
+      const tolerance = 10
+      if (e.scrollTop > e.scrollHeight - table.clientHeight - tolerance) {
+        this.hasNext = false
+        this.actualCurrentPage++
+        await this.executeTableQuery(this.tablePage.currentPage)
+        this.$refs.paramDataTable.scrollTo(0, e.scrollTop)
+      }
     },
   },
 }
@@ -664,16 +747,16 @@ export default {
         position: relative;
         margin-left: 6px;
       }
-      .el-button {
-        width: 16px;
-        height: 23px;
-        font-size: 20px;
-        padding: 0;
-        color: #383838;
-        &:hover {
-          color: #409eff;
-        }
-      }
+      // .el-button {
+      //   width: 16px;
+      //   height: 23px;
+      //   font-size: 20px;
+      //   padding: 0;
+      //   color: #383838;
+      //   &:hover {
+      //     color: #409eff;
+      //   }
+      // }
     }
   }
 
@@ -690,20 +773,37 @@ export default {
         color: #409eff;
       }
     }
-    /deep/.el-button {
-      padding: 0;
-      margin: 0 6px 0 0;
-      color: #383838;
-      &:hover {
-        color: #409eff;
-      }
-    }
     .page-slot {
       display: flex;
       span {
         margin-left: 10px;
       }
+      .has-next-tip {
+        margin-left: 30px;
+        color: #409eff;
+        animation: mymove 10s ease-in-out infinite alternate;
+      }
+      @keyframes mymove {
+        0% {
+          transform: scale(1);
+        }
+        25% {
+          transform: scale(0.9);
+        }
+        50% {
+          transform: scale(1);
+        }
+        75% {
+          transform: scale(0.9);
+        }
+        100% {
+          transform: scale(1);
+        }
+      }
     }
+  }
+  .table__no-header {
+    height: calc(100% - 47px);
   }
 }
 </style>

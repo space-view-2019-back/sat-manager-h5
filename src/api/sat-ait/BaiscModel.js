@@ -171,4 +171,17 @@ export default {
       }
     )
   },
+  /**
+   * 帧查询
+   * @param { {
+   *  satelliteIdList: Array<String>,
+   *  flag: Number,
+   *  startTime: String,
+   *  endTime: String,
+   *  queryPkg: Boolean
+   * } } params 参数
+   */
+  getListFramePage(params) {
+    return axios.postJson(`${urlPath}/sat-ait/frame/listPage`, params)
+  },
 }

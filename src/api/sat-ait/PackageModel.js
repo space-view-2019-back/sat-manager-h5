@@ -60,4 +60,16 @@ export default {
   getInslistPage(params) {
     return axios.postJson(`${urlPath}/sat-ait/instruction/listPage`, params)
   },
+  /**
+   * 遥测帧详情
+   * @param { String } satelliteId
+   * @param { String } frameId
+   * @returns
+   */
+  getFrameDetail(satelliteId, frameId) {
+    return axios.postJson(`${urlPath}/sat-ait/frame/detail`, {
+      satelliteId,
+      frameId,
+    })
+  },
 }
