@@ -1,6 +1,7 @@
 import router from 'router/index'
 import store from 'store/store'
 import auth from 'utils/authUtil'
+import layoutUtil from 'utils/layoutUtil'
 import { setRem } from 'utils/toRem'
 import NProgress from 'nprogress'
 import 'nprogress/nprogress.css'
@@ -8,6 +9,8 @@ import 'nprogress/nprogress.css'
 const whiteList = ['/login', '/404'] // 白名单,不需要登录的路由
 
 router.beforeEach(async (to, from, next) => {
+  /* 设置布局 */
+  layoutUtil(to)
   
   /* 进度条显示 */
   NProgress.start()
