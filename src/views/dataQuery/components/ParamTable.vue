@@ -284,10 +284,10 @@ export default {
                 value = `${stmBin} (${stmValue})`
               } else {
                 if (this.showProject) {
-                  value = stmBin
+                  value = stmValue
                 }
                 if (this.showCode) {
-                  value = stmValue
+                  value = stmBin
                 }
               }
               value = isNull(value) && isNull(stmBin) && isNull(stmValue) ? value : '/'
