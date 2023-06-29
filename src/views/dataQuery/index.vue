@@ -6,7 +6,7 @@
       @onNameChange="onNameChange"
       :tabNamesMaps="tabNamesMaps"
     >
-      <template #header-title-right >
+      <template #header-title-right v-if="isShowHeaderAndAside">
         <div class="toggle-btn" @click="changeSwitch">
           <svg class="icon" aria-hidden="true">
             <use xlink:href="#iconqiehuan" />
