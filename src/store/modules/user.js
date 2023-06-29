@@ -51,10 +51,16 @@ export default {
     async GetInfo () {
       /* 获取用户信息 */
       let promise = await UserModel.getInfo()
-      let userInfo = promise.data.info
-      store.commit('user/SET_USER', userInfo)
-      /* 根据用户信息生成动态路由 */
-      store.commit('user/ADD_ROUTERS')
+      if (promise.data.status) {
+        let userInfo = promise.data.info
+        store.commit('user/SET_USER', userInfo)
+        /* 根据用户信息生成动态路由 */
+        store.commit('user/ADD_ROUTERS')
+        return true
+      } else {
+        return false
+      }
+
     }
   },
   getters: {}

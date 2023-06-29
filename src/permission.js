@@ -28,8 +28,8 @@ router.beforeEach(async (to, from, next) => {
   if (auth.getToken()) {
     /* 缓存中无用户信息重新获取用户信息后跳转页面，重新触发登录拦截 */
     if (!store.state.user.id) {
-      store.dispatch('user/GetInfo').then(() => {
-        next(to)
+      store.dispatch('user/GetInfo').then((status) => {
+        status ? next(to) : next({ path: '/login' })
       })
       return
     }

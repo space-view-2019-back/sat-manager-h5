@@ -10,6 +10,7 @@ import auth from 'utils/authUtil'
 import UserModel from 'api/sat-basic/UserModel'
 import globalVariable from './globalVariable'
 import pakoUtil from './pakoUtil'
+import router from 'router/index'
 
 // 创建axios实例
 let instance = axios.create({
@@ -135,7 +136,13 @@ const handleSuccessResponse = (res) => {
     case '500': // 登陆已过期,请重新登陆
       store.commit('user/RESET_USER')
       auth.removeToken()
-      location.reload()// 为了重新实例化vue-router对象 避免bug
+      if (window.location.href.split('?').length > 1) {
+        // 携带参数时，调到登录页
+        router.push({ path: '/login'})
+      } else {
+        // 不携带参数时，重新实例化vue-router对象 避免bug
+        location.reload()
+      }
       break
     default:
   }
