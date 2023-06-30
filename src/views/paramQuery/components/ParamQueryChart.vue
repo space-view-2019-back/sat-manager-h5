@@ -9,11 +9,11 @@
       <div class="echarts-box-list" :style="checkStyle">
         <div v-if="eChartList.length> 0" class="charts-item">
           <span class="query-chart-title">未分组</span>
-          <echart-component :selected-params="eChartList" dkey="default"/>
+          <echart-component :selected-params="eChartList" dkey="default" />
         </div>
         <div v-for="(item, index) in chartGroupList" :key="index" class="charts-item">
           <span class="query-chart-title">{{ item.name }}</span>
-          <echart-component :dkey="index + ''" :selected-params="item.params"/>
+          <echart-component :dkey="index + ''" :selected-params="item.params" />
         </div>
       </div>
     </div>
@@ -94,7 +94,7 @@ export default {
       chart: {
         obj: null,
         page: {
-          size: 3,
+          size: 1,
           total: 0,
           current: 0
         }
@@ -184,18 +184,17 @@ export default {
         yAxis: {
           type: 'value'
         },
-        dataZoom: [   {
+        dataZoom: [{
           type: 'slider',
-          show: true,
-        },
-        {
-          type: 'inside',
+          show: true
+        }, {
+          type: 'inside'
         }, {
           type: 'slider',
           show: true,
           yAxisIndex: 0,
           height: '80%',
-          left: '4%',
+          left: '4%'
         }],
         series: []
       }
@@ -311,7 +310,7 @@ export default {
       for (let i = 0; i < paramLength; i++) {
         let param = params[i]
         let data = param.data
-        tipString += `<span style='display:inline-block;margin-right:5px;border-radius:10px;width:9px;height:9px;background:${params[i].color}'></span>`
+        tipString += `<span style="display:inline-block;margin-right:5px;border-radius:10px;width:9px;height:9px;background:${params[i].color}"></span>`
         tipString += (`${param.seriesName} : ${data[2]}<br/>`)
       }
       return tipString
