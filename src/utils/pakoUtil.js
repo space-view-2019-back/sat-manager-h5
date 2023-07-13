@@ -18,7 +18,6 @@ export default {
     return decodeURIComponent(escape(res))
   },
   zip (str) {
-    let binaryString = pako.gzip(str, { to: 'string' })
-    return btoa(binaryString)
+    return btoa(pako.gzip(str, { to: 'string' }))
   }
 }

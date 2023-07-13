@@ -9,7 +9,6 @@ import prompt from 'utils/toastUtil'
 import auth from 'utils/authUtil'
 import UserModel from 'api/sat-basic/UserModel'
 import globalVariable from './globalVariable'
-import pakoUtil from './pakoUtil'
 import router from 'router/index'
 
 // 创建axios实例
@@ -110,23 +109,10 @@ const handleSuccessResponse = (res) => {
   let {
     status,
     code,
-    msg,
-    info,
-    gzipped
+    msg
   } = data
-  /* 状态不存在直接返回 */
-  if (status === undefined) {
-    return res
-  }
-
-  /* 状态正确 */
-  if (status) {
-    if (!gzipped) {
-      // 无需gzip解压缩，直接返回
-      return res
-    }
-    // gzip解压缩
-    data.info = JSON.parse(pakoUtil.unzip(info))
+  /* 状态不存在或状态正确直接返回 */
+  if (status === undefined || status) {
     return res
   }
 
@@ -138,7 +124,7 @@ const handleSuccessResponse = (res) => {
       auth.removeToken()
       if (window.location.href.split('?').length > 1) {
         // 携带参数时，调到登录页
-        router.push({ path: '/login'})
+        router.push({ path: '/login' })
       } else {
         // 不携带参数时，重新实例化vue-router对象 避免bug
         location.reload()
