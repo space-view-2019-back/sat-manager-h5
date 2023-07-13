@@ -151,4 +151,14 @@ export default {
       }
     )
   },
+  /**
+   * 跨包查询
+   * @param ("paramInfo") String paramInfo
+   */
+  queryAuthedParamInfo(data) {
+    return axios.post(
+      `${globalVariable.baseUrl.satManager}/sat-basic/user/queryAuthedParamInfo`,
+      data
+    )
+  },
 }
