@@ -8,6 +8,7 @@
         v-model="packageType"
         :disabled="isCrossPackageQuery"
         style="width: 110px"
+        @change="debounceQueryByCondition"
       >
         <el-option
           v-for="item in queryPackageTypes"
@@ -377,7 +378,6 @@ export default {
       })
     },
     setTableDataParams(data) {
-      console.log(data, 'data')
       this.table.data.find((item) => {
         if (item.id === data.paramId) {
           item.rawValue = data.rawValue

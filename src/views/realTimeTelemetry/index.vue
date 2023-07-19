@@ -47,7 +47,11 @@
             </template>
           </package-tabs>
 
-          <param-data-table v-else class="table-container" />
+          <param-data-table
+            v-else
+            @setCrossPkgParam="setCrossPkgParam"
+            class="table-container"
+          />
         </template>
       </div>
 
@@ -189,6 +193,7 @@ export default {
      * 设置跨包查询参数
      */
     setCrossPkgParam(param) {
+      if (!param) return
       let index = this.pkgArr.findIndex((i) => i.type && i.type === 'crossPkg')
       if (index > -1) {
         this.pkgArr[index].title = '跨包查询-' + param
@@ -203,6 +208,12 @@ export default {
         name: uuid,
         type: 'crossPkg',
       })
+
+      store.commit('realTimeDisplay/SET_SELECTED_PKG_NAMES_IN_TAB', [
+        ...this.selectedPkgNamesInTab,
+        { name: this.selectedPkgNamesInTab.length || 1, title: '跨包查询-' + param },
+      ])
+
       this.tableValue = uuid
       this.tableId = this.tableValue
       store.commit('realTimeDisplay/SET_ACTIVE_TAB', this.tableValue)
@@ -231,7 +242,15 @@ export default {
       let refName = i + '_ParamChart'
       this.$refs[refName][0].resizeChart(newHPx, newWPx)
     },
+    /**
+     * @params title: 删除tab的名称
+     */
     removeTab(tabs, title, active) {
+      // 判断删除的是否是跨包查询参数
+      let index = this.pkgArr.findIndex((i) => i.title === title && i.type === 'crossPkg')
+      if (index > -1) {
+        store.commit('realTimeDisplay/SET_PKG_ARR', tabs)
+      }
       store.commit('realTimeDisplay/SET_SELECTED_PKG_NAMES_IN_TAB', tabs)
       store.commit('realTimeDisplay/SET_ACTIVE_TAB', active)
       this.$EventBus.$emit(
@@ -249,7 +268,6 @@ export default {
       if (this.pkgArr[tab.index].type && this.pkgArr[tab.index].type === 'crossPkg') {
         this.tableValue = tab.name
         this.tableId = tab.name
-        console.log(tab.name, 'tab.name')
         store.commit('realTimeDisplay/SET_ACTIVE_TAB', tab.name)
         return
       }
@@ -268,7 +286,6 @@ export default {
      * 数据发送
      */
     sendWSMessage(data) {
-      console.log(data, 'sendWSMessage');
       this.$refs.webSocket.sendMessage(data)
     },
 
