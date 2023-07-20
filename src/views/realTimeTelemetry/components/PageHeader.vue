@@ -207,7 +207,7 @@ export default {
      * 重设用户订阅组信息及其下参数信息
      */
     resetUserSubscribeGroup(newAddName, paramsArr) {
-      if (!newAddName) return
+      if (!newAddName || !paramsArr) return
       let isUserSubscribed = paramsArr[0].type === 3
       if (!isUserSubscribed) return
       let index = this.pageNameChartTabs.findIndex((e) => e.title === newAddName)
@@ -304,7 +304,13 @@ export default {
         }
       })
       const crossPkg = pkgArr.find((i) => i.type == 'crossPkg')
-      crossPkg && arr1.push(crossPkg)
+      if (!arr1.some((i) => i.type == 'crossPkg')) {
+        crossPkg && arr1.push(crossPkg)
+      }
+      if (!arr.some((i) => i.type == 'crossPkg')) {
+        crossPkg && arr.push({ ...crossPkg, name: arr.length })
+      }
+
       store.commit('realTimeDisplay/SET_PKG_ARR', arr1)
       this.$EventBus.$emit('changeTab', arr1)
       checkedPackageNames.forEach((v, index) => {

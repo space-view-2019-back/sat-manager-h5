@@ -242,11 +242,8 @@ export default {
       let refName = i + '_ParamChart'
       this.$refs[refName][0].resizeChart(newHPx, newWPx)
     },
-    /**
-     * @params title: 删除tab的名称
-     */
     removeTab(tabs, title, active) {
-      // 判断删除的是否是跨包查询参数
+      // // 判断删除的是否是跨包查询参数
       let index = this.pkgArr.findIndex((i) => i.title === title && i.type === 'crossPkg')
       if (index > -1) {
         store.commit('realTimeDisplay/SET_PKG_ARR', tabs)
