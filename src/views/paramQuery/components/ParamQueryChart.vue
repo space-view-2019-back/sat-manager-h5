@@ -230,56 +230,33 @@ export default {
         selectedParams
       } = this.searchCondition
 
-      let searchStartDate = new Date(timeRange[0])
-      let searchEndDate = new Date(timeRange[1])
       /* 获取数据总页数 */
-      this.chart.page.total = Math.ceil((searchEndDate.getTime() - searchStartDate.getTime()) / (size * 86400000))
-      /* 根据当前页数计算时间 */
-      let startDate = null
-      let endDate = null
-
-      if (current === 1) {
-        /* 如果当前为第一页 */
-        // 清除echarts之前的options
-        this.initChart()
-        // 查询查询时间范围
-        startDate = searchStartDate
-        endDate = this.$dateUtil.getStartOfDay(this.$dateUtil.plusDay(startDate, size))
-        if (endDate.getTime() > searchEndDate.getTime()) {
-          /* 如果endTime晚于查询结束时间 */
-          endDate = searchEndDate
-        }
-        this.$EventBus.$emit('switchLoading', 'chart', true)
-      } else if (current === this.chart.page.total) {
-        /* 如果当前为最后一页 */
-        startDate = this.$dateUtil.getStartOfDay(this.$dateUtil.plusDay(searchStartDate, size * (current - 1)))
-        endDate = searchEndDate
-      } else {
-        /* 如果为中间页 */
-        startDate = this.$dateUtil.getStartOfDay(this.$dateUtil.plusDay(searchStartDate, size * (current - 1)))
-        endDate = this.$dateUtil.plusDay(startDate, size)
-      }
-      // this.$toastUtil.showMessage(`查询时间范围（${this.$dateUtil.formatByDefault(startDate)}==>${this.$dateUtil.formatByDefault(endDate)}）`, 'success', 10000)
+      let timeSplitArr = this.$dateUtil.splitByDay(timeRange[0], timeRange[1], size)
+      this.chart.page.total = timeSplitArr.length
 
       /* 根据查询时间进行参数查询 */
       let paramIds = selectedParams.map(item => {
         return item.id
       })
-      let promise = await ParamDataModel.queryForEcharts(this.satellite.id, paramIds, dataType, timeType
-        , [this.$dateUtil.formatByDefault(startDate), this.$dateUtil.formatByDefault(endDate)])
-      if (!promise.data.status) {
-        this.$toastUtil.showMessage(`参数历史查询失败，原因：${promise.data.msg}`)
-        this.$EventBus.$emit('switchLoading', 'chart', false)
-        return
+      for (current = 1; current <= this.chart.page.total; current++) {
+        if (current === 1) {
+          /* 如果当前为第一页 */
+          // 清除echarts之前的options
+          this.initChart()
+          // 开启loading
+          this.$EventBus.$emit('switchLoading', 'chart', true)
+        }
+        let promise = await ParamDataModel.queryForEcharts(this.satellite.id, paramIds, dataType, timeType
+          , [this.$dateUtil.formatByDefault(timeSplitArr[current - 1][0]), this.$dateUtil.formatByDefault(timeSplitArr[current - 1][1])])
+        if (!promise.data.status) {
+          this.$toastUtil.showMessage(`参数历史查询失败，原因：${promise.data.msg}`)
+          this.$EventBus.$emit('switchLoading', 'chart', false)
+          return
+        }
+        let data = promise.data.info
+        this.appendDataToChart(data)
       }
-      let data = promise.data.info
-      this.appendDataToChart(data)
-
-      if (this.chart.page.current < this.chart.page.total) {
-        await this.queryByCondition(++current)
-      } else {
-        this.$EventBus.$emit('switchLoading', 'chart', false)
-      }
+      this.$EventBus.$emit('switchLoading', 'chart', false)
     },
     /**
      * 追加数据到Echarts当中

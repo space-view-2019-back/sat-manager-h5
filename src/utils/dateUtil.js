@@ -155,21 +155,47 @@ export default {
    * 获取星期几
    */
   getDayOfWeek (date) {
-    const weekArray = new Array('日', '一', '二', '三', '四', '五', '六') 
+    const weekArray = ['日', '一', '二', '三', '四', '五', '六']
     const day = new Date(date || null).getDay()
-    const str = '星期'+ weekArray[day]
-    return str
+    return '星期' + weekArray[day]
   },
   /**
    * （仅比较两个日期的时间部分）开始日期时间是否早于结束日期时间
-   *  true - 早于， false - 晚于
-   * startTimeStr - '2022-12-06 14:44:34'
-   * endTimeStr - '2022-12-46 04:44:34'
+   * @param startTimeStr 开始时间，格式为：'2022-12-06 14:44:34'
+   * @param endTimeStr  结束时间，格式为：'2022-12-46 04:44:34'
+   * @return true-早于，false-晚于
    */
-  compareTimeOnly(startTimeStr, endTimeStr) {
+  compareTimeOnly (startTimeStr, endTimeStr) {
     const fixedDate = startTimeStr.split(' ')[0]
     const startTime = new Date([fixedDate, startTimeStr.split(' ')[1]].join(' '))
     const endTime = new Date([fixedDate, endTimeStr.split(' ')[1]].join(' '))
     return startTime < endTime
   },
+  /**
+   * 将时间段按指定天数进行分割
+   * @param startTime 开始时间
+   * @param endTime 结束时间
+   * @param dayInterval 分割周期
+   */
+  splitByDay (startTime, endTime, dayInterval) {
+    const result = []
+    const startDate = new Date(startTime)
+    const endDate = new Date(endTime)
+
+    let tempTime = startDate
+    const ONE_DAY_IN_MILLISECONDS = 24 * 60 * 60 * 1000
+    while (true) {
+      tempTime.setDate(tempTime.getDate() + dayInterval)
+      if (tempTime >= endDate) {
+        result.push([new Date(tempTime.getTime() - dayInterval * ONE_DAY_IN_MILLISECONDS), endDate])
+        break
+      } else {
+        result.push([new Date(tempTime.getTime() - dayInterval * ONE_DAY_IN_MILLISECONDS), new Date(tempTime)])
+        if (tempTime.getTime() === endDate.getTime()) {
+          break
+        }
+      }
+    }
+    return result
+  }
 }
