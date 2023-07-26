@@ -6,6 +6,41 @@
   "description": "运管系统iconji'he",
   "glyphs": [
     {
+      "icon_id": "4182376",
+      "name": "AK-MN_排名_fill",
+      "font_class": "mn_paiming_fill",
+      "unicode": "e613",
+      "unicode_decimal": 58899
+    },
+    {
+      "icon_id": "1727458",
+      "name": "224用户-线性",
+      "font_class": "yonghu-xianxing",
+      "unicode": "e8c8",
+      "unicode_decimal": 59592
+    },
+    {
+      "icon_id": "9231539",
+      "name": "时长",
+      "font_class": "shichang",
+      "unicode": "e68c",
+      "unicode_decimal": 59020
+    },
+    {
+      "icon_id": "15392661",
+      "name": "历史",
+      "font_class": "lishi",
+      "unicode": "e61b",
+      "unicode_decimal": 58907
+    },
+    {
+      "icon_id": "15660242",
+      "name": "仪表盘",
+      "font_class": "yibiaopan",
+      "unicode": "eab4",
+      "unicode_decimal": 60084
+    },
+    {
       "icon_id": "16167356",
       "name": "金字塔",
       "font_class": "jinzita",

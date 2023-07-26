@@ -1,116 +1,108 @@
 <template>
-  <div>
-    <u-table
+  <div class="satellite-table">
+    <vxe-table
       ref="satelliteTable"
+      show-overflow
       :height="getTableHeight"
-      :data="data"
-      v-loading="loading"
-      @selection-change="handleSelectionChange"
-      :row-height="40"
-      style="width: 100%"
+      :loading="loading"
+      :row-config="{ height: 40, isHover: true }"
       stripe
-      beautifyTable
-      size="medium">
-      <u-table-column type="selection" width="55"/>
-      <u-table-column prop="alias" label="卫星代号"/>
-      <u-table-column prop="cnName" label="名称" min-width="150"/>
-      <u-table-column label="所属星座">
-        <template slot-scope="{row}">
-          <span> {{ getConstellation(row.constellationId) }} </span>
+      align="center"
+    >
+      <vxe-column type="seq" title="序号" width="55" />
+      <vxe-column title="所属星座">
+        <template #default="{ row }">
+          <span>{{ getConstellation(row.constellationId) }}</span>
         </template>
-      </u-table-column>
-      <u-table-column prop="orbitHeight" label="轨道高度"/>
-      <u-table-column prop="orbitDip" label="轨道倾角"/>
-      <u-table-column prop="catalogNumber" label="两行数编号"/>
-      <u-table-column label="钉钉机器人">
-        <template slot-scope="{row}">
-          <span> {{ row.robotCount > 0 ? '已配置' : '未配置' }} </span>
+      </vxe-column>
+      <vxe-column field="cnName" title="卫星名称" width="150" />
+      <vxe-column field="alias" title="卫星代号" />
+      <vxe-column field="onOrbitTime" title="在轨时长(年)" />
+      <vxe-column field="missionLife" title="任务寿命(年)" />
+      <vxe-column field="orbitHeight" title="轨道高度(千米)" />
+      <vxe-column field="orbitDip" title="轨道倾角(度)" />
+      <vxe-column field="catalogNumber" title="两行数编号" />
+      <vxe-column title="钉钉机器人">
+        <template #default="{ row }">
+          <span>{{ row.robotCount > 0 ? '已配置' : '未配置' }}</span>
         </template>
-      </u-table-column>
-      <u-table-column prop="stationCount" label="可用站点数"/>
-      <u-table-column prop="healthDesc" label="健康状态"/>
-      <u-table-column prop="launchTime" label="发射时间" width="180"/>
-      <u-table-column label="操作">
-        <template slot-scope="{row}">
+      </vxe-column>
+      <vxe-column field="stationCount" title="可用站点数" />
+      <vxe-column field="healthDesc" title="健康状态" />
+      <vxe-column field="launchTime" title="发射时间" width="180" />
+      <vxe-column title="操作" width="120">
+        <template #default="{ row }">
           <el-button type="text" @click="$emit('sonEvent', 'edit', row)">编辑</el-button>
-          <el-button type="text" @click="$emit('sonEvent', 'change', row)">
-            {{ row.status ? '禁用' : '启用' }}
-          </el-button>
+          <el-popconfirm
+            :title="`确认${row.status ? '启用' : '禁用'}吗？`"
+            @confirm="$emit('sonEvent', 'change', row)"
+          >
+            <el-button class="confirm-button" slot="reference" type="text">
+              {{ row.status ? '禁用' : '启用' }}
+            </el-button>
+          </el-popconfirm>
         </template>
-      </u-table-column>
-    </u-table>
+      </vxe-column>
+    </vxe-table>
   </div>
 </template>
 
 <script>
+import heightMinix from 'utils/heightMinix'
+
 export default {
+  mixins: [heightMinix],
   name: 'Table',
   props: {
     tableData: {
       type: Array,
       default: () => {
         return []
-      }
+      },
     },
     loading: {
       type: Boolean,
       default: () => {
         return false
-      }
+      },
     },
     options: {
       type: Array,
       default: () => {
         return []
-      }
-    }
-  },
-  watch: {
-    tableData (newData) {
-      this.data = newData
-    }
+      },
+    },
   },
   computed: {
-    getTableHeight () {
-      return `${document.body.offsetHeight - 220}px`
-    }
+    getTableHeight() {
+      // 54-nav 90-conditionBar 6-gap
+      return this.innerHeight - 54 - 90 - 6
+    },
   },
-  data () {
+  data() {
     return {
       checked: true,
       height: 400,
       rowHeight: 50,
-      data: this.tableData
     }
   },
   methods: {
-    // 取消多选框选中
-    setCurrent () {
-      this.$refs.satelliteTable.clearSelection()
-    },
-    // 多选事件
-    handleSelectionChange (e) {
-      let str = ''
-      e.forEach(v => {
-        str += v.id + ','
-      })
-      // this.checkArr = str.slice(0, str.length - 1)
-      // this.checkNum = e.length
-      this.$emit('sonEvent', 'changeNumeric', {
-        index: e.length,
-        ids: str.slice(0, str.length - 1)
-      })
-    },
     // 获取卫星 constellationName
-    getConstellation (constellationId) {
-      const data = this.options.find(v => {
+    getConstellation(constellationId) {
+      const data = this.options.find((v) => {
         return constellationId === v.id
       })
       return data?.constellationName
-    }
-  }
+    },
+  },
 }
 </script>
 
-<style>
+<style scoped lang="scss">
+.satellite-table {
+  padding: 0 12px;
+  .confirm-button {
+    margin-left: 12px;
+  }
+}
 </style>

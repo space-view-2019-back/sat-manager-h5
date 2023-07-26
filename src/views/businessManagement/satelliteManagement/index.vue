@@ -1,40 +1,30 @@
 <template>
   <div class="satellite-main">
-    <common-header
-      :checkNum="checkNum"
-      :isVisible="isVisible"
-      :loading="isLoading"
-      @sonEvent="sonEvent"
-    >
-      <template slot="put-box">
-        <div class="put-item">
-          <span class="put-title">星座筛选：</span>
-          <el-select v-model="query.constellationId" clearable placeholder="请选择">
-            <el-option
-              v-for="item in options"
-              :key="item.id"
-              :label="item.constellationName"
-              :value="item.id"
-            >
-            </el-option>
-          </el-select>
-        </div>
-        <div class="put-item">
-          <span class="put-title">卫星查找：</span>
-          <el-input
-            v-model="query.cnName"
-            placeholder="请输入地面站">
-          </el-input>
-        </div>
-      </template>
-    </common-header>
-    <SatelliteTable
-      ref="satelliteTable"
-      :loading="isLoading"
-      :options="options"
-      :table-data="tableData"
-      @sonEvent="sonEvent"
-    />
+    <el-collapse-transition>
+      <div v-show="!isAddOrEdit">
+        <condition-bar :options="options" @sonEvent="sonEvent" />
+        <SatelliteTable
+          ref="satelliteTableRef"
+          :loading="isLoading"
+          :options="options"
+          @sonEvent="sonEvent"
+        />
+      </div>
+    </el-collapse-transition>
+    <el-collapse-transition>
+      <add-or-edit-satellite
+        @backToList="backToList"
+        v-show="isAddOrEdit"
+        :isAddOrEdit="isAddOrEdit"
+        :form="form"
+        :option="option"
+        :providerOptions="providerOptions"
+        :robot-data="robotData"
+        :satelliteId="satelliteId"
+        :station-options="stationOptions"
+      />
+    </el-collapse-transition>
+
     <SatelliteModal
       :form="form"
       :is-visible.sync="isVisible"
@@ -53,7 +43,8 @@
 <script>
 import SatelliteModal from './components/Modal'
 import SatelliteTable from './components/Table'
-import CommonHeader from 'components/CommonHeader'
+import ConditionBar from './components/ConditionBar'
+import AddOrEditSatellite from './components/AddOrEditSatellite'
 import satelliteModel from 'api/sat-basic/SatelliteModel'
 // 获取地面站
 import StationModel from 'api/sat-basic/StationModel'
@@ -63,21 +54,65 @@ let vm
 export default {
   name: 'index',
   components: {
-    CommonHeader,
     SatelliteModal,
-    SatelliteTable
+    SatelliteTable,
+    ConditionBar,
+    AddOrEditSatellite,
   },
-  created () {
+  created() {
     vm = this
-    vm.getData()
   },
-  data () {
+  mounted() {
+    Promise.all([
+      satelliteModel.getConstellationList(),
+      StationModel.getStationList({}),
+      StationModel.getProviderList(),
+    ]).then((res) => {
+      if (res[0].data.status) {
+        const {
+          data: { info },
+        } = res[0]
+        vm.options = info
+      }
+      if (res[1].data.status) {
+        const {
+          data: { info },
+        } = res[1]
+        info.forEach((v) => {
+          if (!v.status) {
+            v.disabled = true
+          }
+        })
+        vm.stationOptions = info
+      }
+      if (res[2].data.info) {
+        const {
+          data: { info },
+        } = res[2]
+        vm.providerOptions = info
+      }
+    })
+
+    vm.getData()
+
+    this.$EventBus.$on('getRobotDetail', (id) => {
+      this.getRobotDetail(id)
+    })
+  },
+  beforeDestroy() {
+    this.$EventBus.$off('getRobotDetail')
+  },
+  data() {
     return {
+      isAddOrEdit: false,
       isVisible: false,
-      query: {},
+      query: {
+        constellationId: '',
+        cnName: '',
+      },
       options: [],
-      providerOptions:[],
-      // 用户操作 true为新增
+      providerOptions: [],
+      // 用户操作 true为新增 false为编辑
       option: true,
       isLoading: false,
       tableData: [],
@@ -103,17 +138,15 @@ export default {
         unEnable: 'unEnableFun',
         // 查询
         query: 'getData',
+        queryBySatelliteName: 'queryBySatelliteNameFun',
         // 修改
         edit: 'getSatelliteDetail',
         // 保存
         saveSatellite: 'saveEditSaveSatelliteFun',
         change: 'changeFun',
-        // 重置表格多选
-        cancelCurrent: 'cancelCurrentFun',
-        changeNumeric: 'changeNumericFun',
         // 获取选中的机器人
         satelliteAsRobot: 'satelliteAsRobotFun',
-        getRobot: 'getRobotDetail'
+        getRobot: 'getRobotDetail',
       },
       // 选中卫星ID
       satelliteIds: '',
@@ -121,40 +154,46 @@ export default {
     }
   },
   methods: {
-    getData () {
+    async getData(params) {
       vm.isLoading = true
-      Promise.all([
-        satelliteModel.getSatelliteList(vm.query),
-        satelliteModel.getConstellationList(),
-        StationModel.getStationList({}),
-        StationModel.getProviderList()
-      ]).then(res => {
-        if (res[0].data.status) {
-          const { data: { info } } = res[0]
-          vm.tableData = info
-        }
-        if (res[1].data.status) {
-          const { data: { info } } = res[1]
-          vm.options = info
-        }
-        if (res[2].data.status) {
-          const { data: { info } } = res[2]
-          info.forEach(v => {
-            if (!v.status) {
-              v.disabled = true
-            }
-          })
-          vm.stationOptions = info
-        }
-        if (res[3].data.info) {
-          const { data: { info } } = res[3]
-          vm.providerOptions = info
-        }
-      }).finally(() => {
-        vm.isLoading = false
+      const res = await satelliteModel.getSatelliteList({
+        constellationId: params?.constellationId || '',
+        cnName: '', // 名称根据前端过滤，这里写死
       })
+      if (res.data.status) {
+        vm.tableData = res.data.info
+        vm.$refs.satelliteTableRef.$refs.satelliteTable.reloadData(
+          vm.filterTableByCnname(vm.tableData, params?.cnName)
+        )
+      }
+      if (params) {
+        vm.query = { ...params }
+      }
+      vm.isLoading = false
     },
-    sonEvent (event, params) {
+    /**
+     * 通过卫星名前端过滤表格
+     */
+    queryBySatelliteNameFun(params) {
+      if (params) {
+        vm.query = { ...params }
+      }
+      vm.$refs.satelliteTableRef.$refs.satelliteTable.reloadData(
+        vm.filterTableByCnname(vm.tableData, params.cnName)
+      )
+    },
+    // 通过卫星名过滤table
+    filterTableByCnname(tableList, cnname) {
+      if (!cnname) {
+        return tableList
+      } else {
+        return tableList.filter((item) => {
+          // 字母变大写
+          return item.cnName.toUpperCase().includes(cnname.toUpperCase())
+        })
+      }
+    },
+    sonEvent(event, params) {
       // 触发对应事件
       try {
         vm[vm.eventList[event]](params)
@@ -162,27 +201,19 @@ export default {
         console.error('该事件不存在')
       }
     },
-    addFun () {
+    addFun() {
       vm.option = true
-      vm.isLoading = true
       vm.form = {}
       this.satelliteId = null
       this.getRobotDetail(null)
-      // vm.isVisible = true
-    },
-    // 重置表格多选
-    cancelCurrentFun () {
-      vm.$refs.satelliteTable.setCurrent()
     },
     // 同步选项
-    changeNumericFun ({
-      index,
-      ids
-    }) {
+    changeNumericFun({ index, ids }) {
       vm.satelliteIds = ids
       this.checkNum = index
     },
-    getSatelliteDetail (params) {
+    getSatelliteDetail(params) {
+      console.log(params)
       vm.form = cloneDeep(params)
       vm.robotData = []
       vm.option = false
@@ -191,27 +222,33 @@ export default {
       this.getRobotDetail(id)
     },
     // 获取卫星下属钉钉机器人
-    getRobotDetail (satelliteId) {
+    getRobotDetail(satelliteId) {
       vm.isLoading = true
-      satelliteModel.getSatelliteRobotInfo({ satelliteId }).then(res => {
-        const { data: { info } } = res
-        if (res.status === 200) vm.robotData = info
-      }).finally(() => {
-        vm.isVisible = true
-        vm.isLoading = false
-      })
+      satelliteModel
+        .getSatelliteRobotInfo({ satelliteId })
+        .then((res) => {
+          const {
+            data: { info },
+          } = res
+          if (res.status === 200) {
+            vm.robotData = info
+            vm.isAddOrEdit = true
+          }
+        })
+        .finally(() => {
+          // vm.isVisible = true
+          vm.isLoading = false
+        })
     },
-    satelliteAsRobotFun (params = []) {
+    satelliteAsRobotFun(params = []) {
       vm.robotIdList = params
     },
     // 保存基本配置信息
-    saveEditSaveSatelliteFun () {
+    saveEditSaveSatelliteFun() {
       // 新增或修改
-      satelliteModel.addOrUpdateSatellite(vm.form).then(res => {
+      satelliteModel.addOrUpdateSatellite(vm.form).then((res) => {
         const {
-          data: {
-            status
-          }
+          data: { status },
         } = res
         if (status) {
           vm.isVisible = false
@@ -221,26 +258,27 @@ export default {
       // 卫星关联机器人
     },
     // 启用禁用
-    onChangeStatus (status) {
+    onChangeStatus(status) {
       const satelliteIds = vm.satelliteIds
       if (satelliteIds.length < 1) {
         vm.$message.warning('请至少选择一项进行操作!')
         return
       }
-      satelliteModel.toggleSatelliteStatus({
-        satelliteIds,
-        status
-      }).then(res => {
-        if (res.status) {
-          vm.satelliteIds = ''
-          vm.$message.success('成功')
-          vm.cancelCurrentFun()
-          vm.getData()
-        }
-      })
+      satelliteModel
+        .toggleSatelliteStatus({
+          satelliteIds,
+          status,
+        })
+        .then((res) => {
+          if (res.status) {
+            vm.satelliteIds = ''
+            vm.$message.success('状态修改成功')
+            vm.getData(vm.query)
+          }
+        })
     },
     // 启用
-    enableFun (params) {
+    enableFun(params) {
       this.onChangeStatus(true)
     },
     //关闭对话框
@@ -248,18 +286,15 @@ export default {
       vm.isVisible = false
     },
     // 禁用
-    unEnableFun (params) {
+    unEnableFun(params) {
       this.onChangeStatus(false)
     },
-    changeFun (params) {
-      const {
-        status,
-        id
-      } = params
+    changeFun(params) {
+      const { status, id } = params
       vm.satelliteIds = id
       this.onChangeStatus(!status)
     },
-    delFun () {
+    delFun() {
       const satelliteIds = vm.satelliteIds
       if (satelliteIds.length < 1) {
         this.$message.warning('请至少选择一项进行操作!')
@@ -268,26 +303,34 @@ export default {
       vm.$confirm('此操作将删除该卫星, 是否继续?', '提示', {
         confirmButtonText: '确定',
         cancelButtonText: '取消',
-        type: 'warning'
-      }).then(() => {
-        satelliteModel.delSatellite({ satelliteIds }).then(res => {
-          if (res.status) {
-            vm.satelliteIds = ''
-            vm.$message.success('成功')
-            vm.cancelCurrentFun()
-            vm.getData()
-          }
-        })
-      }).catch(() => {
+        type: 'warning',
       })
-    }
-  }
+        .then(() => {
+          satelliteModel.delSatellite({ satelliteIds }).then((res) => {
+            if (res.status) {
+              vm.satelliteIds = ''
+              vm.$message.success('成功')
+              vm.getData()
+            }
+          })
+        })
+        .catch(() => {})
+    },
+    changeLayoutFun(params) {
+      const { status } = params
+      vm.form = {}
+      vm.robotData = []
+      this.isAddOrEdit = status
+    },
+    backToList() {
+      this.isAddOrEdit = false
+    },
+  },
 }
 </script>
 
-<style>
+<style lang="scss">
 .satellite-main {
-  padding: 20px;
-  background-color: #FFFFFF;
+  background-color: #ffffff;
 }
 </style>
