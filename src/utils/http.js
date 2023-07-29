@@ -21,9 +21,6 @@ let instance = axios.create({
  * 请求拦截器
  */
 instance.interceptors.request.use(async config => {
-  /* 请求时标明自身来源 */
-  config.headers.SystemTag = 'SatManager'
-
   /* 调用运管平台接口，携带对应token */
   let token = auth.getToken()
   if (token) {
@@ -32,7 +29,6 @@ instance.interceptors.request.use(async config => {
 
   /* 调用数据平台接口,则先请求数据平台token */
   if (config.url.includes(globalVariable.baseUrl.dataPlatform)) {
-    delete config.headers.SystemTag
     let promise = await UserModel.getPlatformToken()
     if (promise.data.status) {
       token = promise.data.info
@@ -60,7 +56,6 @@ instance.interceptors.response.use(
     if (res.config.url.includes(globalVariable.baseUrl.dataPlatform)) {
       return res
     }
-
     /* 运管系统请求响应根据返回信息进行处理 */
     if (res.status === 200) {
       return handleSuccessResponse(res)
@@ -103,7 +98,7 @@ const handleResponseError = (status, other = '') => {
  */
 const handleSuccessResponse = (res) => {
   let data = res.data
-  if (data instanceof String) {
+  if (typeof data === 'string') {
     data = JSON.parse(data)
   }
   let {
