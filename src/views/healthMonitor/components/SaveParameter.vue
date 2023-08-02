@@ -268,7 +268,7 @@ export default {
   },
   computed: {
     ...mapState({
-      satellite: (state) => state.commonState.satellite,
+      satellite: (state) => state.paramQuery.satellite,
     }),
   },
 }

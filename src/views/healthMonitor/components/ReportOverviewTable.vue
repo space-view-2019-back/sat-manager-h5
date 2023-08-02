@@ -37,7 +37,13 @@
       <vxe-column title="操作" field="age">
         <template #default="{ row }">
           <div>
-            <el-button type="text" @click="showEdit(row)">编辑</el-button>
+            <el-button
+              type="text"
+              v-if="row.createUserId == store.state.user.id"
+              @click="showEdit(row)"
+            >
+              编辑
+            </el-button>
             <el-button type="text" @click="showTableInfo(row)" style="margin-right: 10px">
               详情
             </el-button>
@@ -49,6 +55,7 @@
               icon-color="red"
               title="确定删除?"
               @confirm="removeParamReport(row)"
+              v-if="row.createUserId == store.state.user.id"
             >
               <el-button slot="reference" type="text">
                 <span style="color: red">删除</span>
@@ -65,6 +72,7 @@
 import { mapState } from 'vuex'
 import monitor from 'api/sat-basic/monitor'
 import { visibleRanges } from './config'
+import store from 'store/store'
 
 export default {
   props: {
@@ -89,6 +97,7 @@ export default {
     return {
       visibleRanges,
       tableData: [],
+      store,
     }
   },
   methods: {

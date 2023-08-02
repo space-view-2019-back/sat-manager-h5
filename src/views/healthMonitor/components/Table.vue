@@ -6,6 +6,7 @@
       :merge-cells="mergeCells"
       :height="getTableHeight"
       :loading="loading"
+      @scroll="onScroll"
     >
       <!-- 参数名称 -->
       <template #parameterName="{ row, column }">
@@ -422,8 +423,12 @@ export default {
       this.setClassName()
       this.loading = false
     },
+    onScroll() {
+      this.setClassName()
+    },
     setClassName() {
-      setTimeout(() => {
+      clearTimeout(this.setClassNameTimer)
+      this.setClassNameTimer = setTimeout(() => {
         function setValueList(data, value) {
           data.forEach((node) => {
             node.parentNode.style.maxHeight = value

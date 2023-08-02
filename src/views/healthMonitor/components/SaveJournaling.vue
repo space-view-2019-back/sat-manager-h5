@@ -61,6 +61,7 @@
             filterable
             remote
             reserve-keyword
+            collapse-tags
             placeholder="请选择"
             :loading="loading"
           >
@@ -125,6 +126,13 @@ export default {
     },
   },
   data() {
+    const checkUsers = (rule, value, callback) => {
+      if (!value) {
+        callback(new Error('请选择指定人'))
+      } else {
+        callback()
+      }
+    }
     return {
       // 可见范围
       visibleRanges,
@@ -147,7 +155,7 @@ export default {
         reportName: [{ required: true, message: '请输入报表名称', trigger: 'blur' }],
         roleGroup: [{ required: true, message: '请选择专业组', trigger: 'blur' }],
         permissionType: [{ required: true, message: '请选择可见范围', trigger: 'blur' }],
-        users: [{ required: true, message: '请选择指定人', trigger: 'blur' }],
+        users: [{  required: true,validator: checkUsers, message: '请选择指定人', trigger: 'blur' }],
         groups: [{ required: true, message: '请选择指定组', trigger: 'blur' }],
       },
       // 配置类型
@@ -187,42 +195,47 @@ export default {
       this.title = this.formData.id ? '编辑' : '保存'
     },
     async saveTable() {
-      const { roleGroup, reportName, permissionType, groups, users, id, timeType } =
-        this.formData
-      const query = {
-        satelliteId: this.satellite.id,
-        id: id || null,
-        roleGroup,
-        reportName,
-        permissionType,
-        queryInfo: id ? this.formData.queryInfo : this.search,
-        totalDetailList: this.tableDataSaveData,
-      }
-      if (permissionType === 3) {
-        query.permissionInfo = groups.join(',')
-      }
-      if (permissionType === 4) {
-        query.permissionInfo = users.join(',')
-      }
-      try {
-        const res = await monitor.saveOrUpdateReport(query)
-        if (res.data.status) {
-          this.$message.success('保存成功!')
-          this.clearData()
-          this.isSaveDialog = false
-          if (this.title === '编辑') {
-            this.$EventBus.$emit('renovate')
-          }
+      this.$refs['ruleForm'].validate(async (valid) => {
+        if (!valid) {
+          return false
         }
-      } catch (error) {
-        this.$message.error('保存失败')
-      }
+        const { roleGroup, reportName, permissionType, groups, users, id, timeType } =
+          this.formData
+        const query = {
+          satelliteId: this.satellite.id,
+          id: id || null,
+          roleGroup,
+          reportName,
+          permissionType,
+          queryInfo: id ? this.formData.queryInfo : this.search,
+          totalDetailList: this.tableDataSaveData,
+        }
+        if (permissionType === 3) {
+          query.permissionInfo = groups.join(',')
+        }
+        if (permissionType === 4) {
+          query.permissionInfo = users.join(',')
+        }
+        try {
+          const res = await monitor.saveOrUpdateReport(query)
+          if (res.data.status) {
+            this.$message.success('保存成功!')
+            this.clearData()
+            this.isSaveDialog = false
+            if (this.title === '编辑') {
+              this.$EventBus.$emit('renovate')
+            }
+          }
+        } catch (error) {
+          this.$message.error('保存失败')
+        }
+      })
     },
     setForm(data) {
       try {
         this.formData.permissionType = data.permissionType
         this.formData.reportName = data.reportName
-        this.formData.roleGroup = data.roleGroup
+        this.formData.roleGroup = Number(data.roleGroup)
         this.formData.id = data.id
         if (data.reportCondition) {
           this.formData.queryInfo = JSON.parse(data.reportCondition)
@@ -230,7 +243,7 @@ export default {
         if (this.formData.permissionType === 3) {
           this.formData.groups = data.permissionInfo.split(',')
         }
-        if (this.formData.permissionType === 4) {
+        if (this.formData.permissionType === 4 && data.permissionInfo) {
           this.formData.users = data.permissionInfo.split(',')
         }
       } catch (error) {
