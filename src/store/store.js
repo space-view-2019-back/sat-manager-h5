@@ -18,6 +18,7 @@ import dataManagement from './modules/dataManagement'
 import flowManagement from './modules/flowManagement'
 import instructionManagement from './modules/instructionManagement'
 import dataQuery from './modules/dataQuery'
+import healthMonitor from './modules/healthMonitor'
 
 Vue.use(Vuex)
 
@@ -40,6 +41,7 @@ export default new Vuex.Store({
     flowManagement,
     instructionManagement,
     dataQuery,
+    healthMonitor,
   },
   getters,
 })

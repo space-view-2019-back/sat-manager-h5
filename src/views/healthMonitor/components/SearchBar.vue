@@ -84,7 +84,7 @@
           <el-button
             type="primary"
             icon="el-icon-s-grid"
-            :loading="loading.table"
+            :loading="tableLoading"
             size="small"
             @click="paramTableQuery"
           >
@@ -94,7 +94,6 @@
             type="primary"
             icon="el-icon-s-data"
             size="small"
-            :loading="loading.chart"
             @click="showReportOverview"
           >
             报表总览
@@ -152,11 +151,6 @@ export default {
         paramList: [],
         orbitCycle: 1,
       },
-      loading: {
-        table: false,
-        chart: false,
-        export: false,
-      },
     }
   },
   mounted() {
@@ -208,28 +202,21 @@ export default {
           totalType: item.totalType,
           paramId: item.id,
           validInfo: `${item.min},${item.max}`,
-          joinParamList: item.paramList
-            .map((node) => {
-              const {
-                paramId,
-                totalType,
-                validInfo,
-                validInfoMax,
-                validInfoMin,
-                procId,
-              } = node
+          joinParamList: item.paramList.map((node) => {
+            const { paramId, totalType, validInfo, validInfoMax, validInfoMin, procId } =
+              node
 
-              let valid = ''
-              if (validInfoMin || validInfoMax) {
-                valid = `${validInfoMin},${validInfoMax}`
-              }
+            let valid = ''
+            if (validInfoMin || validInfoMax) {
+              valid = `${validInfoMin},${validInfoMax}`
+            }
 
-              return {
-                totalType: procId == 77 ? totalType : 1,
-                validInfo: procId == 77 ? validInfo : valid,
-                paramId,
-              }
-            })
+            return {
+              totalType: procId == 77 ? totalType : 1,
+              validInfo: procId == 77 ? validInfo : valid,
+              paramId,
+            }
+          }),
         }
         // item.totalType != 1 ? (data.validInfo = '') : ''
         return data
@@ -343,12 +330,14 @@ export default {
       if (!['table', 'chart', 'export'].includes(type)) {
         return
       }
-      this.loading[type] = status
+      store.commit('healthMonitor/SET_TABLE_LOADING', status)
     },
   },
   computed: {
     ...mapState({
       satellite: (state) => state.paramQuery.satellite,
+      tableLoading: (state) => state.healthMonitor.tableLoading,
+      chartLoading: (state) => state.healthMonitor.chartLoading,
     }),
   },
   watch: {

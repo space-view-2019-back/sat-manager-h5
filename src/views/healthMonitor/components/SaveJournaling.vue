@@ -109,6 +109,8 @@
 <script>
 import monitor from 'api/sat-basic/monitor'
 import { visibleRanges } from './config'
+import store from 'store/store'
+import { mapState } from 'vuex'
 
 export default {
   props: {
@@ -127,7 +129,7 @@ export default {
   },
   data() {
     const checkUsers = (rule, value, callback) => {
-      if (!value) {
+      if (Array.isArray(value) && !value.length) {
         callback(new Error('请选择指定人'))
       } else {
         callback()
@@ -155,7 +157,14 @@ export default {
         reportName: [{ required: true, message: '请输入报表名称', trigger: 'blur' }],
         roleGroup: [{ required: true, message: '请选择专业组', trigger: 'blur' }],
         permissionType: [{ required: true, message: '请选择可见范围', trigger: 'blur' }],
-        users: [{  required: true,validator: checkUsers, message: '请选择指定人', trigger: 'blur' }],
+        users: [
+          {
+            required: true,
+            validator: checkUsers,
+            message: '请选择指定人',
+            trigger: 'blur',
+          },
+        ],
         groups: [{ required: true, message: '请选择指定组', trigger: 'blur' }],
       },
       // 配置类型
@@ -191,6 +200,7 @@ export default {
       }
     },
     showSaveDialog() {
+      if (this.tableLoading) return
       this.isSaveDialog = true
       this.title = this.formData.id ? '编辑' : '保存'
     },
@@ -283,6 +293,11 @@ export default {
         // this.isSave = true
       })
     })
+  },
+  computed: {
+    ...mapState({
+      tableLoading: (state) => state.healthMonitor.tableLoading,
+    }),
   },
   beforeDestroy() {
     this.$EventBus.$off('monitorQueryList')

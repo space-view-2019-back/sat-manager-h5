@@ -5,7 +5,7 @@
       v-bind="tableOptions"
       :merge-cells="mergeCells"
       :height="getTableHeight"
-      :loading="loading"
+      :loading="tableLoading"
       @scroll="onScroll"
     >
       <!-- 参数名称 -->
@@ -131,6 +131,8 @@ import EditText from './EditText'
 import Charts from './Charts.vue'
 import { typeConfig, menu } from './config'
 import ParamQueryChart from 'views/paramQuery/components/ParamQueryChart.vue'
+import store from 'store/store'
+import { mapState } from 'vuex'
 
 export default {
   mixins: [heightMinix],
@@ -151,7 +153,6 @@ export default {
       onePadding: 0,
       paramIdMapping: {},
       reportInfo: {},
-      loading: false,
       tableOptions: {
         border: true,
         resizable: true,
@@ -289,7 +290,7 @@ export default {
       return [errorParameter, errorVerdict, ...errorAnalysis]
     },
     async getList(query) {
-      this.loading = true
+      store.commit('healthMonitor/SET_TABLE_LOADING', true)
       this.reportInfo = {}
       const res = await monitor.queryReportDetail(query)
       if (res.data.status) {
@@ -323,7 +324,7 @@ export default {
       })
     },
     async getTableInfo(reportId) {
-      this.loading = true
+      store.commit('healthMonitor/SET_TABLE_LOADING', true)
       const res = await monitor.getReportDetail({ reportId })
       if (res.data.status) {
         this.setData(res.data.info)
@@ -421,7 +422,7 @@ export default {
       })
 
       this.setClassName()
-      this.loading = false
+      store.commit('healthMonitor/SET_TABLE_LOADING', false)
     },
     onScroll() {
       this.setClassName()
@@ -448,6 +449,9 @@ export default {
     },
   },
   computed: {
+    ...mapState({
+      tableLoading: (state) => state.healthMonitor.tableLoading,
+    }),
     getTableHeight() {
       const height = document.querySelector('.search-bar-container')?.clientHeight || 60
       const total = this.tableOptions.data.length
