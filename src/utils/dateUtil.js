@@ -154,10 +154,12 @@ export default {
   /**
    * 获取星期几
    */
-  getDayOfWeek (date) {
-    const weekArray = ['日', '一', '二', '三', '四', '五', '六']
-    const day = new Date(date || null).getDay()
-    return '星期' + weekArray[day]
+  getDayOfWeek (inputDate) {
+    const currentDate = inputDate ? new Date(inputDate) : new Date();
+    const daysOfWeek = ['日', '一', '二', '三', '四', '五', '六'];
+    const dayIndex = currentDate.getDay();
+    const dayName = '星期' + daysOfWeek[dayIndex];
+    return dayName;
   },
   /**
    * （仅比较两个日期的时间部分）开始日期时间是否早于结束日期时间
