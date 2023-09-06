@@ -14,7 +14,7 @@
     <GridItem
       ref="layoutItem"
       v-for="(item, index) in subscribedUserConfig[packageName]"
-      :key="item.name"
+      :key="index"
       :h="paramChartGridOpts[index].h"
       :i="paramChartGridOpts[index].i"
       :maxH=20
@@ -24,8 +24,7 @@
       :w="paramChartGridOpts[index].w"
       :x="paramChartGridOpts[index].x"
       :y="paramChartGridOpts[index].y"
-      @resized="updateChartSize"
-      @container-resized="containerResizedEvent"
+      drag-ignore-from=".no-drag"
     >
       <SingleParamChart
         :ref="`${index}_ParamChart`"

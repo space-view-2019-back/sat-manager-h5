@@ -1,21 +1,21 @@
 <template>
   <div>
     <!-- 星座遥测包选择头 -->
-    <page-header
-      @onPageHeaderHeightChange="onPageHeaderHeightChange"
-    />
+    <page-header @onPageHeaderHeightChange="onPageHeaderHeightChange" />
 
     <div
       v-if="satellite"
-      :class="{'is-open': isOpen, 'table-close': tableIsOpen}"
-      class="display-container">
+      :class="{ 'is-open': isOpen, 'table-close': tableIsOpen }"
+      class="display-container"
+    >
       <!-- 遥测数据Table -->
       <div class="left-container" :style="checkStyle">
         <template>
           <el-tooltip
             :content="isOpen ? '展开曲线栏' : '关闭曲线栏'"
             effect="dark"
-            placement="top-end">
+            placement="top-end"
+          >
             <el-button
               :icon="isOpen ? 'el-icon-d-arrow-left' : 'el-icon-d-arrow-right'"
               class="change-width"
@@ -23,15 +23,15 @@
               @click="isOpen = !isOpen"
             />
           </el-tooltip>
-
           <package-tabs
             v-if="selectedPkgNamesInTab.length > 0"
             :is-fixed="false"
             :selected-pkg-names-in-tab="pkgArr"
             :value="tableValue"
             @onTabChange="onTabChange"
-            @removeTab="removeTab">
-            <template slot-scope="{packageName, id}">
+            @removeTab="removeTab"
+          >
+            <template slot-scope="{ packageName, id }">
               <param-data-table
                 v-if="isShowParamDataTable(packageName)"
                 :ref="'paramDataTable' + tableId"
@@ -41,6 +41,7 @@
                 class="table-container"
                 @sendWSMessage="sendWSMessage"
                 @viewChartTab="viewChartTab"
+                @setCrossPkgParam="setCrossPkgParam"
                 :style="checkStyle"
               />
             </template>
@@ -48,6 +49,7 @@
 
           <param-data-table
             v-else
+            @setCrossPkgParam="setCrossPkgParam"
             class="table-container"
           />
         </template>
@@ -60,7 +62,8 @@
           v-if="pageNameChartTabs.length !== 0"
           :content="tableIsOpen ? '展开表格' : '关闭表格'"
           effect="dark"
-          placement="top-end">
+          placement="top-end"
+        >
           <el-button
             :icon="tableIsOpen ? 'el-icon-d-arrow-right' : 'el-icon-d-arrow-left'"
             class="change-width"
@@ -70,9 +73,7 @@
         </el-tooltip>
 
         <div class="chart-container" :style="checkStyle">
-          <div
-            v-if="!pageNameChartTabs.length"
-            class="chart-container__no-subscribe">
+          <div v-if="!pageNameChartTabs.length" class="chart-container__no-subscribe">
             <!-- TODO 更新无订阅参数时的样式 -->
             <el-image :src="url" fit="scale-down" width="40%"></el-image>
             <span class="no-image">暂无订阅参数</span>
@@ -83,10 +84,14 @@
             :is-fixed="true"
             :selected-pkg-names-in-tab="pageNameChartTabs"
             :value="chartValue"
-            @removeTab="removeChartTab">
-            <template slot-scope="{packageName}">
+            @removeTab="removeChartTab"
+          >
+            <template slot-scope="{ packageName }">
               <template v-if="subscribedUserConfig[packageName].length > 0">
-                <grid-chart :layout-col-num="tableIsOpen ? 12 : 1" :packageName="packageName"/>
+                <grid-chart
+                  :layout-col-num="tableIsOpen ? 12 : 1"
+                  :packageName="packageName"
+                />
               </template>
               <template v-else>
                 <div class="chart-container__no-subscribe">
@@ -124,9 +129,9 @@ export default {
     ParamDataTable,
     PackageTabs,
     GridChart,
-    WebSocket
+    WebSocket,
   },
-  data () {
+  data() {
     return {
       paramChartGridOpts: [],
       layoutRowHeight: 40,
@@ -138,11 +143,11 @@ export default {
       chartValue: '0',
       tableValue: '1',
       tableId: '',
-      pageHeight: 0
+      pageHeight: 0,
     }
   },
   watch: {
-    pkgArr (newData) {
+    pkgArr(newData) {
       // 全选反选时正常显示table
       if (newData.length === 1 || (newData.length > 1 && !this.activeTab)) {
         this.tableValue = newData[0]?.name.toString()
@@ -152,11 +157,11 @@ export default {
         store.commit('realTimeDisplay/SET_ACTIVE_TAB', null)
       }
     },
-    pageNameChartTabs (newData) {
+    pageNameChartTabs(newData) {
       if (newData.length > 0) this.chartValue = newData[0]?.name.toString()
-    }
+    },
   },
-  mounted () {
+  mounted() {
     this.$EventBus.$on('changeWssData', async () => {
       this.$refs['paramDataTable' + this.tableId]?.changeWSSubscribedParam()
     })
@@ -167,7 +172,7 @@ export default {
     // 通过直接修改卫星分类修改tab显示问题
     this.$EventBus.$on('changeTab', async (newData = []) => {
       if (newData.length > 0) {
-        const ids = newData.map(item => item.name)
+        const ids = newData.map((item) => item.name)
         // 判断关闭的是否当前显示页面
         const isNowShow = ids.includes(this.activeTab)
         if (!isNowShow) {
@@ -177,48 +182,92 @@ export default {
       }
     })
   },
-  beforeDestroy () {
+  beforeDestroy() {
     store.commit('realTimeDisplay/SET_ACTIVE_TAB', null)
     this.$EventBus.$off('changeWssData')
     this.$EventBus.$off('refreshActive')
     this.$EventBus.$off('changeTab')
   },
   methods: {
+    /**
+     * 设置跨包查询参数
+     */
+    setCrossPkgParam(param) {
+      if (!param) return
+      let index = this.pkgArr.findIndex((i) => i.type && i.type === 'crossPkg')
+      if (index > -1) {
+        this.pkgArr[index].title = '跨包查询-' + param
+        this.tableValue = this.pkgArr[index].name
+        this.tableId = this.tableValue
+        store.commit('realTimeDisplay/SET_ACTIVE_TAB', this.tableValue)
+        return
+      }
+      let uuid = this.$fun.getUUID()
+      this.pkgArr.push({
+        title: '跨包查询-' + param,
+        name: uuid,
+        type: 'crossPkg',
+      })
+
+      store.commit('realTimeDisplay/SET_SELECTED_PKG_NAMES_IN_TAB', [
+        ...this.selectedPkgNamesInTab,
+        { name: this.selectedPkgNamesInTab.length || 1, title: '跨包查询-' + param },
+      ])
+
+      this.tableValue = uuid
+      this.tableId = this.tableValue
+      store.commit('realTimeDisplay/SET_ACTIVE_TAB', this.tableValue)
+      store.commit('realTimeDisplay/SET_PKG_ARR', this.pkgArr)
+    },
     // webSocket发生重连
     reconnectSocket() {
-      this.$EventBus.$emit('reconnectSocket');
+      this.$EventBus.$emit('reconnectSocket')
     },
-    customiseGrid () {
+    customiseGrid() {
       this.isCustomising = !this.isCustomising
       const parsedGridLayout = JSON.stringify(this.paramChartGridOpts)
       localStorage.setItem('paramChartGridOpts', parsedGridLayout)
     },
-    setChartSize (chartLayout) {
-      chartLayout.forEach(chart => {
+    setChartSize(chartLayout) {
+      chartLayout.forEach((chart) => {
         let height = chart.h * this.layoutRowHeight
         let width = (chart.w / this.layoutColNum) * document.body.offsetWidth
         this.chartSize.push({
           height,
-          width
+          width,
         })
       })
     },
-    updateChartSize (i, newH, newW, newHPx, newWPx) {
+    updateChartSize(i, newH, newW, newHPx, newWPx) {
       let refName = i + '_ParamChart'
       this.$refs[refName][0].resizeChart(newHPx, newWPx)
     },
-    removeTab (tabs, title, active) {
+    removeTab(tabs, title, active) {
+      // // 判断删除的是否是跨包查询参数
+      let index = this.pkgArr.findIndex((i) => i.title === title && i.type === 'crossPkg')
+      if (index > -1) {
+        store.commit('realTimeDisplay/SET_PKG_ARR', tabs)
+      }
       store.commit('realTimeDisplay/SET_SELECTED_PKG_NAMES_IN_TAB', tabs)
       store.commit('realTimeDisplay/SET_ACTIVE_TAB', active)
-      this.$EventBus.$emit('setSelectedPkgNames', tabs.map(e => e.title))
+      this.$EventBus.$emit(
+        'setSelectedPkgNames',
+        tabs.map((e) => e.title)
+      )
     },
-    removeChartTab (tabs, title) {
+    removeChartTab(tabs, title) {
       const data = cloneDeep(this.subscribedUserConfig)
       delete data[title]
       store.commit('realTimeDisplay/SET_CHART_CONFIG', data)
       store.commit('realTimeDisplay/SET_PAGE_CHART_TABS', tabs)
     },
-    onTabChange (tab) {
+    onTabChange(tab) {
+      if (this.pkgArr[tab.index].type && this.pkgArr[tab.index].type === 'crossPkg') {
+        this.tableValue = tab.name
+        this.tableId = tab.name
+        store.commit('realTimeDisplay/SET_ACTIVE_TAB', tab.name)
+        return
+      }
       if (this.tableId === tab.name) return
       this.tableId = tab.name
       this.tableValue = tab.name
@@ -227,46 +276,53 @@ export default {
     /**
      * 数据接收
      */
-    onWSMessage (e) {
+    onWSMessage(e) {
       this.$refs['paramDataTable' + this.tableId]?.handleWSMessage(e)
     },
     /**
      * 数据发送
      */
-    sendWSMessage (data) {
+    sendWSMessage(data) {
       this.$refs.webSocket.sendMessage(data)
     },
 
     // 显示曲线时切换对应到分组
-    viewChartTab (data) {
-      if ((data && data.name) && (this.chartValue !== data.name)) {
+    viewChartTab(data) {
+      if (data && data.name && this.chartValue !== data.name) {
         this.chartValue = data.name
       }
     },
-    onPageHeaderHeightChange (height) {
+    onPageHeaderHeightChange(height) {
       this.pageHeight = height
-    }
+    },
   },
   computed: {
     ...mapState({
-      isCollapse: state => state.sidebar.isCollapse,
-      satellite: state => state.realTimeDisplay.satellite,
-      activeTab: state => state.realTimeDisplay.activeTab
+      isCollapse: (state) => state.sidebar.isCollapse,
+      satellite: (state) => state.realTimeDisplay.satellite,
+      activeTab: (state) => state.realTimeDisplay.activeTab,
     }),
-    ...mapGetters(['selectedPkgNamesInTab', 'pageNameChartTabs', 'subscribedUserConfig', 'pkgArr', 'activeTab']),
-    isShowParamDataTable () {
+    ...mapGetters([
+      'selectedPkgNamesInTab',
+      'pageNameChartTabs',
+      'subscribedUserConfig',
+      'pkgArr',
+      'activeTab',
+    ]),
+    isShowParamDataTable() {
       return (packageName) => {
-        let needPackageName = this.pkgArr.filter(v => v.name === this.activeTab)[0]?.title
+        let needPackageName = this.pkgArr.filter((v) => v.name === this.activeTab)[0]
+          ?.title
         return needPackageName === packageName
       }
     },
-    checkStyle () {
+    checkStyle() {
       return {
         '--page-header-height': this.pageHeight + 'px',
-        '--collapse-width': this.isCollapse? '173px' : '0px'
+        '--collapse-width': this.isCollapse ? '173px' : '0px',
       }
-    }
-  }
+    },
+  },
 }
 </script>
 
@@ -332,10 +388,10 @@ export default {
 
   .left-container {
     width: calc(75vw - 215px + var(--collapse-width));
-    transition: width .5s;
+    transition: width 0.5s;
     position: relative;
     margin-top: 3px;
-    background-color: #FFFFFF;
+    background-color: #ffffff;
     height: calc(100vh - (100px + var(--page-header-height)));
 
     .change-width {
@@ -343,7 +399,7 @@ export default {
       right: 10px;
       top: 50%;
       font-size: 20px;
-      color: #C0C4CC;
+      color: #c0c4cc;
       z-index: 999;
     }
   }
@@ -351,12 +407,12 @@ export default {
   .table-container {
     border-radius: 3px;
     width: calc(75vw - 215px + var(--collapse-width));
-    transition: width .5s;
+    transition: width 0.5s;
     height: calc(100vh - (150px + var(--page-header-height)));
   }
 
   .chart-container__no-subscribe {
-    background-color: #F2F2F2;
+    background-color: #f2f2f2;
     height: 100%;
     display: flex;
     align-items: center;
@@ -372,14 +428,14 @@ export default {
       top: 50%;
       left: 10px;
       font-size: 20px;
-      color: #C0C4CC;
+      color: #c0c4cc;
       z-index: 999;
-      background-color: #FFFFFF;
+      background-color: #ffffff;
     }
 
     .chart-container {
       width: 25vw;
-      transition: width .5s;
+      transition: width 0.5s;
       height: calc(100vh - (100px + var(--page-header-height)));
       border: none;
       overflow-y: scroll;

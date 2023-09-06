@@ -118,8 +118,14 @@
       label="添加自定义指令"
       key="添加自定义指令"
     >
-      <el-form label-width="75px" size="medium">
-        <el-form-item label="指令类型:">
+      <el-form
+        ref="ruleForm"
+        :model="customIns"
+        :rules="rules"
+        label-width="85px"
+        size="medium"
+      >
+        <el-form-item label="指令类型:" prop="type">
           <el-select v-model="customIns.type">
             <el-option :key="1" label="直接指令" :value="1" />
             <el-option :key="2" label="间接指令" :value="2" />
@@ -127,7 +133,7 @@
             <el-option :key="4" label="程控数据块" :value="4" />
           </el-select>
         </el-form-item>
-        <el-form-item label="指令分组:">
+        <el-form-item label="指令分组:" prop="category">
           <el-select
             v-model="customIns.category"
             filterable
@@ -143,21 +149,21 @@
             ></el-option>
           </el-select>
         </el-form-item>
-        <el-form-item label="指令代号:">
+        <el-form-item label="指令代号:" prop="code">
           <el-input
             size="medium"
             placeholder="请输入指令代号，例如 C010"
             v-model="customIns.code"
           />
         </el-form-item>
-        <el-form-item label="指令名称:">
+        <el-form-item label="指令名称:" prop="name">
           <el-input
             size="medium"
             placeholder="请输入指令名称，例如 测控发射机开"
             v-model="customIns.name"
           />
         </el-form-item>
-        <el-form-item label="指令内容:">
+        <el-form-item label="指令内容:" prop="content">
           <el-input
             type="textarea"
             :rows="10"
@@ -231,7 +237,7 @@ export default {
   mixins: [authMixin],
   props: {
     satelliteId: {
-      type: Number,
+      type: String,
     },
     isShowInsContent: {
       type: Boolean,
@@ -307,6 +313,13 @@ export default {
         2: '间接指令',
         3: '程控指令块',
         4: '程控数据块',
+      },
+      rules: {
+        type: [{ required: true, message: '请选择指令类型', trigger: 'change' }],
+        category: [{ required: true, message: '请选择指令分组', trigger: 'change' }],
+        code: [{ required: true, message: '请输入指令代号', trigger: 'blur' }],
+        name: [{ required: true, message: '请输入指令名称', trigger: 'blur' }],
+        content: [{ required: true, message: '请输入指令内容', trigger: 'blur' }],
       },
     }
   },
@@ -406,26 +419,30 @@ export default {
     /**
      * 添加自定义指令
      */
-    async addInstruction() {
-      let insContent = this.customIns.content
-      insContent = insContent.replaceAll(/\s*/g, '')
-      if (insContent.length % 8 !== 0) {
-        this.$toastUtil.showErrorMessage('自定义指令长度错误')
-        return
-      }
+    addInstruction() {
+      this.$refs.ruleForm.validate(async (valid) => {
+        if (valid) {
+          let insContent = this.customIns.content
+          insContent = insContent.replaceAll(/\s*/g, '')
+          if (insContent.length % 8 !== 0) {
+            this.$toastUtil.showErrorMessage('自定义指令长度错误')
+            return
+          }
 
-      this.customIns.isDisable = false
-      this.customIns.satelliteId = this.satelliteId
-      this.customIns.content = insContent.toUpperCase()
-      this.customIns.code = this.customIns.code.toUpperCase()
-      let promise = await InstructionModel.addInstruction(this.customIns)
-      if (promise.data.status) {
-        this.$toastUtil.showSuccessMessage('系统指令添加成功!')
-        await this.getInstructionGroup(false)
-        this.$objectUtil.emptyObj(this.customIns)
-        this.initCategoryOptions()
-        this.customIns.type = 2
-      }
+          this.customIns.isDisable = false
+          this.customIns.satelliteId = this.satelliteId
+          this.customIns.content = insContent.toUpperCase()
+          this.customIns.code = this.customIns.code.toUpperCase()
+          let promise = await InstructionModel.addInstruction(this.customIns)
+          if (promise.data.status) {
+            this.$toastUtil.showSuccessMessage('系统指令添加成功!')
+            await this.getInstructionGroup(false)
+            this.$objectUtil.emptyObj(this.customIns)
+            this.initCategoryOptions()
+            this.customIns.type = 2
+          }
+        }
+      })
     },
     /**
      * 添加批量指令

@@ -1,7 +1,7 @@
 export const typeConfig = {
   1: '区间类',
   2: '计数类',
-  3: '状态类',
+  3: '状态类'
 }
 
 export const menu = {
@@ -11,22 +11,22 @@ export const menu = {
   MIN: '最小值',
   AVG: '平均值',
   STATUS_RATIO: '状态比率',
-  LAST_COUNT: '最后计数',
+  TOTAL_COUNT: '变化总计数',
   EXCEPTION_PARAM: '异常参数',
   RESULT: '结论',
-  EXCEPTION_RESULT: '异常结果分析',
+  EXCEPTION_RESULT: '异常结果分析'
 }
 
 export const visibleRanges = [
   {
     label: '私人可见',
     value: 1,
-    type: 'danger',
+    type: 'danger'
   },
   {
     label: '公开可见',
     value: 2,
-    type: 'success',
+    type: 'success'
   },
   // {
   //   label: '指定组可见',
@@ -36,6 +36,18 @@ export const visibleRanges = [
   {
     label: '指定人可见',
     value: 4,
-    type: 'warning',
+    type: 'warning'
+  }
+]
+
+// 配置类型
+export const configurationTypes = [
+  {
+    label: '单星配置',
+    value: 1
   },
+  {
+    label: '星座配置',
+    value: 2
+  }
 ]

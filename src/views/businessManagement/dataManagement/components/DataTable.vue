@@ -182,7 +182,7 @@ export default {
      * 打开数据处理配置页
      */
     openHandleDialog (row) {
-      let handleConfigs = cloneDeep(this.handleConfigs.filter(config => config.dataType.toString() === row.type.toString()))
+      let handleConfigs = cloneDeep(this.handleConfigs.filter(config => config.handleType.toString() === row.type.toString()))
 
       if (!handleConfigs.length) {
         this.$toastUtil.showErrorMessage('该数据文件无对应处理方式！')

@@ -1,6 +1,7 @@
 <template>
   <div ref="chartContainer" class="singleParamChart">
-    <div :class="`${''+ packageName + param.id}_ParamChart`"></div>
+    <i class="vue-draggable-handle el-icon-rank"></i>
+    <div class="no-drag" :class="`${''+ packageName + param.id}_ParamChart`"></div>
   </div>
 </template>
 
@@ -32,12 +33,14 @@ export default {
     return {
       chart: {
         obj: null
-      }
+      },
+      tableDataArr: []
     }
   },
   mounted () {
     this.initSingleParamChart()
     this.getHistoryData()
+    this.defRestore()
   },
   methods: {
     initHeight () {
@@ -104,7 +107,11 @@ export default {
             showSymbol: false,
             data: []
           }
-        ]
+        ],
+        grid: {
+          left: 10,
+          containLabel: true
+        }
       }
       let dom = document.getElementsByClassName(`${'' + this.packageName + this.param.id}_ParamChart`)[0]
       this.chart.obj = this.$echartsUtil.initEChart(dom, option)
@@ -130,11 +137,11 @@ export default {
       let promise = await ParamDataModel.query(this.satellite.id, [this.param.id], 2, 2
         , [this.currentTelemetryPlan.actualStartTime, this.$dateUtil.getCurrentTime()])
       let allData = promise.data.info
-      let tableDataArr = []
+      this.tableDataArr = []
       Object.keys(allData).forEach(satTime => {
-        tableDataArr.push([satTime, allData[satTime][0].paramValue])
+        this.tableDataArr.push([satTime, allData[satTime][0].paramValue])
       })
-      this.appendDataToChart(tableDataArr)
+      this.appendDataToChart(this.tableDataArr)
     },
     appendDataToChart (paramDataArr) {
       let currentSeries = this.chart.obj.getOption().series[0].data
@@ -147,6 +154,11 @@ export default {
       setTimeout(() => {
         this.chart.obj.resize()
       }, 300)
+    },
+    defRestore () {
+      this.chart.obj.on('restore', () => {
+        this.appendDataToChart(this.tableDataArr)
+      });
     }
   },
   computed: {
@@ -182,13 +194,19 @@ export default {
 <style lang="scss" rel="stylesheet/scss">
 .singleParamChart {
   width: 100%;
-  height: 100%;
+  height: calc(100% - 18px);
   border-radius: 3px;
   border: 1px solid #ebeef5;
   background-color: #FFF;
   color: #303133;
   flex-shrink: 0;
-
+  .vue-draggable-handle {
+    width: 18px;
+    height: 18px;
+    font-size: 18px;
+    border-radius: 50%;
+    margin-left: 10px;
+  }
   & > div {
     width: 100%;
     height: 310px;

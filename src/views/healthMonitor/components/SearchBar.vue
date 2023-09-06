@@ -16,7 +16,9 @@
             @after-enter="onParamSelectPopoverAfterEnter"
             @hide="onPopoverHide"
           >
-            <ParamSelect :satellite="satellite" ref="paramSelect" v-bind="$attrs" />
+            <div class="box">
+              <ParamSelect :satellite="satellite" ref="paramSelect" v-bind="$attrs" />
+            </div>
             <el-button slot="reference" size="small">参数选择</el-button>
           </el-popover>
         </el-form-item>
@@ -82,7 +84,7 @@
           <el-button
             type="primary"
             icon="el-icon-s-grid"
-            :loading="loading.table"
+            :loading="tableLoading"
             size="small"
             @click="paramTableQuery"
           >
@@ -92,7 +94,6 @@
             type="primary"
             icon="el-icon-s-data"
             size="small"
-            :loading="loading.chart"
             @click="showReportOverview"
           >
             报表总览
@@ -150,11 +151,6 @@ export default {
         paramList: [],
         orbitCycle: 1,
       },
-      loading: {
-        table: false,
-        chart: false,
-        export: false,
-      },
     }
   },
   mounted() {
@@ -206,25 +202,23 @@ export default {
           totalType: item.totalType,
           paramId: item.id,
           validInfo: `${item.min},${item.max}`,
-          joinParamList: item.paramList
-            .map((node) => {
-              const {
-                paramId,
-                totalType,
-                validInfo,
-                validInfoMax,
-                validInfoMin,
-                procId,
-              } = node
-              return {
-                totalType: procId == 77 ? totalType : 1,
-                validInfo: procId == 77 ? validInfo : `${validInfoMin},${validInfoMax}`,
-                paramId,
-              }
-            })
-            .filter((i) => i.validInfo),
+          joinParamList: item.paramList.map((node) => {
+            const { paramId, totalType, validInfo, validInfoMax, validInfoMin, procId } =
+              node
+
+            let valid = ''
+            if (validInfoMin || validInfoMax) {
+              valid = `${validInfoMin},${validInfoMax}`
+            }
+
+            return {
+              totalType: procId == 77 ? totalType : 1,
+              validInfo: procId == 77 ? validInfo : valid,
+              paramId,
+            }
+          }),
         }
-        item.totalType != 1 ? (data.validInfo = '') : ''
+        // item.totalType != 1 ? (data.validInfo = '') : ''
         return data
       })
 
@@ -336,12 +330,14 @@ export default {
       if (!['table', 'chart', 'export'].includes(type)) {
         return
       }
-      this.loading[type] = status
+      store.commit('healthMonitor/SET_TABLE_LOADING', status)
     },
   },
   computed: {
     ...mapState({
       satellite: (state) => state.paramQuery.satellite,
+      tableLoading: (state) => state.healthMonitor.tableLoading,
+      chartLoading: (state) => state.healthMonitor.chartLoading,
     }),
   },
   watch: {
@@ -367,9 +363,49 @@ export default {
 </script>
 <style rel="stylesheet/scss" lang="scss">
 .monitor-search-bar__popover-content {
-  height: 650px;
-  width: 1350px;
+  // height: 650px;
+  max-width: 70vw;
   overflow-x: auto;
+  .box {
+    overflow-x: scroll;
+    &::-webkit-scrollbar {
+      width: 10px;
+      height: 10px;
+    }
+
+    /* 显示滚动条 */
+    &::-webkit-scrollbar {
+      width: 10px;
+    }
+
+    /* 滚动条轨道 */
+    &::-webkit-scrollbar-track {
+      background-color: #f1f1f1;
+    }
+
+    /* 滚动条滑块 */
+    &::-webkit-scrollbar-thumb {
+      background-color: #c1c1c1;
+    }
+
+    /* 鼠标悬停在滚动条上时的样式 */
+    &::-webkit-scrollbar-thumb:hover {
+      background-color: #a8a8a8;
+    }
+
+    /* 滚动条上的三角形 */
+    &::-webkit-scrollbar-thumb::before {
+      content: '';
+      display: block;
+      width: 0;
+      height: 0;
+      border-style: solid;
+      border-width: 5px;
+      border-color: #555 transparent transparent transparent;
+      transform: rotate(45deg);
+      margin: 2px auto;
+    }
+  }
 }
 </style>
 

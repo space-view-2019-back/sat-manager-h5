@@ -270,6 +270,7 @@ export default {
         isShowInstructionInfo, accurateSatelliteTime)
       if (!promise.data.status) {
         this.$toastUtil.showMessage(`参数历史查询失败，原因：${promise.data.msg}`)
+        this.$EventBus.$emit('switchLoading', 'table', false)
         return
       }
       let data = promise.data.info

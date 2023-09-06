@@ -5,12 +5,13 @@
       v-bind="tableOptions"
       :merge-cells="mergeCells"
       :height="getTableHeight"
-      :loading="loading"
+      :loading="tableLoading"
+      @scroll="onScroll"
     >
       <!-- 参数名称 -->
       <template #parameterName="{ row, column }">
         <!-- 表体 -->
-        <div class="param-keys" :class="[row.TOTAL_TYPE[0]]">
+        <div class="param-keys" :class="[row.TOTAL_TYPE[0], typeConfig[row.totalType]]">
           <!-- 主键 -->
           <div class="major-key">
             <div>
@@ -88,6 +89,7 @@
             :type="row.footerName === 'EXCEPTION_PARAM' ? 'number' : 'string'"
             :footerData="row"
             :text="row[column.field]"
+            :reportInfo="reportInfo"
             @change="changeErrorText(row, column, $event)"
           />
         </div>
@@ -95,12 +97,18 @@
     </vxe-grid>
 
     <!-- 图表数据 -->
-    <el-dialog
-      width="50%"
-      class="chart-d"
-      :visible.sync="chartVisible"
-      :title="getParamName(search.paramId)"
-    >
+    <el-dialog width="50%" class="chart-d" :visible.sync="chartVisible" title="">
+      <template #title="{ close }">
+        <div class="chart-header">
+          <h4>
+            {{ getParamName(search.paramId) }}
+            <div class="loading" v-if="chartLoading">
+              <i class="el-icon-loading"></i>
+              加载中
+            </div>
+          </h4>
+        </div>
+      </template>
       <Charts
         :paramIdMapping="paramIdMapping"
         :satellite="satellite"
@@ -109,6 +117,7 @@
         :title="getParamName(search.paramId)"
         :chartVisible="chartVisible"
         :getParamName="getParamName"
+        @closeChartLoaded="chartLoading = false"
       />
     </el-dialog>
   </div>
@@ -122,6 +131,8 @@ import EditText from './EditText'
 import Charts from './Charts.vue'
 import { typeConfig, menu } from './config'
 import ParamQueryChart from 'views/paramQuery/components/ParamQueryChart.vue'
+import store from 'store/store'
+import { mapState } from 'vuex'
 
 export default {
   mixins: [heightMinix],
@@ -136,12 +147,12 @@ export default {
       menu,
       typeConfig,
       chartVisible: false,
+      chartLoading: false,
       chartData: {},
       verdictInfeedPadding: 0,
       onePadding: 0,
       paramIdMapping: {},
       reportInfo: {},
-      loading: false,
       tableOptions: {
         border: true,
         resizable: true,
@@ -170,10 +181,12 @@ export default {
     },
     /* 获取参数名称 */
     getParamName(id) {
-      if (!id) return
-      const [name, index] = this.paramIdMapping[id]?.split('@')
-      const value = this.packageNameBParamsMaps[name][index - 1]
-      return value.paraCode + '_' + value.paraName
+      try {
+        if (!id) return
+        const [name, index] = this.paramIdMapping[id]?.split('@')
+        const value = this.packageNameBParamsMaps[name][index - 1]
+        return value.paraCode + '_' + value.paraName
+      } catch (error) {}
     },
     /* 该更异常结论文本 */
     changeErrorText: globalFunction.debounce(async function (row, column, value) {
@@ -215,6 +228,7 @@ export default {
     showChart(row) {
       this.search.paramId = row.paramId
       this.chartData = row
+      this.chartLoading = true
       this.chartVisible = true
     },
 
@@ -276,7 +290,7 @@ export default {
       return [errorParameter, errorVerdict, ...errorAnalysis]
     },
     async getList(query) {
-      this.loading = true
+      store.commit('healthMonitor/SET_TABLE_LOADING', true)
       this.reportInfo = {}
       const res = await monitor.queryReportDetail(query)
       if (res.data.status) {
@@ -310,7 +324,7 @@ export default {
       })
     },
     async getTableInfo(reportId) {
-      this.loading = true
+      store.commit('healthMonitor/SET_TABLE_LOADING', true)
       const res = await monitor.getReportDetail({ reportId })
       if (res.data.status) {
         this.setData(res.data.info)
@@ -408,10 +422,14 @@ export default {
       })
 
       this.setClassName()
-      this.loading = false
+      store.commit('healthMonitor/SET_TABLE_LOADING', false)
+    },
+    onScroll() {
+      this.setClassName()
     },
     setClassName() {
-      setTimeout(() => {
+      clearTimeout(this.setClassNameTimer)
+      this.setClassNameTimer = setTimeout(() => {
         function setValueList(data, value) {
           data.forEach((node) => {
             node.parentNode.style.maxHeight = value
@@ -419,19 +437,21 @@ export default {
             node.parentNode.parentNode.style.height = value
           })
         }
+        setValueList(document.querySelectorAll('.value_list.MAX'), '40px')
+        setValueList(document.querySelectorAll('.value_list.MIN'), '40px')
+        setValueList(document.querySelectorAll('.value_list.AVG'), '40px')
 
         setValueList(document.querySelectorAll('.LAST_COUNT'), '80px')
         setValueList(document.querySelectorAll('.STATUS_RATIO'), '80px')
 
-        setValueList(document.querySelectorAll('.param-keys.MAX'), '120')
-
-        setValueList(document.querySelectorAll('.value_list.MAX'), '40px')
-        setValueList(document.querySelectorAll('.value_list.MIN'), '40px')
-        setValueList(document.querySelectorAll('.value_list.AVG'), '40px')
+        setValueList(document.querySelectorAll('.param-keys.MAX'), '120px')
       }, 50)
     },
   },
   computed: {
+    ...mapState({
+      tableLoading: (state) => state.healthMonitor.tableLoading,
+    }),
     getTableHeight() {
       const height = document.querySelector('.search-bar-container')?.clientHeight || 60
       const total = this.tableOptions.data.length
@@ -519,11 +539,36 @@ export default {
   text-align: center;
 }
 
+::v-deep .chart-header {
+  h4 {
+    display: flex;
+    font-size: 18px;
+    .loading {
+      display: flex;
+      align-items: center;
+      color: #3390ff;
+      font-size: 14px;
+    }
+
+    i {
+      margin-left: 20px;
+      margin-right: 10px;
+      color: #3390ff;
+      font-size: 16px;
+    }
+  }
+}
+
 ::v-deep tr td {
   &:nth-child(1) {
     height: 100%;
     .vxe-cell {
-      height: 80%;
+      overflow-y: scroll !important;
+      &::-webkit-scrollbar {
+        width: 0;
+        height: 0;
+      }
+      // height: 80%;
       // max-height: 80% !important;
       .param-keys {
         height: 100%;

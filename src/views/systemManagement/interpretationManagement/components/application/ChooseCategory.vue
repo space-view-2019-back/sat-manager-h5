@@ -26,7 +26,7 @@
           v-if="satellite"
           :flowMainData="flowMainData"
           v-bind="$attrs"
-          :satelliteId="Number(satellite.id)"
+          :satelliteId="String(satellite.id)"
         />
       </div>
       <!-- 参数判读报警 -->

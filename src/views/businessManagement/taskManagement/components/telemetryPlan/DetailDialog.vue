@@ -43,7 +43,7 @@
       <instruction-picker
         ref="instructionPickerRef"
         v-if="satellite"
-        :satelliteId="Number(satellite.id)"
+        :satelliteId="String(satellite.id)"
         :isShowInsContent="true"
         :tableHeight="getInstructionPickerHeight"
         @onInsSelected="onInsSelected"
@@ -147,7 +147,13 @@ export default {
     },
     async getPlanInstructions () {
       let promise = await TelemetryPlanModel.getTelemetryPlanIns(this.plan.id)
-      this.insList = promise.data.info
+      this.insList = this.replaceSpaceAndWrap(promise.data.info || [])
+    },
+    replaceSpaceAndWrap (arr) {
+      arr.forEach(item => {
+        item.content = item.content.replace(/[ ]|[\r\n]/g,"");
+      })
+      return arr
     },
     /**
      * 指令批量添加

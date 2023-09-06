@@ -23,7 +23,7 @@
 
     <plan-select-page
       ref="planSelectPage"
-      :satelliteId="Number(satellite.id)"
+      :satelliteId="String(satellite.id)"
       :missionType="1"
       :can-select-passed="false"
       @onPlanSelected="onPlanSelected"/>

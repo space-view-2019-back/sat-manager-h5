@@ -143,7 +143,7 @@
     <plan-select-page
       ref="PlanSelectPage"
       :missionType="1"
-      :satelliteId="satellite && Number(satellite.id)"
+      :satelliteId="satellite && String(satellite.id)"
       :can-select-passed="false"
       @onPlanSelected="onPlanSelected"/>
   </el-dialog>

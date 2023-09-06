@@ -17,7 +17,7 @@
               v-for="item in professionalGroup"
               :key="item.value"
               :label="item.label"
-              :value="item.value"
+              :value="Number(item.value)"
             ></el-option>
           </el-select>
         </el-form-item>
@@ -59,6 +59,7 @@
             v-model="formData.appointor"
             multiple
             filterable
+            collapse-tags
             placeholder="请选择"
           >
             <el-option
@@ -128,10 +129,8 @@ export default {
         appointor: '',
       },
       rules: {
-        configName: [{ required: true, message: '请选择专业组', trigger: 'blur' }],
-        professionalGroup: [
-          { required: true, message: '请输入配置名称', trigger: 'blur' },
-        ],
+        configName: [{ required: true, message: '请输入配置名称', trigger: 'blur' }],
+        professionalGroup: [{ required: true, message: '请选择专业组', trigger: 'blur' }],
         configurationType: [
           { required: true, message: '请选择配置类型', trigger: 'blur' },
         ],
@@ -221,7 +220,7 @@ export default {
       }
     },
     setFormData(config) {
-      this.formData.professionalGroup = config.roleGroup
+      this.formData.professionalGroup = Number(config.roleGroup)
       this.formData.configName = config.conditionName
       this.formData.configurationType = config.conditionType
       this.formData.id = config.id
@@ -239,12 +238,13 @@ export default {
       this.title = '保存'
       this.queryParams = queryParams
       this.isSaveDataDialog = true
-      if (config) {
-        this.title = '更新'
-        this.setFormData(config)
-      } else {
-        this.reset()
-      }
+      this.reset()
+      // if (config) {
+      //   this.title = '更新'
+      //   this.setFormData(config)
+      // } else {
+      //   this.reset()
+      // }
     })
     this.$EventBus.$on('showEditParameterDialog', (config) => {
       this.title = '更新'
@@ -268,7 +268,7 @@ export default {
   },
   computed: {
     ...mapState({
-      satellite: (state) => state.commonState.satellite,
+      satellite: (state) => state.paramQuery.satellite,
     }),
   },
 }

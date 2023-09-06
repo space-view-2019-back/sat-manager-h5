@@ -198,7 +198,12 @@ export default {
     async getUserMessage(msgType) {
       let promise = await UserModel.getUserMessage(msgType)
       if (promise?.data?.status) {
-        this.keyInformations = promise.data.info
+        this.keyInformations = promise.data.info.filter((e) => {
+          // 异常信息过滤掉message包含NH001-NH004的项
+          if (!/NH001|NH002|NH003|NH004/.test(e.message)) {
+            return true
+          }
+        })
       }
     },
     /**

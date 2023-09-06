@@ -1,4 +1,4 @@
-@import "./element-ui.scss";
+@import './element-ui.scss';
 
 /* 站酷高端黑 */
 @font-face {
@@ -20,62 +20,97 @@ body,
   width: 100vw;
   height: 100vh;
   font-size: 14px;
-  font-family: Helvetica Neue, Helvetica, PingFang SC, Hiragino Sans GB,
-  Microsoft YaHei, Arial, sans-serif !important;
+  font-family: Helvetica Neue, Helvetica, PingFang SC, Hiragino Sans GB, Microsoft YaHei,
+    Arial, sans-serif !important;
   line-height: 1.666;
 }
 
-body, dd, dl, dt, h1, h2, h3, h4, h5, h6, li, ol, p, table, td, th, ul {
+body,
+dd,
+dl,
+dt,
+h1,
+h2,
+h3,
+h4,
+h5,
+h6,
+li,
+ol,
+p,
+table,
+td,
+th,
+ul {
   margin: 0;
-  padding: 0
+  padding: 0;
 }
 
-img, table, td, th {
-  border: 0
+img,
+table,
+td,
+th {
+  border: 0;
 }
 
-em, i, th {
+em,
+i,
+th {
   font-style: normal;
-  text-decoration: none
+  text-decoration: none;
 }
 
-h1, h2, h3, h4, h5, h6, strong, th {
+h1,
+h2,
+h3,
+h4,
+h5,
+h6,
+strong,
+th {
   font-size: 100%;
-  font-weight: 400
+  font-weight: 400;
 }
 
-button, input, select, table, textarea {
+button,
+input,
+select,
+table,
+textarea {
   margin: 0;
   font-family: inherit;
-  font-size: 100%
+  font-size: 100%;
 }
 
-button, input {
-  outline: none
+button,
+input {
+  outline: none;
 }
 
-ol, ul {
-  list-style: none
+ol,
+ul {
+  list-style: none;
 }
 
 table {
   border-collapse: collapse;
-  border-spacing: 0
+  border-spacing: 0;
 }
 
-caption, th {
-  text-align: left
+caption,
+th {
+  text-align: left;
 }
 
 a {
   color: #666;
   text-decoration: none;
   outline: none;
-  -webkit-tap-highlight-color: transparent
+  -webkit-tap-highlight-color: transparent;
 }
 
 select {
-  background-color: #fff
+  background-color: #fff;
 }
 
 /* 水平和垂直居中 */
@@ -92,7 +127,8 @@ select {
 
 /* 所有元素默认隐藏滚动条 */
 *::-webkit-scrollbar {
-  display: none;
+  width: 0;
+  height: 0;
 }
 
 /* 显示ux-grid的滚动条 */
@@ -106,7 +142,8 @@ select {
 }
 
 /* 默认置顶pl-table中的tooltip，解决被dialog覆盖情况 */
-.plTableTooltip, .elx-table--tooltip-wrapper {
+.plTableTooltip,
+.elx-table--tooltip-wrapper {
   z-index: 9999 !important;
 }
 
@@ -114,12 +151,12 @@ select {
 .el-table tbody {
   /* 鼠标悬停在td上时不改变该行的颜色 */
   & tr:hover > td {
-    background-color: unset !important
+    background-color: unset !important;
   }
 
   /* 鼠标点击Table中的某行时不改变该行的颜色 */
   & tr.current-row > td {
-    background-color: unset !important
+    background-color: unset !important;
   }
 }
 
@@ -148,7 +185,7 @@ select {
   width: 1.4em;
   height: 1.4em;
   vertical-align: -0.15em;
-  margin-right: 1.0em;
+  margin-right: 1em;
   fill: currentColor;
   overflow: hidden;
 }
@@ -163,7 +200,7 @@ select {
   /* 滚动条样式调整 */
   & *::-webkit-scrollbar-thumb {
     border-radius: 5px;
-    background-color: rgba(144, 147, 153, .5);
+    background-color: rgba(144, 147, 153, 0.5);
   }
 
   /* 滚动条大小调整 */

@@ -1,6 +1,7 @@
 import router from 'router/index'
 import store from 'store/store'
 import auth from 'utils/authUtil'
+import layoutUtil from 'utils/layoutUtil'
 import { setRem } from 'utils/toRem'
 import NProgress from 'nprogress'
 import 'nprogress/nprogress.css'
@@ -8,7 +9,9 @@ import 'nprogress/nprogress.css'
 const whiteList = ['/login', '/404'] // 白名单,不需要登录的路由
 
 router.beforeEach(async (to, from, next) => {
-
+  /* 设置布局 */
+  layoutUtil(to)
+  
   /* 进度条显示 */
   NProgress.start()
 
@@ -25,8 +28,8 @@ router.beforeEach(async (to, from, next) => {
   if (auth.getToken()) {
     /* 缓存中无用户信息重新获取用户信息后跳转页面，重新触发登录拦截 */
     if (!store.state.user.id) {
-      store.dispatch('user/GetInfo').then(() => {
-        next({ path: toPath })
+      store.dispatch('user/GetInfo').then((status) => {
+        status ? next(to) : next({ path: '/login' })
       })
       return
     }

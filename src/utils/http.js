@@ -9,7 +9,7 @@ import prompt from 'utils/toastUtil'
 import auth from 'utils/authUtil'
 import UserModel from 'api/sat-basic/UserModel'
 import globalVariable from './globalVariable'
-import pakoUtil from './pakoUtil'
+import router from 'router/index'
 
 // 创建axios实例
 let instance = axios.create({
@@ -21,9 +21,6 @@ let instance = axios.create({
  * 请求拦截器
  */
 instance.interceptors.request.use(async config => {
-  /* 请求时标明自身来源 */
-  config.headers.SystemTag = 'SatManager'
-
   /* 调用运管平台接口，携带对应token */
   let token = auth.getToken()
   if (token) {
@@ -32,7 +29,6 @@ instance.interceptors.request.use(async config => {
 
   /* 调用数据平台接口,则先请求数据平台token */
   if (config.url.includes(globalVariable.baseUrl.dataPlatform)) {
-    delete config.headers.SystemTag
     let promise = await UserModel.getPlatformToken()
     if (promise.data.status) {
       token = promise.data.info
@@ -60,7 +56,6 @@ instance.interceptors.response.use(
     if (res.config.url.includes(globalVariable.baseUrl.dataPlatform)) {
       return res
     }
-
     /* 运管系统请求响应根据返回信息进行处理 */
     if (res.status === 200) {
       return handleSuccessResponse(res)
@@ -103,29 +98,16 @@ const handleResponseError = (status, other = '') => {
  */
 const handleSuccessResponse = (res) => {
   let data = res.data
-  if (data instanceof String) {
+  if (typeof data === 'string') {
     data = JSON.parse(data)
   }
   let {
     status,
     code,
-    msg,
-    info,
-    gzipped
+    msg
   } = data
-  /* 状态不存在直接返回 */
-  if (status === undefined) {
-    return res
-  }
-
-  /* 状态正确 */
-  if (status) {
-    if (!gzipped) {
-      // 无需gzip解压缩，直接返回
-      return res
-    }
-    // gzip解压缩
-    data.info = JSON.parse(pakoUtil.unzip(info))
+  /* 状态不存在或状态正确直接返回 */
+  if (status === undefined || status) {
     return res
   }
 
@@ -135,7 +117,13 @@ const handleSuccessResponse = (res) => {
     case '500': // 登陆已过期,请重新登陆
       store.commit('user/RESET_USER')
       auth.removeToken()
-      location.reload()// 为了重新实例化vue-router对象 避免bug
+      if (window.location.href.split('?').length > 1) {
+        // 携带参数时，调到登录页
+        router.push({ path: '/login' })
+      } else {
+        // 不携带参数时，重新实例化vue-router对象 避免bug
+        location.reload()
+      }
       break
     default:
   }

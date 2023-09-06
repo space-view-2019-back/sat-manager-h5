@@ -49,67 +49,12 @@
     <div class="config">
       <div class="header">
         <div class="title">统计参数</div>
+
         <div class="select">
-          <el-select
-            v-model="queryConfig"
-            clearable
-            placeholder="请选择统计参数配置"
-            size="mini"
-            @change="setParams"
-            style="width: 300px"
-          >
-            <el-option
-              v-for="item in queryConfigs"
-              :key="item.value"
-              :label="item.label"
-              :value="item.value"
-              class="param-select-config-select"
-            >
-              <span style="float: left">
-                <div v-for="(range, index) in visibleRanges" :key="index">
-                  <div v-if="range.value === item.permissionType">
-                    <span
-                      size="mini"
-                      :class="[range.type, 'tag']"
-                      effect="dark"
-                      :type="range.type"
-                    >
-                      <span>
-                        {{ range.label }}
-                      </span>
-                    </span>
-                    <span style="margin-left: 5px">{{ item.label }}</span>
-                  </div>
-                </div>
-              </span>
-              <span
-                style="float: right; color: #8492a6; font-size: 13px"
-                @click.stop="() => {}"
-              >
-                <el-button
-                  type="text"
-                  circle
-                  style="margin-right: 10px"
-                  class="el-icon-edit"
-                  @click="edit(item)"
-                ></el-button>
-                <el-popconfirm
-                  confirm-button-text="确定"
-                  cancel-button-text="取消"
-                  icon="el-icon-info"
-                  icon-color="red"
-                  title="确定删除?"
-                  @click.stop="() => {}"
-                  @confirm="removeParamCondition(item)"
-                >
-                  <el-button slot="reference" type="text">
-                    <i class="el-icon-delete"></i>
-                  </el-button>
-                </el-popconfirm>
-              </span>
-            </el-option>
-          </el-select>
-          <img src="~@/assets/images/icon/user.png" alt="" />
+          <img src="~@/assets/images/icon/user.png" alt="" style="margin-right: 5px" />
+          <el-button type="text" @click="ParamsConfigVisible = true">
+            {{ queryConfig ? queryConfig : '参数配置' }}
+          </el-button>
         </div>
       </div>
       <div class="body">
@@ -237,6 +182,15 @@
       </div>
     </div>
 
+    <!-- 参数配置弹窗 -->
+    <ParamsConfigDIalog
+      :dialogVisible.sync="ParamsConfigVisible"
+      :userList="userList"
+      :satellite="satellite"
+      :professionalGroup="professionalGroup"
+      @showConfigInfo="showConfigInfo"
+    />
+
     <!-- 设置关联参数弹窗 -->
     <el-dialog
       :visible.sync="ParamSelectVisible"
@@ -263,16 +217,19 @@ import ParamSelect from 'components/ParamSelect'
 import monitor from 'api/sat-basic/monitor'
 import { visibleRanges } from './config'
 import globalFunction from 'utils/globalFunction'
+import ParamsConfigDIalog from './ParamsConfigDIalog.vue'
 
 export default {
-  props: ['satellite'],
+  props: ['satellite', 'userList', 'professionalGroup'],
   components: {
     ParamSelect,
+    ParamsConfigDIalog,
   },
   data() {
     return {
       visibleRanges,
       loading: false,
+      ParamsConfigVisible: false,
       paramIdMapping: {},
       satIdPackageNameBParamsMaps: null,
       packageNameBParamsMap: {},
@@ -312,6 +269,10 @@ export default {
     }
   },
   methods: {
+    // 显示配置详情
+    showConfigInfo(params) {
+      this.setParams(params)
+    },
     getParaNameLength(paraName) {
       if (!paraName) {
         return
@@ -370,11 +331,11 @@ export default {
     },
 
     /* 设置查询参数 */
-    async setParams() {
-      if (!this.queryConfig) {
-        return
-      }
-      const params = this.queryConfigs.find((item) => item.id === this.queryConfig)
+    async setParams(params) {
+      // if (!this.queryConfig) {
+      //   return
+      // }
+      // const params = this.queryConfigs.find((item) => item.id === this.queryConfig)
       let condition = JSON.parse(params.conditionContent)
       // 星座配置
       if (params.conditionType === 2) {
@@ -693,19 +654,24 @@ export default {
         max: item.totalType === 1 ? item.validInfo && item.validInfo.split(',')[1] : '',
         paramList: item.joinParamList.map((param) => {
           const value = this.getParamsValue(param.paramId)
+          const { totalType, validInfo = '' } = param
           return {
             ...param,
             paraName: this.getParamName(param.paramId),
             paraCode: value.paraCode,
             procDesc: value.procDesc,
             procId: value.procId,
-            procDescOptions: value.procDesc
-              ?.split('|')
-              .map((node) => {
-                let [value, label] = node.split('-')
-                return { value, label }
-              })
-              .filter((i) => i.value),
+            validInfoMin: totalType == 1 ? validInfo.split(',')[0] : '',
+            validInfoMax: totalType == 1 ? validInfo.split(',')[1] : '',
+            procDescOptions:
+              value.procId == 77 &&
+              value.procDesc
+                ?.split('|')
+                .map((node) => {
+                  let [value, label] = node.split('-')
+                  return { value, label }
+                })
+                .filter((i) => i.value),
           }
         }),
       }))
@@ -717,6 +683,7 @@ export default {
 
     onEvents() {
       this.$EventBus.$on('saveParameterClose', () => {
+        this.queryConfig = ''
         this.getConditionList()
       })
       this.$EventBus.$on('paramIdMapping', (paramIdMapping) => {
@@ -755,6 +722,15 @@ export default {
     },
   },
   watch: {
+    ParamsConfigVisible() {
+      if (!this.ParamsConfigVisible) {
+        setTimeout(() => {
+          document.querySelector('.el-popover__reference-wrapper .el-button').click()
+        }, 10)
+      } else {
+        document.querySelector('.el-popover__reference-wrapper .el-button').click()
+      }
+    },
     satellite: {
       immediate: true,
       async handler(newSat, oldSat) {
@@ -908,17 +884,20 @@ export default {
 
   & > div:nth-of-type(1) {
     width: 40%;
+    min-width: 480px;
     display: flex;
     flex-wrap: nowrap;
     flex-shrink: 0;
 
     ::v-deep .el-tabs__header {
-      width: 35%;
+      // width: 35%;
+      min-width: 150px;
       overflow-y: hidden;
     }
 
     ::v-deep .el-tabs__content {
-      width: 65%;
+      // width: 65%;
+      min-width: 330px;
 
       .el-input {
         width: 60%;
@@ -941,6 +920,7 @@ export default {
 
   .config {
     width: 60%;
+    min-width: 750px;
     height: 100%;
     padding: 0 10px;
     .header {
@@ -949,18 +929,23 @@ export default {
       align-items: center;
       .select {
         position: relative;
+        min-width: 100px;
+        .el-button {
+          padding: 0;
+        }
+
         ::v-deep input {
           text-indent: 20px;
         }
       }
 
-      img {
-        position: absolute;
-        left: 10px;
-        top: 50%;
-        transform: translateY(-50%);
-        width: 14px;
-      }
+      // img {
+      //   position: absolute;
+      //   left: 10px;
+      //   top: 50%;
+      //   transform: translateY(-50%);
+      //   width: 14px;
+      // }
     }
     .body {
       ::v-deep .statistical-type {

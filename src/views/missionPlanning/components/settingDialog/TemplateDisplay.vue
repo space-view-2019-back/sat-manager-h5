@@ -39,7 +39,6 @@
               <template v-slot="{ row }">
                 <el-input
                   suffix-icon="el-icon-arrow-down"
-                  :disabled="true"
                   :value="enums.offsetTimeType.getLabelByValue(row.offsetTimeType)"
                   style="width: 100%;"
                 />
@@ -53,7 +52,6 @@
               <template v-slot="{ row }">
                 <el-input
                   suffix-icon="el-icon-arrow-down"
-                  :disabled="true"
                   v-model="row.offsetTime"
                   style="width: 100%;"
                 />
@@ -75,7 +73,6 @@
                 <!-- 可选指令 -->
                 <div v-if="scope.row.instructionType===enums.userOptionType.SELECTABLE_VALUE.value">
                   <el-input
-                    :disabled="true"
                     :placeholder="scope.row.instructionDefault?`选填，默认值：${scope.row.instructionDefault}`:'必填'"
                     :value="userOptions[scope.row.id]"
                     style="width: 100%;"
@@ -85,7 +82,6 @@
                 <!-- 用户自定义输入 -->
                 <div v-if="scope.row.instructionType===enums.userOptionType.INPUT_VALUE.value">
                   <el-input
-                    :disabled="true"
                     :placeholder="(scope.row.instructionDefault?`选填，默认值${scope.row.instructionDefault}`:'必填')+'，十六进制'"
                     :value="userOptions[scope.row.id]"
                   />
@@ -154,7 +150,6 @@
                   <!-- 可选数据块 -->
                   <div v-if="scope.row.valueType===enums.userOptionType.SELECTABLE_VALUE.value">
                     <el-input
-                      :disabled="true"
                       :placeholder="scope.row.valueDefault?`选填，默认值：${scope.row.valueDefault}`:'必填'"
                       :value="userOptions[scope.row.id]"
                       style="width: 100%;"
@@ -164,7 +159,6 @@
                   <!-- 用户自定义输入 -->
                   <div v-if="scope.row.valueType===enums.userOptionType.INPUT_VALUE.value">
                     <el-input
-                      :disabled="true"
                       :placeholder="(scope.row.valueDefault?`选填，默认值${scope.row.valueDefault}`:'必填')+'，十六进制'"
                       :value="userOptions[scope.row.id]"
                     />
