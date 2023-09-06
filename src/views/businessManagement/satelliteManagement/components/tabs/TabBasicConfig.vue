@@ -144,6 +144,7 @@
           size="small"
           @click="submitForm('ruleForm')"
           :loading="loading"
+          v-if="auth('edit', $route, form)"
         >
           保存
         </el-button>
@@ -155,8 +156,10 @@
 <script>
 import satelliteModel from 'api/sat-basic/SatelliteModel'
 import { cloneDeep } from 'lodash'
+import authMixin from '@/mixins/authMixin'
 
 export default {
+  mixins: [authMixin],
   props: {
     form: {
       type: Object,

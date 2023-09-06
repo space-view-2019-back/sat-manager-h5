@@ -65,7 +65,13 @@
       </el-descriptions-item>
     </el-descriptions>
     <div class="save">
-      <el-button type="primary" size="small" @click="submitForm()" :loading="loading">
+      <el-button
+        type="primary"
+        size="small"
+        @click="submitForm()"
+        :loading="loading"
+        v-if="auth('edit', $route, form)"
+      >
         保存
       </el-button>
     </div>
@@ -75,8 +81,10 @@
 <script>
 import { cloneDeep } from 'lodash'
 import satelliteModel from 'api/sat-basic/SatelliteModel'
+import authMixin from '@/mixins/authMixin'
 
 export default {
+  mixins: [authMixin],
   props: {
     form: {
       type: Object,

@@ -72,6 +72,7 @@
     </div>
     <div class="details-body-right">
       <el-upload
+        v-if="auth('edit', $route, form)"
         drag
         :limit="upload.limitNum"
         :auto-upload="false"
@@ -92,6 +93,9 @@
           <em>点击上传</em>
         </div>
       </el-upload>
+      <div class="no-edit-img" v-else>
+        <img :src="getSatelliteUrl" />
+      </div>
     </div>
   </div>
 </template>
@@ -105,8 +109,10 @@ import TabTcpConfig from './tabs/TabTcpConfig'
 import TabParamInterpretationRule from './tabs/TabParamInterpretationRule'
 import TabRobotConfig from './tabs/TabRobotConfig'
 import satelliteModel from 'api/sat-basic/SatelliteModel'
+import authMixin from '@/mixins/authMixin'
 
 export default {
+  mixins: [authMixin],
   components: {
     TabFactoryParam,
     TabOnorbitParam,
@@ -427,6 +433,16 @@ export default {
         bottom: 0px;
         left: 50%;
         transform: translateX(-50%);
+      }
+    }
+    .no-edit-img {
+      position: relative;
+      width: 100% !important;
+      height: 400px;
+      img {
+        position: relative;
+        width: 80%;
+        margin-left: 10%;
       }
     }
   }
