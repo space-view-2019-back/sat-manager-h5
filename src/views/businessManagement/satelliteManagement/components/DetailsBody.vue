@@ -10,7 +10,6 @@
         </div>
         <div class="tabs-btns">
           <el-button
-            v-if="false"
             type="text"
             icon="el-icon-arrow-left"
             @click="prePage"
@@ -28,22 +27,29 @@
               {{ item.name }}
             </el-button>
           </div>
-          <el-button
-            v-if="false"
-            type="text"
-            @click="nextPage"
-            :disabled="curentTabPage === 3"
-          >
+          <el-button type="text" @click="nextPage" :disabled="curentTabPage === 3">
             <i class="el-icon-arrow-right el-icon--right"></i>
           </el-button>
         </div>
       </div>
       <div class="contents">
         <!-- 出厂参数 -->
-        <tab-basic-config class="contents-item" v-show="activeTab === 0" />
-        <tab-factory-param class="contents-item" v-show="activeTab === 1" />
-        <tab-onorbit-param class="contents-item" v-show="activeTab === 2" />
-        <tab-track-control-param class="contents-item" v-show="activeTab === 3" />
+        <tab-basic-config
+          class="contents-item"
+          :form="form"
+          :option="option"
+          :options="options"
+          :stationOptions="stationOptions"
+          :userList="userList"
+          v-show="activeTab === 0"
+        />
+        <tab-factory-param class="contents-item" :form="form" v-show="activeTab === 1" />
+        <tab-onorbit-param class="contents-item" :form="form" v-show="activeTab === 2" />
+        <tab-track-control-param
+          class="contents-item"
+          :form="form"
+          v-show="activeTab === 3"
+        />
         <tab-tcp-config
           class="contents-item"
           :visible="activeTab === 4"
@@ -67,11 +73,20 @@
     <div class="details-body-right">
       <el-upload
         drag
-        action="https://jsonplaceholder.typicode.com/posts/"
+        :limit="upload.limitNum"
+        :auto-upload="false"
+        accept=".png,.jpg,.jpeg"
+        :action="UploadUrl()"
         :multiple="false"
-        list-type="picture"
+        :show-file-list="false"
+        :before-upload="beforeUploadFile"
+        :on-change="onFileChange"
+        :on-remove="onFileRemove"
+        :on-exceed="onFileExceed"
+        :on-error="onUploadError"
+        :file-list="upload.fileList"
       >
-        <img :src="emptySatelliteUrl" />
+        <img :src="getSatelliteUrl" />
         <div class="el-upload__text">
           图片拖到此处，或
           <em>点击上传</em>
@@ -89,6 +104,8 @@ import TabBasicConfig from './tabs/TabBasicConfig'
 import TabTcpConfig from './tabs/TabTcpConfig'
 import TabParamInterpretationRule from './tabs/TabParamInterpretationRule'
 import TabRobotConfig from './tabs/TabRobotConfig'
+import satelliteModel from 'api/sat-basic/SatelliteModel'
+
 export default {
   components: {
     TabFactoryParam,
@@ -134,6 +151,12 @@ export default {
         return true
       },
     },
+    options: {
+      type: Array,
+      default: () => {
+        return []
+      },
+    },
     robotData: {
       type: Array,
       default: () => {
@@ -152,35 +175,46 @@ export default {
         return ''
       },
     },
+    userList: {
+      type: Array,
+      default: () => {
+        return []
+      },
+    },
   },
   watch: {
     satelliteId(newValue, oldValue) {
       if (newValue !== oldValue) {
-        this.activeTab = 4
+        this.activeTab = 0
       }
     },
   },
   data() {
     return {
+      upload: {
+        loading: false,
+        limitNum: 1, // 上传excel时，同时允许上传的最大数
+        fileList: [], // excel文件列表
+      },
       curentTabPage: 0,
-      activeTab: 4,
+      activeTab: 0,
       tabList: [
-        // {
-        //   name: '基础配置',
-        //   key: 0,
-        // },
-        // {
-        //   name: '出厂参数',
-        //   key: 1,
-        // },
-        // {
-        //   name: '在轨参数',
-        //   key: 2,
-        // },
-        // {
-        //   name: '轨控参数',
-        //   key: 3,
-        // },
+        {
+          name: '基础配置',
+          key: 0,
+        },
+        {
+          name: '出厂参数',
+          key: 1,
+        },
+        {
+          name: '在轨参数',
+          key: 2,
+        },
+        {
+          name: '轨控参数',
+          key: 3,
+        },
         {
           name: 'TCP配置',
           key: 4,
@@ -194,8 +228,14 @@ export default {
           key: 6,
         },
       ],
-      emptySatelliteUrl: require('images/background/empty_satellite.png'),
+      emptySatelliteUrl:
+        this.form.avatar || require('images/background/empty_satellite.png'),
     }
+  },
+  computed: {
+    getSatelliteUrl() {
+      return this.form.avatar || require('images/background/empty_satellite.png')
+    },
   },
   methods: {
     prePage() {
@@ -212,6 +252,69 @@ export default {
         return
       }
       this.activeTab = key
+    },
+    UploadUrl: function () {
+      return ''
+    },
+    /**
+     * 文件超出个数限制时的钩子
+     */
+    onFileExceed(files, fileList) {
+      this.$toastUtil.showWarningMessage(
+        `只能选择 ${this.upload.limitNum} 个文件，当前共选择了 ${
+          files.length + fileList.length
+        } 个`
+      )
+    },
+    /**
+     * 文件状态改变时的钩子
+     */
+    async onFileChange(file, fileList) {
+      this.upload.fileList.push(file.raw)
+      await this.uploadFile(file.raw)
+    },
+    /**
+     * 文件删除时触发
+     */
+    onFileRemove(file, fileList) {
+      this.upload.fileList = []
+    },
+    /**
+     * 上传文件之前的钩子, 参数为上传的文件,若返回 false 或者返回 Promise 且被 reject，则停止上传
+     */
+    beforeUploadFile(file) {
+      let extension = file.name.substring(file.name.lastIndexOf('.') + 1)
+      let fileSize = file.size / 1024 / 1024
+      if (!['png', 'jpg', 'jpeg'].includes(extension)) {
+        this.$toastUtil.showMessage('只能上传后缀是png、jpg、jpeg的文件', 'warning')
+      }
+      if (fileSize > 5) {
+        this.$toastUtil.showWarningMessage('文件大小不得超过5M')
+      }
+    },
+    /**
+     * 文件上传失败时的钩子
+     */
+    onUploadError(err, file, fileList) {
+      this.$toastUtil.showErrorMessage(`文件上传失败，原因：${err}`)
+    },
+    /**
+     * 文件上传
+     */
+    async uploadFile(file) {
+      this.upload.loading = true
+      await this.$threadUtil.sleep(100)
+      let form = new FormData()
+      form.append('satelliteId', this.form.id)
+      form.append('file', file)
+      satelliteModel.updateSatellitePicture(form).then((res) => {
+        if (res?.data?.status) {
+          this.$message.success('上传图片成功')
+          this.upload.fileList = []
+          this.form.avatar = res.data.info
+          this.$EventBus.$emit('getData', this.form)
+        }
+      })
     },
   },
 }
@@ -316,12 +419,12 @@ export default {
       border: none;
       img {
         position: relative;
-        top: 4%;
-        width: 80%;
+        top: 2%;
+        height: calc(98% - 20px);
       }
       .el-upload__text {
         position: absolute;
-        bottom: 20px;
+        bottom: 0px;
         left: 50%;
         transform: translateX(-50%);
       }

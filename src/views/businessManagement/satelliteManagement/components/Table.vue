@@ -16,9 +16,13 @@
         </template>
       </vxe-column>
       <vxe-column field="cnName" title="卫星名称" width="150" />
-      <vxe-column field="alias" title="卫星代号" />
-      <vxe-column field="onOrbitTime" title="在轨时长(年)" />
-      <vxe-column field="missionLife" title="任务寿命(年)" />
+      <vxe-column field="enName" title="卫星代号" />
+      <vxe-column title="在轨时长(年)">
+        <template #default="{ row }">
+          <span>{{ getYearDiff(row.launchTime) }}</span>
+        </template>
+      </vxe-column>
+      <!-- <vxe-column field="missionLife" title="任务寿命(年)" /> -->
       <vxe-column field="orbitHeight" title="轨道高度(千米)" />
       <vxe-column field="orbitDip" title="轨道倾角(度)" />
       <vxe-column field="catalogNumber" title="两行数编号" />
@@ -28,7 +32,7 @@
         </template>
       </vxe-column>
       <vxe-column field="stationCount" title="可用站点数" />
-      <vxe-column field="healthDesc" title="健康状态" />
+      <!-- <vxe-column field="healthDesc" title="健康状态" /> -->
       <vxe-column field="launchTime" title="发射时间" width="180" />
       <vxe-column title="操作" width="120">
         <template #default="{ row }">
@@ -93,6 +97,13 @@ export default {
         return constellationId === v.id
       })
       return data?.constellationName
+    },
+    getYearDiff(launchTime) {
+      if (!launchTime) return ''
+      const now = new Date() // 获取当前时间
+      const targetDate = new Date(launchTime) // 指定时间
+      const formattedYearDiff = (now - targetDate) / (1000 * 60 * 60 * 24 * 365.25)
+      return formattedYearDiff.toFixed(2)
     },
   },
 }

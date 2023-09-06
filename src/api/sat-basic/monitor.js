@@ -19,9 +19,15 @@ export default {
    * @param satelliteId 卫星id
    */
   getAllUser(satelliteId) {
-    return axios.get(
-      `${globalVariable.baseUrl.satManager}/sat-basic/user/getAllUser?satelliteId=${satelliteId}`
-    )
+    if (satelliteId) {
+      return axios.get(
+        `${globalVariable.baseUrl.satManager}/sat-basic/user/getAllUser?satelliteId=${satelliteId}`
+      )
+    } else {
+      return axios.get(
+        `${globalVariable.baseUrl.satManager}/sat-basic/user/getAllUser`
+      )
+    }
   },
   /**
    * 获取专业组列表

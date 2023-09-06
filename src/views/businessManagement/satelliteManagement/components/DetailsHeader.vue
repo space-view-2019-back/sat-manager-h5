@@ -3,7 +3,9 @@
     <div class="header-top">
       <div class="satellite-details">
         <div class="satellite-details-title">{{ form.cnName || '新建卫星' }}</div>
-        <div class="satellite-details-desc" v-if="!option">暂无卫星说明信息</div>
+        <div class="satellite-details-desc" v-if="!option">
+          {{ form.description || '无' }}
+        </div>
       </div>
       <el-button @click="$emit('backToList')" plain>
         返回列表
@@ -20,7 +22,7 @@
           </div>
           <div class="content">
             <div class="content-position">{{ item.position }}</div>
-            <div class="content-description">{{ '未设置' || item.description }}</div>
+            <div class="content-description">{{ item.description }}</div>
           </div>
         </li>
       </ul>
@@ -51,6 +53,27 @@ export default {
         return ''
       },
     },
+    userMaps: {
+      type: Object,
+      default: () => {
+        return {}
+      },
+    },
+  },
+  watch: {
+    form: {
+      handler(newValue) {
+        if (newValue) {
+          this.list[0].description = this.userMaps[newValue.chiefDesigner] || '未设置'
+          this.list[1].description = this.userMaps[newValue.operationsManager] || '未设置'
+          this.list[2].description = this.getYearDiff(newValue.launchTime)
+          this.list[3].description = newValue.lifeYear
+            ? `${newValue.lifeYear}年`
+            : '未设置'
+          this.list[4].description = newValue.launchTime
+        }
+      },
+    },
   },
   data() {
     return {
@@ -58,30 +81,39 @@ export default {
         {
           icon: '#iconyonghu-xianxing',
           position: '主任设计师',
-          description: '王晓华',
+          description: '',
         },
         {
           icon: '#iconyonghu-xianxing',
           position: '运管负责人',
-          description: '王小明',
+          description: '',
         },
         {
           icon: '#iconlishi',
           position: '在轨时长',
-          description: '2.5年',
+          description: '',
         },
         {
           icon: '#iconyibiaopan',
           position: '卫星寿命',
-          description: '2年',
+          description: '',
         },
         {
           icon: '#iconshichang',
           position: '发射时间（BJT）',
-          description: '2019-01-12 11:12:36',
+          description: '',
         },
       ],
     }
+  },
+  methods: {
+    getYearDiff(launchTime) {
+      if (!launchTime) return ''
+      const now = new Date() // 获取当前时间
+      const targetDate = new Date(launchTime) // 指定时间
+      const formattedYearDiff = (now - targetDate) / (1000 * 60 * 60 * 24 * 365.25)
+      return formattedYearDiff.toFixed(2) + '年'
+    },
   },
 }
 </script>

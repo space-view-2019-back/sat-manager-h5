@@ -35,9 +35,13 @@ export default {
    * 新增或修改卫星
    */
   addOrUpdateSatellite (params) {
-    return axios.post(`${urlPath}/sat-basic/satellite/saveOrUpdateSatellite`, {
-      satellite: JSON.stringify(params)
-    })
+    return axios.postJson(`${urlPath}/sat-basic/satellite/updateSatellite`, params)
+  },
+  /**
+   * 上传卫星图片
+   */
+  updateSatellitePicture (form) {
+    return axios.postFile(`${urlPath}/sat-basic/satellite/updateAvatar`, form)
   },
   /**
    * 指定卫星与钉钉机器人的关联

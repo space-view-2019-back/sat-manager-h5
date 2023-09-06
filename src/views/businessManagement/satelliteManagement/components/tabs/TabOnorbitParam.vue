@@ -19,27 +19,66 @@
         <el-input
           type="textarea"
           rows="4"
-          v-model="onorbitParam.description"
+          v-model="onorbitParam.orbitDescription"
           placeholder="请输入..."
         ></el-input>
       </el-descriptions-item>
     </el-descriptions>
     <div class="save">
-      <el-button type="primary" size="small">保存</el-button>
+      <el-button type="primary" size="small" @click="submitForm" :loading="loading">
+        保存
+      </el-button>
     </div>
   </div>
 </template>
 
 <script>
+import { cloneDeep } from 'lodash'
+import satelliteModel from 'api/sat-basic/SatelliteModel'
+
 export default {
+  props: {
+    form: {
+      type: Object,
+      default: () => {
+        return {}
+      },
+    },
+  },
   data() {
     return {
+      loading: false,
       onorbitParam: {
         tleCode: '',
         domesticCode: '',
-        description: '',
+        orbitDescription: '',
       },
     }
+  },
+  watch: {
+    form: {
+      handler(newValue) {
+        if (newValue?.satelliteExpInfo?.inOrbit) {
+          this.ruleForm = this.$options.data().ruleForm
+          let inOrbit = newValue.satelliteExpInfo.inOrbit
+          this.ruleForm = { ...this.ruleForm, ...inOrbit }
+        }
+      },
+    },
+  },
+  methods: {
+    submitForm() {
+      this.loading = true
+      let params = cloneDeep(this.form)
+      params.satelliteExpInfo.inOrbit = this.ruleForm
+      satelliteModel.addOrUpdateSatellite(params).then((res) => {
+        if (res?.data?.status) {
+          this.$message.success('保存成功')
+          this.$EventBus.$emit('getData', params)
+        }
+        this.loading = false
+      })
+    },
   },
 }
 </script>

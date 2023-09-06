@@ -8,37 +8,53 @@
       label-position="left"
     >
       <div class="el-form-row">
-        <el-form-item label="卫星名称" prop="name" label-width="115px">
+        <el-form-item label="卫星名称" prop="cnName">
           <el-input
             size="small"
-            v-model="ruleForm.name"
+            v-model="ruleForm.cnName"
             placeholder="请输入卫星名称"
           ></el-input>
         </el-form-item>
         <el-form-item label="主任设计师" prop="chiefDesigner">
-          <el-input
-            size="small"
+          <el-select
             v-model="ruleForm.chiefDesigner"
-            placeholder="主任设计师"
-          ></el-input>
+            placeholder="请选择主任设计师"
+            size="small"
+            filterable
+          >
+            <el-option
+              v-for="item in userList"
+              :label="item.label"
+              :value="item.value"
+              :key="item.value"
+            />
+          </el-select>
         </el-form-item>
       </div>
       <div class="el-form-row">
-        <el-form-item label="运管负责人" prop="operationsManager" label-width="115px">
-          <el-input
-            size="small"
+        <el-form-item label="运管负责人" prop="operationsManager">
+          <el-select
             v-model="ruleForm.operationsManager"
             placeholder="运管负责人"
-          ></el-input>
+            size="small"
+            filterable
+          >
+            <el-option
+              v-for="item in userList"
+              :label="item.label"
+              :value="item.value"
+              :key="item.value"
+            />
+          </el-select>
         </el-form-item>
-        <el-form-item label="在轨寿命" prop="onOrbitLife">
-          <el-input size="small" v-model="ruleForm.onOrbitLife" placeholder="在轨寿命">
+        <el-form-item label="在轨寿命" prop="lifeYear">
+          <el-input size="small" v-model="ruleForm.lifeYear" placeholder="在轨寿命">
             <i slot="suffix">年</i>
           </el-input>
         </el-form-item>
       </div>
       <div class="el-form-row">
-        <el-form-item label="发射时间(BJT)" prop="launchTime" label-width="115px">
+        <el-form-item label="发射时间(BJT)" prop="launchTime">
           <el-date-picker
             size="small"
             v-model="ruleForm.launchTime"
@@ -51,62 +67,69 @@
             size="small"
             v-model="ruleForm.constellation"
             placeholder="请输入所属星座"
+            readonly
           ></el-input>
         </el-form-item>
       </div>
       <div class="el-form-row">
-        <el-form-item label="卫星代号" prop="code" label-width="115px">
+        <el-form-item label="卫星代号" prop="enName">
           <el-input
             size="small"
-            v-model="ruleForm.code"
+            v-model="ruleForm.enName"
             placeholder="请输入卫星代号"
           ></el-input>
         </el-form-item>
-        <el-form-item label="两行数编号" prop="num">
+        <el-form-item label="两行数编号" prop="catalogNumber">
           <el-input
             size="small"
-            v-model="ruleForm.num"
+            v-model="ruleForm.catalogNumber"
             placeholder="请输入两行数编号"
           ></el-input>
         </el-form-item>
       </div>
       <div class="el-form-row">
-        <el-form-item label="轨道高度" prop="height" label-width="115px">
+        <el-form-item label="轨道高度" prop="orbitHeight">
           <el-input
             size="small"
-            v-model="ruleForm.height"
+            v-model="ruleForm.orbitHeight"
             placeholder="请输入轨道高度"
           ></el-input>
         </el-form-item>
-        <el-form-item label="与地面站约定卫星标识" prop="mark">
+        <el-form-item label="与地面站约定卫星标识" prop="stationCatalogNumber">
           <el-input
             size="small"
-            v-model="ruleForm.mark"
+            v-model="ruleForm.stationCatalogNumber"
             placeholder="请输入与地面站约定卫星标识"
           ></el-input>
         </el-form-item>
       </div>
       <div class="el-form-row">
-        <el-form-item label="轨道倾角" prop="orbitalInclination" label-width="115px">
+        <el-form-item label="轨道倾角" prop="orbitDip">
           <el-input
             size="small"
-            v-model="ruleForm.orbitalInclination"
+            v-model="ruleForm.orbitDip"
             placeholder="请输入轨道倾角"
           ></el-input>
         </el-form-item>
       </div>
-      <el-form-item label="可用地面站" prop="station" label-width="115px">
+      <el-form-item label="可用地面站" prop="stationIdList">
         <el-select
+          style="width: 100%"
           size="small"
-          v-model="ruleForm.station"
+          v-model="ruleForm.stationIdList"
           placeholder="请选择可用地面站"
           multiple
+          filterable
         >
-          <el-option label="地面站一" value="1"></el-option>
-          <el-option label="地面站二" value="2"></el-option>
+          <el-option
+            v-for="item in stationOptions"
+            :key="item.id"
+            :label="item.name"
+            :value="item.id"
+          ></el-option>
         </el-select>
       </el-form-item>
-      <el-form-item label="卫星描述" prop="description" label-width="115px">
+      <el-form-item label="卫星描述" prop="description">
         <el-input
           size="small"
           v-model="ruleForm.description"
@@ -116,7 +139,12 @@
         ></el-input>
       </el-form-item>
       <div class="save">
-        <el-button type="primary" size="small" @click="submitForm('ruleForm')">
+        <el-button
+          type="primary"
+          size="small"
+          @click="submitForm('ruleForm')"
+          :loading="loading"
+        >
           保存
         </el-button>
       </div>
@@ -125,65 +153,125 @@
 </template>
 
 <script>
+import satelliteModel from 'api/sat-basic/SatelliteModel'
+import { cloneDeep } from 'lodash'
+
 export default {
+  props: {
+    form: {
+      type: Object,
+      default: () => {
+        return {}
+      },
+    },
+    stationOptions: {
+      type: Array,
+      default: () => {
+        return []
+      },
+    },
+    options: {
+      type: Array,
+      default: () => {
+        return []
+      },
+    },
+    userList: {
+      type: Array,
+      default: () => {
+        return []
+      },
+    },
+  },
   data() {
     return {
+      loading: false,
       ruleForm: {
         chiefDesigner: '',
         operationsManager: '',
-        onOrbitLife: '',
+        lifeYear: '',
         transmissionTime: '',
-        name: '',
-        num: '',
-        code: '',
-        mark: '',
-        height: '',
+        cnName: '',
+        catalogNumber: '',
+        enName: '',
+        stationCatalogNumber: '',
+        orbitHeight: '',
         launchTime: '',
-        orbitalInclination: '',
+        orbitDip: '',
         constellation: '',
-        station: [],
+        stationIdList: [],
+        constellationId: '',
       },
       rules: {
         chiefDesigner: [{ required: true, message: '请输入主任设计师', trigger: 'blur' }],
         operationsManager: [
           { required: true, message: '请输入运管负责人', trigger: 'blur' },
         ],
-        onOrbitLife: [{ required: true, message: '请输入在轨寿命', trigger: 'blur' }],
+        lifeYear: [{ required: true, message: '请输入在轨寿命', trigger: 'blur' }],
         launchTime: [
           {
             required: true,
-            type: 'date',
             message: '请选择发射时间(BJT)',
             trigger: 'change',
           },
         ],
-        name: [{ required: true, message: '请输入卫星名称', trigger: 'blur' }],
+        cnName: [{ required: true, message: '请输入卫星名称', trigger: 'blur' }],
         constellation: [{ required: true, message: '请输入所属星座', trigger: 'blur' }],
 
-        code: [{ required: true, message: '请输入卫星代号', trigger: 'blur' }],
-        num: [{ required: true, message: '请输入两行数编号', trigger: 'blur' }],
+        enName: [{ required: true, message: '请输入卫星代号', trigger: 'blur' }],
+        catalogNumber: [{ required: true, message: '请输入两行数编号', trigger: 'blur' }],
 
-        height: [{ required: true, message: '请输入轨道高度', trigger: 'blur' }],
-        mark: [
+        orbitHeight: [{ required: true, message: '请输入轨道高度', trigger: 'blur' }],
+        stationCatalogNumber: [
           { required: true, message: '请输入与地面站约定卫星标识', trigger: 'blur' },
         ],
-        orbitalInclination: [
+        orbitDip: [
           { required: true, message: '请输入与地面站约定卫星标识', trigger: 'blur' },
         ],
-        station: [{ required: true, message: '请选择可用地面站', trigger: 'change' }],
+        stationIdList: [
+          { required: true, message: '请选择可用地面站', trigger: 'change' },
+        ],
       },
     }
   },
+  watch: {
+    form: {
+      handler(newValue) {
+        this.initForm(newValue)
+      },
+    },
+  },
   methods: {
+    initForm(newValue) {
+      if (!newValue) return
+      this.ruleForm = this.$options.data().ruleForm
+      this.ruleForm = cloneDeep({ ...this.ruleForm, ...newValue })
+      this.ruleForm.constellation = this.getConstellation(this.ruleForm.constellationId)
+    },
+
     submitForm(formName) {
       this.$refs[formName].validate((valid) => {
         if (valid) {
-          alert('submit!')
+          this.loading = true
+          satelliteModel.addOrUpdateSatellite(this.ruleForm).then((res) => {
+            if (res?.data?.status) {
+              this.$message.success('保存成功')
+              this.$EventBus.$emit('getData', this.ruleForm)
+            }
+            this.loading = false
+          })
         } else {
           console.log('error submit!!')
           return false
         }
       })
+    },
+    // 获取卫星 constellationName
+    getConstellation(constellationId) {
+      const data = this.options?.find((v) => {
+        return constellationId === v.id
+      })
+      return data?.constellationName
     },
   },
 }
@@ -214,7 +302,7 @@ export default {
     width: 280px;
   }
   .el-select {
-    width: 100%;
+    width: 280px;
     .el-input {
       width: 100%;
     }

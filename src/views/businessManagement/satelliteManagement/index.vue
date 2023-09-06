@@ -16,8 +16,11 @@
         @backToList="backToList"
         v-show="isAddOrEdit"
         :isAddOrEdit="isAddOrEdit"
+        :userList="userList"
+        :userMaps="userMaps"
         :form="form"
         :option="option"
+        :options="options"
         :providerOptions="providerOptions"
         :robot-data="robotData"
         :satelliteId="satelliteId"
@@ -49,6 +52,7 @@ import satelliteModel from 'api/sat-basic/SatelliteModel'
 // 获取地面站
 import StationModel from 'api/sat-basic/StationModel'
 import { cloneDeep } from 'lodash'
+import monitor from 'api/sat-basic/monitor'
 
 let vm
 export default {
@@ -95,12 +99,20 @@ export default {
 
     vm.getData()
 
+    this.getUserAll()
+
     this.$EventBus.$on('getRobotDetail', (id) => {
       this.getRobotDetail(id)
+    })
+
+    this.$EventBus.$on('getData', (form) => {
+      vm.getData()
+      this.form = form
     })
   },
   beforeDestroy() {
     this.$EventBus.$off('getRobotDetail')
+    this.$EventBus.$off('getData')
   },
   data() {
     return {
@@ -151,6 +163,8 @@ export default {
       // 选中卫星ID
       satelliteIds: '',
       satelliteId: '',
+      userList: [],
+      userMaps: {},
     }
   },
   methods: {
@@ -324,6 +338,21 @@ export default {
     },
     backToList() {
       this.isAddOrEdit = false
+    },
+    /* 获取用户列表 */
+    async getUserAll() {
+      const res = await monitor.getAllUser()
+      if (res.data.status) {
+        this.userMaps = res.data.info
+        let userList = []
+        Object.keys(res.data.info).forEach((key) => {
+          userList.push({
+            label: res.data.info[key],
+            value: key,
+          })
+        })
+        this.userList = userList
+      }
     },
   },
 }
