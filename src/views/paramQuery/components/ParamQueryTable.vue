@@ -29,6 +29,7 @@
     </div>
 
     <vxe-grid
+      :key="tableKey"
       size="small"
       ref="paramDataTable"
       :height="getTableHeight"
@@ -53,7 +54,7 @@
     </div>
 
     <!-- canvas used to compute column title width ,invisible -->
-    <canvas v-show="false"/>
+    <canvas v-show="false" />
   </div>
 </template>
 
@@ -63,7 +64,6 @@ import { mapState } from 'vuex'
 import dateUtil from 'utils/dateUtil'
 import ParamDataModel from 'api/sat-telemetry/ParamDataModel'
 import heightMinix from 'utils/heightMinix'
-import threadUtil from 'utils/threadUtil'
 
 export default {
   mixins: [heightMinix],
@@ -77,13 +77,13 @@ export default {
         showInsertTime: true
       },
       isLoading: false,
-      data: [],
+      tableKey: '',
       page: {
         size: 1,
         total: 0,
         current: 0
       },
-      canvasDom: null
+      canvasContext: null
     }
   },
   mounted () {
@@ -202,86 +202,82 @@ export default {
      */
     async queryByCondition (current) {
       this.$EventBus.$emit('switchLoading', 'table', true)
-      this.produceColumns()
-      this.isLoading = true
-      this.page.current = current
-      let size = this.page.size
+      // 销毁原table避免页面无响应问题
+      this.tableKey = this.$fun.getSnowFlakeId()
+      this.$nextTick(async () => {
+        this.produceColumns()
+        this.isLoading = true
+        this.page.current = current
+        let size = this.page.size
 
-      let {
-        timeType,
-        timeRange,
-        dataType,
-        isShowInstructionInfo,
-        selectedParams,
-        accurateSatelliteTime
-      } = this.searchCondition
+        let {
+          timeType,
+          timeRange,
+          dataType,
+          isShowInstructionInfo,
+          selectedParams,
+          accurateSatelliteTime
+        } = this.searchCondition
 
-      if (!timeRange || timeRange.length !== 2) {
-        this.$toastUtil.showMessage('未选择查询时间范围！', 'error')
-        return
-      }
-      if (!selectedParams || selectedParams.length === 0) {
-        this.$toastUtil.showMessage('未选择查询参数！', 'error')
-        return
-      }
-
-      /* 设置table显示选项默认值 */
-      if (timeType === 1) {
-        this.options.showSatelliteTime = true
-        this.options.showInsertTime = false
-      } else if (timeType === 2) {
-        this.options.showSatelliteTime = false
-        this.options.showInsertTime = true
-      }
-
-      let searchStartDate = new Date(timeRange[0])
-      let searchEndDate = new Date(timeRange[1])
-      /* 获取数据总页数 */
-      this.page.total = Math.ceil(
-        (dateUtil.getEndOfDay(searchEndDate).getTime() - dateUtil.getStartOfDay(searchStartDate).getTime()) / (size * 86400000))
-
-      /* 根据当前页数计算时间 */
-      let startDate = null
-      let endDate = null
-
-      if (current === 1) {
-        /* 如果当前为第一页 */
-        startDate = searchStartDate
-        endDate = this.$dateUtil.getStartOfDay(this.$dateUtil.plusDay(startDate, size))
-        if (searchEndDate.getTime() < endDate.getTime()) {
-          /* 如果endTime晚于查询结束时间 */
-          endDate = searchEndDate
+        if (!timeRange || timeRange.length !== 2) {
+          this.$toastUtil.showMessage('未选择查询时间范围！', 'error')
+          return
         }
-      } else if (current === this.page.total) {
-        /* 如果当前为最后一页 */
-        startDate = this.$dateUtil.getStartOfDay(this.$dateUtil.plusDay(searchStartDate, size * (current - 1)))
-        endDate = searchEndDate
-      } else {
-        /* 如果为中间页 */
-        startDate = this.$dateUtil.getStartOfDay(this.$dateUtil.plusDay(searchStartDate, size * (current - 1)))
-        endDate = this.$dateUtil.plusDay(startDate, size)
-      }
-      // this.$toastUtil.showMessage(`查询时间范围（${this.$dateUtil.formatByDefault(startDate)}==>${this.$dateUtil.formatByDefault(endDate)}）`, 'success', 10000)
+        if (!selectedParams || selectedParams.length === 0) {
+          this.$toastUtil.showMessage('未选择查询参数！', 'error')
+          return
+        }
 
-      /* 根据查询时间进行参数查询 */
-      let paramIds = selectedParams.map(item => item.id)
-      let promise = await ParamDataModel.queryForTable(this.satellite.id, paramIds, dataType, timeType,
-        [this.$dateUtil.formatByDefault(startDate), this.$dateUtil.formatByDefault(endDate)],
-        isShowInstructionInfo, accurateSatelliteTime)
-      if (!promise.data.status) {
-        this.$toastUtil.showMessage(`参数历史查询失败，原因：${promise.data.msg}`)
+        /* 设置table显示选项默认值 */
+        this.options.showSatelliteTime = (timeType === 1);
+        this.options.showInsertTime = (timeType === 2);
+        let searchStartDate = new Date(timeRange[0])
+        let searchEndDate = new Date(timeRange[1])
+        /* 获取数据总页数 */
+        this.page.total = Math.ceil(
+          (dateUtil.getEndOfDay(searchEndDate).getTime() - dateUtil.getStartOfDay(searchStartDate).getTime()) / (size * 86400000))
+
+        /* 根据当前页数计算时间 */
+        let startDate
+        let endDate
+        if (current === 1) {
+          /* 如果当前为第一页 */
+          startDate = searchStartDate
+          endDate = this.$dateUtil.getStartOfDay(this.$dateUtil.plusDay(startDate, size))
+          if (searchEndDate.getTime() < endDate.getTime()) {
+            /* 如果endTime晚于查询结束时间 */
+            endDate = searchEndDate
+          }
+        } else if (current === this.page.total) {
+          /* 如果当前为最后一页 */
+          startDate = this.$dateUtil.getStartOfDay(this.$dateUtil.plusDay(searchStartDate, size * (current - 1)))
+          endDate = searchEndDate
+        } else {
+          /* 如果为中间页 */
+          startDate = this.$dateUtil.getStartOfDay(this.$dateUtil.plusDay(searchStartDate, size * (current - 1)))
+          endDate = this.$dateUtil.plusDay(startDate, size)
+        }
+        // this.$toastUtil.showMessage(`查询时间范围（${this.$dateUtil.formatByDefault(startDate)}==>${this.$dateUtil.formatByDefault(endDate)}）`, 'success', 10000)
+
+        /* 根据查询时间进行参数查询 */
+        let paramIds = selectedParams.map(item => item.id)
+        let promise = await ParamDataModel.queryForTable(this.satellite.id, paramIds, dataType, timeType,
+          [this.$dateUtil.formatByDefault(startDate), this.$dateUtil.formatByDefault(endDate)],
+          isShowInstructionInfo, accurateSatelliteTime)
+        if (!promise.data.status) {
+          this.$toastUtil.showMessage(`参数历史查询失败，原因：${promise.data.msg}`)
+          this.isLoading = false
+          this.$EventBus.$emit('switchLoading', 'table', false)
+          return
+        }
+        let data = promise.data.info
+        if (!Object.keys(data).length) {
+          this.$toastUtil.showMessage(`${this.$dateUtil.formatByDefault(startDate)}到${this.$dateUtil.formatByDefault(endDate)}之间无历史参数数据！`, 'warning', 10000)
+        }
+        this.$refs.paramDataTable.reloadData(data)
+        this.isLoading = false
         this.$EventBus.$emit('switchLoading', 'table', false)
-        return
-      }
-      let data = promise.data.info
-      if (!Object.keys(data).length) {
-        this.$toastUtil.showMessage(`${this.$dateUtil.formatByDefault(startDate)}到${this.$dateUtil.formatByDefault(endDate)}之间无历史参数数据！`, 'warning', 10000)
-      }
-      this.$refs.paramDataTable.reloadData(data)
-      await threadUtil.sleep(100)
-      this.$refs.paramDataTable.scrollTo(0, 0)
-      this.isLoading = false
-      this.$EventBus.$emit('switchLoading', 'table', false)
+      })
     },
     /**
      * 使用Canvas计算字符宽度
@@ -290,12 +286,12 @@ export default {
      * @param  font 字体样式 (例如："bold 14px verdana").
      */
     getTextWidth (text, font) {
-      if (!this.canvasDom) {
-        this.canvasDom = document.getElementsByTagName('canvas')[0]
+      if (!this.canvasContext) {
+        const canvasDom = document.getElementsByTagName('canvas')[0]
+        this.canvasContext = canvasDom.getContext('2d')
+        this.canvasContext.font = font
       }
-      let context = this.canvasDom.getContext('2d')
-      context.font = font
-      return context.measureText(text).width
+      return this.canvasContext.measureText(text).width
     }
   },
   computed: {
