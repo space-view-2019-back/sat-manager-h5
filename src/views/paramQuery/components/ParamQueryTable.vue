@@ -213,20 +213,11 @@ export default {
         let {
           timeType,
           timeRange,
-          dataType,
+          paramTypes,
           isShowInstructionInfo,
           selectedParams,
           accurateSatelliteTime
         } = this.searchCondition
-
-        if (!timeRange || timeRange.length !== 2) {
-          this.$toastUtil.showMessage('未选择查询时间范围！', 'error')
-          return
-        }
-        if (!selectedParams || selectedParams.length === 0) {
-          this.$toastUtil.showMessage('未选择查询参数！', 'error')
-          return
-        }
 
         /* 设置table显示选项默认值 */
         this.options.showSatelliteTime = (timeType === 1);
@@ -261,7 +252,7 @@ export default {
 
         /* 根据查询时间进行参数查询 */
         let paramIds = selectedParams.map(item => item.id)
-        let promise = await ParamDataModel.queryForTable(this.satellite.id, paramIds, dataType, timeType,
+        let promise = await ParamDataModel.queryForTable(this.satellite.id, paramIds, paramTypes, timeType,
           [this.$dateUtil.formatByDefault(startDate), this.$dateUtil.formatByDefault(endDate)],
           isShowInstructionInfo, accurateSatelliteTime)
         if (!promise.data.status) {
