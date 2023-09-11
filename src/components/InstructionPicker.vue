@@ -249,6 +249,17 @@ export default {
     },
   },
   data() {
+    const checkContent = (rule, value, callback) => {
+      if (!value) {
+        return callback(new Error('请输入指令内容'))
+      }
+      const reg = /^[0-9A-F]+$/
+      if (reg.test(value)) {
+        callback()
+      } else {
+        callback(new Error('只能为16进制数字，A-F需大写，不能包含空格、换行等特殊字符'))
+      }
+    }
     return {
       isLoading: false,
       /* 指令类型Arr */
@@ -319,7 +330,7 @@ export default {
         category: [{ required: true, message: '请选择指令分组', trigger: 'change' }],
         code: [{ required: true, message: '请输入指令代号', trigger: 'blur' }],
         name: [{ required: true, message: '请输入指令名称', trigger: 'blur' }],
-        content: [{ required: true, message: '请输入指令内容', trigger: 'blur' }],
+        content: [{ required: true, validator: checkContent, trigger: 'blur' }],
       },
     }
   },
@@ -506,8 +517,7 @@ export default {
           return true
         }
 
-        let content = e.content.replaceAll(/\s*/g, '')
-        if (!content.startsWith(insSatelliteCode) && e.instructionType !== 2) {
+        if (!e.content.startsWith(insSatelliteCode) && e.instructionType !== 2) {
           this.$toastUtil.showMessage(
             `第${index + 1}条自定义上注指令格式错误，不以${insSatelliteCode}开头`,
             'error'
@@ -515,14 +525,25 @@ export default {
           return true
         }
 
-        if (e.instructionType === 2 && content.length !== 8) {
+        const reg = /^[0-9A-F]+$/
+        if (!reg.test(e.content)) {
+          this.$toastUtil.showMessage(
+            `第${
+              index + 1
+            }条指令内容不符合要求，只能为16进制数字组成，不能包含空格、换行等其他字符`,
+            'error'
+          )
+          return true
+        }
+
+        if (e.instructionType === 2 && e.content.length !== 8) {
           this.$toastUtil.showMessage(
             `第${index + 1}条自定义上注指令长度必须为8，请检查长度`,
             'error'
           )
           return true
         }
-        if (e.instructionType !== 2 && content.length % 32 !== 0) {
+        if (e.instructionType !== 2 && e.content.length % 32 !== 0) {
           this.$toastUtil.showMessage(
             `第${index + 1}条自定义上注指令长度不正确，请检查长度`,
             'error'
