@@ -134,7 +134,7 @@ export default {
       if (!this.currentTelemetryPlan) {
         return
       }
-      let promise = await ParamDataModel.query(this.satellite.id, [this.param.id], 2, 2
+      let promise = await ParamDataModel.query(this.satellite.id, [this.param.id], [1, 2], 2
         , [this.currentTelemetryPlan.actualStartTime, this.$dateUtil.getCurrentTime()])
       let allData = promise.data.info
       this.tableDataArr = []
@@ -158,7 +158,7 @@ export default {
     defRestore () {
       this.chart.obj.on('restore', () => {
         this.appendDataToChart(this.tableDataArr)
-      });
+      })
     }
   },
   computed: {
@@ -200,6 +200,7 @@ export default {
   background-color: #FFF;
   color: #303133;
   flex-shrink: 0;
+
   .vue-draggable-handle {
     width: 18px;
     height: 18px;
@@ -207,6 +208,7 @@ export default {
     border-radius: 50%;
     margin-left: 10px;
   }
+
   & > div {
     width: 100%;
     height: 310px;

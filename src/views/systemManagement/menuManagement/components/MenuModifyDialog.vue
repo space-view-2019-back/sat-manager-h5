@@ -165,6 +165,7 @@
 import MenuModel from 'api/sat-basic/MenuModel'
 import { cloneDeep } from 'lodash'
 import { mapState } from 'vuex'
+import store from 'store/store'
 
 export default {
   data() {

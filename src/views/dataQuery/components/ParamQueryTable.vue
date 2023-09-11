@@ -53,7 +53,7 @@
     </div>
 
     <!-- canvas used to compute column title width ,invisible -->
-    <canvas v-show="false"/>
+    <canvas v-show="false" />
   </div>
 </template>
 
@@ -425,7 +425,7 @@ export default {
 .data-table {
   max-height: calc(100vh - 255px) !important;
   /* 取消设置table中td最高高度 */
-  ::v-deep  .vxe-cell {
+  ::v-deep .vxe-cell {
     max-height: unset !important;
   }
 }

@@ -14,7 +14,7 @@
             :visible-arrow="false"
             popper-class="param-query-search-bar__popover-content"
             @after-enter="onParamSelectPopoverAfterEnter">
-            <ParamSelect :satellite="satellite" ref="paramSelect"/>
+            <ParamSelect :satellite="satellite" ref="paramSelect" />
             <el-button slot="reference">参数选择</el-button>
           </el-popover>
         </el-form-item>
@@ -22,8 +22,8 @@
         <!-- 入库时间/星上时间标志 -->
         <el-form-item label="查询时间:" :style="[{'margin-right': '0px'},{'margin-top': '1px'}]">
           <el-select v-model="search.timeType" placeholder="时间类型" style="width: 110px">
-            <el-option :key="1" label="星上时间" :value="1"/>
-            <el-option :key="2" label="入库时间" :value="2"/>
+            <el-option :key="1" label="星上时间" :value="1" />
+            <el-option :key="2" label="入库时间" :value="2" />
           </el-select>
         </el-form-item>
 
@@ -38,15 +38,18 @@
             class="param-query__time-condition"
             value-format="yyyy-MM-dd HH:mm:ss"
             v-model="search.timeRange"
-            :picker-options="timePickerOptions"/>
+            :picker-options="timePickerOptions" />
         </el-form-item>
 
         <!-- 遥测类型 -->
         <el-form-item label="遥测类型:">
-          <el-select v-model="search.dataType" style="width: 105px">
-            <el-option :key="1" label="全部遥测" :value="1"/>
-            <el-option :key="2" label="实时遥测" :value="2"/>
-            <el-option :key="3" label="延时遥测" :value="3"/>
+          <el-select
+            v-model="search.paramTypes"
+            collapse-tags multiple
+            style="width: 185px">
+            <el-option :key="2" label="实时(随路+测控)" :value="1" />
+            <el-option :key="3" label="延时(随路+测控)" :value="2" />
+            <el-option :key="4" label="实时(CAN)" :value="3" />
           </el-select>
         </el-form-item>
 
@@ -54,11 +57,11 @@
         <el-form-item label="查询选项:">
           <el-checkbox
             v-model="search.isShowInstructionInfo">
-            关联指令信息
+            指令日志
           </el-checkbox>
           <el-checkbox
             v-model="search.accurateSatelliteTime">
-            星时精确到毫秒值
+            星时毫秒值
           </el-checkbox>
         </el-form-item>
 
@@ -119,7 +122,7 @@ export default {
       search: {
         timeType: 1,
         timeRange: [],
-        dataType: 1, // 1-全部 2-实时 3-延时
+        paramTypes: [1, 2], // 1-实时 2-延时 3-CAN实时 3-CAN延时
         isShowInstructionInfo: false,
         accurateSatelliteTime: false // 星时是否精确到毫秒值显示，仅在查询时间类型为星时时生效
       },
@@ -168,7 +171,7 @@ export default {
         return
       }
       this.search.selectedParams = this.$refs.paramSelect.getSelectedParams()
-      console.log(this.search, 'this.search');
+      console.log(this.search, 'this.search')
       store.commit('paramQuery/SET_SEARCH_CONDITION', this.search)
       store.commit('paramQuery/SET_DISPLAY_TYPE', 'chart')
       store.dispatch('paramQuery/setIsShowGroup', true)
@@ -197,6 +200,10 @@ export default {
       if (this.search.timeRange.length !== 2) {
         this.$toastUtil.showMessage('未选择待查询时间范围!', 'error')
         return false
+      }
+      if (!this.search.paramTypes || this.search.paramTypes.length === 0) {
+        this.$toastUtil.showMessage('未选择遥测类型！', 'error')
+        return
       }
       return true
     },

@@ -165,7 +165,7 @@ export default {
       let {
         timeType,
         timeRange,
-        dataType
+        paramTypes
       } = this.searchCondition
       let {
         showInstructionInfo,
@@ -178,20 +178,11 @@ export default {
       } = this.setting
       let { checkedParams } = this.paramSelect
 
-      if (timeRange.length !== 2) {
-        this.$toastUtil.showMessage('未选择查询时间范围！', 'error')
-        return
-      }
-      if (!checkedParams.length) {
-        this.$toastUtil.showMessage('未选择查询参数！', 'error')
-        return
-      }
       this.isVisible = false
-
       this.$EventBus.$emit('switchLoading', 'export', true)
       let promise = await ParamDataModel.exportToExcel(
         this.satellite.id,
-        checkedParams, dataType, timeType, [timeRange[0], timeRange[1]],
+        checkedParams, paramTypes, timeType, [timeRange[0], timeRange[1]],
         showInstructionInfo, showRawValue, showParamValue, showParamValueDetail,
         showInsertTime, showSatelliteTime, accurateSatelliteTime)
       exportUtil.exportExcel(promise.data, promise)
