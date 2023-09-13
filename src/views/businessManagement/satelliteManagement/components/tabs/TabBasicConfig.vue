@@ -206,9 +206,11 @@ export default {
         constellationId: '',
       },
       rules: {
-        chiefDesigner: [{ required: true, message: '请输入主任设计师', trigger: 'blur' }],
+        chiefDesigner: [
+          { required: true, message: '请输入主任设计师', trigger: 'change' },
+        ],
         operationsManager: [
-          { required: true, message: '请输入运管负责人', trigger: 'blur' },
+          { required: true, message: '请输入运管负责人', trigger: 'change' },
         ],
         lifeYear: [{ required: true, message: '请输入在轨寿命', trigger: 'blur' }],
         launchTime: [
@@ -255,6 +257,10 @@ export default {
     submitForm(formName) {
       this.$refs[formName].validate((valid) => {
         if (valid) {
+          this.ruleForm.launchTime = this.$dateUtil.format(
+            this.ruleForm.launchTime,
+            'yyyy-MM-dd HH:mm:ss'
+          )
           this.loading = true
           satelliteModel.addOrUpdateSatellite(this.ruleForm).then((res) => {
             if (res?.data?.status) {

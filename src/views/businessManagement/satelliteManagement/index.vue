@@ -106,7 +106,7 @@ export default {
     })
 
     this.$EventBus.$on('getData', (form) => {
-      vm.getData()
+      vm.getData(vm.query)
       this.form = form
     })
   },
@@ -227,7 +227,6 @@ export default {
       this.checkNum = index
     },
     getSatelliteDetail(params) {
-      console.log(params)
       vm.form = cloneDeep(params)
       vm.robotData = []
       vm.option = false
