@@ -6,7 +6,7 @@
           <div style="font-weight: 600">
             {{ tabList.find((e) => e.key === activeTab).name }}
           </div>
-          <div>数据更新时间：2023-4-29 10:50:02</div>
+          <div>数据更新时间：{{ form?.updateTime }}</div>
         </div>
         <div class="tabs-btns">
           <el-button

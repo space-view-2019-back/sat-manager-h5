@@ -105,9 +105,13 @@ export default {
       this.getRobotDetail(id)
     })
 
-    this.$EventBus.$on('getData', (form) => {
-      vm.getData(vm.query)
-      this.form = form
+    this.$EventBus.$on('getData', async (form) => {
+      await vm.getData(vm.query)
+      if (form.id) {
+        this.form = vm.tableData.find((row) => row.id == form.id)
+      } else {
+        this.form = form
+      }
     })
   },
   beforeDestroy() {

@@ -157,7 +157,7 @@
 import satelliteModel from 'api/sat-basic/SatelliteModel'
 import { cloneDeep } from 'lodash'
 import authMixin from '@/mixins/authMixin'
-
+import moment from 'moment'
 export default {
   mixins: [authMixin],
   props: {
@@ -257,10 +257,10 @@ export default {
     submitForm(formName) {
       this.$refs[formName].validate((valid) => {
         if (valid) {
-          this.ruleForm.launchTime = this.$dateUtil.format(
-            this.ruleForm.launchTime,
-            'yyyy-MM-dd HH:mm:ss'
+          const launchTime = moment(this.ruleForm.launchTime).format(
+            'YYYY-MM-DD HH:mm:ss'
           )
+          this.ruleForm.launchTime = launchTime
           this.loading = true
           satelliteModel.addOrUpdateSatellite(this.ruleForm).then((res) => {
             if (res?.data?.status) {
