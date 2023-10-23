@@ -121,7 +121,7 @@
             placeholder="请选择分组"
             value-key="label"
           >
-            <template v-for="item in curve.groupOptions">
+            <template v-for="item in curveGroupOptions">
               <el-option :key="item.id" :label="item.label" :value="item" />
             </template>
           </el-select>
@@ -190,12 +190,6 @@ export default {
       /* 实时曲线相关 */
       curve: {
         isVisible: false,
-        groupOptions: [
-          {
-            id: 0,
-            label: '默认为当前分组',
-          },
-        ],
         selectedGroup: {
           id: 0,
           label: '默认为当前分组',
@@ -213,6 +207,7 @@ export default {
       subscribedParamIds: (state) => state.realTimeDisplay.subscribedParamIds,
       subscribedParamsMap: (state) => state.realTimeDisplay.subscribedParamsMap,
       selectedPkgNamesInTab: (state) => state.realTimeDisplay.selectedPkgNamesInTab,
+      curveGroupOptions: (state) => state.realTimeDisplay.curveGroupOptions,
     }),
     ...mapGetters(['activeTab', 'pageNameChartTabs', 'subscribedUserConfig', 'pkgArr']),
     getTableHeight() {
@@ -544,7 +539,7 @@ export default {
         return
       }
       let addName = this.subscribeGroupAdd.name
-      const index1 = this.curve.groupOptions.findIndex((v) => v.label === addName)
+      const index1 = this.curveGroupOptions.findIndex((v) => v.label === addName)
       const index2 = this.subscribeGroupAdd.groupOptions.findIndex(
         (v) => v.groupName === addName
       )
@@ -559,8 +554,9 @@ export default {
           id: this.$fun.getUUID(),
           label: this.subscribeGroupAdd.name,
         }
-        const data = cloneDeep(this.curve.groupOptions)
-        this.curve.groupOptions = [...data, obj]
+        const data = cloneDeep(this.curveGroupOptions)
+        store.commit('realTimeDisplay/SET_CURVE_GROUP_OPTIONS', [...data, obj])
+        this.curve.selectedGroup = obj
         this.$message.success('新增成功')
         // const nameObj = {}
         // nameObj[this.subscribeGroupAdd.name] = []

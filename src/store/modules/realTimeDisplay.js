@@ -13,7 +13,13 @@ export default {
     selectedPkgNamesInTab: [], // 当前已选中卫星包
     pageNameChartTabs: [], // 当前在chart上显示的卫星包
     activeTab: null, // 当前激活的卫星分类的tab页
-    pkgArr: [] // table 的tab页保存显示
+    pkgArr: [], // table 的tab页保存显示
+    curveGroupOptions: [
+      {
+        id: 0,
+        label: '默认为当前分组',
+      }
+    ], // 实时曲线分组可选列表
   },
   mutations: {
     SET_SATELLITE: (state, satellite) => {
@@ -85,6 +91,9 @@ export default {
     },
     SET_PKG_ARR (state, data) {
       state.pkgArr = data
+    },
+    SET_CURVE_GROUP_OPTIONS (state, data) {
+      state.curveGroupOptions = data
     }
   },
   actions: {
