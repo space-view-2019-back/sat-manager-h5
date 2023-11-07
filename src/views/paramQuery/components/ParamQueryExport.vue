@@ -32,6 +32,10 @@
           关联指令日志
         </el-checkbox>
         <el-checkbox
+          v-model="setting.showErrorSatelliteTimeData">
+          星时错误数据
+        </el-checkbox>
+        <el-checkbox
           v-model="setting.accurateSatelliteTime">
           星时精确到毫秒值
         </el-checkbox>
@@ -88,6 +92,7 @@ export default {
         checkedParams: []
       },
       setting: {
+        showErrorSatelliteTimeData: false,
         showInstructionInfo: false,
         showRawValue: false,
         showParamValue: false,
@@ -174,6 +179,7 @@ export default {
         showParamValueDetail,
         showInsertTime,
         showSatelliteTime,
+        showErrorSatelliteTimeData,
         accurateSatelliteTime
       } = this.setting
       let { checkedParams } = this.paramSelect
@@ -184,7 +190,7 @@ export default {
         this.satellite.id,
         checkedParams, paramTypes, timeType, [timeRange[0], timeRange[1]],
         showInstructionInfo, showRawValue, showParamValue, showParamValueDetail,
-        showInsertTime, showSatelliteTime, accurateSatelliteTime)
+        showInsertTime, showSatelliteTime, showErrorSatelliteTimeData, accurateSatelliteTime)
       exportUtil.exportExcel(promise.data, promise)
       this.$EventBus.$emit('switchLoading', 'export', false)
     }

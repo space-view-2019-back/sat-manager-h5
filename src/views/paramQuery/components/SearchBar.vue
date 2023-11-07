@@ -63,6 +63,10 @@
             v-model="search.accurateSatelliteTime">
             星时毫秒值
           </el-checkbox>
+          <el-checkbox
+            v-model="search.showErrorSatelliteTimeData">
+            星时错误数据
+          </el-checkbox>
         </el-form-item>
 
         <el-form-item label="">
@@ -123,6 +127,7 @@ export default {
         timeType: 1,
         timeRange: [],
         paramTypes: [1, 2], // 1-实时 2-延时 3-CAN实时 3-CAN延时
+        showErrorSatelliteTimeData: false, // 是否显示星时错误数据
         isShowInstructionInfo: false,
         accurateSatelliteTime: false // 星时是否精确到毫秒值显示，仅在查询时间类型为星时时生效
       },

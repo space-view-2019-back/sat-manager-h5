@@ -214,14 +214,15 @@ export default {
           timeType,
           timeRange,
           paramTypes,
+          showErrorSatelliteTimeData,
           isShowInstructionInfo,
           selectedParams,
           accurateSatelliteTime
         } = this.searchCondition
 
         /* 设置table显示选项默认值 */
-        this.options.showSatelliteTime = (timeType === 1);
-        this.options.showInsertTime = (timeType === 2);
+        this.options.showSatelliteTime = (timeType === 1)
+        this.options.showInsertTime = (timeType === 2)
         let searchStartDate = new Date(timeRange[0])
         let searchEndDate = new Date(timeRange[1])
         /* 获取数据总页数 */
@@ -254,7 +255,7 @@ export default {
         let paramIds = selectedParams.map(item => item.id)
         let promise = await ParamDataModel.queryForTable(this.satellite.id, paramIds, paramTypes, timeType,
           [this.$dateUtil.formatByDefault(startDate), this.$dateUtil.formatByDefault(endDate)],
-          isShowInstructionInfo, accurateSatelliteTime)
+          showErrorSatelliteTimeData, isShowInstructionInfo, accurateSatelliteTime)
         if (!promise.data.status) {
           this.$toastUtil.showMessage(`参数历史查询失败，原因：${promise.data.msg}`)
           this.isLoading = false

@@ -227,7 +227,8 @@ export default {
         timeType,
         timeRange,
         paramTypes,
-        selectedParams
+        selectedParams,
+        showErrorSatelliteTimeData
       } = this.searchCondition
 
       /* 获取数据总页数 */
@@ -246,8 +247,9 @@ export default {
           // 开启loading
           this.$EventBus.$emit('switchLoading', 'chart', true)
         }
-        let promise = await ParamDataModel.queryForEcharts(this.satellite.id, paramIds, paramTypes, timeType
-          , [this.$dateUtil.formatByDefault(timeSplitArr[current - 1][0]), this.$dateUtil.formatByDefault(timeSplitArr[current - 1][1])])
+        let promise = await ParamDataModel.queryForEcharts(this.satellite.id, paramIds, paramTypes, timeType,
+          [this.$dateUtil.formatByDefault(timeSplitArr[current - 1][0]), this.$dateUtil.formatByDefault(timeSplitArr[current - 1][1])],
+          showErrorSatelliteTimeData)
         if (!promise.data.status) {
           this.$toastUtil.showMessage(`参数历史查询失败，原因：${promise.data.msg}`)
           this.$EventBus.$emit('switchLoading', 'chart', false)
