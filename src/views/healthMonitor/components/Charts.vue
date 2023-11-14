@@ -189,7 +189,7 @@ export default {
       let promise = await ParamDataModel.queryForEcharts(
         this.satellite.id,
         paramIds,
-        [1],
+        [1, 2],
         timeType,
         [
           this.$dateUtil.formatByDefault(startDate),
