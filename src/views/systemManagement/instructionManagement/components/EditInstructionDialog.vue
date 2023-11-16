@@ -52,29 +52,30 @@
         <el-form-item label="校对人" prop="verifyId">
           <el-select
             size="small"
-            v-model="form.verifyId"
+            :value="form.verifyId"
             placeholder="请选择校对人"
             filterable
+            multiple
           >
             <el-option
-              v-for="item in userList"
-              :label="item.nickname"
+              v-for="item in verifyOptions"
+              :label="item.label"
               :value="item.id"
               :key="item.id"
             ></el-option>
           </el-select>
         </el-form-item>
-        <el-form-item label="审批人" prop="applyInfoMap">
+        <el-form-item label="主任设计师" prop="applyInfoMap">
           <el-select
             size="small"
-            v-model="form.applyInfoMap"
-            placeholder="请选择审批人"
+            :value="form.applyInfoMap"
+            placeholder="请选择主任设计师"
             filterable
             multiple
           >
             <el-option
-              v-for="item in userList"
-              :label="item.nickname"
+              v-for="item in applyOptions"
+              :label="item.label"
               :value="item.id"
               :key="item.id"
             ></el-option>
@@ -83,19 +84,22 @@
       </el-form>
       <div slot="footer" class="dialog-footer">
         <div class="footer-left">
-          <el-popconfirm title="是否确认删除？" @confirm="removeIns(form.id)">
-            <el-button slot="reference" type="danger" size="small">删 除</el-button>
-          </el-popconfirm>
           <el-popconfirm
-            title="是否确认禁用？"
-            @confirm="disableIns(form.id)"
-            v-if="!form?.isDisable"
+            title="是否确认删除？"
+            @confirm="removeIns(form.id)"
+            v-if="!form.isDisable && [2, 4, 5].includes(form.status)"
           >
-            <el-button slot="reference" type="warning" size="small">禁 用</el-button>
+            <el-button slot="reference" type="danger" size="small">删 除</el-button>
           </el-popconfirm>
         </div>
         <el-button @click="visible = false" size="small">取 消</el-button>
-        <el-button type="primary" size="small" @click="confirmEditIns" :loading="loading">
+        <el-button
+          type="primary"
+          size="small"
+          v-if="!form.isDisable && [2, 4, 5].includes(form.status)"
+          @click="confirmEditIns"
+          :loading="loading"
+        >
           确 定
         </el-button>
       </div>
@@ -109,14 +113,6 @@ import { mapState } from 'vuex'
 import { cloneDeep } from 'lodash'
 
 export default {
-  props: {
-    userList: {
-      type: Array,
-      default: () => {
-        return []
-      },
-    },
-  },
   data() {
     const checkInsContent = (_, value, callback) => {
       if (!value) {
@@ -143,7 +139,9 @@ export default {
         fileCode: '',
         name: '',
         content: '',
-        verifyId: '',
+        verifyId: [],
+        isDisable: false,
+        status: '',
         applyInfoMap: [],
       },
       rules: {
@@ -158,13 +156,21 @@ export default {
         verifyId: [{ required: true, message: '请选择校对人', trigger: 'change' }],
         applyInfoMap: [{ required: true, message: '请选择审批人', trigger: 'change' }],
       },
+      verifyOptions: [],
+      applyOptions: [],
     }
   },
   mounted() {
-    this.$EventBus.$on('editInstruction', (row) => {
+    this.$EventBus.$on('editInstruction', (row, users) => {
       this.form = cloneDeep(row)
-      const applyInfoMap = (row.applyInfoList || []).map((user) => user.id)
-      this.$set(this.form, 'applyInfoMap', applyInfoMap)
+      this.verifyOptions = users['1'] || []
+      if (users['1'] && users['1'][0]) {
+        this.form.verifyId = users['1'].map((e) => e.id)
+      }
+      this.applyOptions = users['3'] || []
+      if (users['3']) {
+        this.form.applyInfoMap = users['3'].map((e) => e.id)
+      }
       this.visible = true
     })
   },
@@ -176,17 +182,17 @@ export default {
       this.$refs.form.validate(async (valid) => {
         if (!valid) return
         this.loading = true
+        this.form.satelliteId = this.satellite.id
         const applyInfoList = this.form.applyInfoMap.map((id) => {
-          const currentUser = this.userList.find((user) => user.id === id)
+          const currentUser = this.applyOptions.find((user) => user.id === id)
           return {
             id,
-            user: currentUser.nickname,
+            user: currentUser.label,
           }
         })
-        const promise = await InstructionGroupModel.saveOrUpdateIns({
-          ...this.form,
-          applyInfoList,
-        })
+        const params = cloneDeep({ ...this.form, applyInfoList })
+        params.verifyId = null
+        const promise = await InstructionGroupModel.saveOrUpdateIns(params)
         this.loading = false
         if (promise.data.status) {
           this.$message.success('修改成功')
@@ -200,31 +206,23 @@ export default {
      * 删除指令
      */
     async removeIns(id) {
-      const promise = await InstructionGroupModel.removeIns(id)
+      const satelliteId = this.satellite.id
+      const dataList = [id]
+      const promise = await InstructionGroupModel.removeIns(satelliteId, dataList)
       if (promise.data.status) {
         this.$message.success('删除成功')
         this.visible = false
         this.$EventBus.$emit('updateInsTable', null, 'keepGroupId')
-      }
-    },
-    /**
-     * 禁用指令
-     */
-    async disableIns(id) {
-      const promise = await InstructionGroupModel.disableIns([id])
-      if (promise.data.status) {
-        this.$message.success('禁用成功')
-        this.visible = false
-        this.$EventBus.$emit('updateInsTable', null, 'keepGroupId')
+        this.$EventBus.$emit('updateCheckOrApproveCount')
       }
     },
   },
   computed: {
     ...mapState({
       groupList: (state) => state.instructionManagement.groupList,
+      satellite: (state) => state.commonState.satellite,
     }),
   },
-  watch: {},
   beforeDestroy() {
     this.$EventBus.$off('editInstruction')
   },

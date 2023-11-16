@@ -229,4 +229,10 @@ export default {
       enumKey,
     })
   },
+  /**
+   * 卫星映射
+   */
+  getSatelliteMapping() {
+    return axios.postJson(`${urlPath}/sat-basic/satellite/getMapping`, {})
+  },
 }

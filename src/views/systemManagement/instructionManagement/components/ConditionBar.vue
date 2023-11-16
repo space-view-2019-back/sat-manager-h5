@@ -39,6 +39,7 @@
           size="small"
           plain
           icon="el-icon-plus"
+          :loading="addInsLoading"
           @click="handleInstruction('addInstruction')"
         >
           添加指令
@@ -61,6 +62,21 @@
             校对审批
           </el-button>
         </el-badge>
+        <el-popconfirm
+          :title="`确认删除？`"
+          @confirm="handleInstruction('batchDeleteInstruction')"
+        >
+          <el-button
+            size="small"
+            plain
+            class="confirm-button"
+            slot="reference"
+            icon="el-icon-delete"
+            :loading="delInsLoading"
+          >
+            批量删除
+          </el-button>
+        </el-popconfirm>
         <el-button
           size="small"
           plain
@@ -92,6 +108,8 @@ export default {
       timer: null,
       isDestroy: false, // 当前组件是否被销毁
       checkOrApproveCount: 0,
+      addInsLoading: false,
+      delInsLoading: false,
     }
   },
   methods: {
@@ -117,33 +135,57 @@ export default {
      * @param {'addInstruction' | 'checkOrApproveInstruction' | 'exportInstruction'} type
      */
     async handleInstruction(type) {
-      if (type === 'addInstruction' || type === 'exportInstruction') {
-        this.$EventBus.$emit(type)
+      if (type === 'addInstruction') {
+        const users = await this.getApplyInfoMap()
+        this.$EventBus.$emit('addInstruction', users || {})
+      } else if (type === 'exportInstruction') {
+        this.$EventBus.$emit('exportInstruction')
       } else if (type === 'checkOrApproveInstruction') {
         this.loading = true
-        const promise = await InstructionGroupModel.getManageList({
+        const promise1 = await InstructionGroupModel.getManageList({
           groupIdList: [],
+          current: 1,
+          size: 10,
         })
-        if (promise.data.status) {
-          this.checkOrApproveCount = promise.data.info.length
-          this.$EventBus.$emit('checkOrApproveInstruction', promise.data.info)
+        const promise2 = await InstructionGroupModel.getGroupMapping()
+        if (promise1.data.status && promise2.data.status) {
+          this.checkOrApproveCount = promise1.data.info.total
+          this.$EventBus.$emit(
+            'checkOrApproveInstruction',
+            promise1.data.info,
+            promise2.data.info
+          )
         }
         this.loading = false
+      } else if (type === 'batchDeleteInstruction') {
+        this.$EventBus.$emit('batchDeleteInstruction')
+      }
+    },
+    /**
+     * 获取主任设计师
+     */
+    async getApplyInfoMap() {
+      this.addInsLoading = true
+      const promise = await InstructionGroupModel.getOperateUser({
+        satelliteId: this.satellite.id,
+        operateType: 1, // 添加
+      })
+      this.addInsLoading = false
+      if (promise.data.status) {
+        return promise.data.info
       }
     },
     /**
      * 获取校对和审批消息数
      */
     async getCheckOrApproveCount() {
-      const promise = await InstructionGroupModel.getManageList({
-        groupIdList: [],
-      })
+      const promise = await InstructionGroupModel.getManageCount()
       if (promise.data.status) {
-        this.checkOrApproveCount = promise.data.info.length
+        this.checkOrApproveCount = parseFloat(promise.data.info)
       }
     },
     /**
-     * 自动监听校对和审批消息，每隔60秒刷新一次
+     * 自动监听校对和审批消息，每隔5秒刷新一次
      */
     async startAutoCheckOrApproveMesssage() {
       while (true) {
@@ -151,7 +193,7 @@ export default {
           break
         }
         await this.getCheckOrApproveCount()
-        await this.$threadUtil.sleep(1000 * 60)
+        await this.$threadUtil.sleep(1000 * 5)
       }
     },
   },
@@ -164,10 +206,15 @@ export default {
     this.$EventBus.$on('updateCheckOrApproveCount', () => {
       this.getCheckOrApproveCount()
     })
+    // 处理loading
+    this.$EventBus.$on('setLoading', (field, value) => {
+      this[field] = value
+    })
     await this.startAutoCheckOrApproveMesssage()
   },
   beforeDestroy() {
     this.$EventBus.$off('updateCheckOrApproveCount')
+    this.$EventBus.$off('setLoading')
     this.isDestroy = true
   },
 }
@@ -219,9 +266,19 @@ export default {
       ::v-deep .el-button {
         color: #409eff;
         border-color: #409eff;
+        padding: 8px;
         &:hover {
           color: #fff;
           background-color: #409eff;
+        }
+      }
+      .confirm-button.el-button {
+        color: #f56c6c;
+        border-color: #f56c6c;
+        margin-right: 16px;
+        &:hover {
+          color: #fff;
+          background-color: #f56c6c;
         }
       }
       ::v-deep .icon {
