@@ -589,6 +589,10 @@ export default {
   }
 }
 
+:deep(.el-dialog__body) {
+  padding-top: 0;
+}
+
 ::v-deep .empty {
   font-style: normal;
   font-weight: 500;
