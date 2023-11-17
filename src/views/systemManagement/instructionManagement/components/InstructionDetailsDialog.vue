@@ -102,17 +102,11 @@
                 <div class="row-user-container">
                   <el-tag
                     size="mini"
-                    v-for="(item, index) in getApplyInfo(item.applyInfo)"
-                    :type="
-                      item.status === 3
-                        ? 'info'
-                        : item.status === 4
-                        ? 'danger'
-                        : 'success'
-                    "
+                    v-for="(e, index) in getApplyInfo(item.applyInfo)"
+                    :type="getApplyTagType(item.insStatus, e)"
                     :key="index"
                   >
-                    {{ item.user }}
+                    {{ e.user }}
                   </el-tag>
                 </div>
               </div>
@@ -219,11 +213,11 @@ export default {
      */
     getApplyInfo(applyInfo) {
       if (!applyInfo) return []
-      const applyInfoList = JSON.parse(applyInfo)
+      const applyInfoList = applyInfo
       const userList = []
       applyInfoList.forEach((e) => {
-        if (e.id && this.idUserMaps[e.id]) {
-          e.user = this.idUserMaps[e.id].nickname
+        if (e.userId && this.idUserMaps[e.userId]) {
+          e.user = this.idUserMaps[e.userId].nickname
           userList.push(e)
         }
       })
@@ -255,6 +249,27 @@ export default {
             return '校对'
           } else if ([3, 4, 5].includes(item.insStatus)) {
             return '审批'
+          }
+        }
+      }
+    },
+    getApplyTagType() {
+      return (insStatus, item) => {
+        if (insStatus > 3) {
+          switch (item.status) {
+            case 4:
+              return 'danger'
+            case 5:
+              return 'success'
+          }
+        } else {
+          switch (item.status) {
+            case 1:
+              return 'info'
+            case 2:
+              return 'danger'
+            case 3:
+              return 'success'
           }
         }
       }
@@ -308,7 +323,7 @@ export default {
       position: absolute;
       top: 60px;
       left: 50px;
-      width: calc(100% - 50px);
+      width: calc(100% - 100px);
       border-bottom: 1px solid #94a3b8;
     }
     .el-descriptions {

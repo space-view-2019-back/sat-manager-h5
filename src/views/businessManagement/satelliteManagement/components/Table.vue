@@ -38,7 +38,7 @@
         <template #default="{ row }">
           <el-button type="text" @click="$emit('sonEvent', 'edit', row)">编辑</el-button>
           <el-popconfirm
-            :title="`确认${row.status ? '启用' : '禁用'}吗？`"
+            :title="`确认${row.status ? '禁用' : '禁用'}吗？`"
             @confirm="$emit('sonEvent', 'change', row)"
           >
             <el-button class="confirm-button" slot="reference" type="text">

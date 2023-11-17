@@ -35,6 +35,9 @@ export default {
   /**
    * 根据指令分组获取指令列表
    */
+  getManageCount() {
+    return axios.postJson(`${BaseUrl}/sat-basic/instruction/getManageCount`, {})
+  },
   getManageList(data) {
     return axios.postJson(`${BaseUrl}/sat-basic/instruction/getManageList`, data)
   },
@@ -47,26 +50,20 @@ export default {
   /**
    * 指令删除
    */
-  removeIns(insId) {
-    return axios.post(`${BaseUrl}/sat-basic/instruction/remove`, {
-      insId,
+  removeIns(satelliteId, dataList) {
+    return axios.postJson(`${BaseUrl}/sat-basic/instruction/remove`, {
+      satelliteId,
+      dataList,
     })
   },
   /**
-   * 指令禁用
+   * 指令和启用
    * @param { Array<string> } insList
    */
-  disableIns(insList) {
-    return axios.post(`${BaseUrl}/sat-basic/instruction/disableIns`, {
-      insList,
-    })
-  },
-  /**
-   * 获取指令日志列表
-   */
-  getInsLogList(insId) {
-    return axios.post(`${BaseUrl}/sat-basic/instruction/getInsLogList`, {
-      insId,
+  changeStatus(dataId, enable) {
+    return axios.postJson(`${BaseUrl}/sat-basic/instruction/changeStatus`, {
+      dataId,
+      enable,
     })
   },
   /**
@@ -136,5 +133,23 @@ export default {
         responseType: 'arraybuffer', // arraybuffer-包含二进制数据
       }
     )
+  },
+  /**
+   * 获取校对人审批人
+   */
+  getOperateUser(data) {
+    return axios.postJson(`${BaseUrl}/sat-basic/instruction/getOperateUser`, data)
+  },
+  /**
+   * 分组映射
+   */
+  getGroupMapping() {
+    return axios.postJson(`${BaseUrl}/sat-basic/instructionGroup/getMapping`, {})
+  },
+  /**
+   * 我的审批中心
+   */
+  getMyApplyList(data) {
+    return axios.postJson(`${BaseUrl}/sat-basic/instruction/myApplyList`, data)
   },
 }

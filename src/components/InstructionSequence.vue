@@ -137,12 +137,17 @@ export default {
     }
   },
   mounted () {
+    this.$EventBus.$on('batchSaveInsSequence', () => {
+      /* 更新快速序列 */
+      this.queryInsSequence()
+    })
     this.$EventBus.$on('openInsSequenceDialog', (selectedInsList) => {
       this.openInsSequenceDialog(selectedInsList)
     })
   },
   beforeDestroy () {
     this.$EventBus.$off('openInsSequenceDialog')
+    this.$EventBus.$off('batchSaveInsSequence')
   },
   methods: {
     /**

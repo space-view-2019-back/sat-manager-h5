@@ -1,6 +1,5 @@
 <template>
   <div class="satellite-main">
-    <el-collapse-transition>
       <div v-show="!isAddOrEdit">
         <condition-bar :options="options" @sonEvent="sonEvent" />
         <SatelliteTable
@@ -10,8 +9,6 @@
           @sonEvent="sonEvent"
         />
       </div>
-    </el-collapse-transition>
-    <el-collapse-transition>
       <add-or-edit-satellite
         @backToList="backToList"
         v-show="isAddOrEdit"
@@ -26,8 +23,6 @@
         :satelliteId="satelliteId"
         :station-options="stationOptions"
       />
-    </el-collapse-transition>
-
     <SatelliteModal
       :form="form"
       :is-visible.sync="isVisible"
