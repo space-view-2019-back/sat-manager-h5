@@ -196,25 +196,25 @@ select {
 }
 
 /* vxe-table样式 */
-.vxe-table {
-  /* 滚动条样式调整 */
-  & *::-webkit-scrollbar-thumb {
-    border-radius: 5px;
-    background-color: rgba(144, 147, 153, 0.5);
-  }
+// .vxe-table {
+//   /* 滚动条样式调整 */
+//   & *::-webkit-scrollbar-thumb {
+//     border-radius: 5px;
+//     background-color: rgba(144, 147, 153, 0.5);
+//   }
 
-  /* 滚动条大小调整 */
-  & *::-webkit-scrollbar {
-    width: 9px;
-    height: 9px;
-    background-color: hsla(0, 0%, 100%, 0);
-  }
+//   /* 滚动条大小调整 */
+//   & *::-webkit-scrollbar {
+//     width: 9px;
+//     height: 9px;
+//     background-color: hsla(0, 0%, 100%, 0);
+//   }
 
-  /* 默认显示滚动条 */
-  .vxe-table--body-wrapper::-webkit-scrollbar {
-    display: unset;
-  }
-}
+//   /* 默认显示滚动条 */
+//   .vxe-table--body-wrapper::-webkit-scrollbar {
+//     display: unset;
+//   }
+// }
 
 /* vxe-table中tooltip样式 */
 .vxe-table--tooltip-wrapper {
