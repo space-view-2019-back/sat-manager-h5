@@ -6,8 +6,8 @@
           type="text"
           v-for="item in tabs"
           :key="item"
-          :class="{ '--active-tab': item === active }"
-          @click="active = item"
+          :class="{ '--active-tab': item === activeTab }"
+          @click="changeTab(item)"
         >
           {{ item }}
         </el-button>
@@ -19,7 +19,7 @@
           suffix-icon="el-icon-search"
         ></el-input>
         <SwitchButton
-          v-if="active === '校审中心'"
+          v-if="activeTab === '校审中心'"
           left="我评审的"
           right="我发起的"
           @change="change"
@@ -31,10 +31,10 @@
       </div>
     </div>
     <div class="config-tables-body">
-      <ParamConfig v-if="active === '参数规则'" :flexHeight="flexHeight" />
-      <FaultPlan v-if="active === '故障预案'" :flexHeight="flexHeight" />
-      <InstructionRule v-if="active === '指令规则'" :flexHeight="flexHeight" />
-      <VerifyOrApply v-if="active === '校审中心'" :flexHeight="flexHeight" />
+      <ParamConfig v-if="activeTab === '参数规则'" :flexHeight="flexHeight" />
+      <FaultPlan v-if="activeTab === '故障预案'" :flexHeight="flexHeight" />
+      <InstructionRule v-if="activeTab === '指令规则'" :flexHeight="flexHeight" />
+      <VerifyOrApply v-if="activeTab === '校审中心'" :flexHeight="flexHeight" />
     </div>
     <!-- 新增drawer -->
     <ConfigDrawer />
@@ -42,12 +42,21 @@
 </template>
 
 <script>
-import SwitchButton from '@/components/SwitchButton'
-import ParamConfig from './ParamConfig'
-import FaultPlan from './FaultPlan'
-import InstructionRule from './InstructionRule'
-import VerifyOrApply from './VerifyOrApply'
-import ConfigDrawer from '../configDrawer'
+import SwitchButton from '@/components/SwitchButton.vue'
+import ParamConfig from './ParamConfig.vue'
+import FaultPlan from './FaultPlan.vue'
+import InstructionRule from './InstructionRule.vue'
+import VerifyOrApply from './VerifyOrApply.vue'
+import ConfigDrawer from '../configDrawer/index.vue'
+import store from 'store/store'
+import { mapState } from 'vuex'
+import {
+  createParamTemplate,
+  // fault as createFaultTemplate,
+  createFaultTemplate,
+  createInstructionTemplate,
+} from '../data/mockData'
+
 export default {
   components: {
     SwitchButton,
@@ -66,16 +75,34 @@ export default {
   data() {
     return {
       tabs: ['参数规则', '故障预案', '指令规则', '校审中心'],
-      active: '参数规则',
       activeValue: true,
     }
   },
+  computed: {
+    ...mapState({
+      activeTab: (state) => state.faultManagement.activeTab,
+    }),
+  },
   methods: {
+    changeTab(tab) {
+      store.commit('faultManagement/SET_ACTIVE_TAB', tab)
+    },
     change(v) {
       this.activeValue = v
     },
     openConfigDrawer() {
-      this.$EventBus.$emit('showApplication')
+      store.dispatch('faultManagement/initData')
+      if (this.activeTab === '参数规则') {
+        store.commit('faultManagement/SET_STEP_COUNT', 3)
+        store.commit('faultManagement/SET_MOCK_DATA', createParamTemplate())
+      } else if (this.activeTab === '故障预案') {
+        store.commit('faultManagement/SET_STEP_COUNT', 3)
+        store.commit('faultManagement/SET_MOCK_DATA', createFaultTemplate())
+      } else if (this.activeTab === '指令规则') {
+        store.commit('faultManagement/SET_STEP_COUNT', 5)
+        store.commit('faultManagement/SET_MOCK_DATA', createInstructionTemplate())
+      }
+      this.$EventBus.$emit('showApplication', this.activeTab)
     },
   },
 }

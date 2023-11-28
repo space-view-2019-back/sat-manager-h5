@@ -11,23 +11,23 @@
       class="demo-ruleForm"
       size="small"
     >
-      <el-form-item label="规则参数" prop="param">
-        <el-select v-model="ruleForm.param" placeholder="请选择规则参数">
+      <el-form-item label="规则参数" prop="ruleParam">
+        <el-select v-model="ruleForm.ruleParam" placeholder="请选择规则参数">
           <el-option label="NS068..." value="1"></el-option>
         </el-select>
       </el-form-item>
-      <el-form-item label="规则名称" prop="name">
+      <el-form-item label="规则名称" prop="ruleName">
         <el-input
-          v-model="ruleForm.name"
+          v-model="ruleForm.ruleName"
           placeholder="请输入规则名称"
           clearable
         ></el-input>
       </el-form-item>
-      <el-form-item label="规则描述" prop="description">
+      <el-form-item label="规则描述" prop="ruleDesc">
         <el-input
           type="textarea"
           :rows="2"
-          v-model="ruleForm.description"
+          v-model="ruleForm.ruleDesc"
           clearable
         ></el-input>
       </el-form-item>
@@ -52,24 +52,34 @@
 
 <script>
 export default {
+  props: {
+    mockData: {
+      type: Object,
+      default: () => {
+        return {}
+      },
+    },
+  },
   data() {
     return {
       ruleForm: {
-        param: '',
-        name: '',
-        description: '',
+        ruleParam: '',
+        ruleName: '',
+        ruleDesc: '',
         assoComponent: '',
         verify: [],
         apply: [],
       },
       rules: {
-        param: [{ required: true, message: '请选择规则参数', trigger: 'change' }],
-        name: [{ required: true, message: '请输入规则名称', trigger: 'blur' }],
-        assoComponent: [{ required: true, message: '请选择关联部件', trigger: 'change' }],
+        ruleParam: [{ required: true, message: '请选择规则参数', trigger: 'change' }],
+        ruleName: [{ required: true, message: '请输入规则名称', trigger: 'blur' }],
         verify: [{ required: true, message: '请选择校对人员', trigger: 'change' }],
         apply: [{ required: true, message: '请选择审批人员', trigger: 'change' }],
       },
     }
+  },
+  created() {
+    this.ruleForm = this.mockData.basicInfo
   },
 }
 </script>
@@ -92,9 +102,11 @@ export default {
     display: flex;
     flex-direction: column;
     ::v-deep .el-form-item__content {
-      margin-left: 20px !important;
+      margin-left: 0 !important;
     }
-    ::v-deep .el-form-item__label {
+  }
+  ::v-deep .is-required {
+    .el-form-item__label {
       &::before {
         content: '';
       }

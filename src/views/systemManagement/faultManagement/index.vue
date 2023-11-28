@@ -13,17 +13,13 @@
       :style="{ height: getFlowHeight + 'px' }"
     >
       <!-- 已配置规则 -->
-      <!-- <config-table v-if="!isFlowing" @goFlow="goFlow" :flexHeight="templateHeight" /> -->
-      <config-tables v-if="!isFlowing" :flexHeight="templateHeight" />
-      <!-- 流程 -->
-      <flow-main v-if="isFlowing" @goTemplate="goTemplate" />
+      <config-tables :flexHeight="templateHeight" />
     </div>
   </div>
 </template>
 
 <script>
 import PageHeader from 'components/ConstellationPageHeader'
-import flowMain from './components/flowMain'
 import store from 'store/store'
 import { mapState } from 'vuex'
 import heightMinix from 'utils/heightMinix'
@@ -36,7 +32,6 @@ export default {
   components: {
     PageHeader,
     ConfigTables,
-    flowMain,
   },
   data() {
     return {

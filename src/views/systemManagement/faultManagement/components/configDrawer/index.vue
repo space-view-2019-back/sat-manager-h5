@@ -2,29 +2,74 @@
   <div>
     <el-drawer
       ref="drawer"
+      :before-close="handleClose"
       :visible.sync="drawerVisible"
+      destroy-on-close
       :modal="false"
       :show-close="false"
-      direction="rtl"
     >
       <template #title>
         <div class="title">
           <div class="title-left">
-            <el-button icon="el-icon-back" type="text" size="small"></el-button>
+            <el-button
+              icon="el-icon-back"
+              type="text"
+              size="small"
+              @click="drawerBefore"
+            ></el-button>
             <span class="title-text">参数配置规则</span>
           </div>
           <div class="title-right">
-            <el-button type="primary" size="small">保存</el-button>
+            <el-button type="primary" size="small" @click="saveConfig" :loading="loading">
+              保存
+            </el-button>
           </div>
         </div>
       </template>
       <div class="drawer-body">
         <div class="drawer-body-left">
-          <TimeLine />
+          <TimeLineInstruction :mockData="mockData" v-if="activeTab === '指令规则'" />
+          <TimeLine :mockData="mockData" v-else />
         </div>
         <div class="drawer-body-right">
-          <BasicInfo v-if="currentStep === 1" />
-          <ConditionSetting v-if="currentStep === 2" />
+          <BasicInfoParam
+            :mockData="mockData"
+            v-if="currentStep === 1 && activeTab === '参数规则'"
+          />
+          <BasicInfoFault
+            :mockData="mockData"
+            v-if="currentStep === 1 && activeTab === '故障预案'"
+          />
+          <BasicInfoInstruction
+            :mockData="mockData"
+            v-if="currentStep === 1 && activeTab === '指令规则'"
+          />
+          <!-- 触发条件 | 前判条件 -->
+          <ConditionSetting
+            :mockData="mockData"
+            label="pre"
+            :key="2"
+            v-if="currentStep === 2"
+          />
+          <HandleOperate
+            :mockData="mockData"
+            label="pre"
+            :key="3"
+            v-if="currentStep === 3"
+          />
+          <!-- 后判条件 -->
+          <ConditionSetting
+            :mockData="mockData"
+            label="post"
+            :key="4"
+            v-if="currentStep === 4"
+          />
+          <HandleOperate
+            :mockData="mockData"
+            label="post"
+            :key="5"
+            v-if="currentStep === 5"
+          />
         </div>
       </div>
       <div class="drawer-footer">
@@ -45,23 +90,39 @@
 </template>
 
 <script>
-import TimeLine from './TimeLine'
-import BasicInfo from './BasicInfo'
-import ConditionSetting from './ConditionSetting'
+import TimeLine from './TimeLine.vue'
+import TimeLineInstruction from './TimeLineInstruction.vue'
+import BasicInfoParam from './BasicInfoParam'
+import BasicInfoFault from './BasicInfoFault'
+import BasicInfoInstruction from './BasicInfoInstruction.vue'
+import ConditionSetting from './ConditionSetting.vue'
+import HandleOperate from './HandleOperate.vue'
 import store from 'store/store'
 import { mapState } from 'vuex'
 
 export default {
-  components: { TimeLine, BasicInfo, ConditionSetting },
+  components: {
+    TimeLine,
+    TimeLineInstruction,
+    BasicInfoParam,
+    BasicInfoFault,
+    BasicInfoInstruction,
+    ConditionSetting,
+    HandleOperate,
+  },
   data() {
     return {
       drawerVisible: false,
+      loading: false,
     }
   },
   computed: {
     ...mapState({
+      activeTab: (state) => state.faultManagement.activeTab,
       stepCount: (state) => state.faultManagement.stepCount,
       currentStep: (state) => state.faultManagement.currentStep,
+      mockData: (state) => state.faultManagement.mockData,
+      satellite: (state) => state.commonState.satellite,
     }),
   },
   mounted() {
@@ -82,6 +143,22 @@ export default {
       if (this.currentStep < this.stepCount) {
         store.commit('faultManagement/SET_CURRENT_STEP', this.currentStep + 1)
       }
+    },
+    handleClose(done) {
+      this.$confirm('确认关闭？').then(() => {
+        done()
+      })
+    },
+    drawerBefore() {
+      this.$confirm('确认关闭？').then(() => {
+        this.drawerVisible = false
+      })
+    },
+    saveConfig() {
+      this.loading = true
+      this.mockData.satelliteId = this.satellite.id
+      console.log(this.mockData)
+      this.loading = false
     },
   },
 }
@@ -139,7 +216,8 @@ export default {
       overflow: auto;
     }
     .drawer-body-right {
-      height: calc(100% - 10px);
+      height: calc(100% - 60px);
+      padding-bottom: 50px;
       width: 568px;
       overflow: auto;
     }

@@ -6,7 +6,13 @@
     </div>
     <div class="times">
       <span class="times-label">持续次数</span>
-      <el-input-number size="small" :min="1" :max="100" v-model="times" />
+      <el-input-number
+        size="small"
+        :min="1"
+        :max="100"
+        v-model="times"
+        @change="changeTimes"
+      />
     </div>
     <Branch
       :data="data"
@@ -26,7 +32,7 @@
         plain
         @click="addRootBranch('and')"
       >
-        且 (AND)
+        且
       </el-button>
       <el-button
         icon="el-icon-plus"
@@ -35,7 +41,7 @@
         plain
         @click="addRootBranch('or')"
       >
-        或 (OR)
+        或
       </el-button>
       <el-button
         type="danger"
@@ -61,7 +67,7 @@
 </template>
 
 <script>
-import Branch from './Branch.vue'
+import Branch from './Branch'
 import _ from 'lodash'
 import { mapState } from 'vuex'
 import store from 'store/store'
@@ -70,42 +76,67 @@ import { createBranchCondition } from '../data/basicData'
 
 export default {
   components: { Branch },
+  props: {
+    mockData: {
+      type: Object,
+      default: () => {
+        return {}
+      },
+    },
+    label: {
+      type: String,
+    },
+  },
   data() {
     return {
-      data: {
-        id: '',
-        fakeId: '7133006584698900480',
-        type: 'branch',
-        form: null,
-        logic: '',
-        isLast: true,
-        children: [
-          {
-            id: '',
-            fakeId: '7133006584703094784',
-            type: 'condition',
-            form: {
-              paramId: '',
-              paramCode: '',
-              ruleType: '',
-              resendCount: 1,
-              values: [],
-            },
-            logic: '',
-            isLast: true,
-          },
-        ],
-      },
+      // data: {
+      //   id: '',
+      //   fakeId: '7133006584698900480',
+      //   type: 'branch',
+      //   form: null,
+      //   logic: '',
+      //   isLast: true,
+      //   children: [
+      //     {
+      //       id: '',
+      //       fakeId: '7133006584703094784',
+      //       type: 'condition',
+      //       form: {
+      //         paramId: '',
+      //         paramCode: '',
+      //         ruleType: '',
+      //         resendCount: 1,
+      //         values: [],
+      //       },
+      //       logic: '',
+      //       isLast: true,
+      //     },
+      //   ],
+      // },
+      data: {},
       times: 1,
       loading: false,
       ruleTypeMaps: {},
       categoryOptions: [],
     }
   },
+  created() {
+    if (this.activeTab === '指令规则') {
+      if (this.label === 'pre') {
+        this.data = this.mockData.preCondition.formulaInfo
+        this.times = this.mockData.preCondition.times
+      } else {
+        this.data = this.mockData.postCondition.formulaInfo
+        this.times = this.mockData.postCondition.times
+      }
+    } else {
+      this.data = this.mockData.condition.formulaInfo
+      this.times = this.mockData.condition.times
+    }
+  },
   computed: {
     ...mapState({
-      // flowMainData: (state) => state.flowManagement.flowMainData,
-      // ruleTypeList: (state) => state.flowManagement.ruleTypeList,
+      activeTab: (state) => state.faultManagement.activeTab,
     }),
     /* 是否可删除 */
     getDelAble() {
@@ -139,6 +170,17 @@ export default {
     // },
   },
   methods: {
+    changeTimes(times) {
+      if (this.activeTab === '指令规则') {
+        if (this.label === 'pre') {
+          this.mockData.preCondition.times = times
+        } else {
+          this.mockData.postCondition.times = times
+        }
+      } else {
+        this.mockData.condition.times = times
+      }
+    },
     /**
      * 删除根部括号（满足仅有一个children,且children为branch）
      */
@@ -159,6 +201,7 @@ export default {
       let newBranch = createBranchCondition()
       newBranchRoot.children = []
       newBranchRoot.children.push(oldData, newBranch)
+      this.data = newBranchRoot
       // this.updateVuexData('formulaInfo', newBranchRoot)
     },
     /**

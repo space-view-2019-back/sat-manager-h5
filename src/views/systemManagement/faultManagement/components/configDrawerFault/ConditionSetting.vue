@@ -1,7 +1,21 @@
 <template>
   <div class="condition-setting">
+    <div class="title">触发条件</div>
+    <div class="title-desc">
+      触发器中的事件发生时，将会执行后续的操作，一条规则中只允许添加一个触发器。
+    </div>
+    <div class="times">
+      <span class="times-label">持续次数</span>
+      <el-input-number
+        size="small"
+        :min="1"
+        :max="100"
+        v-model="times"
+        @change="changeTimes"
+      />
+    </div>
     <Branch
-      :data="getData"
+      :data="data"
       :ruleTypeMaps="ruleTypeMaps"
       :categoryOptions="categoryOptions"
       @addCondition="addCondition"
@@ -18,7 +32,7 @@
         plain
         @click="addRootBranch('and')"
       >
-        且 (AND)
+        且
       </el-button>
       <el-button
         icon="el-icon-plus"
@@ -27,7 +41,7 @@
         plain
         @click="addRootBranch('or')"
       >
-        或 (OR)
+        或
       </el-button>
       <el-button
         type="danger"
@@ -49,16 +63,14 @@
         公式预览
       </el-button>
     </div>
-    <div class="formula-preview" v-if="getFormulaPreviewContent">
-      {{ getFormulaPreviewContent }}
-    </div>
   </div>
 </template>
 
 <script>
-import Branch from '../application/Branch.vue'
+import Branch from '../configDrawer/Branch'
 import _ from 'lodash'
 import { mapState } from 'vuex'
+import store from 'store/store'
 import WatchRule from 'api/sat-basic/WatchRuleModel'
 import { createBranchCondition } from '../data/basicData'
 
@@ -70,88 +82,109 @@ export default {
   },
   data() {
     return {
+      // data: {
+      //   id: '',
+      //   fakeId: '7133006584698900480',
+      //   type: 'branch',
+      //   form: null,
+      //   logic: '',
+      //   isLast: true,
+      //   children: [
+      //     {
+      //       id: '',
+      //       fakeId: '7133006584703094784',
+      //       type: 'condition',
+      //       form: {
+      //         paramId: '',
+      //         paramCode: '',
+      //         ruleType: '',
+      //         resendCount: 1,
+      //         values: [],
+      //       },
+      //       logic: '',
+      //       isLast: true,
+      //     },
+      //   ],
+      // },
       data: {},
+      times: 1,
       loading: false,
       ruleTypeMaps: {},
       categoryOptions: [],
-      preFormulaPreviewContent: '',
-      postFormulaPreviewContent: '',
+    }
+  },
+  created() {
+    if (this.conditionData.type === 'instruction') {
+      /* 指令 */
+      if (this.label === 'pre') {
+        this.data = this.conditionData['preFormulaInfo']
+        this.times = this.conditionData.preTimes
+      } else if (this.label === 'post') {
+        this.data = this.conditionData['postFormulaInfo']
+        this.times = this.conditionData.postTimes
+      }
+    } else if (this.conditionData.type === 'group') {
+      /* 条件 */
+      this.data = this.conditionData['preFormulaInfo']
+      this.times = this.conditionData.preTimes
     }
   },
   computed: {
     ...mapState({
-      ruleTypeList: (state) => state.flowManagement.ruleTypeList,
+      // flowMainData: (state) => state.flowManagement.flowMainData,
+      // ruleTypeList: (state) => state.flowManagement.ruleTypeList,
     }),
-    getData() {
-      this.preFormulaPreviewContent = ''
-      this.postFormulaPreviewContent = ''
-      if (this.conditionData.type === 'instruction') {
-        /* 指令 */
-        if (this.label === 'pre') {
-          this.data = this.conditionData['preFormulaInfo']
-        } else if (this.label === 'post') {
-          this.data = this.conditionData['postFormulaInfo']
-        }
-      } else if (this.conditionData.type === 'group') {
-        /* 条件 */
-        this.data = this.conditionData['preFormulaInfo']
-      }
-      return this.data
-    },
     /* 是否可删除 */
     getDelAble() {
       return this.data?.children.length === 1 && this.data?.children[0].type === 'branch'
     },
-    /**
-     * 公式预览
-     */
-    getFormulaPreviewContent() {
-      if (this.label === 'pre') {
-        return this.preFormulaPreviewContent
-      } else if (this.label === 'post') {
-        return this.postFormulaPreviewContent
-      }
-    },
   },
   watch: {
-    ruleTypeList: {
-      handler: function (newValue) {
-        if (newValue) {
-          this.ruleTypeMaps = newValue
-          let categoryOptions = []
-          Object.keys(newValue).forEach((e, index) => {
-            let item = {
-              label: e,
-              value: e,
-              children: [],
-            }
-            item.children = newValue[e].map((e) => {
-              return {
-                value: e.code,
-                label: e.desc,
-                paramSize: e.paramSize,
-              }
-            })
-            categoryOptions.push(item)
-          })
-          this.categoryOptions = categoryOptions
-        }
-      },
-      immediate: true,
-    },
+    // ruleTypeList: {
+    //   handler: function (newValue) {
+    //     if (newValue) {
+    //       this.ruleTypeMaps = newValue
+    //       let categoryOptions = []
+    //       Object.keys(newValue).forEach((e, index) => {
+    //         let item = {
+    //           label: e,
+    //           value: e,
+    //           children: [],
+    //         }
+    //         item.children = newValue[e].map((e) => {
+    //           return {
+    //             value: e.code,
+    //             label: e.desc,
+    //           }
+    //         })
+    //         categoryOptions.push(item)
+    //       })
+    //       this.categoryOptions = categoryOptions
+    //     }
+    //   },
+    //   immediate: true,
+    // },
   },
   methods: {
+    changeTimes(times) {
+      if (this.conditionData.type === 'instruction') {
+        /* 指令 */
+        if (this.label === 'pre') {
+          this.conditionData.preTimes = times
+        } else if (this.label === 'post') {
+          this.conditionData.postTimes = times
+        }
+      } else if (this.conditionData.type === 'group') {
+        this.conditionData.preTimes = times
+      }
+    },
     /**
      * 删除根部括号（满足仅有一个children,且children为branch）
      */
     delRoot() {
       if (this.getDelAble) {
-        let newBranchRoot = this.data.children[0]
-        if (this.label === 'pre') {
-          this.conditionData['preFormulaInfo'] = newBranchRoot
-        } else if (this.label === 'post') {
-          this.conditionData['postFormulaInfo'] = newBranchRoot
-        }
+        this.data = this.data.children[0]
+        // this.updateVuexData('formulaInfo', newBranchRoot)
       }
     },
     /**
@@ -165,12 +198,21 @@ export default {
       let newBranch = createBranchCondition()
       newBranchRoot.children = []
       newBranchRoot.children.push(oldData, newBranch)
-      if (this.label === 'pre') {
-        this.conditionData['preFormulaInfo'] = newBranchRoot
-      } else if (this.label === 'post') {
-        this.conditionData['postFormulaInfo'] = newBranchRoot
-      }
+      this.data = newBranchRoot
+      // this.updateVuexData('formulaInfo', newBranchRoot)
     },
+    /**
+     * 更新vuex中Behaviors的属性attribute, 属性值value
+     */
+    // updateVuexData(attribute, value) {
+    //   let copyFlowMainData = _.cloneDeep(this.flowMainData)
+    //   if (this.label === 'front') {
+    //     Object.values(copyFlowMainData)[0][attribute] = value
+    //   } else {
+    //     Object.values(copyFlowMainData)[1][attribute] = value
+    //   }
+    //   store.commit('flowManagement/SET_FLOW_MAIN_DATA', copyFlowMainData)
+    // },
     /**
      * 添加条件
      */
@@ -265,16 +307,23 @@ export default {
      * 公式预览，如果是编辑状态，创建组件时执行一次
      */
     async formulaPreview() {
+      if (this.conditionData.type === 'instruction') {
+        /* 指令 */
+        if (this.label === 'pre') {
+          this.conditionData.preFormula = Math.random()
+        } else if (this.label === 'post') {
+          this.conditionData.postFormula = Math.random()
+        }
+      } else if (this.conditionData.type === 'group') {
+        this.conditionData.preFormula = Math.random()
+      }
+      return
       this.loading = true
       try {
         let promise = await WatchRule.transToExp(this.data)
         if (promise.data.status) {
           let formulaStr = promise.data.info
-          if (this.label === 'pre') {
-            this.preFormulaPreviewContent = formulaStr
-          } else {
-            this.postFormulaPreviewContent = formulaStr
-          }
+          this.conditionData.formula = formulaStr
         }
       } finally {
         this.loading = false
@@ -286,6 +335,35 @@ export default {
 
 <style lang="scss" rel="stylesheet/scss" scoped>
 .condition-setting {
+  .title {
+    font-size: 16px;
+    font-weight: 600;
+    font-family: '黑体';
+    color: #202d40;
+  }
+  .title-desc {
+    color: #898989;
+    font-size: 14px;
+    margin-bottom: 24px;
+  }
+  .times {
+    display: flex;
+    flex-direction: column;
+    margin-bottom: 10px;
+    .times-label {
+      &::after {
+        position: relative;
+        content: '*';
+        color: #f56c6c;
+        left: 2px;
+        top: 2px;
+      }
+    }
+
+    .el-input-number {
+      width: 100%;
+    }
+  }
   &-box {
     padding: 10px 10px 0;
     border: 1px solid #ccc;
@@ -295,12 +373,5 @@ export default {
     width: 100%;
     text-align: left;
   }
-}
-.formula-preview {
-  margin-top: 10px;
-  border-radius: 4px;
-  padding: 4px 8px;
-  border: 1px solid #ddd;
-  background-color: #f2f2f2;
 }
 </style>

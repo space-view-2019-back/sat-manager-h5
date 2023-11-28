@@ -67,7 +67,7 @@
           </el-select>
         </el-form-item>
       </div>
-      <el-form-item class="rule-times" prop="resendCount">
+      <!-- <el-form-item class="rule-times" prop="resendCount">
         <span>持续次数</span>
         <el-input-number
           size="small"
@@ -77,11 +77,11 @@
           :min="1"
           :max="9999"
         ></el-input-number>
-      </el-form-item>
+      </el-form-item> -->
     </el-form>
     <div class="logic-text" v-if="!data.isLast">
       <div class="logic-text-line"></div>
-      <span>{{ data.logic }}</span>
+      <span>{{ data.logic === 'or' ? '或' : '且' }}</span>
       <div class="logic-text-line"></div>
     </div>
     <div class="logic-btns" v-if="data.isLast">
@@ -92,7 +92,7 @@
         plain
         @click="addCondition(data.fakeId, 'and')"
       >
-        且 (AND)
+        且
       </el-button>
       <el-button
         icon="el-icon-plus"
@@ -101,7 +101,7 @@
         plain
         @click="addCondition(data.fakeId, 'or')"
       >
-        或 (OR)
+        或
       </el-button>
       <el-button
         type="danger"
@@ -146,19 +146,30 @@ export default {
         categoryValue: [],
         components: [],
         values: [],
-        resendCount: 1,
       },
       procDescOptions: [],
       rules: {
         paramValue: [{ required: true, message: '请选择参数', trigger: 'change' }],
         categoryValue: [{ required: true, message: '请选择分类', trigger: 'change' }],
-        resendCount: [{ required: true, message: '不能为空', trigger: 'change' }],
+        // resendCount: [{ required: true, message: '不能为空', trigger: 'change' }],
       },
+      packageNameTree: [
+        {
+          label: '11',
+          value: 11,
+          children: [
+            {
+              value: 'shejiyuanze',
+              label: '设计原则',
+            },
+          ],
+        },
+      ],
     }
   },
   computed: {
     ...mapState({
-      packageNameTree: (state) => state.flowManagement.packageNameTree,
+      // packageNameTree: (state) => state.flowManagement.packageNameTree,
     }),
     getRule() {
       const validatorNumber = (_, value, callback) => {
@@ -213,7 +224,7 @@ export default {
           this.formCondition.values[index] = false
         }
       })
-      this.formCondition.resendCount = this.data.form.resendCount || 1
+      // this.formCondition.resendCount = this.data.form.resendCount || 1
     },
     /* 回显参数名级联框 */
     // getPackageNameByParamCode(paramCode) {
@@ -312,9 +323,9 @@ export default {
     /**
      * 修改持续次数
      */
-    changeResendCount(count) {
-      this.data.form.resendCount = count
-    },
+    // changeResendCount(count) {
+    //   this.data.form.resendCount = count
+    // },
     /**
      * 修改值
      */
@@ -416,18 +427,15 @@ export default {
     display: flex;
     align-items: center;
     width: 100%;
-    // left: 50%;
     bottom: -20px;
-    background-color: #fff;
     text-align: center;
     color: #409eff;
-    // margin-left: -15px;
     height: 16px;
     line-height: 16px;
     .logic-text-line {
       flex: 1;
       height: 1px;
-      background-color: #e4e7ed;
+      background-color: #ced1d8;
       &:first-child {
         margin-right: 20px;
       }

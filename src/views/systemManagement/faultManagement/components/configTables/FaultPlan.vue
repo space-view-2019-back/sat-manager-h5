@@ -63,6 +63,7 @@
           />
         </template>
       </vxe-column>
+      <vxe-column field="assoComponent" title="关联部件"></vxe-column>
       <vxe-column
         field="status"
         title="校审状态"
@@ -70,7 +71,7 @@
           { label: '审核通过', value: 1 },
           { label: '校对中', value: 2 },
           { label: '审批中', value: 3 },
-          { label: '校对失败', value: 2 },
+          { label: '校对失败', value: 4 },
         ]"
         filter-multiple
       >
@@ -168,6 +169,7 @@ export default {
           id: 10001 + index,
           code: 'E101',
           name: '能源安全异常',
+          assoComponent: '关联部件',
           description: '请输入故障描述',
           level: Math.floor(Math.random() * 4) + 1,
           dutySubsystem: Math.random() > 0.5 ? '总体' : '控制',
@@ -235,7 +237,7 @@ export default {
     filterDutySubsystem({ option, row }) {
       return String(row.param).toLowerCase().includes(String(option.data).toLowerCase())
     },
-    relatedSubsystems({ option, row }) {
+    filterRelatedSubsystems({ option, row }) {
       return String(row.param).toLowerCase().includes(String(option.data).toLowerCase())
     },
   },

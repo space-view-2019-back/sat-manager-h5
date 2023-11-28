@@ -173,7 +173,7 @@ export const createAutoHandleConfig = () => {
           //   },
           //   errorId: '',
           //   sort: 1,
-          //   instructionId: '',
+          //   instructionId: '',assoIns: '',//关联指令
           //   tempInstructionId: '',
           //   children: [],
           // },
@@ -280,7 +280,7 @@ export const createCondition = () => {
       paramCode: '',
       ruleType: '',
       paramSize: 0,
-      resendCount: 1,
+      // resendCount: 1,
       values: [],
     },
   }
@@ -313,6 +313,8 @@ export const createInstruction = () => {
     id: '',
     fakeId: fun.getSnowFlakeId(),
     parentId: '',
+    preTimes: 1,
+    postTimes: 1,
     preFormula: '',
     postFormula: '',
     preFormulaInfo: createBranchCondition(),
@@ -320,6 +322,7 @@ export const createInstruction = () => {
     errorId: '',
     sort: 1,
     instructionId: '',
+    assoIns: '', //关联指令
     tempInstructionId: '',
     children: [],
   }
@@ -335,6 +338,8 @@ export const createGroup = () => {
     id: '',
     fakeId: fun.getSnowFlakeId(),
     parentId: '',
+    preTimes: 1,
+    postTimes: 1,
     preFormula: '',
     postFormula: '',
     preFormulaInfo: createBranchCondition(),
@@ -342,6 +347,7 @@ export const createGroup = () => {
     errorId: '',
     sort: 1,
     instructionId: '',
+    assoIns: '', //关联指令
     children: [],
   }
   newIns.parentId = newGroup.fakeId
@@ -363,6 +369,7 @@ export const createBranch = () => {
     errorId: '',
     sort: 1,
     instructionId: '',
+    assoIns: '', //关联指令
     children: [],
   }
   /* 创建两个group */

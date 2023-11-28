@@ -38,16 +38,17 @@
       </div>
     </div>
     <!-- 2.抽屉 -->
-    <application-fault />
+    <!-- <application-fault /> -->
+    <ConfigDrawerFault />
   </div>
 </template>
 <script>
 import FlowEditorNode from './FlowEditorNode.vue'
-import applicationFault from '../applicationFault'
 import { createInstruction, createGroup, createBranch } from '../data/basicData'
+import ConfigDrawerFault from '../configDrawerFault'
 
 export default {
-  components: { FlowEditorNode, applicationFault },
+  components: { FlowEditorNode, ConfigDrawerFault },
   props: {
     faultInsConfig: Array,
   },

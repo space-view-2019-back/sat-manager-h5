@@ -37,6 +37,7 @@
           />
         </template>
       </vxe-column>
+      <vxe-column field="assoComponent" title="关联部件"></vxe-column>
       <vxe-column
         field="status"
         title="校审状态"
@@ -145,6 +146,7 @@ export default {
         return {
           id: 10001 + index,
           name: 'NS068动量轮',
+          assoComponent: '关联部件',
           description: '规则描述',
           param: 'NS068动量轮_' + (index + 1),
           status: Math.floor(Math.random() * 4) + 1,

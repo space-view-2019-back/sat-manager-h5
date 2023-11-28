@@ -1,6 +1,7 @@
 export default {
   namespaced: true,
   state: {
+    activeTab: '参数规则',
     /* 已配置规则表格类型筛选值 */
     typeValue: '',
     /* 总共步数 */
@@ -33,8 +34,13 @@ export default {
     ruleTypeList: null,
     /* 类型编码和参数个数映射标 */
     codeParamSizeMaps: null,
+    /* 临时数据 */
+    mockData: {},
   },
   mutations: {
+    SET_ACTIVE_TAB: (state, value) => {
+      state.activeTab = value
+    },
     SET_TYPE_VALUE: (state, value) => {
       state.typeValue = value
     },
@@ -83,12 +89,13 @@ export default {
     SET_CODE_PARAMSIZE_MAPS: (state, value) => {
       state.codeParamSizeMaps = value
     },
+    SET_MOCK_DATA: (state, value) => {
+      state.mockData = value
+    },
   },
   actions: {
     initData({ commit }) {
       commit('SET_CURRENT_STEP', 1)
-      commit('SET_CURRENT_PRIVATE_INS', {})
-      commit('SET_CURRENT_PARAM', {})
     },
     destoryData({ commit }) {
       commit('SET_TYPE_VALUE', '')
