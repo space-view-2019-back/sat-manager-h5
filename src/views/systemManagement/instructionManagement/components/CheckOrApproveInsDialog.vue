@@ -27,11 +27,11 @@
           </el-tag>
         </template>
         <!-- 指令分组 -->
-        <template #groupInfo="{ row }">
+        <!-- <template #groupInfo="{ row }">
           <span class="font-color-green">
             {{ idGroupMaps && idGroupMaps[row.groupId]?.groupInfo }}
           </span>
-        </template>
+        </template> -->
         <!-- 责任人 -->
         <template #dutyUser="{ row }">
           <div class="duty-user">
@@ -117,11 +117,11 @@
             </el-tag>
           </template>
           <!-- 指令分组 -->
-          <template #groupInfo="{ row }">
+          <!-- <template #groupInfo="{ row }">
             <span class="font-color-green">
               {{ idGroupMaps && idGroupMaps[row.groupId]?.groupInfo }}
             </span>
-          </template>
+          </template> -->
           <!-- 责任人 -->
           <template #dutyUser="{ row }">
             <div class="duty-user">
@@ -209,7 +209,6 @@ export default {
         align: 'center',
         rowConfig: { isHover: true, useKey: true },
         columns: [],
-        data: [],
         rowClassName: ({ row }) => {
           if (row.stripe && row.parentId) {
             return 'row--stripe has--before'
@@ -237,7 +236,6 @@ export default {
         align: 'center',
         rowConfig: { isHover: true, useKey: true },
         columns: [],
-        data: [],
         rowClassName: ({ row }) => {
           if (row.stripe && row.parentId) {
             return 'row--stripe has--before'
@@ -250,11 +248,13 @@ export default {
           }
         },
       },
+      checkInsList: [],
       form: {
         success: true,
         description: '',
       },
       loading: false,
+      satelliteNames: [],
     }
   },
   methods: {
@@ -273,6 +273,7 @@ export default {
         {
           field: 'satelliteName',
           title: '卫星名',
+          filters: this.satelliteNames,
         },
         {
           field: 'status',
@@ -304,13 +305,9 @@ export default {
           title: '指令分组',
           filters: [{ data: '' }],
           filterMethod: ({ option, row }) => {
-            const groupInfo = this.idGroupMaps[row.groupId]?.groupInfo
-            if (groupInfo) {
-              return groupInfo.toUpperCase().includes(option.data.toUpperCase())
-            }
+            return row.groupInfo?.toUpperCase().includes(option.data.toUpperCase())
           },
           slots: {
-            default: 'groupInfo',
             filter: 'filter',
           },
         },
@@ -332,10 +329,10 @@ export default {
             default: 'insType',
           },
           filters: [
-            { label: '直接指令', value: '直接指令' },
-            { label: '间接指令', value: '间接指令' },
-            { label: '程控指令块', value: '程控指令块' },
-            { label: '程控数据块', value: '程控数据块' },
+            { label: '直接指令', value: 1 },
+            { label: '间接指令', value: 2 },
+            { label: '程控指令块', value: 3 },
+            { label: '程控数据块', value: 4 },
           ],
         },
         { field: 'name', title: '指令名称', showOverflow: true },
@@ -376,23 +373,25 @@ export default {
       this.innerVisible = true
       this.$nextTick(() => {
         this.produceColumns('innerTable')
-        this.gridOptionsInner.data = this.setRowStripe(selectRecords)
+        const list = this.setRowStripe(selectRecords)
+        let checkInsList = []
+        list.forEach((row) => {
+          if (row.id && !row.parentId) {
+            checkInsList.push(row.id)
+          }
+        })
+        this.checkInsList = checkInsList
+        this.$refs.innerTable?.reloadData(list)
       })
     },
     /**
      * 校对指令
      */
     async handleCheck() {
-      const insList = []
-      this.gridOptionsInner.data.forEach((row) => {
-        if (row.id && !row.parentId) {
-          insList.push(row.id)
-        }
-      })
       const { success, description } = this.form
       this.loading = true
       const promise = await InstructionGroupModel.operateIns(
-        insList,
+        this.checkInsList,
         success,
         description
       )
@@ -419,7 +418,7 @@ export default {
         const row = tableList[i] // 一级节点对象或列对象 （一级节点对象不包含任
         row.parentId = null
         treeList.push(row)
-        if (row.updateLog?.afterInsInfo) {
+        if (row.updateLog?.afterInsInfo && row.updateLog.afterInsInfo !== '{}') {
           row.isHasBefore = true
           let afterInsInfo = JSON.parse(row.updateLog.afterInsInfo)
           afterInsInfo.parentId = row.id
@@ -454,6 +453,21 @@ export default {
         }
       })
       return applyInfoList
+    },
+    /**
+     * 获取所有卫星名
+     */
+    getSatelliteNames(list) {
+      let arr = new Set()
+      list.forEach((e) => {
+        arr.add(e.satelliteName)
+      })
+      this.satelliteNames = [...arr].map((e) => {
+        return {
+          label: e,
+          value: e,
+        }
+      })
     },
   },
   computed: {
@@ -506,8 +520,10 @@ export default {
     this.$EventBus.$on('checkOrApproveInstruction', (tableList) => {
       this.outerVisible = true
       this.$nextTick(() => {
+        this.getSatelliteNames(tableList)
         this.produceColumns('outerTable')
-        this.gridOptions.data = this.setRowStripe(tableList)
+        const list = this.setRowStripe(tableList)
+        this.$refs.outerTable?.reloadData(list)
       })
     })
   },
