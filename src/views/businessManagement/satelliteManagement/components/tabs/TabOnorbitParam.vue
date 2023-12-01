@@ -4,14 +4,14 @@
       <el-descriptions-item label="TLE编码">
         <el-input
           size="small"
-          v-model="onorbitParam.tleCode"
+          v-model="ruleForm.tleCode"
           placeholder="请输入TLE编码"
         ></el-input>
       </el-descriptions-item>
       <el-descriptions-item label="国内编码">
         <el-input
           size="small"
-          v-model="onorbitParam.domesticCode"
+          v-model="ruleForm.domesticCode"
           placeholder="请输入国内编码"
         ></el-input>
       </el-descriptions-item>
@@ -19,7 +19,7 @@
         <el-input
           type="textarea"
           rows="4"
-          v-model="onorbitParam.orbitDescription"
+          v-model="ruleForm.orbitDescription"
           placeholder="请输入..."
         ></el-input>
       </el-descriptions-item>
@@ -56,7 +56,7 @@ export default {
   data() {
     return {
       loading: false,
-      onorbitParam: {
+      ruleForm: {
         tleCode: '',
         domesticCode: '',
         orbitDescription: '',
