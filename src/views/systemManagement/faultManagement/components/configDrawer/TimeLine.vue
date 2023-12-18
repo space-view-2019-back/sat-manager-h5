@@ -111,12 +111,12 @@
               <span class="label">处置方式</span>
               <span class="content">钉钉报警</span>
             </div>
-            <div>
+            <!-- <div>
               <span class="label">消息内容</span>
               <span class="content">
                 {{ preJudge.handleConfig.dingHandleConfig.message }}
               </span>
-            </div>
+            </div> -->
             <div>
               <span class="label">通知人员</span>
               <span class="content">
