@@ -6,6 +6,20 @@
   "description": "运管系统iconji'he",
   "glyphs": [
     {
+      "icon_id": "4765736",
+      "name": "question-circle",
+      "font_class": "question-circle",
+      "unicode": "e782",
+      "unicode_decimal": 59266
+    },
+    {
+      "icon_id": "16322781",
+      "name": "刷新",
+      "font_class": "shuaxin_2",
+      "unicode": "e6f5",
+      "unicode_decimal": 59125
+    },
+    {
       "icon_id": "4182376",
       "name": "AK-MN_排名_fill",
       "font_class": "mn_paiming_fill",

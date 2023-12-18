@@ -17,6 +17,7 @@ import imagingPlanning from './modules/imagingPlanning'
 import dataManagement from './modules/dataManagement'
 import flowManagement from './modules/flowManagement'
 import instructionManagement from './modules/instructionManagement'
+import faultManagement from './modules/faultManagement'
 import dataQuery from './modules/dataQuery'
 import healthMonitor from './modules/healthMonitor'
 
@@ -40,6 +41,7 @@ export default new Vuex.Store({
     dataManagement,
     flowManagement,
     instructionManagement,
+    faultManagement,
     dataQuery,
     healthMonitor,
   },
