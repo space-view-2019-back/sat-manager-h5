@@ -3,13 +3,13 @@
     <el-form :inline="true" :model="formInline" class="demo-form-inline">
       <el-form-item label="统计维度">
         <el-select
-          v-model="formInline.region"
+          v-model="formInline.groupByUnit"
           size="small"
           style="width: 250px"
           placeholder="请选择星座卫星"
         >
-          <el-option label="区域一" value="shanghai"></el-option>
-          <el-option label="区域二" value="beijing"></el-option>
+          <el-option label="部件" :value="true"></el-option>
+          <el-option label="卫星" :value="false"></el-option>
         </el-select>
       </el-form-item>
 
@@ -40,20 +40,27 @@
         <el-input
           v-model="formInline.date"
           size="small"
+          :disabled="true"
           style="width: 70px; margin-right: 3px"
         ></el-input>
 
-        <el-dropdown :hide-on-click="false" trigger="click" style="margin-left: 10px; cursor: pointer;">
+        <el-dropdown
+          :hide-on-click="false"
+          trigger="click"
+          style="margin-left: 10px; cursor: pointer"
+        >
           <span class="el-dropdown-link">
             按月统计
             <i class="el-icon-arrow-down el-icon--right"></i>
           </span>
-          <el-dropdown-menu slot="dropdown">
-            <el-dropdown-item>
-              <el-checkbox v-model="formInline.checked1">天</el-checkbox>
+          <el-dropdown-menu slot="dropdown" style="width: 100px">
+            <el-dropdown-item @click.native="setCycle(1)">
+              <span :class="{ active: formInline.cycle == '1' }">周</span>
+              <img v-if="formInline.cycle == '1'" src="@/assets/images/icon/check.svg" />
             </el-dropdown-item>
-            <el-dropdown-item>
-              <el-checkbox v-model="formInline.checked2">月</el-checkbox>
+            <el-dropdown-item @click.native="setCycle(2)">
+              <span :class="{ active: formInline.cycle == '2' }">月</span>
+              <img v-if="formInline.cycle == '2'" src="@/assets/images/icon/check.svg" />
             </el-dropdown-item>
           </el-dropdown-menu>
         </el-dropdown>
@@ -67,6 +74,7 @@
 </template>
 
 <script>
+import ComponentStatistics from 'api/sat-basic/componentStatistics'
 export default {
   data() {
     return {
@@ -74,8 +82,11 @@ export default {
         user: '',
         region: '',
         time: '',
+        date: '1',
         checked1: false,
         checked2: false,
+        cycle: '',
+        groupByUnit: true,
       },
       props: { multiple: true },
       timePickerOptions: {
@@ -157,8 +168,18 @@ export default {
     onSubmit() {
       console.log('submit!')
     },
+    setCycle(type) {
+      this.formInline.cycle = type
+    },
+    async getTotalQueryInfo() {
+      const res = await ComponentStatistics.getTotalQueryInfo(this.formInline.groupByUnit)
+
+      console.log(res, '---------')
+    },
   },
-  mounted() {},
+  mounted() {
+    this.getTotalQueryInfo()
+  },
   beforeDestroy() {},
 }
 </script>
@@ -222,6 +243,15 @@ export default {
   :deep(.el-dialog__body) {
     padding-top: 10px;
     padding-left: 40px;
+  }
+}
+:deep(.el-dropdown-menu__item) {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  .active {
+    color: #409eff;
   }
 }
 </style>
