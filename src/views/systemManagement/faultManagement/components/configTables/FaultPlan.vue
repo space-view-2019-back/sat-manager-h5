@@ -135,6 +135,8 @@
 </template>
 
 <script>
+import { mapState } from 'vuex'
+
 export default {
   props: {
     flexHeight: {
@@ -152,15 +154,28 @@ export default {
         pageSizes: [10, 20, 30],
       },
       tableData: [],
+      timer: null,
     }
   },
+
   computed: {
+    ...mapState({
+      filterText: (state) => state.faultManagement.filterText,
+    }),
     getHeight() {
       return document.body.offsetHeight - 208 - this.flexHeight
     },
   },
   mounted() {
     this.handlePageChange({ currentPage: 1, pageSize: 10 })
+  },
+  watch: {
+    filterText(value) {
+      this.timer && clearTimeout(this.timer)
+      this.timer = setTimeout(() => {
+        console.log(value)
+      }, 500)
+    },
   },
   methods: {
     handlePageChange({ currentPage, pageSize }) {

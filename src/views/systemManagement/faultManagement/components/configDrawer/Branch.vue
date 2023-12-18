@@ -26,7 +26,7 @@
           <span>{{ item.logic === 'or' ? '或' : '且' }}</span>
           <div class="logic-text-line"></div>
         </div>
-        <div class="logic-btns" v-if="item.isLast">
+        <div class="logic-btns" v-if="item.isLast && !readonly">
           <el-button
             icon="el-icon-plus"
             size="mini"
@@ -65,6 +65,7 @@
 import Condition from './Condition.vue'
 import _ from 'lodash'
 import { createBranchCondition } from '../data/basicData'
+import { mapState } from 'vuex'
 
 export default {
   components: {
@@ -76,6 +77,11 @@ export default {
   },
   data() {
     return {}
+  },
+  computed: {
+    ...mapState({
+      readonly: (state) => state.faultManagement.readonly,
+    }),
   },
   methods: {
     addBranch(fakeId, logic) {

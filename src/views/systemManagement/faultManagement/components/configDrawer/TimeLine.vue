@@ -10,52 +10,52 @@
         </template>
         <div>
           <div class="title">基础信息</div>
-          <div v-if="activeTab === '参数规则'">
+          <div v-if="getParamTab">
             <div>
               <span class="label">规则参数</span>
-              <span class="content">{{ mockData.basicInfo?.ruleParam }}</span>
+              <span class="content">{{ getTypeIdLabel }}</span>
             </div>
             <div>
               <span class="label">规则名称</span>
-              <span class="content">{{ mockData.basicInfo?.ruleName }}</span>
+              <span class="content">{{ preJudge.ruleTitle }}</span>
             </div>
             <div>
               <span class="label">规则描述</span>
-              <span class="content">{{ mockData.basicInfo?.ruleDesc }}</span>
+              <span class="content">{{ preJudge.ruleDesc }}</span>
             </div>
             <div>
               <span class="label">关联部件</span>
-              <span class="content">{{ mockData.basicInfo?.assoComponent }}</span>
+              <span class="content">{{ getUnitIdLabel }}</span>
             </div>
           </div>
-          <div v-else-if="activeTab === '故障预案'">
+          <div v-else-if="getFaultTab">
             <div>
               <span class="label">故障编号</span>
-              <span class="content">{{ mockData.basicInfo?.faultCode }}</span>
+              <span class="content">{{ preJudge.errorInfo.code }}</span>
             </div>
             <div>
               <span class="label">故障名称</span>
-              <span class="content">{{ mockData.basicInfo?.faultName }}</span>
+              <span class="content">{{ preJudge.errorInfo.name }}</span>
             </div>
             <div>
               <span class="label">故障描述</span>
-              <span class="content">{{ mockData.basicInfo?.faultDesc }}</span>
+              <span class="content">{{ preJudge.errorInfo.description }}</span>
             </div>
             <div>
               <span class="label">故障等级</span>
-              <span class="content">{{ mockData.basicInfo?.presetLevel }}</span>
+              <span class="content">{{ getPresetLevel }}</span>
             </div>
             <div>
               <span class="label">责任分系统</span>
-              <span class="content">{{ mockData.basicInfo?.mainSystem }}</span>
+              <span class="content">{{ preJudge.errorInfo.mainSystem }}</span>
             </div>
             <div>
               <span class="label">相关分系统</span>
-              <span class="content">{{ mockData.basicInfo?.relatedSystem }}</span>
+              <span class="content">{{ preJudge.errorInfo.relatedSystem }}</span>
             </div>
             <div>
               <span class="label">关联部件</span>
-              <span class="content">{{ mockData.basicInfo?.assoComponent }}</span>
+              <span class="content">{{ preJudge.errorInfo?.assoComponent }}</span>
             </div>
             <div>
               <span class="label">配置人员</span>
@@ -64,11 +64,11 @@
           </div>
           <div>
             <span class="label">校对人员</span>
-            <span class="content">{{ mockData.basicInfo?.verify }}</span>
+            <span class="content">{{ getVerifyList }}</span>
           </div>
           <div>
             <span class="label">审批人员</span>
-            <span class="content">{{ mockData.basicInfo?.apply }}</span>
+            <span class="content">{{ getApplyList }}</span>
           </div>
         </div>
       </el-timeline-item>
@@ -83,12 +83,16 @@
         <div>
           <div class="title">触发条件</div>
           <div>
+            <span class="label">触发时机</span>
+            <span class="content">{{ preJudge.formulaResult ? '满足' : '不满足' }}</span>
+          </div>
+          <div>
             <span class="label">持续次数</span>
-            <span class="content">{{ getTimes }}</span>
+            <span class="content">{{ preJudge.validCount }}</span>
           </div>
           <div>
             <span class="label">判读公式</span>
-            <span class="content">X+1</span>
+            <span class="content">{{ preJudge.formula }}</span>
           </div>
         </div>
       </el-timeline-item>
@@ -102,7 +106,7 @@
         </template>
         <div>
           <div class="title">执行操作</div>
-          <div v-if="mockData.condition.operate.dingTalk.open">
+          <div v-if="preJudge.handleConfig.dingHandleConfig.open">
             <div>
               <span class="label">处置方式</span>
               <span class="content">钉钉报警</span>
@@ -110,20 +114,20 @@
             <div>
               <span class="label">消息内容</span>
               <span class="content">
-                {{ mockData.condition.operate.dingTalk.message }}
+                {{ preJudge.handleConfig.dingHandleConfig.message }}
               </span>
             </div>
             <div>
               <span class="label">通知人员</span>
               <span class="content">
-                {{ mockData.condition.operate.dingTalk.persons }}
+                {{ getPrePersonList }}
               </span>
             </div>
           </div>
-          <div class="operate-item" v-if="mockData.condition.operate.isPauseQueue">
+          <div class="operate-item" v-if="preJudge.handleConfig.autoHandle">
             <span class="label">暂停队列</span>
           </div>
-          <div class="operate-item" v-if="mockData.condition.operate.config.open">
+          <div class="operate-item" v-if="preJudge.handleConfig.autoHandle">
             <span class="label">自定处置</span>
             <span class="content">xxx</span>
           </div>
@@ -145,10 +149,17 @@ import { mapState } from 'vuex'
 
 export default {
   props: {
-    mockData: {
+    preJudge: {
+      // 来自Object.values(flowMainData)[0]
       type: Object,
       default: () => {
         return {}
+      },
+    },
+    unitIdOptions: {
+      type: Array,
+      default: () => {
+        return []
       },
     },
   },
@@ -165,15 +176,94 @@ export default {
   computed: {
     ...mapState({
       currentStep: (state) => state.faultManagement.currentStep,
-      activeTab: (state) => state.faultManagement.activeTab,
+      userIdNicknameMaps: (state) => state.faultManagement.userIdNicknameMaps,
+      packageIdNameMaps: (state) => state.faultManagement.packageIdNameMaps,
     }),
-    getTimes() {
-      return this.mockData.condition.times
+    getUnitIdLabel() {
+      const unitId = this.preJudge.unitId
+      if (!unitId) return ''
+      return this.getLabelByUnitId(this.unitIdOptions, unitId)
+    },
+    getParamTab() {
+      return [101].includes(this.preJudge.type)
+    },
+    getFaultTab() {
+      return [201].includes(this.preJudge.type)
+    },
+    getTypeIdLabel() {
+      const typeId = this.preJudge.typeId
+      if (!typeId) return ''
+      return this.packageIdNameMaps[typeId]
+    },
+    getPresetLevel() {
+      let presetLevel = this.preJudge.errorInfo.presetLevel
+      switch (presetLevel) {
+        case 1:
+          return '灾难性故障'
+        case 2:
+          return '关键性故障'
+        case 3:
+          return '非主要故障'
+        case 4:
+          return '轻度故障'
+        default:
+          break
+      }
+    },
+    getVerifyList() {
+      let nicknameArr = []
+      this.preJudge.verifyList?.forEach((userId) => {
+        if (this.userIdNicknameMaps[userId]) {
+          nicknameArr.push(this.userIdNicknameMaps[userId])
+        }
+      })
+      return nicknameArr.join('，')
+    },
+    getApplyList() {
+      let nicknameArr = []
+      this.preJudge.applyList?.forEach((userId) => {
+        if (this.userIdNicknameMaps[userId]) {
+          nicknameArr.push(this.userIdNicknameMaps[userId])
+        }
+      })
+      return nicknameArr.join('，')
+    },
+    getPrePersonList() {
+      const personList = this.preJudge.handleConfig?.dingHandleConfig.personList
+      return personList.reduce((pre, current, index) => {
+        if (this.userIdNicknameMaps[current]) {
+          const separator = index > 0 ? '，' : ''
+          return pre + separator + this.userIdNicknameMaps[current]
+        }
+        return ''
+      }, '')
     },
   },
   methods: {
     jump(currentStep) {
       store.commit('faultManagement/SET_CURRENT_STEP', currentStep)
+    },
+    /**
+     * 级联回显
+     */
+    getLabelByUnitId(treeData, id) {
+      if (!id) return ''
+      let label = ''
+      function findParentIdsById(tree, targetId, parentIds = []) {
+        for (const node of tree) {
+          const currentIds = [...parentIds, node.id]
+
+          if (node.id === targetId) {
+            label = node.label
+          }
+
+          if (!label && node.children && node.children.length > 0) {
+            findParentIdsById(node.children, targetId, currentIds)
+          }
+        }
+      }
+      findParentIdsById(treeData, id)
+      return label
     },
   },
 }
@@ -209,6 +299,7 @@ export default {
 }
 .content {
   color: #303133;
+  word-break: break-all;
 }
 .operate-item {
   margin-top: 12px;

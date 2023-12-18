@@ -15,6 +15,8 @@
       <!-- 已配置规则 -->
       <config-tables :flexHeight="templateHeight" />
     </div>
+    <!-- 新增或编辑drawer -->
+    <ConfigDrawer />
   </div>
 </template>
 
@@ -26,12 +28,17 @@ import heightMinix from 'utils/heightMinix'
 import { createFlowTemplate, createAutoHandleConfig } from './components/data/basicData'
 import storageUtil from 'utils/storageUtil'
 import ConfigTables from './components/configTables'
+import UserModel from 'api/sat-basic/UserModel'
+import InstructionModel from 'api/sat-instruction/InstructionModel'
+import monitor from 'api/sat-basic/monitor'
+import ConfigDrawer from './components/configDrawer/index.vue'
 
 export default {
   mixins: [heightMinix],
   components: {
     PageHeader,
     ConfigTables,
+    ConfigDrawer,
   },
   data() {
     return {
@@ -45,7 +52,10 @@ export default {
     ...mapState({
       satellite: (state) => state.commonState.satellite,
       flowMainData: (state) => state.flowManagement.flowMainData,
+      satIdPackageNameBParamsMaps: (state) =>
+        state.faultManagement.satIdPackageNameBParamsMaps,
       userId: (state) => state.user.id,
+      drawerVisible: (state) => state.faultManagement.drawerVisible,
     }),
     getFlowHeight() {
       let bodyHeight = document.body.offsetHeight
@@ -54,6 +64,19 @@ export default {
       } else {
         return bodyHeight - this.templateHeight
       }
+    },
+  },
+  watch: {
+    satellite: {
+      async handler(newSat) {
+        let satelliteId = newSat?.id
+        if (!satelliteId) return
+        this.getUserAll()
+        await this.queryAuthedParamGroup()
+        await this.getParamOptions(satelliteId)
+        await this.getInstructionGroup(satelliteId)
+      },
+      immediate: true,
     },
   },
   mounted() {
@@ -76,9 +99,29 @@ export default {
     this.$EventBus.$off('goTemplate')
     this.$EventBus.$off('handleJudge')
     this.$EventBus.$off('updateScrollTop')
-    store.dispatch('flowManagement/destoryData')
+    store.dispatch('faultManagement/destoryData')
   },
   methods: {
+    /* 获取用户列表 */
+    async getUserAll() {
+      const userList = []
+      let userIdNicknameMaps = {}
+      if (this.satellite?.id) {
+        const res = await monitor.getAllUser(this.satellite.id)
+        console.log(res)
+        if (res.data.status) {
+          userIdNicknameMaps = Object.freeze(res.data.info)
+          Object.keys(res.data.info).forEach((key) => {
+            userList.push({
+              label: res.data.info[key],
+              value: key,
+            })
+          })
+        }
+      }
+      store.commit('faultManagement/SET_USERLIST', userList)
+      store.commit('faultManagement/SET_USERID_NICKNAME_MAPS', userIdNicknameMaps)
+    },
     /* 获取pager-header的高度 */
     onPageHeaderHeightChange(height) {
       this.templateHeight = height
@@ -172,6 +215,66 @@ export default {
     goTemplate() {
       store.commit('flowManagement/SET_CURRENT_MODE', '')
       this.isFlowing = false
+    },
+    /**
+     * 查询用户拥有权限的参数
+     */
+    async queryAuthedParamGroup() {
+      /* 如果vuex已经存在此数据，不再请求 */
+      let res = await UserModel.queryAuthedParamGroup()
+      if (res.data.status) {
+        let satIdPackageNameBParamsMaps = Object.freeze(res.data.info)
+        store.commit(
+          'faultManagement/SET_SATID_PACKAGE_MAPS',
+          satIdPackageNameBParamsMaps
+        )
+      }
+    },
+    /**
+     * 查询用户可选择参数
+     */
+    async getParamOptions(satId) {
+      let packageNameBParamsMap = this.satIdPackageNameBParamsMaps[satId]
+      if (!packageNameBParamsMap) {
+        this.$message.warning('当前卫星没有参数，请选择其他卫星')
+        store.commit('faultManagement/SET_PACKAGE_NAME_TREE', [])
+        return
+      }
+      let packageNameTree = []
+      let packageIdNameMaps = {}
+      Object.keys(packageNameBParamsMap)?.forEach((e) => {
+        let newItem = {
+          label: e,
+          value: e,
+          children: [],
+        }
+        newItem.children = packageNameBParamsMap[e].map((e) => {
+          packageIdNameMaps[e.id] = `${e.paraCode}-${e.paraName}`
+          return {
+            label: `${e.paraCode}-${e.paraName}`,
+            value: `${e.paraCode}*${e.id}*${e.procDesc}`,
+          }
+        })
+        packageNameTree.push(newItem)
+      })
+      store.commit(
+        'faultManagement/SET_PACKAGE_ID_NAME_MAPS',
+        Object.freeze(packageIdNameMaps)
+      )
+      store.commit(
+        'faultManagement/SET_PACKAGE_NAME_TREE',
+        Object.freeze(packageNameTree)
+      )
+    },
+    /**
+     * 根据卫星ID获取指令组
+     */
+    async getInstructionGroup(satelliteId) {
+      let promise = await InstructionModel.queryInstructionGroupBySatelliteId(satelliteId)
+      if (promise.data.status) {
+        let insTypeInsListMap = Object.freeze(promise.data.info)
+        store.commit('faultManagement/SET_INS_TYPE_INS_LIST_MAP', insTypeInsListMap)
+      }
     },
   },
 }

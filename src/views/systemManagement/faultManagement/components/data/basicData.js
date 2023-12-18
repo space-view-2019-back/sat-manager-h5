@@ -2,6 +2,70 @@ import fun from 'utils/globalFunction'
 
 /**
  * 创建判读管理基础数据集
+ */
+export const createTemplate = () => {
+  return {
+    type: '',
+    ruleTitle: '', // 规则名称/标题必填
+    ruleDesc: '', // 规则描述
+    typeId: '', // 规则参数、判读关联数据id，如指令id、遥测参数id、自定义参数id、故障id
+    handleConfig: {
+      dingHandleConfig: {
+        open: true,
+        message: '',
+        personList: [],
+      },
+      queueOperate: null, // 队列操作
+      autoHandle: false, // 是否启动故障
+    }, // 判读失败执行措施
+    formulaResult: true, // 预期执行结果
+    satelliteId: '', // 卫星ID
+    validCount: 1, //持续校验次数
+    unitId: '', // 关联部件
+    formula: '',
+    formulaInfo: {
+      id: '',
+      fakeId: fun.getSnowFlakeId(),
+      type: 'branch',
+      form: null,
+      logic: '',
+      isLast: true,
+      children: [
+        {
+          id: '',
+          fakeId: fun.getSnowFlakeId(),
+          type: 'condition',
+          form: {
+            paramId: '',
+            paramCode: '',
+            ruleType: '',
+            values: [],
+          },
+          logic: '',
+          isLast: true,
+        },
+      ],
+    },
+    errorInfo: {
+      id: '',
+      code: '',
+      name: '',
+      description: '',
+      /* 预设故障等级（1-灾难性故障 2-关键性故障 3-非主要故障 4-轻度故障） */
+      presetLevel: null,
+      mainSystem: '',
+      relatedSystem: '',
+      priority: '',
+      assoComponent: '', // 新增？
+      level: null,
+    },
+    verifyList: [],
+    applyList: [],
+  }
+}
+
+/**
+ * 创建判读管理基础数据集
  * @returns {}
  */
 export const createFlowTemplate = () => {

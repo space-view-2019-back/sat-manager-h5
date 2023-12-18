@@ -1,44 +1,53 @@
 <template>
   <div class="switch-button">
-    <div
-      :class="{ 'active-side': activeValue }"
+    <el-button
+      v-for="(item, index) in names"
+      :loading="item.loading"
+      :disabled="disabled"
+      :key="index"
+      :class="{ 'active-side': activeValue === item.value }"
       class="switch-button-item"
-      @click="change(true)"
+      @click="change(item)"
     >
-      {{ left }}
-    </div>
-    <div
-      :class="{ 'active-side': !activeValue }"
-      class="switch-button-item"
-      @click="change(false)"
-    >
-      {{ right }}
-    </div>
+      {{ item.label }}
+    </el-button>
   </div>
 </template>
 
 <script>
 export default {
   props: {
-    left: {
-      type: String,
-      default: '左侧',
-    },
-    right: {
-      type: String,
-      default: '右侧',
+    names: {
+      type: Array,
+      default: () => [],
     },
     activeValue: {
+      type: String | Number,
+      default: '',
+    },
+    debounce: {
       type: Boolean,
       default: true,
     },
   },
   data() {
-    return {}
+    return {
+      disabled: false,
+    }
   },
   methods: {
-    change(value) {
-      this.$emit('change', value)
+    change(item) {
+      if (item.value === this.activeValue) return
+      if (this.debounce) {
+        // 默认300毫秒防抖
+        this.disabled = true
+        this.$set(item, 'loading', true)
+        setTimeout(() => {
+          this.disabled = false
+          this.$set(item, 'loading', false)
+        }, 500)
+      }
+      this.$emit('change', item.value)
     },
   },
 }
@@ -56,11 +65,13 @@ export default {
   .switch-button-item {
     margin: 0 2px;
     height: 24px;
-    line-height: 24px;
+    line-height: 20px;
     padding: 1px 3px;
+    background-color: transparent;
     cursor: pointer;
   }
   .active-side {
+    transition: all 0.3s;
     border-radius: 4px;
     background-color: #fff;
   }

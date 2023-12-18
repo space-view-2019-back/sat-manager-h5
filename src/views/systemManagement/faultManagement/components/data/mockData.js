@@ -1,6 +1,61 @@
 import fun from 'utils/globalFunction'
 
 /**
+ * 创建判读管理基础数据集
+ */
+export const createFlowTemplate = () => {
+  return {
+    type: '',
+    ruleTitle: '', // 规则名称/标题必填
+    ruleDesc: '', // 规则描述
+    typeId: '', // 规则参数、判读关联数据id，如指令id、遥测参数id、自定义参数id、故障id
+    handleConfig: null, // 判读失败执行措施
+    formulaResult: true, // 预期执行结果
+    satelliteId: '', // 卫星ID
+    validCount: 1, //持续校验次数
+    unitId: '', // 关联部件
+    formula: '',
+    formulaInfo: {
+      id: '',
+      fakeId: fun.getSnowFlakeId(),
+      type: 'branch',
+      form: null,
+      logic: '',
+      isLast: true,
+      children: [
+        {
+          id: '',
+          fakeId: fun.getSnowFlakeId(),
+          type: 'condition',
+          form: {
+            paramId: '',
+            paramCode: '',
+            ruleType: '',
+            values: [],
+          },
+          logic: '',
+          isLast: true,
+        },
+      ],
+    },
+    errorInfo: {
+      id: '',
+      code: '',
+      name: '',
+      description: '',
+      /* 预设故障等级（1-灾难性故障 2-关键性故障 3-非主要故障 4-轻度故障） */
+      presetLevel: null,
+      mainSystem: '',
+      relatedSystem: '',
+      priority: '',
+      level: null,
+    },
+    verifyList: [],
+    applyList: [],
+  }
+}
+
+/**
  * 参数规则模板
  */
 export const createParamTemplate = () => {

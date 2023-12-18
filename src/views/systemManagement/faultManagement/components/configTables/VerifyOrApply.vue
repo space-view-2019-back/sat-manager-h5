@@ -5,57 +5,75 @@
       :row-config="{ height: 84 }"
       :height="getHeight"
       :loading="loadings.tableLoading"
+      @cell-click="cellClick"
       align="center"
     >
       <vxe-column type="seq" width="90" title="序号"></vxe-column>
       <vxe-column
-        field="ruleClass"
+        field="dataType"
         title="规则分类"
         :filters="[
-          { label: '参数规则', value: 1 },
-          { label: '故障预案', value: 2 },
-          { label: '指令规则', value: 3 },
+          { label: '指令', value: 1 },
+          { label: '故障', value: 2 },
+          { label: '参数', value: 3 },
         ]"
         filter-multiple
       >
         <template #default="{ row }">
-          <el-tag>{{ getRuleClass(row.ruleClass) }}</el-tag>
+          <el-tag size="small">{{ getDataType(row.dataType) }}</el-tag>
         </template>
       </vxe-column>
-      <vxe-column
-        field="name"
-        title="规则名称"
-        min-width="120"
-        show-overflow
-      ></vxe-column>
+      <vxe-column title="规则名称" width="180">
+        <template #default="{ row }">
+          {{ getRuleTitle(row.titleInfo) }}
+        </template>
+      </vxe-column>
       <vxe-column title="摘要" width="240">
         <template #default="{ row }">
           <div class="abstract">
-            <div class="abstract-item">规则名称：{{ row.name }}</div>
-            <div class="abstract-item">规则参数：{{ row.param }}</div>
-            <div class="abstract-item">参数代号：{{ row.code }}</div>
+            <div class="abstract-item">
+              规则参数：{{ getTitleInfo(row.titleInfo, 'paramInfo') }}
+            </div>
+            <div class="abstract-item">
+              参数代号：{{ getTitleInfo(row.titleInfo, 'unitInfo') }}
+            </div>
           </div>
         </template>
       </vxe-column>
-      <vxe-column title="发起人">
+      <vxe-column
+        title="发起人"
+        :filters="[{ data: '' }]"
+        :filter-method="filterCommitUser"
+      >
+        <template #filter="{ $panel, column }">
+          <input
+            type="type"
+            v-for="(option, index) in column.filters"
+            :key="index"
+            v-model="option.data"
+            @input="$panel.changeOption($event, !!option.data, option)"
+          />
+        </template>
         <template #default="{ row }">
-          {{ getUserNickname(row.promoter) }}
+          {{ getUserNickname(row.commitUserId) }}
         </template>
       </vxe-column>
       <vxe-column
-        field="status"
+        field="applyStatus"
         title="校审状态"
         :filters="[
-          { label: '审核通过', value: 1 },
-          { label: '校对中', value: 2 },
-          { label: '审批中', value: 3 },
-          { label: '校对失败', value: 4 },
+          { label: '待提交', value: -1 },
+          { label: '校对中', value: 1 },
+          { label: '校对失败', value: 2 },
+          { label: '审核中', value: 3 },
+          { label: '审核失败', value: 4 },
+          { label: '审核通过', value: 5 },
         ]"
         filter-multiple
       >
         <template #default="{ row }">
-          <el-tag size="small" :type="getSatusType(row.status)">
-            {{ getLabel(row.status) }}
+          <el-tag size="small" :type="getStatusType(row.applyStatus)">
+            {{ getApplyStatus(row.applyStatus) }}
           </el-tag>
         </template>
       </vxe-column>
@@ -64,31 +82,31 @@
           <div class="flex-tag">
             <el-tag
               size="small"
-              v-for="item in row.verify || []"
-              :key="item"
-              type="success"
+              v-for="item in row.verifyList"
+              :key="item.userId"
+              :type="getApplyStatus(item.status)"
             >
-              {{ getUserNickname(item) }}
+              {{ userIdNicknameMaps && userIdNicknameMaps[item.userId] }}
             </el-tag>
           </div>
         </template>
       </vxe-column>
-      <vxe-column field="apply" title="审批人">
+      <vxe-column title="审批人" width="220">
         <template #default="{ row }">
           <div class="flex-tag">
             <el-tag
               size="small"
-              v-for="item in row.apply || []"
-              :key="item"
-              type="success"
+              v-for="item in row.applyList"
+              :key="item.userId"
+              :type="getApplyStatus(item.status)"
             >
-              {{ getUserNickname(item) }}
+              {{ userIdNicknameMaps && userIdNicknameMaps[item.userId] }}
             </el-tag>
           </div>
         </template>
       </vxe-column>
-      <vxe-column field="initTime" title="发起时间" sortable></vxe-column>
-      <vxe-column field="updateTime" title="更新时间" sortable></vxe-column>
+      <vxe-column field="createTime" title="发起时间" width="160" sortable></vxe-column>
+      <vxe-column field="updateTime" title="更新时间" width="160" sortable></vxe-column>
     </vxe-table>
     <vxe-pager
       align="center"
@@ -104,12 +122,18 @@
 </template>
 
 <script>
+import { mapState } from 'vuex'
+import WatchRule from 'api/sat-basic/WatchRuleModel'
+import store from 'store/store'
+import { nextTick } from 'vue'
+
 export default {
   props: {
     flexHeight: {
       type: Number,
       default: 0,
     },
+    activeValue: Number,
   },
   data() {
     return {
@@ -123,70 +147,140 @@ export default {
         total: 0,
         pageSizes: [10, 20, 30],
       },
-      tableData: [],
+      // tableData: [],
+      timer1: null,
     }
   },
   computed: {
+    ...mapState({
+      filterText: (state) => state.faultManagement.filterText,
+      packageIdNameMaps: (state) => state.faultManagement.packageIdNameMaps,
+      userIdNicknameMaps: (state) => state.faultManagement.userIdNicknameMaps,
+    }),
     getHeight() {
       return document.body.offsetHeight - 208 - this.flexHeight
     },
   },
+
   mounted() {
-    this.handlePageChange({ currentPage: 1, pageSize: 10 })
+    this.queryRuleList()
+    this.$EventBus.$on('updateRuleList', this.queryRuleList)
+  },
+  beforeDestroy() {
+    this.$EventBus.$off('updateRuleList')
+  },
+  watch: {
+    filterText(value) {
+      this.timer1 && clearTimeout(this.timer1)
+      this.timer1 = setTimeout(() => {
+        this.filterTable(value)
+      }, 300)
+    },
+    activeValue() {
+      store.commit('faultManagement/SET_FILTER_TEXT', '')
+      this.timer2 && clearTimeout(this.timer2)
+      this.timer2 = setTimeout(async () => {
+        this.tablePage.current = 1
+        this.tablePage.size = 10
+        await this.queryRuleList()
+      }, 300)
+    },
   },
   methods: {
+    async queryRuleList() {
+      this.tableData = []
+      this.loadings.tableLoading = true
+      const promise = await WatchRule.getApplyCenter(
+        this.activeValue,
+        this.tablePage.size,
+        this.tablePage.current
+      )
+      if (promise.data.status) {
+        const { total, records } = promise.data.info
+        this.tableData = this.processTableData(records)
+        this.filterTable(this.filterText)
+        this.tablePage.total = total
+      }
+      this.loadings.tableLoading = false
+    },
+    /**
+     * 预处理表格数据
+     */
+    processTableData(records) {
+      records.forEach((e) => {
+        e.queryType = this.activeValue
+      })
+      return records
+    },
+    /**
+     * 表格筛选（前端）
+     */
+    filterTable(filterText) {
+      let tableData = []
+      if (filterText === '') {
+        tableData = this.tableData
+      } else {
+        try {
+          tableData = this.tableData.filter((e) => {
+            const { ruleTitle, paramInfo, unitInfo } = JSON.parse(e.titleInfo)
+            const ruleTitleUpperCase = ruleTitle?.toUpperCase()
+            const paramInfoUpperCase = paramInfo?.toUpperCase()
+            const unitInfoUpperCase = unitInfo?.toUpperCase()
+            const filterTextUpperCase = filterText.toUpperCase()
+            return (
+              ruleTitleUpperCase?.includes(filterTextUpperCase) ||
+              paramInfoUpperCase?.includes(filterTextUpperCase) ||
+              unitInfoUpperCase?.includes(filterTextUpperCase)
+            )
+          })
+        } catch (error) {
+          console.log(error)
+        }
+      }
+      nextTick(() => {
+        this.$refs.tableRef.reloadData(tableData)
+      })
+    },
     async handlePageChange({ currentPage, pageSize }) {
       this.loadings.pageLoading = true
-      this.tableData = Array.from({ length: 30 }).map((e, index) => {
-        return {
-          id: 10001 + index,
-          ruleClass: Math.floor(Math.random() * 3) + 1,
-          name: 'NS068_动量轮X+28V工作电流异常',
-          param: 'B6：动量轮X故障标志',
-          code: 'NS068_动量轮X+28V工作电流异常',
-          promoter: '1002',
-          status: Math.floor(Math.random() * 4) + 1,
-          verify: ['1001', '1002'],
-          apply: ['1001'],
-          initTime: '2023-10-26 22:10:56',
-          updateTime: '2023-10-26 22:10:56',
-        }
-      })
-
       this.tablePage.current = currentPage
       this.tablePage.size = pageSize
-      this.tablePage.total = this.tableData.length
+      await this.queryRuleList()
       this.loadings.pageLoading = false
-
-      this.$refs.tableRef.reloadData(
-        this.tableData.slice((currentPage - 1) * pageSize, currentPage * pageSize)
-      )
     },
     delRow(row) {
       console.log(row)
     },
-    getSatusType(status) {
-      switch (status) {
+    getStatusType(applyStatus) {
+      switch (applyStatus) {
+        case -1:
+          return 'info'
         case 1:
-          return 'success'
-        case 2:
           return ''
+        case 2:
+          return 'danger'
         case 3:
           return ''
         case 4:
           return 'danger'
+        case 5:
+          return 'success'
       }
     },
-    getLabel(status) {
-      switch (status) {
+    getApplyStatus(applyStatus) {
+      switch (applyStatus) {
+        case -1:
+          return '待提交'
         case 1:
-          return '审核通过'
-        case 2:
           return '校对中'
-        case 3:
-          return '审批中'
-        case 4:
+        case 2:
           return '校对失败'
+        case 3:
+          return '审核中'
+        case 4:
+          return '审核失败'
+        case 5:
+          return '审核通过'
       }
     },
     getInstruction(type) {
@@ -201,26 +295,131 @@ export default {
           return '程控数据块'
       }
     },
-    getRuleClass(ruleClass) {
-      switch (ruleClass) {
+    getDataType(dataType) {
+      switch (dataType) {
         case 1:
-          return '参数规则'
+          return '指令'
         case 2:
-          return '故障预案'
+          return '故障'
         case 3:
-          return '指令规则'
+          return '参数'
+      }
+    },
+    getRuleTitle(titleInfo) {
+      if (titleInfo) {
+        const { ruleTitle } = JSON.parse(titleInfo)
+        return ruleTitle
       }
     },
     changeStatus(row) {
       console.log(row)
     },
     getUserNickname(userId) {
-      return userId === '1001' ? '王华' : '王晓明'
+      if (this.userIdNicknameMaps) {
+        return this.userIdNicknameMaps[userId]
+      }
     },
     filterAssociativeIns({ option, row }) {
       return String(row.associativeIns)
         .toLowerCase()
         .includes(String(option.data).toLowerCase())
+    },
+    getTitleInfo(titleInfo, key) {
+      try {
+        if (titleInfo) {
+          const obj = JSON.parse(titleInfo)
+          return obj[key]
+        }
+      } catch (error) {
+        console.log(error)
+      }
+    },
+    filterCommitUser({ option, row }) {
+      const nickname = this.getUserNickname(row.commitUserId)
+      return nickname.includes(option.data)
+    },
+    cellClick(params) {
+      this.loadings.tableLoading = true
+      const { row } = params
+      clearTimeout(this.timer)
+      this.timer = setTimeout(async () => {
+        try {
+          await this.editFlow(row)
+        } catch (error) {
+          console.log(error)
+        } finally {
+          this.loadings.tableLoading = false
+        }
+      }, 200)
+    },
+    async editFlow(row) {
+      this.loadings.tableLoading = true
+      try {
+        let detailInfoList = JSON.parse(row.detailInfo)
+        const watchMap = {}
+        detailInfoList.forEach((item) => {
+          watchMap[item.type] = item
+        })
+        let promiseList = []
+        detailInfoList.forEach((item) => {
+          if (item.failHandleConfig) {
+            item.failHandleConfig = JSON.parse(item.failHandleConfig)
+          }
+          if (item.successHandleConfig) {
+            item.successHandleConfig = JSON.parse(item.successHandleConfig)
+          }
+          if (item.formula) {
+            promiseList.push(
+              WatchRule.analysisExp({
+                exp: item.formula,
+                satelliteId: item.satelliteId,
+              })
+            )
+          }
+        })
+        const promise = await Promise.all(promiseList)
+        let isAllValid = promise.every((e, index) => {
+          Object.values(watchMap)[index]['formulaInfo'] = e.data?.info
+          return e.data.status
+        })
+        /* 只有所有的公式转JSON成功之后，才进行后续操作 */
+        if (!isAllValid) {
+          this.$toastUtil.showErrorMessage('存在转换失败的公式，请重试！')
+          return
+        }
+        const flag = detailInfoList.every((item) => {
+          if (item.formulaResult) {
+            item.handleConfig = item.successHandleConfig
+          } else {
+            item.handleConfig = item.failHandleConfig
+          }
+          if (!item.handleConfig) {
+            this.$message.error('规则配置参数不存在！')
+            return false
+          }
+          return true
+        })
+        if (!flag) return
+
+        detailInfoList[0].verifyList = detailInfoList[0].verifyList.map((e) => e.userId)
+        detailInfoList[0].applyList = detailInfoList[0].applyList.map((e) => e.userId)
+
+        // 校审日志
+        detailInfoList[0].showLogList = true
+
+        detailInfoList[0].queryType = row.queryType
+        detailInfoList[0].versionId = row.versionId
+        detailInfoList[0].applyStatus = row.applyStatus
+        store.commit('faultManagement/SET_READONLY', true)
+        store.commit('faultManagement/SET_READONLY', true)
+        store.dispatch('faultManagement/initData')
+        store.commit('faultManagement/SET_FLOW_MAIN_DATA', watchMap)
+        this.$EventBus.$emit('showApplication', true)
+      } catch (error) {
+        console.error(error)
+      } finally {
+        this.loadings.tableLoading = false
+      }
     },
   },
 }
@@ -228,6 +427,9 @@ export default {
 
 <style lang="scss" scoped>
 ::v-deep .vxe-table {
+  .vxe-body--row {
+    cursor: pointer;
+  }
   .del-btn {
     margin-right: 8px;
   }
@@ -244,7 +446,7 @@ export default {
     }
   }
   .abstract {
-    height: 84px;
+    max-height: 84px;
     overflow-y: auto !important;
     .abstract-item {
       text-align: left;

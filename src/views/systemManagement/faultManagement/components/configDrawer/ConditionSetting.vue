@@ -4,6 +4,35 @@
     <div class="title-desc">
       触发器中的事件发生时，将会执行后续的操作，一条规则中只允许添加一个触发器。
     </div>
+    <div class="trigger-time">
+      <div class="trigger-time-label">
+        <span>触发时机</span>
+        <el-tooltip
+          effect="light"
+          placement="right-end"
+          popper-class="trigger-time-popper"
+        >
+          <div slot="content">
+            <h4 class="title">说明</h4>
+            <p>触发公式：NS001＞2.8V</p>
+            <p>①当”触发时机“为“满足”时</p>
+            <p>假设：NS001＞2.8V且持续次数为5次</p>
+            <p>结果：不执行操作</p>
+            <p>②当”触发时机“为“不满足”时</p>
+            <p>假设：NS001≤2.8V且持续次数为5次</p>
+            <p>结果：执行操作</p>
+          </div>
+          <svg class="icon svg-icon" aria-hidden="true">
+            <use xlink:href="#iconquestion-circle"></use>
+          </svg>
+        </el-tooltip>
+        <span class="is-required-icon">*</span>
+      </div>
+      <el-select v-model="formulaResult" size="small" @change="changeFormulaResult">
+        <el-option label="满足" :value="true"></el-option>
+        <el-option label="不满足" :value="false"></el-option>
+      </el-select>
+    </div>
     <div class="times">
       <span class="times-label">持续次数</span>
       <el-input-number
@@ -12,11 +41,12 @@
         :max="100"
         v-model="times"
         @change="changeTimes"
+        :disabled="readonly"
       />
     </div>
     <Branch
+      ref="rootBranch"
       :data="data"
-      :ruleTypeMaps="ruleTypeMaps"
       :categoryOptions="categoryOptions"
       @addCondition="addCondition"
       @delCondition="delCondition"
@@ -24,7 +54,7 @@
       @delBranch="delBranch"
       class="condition-setting-box"
     />
-    <div class="logic-btns" v-if="data && data.isLast">
+    <div class="logic-btns" v-if="data && data.isLast && !readonly">
       <el-button
         icon="el-icon-plus"
         size="mini"
@@ -53,7 +83,7 @@
       >
         删除
       </el-button>
-      <el-button
+      <!-- <el-button
         type="primary"
         class="logic-btns-del"
         size="mini"
@@ -61,7 +91,7 @@
         @click="formulaPreview"
       >
         公式预览
-      </el-button>
+      </el-button> -->
     </div>
   </div>
 </template>
@@ -77,7 +107,7 @@ import { createBranchCondition } from '../data/basicData'
 export default {
   components: { Branch },
   props: {
-    mockData: {
+    judge: {
       type: Object,
       default: () => {
         return {}
@@ -89,97 +119,59 @@ export default {
   },
   data() {
     return {
-      // data: {
-      //   id: '',
-      //   fakeId: '7133006584698900480',
-      //   type: 'branch',
-      //   form: null,
-      //   logic: '',
-      //   isLast: true,
-      //   children: [
-      //     {
-      //       id: '',
-      //       fakeId: '7133006584703094784',
-      //       type: 'condition',
-      //       form: {
-      //         paramId: '',
-      //         paramCode: '',
-      //         ruleType: '',
-      //         resendCount: 1,
-      //         values: [],
-      //       },
-      //       logic: '',
-      //       isLast: true,
-      //     },
-      //   ],
-      // },
-      data: {},
+      data: {
+        // id: '',
+        // fakeId: '7133006584698900480',
+        // type: 'branch',
+        // form: null,
+        // logic: '',
+        // isLast: true,
+        // children: [
+        //   {
+        //     id: '',
+        //     fakeId: '7133006584703094784',
+        //     type: 'condition',
+        //     form: {
+        //       paramId: '',
+        //       paramCode: '',
+        //       ruleType: '',
+        //       values: [],
+        //     },
+        //     logic: '',
+        //     isLast: true,
+        //   },
+        // ],
+      },
+      formulaResult: true,
       times: 1,
       loading: false,
-      ruleTypeMaps: {},
+      // ruleTypeMaps: {},
       categoryOptions: [],
     }
   },
   created() {
-    if (this.activeTab === '指令规则') {
-      if (this.label === 'pre') {
-        this.data = this.mockData.preCondition.formulaInfo
-        this.times = this.mockData.preCondition.times
-      } else {
-        this.data = this.mockData.postCondition.formulaInfo
-        this.times = this.mockData.postCondition.times
-      }
-    } else {
-      this.data = this.mockData.condition.formulaInfo
-      this.times = this.mockData.condition.times
-    }
+    this.data = this.judge.formulaInfo
+    this.times = this.judge.validCount
+    this.formulaResult = this.judge.formulaResult
   },
   computed: {
     ...mapState({
       activeTab: (state) => state.faultManagement.activeTab,
+      drawerVisible: (state) => state.faultManagement.drawerVisible,
+      readonly: (state) => state.faultManagement.readonly,
     }),
     /* 是否可删除 */
     getDelAble() {
       return this.data?.children.length === 1 && this.data?.children[0].type === 'branch'
     },
   },
-  watch: {
-    // ruleTypeList: {
-    //   handler: function (newValue) {
-    //     if (newValue) {
-    //       this.ruleTypeMaps = newValue
-    //       let categoryOptions = []
-    //       Object.keys(newValue).forEach((e, index) => {
-    //         let item = {
-    //           label: e,
-    //           value: e,
-    //           children: [],
-    //         }
-    //         item.children = newValue[e].map((e) => {
-    //           return {
-    //             value: e.code,
-    //             label: e.desc,
-    //           }
-    //         })
-    //         categoryOptions.push(item)
-    //       })
-    //       this.categoryOptions = categoryOptions
-    //     }
-    //   },
-    //   immediate: true,
-    // },
-  },
+  watch: {},
   methods: {
     changeTimes(times) {
-      if (this.activeTab === '指令规则') {
-        if (this.label === 'pre') {
-          this.mockData.preCondition.times = times
-        } else {
-          this.mockData.postCondition.times = times
-        }
-      } else {
-        this.mockData.condition.times = times
-      }
+      this.judge.validCount = times
+    },
+    changeFormulaResult(formulaResult) {
+      this.judge.formulaResult = formulaResult
     },
     /**
      * 删除根部括号（满足仅有一个children,且children为branch）
@@ -187,6 +179,7 @@ export default {
     delRoot() {
       if (this.getDelAble) {
         this.data = this.data.children[0]
+        this.judge.formulaInfo = this.data
         // this.updateVuexData('formulaInfo', newBranchRoot)
       }
     },
@@ -202,20 +195,21 @@ export default {
       newBranchRoot.children = []
       newBranchRoot.children.push(oldData, newBranch)
       this.data = newBranchRoot
+      this.judge.formulaInfo = newBranchRoot
       // this.updateVuexData('formulaInfo', newBranchRoot)
     },
     /**
      * 更新vuex中Behaviors的属性attribute, 属性值value
      */
-    // updateVuexData(attribute, value) {
-    //   let copyFlowMainData = _.cloneDeep(this.flowMainData)
-    //   if (this.label === 'front') {
-    //     Object.values(copyFlowMainData)[0][attribute] = value
-    //   } else {
-    //     Object.values(copyFlowMainData)[1][attribute] = value
-    //   }
-    //   store.commit('flowManagement/SET_FLOW_MAIN_DATA', copyFlowMainData)
-    // },
+    updateVuexData(attribute, value) {
+      let copyFlowMainData = _.cloneDeep(this.flowMainData)
+      if (this.label === 'front') {
+        Object.values(copyFlowMainData)[0][attribute] = value
+      } else {
+        Object.values(copyFlowMainData)[1][attribute] = value
+      }
+      store.commit('flowManagement/SET_FLOW_MAIN_DATA', copyFlowMainData)
+    },
     /**
      * 添加条件
      */
@@ -310,18 +304,53 @@ export default {
      * 公式预览，如果是编辑状态，创建组件时执行一次
      */
     async formulaPreview() {
-      return
-      this.loading = true
-      try {
-        let promise = await WatchRule.transToExp(this.data)
-        if (promise.data.status) {
-          let formulaStr = promise.data.info
-          this.conditionData.formula = formulaStr
-        }
-      } finally {
-        this.loading = false
+      if (this.readonly) return
+      const { formulaInfo, typeId } = this.judge
+      const findTypeId = this.validFormulaInfo(formulaInfo, typeId)
+      if (!findTypeId) return
+      let promise = await WatchRule.transToExp(formulaInfo)
+      if (promise.data.status) {
+        let formulaStr = promise.data.info
+        this.judge.formula = formulaStr
       }
     },
+    /**
+     * 验证公式是否包含
+     */
+    validFormulaInfo(formulaInfo, typeId) {
+      if (!typeId) {
+        this.$message.error('公式生成失败，请先设置规则参数')
+        return
+      }
+
+      let findTypeId = false
+      function check(array) {
+        if (findTypeId) return true
+        for (let i = 0; i < array.length; i++) {
+          const element = array[i]
+          if (element.type === 'branch') {
+            check(element.children)
+          } else if (element.type === 'condition' && element.form.paramId === typeId) {
+            findTypeId = true
+            break
+          }
+        }
+      }
+      check(formulaInfo.children)
+      if (!findTypeId) {
+        this.$message.error('公式生成失败，规则参数未包含在表单中')
+      }
+      return findTypeId
+    },
+  },
+  beforeDestroy() {
+    console.log(this.$refs.rootBranch)
+    this.timer && clearTimeout(this.timer)
+    this.timer = setTimeout(async () => {
+      if (this.drawerVisible) {
+        await this.formulaPreview()
+      }
+    }, 500)
   },
 }
 </script>
@@ -339,6 +368,7 @@ export default {
     font-size: 14px;
     margin-bottom: 24px;
   }
+  .trigger-time,
   .times {
     display: flex;
     flex-direction: column;
@@ -357,6 +387,17 @@ export default {
       width: 100%;
     }
   }
+  .trigger-time-label {
+    display: flex;
+    .svg-icon {
+      margin: 0 4px;
+      color: #409eff;
+      cursor: pointer;
+    }
+    .is-required-icon {
+      color: #f56c6c;
+    }
+  }
   &-box {
     padding: 10px 10px 0;
     border: 1px solid #ccc;
@@ -365,6 +406,24 @@ export default {
     margin-top: 10px;
     width: 100%;
     text-align: left;
+  }
+}
+</style>
+<style lang="scss">
+.trigger-time-popper {
+  &.is-light {
+    border: none !important;
+    box-shadow: 0 0 2px rgba(0, 0, 0, 0.3) !important;
+    color: #606266;
+    line-height: 1.5;
+    .title {
+      font-size: 14px;
+      margin-bottom: 4px;
+      color: #303133 !important;
+    }
+    .popper__arrow {
+      border-right-color: #f00 !important;
+    }
   }
 }
 </style>

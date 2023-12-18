@@ -17,25 +17,36 @@
         <el-form-item label-width="4px">
           <div class="title-form-item">
             <span class="title">钉钉报警</span>
-            <el-switch v-model="ruleForm.dingTalk.open"></el-switch>
+            <el-switch
+              v-model="ruleForm.dingHandleConfig.open"
+              :disabled="readonly"
+            ></el-switch>
           </div>
         </el-form-item>
-        <el-form-item label="消息内容" prop="dingTalk.message">
+        <el-form-item label="消息内容" prop="dingHandleConfig.message">
           <el-input
             type="textarea"
-            v-model="ruleForm.dingTalk.message"
+            v-model="ruleForm.dingHandleConfig.message"
             placeholder="请输入消息内容"
+            :readonly="readonly"
             clearable
           ></el-input>
         </el-form-item>
-        <el-form-item label="通知人员" prop="dingTalk.persons">
+        <el-form-item label="通知人员" prop="dingHandleConfig.personList">
           <el-select
-            v-model="ruleForm.dingTalk.persons"
+            v-model="ruleForm.dingHandleConfig.personList"
             placeholder="请选择通知人员"
+            :disabled="readonly"
             multiple
+            filterable
+            clearable
           >
-            <el-option label="张三" value="1"></el-option>
-            <el-option label="李四" value="2"></el-option>
+            <el-option
+              v-for="item in userList"
+              :key="item.value"
+              :label="item.label"
+              :value="item.value"
+            ></el-option>
           </el-select>
         </el-form-item>
       </div>
@@ -106,7 +117,7 @@ export default {
     flowMainFault,
   },
   props: {
-    mockData: {
+    judge: {
       type: Object,
       default: () => {
         return {}
@@ -117,15 +128,12 @@ export default {
   data() {
     return {
       ruleForm: {
-        dingTalk: {
+        queueOperate: null, // 队列操作
+        autoHandle: false, // 是否启动故障
+        dingHandleConfig: {
           open: true,
           message: '',
-          persons: '',
-        },
-        isPauseQueue: true,
-        config: {
-          open: true,
-          content: [],
+          personList: '',
         },
       },
       rules: {
@@ -141,22 +149,18 @@ export default {
   },
   created() {
     if (this.activeTab === '故障预案') {
-      this.faultInsConfig = this.mockData.condition.operate.config.content
-      this.faultInsConfigBackup = cloneDeep(this.faultInsConfig)
-      this.ruleForm = this.mockData.condition.operate
-    } else if (this.activeTab === '指令规则') {
-      if (this.label === 'pre') {
-        this.ruleForm = this.mockData.preCondition.operate
-      } else {
-        this.ruleForm = this.mockData.postCondition.operate
-      }
+      // this.ruleForm = this.judge.handleConfig
+      // this.faultInsConfig = [] || this.mockData.condition.operate.config.content
+      // this.faultInsConfigBackup = cloneDeep(this.faultInsConfig)
     } else {
-      this.ruleForm = this.mockData.condition.operate
+      this.ruleForm = this.judge.handleConfig
     }
   },
   computed: {
     ...mapState({
       activeTab: (state) => state.faultManagement.activeTab,
+      userList: (state) => state.faultManagement.userList,
+      readonly: (state) => state.faultManagement.readonly,
     }),
   },
   methods: {
