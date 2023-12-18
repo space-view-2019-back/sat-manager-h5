@@ -23,10 +23,10 @@
           {{ getParam(row) }}
         </template>
       </vxe-column>
-      <vxe-column field="assoComponent" title="关联部件">
-        <!-- <template #default="{ row }">
-          {{ getParam(row) }}
-        </template> -->
+      <vxe-column field="unitId" title="关联部件">
+        <template #default="{ row }">
+          {{ getUnitId(row.unitId) }}
+        </template>
       </vxe-column>
       <vxe-column
         field="applyStatus"
@@ -147,12 +147,17 @@ import { mapState } from 'vuex'
 import { nextTick } from 'vue'
 import { cloneDeep } from 'lodash'
 import store from 'store/store'
+import { List } from 'echarts'
 
 export default {
   props: {
     flexHeight: {
       type: Number,
       default: 0,
+    },
+    unitIdOptions: {
+      type: Array,
+      default: () => [],
     },
   },
   data() {
@@ -425,6 +430,17 @@ export default {
       if (row.disable) {
         return '--def-disabled'
       }
+    },
+    getUnitId(unitId) {
+      let unitLabel = ''
+      this.unitIdOptions.find((v) => {
+        return v.children.find((e) => {
+          if (e.id === unitId) {
+            unitLabel = `${v.label}/${e.label}`
+          }
+        })
+      })
+      return unitLabel
     },
   },
 }

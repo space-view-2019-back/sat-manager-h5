@@ -80,28 +80,48 @@
       <vxe-column title="校对人" width="220">
         <template #default="{ row }">
           <div class="flex-tag">
-            <el-tag
-              size="small"
+            <el-popover
               v-for="item in row.verifyList"
               :key="item.userId"
-              :type="getApplyStatus(item.status)"
+              placement="bottom"
+              width="208"
+              trigger="hover"
+              popper-class="def-el-popover"
             >
-              {{ userIdNicknameMaps && userIdNicknameMaps[item.userId] }}
-            </el-tag>
+              <template #reference>
+                <el-tag class="mx-1" :type="getApplyStatus(item.status)">
+                  {{ userIdNicknameMaps[item.userId] }}
+                </el-tag>
+              </template>
+              <div>
+                <div class="mb-1">校对时间：{{ item.applyTime }}</div>
+                <div>校对描述：{{ item.desc }}</div>
+              </div>
+            </el-popover>
           </div>
         </template>
       </vxe-column>
       <vxe-column title="审批人" width="220">
         <template #default="{ row }">
           <div class="flex-tag">
-            <el-tag
-              size="small"
+            <el-popover
               v-for="item in row.applyList"
               :key="item.userId"
-              :type="getApplyStatus(item.status)"
+              placement="bottom"
+              width="208"
+              trigger="hover"
+              popper-class="def-el-popover"
             >
-              {{ userIdNicknameMaps && userIdNicknameMaps[item.userId] }}
-            </el-tag>
+              <template #reference>
+                <el-tag class="mx-1" :type="getApplyStatus(item.status)">
+                  {{ userIdNicknameMaps[item.userId] }}
+                </el-tag>
+              </template>
+              <div>
+                <div class="mb-1">校对时间：{{ item.applyTime }}</div>
+                <div>校对描述：{{ item.desc }}</div>
+              </div>
+            </el-popover>
           </div>
         </template>
       </vxe-column>

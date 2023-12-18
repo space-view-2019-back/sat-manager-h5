@@ -106,14 +106,13 @@ import TimeLine from './TimeLine'
 import TimeLineInstruction from './TimeLineInstruction'
 import BasicInfoParam from './BasicInfoParam'
 import BasicInfoFault from './BasicInfoFault'
-import BasicInfoInstruction from './BasicInfoInstruction.vue'
-import ConditionSetting from './ConditionSetting.vue'
+import BasicInfoInstruction from './BasicInfoInstruction'
+import ConditionSetting from './ConditionSetting'
 import HandleOperate from './HandleOperate'
 import store from 'store/store'
 import { mapState } from 'vuex'
 import WatchRule from 'api/sat-basic/WatchRuleModel'
 import VerifyApplyForm from './VerifyApplyForm'
-import SatelliteUnit from 'api/sat-basic/SatelliteUnit'
 
 export default {
   components: {
@@ -126,12 +125,17 @@ export default {
     HandleOperate,
     VerifyApplyForm,
   },
+  props: {
+    unitIdOptions: {
+      type: Array,
+      default: () => [],
+    },
+  },
   data() {
     return {
       drawerVisible: false,
       loading: false,
       description: '',
-      unitIdOptions: [],
     }
   },
   computed: {
@@ -183,8 +187,6 @@ export default {
     this.$EventBus.$on('showApplication', (isOpen) => {
       // 获取规则列表
       this.getRuleTypeList()
-      // 获取卫星部件列表
-      this.getUnitQueryList()
       this.drawerVisible = isOpen
       store.commit('faultManagement/SET_DRAWER_VISIBLE', isOpen)
     })
@@ -193,28 +195,6 @@ export default {
     this.$EventBus.$off('showApplication')
   },
   methods: {
-    async getUnitQueryList() {
-      if (Object.values(this.flowMainData)[0]) {
-        const { satelliteId } = Object.values(this.flowMainData)[0]
-        const res = await SatelliteUnit.getUnitQueryList(satelliteId)
-        if (res.data.status) {
-          this.unitIdOptions = this.processTree(res.data.info)
-        }
-      }
-    },
-    processTree(tree) {
-      function addParentIds(tree, parentIds = []) {
-        for (const node of tree) {
-          node.parentIds = [...parentIds, node.id]
-
-          if (node.children && node.children.length > 0) {
-            addParentIds(node.children, node.parentIds)
-          }
-        }
-      }
-      addParentIds(tree)
-      return tree
-    },
     backStep() {
       if (this.currentStep > 1) {
         store.commit('faultManagement/SET_CURRENT_STEP', this.currentStep - 1)
