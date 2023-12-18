@@ -34,7 +34,11 @@
       </div>
     </div>
     <div class="config-tables-body">
-      <ParamConfig v-if="activeTab === '参数规则'" :flexHeight="flexHeight" />
+      <ParamConfig
+        v-if="activeTab === '参数规则'"
+        :flexHeight="flexHeight"
+        :unitIdOptions="unitIdOptions"
+      />
       <FaultPlan v-if="activeTab === '故障预案'" :flexHeight="flexHeight" />
       <InstructionRule v-if="activeTab === '指令规则'" :flexHeight="flexHeight" />
       <VerifyOrApply
@@ -68,6 +72,10 @@ export default {
     flexHeight: {
       type: Number,
       default: 0,
+    },
+    unitIdOptions: {
+      type: Array,
+      default: () => [],
     },
   },
   data() {

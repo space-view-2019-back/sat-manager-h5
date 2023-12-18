@@ -13,10 +13,10 @@
       :style="{ height: getFlowHeight + 'px' }"
     >
       <!-- 已配置规则 -->
-      <config-tables :flexHeight="templateHeight" />
+      <config-tables :flexHeight="templateHeight" :unitIdOptions="unitIdOptions" />
     </div>
     <!-- 新增或编辑drawer -->
-    <ConfigDrawer />
+    <ConfigDrawer :unitIdOptions="unitIdOptions" />
   </div>
 </template>
 
@@ -32,6 +32,7 @@ import UserModel from 'api/sat-basic/UserModel'
 import InstructionModel from 'api/sat-instruction/InstructionModel'
 import monitor from 'api/sat-basic/monitor'
 import ConfigDrawer from './components/configDrawer/index.vue'
+import SatelliteUnit from 'api/sat-basic/SatelliteUnit'
 
 export default {
   mixins: [heightMinix],
@@ -46,6 +47,7 @@ export default {
       templateHeight: 0,
       /* 保存当前选中的类型模板 */
       currentItem: null,
+      unitIdOptions: [],
     }
   },
   computed: {
@@ -72,6 +74,8 @@ export default {
         let satelliteId = newSat?.id
         if (!satelliteId) return
         this.getUserAll()
+        // 获取卫星部件列表
+        this.getUnitQueryList(satelliteId)
         await this.queryAuthedParamGroup()
         await this.getParamOptions(satelliteId)
         await this.getInstructionGroup(satelliteId)
@@ -102,6 +106,27 @@ export default {
     store.dispatch('faultManagement/destoryData')
   },
   methods: {
+    // 获取关联部件可选列表
+    async getUnitQueryList(satelliteId) {
+      const res = await SatelliteUnit.getUnitQueryList(satelliteId)
+      if (res.data.status) {
+        this.unitIdOptions = processTree(res.data.info)
+      }
+      // 加工表格数据
+      function processTree(tree) {
+        function addParentIds(tree, parentIds = []) {
+          for (const node of tree) {
+            node.parentIds = [...parentIds, node.id]
+
+            if (node.children && node.children.length > 0) {
+              addParentIds(node.children, node.parentIds)
+            }
+          }
+        }
+        addParentIds(tree)
+        return tree
+      }
+    },
     /* 获取用户列表 */
     async getUserAll() {
       const userList = []
