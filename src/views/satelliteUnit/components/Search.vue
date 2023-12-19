@@ -14,7 +14,7 @@
         <el-select
           v-model="searchForm.sysCode"
           size="small"
-          style="width: 250px"
+          style="width: 200px"
           placeholder="请选择分系统"
           clearable
         >
@@ -54,14 +54,14 @@
           clearable
         ></el-cascader>
       </el-form-item>
-    </el-form>
 
-    <div class="add">
-      <el-button size="small" @click="addCots">
-        <i class="el-icon-plus"></i>
-        添加部件
-      </el-button>
-    </div>
+      <el-form-item label="" label-width="0">
+        <el-button size="small" @click="addCots">
+          <i class="el-icon-plus"></i>
+          添加部件
+        </el-button>
+      </el-form-item>
+    </el-form>
 
     <el-dialog
       :title="addType == 'add' ? '添加部件' : '编辑部件'"
@@ -158,7 +158,7 @@
             ></el-input>
           </el-form-item>
 
-          <el-form-item label="星座卫星" prop="name">
+          <el-form-item label="星座卫星" prop="satelliteIds">
             <el-cascader
               size="small"
               v-model="addForm.satelliteIds"
@@ -263,7 +263,6 @@
 
 <script>
 import { systemOptions } from '../config/index.js'
-import UserModel from 'api/sat-basic/UserModel.js'
 import cotsComponentApi from 'api/sat-basic/cotsComponent.js'
 import { cloneDeep } from 'lodash'
 export default {
@@ -336,6 +335,7 @@ export default {
         unitStyle: [{ required: true, message: ' ', trigger: 'change' }],
         providerName: [{ required: true, message: ' ', trigger: 'change' }],
         device: [{ required: true, message: ' ', trigger: 'change' }],
+        satelliteIds: [{ required: true, message: ' ', trigger: 'change' }],
       },
     }
   },
@@ -491,7 +491,7 @@ export default {
     this.$EventBus.$on('handleSizeChange', (data) => {
       this.current = 1
       this.pageSize = data.size
-      console.log(data.size, 'data.size');
+      console.log(data.size, 'data.size')
       this.getList()
     })
     this.$EventBus.$on('handleCurrentChange', (data) => {
@@ -514,6 +514,16 @@ export default {
 
   .el-form-item {
     margin-right: 100px;
+
+    &:last-child {
+      margin-right: 0;
+      width: 100px;
+      height: 40px;
+      :deep(.el-form-item__content) {
+        width: 100%;
+        height: 40px;
+      }
+    }
   }
 
   .add {
@@ -525,6 +535,13 @@ export default {
     .el-form-item {
       margin-bottom: 1px;
       margin-right: 50px;
+      width: auto !important;
+
+      :deep(.el-form-item__content) {
+        width: auto !important;
+        // width: 100% !important;
+        // margin-left: 0 !important;
+      }
 
       :deep(.el-form-item__label) {
         display: flex;
@@ -540,7 +557,7 @@ export default {
 
         .el-form-item {
           margin: 0;
-          width: 50%;
+          width: 50% !important;
         }
         .add-user-list {
           display: flex;

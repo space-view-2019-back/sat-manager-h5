@@ -7,11 +7,24 @@
       </div>
     </div>
     <div class="content">
-      <div class="title">2023-05-10 17:22:25 ~ 2023-05-10 17:22:25 故障圈次总数: 18</div>
+      <div class="title">
+        {{ title.startTime }} ~ {{ title.endTime }}
+        <b>故障圈次总数: {{ title.errorCunt }}</b>
+      </div>
 
       <div class="charts">
-        <div class="chart" :id="`chart${index}`" v-for="(item, index) in 4" :key="item">
-          {{ index }}
+        <div class="chart-content" v-for="(item, index) in curveData" :key="item">
+          <div class="top">
+            <div class="item">实际开始时间：{{ item.startTime }}</div>
+            <div class="item">实际结束时间：{{ item.endTime }}</div>
+            <div class="item">持续时间：{{ item.planSeconds }} s</div>
+            <div class="item">代号：{{ item.code }}</div>
+            <div class="item">
+              <el-tag size="small">{{ item.receiveStation }}</el-tag>
+              <el-tag size="small">{{ item.caretakerUser }}</el-tag>
+            </div>
+          </div>
+          <div class="chart" :id="`chart${index}`"></div>
         </div>
       </div>
     </div>
@@ -25,6 +38,11 @@ export default {
     return {
       show: false,
       input1: '',
+      title: {
+        startTime: '',
+        endTime: '',
+        errorCunt: '',
+      },
       chart: {},
     }
   },
@@ -44,14 +62,15 @@ export default {
       }
       return true
     },
-    initChart(id) {
+    initChart(id, data) {
+      console.log(data, id)
       if (this.chart[id]) {
         this.chart[id]?.clear()
       }
       const chartDom = document.getElementById(id)
       if (!chartDom) {
         setTimeout(() => {
-          this.initChart(id)
+          this.initChart(id, data)
         }, 20)
         return
       }
@@ -63,12 +82,16 @@ export default {
           type: 'category',
           boundaryGap: false,
         },
+        tooltip: {
+          trigger: 'axis',
+        },
         yAxis: {
           type: 'value',
           boundaryGap: [0, '30%'],
         },
         backgroundColor: '#f5f6f7',
         grid: {
+          top: '20px',
           left: '1%',
           right: '4%',
           bottom: '4%',
@@ -77,42 +100,28 @@ export default {
         visualMap: {
           type: 'piecewise',
           show: false,
+          min: 0,
+          max: 0,
           dimension: 0,
           seriesIndex: 0,
-          pieces: [
-            {
-              gt: 1,
-              lt: 3,
-              color: '#fde2e2',
-            },
-            {
-              gt: 5,
-              lt: 7,
-              color: '#fde2e2',
-            },
-          ],
+          // pieces: data.rangeDetailVoList,
+          color: ['red'],
+          pieces: data.rangeDetailVoList,
         },
         series: [
           {
             type: 'line',
             smooth: 0.6,
             symbol: 'none',
+            silent: true,
             lineStyle: {
               color: '#64b0fd',
-              width: 2,
+              width: 3,
             },
-            areaStyle: {},
-            data: [
-              ['2019-10-10', 0],
-              ['2019-10-11', 560],
-              ['2019-10-12', 750],
-              ['2019-10-13', 580],
-              ['2019-10-14', 0],
-              ['2019-10-15', 300],
-              ['2019-10-16', 450],
-              ['2019-10-17', 300],
-              ['2019-10-18', 0],
-            ],
+            areaStyle: {
+              opacity: 1,
+            },
+            data: data.dataList,
           },
         ],
       }
@@ -123,9 +132,16 @@ export default {
   mounted() {
     this.$EventBus.$on('showCurveInfo', (data) => {
       console.log(data, 'data')
+      this.title.startTime = data.startTime
+      this.title.endTime = data.endTime
+      this.title.errorCunt = data.planDetailVoList.length
+      this.curveData = data.planDetailVoList
       this.show = true
-      for (let i = 0; i < 4; i++) {
-        this.initChart(`chart${i}`)
+      for (let i = 0; i < data.planDetailVoList.length; i++) {
+        const item = data.planDetailVoList[i]
+        if (item) {
+          this.initChart(`chart${i}`, item)
+        }
       }
     })
   },
@@ -147,11 +163,11 @@ export default {
 
   .header {
     padding: 10px 20px;
+    padding-bottom: 0;
     .title {
       display: flex;
       align-items: center;
       width: 100%;
-      line-height: 20px;
       height: 40px;
       border-bottom: 1px solid #edeff3;
     }
@@ -163,16 +179,42 @@ export default {
 
   .content {
     padding: 20px;
+    padding-top: 0;
     height: calc(100% - 90px);
+
+    .title {
+      height: 60px;
+      line-height: 60px;
+      b {
+        margin-left: 10px;
+      }
+    }
 
     .charts {
       padding-top: 20px;
       height: calc(100% - 20px);
       overflow: auto;
-      .chart {
-        width: 100%;
-        height: 400px;
+      .chart-content {
+        padding: 20px;
         margin-bottom: 20px;
+        background-color: #f5f6f7;
+        .top {
+          display: flex;
+
+          .item {
+            margin-right: 30px;
+            margin-bottom: 20px;
+
+            .el-tag {
+              margin-right: 20px;
+            }
+          }
+        }
+        .chart {
+          width: 100%;
+          height: 400px;
+          margin-bottom: 20px;
+        }
       }
     }
   }
