@@ -80,4 +80,10 @@ export default {
   satelliteUnitDelete(dataId) {
     return axios.post(`${BaseUrl}/sat-basic/satelliteUnit/delete`, { dataId })
   },
+  /**
+   * 查询部件授权信息
+   */
+  getAssignRuleList(unitId) {
+    return axios.post(`${BaseUrl}/sat-basic/satelliteUnit/assignRuleList`, { unitId })
+  },
 }
