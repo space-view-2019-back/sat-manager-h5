@@ -143,9 +143,14 @@ export default {
     },
     async showRuleInterpretation(data) {
       // /getAssignRuleList
-      console.log(data)
+      const { unitGroup, providerName, device } = data
       const res = await cotsComponentApi.getAssignRuleList(data.id)
-      this.$EventBus.$emit('showRuleInterpretation', res.data.info)
+      this.$EventBus.$emit('showRuleInterpretation', {
+        table: res.data.info,
+        unitGroup,
+        providerName,
+        device,
+      })
     },
     /**
      * 根据卫星Id返回星座卫星

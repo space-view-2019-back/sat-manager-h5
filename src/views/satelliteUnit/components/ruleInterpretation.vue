@@ -3,7 +3,7 @@
     <div class="header">
       <div class="left">
         <img src="@/assets/images/icon/back.svg" width="20px" @click="back" />
-        判读规则
+        判读规则 - {{ info.unitGroup }} - {{ info.providerName }} - {{ info.device }}
       </div>
 
       <div class="right">
@@ -17,14 +17,13 @@
     </div>
     <div class="content">
       <vxe-table
-        border
         align="center"
         :expand-config="{
           visibleMethod: expandVisibleMethod,
           iconOpen: ' ',
           iconClose: ' ',
         }"
-        :data="tableData"
+        :data="info.list"
         ref="xTable"
       >
         <vxe-column title="序号" type="seq" width="60">
@@ -36,143 +35,124 @@
             ></i>
           </template>
         </vxe-column>
-        <vxe-column type="expand" title="Name">
-          <template #default="{ row, rowIndex }">
-            <span>{{ row.name }}</span>
+        <vxe-column type="expand" title="规则分类">
+          <template #default="{ rowIndex }">
+            <div style="text-align: left">
+              <b>{{ info.list[rowIndex].name }}</b>
+            </div>
           </template>
-          <template #content="{ row, rowIndex }">
+          <template #content="{ row }">
             <div class="expand-wrapper-table">
-              <vxe-table align="center" :data="tableData2" @cell-click="cellClick">
+              <vxe-table align="center" :data="row.list" @cell-click="cellClick">
                 <vxe-column type="seq" width="60"></vxe-column>
-                <vxe-column field="name" title="Name"></vxe-column>
-                <vxe-column field="sex" title="Sex"></vxe-column>
-                <vxe-column field="age" title="Age"></vxe-column>
+                <vxe-column title="规则分类">
+                  <template #default="{ row }">
+                    <span>
+                      {{ row.type == 101 ? '参数规则' : '故障预案' }}
+                    </span>
+                  </template>
+                </vxe-column>
+                <vxe-column title="规则名称">
+                  <template #default="{ row }">
+                    <span>
+                      {{ row.titleInfo.ruleTitle }}
+                    </span>
+                  </template>
+                </vxe-column>
+                <vxe-column field="ruleDesc" title="规则描述"></vxe-column>
+                <vxe-column field="ruleDesc" title="摘要">
+                  <template #default="{ row }">
+                    <div>
+                      <div>{{ row.titleInfo.paramInfo || '' }}</div>
+                      <div>{{ row.titleInfo.unitInfo || '' }}</div>
+                    </div>
+                  </template>
+                </vxe-column>
+                <vxe-column title="配置人">
+                  <template #default="{ row }">
+                    <span>
+                      {{ row.commitUser }}
+                    </span>
+                  </template>
+                </vxe-column>
+                <vxe-column field="updateTime" title="更新时间"></vxe-column>
               </vxe-table>
             </div>
           </template>
         </vxe-column>
-        <vxe-column field="sex" title="Sex"></vxe-column>
-        <vxe-column field="age" title="Age"></vxe-column>
+        <vxe-column field=" " title="规则名称"></vxe-column>
+        <vxe-column field=" " title="规则描述"></vxe-column>
+        <vxe-column field=" " title="摘要"></vxe-column>
+        <vxe-column field=" " title="配置人"></vxe-column>
+        <vxe-column field=" " title="更新时间"></vxe-column>
       </vxe-table>
     </div>
 
-    <el-drawer
-      :visible.sync="drawer"
-      :direction="direction"
-      :before-close="handleClose"
-      :show-close="false"
-      :modal="false"
-      size="50%"
-    >
-      <template #title>
-        <div class="drawer-herder">
-          <img
-            src="@/assets/images/icon/back.svg"
-            class="drawer-img"
-            @click="drawer = false"
-          />
-          参数规则配置
-        </div>
-      </template>
-      <span>我来啦!</span>
-    </el-drawer>
+    <RuleIDrawer :unitIdOptions="unitIdOptions" />
   </div>
 </template>
 
 <script>
+import WatchRule from 'api/sat-basic/WatchRuleModel'
+import SatelliteUnit from 'api/sat-basic/SatelliteUnit'
+import RuleIDrawer from './RuleIDrawer/components/configDrawer/index'
+
+import store from 'store/store'
+
 export default {
   data() {
     return {
       show: false,
       direction: 'rtl',
+      loading: false,
       input1: '',
       drawer: false,
-      tableData2: [
-        {
-          id: 10001,
-          name: 'Test1',
-          role: 'Develop',
-          sex: 'Man',
-          age: 28,
-          address: 'test abc',
-        },
-        {
-          id: 10002,
-          name: 'Test2',
-          role: 'Test',
-          sex: 'Women',
-          age: 22,
-          address: 'Guangzhou',
-        },
-        {
-          id: 10003,
-          name: 'Test3',
-          role: 'PM',
-          sex: 'Man',
-          age: 32,
-          address: 'Shanghai',
-        },
-        {
-          id: 10004,
-          name: 'Test4',
-          role: 'Designer',
-          sex: 'Women',
-          age: 24,
-          address: 'Shanghai',
-        },
-      ],
-      tableData: [
-        {
-          id: 10001,
-          name: 'Test1',
-          role: 'Develop',
-          sex: '0',
-          age: 28,
-          address: 'test abc',
-        },
-        {
-          id: 10002,
-          name: 'Test2',
-          role: 'Test',
-          sex: '1',
-          age: 22,
-          address: 'Guangzhou',
-        },
-        { id: 10003, name: 'Test3', role: 'PM', sex: '0', age: 32, address: 'Shanghai' },
-        {
-          id: 10004,
-          name: 'Test4',
-          role: 'Designer',
-          sex: '1',
-          age: 23,
-          address: 'test abc',
-        },
-        {
-          id: 10005,
-          name: 'Test5',
-          role: 'Develop',
-          sex: '1',
-          age: 30,
-          address: 'Shanghai',
-        },
-        {
-          id: 10006,
-          name: 'Test6',
-          role: 'Designer',
-          sex: '1',
-          age: 21,
-          address: 'test abc',
-        },
-      ],
+      unitIdOptions: [],
+      info: { list: [] },
     }
   },
+  components: {
+    RuleIDrawer,
+  },
   methods: {
+    // 获取关联部件可选列表
+    async getUnitQueryList(satelliteId) {
+      const res = await SatelliteUnit.getUnitQueryList(satelliteId)
+      if (res.data.status) {
+        this.unitIdOptions = processTree(res.data.info)
+      }
+      // 加工表格数据
+      function processTree(tree) {
+        function addParentIds(tree, parentIds = []) {
+          for (const node of tree) {
+            node.parentIds = [...parentIds, node.id]
+
+            if (node.children && node.children.length > 0) {
+              addParentIds(node.children, node.parentIds)
+            }
+          }
+        }
+        addParentIds(tree)
+        return tree
+      }
+    },
     handleClose(done) {
       done()
     },
-    cellClick({ row }) {
-      console.log(row, 'row')
-      this.drawer = true
+    async cellClick({ row }) {
+      this.loading = true
+      const analysisRes = await WatchRule.analysisExp({
+        exp: row.formula,
+        satelliteId: row.satelliteId,
+      })
+      this.loading = false
+      if (!analysisRes.data.status) {
+        this.$toastUtil.showErrorMessage('存在转换失败的公式，请重试！')
+        return
+      }
+      row.formulaInfo = analysisRes.data.info
+      store.commit('faultManagement/SET_FLOW_MAIN_DATA', watchMap)
+      this.$EventBus.$emit('showApplication', true)
     },
     async showExpand(row) {
       await this.$refs.xTable.toggleRowExpand(row)
@@ -191,9 +171,19 @@ export default {
     },
   },
   mounted() {
-    console.log(1111)
     this.$EventBus.$on('showRuleInterpretation', (data) => {
       console.log(data, 'data')
+      data['list'] = Object.keys(data.table).map((key) => ({
+        name: key,
+        list: data.table[key].map((i) => ({
+          ...i,
+          titleInfo: JSON.parse(i.titleInfo),
+          _failHandleConfig: i.failHandleConfig && JSON.parse(i.failHandleConfig),
+          _successHandleConfig: i.failHandleConfig && JSON.parse(i.successHandleConfig),
+          formulaInfo: null,
+        })),
+      }))
+      this.info = data
       this.show = true
     })
   },

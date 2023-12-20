@@ -367,6 +367,7 @@ export default {
       return row.applyCache.applyList
     },
     async editFlow(row) {
+      console.log(row, 'row');
       this.$set(row, 'loading', true)
       let watchMap = cloneDeep(row.watchMap)
       let promiseList = []
@@ -437,9 +438,10 @@ export default {
         return v.children.find((e) => {
           if (e.id === unitId) {
             unitLabel = `${v.label}/${e.label}`
+            return true
           }
         })
-      })
+      }) || '-'
       return unitLabel
     },
   },
