@@ -68,6 +68,8 @@
 
 <script>
 import { systemOptions } from '../config/index.js'
+import cotsComponentApi from 'api/sat-basic/cotsComponent.js'
+
 export default {
   props: {
     SatelliteGroup: {
@@ -126,7 +128,7 @@ export default {
       return systemOptions.find((i) => i.value == row.sysCode)?.label || ''
     },
     handleSizeChange(val) {
-      console.log(val);
+      console.log(val)
       this.$EventBus.$emit('handleSizeChange', { current: this.current, size: val })
     },
     handleCurrentChange(val) {
@@ -139,8 +141,11 @@ export default {
     edit(data) {
       this.$EventBus.$emit('editCost', data)
     },
-    showRuleInterpretation(data) {
-      this.$EventBus.$emit('showRuleInterpretation', data)
+    async showRuleInterpretation(data) {
+      // /getAssignRuleList
+      console.log(data)
+      const res = await cotsComponentApi.getAssignRuleList(data.id)
+      this.$EventBus.$emit('showRuleInterpretation', res.data.info)
     },
     /**
      * 根据卫星Id返回星座卫星

@@ -121,6 +121,9 @@ export default {
             areaStyle: {
               opacity: 1,
             },
+            shadowBlur: {
+              shadowBlur: 0,
+            },
             data: data.dataList,
           },
         ],
