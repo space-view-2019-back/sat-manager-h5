@@ -203,7 +203,7 @@ export default {
      */
     updateVuexData(attribute, value) {
       let copyFlowMainData = _.cloneDeep(this.flowMainData)
-      if (this.label === 'front') {
+      if (this.label === 'pre') {
         Object.values(copyFlowMainData)[0][attribute] = value
       } else {
         Object.values(copyFlowMainData)[1][attribute] = value

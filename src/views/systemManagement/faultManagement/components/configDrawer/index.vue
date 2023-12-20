@@ -35,20 +35,20 @@
       <div class="drawer-body">
         <div class="drawer-body-left">
           <TimeLineInstruction :flowMainData="flowMainData" v-if="getInsTab" />
-          <TimeLine v-else :preJudge="getPreJudge" :unitIdOptions="unitIdOptions" />
+          <TimeLine v-else :preJudge="getPreCondition" :unitIdOptions="unitIdOptions" />
         </div>
         <div class="drawer-body-right">
           <BasicInfoParam
-            :preJudge="getPreJudge"
+            :preJudge="getPreCondition"
             :unitIdOptions="unitIdOptions"
             v-if="currentStep === 1 && getParamTab"
           />
           <BasicInfoFault
-            :preJudge="getPreJudge"
+            :preJudge="getPreCondition"
             v-if="currentStep === 1 && getFaultTab"
           />
           <BasicInfoInstruction
-            :preJudge="getPreJudge"
+            :preJudge="getPreCondition"
             v-if="currentStep === 1 && getInsTab"
           />
           <ConditionSetting
@@ -160,9 +160,6 @@ export default {
         return 3
       }
     },
-    getPreJudge() {
-      return Object.values(this.flowMainData)[0]
-    },
     getPreCondition() {
       return Object.values(this.flowMainData)[0]
     },
@@ -186,7 +183,7 @@ export default {
   mounted() {
     this.$EventBus.$on('showApplication', (isOpen) => {
       // 获取规则列表
-      this.getRuleTypeList()
+      isOpen && this.getRuleTypeList()
       this.drawerVisible = isOpen
       store.commit('faultManagement/SET_DRAWER_VISIBLE', isOpen)
     })
