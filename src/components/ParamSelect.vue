@@ -31,7 +31,7 @@
             @select-all="onParamSelectAll"
           >
             <el-table-column type="selection" width="55" />
-            <el-table-column label="参数代号" prop="paraCode" width="80" />
+            <el-table-column label="参数代号" prop="paraCode" width="100" />
             <el-table-column
               label="参数名称"
               prop="paraName"
@@ -94,7 +94,6 @@ export default {
       satIdPackageNameBParamsMaps: null,
       packageNameBParamsMap: {},
       selectedPackageName: '',
-      pkgCodePkgNameMap: {}, // key-pkgCode,value-packageName的Map
       selectedParams: [],
       selectedParamsTree: [],
       selectSearchCondition: '',
@@ -148,13 +147,12 @@ export default {
     onParamSelect(selection, row) {
       /* 判断勾选还是取消勾选 */
       let selected = !!selection.length && selection.includes(row)
-
       if (selected) {
         /* 如果是勾选参数 */
         /* 判断tree中是否已存在参数对应pkg */
-        let pkgCode = row.paraCode.substr(0, 2)
+        let pkgId = row.pkgId
         let pkgNodeIndex = this.selectedParamsTree.findIndex((node) => {
-          return node.label.includes(pkgCode)
+          return node.id === row.pkgId
         })
         if (pkgNodeIndex !== -1) {
           /* 如果存在则获取pkgNode,并添加新paramNode */
@@ -162,21 +160,22 @@ export default {
             id: row.id,
             label: `${row.paraCode}_${row.paraName}`,
             paraName: row.paraName,
+            pkgId: row.pkgId,
             procId: row.procId,
             procDesc: row.procDesc,
             paraCode: row.paraCode,
           })
         } else {
           /* 如果不存在则创建pkgNode,并添加新paramNode */
-          let pkgName = this.pkgCodePkgNameMap[pkgCode]
           this.selectedParamsTree.push({
-            id: pkgName,
-            label: pkgName,
+            id: pkgId,
+            label: this.selectedPackageName,
             children: [
               {
                 id: row.id,
                 label: `${row.paraCode}_${row.paraName}`,
                 paraName: row.paraName,
+                pkgId: row.pkgId,
                 procId: row.procId,
                 procDesc: row.procDesc,
                 paraCode: row.paraCode,
@@ -187,9 +186,9 @@ export default {
       } else {
         /* 如果是取消勾选参数 */
         /* 找到对应的pkgNode */
-        let pkgCode = row.paraCode.substr(0, 2)
+        let pkgId = row.pkgId
         let pkgNodeIndex = this.selectedParamsTree.findIndex((node) => {
-          return node.label.includes(pkgCode)
+          return node.id === pkgId
         })
         let pkgNode = this.selectedParamsTree[pkgNodeIndex]
         let paramNodes = pkgNode.children
@@ -339,14 +338,8 @@ export default {
         this.packageNameBParamsMap = {}
       }
 
-      /* 构造this.pkgCodePkgNameMap */
-      let pkgNameArr = this.packageNameBParamsMap.packages
-      this.pkgCodePkgNameMap = {}
-      pkgNameArr.forEach((pkgName) => {
-        this.pkgCodePkgNameMap[pkgName.substr(0, 2)] = pkgName
-      })
-
       /* 默认选择第一个遥测包,默认选中的第一个遥测包在el-tabs中没有被选中样式，el-popover与el-tabs结合使用产生的bug */
+      let pkgNameArr = this.packageNameBParamsMap.packages
       this.selectedPackageName = pkgNameArr[0]
 
       /* 切换卫星清空已选择参数 */
