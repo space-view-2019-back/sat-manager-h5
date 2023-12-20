@@ -23,7 +23,7 @@
             ></el-switch>
           </div>
         </el-form-item>
-        <el-form-item label="消息内容" prop="dingHandleConfig.message">
+        <!-- <el-form-item label="消息内容" prop="dingHandleConfig.message">
           <el-input
             type="textarea"
             v-model="ruleForm.dingHandleConfig.message"
@@ -31,7 +31,7 @@
             :readonly="readonly"
             clearable
           ></el-input>
-        </el-form-item>
+        </el-form-item> -->
         <el-form-item label="通知人员" prop="dingHandleConfig.personList">
           <el-select
             v-model="ruleForm.dingHandleConfig.personList"
@@ -132,7 +132,7 @@ export default {
         autoHandle: false, // 是否启动故障
         dingHandleConfig: {
           open: true,
-          message: '',
+          message: '1',
           personList: '',
         },
       },
