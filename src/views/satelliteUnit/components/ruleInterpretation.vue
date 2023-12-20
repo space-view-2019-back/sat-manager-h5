@@ -1,0 +1,261 @@
+<template>
+  <div v-if="show" class="ruleInterpretation">
+    <div class="header">
+      <div class="left">
+        <img src="@/assets/images/icon/back.svg" width="20px" @click="back" />
+        判读规则 - {{ info.unitGroup }} - {{ info.providerName }} - {{ info.device }}
+      </div>
+
+      <div class="right">
+        <el-input
+          placeholder="请选择日期"
+          suffix-icon="el-icon-search"
+          v-model="input1"
+          size="small"
+        ></el-input>
+      </div>
+    </div>
+    <div class="content">
+      <vxe-table
+        align="center"
+        :expand-config="{
+          visibleMethod: expandVisibleMethod,
+          iconOpen: ' ',
+          iconClose: ' ',
+        }"
+        :data="info.list"
+        ref="xTable"
+      >
+        <vxe-column title="序号" type="seq" width="60">
+          <template #default="{ row }">
+            <i
+              class="el-icon-arrow-right"
+              style="cursor: pointer"
+              @click="showExpand(row)"
+            ></i>
+          </template>
+        </vxe-column>
+        <vxe-column type="expand" title="规则分类">
+          <template #default="{ rowIndex }">
+            <div style="text-align: left">
+              <b>{{ info.list[rowIndex].name }}</b>
+            </div>
+          </template>
+          <template #content="{ row }">
+            <div class="expand-wrapper-table">
+              <vxe-table align="center" :data="row.list" @cell-click="cellClick">
+                <vxe-column type="seq" width="60"></vxe-column>
+                <vxe-column title="规则分类">
+                  <template #default="{ row }">
+                    <span>
+                      {{ row.type == 101 ? '参数规则' : '故障预案' }}
+                    </span>
+                  </template>
+                </vxe-column>
+                <vxe-column title="规则名称">
+                  <template #default="{ row }">
+                    <span>
+                      {{ row.titleInfo.ruleTitle }}
+                    </span>
+                  </template>
+                </vxe-column>
+                <vxe-column field="ruleDesc" title="规则描述"></vxe-column>
+                <vxe-column field="ruleDesc" title="摘要">
+                  <template #default="{ row }">
+                    <div>
+                      <div>{{ row.titleInfo.paramInfo || '' }}</div>
+                      <div>{{ row.titleInfo.unitInfo || '' }}</div>
+                    </div>
+                  </template>
+                </vxe-column>
+                <vxe-column title="配置人">
+                  <template #default="{ row }">
+                    <span>
+                      {{ row.commitUser }}
+                    </span>
+                  </template>
+                </vxe-column>
+                <vxe-column field="updateTime" title="更新时间"></vxe-column>
+              </vxe-table>
+            </div>
+          </template>
+        </vxe-column>
+        <vxe-column field=" " title="规则名称"></vxe-column>
+        <vxe-column field=" " title="规则描述"></vxe-column>
+        <vxe-column field=" " title="摘要"></vxe-column>
+        <vxe-column field=" " title="配置人"></vxe-column>
+        <vxe-column field=" " title="更新时间"></vxe-column>
+      </vxe-table>
+    </div>
+
+    <RuleIDrawer :unitIdOptions="unitIdOptions" />
+  </div>
+</template>
+
+<script>
+import WatchRule from 'api/sat-basic/WatchRuleModel'
+import SatelliteUnit from 'api/sat-basic/SatelliteUnit'
+import RuleIDrawer from './RuleIDrawer/components/configDrawer/index'
+
+import store from 'store/store'
+
+export default {
+  data() {
+    return {
+      show: false,
+      direction: 'rtl',
+      loading: false,
+      input1: '',
+      drawer: false,
+      unitIdOptions: [],
+      info: { list: [] },
+    }
+  },
+  components: {
+    RuleIDrawer,
+  },
+  methods: {
+    // 获取关联部件可选列表
+    async getUnitQueryList(satelliteId) {
+      const res = await SatelliteUnit.getUnitQueryList(satelliteId)
+      if (res.data.status) {
+        this.unitIdOptions = processTree(res.data.info)
+      }
+      // 加工表格数据
+      function processTree(tree) {
+        function addParentIds(tree, parentIds = []) {
+          for (const node of tree) {
+            node.parentIds = [...parentIds, node.id]
+
+            if (node.children && node.children.length > 0) {
+              addParentIds(node.children, node.parentIds)
+            }
+          }
+        }
+        addParentIds(tree)
+        return tree
+      }
+    },
+    handleClose(done) {
+      done()
+    },
+    async cellClick({ row }) {
+      this.loading = true
+      const analysisRes = await WatchRule.analysisExp({
+        exp: row.formula,
+        satelliteId: row.satelliteId,
+      })
+      this.loading = false
+      if (!analysisRes.data.status) {
+        this.$toastUtil.showErrorMessage('存在转换失败的公式，请重试！')
+        return
+      }
+      row.formulaInfo = analysisRes.data.info
+      store.commit('faultManagement/SET_FLOW_MAIN_DATA', watchMap)
+      this.$EventBus.$emit('showApplication', true)
+    },
+    async showExpand(row) {
+      await this.$refs.xTable.toggleRowExpand(row)
+    },
+    back() {
+      this.show = false
+    },
+    handleClose(done) {
+      done()
+    },
+    expandVisibleMethod({ row }) {
+      if (row.sex === '1') {
+        return false
+      }
+      return true
+    },
+  },
+  mounted() {
+    this.$EventBus.$on('showRuleInterpretation', (data) => {
+      console.log(data, 'data')
+      data['list'] = Object.keys(data.table).map((key) => ({
+        name: key,
+        list: data.table[key].map((i) => ({
+          ...i,
+          titleInfo: JSON.parse(i.titleInfo),
+          _failHandleConfig: i.failHandleConfig && JSON.parse(i.failHandleConfig),
+          _successHandleConfig: i.failHandleConfig && JSON.parse(i.successHandleConfig),
+          formulaInfo: null,
+        })),
+      }))
+      this.info = data
+      this.show = true
+    })
+  },
+  beforeDestroy() {
+    this.$EventBus.$off('showRuleInterpretation')
+  },
+}
+</script>
+
+<style lang="scss" scoped>
+.ruleInterpretation {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 100%;
+  height: 100%;
+  background-color: #fff;
+  z-index: 999;
+
+  .header {
+    padding: 10px 20px;
+    display: flex;
+    align-content: center;
+    justify-content: space-between;
+    .left {
+      display: flex;
+      align-content: center;
+      line-height: 30px;
+    }
+    img {
+      margin-right: 10px;
+      cursor: pointer;
+    }
+  }
+
+  :deep(.vxe-table--expanded) {
+    display: none;
+  }
+  :deep(.vxe-table--expand-label) {
+    margin-left: 0;
+    padding-left: 0;
+  }
+  :deep(.expand-wrapper-table) {
+    .vxe-table {
+      .vxe-table--header-wrapper {
+        display: none;
+      }
+      .vxe-body--column {
+        background: none !important;
+        background-color: #f5f7fa !important;
+        border-bottom: 1px solid #edeff3;
+      }
+    }
+  }
+
+  :deep(.el-drawer__wrapper) {
+    // position: absolute;
+    // top: 0;
+    // right: 0;
+
+    .drawer-herder {
+      padding-bottom: 10px;
+      display: flex;
+      align-items: center;
+      border-bottom: 1px solid #edeff3;
+    }
+  }
+  :deep(.drawer-img) {
+    width: 20px;
+    flex: none;
+    cursor: pointer;
+    margin-right: 10px;
+  }
+}
+</style>
