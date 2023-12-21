@@ -1,28 +1,28 @@
 <template>
   <div class="satellite-main">
-      <div v-show="!isAddOrEdit">
-        <condition-bar :options="options" @sonEvent="sonEvent" />
-        <SatelliteTable
-          ref="satelliteTableRef"
-          :loading="isLoading"
-          :options="options"
-          @sonEvent="sonEvent"
-        />
-      </div>
-      <add-or-edit-satellite
-        @backToList="backToList"
-        v-show="isAddOrEdit"
-        :isAddOrEdit="isAddOrEdit"
-        :userList="userList"
-        :userMaps="userMaps"
-        :form="form"
-        :option="option"
+    <div v-show="!isAddOrEdit">
+      <condition-bar :options="options" @sonEvent="sonEvent" />
+      <SatelliteTable
+        ref="satelliteTableRef"
+        :loading="isLoading"
         :options="options"
-        :providerOptions="providerOptions"
-        :robot-data="robotData"
-        :satelliteId="satelliteId"
-        :station-options="stationOptions"
+        @sonEvent="sonEvent"
       />
+    </div>
+    <add-or-edit-satellite
+      @backToList="backToList"
+      v-show="isAddOrEdit"
+      :isAddOrEdit="isAddOrEdit"
+      :userList="userList"
+      :userMaps="userMaps"
+      :form="form"
+      :option="option"
+      :options="options"
+      :providerOptions="providerOptions"
+      :robot-data="robotData"
+      :satelliteId="satelliteId"
+      :station-options="stationOptions"
+    />
     <SatelliteModal
       :form="form"
       :is-visible.sync="isVisible"
@@ -174,7 +174,7 @@ export default {
         cnName: '', // 名称根据前端过滤，这里写死
       })
       if (res.data.status) {
-        vm.tableData = res.data.info
+        vm.tableData = this.processTableData(res.data.info)
         vm.$refs.satelliteTableRef.$refs.satelliteTable.reloadData(
           vm.filterTableByCnname(vm.tableData, params?.cnName)
         )
@@ -183,6 +183,17 @@ export default {
         vm.query = { ...params }
       }
       vm.isLoading = false
+    },
+    processTableData(tableData) {
+      tableData.forEach((e) => {
+        if (e.launchTime) {
+          const now = new Date() // 获取当前时间
+          const targetDate = new Date(e.launchTime) // 指定时间
+          const formattedYearDiff = (now - targetDate) / (1000 * 60 * 60 * 24 * 365.25)
+          e.onOrbitDuration = formattedYearDiff.toFixed(2)
+        }
+      })
+      return tableData
     },
     /**
      * 通过卫星名前端过滤表格

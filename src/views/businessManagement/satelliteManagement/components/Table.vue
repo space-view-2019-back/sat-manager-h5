@@ -10,18 +10,19 @@
       align="center"
     >
       <vxe-column type="seq" title="序号" width="55" />
-      <vxe-column title="所属星座">
+      <vxe-column
+        field="constellationId"
+        title="所属星座"
+        :sort-by="sortConstellation"
+        sortable
+      >
         <template #default="{ row }">
           <span>{{ getConstellation(row.constellationId) }}</span>
         </template>
       </vxe-column>
-      <vxe-column field="cnName" title="卫星名称" width="150" />
-      <vxe-column field="enName" title="卫星代号" />
-      <vxe-column title="在轨时长(年)">
-        <template #default="{ row }">
-          <span>{{ getYearDiff(row.launchTime) }}</span>
-        </template>
-      </vxe-column>
+      <vxe-column field="cnName" title="卫星名称" width="150" sortable />
+      <vxe-column field="enName" title="卫星代号" sortable />
+      <vxe-column field="onOrbitDuration" title="在轨时长(年)" sortable />
       <!-- <vxe-column field="missionLife" title="任务寿命(年)" /> -->
       <vxe-column field="orbitHeight" title="轨道高度(千米)" />
       <vxe-column field="orbitDip" title="轨道倾角(度)" />
@@ -31,9 +32,9 @@
           <span>{{ row.robotCount > 0 ? '已配置' : '未配置' }}</span>
         </template>
       </vxe-column>
-      <vxe-column field="stationCount" title="可用站点数" />
+      <vxe-column field="stationCount" title="可用站点数" sortable />
       <!-- <vxe-column field="healthDesc" title="健康状态" /> -->
-      <vxe-column field="launchTime" title="发射时间" width="180" />
+      <vxe-column field="launchTime" title="发射时间" width="180" sortable />
       <vxe-column title="操作" width="120">
         <template #default="{ row }">
           <el-button type="text" @click="$emit('sonEvent', 'edit', row)">编辑</el-button>
@@ -98,12 +99,12 @@ export default {
       })
       return data?.constellationName
     },
-    getYearDiff(launchTime) {
-      if (!launchTime) return ''
-      const now = new Date() // 获取当前时间
-      const targetDate = new Date(launchTime) // 指定时间
-      const formattedYearDiff = (now - targetDate) / (1000 * 60 * 60 * 24 * 365.25)
-      return formattedYearDiff.toFixed(2)
+    // 根据星座排名
+    sortConstellation({ row }) {
+      const data = this.options.find((v) => {
+        return row.constellationId === v.id
+      })
+      return data?.constellationName
     },
   },
 }
