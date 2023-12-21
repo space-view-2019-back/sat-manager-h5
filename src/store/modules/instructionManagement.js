@@ -22,13 +22,7 @@ export default {
       }
     },
     SET_ID_USER_MAPS: (state, value) => {
-      if (Array.isArray(value)) {
-        let idUserMaps = {}
-        value.forEach((user) => {
-          user.id && (idUserMaps[user.id] = user)
-        })
-        state.idUserMaps = idUserMaps
-      }
+      state.idUserMaps = value
     },
   },
   actions: {},

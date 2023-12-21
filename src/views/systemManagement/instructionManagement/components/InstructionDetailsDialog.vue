@@ -112,11 +112,8 @@
               </div>
               <div class="row-result">
                 <span>结果</span>
-                <el-tag
-                  size="mini"
-                  :type="[3, 5].includes(item.insStatus) ? 'success' : 'danger'"
-                >
-                  {{ [3, 5].includes(item.insStatus) ? '通过' : '拒绝' }}
+                <el-tag size="mini" :type="getApplyStatusTag(item.insStatus)">
+                  {{ getApplyStatus(item.insStatus) }}
                 </el-tag>
               </div>
               <div class="row-description">
@@ -217,11 +214,42 @@ export default {
       const userList = []
       applyInfoList.forEach((e) => {
         if (e.userId && this.idUserMaps[e.userId]) {
-          e.user = this.idUserMaps[e.userId].nickname
+          e.user = this.idUserMaps[e.userId]
           userList.push(e)
         }
       })
       return userList
+    },
+    getApplyStatusTag(key) {
+      if (key === 5) {
+        return 'success'
+      } else if ([2, 4].includes(key)) {
+        return 'danger'
+      } else if ([1, 3].includes(key)) {
+        return ''
+      } else {
+        return 'info'
+      }
+    },
+    getApplyStatus(key) {
+      switch (key) {
+        case -1:
+          return '待提交'
+        case 1:
+          return '校验中'
+        case 2:
+          return '校验失败'
+        case 3:
+          return '审核中'
+        case 4:
+          return '审核失败'
+        case 5:
+          return '审核通过'
+        case 6:
+          return '取消'
+        default:
+          return '未知状态'
+      }
     },
   },
   computed: {

@@ -130,6 +130,7 @@
         <el-button-group>
           <el-button
             plain
+            size="small"
             v-for="(item, index) in Object.keys(groupMaps || {})"
             :key="index"
             class="group-list-item"
@@ -149,9 +150,17 @@
       >
         <!-- 校对人 -->
         <template #verifyId="{ row }">
-          <el-tag type="info" size="small">
-            <span>{{ row.verifyUser }}</span>
-          </el-tag>
+          <div class="apply-user">
+            <el-tag
+              v-for="item in getApplyUserList(row.verifyInfoList)"
+              :key="item.id"
+              type="info"
+              size="small"
+              style="margin: 0 3px 3px 0px"
+            >
+              <span>{{ item.user }}</span>
+            </el-tag>
+          </div>
         </template>
         <!-- 审批人 -->
         <template #applyInfoList="{ row }">
@@ -464,11 +473,11 @@ export default {
     getApplyUserList(applyInfoList) {
       if (!applyInfoList) return
       applyInfoList.forEach((e) => {
-        if (e.id && this.idUserMaps[e.id]) {
-          e.user = this.idUserMaps[e.id].nickname
+        if (e.userId && this.idUserMaps[e.userId]) {
+          e.user = this.idUserMaps[e.userId]
         }
       })
-      return applyInfoList.filter((e) => e.id && e.user)
+      return applyInfoList.filter((e) => e.userId && e.user)
     },
     closeDialog() {
       this.loading = false

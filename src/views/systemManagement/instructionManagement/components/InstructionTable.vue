@@ -163,7 +163,7 @@ export default {
       row.loading = true
       const promise = await InstructionGroupModel.getInsLogList(row.id)
       if (promise.data.status) {
-        let logList = promise.data.info
+        let logList = promise.data.info || []
         this.$EventBus.$emit('showInstructionDetails', row, logList)
       }
       this.$set(row, 'loading', false)
@@ -263,7 +263,10 @@ export default {
         // 如果标记groupId不变，则不修改GroupId
         id = this.idBackup
       }
-      if (!id) return
+      if (!id) {
+        this.$refs.xGridRef?.reloadData([])
+        return
+      }
       options && (this.options = options)
       await this.getInsListByGroupId(id, options || this.options)
       this.idBackup = id

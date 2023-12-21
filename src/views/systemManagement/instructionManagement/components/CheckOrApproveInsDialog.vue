@@ -46,7 +46,7 @@
           <!-- 发起人 -->
           <template #commitUser="{ row }">
             <span class="font-color-green">
-              {{ idUserMaps && idUserMaps[row.commitUserId]?.nickname }}
+              {{ idUserMaps && idUserMaps[row.commitUserId] }}
             </span>
           </template>
           <!-- 指令代号 -->
@@ -77,7 +77,7 @@
               <el-popover
                 placement="top-start"
                 v-for="item in getUser(row.verifyInfoList)"
-                :key="item.id"
+                :key="item.userId"
                 :width="200"
                 trigger="hover"
               >
@@ -103,7 +103,7 @@
               <el-popover
                 placement="top-start"
                 v-for="item in getUser(row.verifyList)"
-                :key="item.id"
+                :key="item.userId"
                 :width="200"
                 trigger="hover"
               >
@@ -128,7 +128,7 @@
             <div class="duty-user">
               <el-popover
                 v-for="item in getUser(row.applyInfoList)"
-                :key="item.id"
+                :key="item.userId"
                 placement="top-start"
                 :width="200"
                 trigger="hover"
@@ -154,7 +154,7 @@
             <div class="duty-user">
               <el-popover
                 v-for="item in getUser(row.applyList)"
-                :key="item.id"
+                :key="item.userId"
                 placement="top-start"
                 :width="200"
                 trigger="hover"
@@ -259,21 +259,22 @@
           </template>
           <!-- 发起人 -->
           <template #commitUser="{ row }">
-            <span>{{ idUserMaps && idUserMaps[row.commitUserId]?.nickname }}</span>
+            <span>{{ idUserMaps && idUserMaps[row.commitUserId] }}</span>
           </template>
-          <!-- 指令分组 -->
-          <!-- <template #groupInfo="{ row }">
-            <span class="font-color-green">
-              {{ idGroupMaps && idGroupMaps[row.groupId] }}
-            </span>
-          </template> -->
+          <!-- 指令代号 -->
+          <template #code="{ row }">
+            {{ row.code }}
+          </template>
+          <template #fileCode="{ row }">
+            {{ row.fileCode }}
+          </template>
           <!-- 校对人 -->
           <template #verifyInfo="{ row }">
             <div class="duty-user">
               <el-popover
                 placement="top-start"
                 v-for="item in getUser(row.verifyInfoList)"
-                :key="item.id"
+                :key="item.userId"
                 :width="200"
                 trigger="hover"
               >
@@ -298,7 +299,7 @@
             <div class="duty-user">
               <el-popover
                 v-for="item in getUser(row.applyInfoList)"
-                :key="item.id"
+                :key="item.userId"
                 placement="top-start"
                 :width="200"
                 trigger="hover"
@@ -386,7 +387,6 @@ export default {
       innerVisible: false,
       gridOptions: {
         border: 'none',
-        showOverflow: true,
         align: 'center',
         rowConfig: { isHover: true, useKey: true },
         columns: [],
@@ -504,8 +504,8 @@ export default {
             filterMethod: ({ option, row }) => {
               if (row.commitUserId) {
                 let currentUser = this.idUserMaps[row.commitUserId]
-                if (currentUser && currentUser.nickname) {
-                  return currentUser.nickname.includes(option.data)
+                if (currentUser) {
+                  return currentUser.includes(option.data)
                 }
               }
             },
@@ -564,9 +564,9 @@ export default {
               if (row.verifyInfo) {
                 try {
                   return JSON.parse(row.verifyInfo).find((item) => {
-                    let currentUser = this.idUserMaps[item.id]
-                    if (currentUser && currentUser.nickname) {
-                      return currentUser.nickname.includes(option.data)
+                    let currentUser = this.idUserMaps[item.userId]
+                    if (currentUser) {
+                      return currentUser.includes(option.data)
                     }
                   })
                 } catch (error) {}
@@ -585,9 +585,9 @@ export default {
               if (row.applyInfo) {
                 try {
                   return JSON.parse(row.applyInfo).find((item) => {
-                    let currentUser = this.idUserMaps[item.id]
-                    if (currentUser && currentUser.nickname) {
-                      return currentUser.nickname.includes(option.data)
+                    let currentUser = this.idUserMaps[item.userId]
+                    if (currentUser) {
+                      return currentUser.includes(option.data)
                     }
                   })
                 } catch (error) {}
@@ -612,17 +612,17 @@ export default {
           {
             field: 'satelliteName',
             title: '卫星名',
-            filters: [{ data: '' }],
-            filterMethod: ({ option, row }) => {
-              if (row.satelliteId) {
-                let currentSatellite = this.satelliteMapping[row.satelliteId]
-                return currentSatellite && currentSatellite.includes(option.data)
-              }
-            },
-            slots: {
-              default: 'satelliteName',
-              filter: 'filter',
-            },
+            filters: this.satelliteNames,
+            // filters: [{ data: '' }],
+            // filterMethod: ({ option, row }) => {
+            //   if (row.satelliteId) {
+            //     let currentSatellite = this.satelliteMapping[row.satelliteId]
+            //     return currentSatellite && currentSatellite.includes(option.data)
+            //   }
+            // },
+            // slots: {
+            //   filter: 'filter',
+            // },
           },
           {
             field: 'operateType',
@@ -648,7 +648,6 @@ export default {
               }
             },
             slots: {
-              default: 'groupInfo',
               filter: 'filter',
             },
           },
@@ -705,9 +704,9 @@ export default {
               if (row.verifyList) {
                 try {
                   return row.verifyList.find((item) => {
-                    let currentUser = this.idUserMaps[item.id]
-                    if (currentUser && currentUser.nickname) {
-                      return currentUser.nickname.includes(option.data)
+                    let currentUser = this.idUserMaps[item.userId]
+                    if (currentUser) {
+                      return currentUser.includes(option.data)
                     }
                   })
                 } catch (error) {}
@@ -726,9 +725,9 @@ export default {
               if (row.applyList) {
                 try {
                   return row.applyList.find((item) => {
-                    let currentUser = this.idUserMaps[item.id]
-                    if (currentUser && currentUser.nickname) {
-                      return currentUser.nickname.includes(option.data)
+                    let currentUser = this.idUserMaps[item.userId]
+                    if (currentUser) {
+                      return currentUser.includes(option.data)
                     }
                   })
                 } catch (error) {}
@@ -850,12 +849,8 @@ export default {
     getUser(list) {
       if (!list || !Array.isArray(list)) return []
       list.forEach((user) => {
-        if (
-          user.userId &&
-          this.idUserMaps[user.userId] &&
-          this.idUserMaps[user.userId].nickname
-        ) {
-          user.nickname = this.idUserMaps[user.userId].nickname
+        if (user.userId && this.idUserMaps[user.userId]) {
+          user.nickname = this.idUserMaps[user.userId]
         }
       })
       return list
@@ -879,13 +874,7 @@ export default {
      * 未收到的/我发起的
      */
     async listFrom(isReceived) {
-      if (isReceived !== this.isReceived) {
-        // 切换tab时，表格列刷线
-        this.isReceived = isReceived
-        this.produceColumns('outerTable')
-      } else {
-        this.isReceived = isReceived
-      }
+      this.isReceived = isReceived
       if (isReceived) {
         // 我收到的
         await this.getManageList()
@@ -906,6 +895,8 @@ export default {
       })
       if (promise.data.status) {
         let { current, size, total, records } = promise.data.info
+        this.getSatelliteNames(records)
+        this.produceColumns('outerTable')
         this.tablePage.current = current
         this.tablePage.size = size
         this.tablePage.total = total
@@ -925,6 +916,8 @@ export default {
       })
       if (promise.data.status) {
         let { current, size, total, records } = promise.data.info
+        this.getSatelliteNames(records)
+        this.produceColumns('outerTable')
         this.tablePage.current = current
         this.tablePage.size = size
         this.tablePage.total = total
@@ -1074,6 +1067,7 @@ export default {
   mounted() {
     this.$EventBus.$on('checkOrApproveInstruction', (info, idGroupMaps) => {
       this.outerVisible = true
+      this.isReceived = true
       this.idGroupMaps = Object.freeze(idGroupMaps)
       this.$nextTick(() => {
         this.getSatelliteNames(info.records)
@@ -1083,7 +1077,6 @@ export default {
         this.tablePage.current = info.current
         this.tablePage.size = info.size
         this.$refs.outerTable?.reloadData(list)
-        this.isReceived = true
       })
     })
   },

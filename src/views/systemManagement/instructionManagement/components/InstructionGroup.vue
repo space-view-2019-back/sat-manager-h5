@@ -89,6 +89,9 @@ export default {
           // 默认激活第一个
           this.activeGroupId = this.groupList[0] && this.groupList[0].id
           this.$EventBus.$emit('updateInsTable', this.activeGroupId, null, null)
+        } else {
+          // 置空表格
+          this.$EventBus.$emit('updateInsTable')
         }
       }
     },
