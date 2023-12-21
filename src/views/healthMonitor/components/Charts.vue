@@ -15,10 +15,10 @@ export default {
     'paramId',
     'chartVisible',
     'getParamName',
-    'title'
+    'title',
   ],
   methods: {
-    initChart (id) {
+    initChart(id) {
       if (this.chart) {
         this.chart.clear()
       }
@@ -26,7 +26,9 @@ export default {
       this.chart = echarts.init(chartDom)
       let option = {
         grid: {
-          top: '10%'
+          top: '20%',
+          left: '120px',
+          right: '60px',
         },
         legend: {
           top: '5%',
@@ -37,74 +39,74 @@ export default {
           selector: [
             {
               type: 'all or inverse',
-              title: '全选'
+              title: '全选',
             },
             {
               type: 'inverse',
-              title: '反选'
-            }
-          ]
+              title: '反选',
+            },
+          ],
         },
         tooltip: {
           trigger: 'axis',
           axisPointer: {
             type: 'cross',
             label: {
-              show: false
-            }
+              show: false,
+            },
           },
           enterable: true,
           formatter: this.echartsToolTipsFormatter,
           extraCssText: 'max-height:50%;overflow:auto',
-          showDelay: 0
+          showDelay: 0,
         },
         toolbox: {
           top: 20,
-          right: 60,
+          right: 0,
           orient: 'vertical',
           dataZoom: [],
           feature: {
             dataZoom: {
-              yAxisIndex: 'none'
+              yAxisIndex: 'none',
             },
             restore: {},
             saveAsImage: {
               type: 'png',
-              name: this.getSaveChartName()
-            }
-          }
+              name: this.getSaveChartName(),
+            },
+          },
         },
         xAxis: {
           type: 'time',
-          boundaryGap: false
+          boundaryGap: false,
         },
         yAxis: {
-          type: 'value'
+          type: 'value',
         },
         dataZoom: [
           {
             type: 'slider',
-            show: true
+            show: true,
           },
           {
-            type: 'inside'
+            type: 'inside',
           },
           {
             type: 'slider',
             show: true,
             yAxisIndex: 0,
             height: '80%',
-            left: '4%'
-          }
+            left: '4%',
+          },
         ],
-        series: []
+        series: [],
       }
 
       let selectedParamIds = []
       const queryParams = this.search.paramList.find((i) => i.paramId === id)
       const paramIds = [
         queryParams.paramId,
-        ...queryParams.joinParamList.map((i) => i.paramId)
+        ...queryParams.joinParamList.map((i) => i.paramId),
       ].filter((i) => i)
       paramIds.forEach((paramId) => {
         selectedParamIds.push(paramId)
@@ -114,14 +116,14 @@ export default {
           type: 'line',
           sampling: 'lttb',
           showSymbol: false,
-          data: []
+          data: [],
         })
       })
       this.chart.setOption(option)
 
       this.getChartData(paramIds, 1)
     },
-    getSaveChartName () {
+    getSaveChartName() {
       let validInfo = ''
       if (this.charData.totalType === 1) {
         validInfo += this.charData.validInfo.replace(',', '-')
@@ -135,7 +137,7 @@ export default {
      *
      * 获取图表数据
      */
-    async getChartData (paramIds, current) {
+    async getChartData(paramIds, current) {
       if (!this.chartVisible) {
         return // 如果 chartVisible 关闭，则停止递归调用
       }
@@ -143,11 +145,7 @@ export default {
       this.search.currentPage = current
       const size = 3
 
-      let {
-        timeType,
-        startTime,
-        endTime
-      } = this.search
+      let { timeType, startTime, endTime } = this.search
 
       let searchStartDate = new Date(startTime)
       let searchEndDate = new Date(endTime)
@@ -170,7 +168,7 @@ export default {
         this.chart.showLoading({
           text: 'loading',
           textColor: '#000',
-          maskColor: 'rgba(255, 255, 255, 0.8)'
+          maskColor: 'rgba(255, 255, 255, 0.8)',
         })
       } else if (current === this.search.total) {
         /* 如果当前为最后一页 */
@@ -193,7 +191,7 @@ export default {
         timeType,
         [
           this.$dateUtil.formatByDefault(startDate),
-          this.$dateUtil.formatByDefault(endDate)
+          this.$dateUtil.formatByDefault(endDate),
         ],
         false
       )
@@ -202,7 +200,7 @@ export default {
         return
       }
       this.chart.hideLoading()
-
+      this.chart.resize()
       this.appendDataToChart(promise.data.info)
       if (this.search.currentPage < this.search.total) {
         await this.getChartData(paramIds, ++current)
@@ -213,28 +211,31 @@ export default {
     /**
      * 追加数据到Echarts当中
      */
-    appendDataToChart (allData) {
+    appendDataToChart(allData) {
       let series = this.chart.getOption().series
       series.forEach((seriesItem) => {
         seriesItem.data = seriesItem.data.concat(allData[seriesItem.paramId])
       })
       this.chart.setOption({
-        series: series
+        series: series,
       })
-    }
+    },
   },
   watch: {
-    chartVisible () {
+    chartVisible() {
       if (this.chartVisible) {
         this.initChart(this.search.paramId)
       }
-    }
+    },
   },
-  mounted () {
+  mounted() {
     this.initChart(this.search.paramId)
+    //随着屏幕大小调节图表
+    window.addEventListener('resize', () => {
+      this.chart.resize()
+    })
   },
-  beforeDestroy () {
-  }
+  beforeDestroy() {},
 }
 </script>
 

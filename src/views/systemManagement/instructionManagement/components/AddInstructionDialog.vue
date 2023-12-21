@@ -3,7 +3,10 @@
     <el-dialog
       title="添加指令"
       :visible.sync="visible"
-      :class="{ 'bigger-width': this.tableList.length && form.addType === 'batch' }"
+      :class="{
+        'bigger-width': this.excelInfo.dataList.length && form.addType === 'batch',
+      }"
+      @close="closeDialog"
     >
       <el-form :model="form" :rules="rules" ref="form" label-width="100px">
         <el-form-item label="添加方式" prop="addType">
@@ -68,23 +71,27 @@
           >
             <el-option
               v-for="item in userList"
-              :label="item.nickname"
+              :label="item.label"
               :value="item.id"
               :key="item.id"
             ></el-option>
           </el-select>
         </el-form-item>
-        <el-form-item label="审批人" prop="applyInfoMap" v-if="form.addType === 'single'">
+        <el-form-item
+          label="主任设计师"
+          prop="applyInfoMap"
+          v-if="form.addType === 'single'"
+        >
           <el-select
             size="small"
-            v-model="form.applyInfoMap"
-            placeholder="请选择审批人"
+            :value="form.applyInfoMap"
+            placeholder="请选择主任设计师"
             filterable
             multiple
           >
             <el-option
               v-for="item in userList"
-              :label="item.nickname"
+              :label="item.label"
               :value="item.id"
               :key="item.id"
             ></el-option>
@@ -119,17 +126,41 @@
         </el-form-item>
       </el-form>
       <div class="import-data-title" v-if="form.addType === 'batch'">导入数据</div>
+      <div v-if="showGroups" class="group-list">
+        <el-button-group>
+          <el-button
+            plain
+            size="small"
+            v-for="(item, index) in Object.keys(groupMaps || {})"
+            :key="index"
+            class="group-list-item"
+            :class="{ '--active-group': item === currentGroup }"
+            @click="changeGroup(item)"
+          >
+            {{ item }}
+          </el-button>
+        </el-button-group>
+      </div>
       <vxe-grid
         ref="xGridRef"
-        v-show="form.addType === 'batch' && this.tableList.length"
+        v-show="form.addType === 'batch' && this.excelInfo.dataList.length"
         v-bind="gridOptions"
         max-height="400"
+        :scroll-y="{ enabled: true, gt: 50 }"
       >
         <!-- 校对人 -->
         <template #verifyId="{ row }">
-          <el-tag type="info" size="small">
-            <span>{{ row.verifyInfo }}</span>
-          </el-tag>
+          <div class="apply-user">
+            <el-tag
+              v-for="item in getApplyUserList(row.verifyInfoList)"
+              :key="item.id"
+              type="info"
+              size="small"
+              style="margin: 0 3px 3px 0px"
+            >
+              <span>{{ item.user }}</span>
+            </el-tag>
+          </div>
         </template>
         <!-- 审批人 -->
         <template #applyInfoList="{ row }">
@@ -161,17 +192,10 @@ import InstructionGroupModel from 'api/sat-basic/InstructionGroupModel'
 import { mapState } from 'vuex'
 import exportUtil from 'utils/exportUtil'
 import insMixins from '../mixins'
+import { groupBy } from 'lodash'
 
 export default {
   mixins: [insMixins],
-  props: {
-    userList: {
-      type: Array,
-      default: () => {
-        return []
-      },
-    },
-  },
   data() {
     const checkInsContent = (_, value, callback) => {
       if (!value) {
@@ -219,7 +243,6 @@ export default {
         applyInfoMap: [{ required: true, message: '请选择审批人', trigger: 'change' }],
       },
       loading: false,
-      tableList: [],
       gridOptions: {
         loading: false,
         stripe: true,
@@ -230,8 +253,7 @@ export default {
           labelField: 'index',
         },
         columns: [
-          { type: 'checkbox', field: 'index', width: 80, title: '序号' },
-          { field: 'group', title: '指令分组' },
+          { type: 'seq', width: 80, title: '序号' },
           { field: 'insCode', title: '指令代号' },
           { field: 'fileCode', title: '星上代号', showHeaderOverflow: true },
           {
@@ -260,11 +282,26 @@ export default {
           },
         ],
       },
+      activeGroupId: '',
+      excelInfo: {
+        dataList: [],
+        satelliteId: '',
+        signKey: '',
+      },
+      groupMaps: null,
+      currentGroup: '',
+      userList: [],
     }
   },
   mounted() {
-    this.$EventBus.$on('addInstruction', () => {
+    this.$EventBus.$on('addInstruction', (list) => {
+      this.userList = list['1'] || []
+      this.form.applyInfoMap = (list['3'] || []).map((e) => e.id)
+      this.form.groupId = this.activeGroupId
       this.visible = true
+    })
+    this.$EventBus.$on('updateInsTable', (groupId) => {
+      this.activeGroupId = groupId
     })
   },
   methods: {
@@ -281,7 +318,7 @@ export default {
             const currentUser = this.userList.find((user) => user.id === id)
             return {
               id,
-              user: currentUser.nickname,
+              user: currentUser.label,
             }
           })
           const promise = await InstructionGroupModel.saveOrUpdateIns({
@@ -302,24 +339,23 @@ export default {
           }
           this.loading = false
         } else {
-          await this.handleSelectedIns()
+          await this.handleAddBatchIns()
         }
       })
     },
     /**
      * 添加已勾选的指令
      */
-    async handleSelectedIns() {
-      const dataList = this.$refs.xGridRef.getCheckboxRecords()
-      if (dataList.length === 0) {
-        this.$message.error('请至少选择一条指令')
+    async handleAddBatchIns() {
+      const isEmptyTable = this.excelInfo.dataList.every((e) => {
+        return e.insList.length === 0
+      })
+      if (isEmptyTable) {
+        this.$message.error('所有组均为空，请填写指令后继续')
         return
       }
       this.loading = true
-      const promise = await InstructionGroupModel.excelBatchImport({
-        dataList,
-        satelliteId: this.satellite.id,
-      })
+      const promise = await InstructionGroupModel.excelBatchImport(this.excelInfo)
       if (promise.data.status) {
         this.$message.success('批量添加成功')
         this.visible = false
@@ -367,7 +403,13 @@ export default {
     onFileRemove(file, fileList) {
       this.upload.fileList = []
       this.form.fileList = []
-      this.tableList = []
+      this.excelInfo = {
+        dataList: [],
+        satelliteId: '',
+        signKey: '',
+      }
+      this.groupMaps = null
+      this.currentGroup = ''
       this.$refs.xGridRef.reloadData([])
     },
     /**
@@ -402,15 +444,24 @@ export default {
         }
         let form = new FormData()
         form.append('file', fileList[0])
+        form.append('satelliteId', this.satellite.id)
         let promise = await InstructionGroupModel.handleExportExcel(form)
         if (promise.data.status) {
-          this.tableList = promise.data.info.map((e, index) => {
-            e.index = index + 1
-            return e
-          })
-          this.$refs.xGridRef.reloadData(this.tableList)
+          this.excelInfo = promise.data.info
+          this.groupMaps = Object.freeze(groupBy(this.excelInfo.dataList, 'groupName'))
+          const firstGroup = Object.keys(this.groupMaps)[0]
+          this.changeGroup(firstGroup)
         }
       })
+    },
+    /**
+     * 切换分组
+     */
+    changeGroup(groupName) {
+      this.currentGroup = groupName
+      if (!groupName) return
+      const list = this.groupMaps[groupName][0].insList
+      this.$refs.xGridRef.reloadData(list)
     },
     /**
      * 因为action参数是必填项，我们使用二次确认进行文件上传时，直接填上传文件的url会因为没有参数导致api报404
@@ -422,17 +473,15 @@ export default {
     getApplyUserList(applyInfoList) {
       if (!applyInfoList) return
       applyInfoList.forEach((e) => {
-        if (e.id && this.idUserMaps[e.id]) {
-          e.user = this.idUserMaps[e.id].nickname
+        if (e.userId && this.idUserMaps[e.userId]) {
+          e.user = this.idUserMaps[e.userId]
         }
       })
-      return applyInfoList.filter((e) => e.id && e.user)
+      return applyInfoList.filter((e) => e.userId && e.user)
     },
-  },
-  watch: {
-    groupList: function () {
-      // 删除分组会导致groupList变化
-      this.form.groupId = ''
+    closeDialog() {
+      this.loading = false
+      this.onFileRemove()
     },
   },
   computed: {
@@ -441,6 +490,9 @@ export default {
       groupList: (state) => state.instructionManagement.groupList,
       satellite: (state) => state.commonState.satellite,
     }),
+    showGroups() {
+      return this.form.addType === 'batch' && Object.keys(this.groupMaps || {}).length > 0
+    },
   },
   beforeDestroy() {
     this.$EventBus.$off('addInstruction')
@@ -472,7 +524,7 @@ export default {
         }
         .el-form-item__error {
           padding-top: 0;
-          font-size: 8px;
+          font-size: 12px;
         }
       }
     }
@@ -513,6 +565,35 @@ export default {
   }
   .import-data-title {
     margin-left: 30px;
+  }
+  .group-list {
+    width: calc(100% - 48px);
+    margin-top: 12px;
+    overflow-x: auto;
+    display: flex;
+    flex-wrap: nowrap;
+    &::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+      background-color: #f5f5f5;
+      display: unset !important;
+    }
+    &::-webkit-scrollbar-track {
+      border-radius: 5px;
+    }
+    /* 滚动条滑块 */
+    &::-webkit-scrollbar-thumb {
+      border-radius: 5px;
+      background: rgba(0, 0, 0, 0.1);
+    }
+    .group-list-item {
+      margin-bottom: 12px;
+    }
+    .--active-group {
+      color: #fff;
+      background-color: #409eff;
+      border-color: #409eff;
+    }
   }
 }
 </style>

@@ -59,13 +59,18 @@ export default {
     /**
      * 获取所有用户信息
      */
-    const res = await UserModel.getAllUserInfos({
-      size: 5000,
-      current: 1,
-    })
-    if (res?.data?.status) {
-      this.userList = Object.freeze(res.data.info.records)
-      store.commit('instructionManagement/SET_ID_USER_MAPS', this.userList)
+    const res = await UserModel.getAllUser()
+    if (res.data.status) {
+      let idUserMaps = Object.freeze(res.data.info) || {}
+      store.commit('instructionManagement/SET_ID_USER_MAPS', idUserMaps)
+      let userList = []
+      Object.keys(idUserMaps).forEach((key) => {
+        userList.push({
+          label: res.data.info[key],
+          value: key,
+        })
+      })
+      this.userList = userList
     }
   },
   methods: {

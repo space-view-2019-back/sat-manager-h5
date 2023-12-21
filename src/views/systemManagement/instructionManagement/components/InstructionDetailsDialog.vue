@@ -102,27 +102,18 @@
                 <div class="row-user-container">
                   <el-tag
                     size="mini"
-                    v-for="(item, index) in getApplyInfo(item.applyInfo)"
-                    :type="
-                      item.status === 3
-                        ? 'info'
-                        : item.status === 4
-                        ? 'danger'
-                        : 'success'
-                    "
+                    v-for="(e, index) in getApplyInfo(item.applyInfo)"
+                    :type="getApplyTagType(item.insStatus, e)"
                     :key="index"
                   >
-                    {{ item.user }}
+                    {{ e.user }}
                   </el-tag>
                 </div>
               </div>
               <div class="row-result">
                 <span>结果</span>
-                <el-tag
-                  size="mini"
-                  :type="[3, 5].includes(item.insStatus) ? 'success' : 'danger'"
-                >
-                  {{ [3, 5].includes(item.insStatus) ? '通过' : '拒绝' }}
+                <el-tag size="mini" :type="getApplyStatusTag(item.insStatus)">
+                  {{ getApplyStatus(item.insStatus) }}
                 </el-tag>
               </div>
               <div class="row-description">
@@ -219,15 +210,46 @@ export default {
      */
     getApplyInfo(applyInfo) {
       if (!applyInfo) return []
-      const applyInfoList = JSON.parse(applyInfo)
+      const applyInfoList = applyInfo
       const userList = []
       applyInfoList.forEach((e) => {
-        if (e.id && this.idUserMaps[e.id]) {
-          e.user = this.idUserMaps[e.id].nickname
+        if (e.userId && this.idUserMaps[e.userId]) {
+          e.user = this.idUserMaps[e.userId]
           userList.push(e)
         }
       })
       return userList
+    },
+    getApplyStatusTag(key) {
+      if (key === 5) {
+        return 'success'
+      } else if ([2, 4].includes(key)) {
+        return 'danger'
+      } else if ([1, 3].includes(key)) {
+        return ''
+      } else {
+        return 'info'
+      }
+    },
+    getApplyStatus(key) {
+      switch (key) {
+        case -1:
+          return '待提交'
+        case 1:
+          return '校验中'
+        case 2:
+          return '校验失败'
+        case 3:
+          return '审核中'
+        case 4:
+          return '审核失败'
+        case 5:
+          return '审核通过'
+        case 6:
+          return '取消'
+        default:
+          return '未知状态'
+      }
     },
   },
   computed: {
@@ -255,6 +277,27 @@ export default {
             return '校对'
           } else if ([3, 4, 5].includes(item.insStatus)) {
             return '审批'
+          }
+        }
+      }
+    },
+    getApplyTagType() {
+      return (insStatus, item) => {
+        if (insStatus > 3) {
+          switch (item.status) {
+            case 4:
+              return 'danger'
+            case 5:
+              return 'success'
+          }
+        } else {
+          switch (item.status) {
+            case 1:
+              return 'info'
+            case 2:
+              return 'danger'
+            case 3:
+              return 'success'
           }
         }
       }
@@ -308,7 +351,7 @@ export default {
       position: absolute;
       top: 60px;
       left: 50px;
-      width: calc(100% - 50px);
+      width: calc(100% - 100px);
       border-bottom: 1px solid #94a3b8;
     }
     .el-descriptions {

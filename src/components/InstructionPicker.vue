@@ -40,6 +40,13 @@
             </template>
           </u-table-column>
 
+          <u-table-column
+            label="星上代号"
+            prop="fileCode"
+            align="center"
+            width="70"
+          ></u-table-column>
+
           <u-table-column label="指令名称" align="center" min-width="200">
             <template slot-scope="{ row }">
               <div
@@ -390,7 +397,12 @@ export default {
       Object.values(this.insTypeInsListMap).forEach((insList) => {
         results = results.concat(
           insList.filter((ins) => {
-            return ins.name.indexOf(insName) !== -1
+            console.log(ins, 'ins----')
+            return (
+              ins.name.indexOf(insName) !== -1 ||
+              ins.code.includes(insName) ||
+              ins.fileCode.includes(insName)
+            )
           })
         )
       })

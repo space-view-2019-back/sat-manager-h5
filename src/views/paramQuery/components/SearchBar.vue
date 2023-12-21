@@ -13,15 +13,23 @@
             placement="bottom-start"
             :visible-arrow="false"
             popper-class="param-query-search-bar__popover-content"
-            @after-enter="onParamSelectPopoverAfterEnter">
+            @after-enter="onParamSelectPopoverAfterEnter"
+          >
             <ParamSelect :satellite="satellite" ref="paramSelect" />
             <el-button slot="reference">参数选择</el-button>
           </el-popover>
         </el-form-item>
 
         <!-- 入库时间/星上时间标志 -->
-        <el-form-item label="查询时间:" :style="[{'margin-right': '0px'},{'margin-top': '1px'}]">
-          <el-select v-model="search.timeType" placeholder="时间类型" style="width: 110px">
+        <el-form-item
+          label="查询时间:"
+          :style="[{ 'margin-right': '0px' }, { 'margin-top': '1px' }]"
+        >
+          <el-select
+            v-model="search.timeType"
+            placeholder="时间类型"
+            style="width: 110px"
+          >
             <el-option :key="1" label="星上时间" :value="1" />
             <el-option :key="2" label="入库时间" :value="2" />
           </el-select>
@@ -38,33 +46,30 @@
             class="param-query__time-condition"
             value-format="yyyy-MM-dd HH:mm:ss"
             v-model="search.timeRange"
-            :picker-options="timePickerOptions" />
+            :picker-options="timePickerOptions"
+          />
         </el-form-item>
 
         <!-- 遥测类型 -->
         <el-form-item label="遥测类型:">
           <el-select
             v-model="search.paramTypes"
-            collapse-tags multiple
-            style="width: 185px">
+            collapse-tags
+            multiple
+            style="width: 185px"
+          >
             <el-option :key="2" label="实时(随路+测控)" :value="1" />
             <el-option :key="3" label="延时(随路+测控)" :value="2" />
             <el-option :key="4" label="实时(CAN)" :value="3" />
+            <el-option :key="5" label="数传(除CAN)" :value="7" />
           </el-select>
         </el-form-item>
 
         <!-- 查询选项 -->
         <el-form-item label="查询选项:">
-          <el-checkbox
-            v-model="search.isShowInstructionInfo">
-            指令日志
-          </el-checkbox>
-          <el-checkbox
-            v-model="search.accurateSatelliteTime">
-            星时毫秒值
-          </el-checkbox>
-          <el-checkbox
-            v-model="search.showErrorSatelliteTimeData">
+          <el-checkbox v-model="search.isShowInstructionInfo">指令日志</el-checkbox>
+          <el-checkbox v-model="search.accurateSatelliteTime">星时毫秒值</el-checkbox>
+          <el-checkbox v-model="search.showErrorSatelliteTimeData">
             星时错误数据
           </el-checkbox>
         </el-form-item>
@@ -75,7 +80,8 @@
             type="primary"
             icon="el-icon-s-grid"
             :loading="loading.table"
-            @click="paramTableQuery">
+            @click="paramTableQuery"
+          >
             参数查询
           </el-button>
           <el-button
@@ -83,7 +89,8 @@
             type="primary"
             icon="el-icon-s-data"
             :loading="loading.chart"
-            @click="paramChartQuery">
+            @click="paramChartQuery"
+          >
             曲线查询
           </el-button>
           <el-button
@@ -91,7 +98,8 @@
             type="primary"
             icon="el-icon-share"
             :loading="loading.export"
-            @click="paramChartExport">
+            @click="paramChartExport"
+          >
             数据导出
           </el-button>
         </el-form-item>
@@ -107,9 +115,9 @@ import ParamSelect from 'components/ParamSelect'
 
 export default {
   components: {
-    ParamSelect
+    ParamSelect,
   },
-  data () {
+  data() {
     return {
       timePickerOptions: {
         shortcuts: [
@@ -120,8 +128,8 @@ export default {
           this.$fun.generateShortcut('近2天', 'day', 2),
           this.$fun.generateShortcut('近3天', 'day', 3),
           this.$fun.generateShortcut('近1周', 'day', 7),
-          this.$fun.generateShortcut('近1月', 'month', 1)
-        ]
+          this.$fun.generateShortcut('近1月', 'month', 1),
+        ],
       },
       search: {
         timeType: 1,
@@ -129,31 +137,31 @@ export default {
         paramTypes: [1, 2], // 1-实时 2-延时 3-CAN实时 3-CAN延时
         showErrorSatelliteTimeData: false, // 是否显示星时错误数据
         isShowInstructionInfo: false,
-        accurateSatelliteTime: false // 星时是否精确到毫秒值显示，仅在查询时间类型为星时时生效
+        accurateSatelliteTime: false, // 星时是否精确到毫秒值显示，仅在查询时间类型为星时时生效
       },
       loading: {
         table: false,
         chart: false,
-        export: false
-      }
+        export: false,
+      },
     }
   },
-  mounted () {
+  mounted() {
     this.$EventBus.$on('switchLoading', (type, status) => {
       this.switchLoading(type, status)
     })
   },
-  beforeDestroy () {
+  beforeDestroy() {
     this.$EventBus.$off('switchLoading')
   },
   methods: {
-    onParamSelectPopoverAfterEnter () {
+    onParamSelectPopoverAfterEnter() {
       this.$refs.paramSelect.onParamSelectVisible()
     },
     /**
      * 参数Table查询
      */
-    paramTableQuery () {
+    paramTableQuery() {
       if (!this.checkSearchCondition()) {
         return
       }
@@ -161,7 +169,7 @@ export default {
       if (this.search.isShowInstructionInfo) {
         this.search.selectedParams.push({
           id: -1,
-          paraName: '指令上注信息'
+          paraName: '指令上注信息',
         })
       }
       store.commit('paramQuery/SET_SEARCH_CONDITION', this.search)
@@ -171,7 +179,7 @@ export default {
     /**
      * 参数Echarts查询
      */
-    paramChartQuery () {
+    paramChartQuery() {
       if (!this.checkSearchCondition()) {
         return
       }
@@ -185,7 +193,7 @@ export default {
     /**
      * 遥测参数历史数据导出
      */
-    paramChartExport () {
+    paramChartExport() {
       if (!this.checkSearchCondition()) {
         return
       }
@@ -196,7 +204,7 @@ export default {
     /**
      * 检验查询条件
      */
-    checkSearchCondition () {
+    checkSearchCondition() {
       let selectedParams = this.$refs.paramSelect.getSelectedParams()
       if (!selectedParams.length) {
         this.$toastUtil.showMessage('未选择待查询参数!', 'error')
@@ -212,18 +220,18 @@ export default {
       }
       return true
     },
-    switchLoading (type, status) {
+    switchLoading(type, status) {
       if (!['table', 'chart', 'export'].includes(type)) {
         return
       }
       this.loading[type] = status
-    }
+    },
   },
   computed: {
     ...mapState({
-      satellite: state => state.paramQuery.satellite
-    })
-  }
+      satellite: (state) => state.paramQuery.satellite,
+    }),
+  },
 }
 </script>
 <style rel="stylesheet/scss" lang="scss">
@@ -240,8 +248,8 @@ export default {
   flex-shrink: 0;
   flex-wrap: nowrap;
   align-items: center;
-  border: 1px solid #EBEEF5;
-  background-color: #FFF;
+  border: 1px solid #ebeef5;
+  background-color: #fff;
 
   > .description {
     width: 5vw;
@@ -249,10 +257,10 @@ export default {
     display: flex;
     flex-shrink: 0;
     align-items: center;
-    background-color: #F8F8F8;
+    background-color: #f8f8f8;
 
     p {
-      color: #515A6E;
+      color: #515a6e;
       margin-left: 10%;
       font-size: 13px;
       font-weight: 600;

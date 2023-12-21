@@ -120,6 +120,12 @@ export default {
     )
   },
   /**
+   * 获取用户列表
+   */
+  getAllUser() {
+    return axios.get(`${BaseUrl}/sat-basic/user/getAllUser`)
+  },
+  /**
    * 获取发送用户
    */
   getSendDirectlyUser(params) {

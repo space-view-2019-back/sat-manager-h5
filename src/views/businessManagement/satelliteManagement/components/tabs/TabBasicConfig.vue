@@ -15,12 +15,14 @@
             placeholder="请输入卫星名称"
           ></el-input>
         </el-form-item>
-        <el-form-item label="主任设计师" prop="chiefDesigner">
+        <el-form-item label="主任设计师" prop="chiefDesignerList">
           <el-select
-            v-model="ruleForm.chiefDesigner"
+            v-model="ruleForm.chiefDesignerList"
             placeholder="请选择主任设计师"
             size="small"
             filterable
+            multiple
+            :multiple-limit="6"
           >
             <el-option
               v-for="item in userList"
@@ -190,7 +192,7 @@ export default {
     return {
       loading: false,
       ruleForm: {
-        chiefDesigner: '',
+        chiefDesignerList: [],
         operationsManager: '',
         lifeYear: '',
         transmissionTime: '',
@@ -206,7 +208,7 @@ export default {
         constellationId: '',
       },
       rules: {
-        chiefDesigner: [
+        chiefDesignerList: [
           { required: true, message: '请输入主任设计师', trigger: 'change' },
         ],
         operationsManager: [
@@ -252,6 +254,7 @@ export default {
       this.ruleForm = this.$options.data().ruleForm
       this.ruleForm = cloneDeep({ ...this.ruleForm, ...newValue })
       this.ruleForm.constellation = this.getConstellation(this.ruleForm.constellationId)
+      this.ruleForm.chiefDesignerList = this.ruleForm.chiefDesigner.split(',')
     },
 
     submitForm(formName) {

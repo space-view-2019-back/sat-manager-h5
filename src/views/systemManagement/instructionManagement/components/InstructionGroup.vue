@@ -87,8 +87,11 @@ export default {
         store.commit('instructionManagement/SET_GROUP_LIST', this.groupList)
         if (!this.activeGroupId && this.groupList.length) {
           // 默认激活第一个
-          this.activeGroupId = this.groupList[0].id
+          this.activeGroupId = this.groupList[0] && this.groupList[0].id
           this.$EventBus.$emit('updateInsTable', this.activeGroupId, null, null)
+        } else {
+          // 置空表格
+          this.$EventBus.$emit('updateInsTable')
         }
       }
     },
@@ -205,7 +208,7 @@ export default {
     }
     .--active {
       background-color: #ebeef5;
-      border-right: 2px solid #1651db;
+      border-right: 2px solid #1890ff;
       .group-content-title {
         color: #409eff;
       }

@@ -5,67 +5,207 @@
       title="校对审批"
       :visible.sync="outerVisible"
     >
-      <vxe-grid ref="outerTable" v-bind="gridOptions" height="96%">
-        <!-- 校对审批 -->
-        <template #status="{ row }">
-          <el-tag
-            v-if="getChecKOrApproveDesc(row.status)"
-            :type="row.status === 1 ? 'success' : ''"
-            size="small"
-          >
-            {{ getChecKOrApproveDesc(row.status) }}
-          </el-tag>
-        </template>
-        <!-- 操作类型 -->
-        <template #operateType="{ row }">
-          <el-tag
-            v-if="getOperateType(row.operateType)"
-            :type="getType(row.operateType)"
-            size="small"
-          >
-            {{ getOperateType(row.operateType) }}
-          </el-tag>
-        </template>
-        <!-- 指令分组 -->
-        <!-- <template #groupInfo="{ row }">
-          <span class="font-color-green">
-            {{ idGroupMaps && idGroupMaps[row.groupId]?.groupInfo }}
-          </span>
-        </template> -->
-        <!-- 责任人 -->
-        <template #dutyUser="{ row }">
-          <div class="duty-user">
+      <el-button-group>
+        <el-button
+          :class="{ '--active-btn': isReceived }"
+          :loading="receiveLoading"
+          @click="listFrom(true)"
+        >
+          我收到的
+        </el-button>
+        <el-button
+          :class="{ '--active-btn': !isReceived }"
+          :loading="launchLoading"
+          @click="listFrom(false)"
+        >
+          我发起的
+        </el-button>
+      </el-button-group>
+      <div class="vxe-grid-container">
+        <vxe-grid ref="outerTable" v-bind="gridOptions" height="96%">
+          <!-- 校对审批 -->
+          <template #status="{ row }">
             <el-tag
-              v-for="item in getDutyUser(row.applyInfoList)"
-              :key="item.id"
-              :type="item.status === 3 ? '' : item.status === 4 ? 'danger' : 'success'"
-              :class="{ 'tag-checking': item.status === 3 }"
+              v-if="getChecKOrApproveDesc(row.status)"
+              :type="row.status === 1 ? 'success' : ''"
               size="small"
-              style="margin: 0 3px 3px 0px"
             >
-              <span>{{ item.nickname }}</span>
+              {{ getChecKOrApproveDesc(row.status) }}
             </el-tag>
-          </div>
-        </template>
-        <!-- 指令类型 -->
-        <template #insType="{ row }">
-          <span class="font-color-green">{{ getInsType(row.type) }}</span>
-        </template>
-        <!-- 过滤 -->
-        <template #filter="{ $panel, column }">
-          <input
-            class="my-input"
-            type="type"
-            v-for="(option, index) in column.filters"
-            :key="index"
-            v-model="option.data"
-            @input="$panel.changeOption($event, !!option.data, option)"
-            @keyup.enter="$panel.confirmFilter()"
-            placeholder="按回车确认筛选"
-          />
-        </template>
-      </vxe-grid>
+          </template>
+          <!-- 操作类型 -->
+          <template #operateType="{ row }">
+            <el-tag
+              v-if="getOperateType(row.operateType)"
+              :type="getType(row.operateType)"
+              size="small"
+            >
+              {{ getOperateType(row.operateType) }}
+            </el-tag>
+          </template>
+          <!-- 发起人 -->
+          <template #commitUser="{ row }">
+            <span class="font-color-green">
+              {{ idUserMaps && idUserMaps[row.commitUserId] }}
+            </span>
+          </template>
+          <!-- 指令代号 -->
+          <template #code="{ row }">
+            <span class="font-color-green">
+              {{ row.code }}
+            </span>
+          </template>
+          <!-- 星上代号 -->
+          <template #fileCode="{ row }">
+            <span class="font-color-green">
+              {{ row.fileCode }}
+            </span>
+          </template>
+          <!-- 校审状态 -->
+          <template #insStatus="{ row }">
+            <el-tag
+              v-if="getInsStatusDesc(row.insStatus)"
+              :type="getInsStatusTagType(row.insStatus)"
+              size="small"
+            >
+              {{ getInsStatusDesc(row.insStatus) }}
+            </el-tag>
+          </template>
+          <!-- 校对人-我收到的 -->
+          <template #verifyInfo="{ row }">
+            <div class="duty-user">
+              <el-popover
+                placement="top-start"
+                v-for="item in getUser(row.verifyInfoList)"
+                :key="item.userId"
+                :width="200"
+                trigger="hover"
+              >
+                <template #reference>
+                  <el-tag
+                    :type="getVerifyTagType(item.status)"
+                    size="small"
+                    style="margin: 0 3px 3px 0px"
+                  >
+                    <span>{{ item.nickname }}</span>
+                  </el-tag>
+                </template>
+                <div>
+                  <div style="margin-bottom: 4px">校对时间：{{ item?.applyTime }}</div>
+                  <div>校对描述：{{ item?.desc }}</div>
+                </div>
+              </el-popover>
+            </div>
+          </template>
+          <!-- 校对人-我发起的 -->
+          <template #verifyList="{ row }">
+            <div class="duty-user">
+              <el-popover
+                placement="top-start"
+                v-for="item in getUser(row.verifyList)"
+                :key="item.userId"
+                :width="200"
+                trigger="hover"
+              >
+                <template #reference>
+                  <el-tag
+                    :type="getVerifyTagType(item.status)"
+                    size="small"
+                    style="margin: 0 3px 3px 0px"
+                  >
+                    <span>{{ item.nickname }}</span>
+                  </el-tag>
+                </template>
+                <div>
+                  <div style="margin-bottom: 4px">校对时间：{{ item?.applyTime }}</div>
+                  <div>校对描述：{{ item?.desc }}</div>
+                </div>
+              </el-popover>
+            </div>
+          </template>
+          <!-- 审批人-我收到的 -->
+          <template #applyInfo="{ row }">
+            <div class="duty-user">
+              <el-popover
+                v-for="item in getUser(row.applyInfoList)"
+                :key="item.userId"
+                placement="top-start"
+                :width="200"
+                trigger="hover"
+              >
+                <template #reference>
+                  <el-tag
+                    :type="getApplyTagType(item.status)"
+                    size="small"
+                    style="margin: 0 3px 3px 0px"
+                  >
+                    <span>{{ item.nickname }}</span>
+                  </el-tag>
+                </template>
+                <div>
+                  <div style="margin-bottom: 4px">审批时间：{{ item?.applyTime }}</div>
+                  <div>审批描述：{{ item?.desc }}</div>
+                </div>
+              </el-popover>
+            </div>
+          </template>
+          <!-- 审批人-我发起的 -->
+          <template #applyList="{ row }">
+            <div class="duty-user">
+              <el-popover
+                v-for="item in getUser(row.applyList)"
+                :key="item.userId"
+                placement="top-start"
+                :width="200"
+                trigger="hover"
+              >
+                <template #reference>
+                  <el-tag
+                    :type="getApplyTagType(item.status)"
+                    size="small"
+                    style="margin: 0 3px 3px 0px"
+                  >
+                    <span>{{ item.nickname }}</span>
+                  </el-tag>
+                </template>
+                <div>
+                  <div style="margin-bottom: 4px">审批时间：{{ item?.applyTime }}</div>
+                  <div>审批描述：{{ item?.desc }}</div>
+                </div>
+              </el-popover>
+            </div>
+          </template>
+          <!-- 指令类型 -->
+          <template #insType="{ row }">
+            <span class="font-color-green">{{ getInsType(row.type) }}</span>
+          </template>
+          <!-- 过滤 -->
+          <template #filter="{ $panel, column }">
+            <input
+              class="my-input"
+              type="type"
+              v-for="(option, index) in column.filters"
+              :key="index"
+              v-model="option.data"
+              @input="$panel.changeOption($event, !!option.data, option)"
+              @keyup.enter="$panel.confirmFilter()"
+              placeholder="按回车确认筛选"
+            />
+          </template>
+        </vxe-grid>
+      </div>
+      <vxe-pager
+        :loading="loadingPager"
+        :current-page="tablePage.current"
+        :page-size="tablePage.size"
+        :total="tablePage.total"
+        :layouts="['PrevPage', 'JumpNumber', 'NextPage', 'FullJump', 'Sizes', 'Total']"
+        @page-change="handlePageChange"
+        align="center"
+        :page-sizes="[10, 15, 20, 50]"
+      ></vxe-pager>
       <el-popover
+        v-if="isReceived"
         placement="top"
         title="说明"
         width="150"
@@ -75,6 +215,7 @@
         <el-button
           slot="reference"
           type="primary"
+          class="check-approve-btn"
           circle
           size="small"
           @click="openInnerDialog"
@@ -116,27 +257,67 @@
               {{ getOperateType(row.operateType) }}
             </el-tag>
           </template>
-          <!-- 指令分组 -->
-          <!-- <template #groupInfo="{ row }">
-            <span class="font-color-green">
-              {{ idGroupMaps && idGroupMaps[row.groupId]?.groupInfo }}
-            </span>
-          </template> -->
-          <!-- 责任人 -->
-          <template #dutyUser="{ row }">
+          <!-- 发起人 -->
+          <template #commitUser="{ row }">
+            <span>{{ idUserMaps && idUserMaps[row.commitUserId] }}</span>
+          </template>
+          <!-- 指令代号 -->
+          <template #code="{ row }">
+            {{ row.code }}
+          </template>
+          <template #fileCode="{ row }">
+            {{ row.fileCode }}
+          </template>
+          <!-- 校对人 -->
+          <template #verifyInfo="{ row }">
             <div class="duty-user">
-              <el-tag
-                v-for="item in getDutyUser(row.applyInfoList)"
-                :key="item.id"
-                :type="
-                  item.status === 3 ? 'info' : item.status === 4 ? 'danger' : 'success'
-                "
-                :class="{ 'tag-checking': item.status === 3 }"
-                size="small"
-                style="margin: 0 3px 3px 0px"
+              <el-popover
+                placement="top-start"
+                v-for="item in getUser(row.verifyInfoList)"
+                :key="item.userId"
+                :width="200"
+                trigger="hover"
               >
-                <span>{{ item.nickname }}</span>
-              </el-tag>
+                <template #reference>
+                  <el-tag
+                    :type="getVerifyTagType(item.status)"
+                    size="small"
+                    style="margin: 0 3px 3px 0px"
+                  >
+                    <span>{{ item.nickname }}</span>
+                  </el-tag>
+                </template>
+                <div>
+                  <div style="margin-bottom: 4px">校对时间：{{ item?.applyTime }}</div>
+                  <div>校对描述：{{ item?.desc }}</div>
+                </div>
+              </el-popover>
+            </div>
+          </template>
+          <!-- 审批人 -->
+          <template #applyInfo="{ row }">
+            <div class="duty-user">
+              <el-popover
+                v-for="item in getUser(row.applyInfoList)"
+                :key="item.userId"
+                placement="top-start"
+                :width="200"
+                trigger="hover"
+              >
+                <template #reference>
+                  <el-tag
+                    :type="getApplyTagType(item.status)"
+                    size="small"
+                    style="margin: 0 3px 3px 0px"
+                  >
+                    <span>{{ item.nickname }}</span>
+                  </el-tag>
+                </template>
+                <div>
+                  <div style="margin-bottom: 4px">审批时间：{{ item?.applyTime }}</div>
+                  <div>审批描述：{{ item?.desc }}</div>
+                </div>
+              </el-popover>
             </div>
           </template>
           <!-- 指令类型 -->
@@ -196,6 +377,7 @@
 import mixins from '../mixins'
 import { mapState } from 'vuex'
 import InstructionGroupModel from 'api/sat-basic/InstructionGroupModel'
+import SatelliteModel from 'api/sat-basic/SatelliteModel'
 
 export default {
   mixins: [mixins],
@@ -205,7 +387,6 @@ export default {
       innerVisible: false,
       gridOptions: {
         border: 'none',
-        showOverflow: true,
         align: 'center',
         rowConfig: { isHover: true, useKey: true },
         columns: [],
@@ -221,7 +402,6 @@ export default {
           }
         },
         checkboxConfig: {
-          labelField: 'defRowIndex',
           checkMethod: ({ row }) => {
             return !row.parentId
           },
@@ -255,7 +435,21 @@ export default {
       },
       loading: false,
       satelliteNames: [],
+      isReceived: true,
+      loadingPager: false,
+      tablePage: {
+        current: 1,
+        size: 10,
+        total: 0,
+      },
+      satelliteMapping: {},
+      idGroupMaps: {},
+      receiveLoading: false, // 我收到的
+      launchLoading: false, // 我发起的
     }
+  },
+  created() {
+    this.getSatelliteMapping()
   },
   methods: {
     /**
@@ -264,104 +458,302 @@ export default {
      */
     produceColumns(refName) {
       let cols = []
-      if (refName === 'outerTable') {
-        cols.push({ type: 'checkbox', field: 'defRowIndex', width: 80, title: '序号' })
-      } else {
-        cols.push({ field: 'defRowIndex', width: 80, title: '序号' })
-      }
-      cols.push(
-        {
-          field: 'satelliteName',
-          title: '卫星名',
-          filters: this.satelliteNames,
-        },
-        {
-          field: 'status',
-          title: '校对审批',
-          filterMultiple: false,
-          filters: [
-            { label: '校对', value: 1 },
-            { label: '审批', value: 3 },
-          ],
-          slots: {
-            default: 'status',
-          },
-        },
-        {
-          field: 'operateType',
-          title: '操作类型',
-          filters: [
-            { label: '添加', value: 1 },
-            { label: '编辑', value: 2 },
-            { label: '删除', value: 3 },
-            { label: '禁用', value: 4 },
-          ],
-          slots: {
-            default: 'operateType',
-          },
-        },
-        {
-          field: 'groupInfo',
-          title: '指令分组',
-          filters: [{ data: '' }],
-          filterMethod: ({ option, row }) => {
-            return row.groupInfo?.toUpperCase().includes(option.data.toUpperCase())
-          },
-          slots: {
-            filter: 'filter',
-          },
-        },
-        {
-          field: 'code',
-          title: '指令代号',
-          sortable: true,
-        },
-        {
-          field: 'fileCode',
-          title: '星上代号',
-          showHeaderOverflow: true,
-          sortable: true,
-        },
-        {
-          field: 'type',
-          title: '指令类型',
-          slots: {
-            default: 'insType',
-          },
-          filters: [
-            { label: '直接指令', value: 1 },
-            { label: '间接指令', value: 2 },
-            { label: '程控指令块', value: 3 },
-            { label: '程控数据块', value: 4 },
-          ],
-        },
-        { field: 'name', title: '指令名称', showOverflow: true },
-        { field: 'content', title: '指令数据', showOverflow: true },
-        {
-          width: 220,
-          title: '责任人',
-          filters: [{ data: '' }],
-          filterMethod: ({ option, row }) => {
-            return row.applyInfoList.find((item) => {
-              let currentUser = this.idUserMaps[item.id]
-              if (currentUser && currentUser.nickname) {
-                return currentUser.nickname.includes(option.data)
-              }
-            })
-          },
-          slots: {
-            default: 'dutyUser',
-            filter: 'filter',
-          },
-        },
-        {
-          width: 150,
-          field: 'updateTime',
-          title: '更新时间',
-          showOverflow: true,
-          sortable: true,
+      if (this.isReceived) {
+        // 我收到的
+        if (refName === 'outerTable') {
+          cols.push({ type: 'checkbox', width: 80 })
+          cols.push({ field: 'defRowIndex', width: 90, title: '序号' })
+        } else {
+          cols.push({ field: 'defRowIndex', width: 80, title: '序号' })
         }
-      )
+        cols.push(
+          {
+            field: 'satelliteName',
+            title: '卫星名',
+            filters: this.satelliteNames,
+          },
+          {
+            field: 'status',
+            title: '校对审批',
+            filterMultiple: false,
+            filters: [
+              { label: '校对', value: 1 },
+              { label: '审批', value: 3 },
+            ],
+            slots: {
+              default: 'status',
+            },
+          },
+          {
+            field: 'operateType',
+            title: '操作类型',
+            filters: [
+              { label: '添加', value: 1 },
+              { label: '编辑', value: 2 },
+              { label: '删除', value: 3 },
+              { label: '禁用', value: 4 },
+            ],
+            slots: {
+              default: 'operateType',
+            },
+          },
+          {
+            width: 120,
+            title: '发起人',
+            filters: [{ data: '' }],
+            filterMethod: ({ option, row }) => {
+              if (row.commitUserId) {
+                let currentUser = this.idUserMaps[row.commitUserId]
+                if (currentUser) {
+                  return currentUser.includes(option.data)
+                }
+              }
+            },
+            slots: {
+              default: 'commitUser',
+              filter: 'filter',
+            },
+          },
+          {
+            field: 'groupInfo',
+            title: '指令分组',
+            filters: [{ data: '' }],
+            filterMethod: ({ option, row }) => {
+              return row.groupInfo?.toUpperCase().includes(option.data.toUpperCase())
+            },
+            slots: {
+              filter: 'filter',
+            },
+          },
+          {
+            field: 'code',
+            title: '指令代号',
+            sortable: true,
+            slots: {
+              default: 'code',
+            },
+          },
+          {
+            field: 'fileCode',
+            title: '星上代号',
+            sortable: true,
+            slots: {
+              default: 'fileCode',
+            },
+          },
+          {
+            field: 'type',
+            title: '指令类型',
+            slots: {
+              default: 'insType',
+            },
+            filters: [
+              { label: '直接指令', value: 1 },
+              { label: '间接指令', value: 2 },
+              { label: '程控指令块', value: 3 },
+              { label: '程控数据块', value: 4 },
+            ],
+          },
+          { field: 'name', title: '指令名称', showOverflow: true },
+          { field: 'content', title: '指令数据', showOverflow: true },
+          {
+            width: 220,
+            title: '校对人',
+            filters: [{ data: '' }],
+            filterMethod: ({ option, row }) => {
+              if (row.verifyInfo) {
+                try {
+                  return JSON.parse(row.verifyInfo).find((item) => {
+                    let currentUser = this.idUserMaps[item.userId]
+                    if (currentUser) {
+                      return currentUser.includes(option.data)
+                    }
+                  })
+                } catch (error) {}
+              }
+            },
+            slots: {
+              default: 'verifyInfo',
+              filter: 'filter',
+            },
+          },
+          {
+            width: 220,
+            title: '审批人',
+            filters: [{ data: '' }],
+            filterMethod: ({ option, row }) => {
+              if (row.applyInfo) {
+                try {
+                  return JSON.parse(row.applyInfo).find((item) => {
+                    let currentUser = this.idUserMaps[item.userId]
+                    if (currentUser) {
+                      return currentUser.includes(option.data)
+                    }
+                  })
+                } catch (error) {}
+              }
+            },
+            slots: {
+              default: 'applyInfo',
+              filter: 'filter',
+            },
+          },
+          {
+            width: 150,
+            field: 'updateTime',
+            title: '更新时间',
+            showOverflow: true,
+            sortable: true,
+          }
+        )
+      } else {
+        cols.push(
+          { field: 'defRowIndex', width: 90, title: '序号' },
+          {
+            field: 'satelliteName',
+            title: '卫星名',
+            filters: this.satelliteNames,
+            // filters: [{ data: '' }],
+            // filterMethod: ({ option, row }) => {
+            //   if (row.satelliteId) {
+            //     let currentSatellite = this.satelliteMapping[row.satelliteId]
+            //     return currentSatellite && currentSatellite.includes(option.data)
+            //   }
+            // },
+            // slots: {
+            //   filter: 'filter',
+            // },
+          },
+          {
+            field: 'operateType',
+            title: '操作类型',
+            filters: [
+              { label: '添加', value: 1 },
+              { label: '编辑', value: 2 },
+              { label: '删除', value: 3 },
+              { label: '禁用', value: 4 },
+            ],
+            slots: {
+              default: 'operateType',
+            },
+          },
+          {
+            field: 'groupInfo',
+            title: '指令分组',
+            filters: [{ data: '' }],
+            filterMethod: ({ option, row }) => {
+              const groupInfo = this.idGroupMaps[row.groupId]
+              if (groupInfo) {
+                return groupInfo.toUpperCase().includes(option.data.toUpperCase())
+              }
+            },
+            slots: {
+              filter: 'filter',
+            },
+          },
+          {
+            field: 'code',
+            title: '指令代号',
+            sortable: true,
+            slots: {
+              default: 'code',
+            },
+          },
+          {
+            field: 'fileCode',
+            title: '星上代号',
+            sortable: true,
+            slots: {
+              default: 'fileCode',
+            },
+          },
+          {
+            field: 'type',
+            title: '指令类型',
+            slots: {
+              default: 'insType',
+            },
+            filters: [
+              { label: '直接指令', value: 1 },
+              { label: '间接指令', value: 2 },
+              { label: '程控指令块', value: 3 },
+              { label: '程控数据块', value: 4 },
+            ],
+          },
+          { field: 'name', title: '指令名称', showOverflow: true },
+          { field: 'content', title: '指令数据', showOverflow: true },
+          {
+            field: 'insStatus',
+            title: '校审状态',
+            filters: [
+              { label: '校验中', value: 1 },
+              { label: '校验失败', value: 2 },
+              { label: '审核中', value: 3 },
+              { label: '审核失败', value: 4 },
+              { label: '审核通过', value: 5 },
+            ],
+            slots: {
+              default: 'insStatus',
+            },
+          },
+          {
+            width: 220,
+            title: '校对人',
+            filters: [{ data: '' }],
+            filterMethod: ({ option, row }) => {
+              if (row.verifyList) {
+                try {
+                  return row.verifyList.find((item) => {
+                    let currentUser = this.idUserMaps[item.userId]
+                    if (currentUser) {
+                      return currentUser.includes(option.data)
+                    }
+                  })
+                } catch (error) {}
+              }
+            },
+            slots: {
+              default: 'verifyList',
+              filter: 'filter',
+            },
+          },
+          {
+            width: 220,
+            title: '审批人',
+            filters: [{ data: '' }],
+            filterMethod: ({ option, row }) => {
+              if (row.applyList) {
+                try {
+                  return row.applyList.find((item) => {
+                    let currentUser = this.idUserMaps[item.userId]
+                    if (currentUser) {
+                      return currentUser.includes(option.data)
+                    }
+                  })
+                } catch (error) {}
+              }
+            },
+            slots: {
+              default: 'applyList',
+              filter: 'filter',
+            },
+          },
+          {
+            width: 150,
+            field: 'createTime',
+            title: '发起时间',
+            showOverflow: true,
+            sortable: true,
+          },
+          {
+            width: 150,
+            field: 'endTime',
+            title: '完成时间',
+            showOverflow: true,
+            sortable: true,
+          }
+        )
+      }
       this.$refs[refName]?.reloadColumn(cols)
     },
     openInnerDialog() {
@@ -418,11 +810,20 @@ export default {
         const row = tableList[i] // 一级节点对象或列对象 （一级节点对象不包含任
         row.parentId = null
         treeList.push(row)
-        if (row.updateLog?.afterInsInfo && row.updateLog.afterInsInfo !== '{}') {
-          row.isHasBefore = true
-          let afterInsInfo = JSON.parse(row.updateLog.afterInsInfo)
-          afterInsInfo.parentId = row.id
-          treeList.push(afterInsInfo)
+        if (this.isReceived) {
+          if (row.updateLog?.afterInsInfo && row.updateLog.afterInsInfo !== '{}') {
+            row.isHasBefore = true
+            let afterInsInfo = JSON.parse(row.updateLog.afterInsInfo)
+            afterInsInfo.parentId = row.id
+            treeList.push(afterInsInfo)
+          }
+        } else {
+          if (row.changeData) {
+            row.isHasBefore = true
+            let afterInsInfo = row.changeData
+            afterInsInfo.parentId = true
+            treeList.push(afterInsInfo)
+          }
         }
       }
       // 斑马条纹设置
@@ -445,14 +846,14 @@ export default {
     /**
      * 获取责任人列表
      */
-    getDutyUser(applyInfoList) {
-      if (!applyInfoList) return
-      applyInfoList.forEach((user) => {
-        if (user.id && this.idUserMaps[user.id] && this.idUserMaps[user.id].nickname) {
-          user.nickname = this.idUserMaps[user.id].nickname
+    getUser(list) {
+      if (!list || !Array.isArray(list)) return []
+      list.forEach((user) => {
+        if (user.userId && this.idUserMaps[user.userId]) {
+          user.nickname = this.idUserMaps[user.userId]
         }
       })
-      return applyInfoList
+      return list
     },
     /**
      * 获取所有卫星名
@@ -469,11 +870,95 @@ export default {
         }
       })
     },
+    /**
+     * 未收到的/我发起的
+     */
+    async listFrom(isReceived) {
+      this.isReceived = isReceived
+      if (isReceived) {
+        // 我收到的
+        await this.getManageList()
+      } else {
+        // 我发起的
+        await this.getMyApplyList()
+      }
+    },
+    /**
+     * 我收到的
+     */
+    async getManageList(currentPage = 1, pageSize = 10) {
+      this.receiveLoading = true
+      const promise = await InstructionGroupModel.getManageList({
+        groupIdList: [],
+        current: currentPage,
+        size: pageSize,
+      })
+      if (promise.data.status) {
+        let { current, size, total, records } = promise.data.info
+        this.getSatelliteNames(records)
+        this.produceColumns('outerTable')
+        this.tablePage.current = current
+        this.tablePage.size = size
+        this.tablePage.total = total
+        const list = this.setRowStripe(records)
+        this.$refs.outerTable?.reloadData(list)
+      }
+      this.receiveLoading = false
+    },
+    /**
+     * 我发起的
+     */
+    async getMyApplyList(currentPage = 1, pageSize = 10) {
+      this.launchLoading = true
+      const promise = await InstructionGroupModel.getMyApplyList({
+        current: currentPage,
+        size: pageSize,
+      })
+      if (promise.data.status) {
+        let { current, size, total, records } = promise.data.info
+        this.getSatelliteNames(records)
+        this.produceColumns('outerTable')
+        this.tablePage.current = current
+        this.tablePage.size = size
+        this.tablePage.total = total
+        const mergeRecords = records.map((e) => {
+          let mergeE = Object.assign(e, e.insData)
+          delete mergeE.insData
+          return mergeE
+        })
+        const list = this.setRowStripe(mergeRecords)
+        this.$refs.outerTable?.reloadData(list)
+      }
+      this.launchLoading = false
+    },
+
+    async handlePageChange({ currentPage, pageSize }) {
+      this.loadingPager = true
+      this.tablePage.current = currentPage
+      this.tablePage.size = pageSize
+      this.tablePage.total = 0
+      if (this.isReceived) {
+        // 我收到的
+        await this.getManageList(currentPage, pageSize)
+      } else {
+        // 我发起的
+        await this.getMyApplyList(currentPage, pageSize)
+      }
+      this.loadingPager = false
+    },
+    /**
+     * 获取卫星映射
+     */
+    async getSatelliteMapping() {
+      const promise = await SatelliteModel.getSatelliteMapping()
+      if (promise.data.status) {
+        this.satelliteMapping = Object.freeze(promise.data.info)
+      }
+    },
   },
   computed: {
     ...mapState({
       idUserMaps: (state) => state.instructionManagement.idUserMaps,
-      idGroupMaps: (state) => state.instructionManagement.idGroupMaps,
     }),
     getOperateType() {
       return (operateType) => {
@@ -486,6 +971,8 @@ export default {
             return '删除'
           case 4:
             return '禁用'
+          case 5:
+            return '启用'
         }
       }
     },
@@ -503,6 +990,31 @@ export default {
         }
       }
     },
+    // 获取校对tag类型
+    getVerifyTagType() {
+      return (status) => {
+        switch (status) {
+          case 1:
+            return 'info'
+          case 2:
+            return 'danger'
+          case 3:
+            return 'success'
+        }
+      }
+    },
+    getApplyTagType() {
+      return (status) => {
+        switch (status) {
+          case 3:
+            return 'info'
+          case 4:
+            return 'danger'
+          case 5:
+            return 'success'
+        }
+      }
+    },
     getChecKOrApproveDesc() {
       return (type) => {
         switch (type) {
@@ -515,14 +1027,55 @@ export default {
         }
       }
     },
+    getInsStatusDesc() {
+      return (insStatus) => {
+        switch (insStatus) {
+          case 1:
+            return '校验中'
+          case 2:
+            return '校验失败'
+          case 3:
+            return '审核中'
+          case 4:
+            return '审核失败'
+          case 5:
+            return '审核通过'
+          default:
+            return ''
+        }
+      }
+    },
+    getInsStatusTagType() {
+      return (insStatus) => {
+        switch (insStatus) {
+          case 1:
+            return ''
+          case 2:
+            return 'danger'
+          case 3:
+            return ''
+          case 4:
+            return 'danger'
+          case 5:
+            return 'success'
+          default:
+            return ''
+        }
+      }
+    },
   },
   mounted() {
-    this.$EventBus.$on('checkOrApproveInstruction', (tableList) => {
+    this.$EventBus.$on('checkOrApproveInstruction', (info, idGroupMaps) => {
       this.outerVisible = true
+      this.isReceived = true
+      this.idGroupMaps = Object.freeze(idGroupMaps)
       this.$nextTick(() => {
-        this.getSatelliteNames(tableList)
+        this.getSatelliteNames(info.records)
         this.produceColumns('outerTable')
-        const list = this.setRowStripe(tableList)
+        const list = this.setRowStripe(info.records)
+        this.tablePage.total = info.total
+        this.tablePage.current = info.current
+        this.tablePage.size = info.size
         this.$refs.outerTable?.reloadData(list)
       })
     })
@@ -534,7 +1087,7 @@ export default {
 </script>
 <style lang="scss">
 .check-instruction-inner {
-  width: 82%;
+  width: 90%;
   height: 78%;
   margin-top: 11vh !important;
   .el-icon-info {
@@ -564,7 +1117,7 @@ export default {
       color: #e37318;
       background-color: #fff1e9;
     }
-    .el-tag.tag-checking {
+    .el-tag--info {
       color: #979797;
       background-color: #d8d8d8;
     }
@@ -594,13 +1147,25 @@ export default {
 </style>
 <style lang="scss" scoped>
 ::v-deep .check-instruction-outer {
-  width: 85%;
-  height: 80%;
-  margin-top: 10vh !important;
+  width: 96%;
+  height: 84%;
+  margin-top: 8vh !important;
   .el-dialog__body {
     padding: 0;
     height: calc(100% - 56px);
-    .el-button {
+    .el-button-group {
+      margin: {
+        left: 10px;
+      }
+      .--active-btn {
+        color: #409eff;
+      }
+    }
+    .vxe-grid-container {
+      height: calc(100% - 48px - 48px);
+      padding: 0 10px;
+    }
+    .check-approve-btn {
       display: flex;
       align-items: center;
       justify-content: center;
@@ -627,6 +1192,9 @@ export default {
       justify-content: center;
       height: 48px;
       overflow-y: auto;
+      &::-webkit-scrollbar {
+        display: none !important;
+      }
     }
     .el-tag {
       padding: 0 12px;
@@ -645,7 +1213,7 @@ export default {
       color: #e37318;
       background-color: #fff1e9;
     }
-    .el-tag.tag-checking {
+    .el-tag--info {
       color: #979797;
       background-color: #d8d8d8;
     }

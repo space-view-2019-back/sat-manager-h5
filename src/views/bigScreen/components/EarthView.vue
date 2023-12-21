@@ -329,13 +329,12 @@ export default {
           },
           ellipse: {
             height: 12,
-            semiMinorAxis: 2000000.0,
-            semiMajorAxis: 2000000.0,
+            semiMinorAxis: 1700000.0,
+            semiMajorAxis: 1700000.0,
             material: new Cesium.EllipsoidFadeMaterialProperty(
-              new Cesium.Color(24 / 255, 1, 240 / 255, 0.5),
-              2000
-            )
-
+              new Cesium.Color(24 / 255, 1, 240 / 255, 0.06),
+              3000
+            ),
           },
         }
       })
@@ -512,6 +511,7 @@ export default {
               function _update() {
                 return entity.position.getValue(vm.viewer.clock.currentTime)
               }
+
               this.satelliteIdCoverageSimulationMap[entity.id] =
                 new SatelliteCoverageSimulation(vm.viewer, {
                   position: new Cesium.CallbackProperty(_update, false),
@@ -606,19 +606,23 @@ export default {
 .viewer-container {
   width: 100%;
   height: 100%;
+
   ::v-deep .cesium-viewer-toolbar {
     right: 300px;
     top: 96px;
   }
+
   ::v-deep .cesium-viewer-animationContainer {
     left: 448px;
     z-index: 4;
   }
+
   ::v-deep .cesium-timeline-main {
     left: 448px;
     width: calc(100% - 744px);
     z-index: 4;
   }
+
   .cesium-btns {
     position: absolute;
     display: flex;
@@ -632,21 +636,25 @@ export default {
     background-color: rgba($color: #212837, $alpha: 0.8);
     border-radius: 17px;
     z-index: 3;
+
     .el-button {
       width: 24px;
       height: 24px;
       padding: 0;
       margin: 2px 0;
       cursor: pointer !important;
+
       :hover {
         color: #18fefe;
       }
     }
+
     .station-btn {
       position: relative;
       width: 24px;
       height: 24px;
       margin-bottom: 4px;
+
       .el-checkbox-group {
         display: flex;
         flex-direction: column;
@@ -659,25 +667,31 @@ export default {
         border-radius: 4px;
         padding: 5px;
         background-color: rgba($color: #212837, $alpha: 0.8);
+
         ::v-deep .el-checkbox__inner {
           background-color: transparent;
         }
+
         ::v-deep .el-checkbox__label {
           color: #e5e5e5;
         }
+
         .is-checked {
           ::v-deep .el-checkbox__inner {
             background-color: #18fef0;
             border-color: #18fef0;
+
             &::after {
               border-color: #000;
             }
           }
         }
+
         ::v-deep .el-checkbox__input.is-checked + .el-checkbox__label {
           color: #18fef0;
         }
       }
+
       .triangle {
         position: absolute;
         left: -12px;
@@ -689,16 +703,19 @@ export default {
         border-left: 8px solid rgba($color: #212837, $alpha: 0.8);
       }
     }
+
     .icon {
       color: #fff;
       width: 23px;
       height: 23px;
       margin-right: 0px;
     }
+
     .isActive {
       color: #18fefe;
     }
   }
+
   .eye-view {
     position: absolute;
     width: 216px;
@@ -707,6 +724,7 @@ export default {
     bottom: 40px;
     right: 298px;
   }
+
   .edit-angle-panel {
     position: absolute;
     width: 220px;
@@ -717,6 +735,7 @@ export default {
     border-radius: 6px;
     background-color: rgba($color: #000000, $alpha: 0.4);
   }
+
   .bottom-mask {
     position: absolute;
     pointer-events: none;
