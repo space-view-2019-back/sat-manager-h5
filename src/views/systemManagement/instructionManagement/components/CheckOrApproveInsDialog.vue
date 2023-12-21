@@ -412,7 +412,6 @@ export default {
       },
       gridOptionsInner: {
         border: 'none',
-        showOverflow: true,
         align: 'center',
         rowConfig: { isHover: true, useKey: true },
         columns: [],
@@ -461,10 +460,10 @@ export default {
       if (this.isReceived) {
         // 我收到的
         if (refName === 'outerTable') {
-          cols.push({ type: 'checkbox', width: 80 })
-          cols.push({ field: 'defRowIndex', width: 90, title: '序号' })
+          cols.push({ type: 'checkbox', width: 40 })
+          cols.push({ field: 'defRowIndex', width: 60, title: '序号' })
         } else {
-          cols.push({ field: 'defRowIndex', width: 80, title: '序号' })
+          cols.push({ field: 'defRowIndex', width: 60, title: '序号' })
         }
         cols.push(
           {
@@ -554,8 +553,8 @@ export default {
               { label: '程控数据块', value: 4 },
             ],
           },
-          { field: 'name', title: '指令名称', showOverflow: true },
-          { field: 'content', title: '指令数据', showOverflow: true },
+          { field: 'name', title: '指令名称' },
+          { field: 'content', title: '指令数据' },
           {
             width: 220,
             title: '校对人',
@@ -602,7 +601,6 @@ export default {
             width: 150,
             field: 'updateTime',
             title: '更新时间',
-            showOverflow: true,
             sortable: true,
           }
         )
@@ -680,8 +678,8 @@ export default {
               { label: '程控数据块', value: 4 },
             ],
           },
-          { field: 'name', title: '指令名称', showOverflow: true },
-          { field: 'content', title: '指令数据', showOverflow: true },
+          { field: 'name', title: '指令名称' },
+          { field: 'content', title: '指令数据', width: 150 },
           {
             field: 'insStatus',
             title: '校审状态',
@@ -742,14 +740,12 @@ export default {
             width: 150,
             field: 'createTime',
             title: '发起时间',
-            showOverflow: true,
             sortable: true,
           },
           {
             width: 150,
             field: 'endTime',
             title: '完成时间',
-            showOverflow: true,
             sortable: true,
           }
         )
@@ -1087,9 +1083,9 @@ export default {
 </script>
 <style lang="scss">
 .check-instruction-inner {
-  width: 90%;
-  height: 78%;
-  margin-top: 11vh !important;
+  width: 92%;
+  height: 82%;
+  margin-top: 9vh !important;
   .el-icon-info {
     color: #409eff;
   }
