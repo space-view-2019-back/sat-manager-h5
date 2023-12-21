@@ -223,9 +223,9 @@ export default {
         current: this.tablePage.current,
       })
       if (promise.data.status) {
-        this.tableData = promise.data.info
+        this.tableData = promise.data.info.records
         this.filterTable(this.filterText)
-        this.tablePage.total = this.tableData.length
+        this.tablePage.total = promise.data.info.total
       }
       this.loadings.tableLoading = false
     },
@@ -254,9 +254,9 @@ export default {
     },
     async handlePageChange({ currentPage, pageSize }) {
       this.loadings.pageLoading = true
-      await this.queryRuleList()
       this.tablePage.current = currentPage
       this.tablePage.size = pageSize
+      await this.queryRuleList()
       this.loadings.pageLoading = false
     },
     /**
@@ -367,7 +367,7 @@ export default {
       return row.applyCache.applyList
     },
     async editFlow(row) {
-      console.log(row, 'row');
+      console.log(row, 'row')
       this.$set(row, 'loading', true)
       let watchMap = cloneDeep(row.watchMap)
       let promiseList = []
