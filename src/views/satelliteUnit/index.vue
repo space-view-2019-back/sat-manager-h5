@@ -19,7 +19,7 @@
       :unitGroupVoList="unitGroupVoList"
     />
 
-    <ruleInterpretation />
+    <ruleInterpretation :userList="userList" />
   </div>
 </template>
 
@@ -71,6 +71,7 @@ export default {
           value: key,
           label: res.data.info[key],
         }))
+        console.log(this.userList, 'this.userList');
         store.commit('faultManagement/SET_USERLIST', this.userList)
       }
     },
@@ -100,8 +101,7 @@ export default {
           this.SatelliteGroup.push(data)
         })
       }
-    }
-   
+    },
   },
   components: {
     Search,

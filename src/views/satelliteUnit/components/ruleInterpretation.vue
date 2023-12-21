@@ -22,6 +22,7 @@
           visibleMethod: expandVisibleMethod,
           iconOpen: ' ',
           iconClose: ' ',
+          expandAll: true,
         }"
         :data="info.list"
         ref="xTable"
@@ -48,7 +49,7 @@
                 <vxe-column title="规则分类">
                   <template #default="{ row }">
                     <span>
-                      {{ row.type == 101 ? '参数规则' : '故障预案' }}
+                      {{ row.watchMap['101'] ? '参数规则' : '故障预案' }}
                     </span>
                   </template>
                 </vxe-column>
@@ -62,16 +63,22 @@
                 <vxe-column field="desc" title="规则描述"></vxe-column>
                 <vxe-column field="ruleDesc" title="摘要">
                   <template #default="{ row }">
-                    <div>
-                      <div>{{ row.paramInfo || '' }}</div>
-                      <div>{{ row.unitInfo || '' }}</div>
+                    <div class="param-info">
+                      <div class="item">
+                        <span class="title">参数代号：</span>
+                        <span>{{ getParamInfo(row, 0) }}</span>
+                      </div>
+                      <div class="item">
+                        <span class="title">参数名称：</span>
+                        <span>{{ getParamInfo(row, 1) }}</span>
+                      </div>
                     </div>
                   </template>
                 </vxe-column>
                 <vxe-column title="配置人">
                   <template #default="{ row }">
                     <span>
-                      {{ row.commitUser }}
+                      {{ getUserName(row) }}
                     </span>
                   </template>
                 </vxe-column>
@@ -101,6 +108,12 @@ import { cloneDeep } from 'lodash'
 import store from 'store/store'
 
 export default {
+  props: {
+    userList: {
+      type: Array,
+      default: () => [],
+    },
+  },
   data() {
     return {
       show: false,
@@ -116,6 +129,18 @@ export default {
     RuleIDrawer,
   },
   methods: {
+    getParamInfo(row, index) {
+      const watchMap = Object.values(row.watchMap)[0]
+      const titleInfo = JSON.parse(watchMap.titleInfo)
+      return titleInfo.paramInfo.split('_')[index]
+    },
+    /**
+     * 获取用户名称
+     */
+    getUserName(row) {
+      const userId = Object.values(row.watchMap)[0].commitUserId
+      return this.userList.find((i) => i.value == userId)?.label || '-'
+    },
     // 获取关联部件可选列表
     async getUnitQueryList(satelliteId) {
       const res = await SatelliteUnit.getUnitQueryList(satelliteId)
@@ -276,6 +301,20 @@ export default {
         background: none !important;
         background-color: #f5f7fa !important;
         border-bottom: 1px solid #edeff3;
+      }
+    }
+  }
+
+  :deep(.param-info) {
+    .item {
+      display: flex;
+      padding: 0 30px;
+      span {
+        text-align: left;
+        width: 50%;
+      }
+      .title {
+        text-align: right;
       }
     }
   }

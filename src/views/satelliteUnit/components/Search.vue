@@ -370,18 +370,22 @@ export default {
   },
   methods: {
     saveSatelliteId(data) {
-      localStorage.setItem('satelliteUnit-satelliteId', data[data.length - 1])
+      localStorage.setItem('satelliteUnit-satelliteId', JSON.stringify(data))
+      this.initSatelliteId()
     },
     initSatelliteId() {
-      const localSatelliteId = localStorage.getItem('satelliteUnit-satelliteId')
-      if (localSatelliteId) {
-        this.searchForm.SatelliteId = localSatelliteId
+      const localSatelliteIdJSON = localStorage.getItem('satelliteUnit-satelliteId')
+      if (localSatelliteIdJSON) {
+        this.searchForm.SatelliteId = JSON.parse(localSatelliteIdJSON)
       } else if (!this.searchForm.SatelliteId && this.SatelliteGroup.length) {
         this.searchForm.SatelliteId = this.SatelliteGroup[0].children[0].value
       }
       this.getParamOptions(this.searchForm.SatelliteId)
     },
     async getList() {
+      if (!this.searchForm.SatelliteId) {
+        return
+      }
       const query = {
         size: this.pageSize,
         current: this.current,
