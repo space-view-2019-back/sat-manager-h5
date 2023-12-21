@@ -14,7 +14,7 @@ export default {
    * @param {String} exp
    */
   translateExp(exp) {
-    return axios.post(`${BaseUrl}/sat-basic/watchRule/translateExp`, {
+    return axios.postJson(`${BaseUrl}/sat-basic/watchRule/translateExp`, {
       exp,
     })
   },
@@ -23,7 +23,7 @@ export default {
    * @param {{exp: String, satelliteId:String}} data
    */
   analysisExp(data) {
-    return axios.post(`${BaseUrl}/sat-basic/watchRule/analysisExp`, data)
+    return axios.postJson(`${BaseUrl}/sat-basic/watchRule/analysisExp`, data)
   },
   /**
    * 删除判读
