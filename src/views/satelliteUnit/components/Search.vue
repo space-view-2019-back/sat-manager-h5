@@ -6,7 +6,9 @@
           v-model="searchForm.SatelliteId"
           size="small"
           :options="SatelliteGroup"
+          filterable
           clearable
+          @change="saveSatelliteId"
         ></el-cascader>
       </el-form-item>
 
@@ -264,7 +266,11 @@
 <script>
 import { systemOptions } from '../config/index.js'
 import cotsComponentApi from 'api/sat-basic/cotsComponent.js'
+import { mapState } from 'vuex'
 import { cloneDeep } from 'lodash'
+import UserModel from 'api/sat-basic/UserModel'
+import store from 'store/store'
+
 export default {
   props: {
     SatelliteGroup: {
@@ -340,6 +346,7 @@ export default {
     }
   },
   created() {
+    this.queryAuthedParamGroup()
     this.getList()
   },
   watch: {
@@ -354,8 +361,26 @@ export default {
         this.resSetAddFrom()
       }
     },
+    SatelliteGroup: {
+      deep: true,
+      handler() {
+        this.initSatelliteId()
+      },
+    },
   },
   methods: {
+    saveSatelliteId(data) {
+      localStorage.setItem('satelliteUnit-satelliteId', data[data.length - 1])
+    },
+    initSatelliteId() {
+      const localSatelliteId = localStorage.getItem('satelliteUnit-satelliteId')
+      if (localSatelliteId) {
+        this.searchForm.SatelliteId = localSatelliteId
+      } else if (!this.searchForm.SatelliteId && this.SatelliteGroup.length) {
+        this.searchForm.SatelliteId = this.SatelliteGroup[0].children[0].value
+      }
+      this.getParamOptions(this.searchForm.SatelliteId)
+    },
     async getList() {
       const query = {
         size: this.pageSize,
@@ -459,6 +484,56 @@ export default {
         this.resSetAddFrom()
       })
     },
+    /**
+     * 查询用户拥有权限的参数
+     */
+    async queryAuthedParamGroup() {
+      /* 如果vuex已经存在此数据，不再请求 */
+      let res = await UserModel.queryAuthedParamGroup()
+      if (res.data.status) {
+        let satIdPackageNameBParamsMaps = Object.freeze(res.data.info)
+        store.commit(
+          'faultManagement/SET_SATID_PACKAGE_MAPS',
+          satIdPackageNameBParamsMaps
+        )
+      }
+    },
+    /**
+     * 查询用户可选择参数
+     */
+    async getParamOptions(satId) {
+      let packageNameBParamsMap = this.satIdPackageNameBParamsMaps[satId]
+      if (!packageNameBParamsMap) {
+        this.$message.warning('当前卫星没有参数，请选择其他卫星')
+        store.commit('faultManagement/SET_PACKAGE_NAME_TREE', [])
+        return
+      }
+      let packageNameTree = []
+      let packageIdNameMaps = {}
+      Object.keys(packageNameBParamsMap)?.forEach((e) => {
+        let newItem = {
+          label: e,
+          value: e,
+          children: [],
+        }
+        newItem.children = packageNameBParamsMap[e].map((e) => {
+          packageIdNameMaps[e.id] = `${e.paraCode}-${e.paraName}`
+          return {
+            label: `${e.paraCode}-${e.paraName}`,
+            value: `${e.paraCode}*${e.id}*${e.procDesc}`,
+          }
+        })
+        packageNameTree.push(newItem)
+      })
+      store.commit(
+        'faultManagement/SET_PACKAGE_ID_NAME_MAPS',
+        Object.freeze(packageIdNameMaps)
+      )
+      store.commit(
+        'faultManagement/SET_PACKAGE_NAME_TREE',
+        Object.freeze(packageNameTree)
+      )
+    },
     onSubmit() {
       console.log('submit!')
     },
@@ -498,6 +573,12 @@ export default {
       this.current = data.current
       this.getList()
     })
+  },
+  computed: {
+    ...mapState({
+      satIdPackageNameBParamsMaps: (state) =>
+        state.faultManagement.satIdPackageNameBParamsMaps,
+    }),
   },
   beforeDestroy() {
     this.$EventBus.$off('editCost')

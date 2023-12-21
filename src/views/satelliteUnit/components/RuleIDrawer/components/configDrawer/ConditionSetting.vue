@@ -28,7 +28,12 @@
         </el-tooltip>
         <span class="is-required-icon">*</span>
       </div>
-      <el-select v-model="formulaResult" size="small" @change="changeFormulaResult">
+      <el-select
+        v-model="formulaResult"
+        size="small"
+        :disabled="true"
+        @change="changeFormulaResult"
+      >
         <el-option label="满足" :value="true"></el-option>
         <el-option label="不满足" :value="false"></el-option>
       </el-select>
@@ -41,58 +46,15 @@
         :max="100"
         v-model="times"
         @change="changeTimes"
-        :disabled="readonly"
+        :disabled="true"
       />
     </div>
     <Branch
       ref="rootBranch"
       :data="data"
       :categoryOptions="categoryOptions"
-      @addCondition="addCondition"
-      @delCondition="delCondition"
-      @addBranch="addBranch"
-      @delBranch="delBranch"
       class="condition-setting-box"
     />
-    <div class="logic-btns" v-if="data && data.isLast && !readonly">
-      <el-button
-        icon="el-icon-plus"
-        size="mini"
-        type="primary"
-        plain
-        @click="addRootBranch('and')"
-      >
-        且
-      </el-button>
-      <el-button
-        icon="el-icon-plus"
-        size="mini"
-        type="primary"
-        plain
-        @click="addRootBranch('or')"
-      >
-        或
-      </el-button>
-      <el-button
-        type="danger"
-        plain
-        class="logic-btns-del"
-        size="mini"
-        v-if="getDelAble"
-        @click="delRoot"
-      >
-        删除
-      </el-button>
-      <!-- <el-button
-        type="primary"
-        class="logic-btns-del"
-        size="mini"
-        :loading="loading"
-        @click="formulaPreview"
-      >
-        公式预览
-      </el-button> -->
-    </div>
   </div>
 </template>
 
@@ -102,7 +64,6 @@ import _ from 'lodash'
 import { mapState } from 'vuex'
 import store from 'store/store'
 import WatchRule from 'api/sat-basic/WatchRuleModel'
-import { createBranchCondition } from '../data/basicData'
 
 export default {
   components: { Branch },
@@ -119,29 +80,7 @@ export default {
   },
   data() {
     return {
-      data: {
-        // id: '',
-        // fakeId: '7133006584698900480',
-        // type: 'branch',
-        // form: null,
-        // logic: '',
-        // isLast: true,
-        // children: [
-        //   {
-        //     id: '',
-        //     fakeId: '7133006584703094784',
-        //     type: 'condition',
-        //     form: {
-        //       paramId: '',
-        //       paramCode: '',
-        //       ruleType: '',
-        //       values: [],
-        //     },
-        //     logic: '',
-        //     isLast: true,
-        //   },
-        // ],
-      },
+      data: {},
       formulaResult: true,
       times: 1,
       loading: false,
@@ -182,21 +121,6 @@ export default {
         this.judge.formulaInfo = this.data
         // this.updateVuexData('formulaInfo', newBranchRoot)
       }
-    },
-    /**
-     * 根部添加分支
-     */
-    addRootBranch(logic) {
-      let oldData = _.cloneDeep(this.data)
-      oldData.logic = logic
-      oldData.isLast = false
-      let newBranchRoot = createBranchCondition()
-      let newBranch = createBranchCondition()
-      newBranchRoot.children = []
-      newBranchRoot.children.push(oldData, newBranch)
-      this.data = newBranchRoot
-      this.judge.formulaInfo = newBranchRoot
-      // this.updateVuexData('formulaInfo', newBranchRoot)
     },
     /**
      * 更新vuex中Behaviors的属性attribute, 属性值value
@@ -243,39 +167,7 @@ export default {
       let newTree = this.filterData(this.data.children, fakeId)
       this.data.children = newTree
     },
-    /**
-     * 最外层添加分支，将上边已设条件括起来并添加一个分支
-     */
-    addBranch(fakeId, content, logic) {
-      this.addBranchAction(this.data.children, fakeId, content, logic)
-    },
-    /**
-     * 添加分支行为
-     */
-    addBranchAction(tree, fakeId, content, logic) {
-      let newItem = null
-      newItem = tree.find((item, index) => {
-        if (item.fakeId === fakeId) {
-          item.logic = logic
-          item.isLast = false
-          tree.splice(index + 1, 0, content)
-          return true
-        } else if (item.children?.length) {
-          newItem = this.addBranchAction(item.children, fakeId, content, logic)
-          if (newItem?.fakeId) {
-            return true
-          }
-        }
-      })
-      return newItem
-    },
-    /**
-     * 删除分支
-     */
-    delBranch(fakeId) {
-      let newTree = this.filterData(this.data.children, fakeId)
-      this.data.children = newTree
-    },
+
     /**
      * 过滤条件或分支
      */

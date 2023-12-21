@@ -55,16 +55,16 @@
                 <vxe-column title="规则名称">
                   <template #default="{ row }">
                     <span>
-                      {{ row.titleInfo.ruleTitle }}
+                      {{ getRuleTitle(row) }}
                     </span>
                   </template>
                 </vxe-column>
-                <vxe-column field="ruleDesc" title="规则描述"></vxe-column>
+                <vxe-column field="desc" title="规则描述"></vxe-column>
                 <vxe-column field="ruleDesc" title="摘要">
                   <template #default="{ row }">
                     <div>
-                      <div>{{ row.titleInfo.paramInfo || '' }}</div>
-                      <div>{{ row.titleInfo.unitInfo || '' }}</div>
+                      <div>{{ row.paramInfo || '' }}</div>
+                      <div>{{ row.unitInfo || '' }}</div>
                     </div>
                   </template>
                 </vxe-column>
@@ -96,6 +96,7 @@
 import WatchRule from 'api/sat-basic/WatchRuleModel'
 import SatelliteUnit from 'api/sat-basic/SatelliteUnit'
 import RuleIDrawer from './RuleIDrawer/components/configDrawer/index'
+import { cloneDeep } from 'lodash'
 
 import store from 'store/store'
 
@@ -141,18 +142,61 @@ export default {
     },
     async cellClick({ row }) {
       this.loading = true
-      const analysisRes = await WatchRule.analysisExp({
-        exp: row.formula,
-        satelliteId: row.satelliteId,
+      const watchMap = cloneDeep(row.watchMap)
+      const promiseList = []
+      const preJudge = Object.values(watchMap)[0]
+      Object.values(watchMap).forEach((item) => {
+        if (item.failHandleConfig) {
+          item.failHandleConfig = JSON.parse(item.failHandleConfig)
+        }
+        if (item.successHandleConfig) {
+          item.successHandleConfig = JSON.parse(item.successHandleConfig)
+        }
+        if (item.formula) {
+          promiseList.push(
+            WatchRule.analysisExp({
+              exp: item.formula,
+              satelliteId: item.satelliteId,
+            })
+          )
+        }
       })
-      this.loading = false
-      if (!analysisRes.data.status) {
+      const promise = await Promise.all(promiseList)
+      let isAllValid = promise.every((e, index) => {
+        Object.values(watchMap)[index]['formulaInfo'] = e.data?.info
+        return e.data.status
+      })
+      /* 只有所有的公式转JSON成功之后，才进行后续操作 */
+      if (!isAllValid) {
         this.$toastUtil.showErrorMessage('存在转换失败的公式，请重试！')
+        this.$set(row, 'loading', false)
         return
       }
-      row.formulaInfo = analysisRes.data.info
+      if (preJudge.formulaResult) {
+        preJudge.handleConfig = preJudge.successHandleConfig
+      } else {
+        preJudge.handleConfig = preJudge.failHandleConfig
+      }
+      if (!preJudge.handleConfig) {
+        this.$message.error('规则配置参数不存在！')
+        this.loading = false
+        return
+      }
+      preJudge.verifyList = row.applyCache.verifyList.map((e) => e.userId)
+      preJudge.applyList = row.applyCache.applyList.map((e) => e.userId)
+      const applyStatus = row.applyCache.applyStatus
+      if (applyStatus === 1 || applyStatus === 3) {
+        store.commit('faultManagement/SET_READONLY', true)
+      } else {
+        store.commit('faultManagement/SET_READONLY', false)
+      }
+
+      store.dispatch('faultManagement/initData')
       store.commit('faultManagement/SET_FLOW_MAIN_DATA', watchMap)
       this.$EventBus.$emit('showApplication', true)
+    },
+    getRuleTitle(row) {
+      return Object.values(row.watchMap)[0].ruleTitle
     },
     async showExpand(row) {
       await this.$refs.xTable.toggleRowExpand(row)
@@ -172,17 +216,14 @@ export default {
   },
   mounted() {
     this.$EventBus.$on('showRuleInterpretation', (data) => {
-      console.log(data, 'data')
-      data['list'] = Object.keys(data.table).map((key) => ({
-        name: key,
-        list: data.table[key].map((i) => ({
-          ...i,
-          titleInfo: JSON.parse(i.titleInfo),
-          _failHandleConfig: i.failHandleConfig && JSON.parse(i.failHandleConfig),
-          _successHandleConfig: i.failHandleConfig && JSON.parse(i.successHandleConfig),
-          formulaInfo: null,
-        })),
-      }))
+      data['list'] = Object.keys(data.table).map((key) => {
+        return {
+          name: key,
+          list: data.table[key],
+        }
+      })
+
+      console.log(data, '---')
       this.info = data
       this.show = true
     })

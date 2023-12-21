@@ -212,6 +212,7 @@ export default {
     },
     getVerifyList() {
       let nicknameArr = []
+      console.log(this.preJudge, '---preJudge---');
       this.preJudge.verifyList?.forEach((userId) => {
         if (this.userIdNicknameMaps[userId]) {
           nicknameArr.push(this.userIdNicknameMaps[userId])

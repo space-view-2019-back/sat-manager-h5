@@ -236,6 +236,7 @@ export default {
     getApplyList() {
       const preJudge = Object.values(this.flowMainData)[0]
       let nicknameArr = []
+      console.log(preJudge, '---preJudge---');
       preJudge.applyList.forEach((userId) => {
         if (this.userIdNicknameMaps[userId]) {
           nicknameArr.push(this.userIdNicknameMaps[userId])

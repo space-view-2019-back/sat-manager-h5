@@ -29,6 +29,8 @@ import Table from './components/Table'
 import ruleInterpretation from './components/ruleInterpretation'
 import UserModel from 'api/sat-basic/UserModel.js'
 import cotsComponentApi from 'api/sat-basic/cotsComponent.js'
+
+import store from 'store/store'
 export default {
   data() {
     return {
@@ -64,10 +66,12 @@ export default {
     async getUserList() {
       const res = await cotsComponentApi.getAllUser()
       if (res.data.status) {
+        store.commit('faultManagement/SET_USERID_NICKNAME_MAPS', res.data.info)
         this.userList = Object.keys(res.data.info).map((key) => ({
           value: key,
           label: res.data.info[key],
         }))
+        store.commit('faultManagement/SET_USERLIST', this.userList)
       }
     },
 
@@ -96,7 +100,8 @@ export default {
           this.SatelliteGroup.push(data)
         })
       }
-    },
+    }
+   
   },
   components: {
     Search,

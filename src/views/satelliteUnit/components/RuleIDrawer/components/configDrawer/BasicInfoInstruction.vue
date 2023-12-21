@@ -16,6 +16,7 @@
           v-model="ruleForm.ruleType"
           placeholder="请选择规则类型"
           @change="changeRuleType"
+          :disabled="true"
         >
           <el-option label="公有" value="public"></el-option>
           <el-option label="私有" value="private"></el-option>
@@ -26,6 +27,7 @@
           v-model="ruleForm.insClass"
           placeholder="请选择指令分类"
           @change="changeInsClass"
+          :disabled="true"
         >
           <el-option label="间接指令" :value="21"></el-option>
           <el-option label="程控指令块" :value="31"></el-option>
@@ -43,6 +45,7 @@
           v-model="ruleForm.typeId"
           filterable
           @change="changeTypeId"
+          :disabled="true"
         ></el-cascader>
       </el-form-item>
       <el-form-item label="规则名称" prop="ruleTitle">
@@ -51,6 +54,7 @@
           placeholder="请输入规则名称"
           clearable
           @input="change($event, 'ruleTitle')"
+          :disabled="true"
         ></el-input>
       </el-form-item>
       <el-form-item label="规则描述" prop="ruleDesc">
@@ -60,6 +64,7 @@
           v-model="ruleForm.ruleDesc"
           clearable
           @input="change($event, 'ruleDesc')"
+          :disabled="true"
         ></el-input>
       </el-form-item>
       <el-form-item label="校对人员" prop="verifyList">
@@ -70,6 +75,7 @@
           filterable
           clearable
           @change="change($event, 'verifyList')"
+          :disabled="true"
         >
           <el-option
             v-for="item in userList"
@@ -87,6 +93,7 @@
           filterable
           clearable
           @change="change($event, 'applyList')"
+          :disabled="true"
         >
           <el-option
             v-for="item in userList"

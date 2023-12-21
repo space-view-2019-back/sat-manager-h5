@@ -31,7 +31,7 @@ import ConfigTables from './components/configTables'
 import UserModel from 'api/sat-basic/UserModel'
 import InstructionModel from 'api/sat-instruction/InstructionModel'
 import monitor from 'api/sat-basic/monitor'
-import ConfigDrawer from './components/configDrawer/index.vue'
+import ConfigDrawer from './components/configDrawer/index'
 import SatelliteUnit from 'api/sat-basic/SatelliteUnit'
 
 export default {

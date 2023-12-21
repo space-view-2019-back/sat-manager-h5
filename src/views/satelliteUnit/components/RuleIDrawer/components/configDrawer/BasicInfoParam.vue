@@ -21,7 +21,7 @@
           placeholder="请选择/搜索参数"
           @change="changeParam"
           filterable
-          :disabled="readonly"
+          :disabled="true"
           clearable
         ></el-cascader>
       </el-form-item>
@@ -30,6 +30,7 @@
           v-model="ruleForm.ruleTitle"
           placeholder="请输入规则名称"
           clearable
+          :disabled="true"
           @input="change($event, 'ruleTitle')"
           :readonly="readonly"
         ></el-input>
@@ -40,6 +41,7 @@
           :rows="2"
           v-model="ruleForm.ruleDesc"
           @input="change($event, 'ruleDesc')"
+          :disabled="true"
           :readonly="readonly"
           clearable
         ></el-input>
@@ -53,17 +55,18 @@
           :options="unitIdOptions"
           placeholder="请选择关联部件"
           @change="changeCascader"
-          :disabled="readonly"
+          :disabled="true"
           clearable
         ></el-cascader>
       </el-form-item>
       <el-form-item label="校对人员" prop="verifyList">
+
         <el-select
           v-model="ruleForm.verifyList"
           placeholder="请选择校对人员"
           multiple
           filterable
-          :disabled="readonly"
+          :disabled="true"
           @change="change($event, 'verifyList')"
         >
           <el-option
@@ -80,7 +83,7 @@
           placeholder="请选择审批人员"
           multiple
           filterable
-          :disabled="readonly"
+          :disabled="true"
           @change="change($event, 'applyList')"
         >
           <el-option

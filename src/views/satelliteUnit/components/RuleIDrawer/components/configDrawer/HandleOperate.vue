@@ -19,7 +19,7 @@
             <span class="title">钉钉报警</span>
             <el-switch
               v-model="ruleForm.dingHandleConfig.open"
-              :disabled="readonly"
+              :disabled="true"
             ></el-switch>
           </div>
         </el-form-item>
@@ -36,10 +36,10 @@
           <el-select
             v-model="ruleForm.dingHandleConfig.personList"
             placeholder="请选择通知人员"
-            :disabled="readonly"
             multiple
             filterable
             clearable
+            :disabled="true"
           >
             <el-option
               v-for="item in userList"
@@ -54,18 +54,18 @@
       <div class="card-item" v-if="activeTab === '故障预案'">
         <div class="title-form-item">
           <span class="title">暂停队列</span>
-          <el-switch v-model="ruleForm.isPauseQueue"></el-switch>
+          <el-switch v-model="ruleForm.isPauseQueue" :disabled="true"></el-switch>
         </div>
       </div>
       <!-- 暂停队列, 只有故障预案才显示 -->
       <div class="card-item" v-if="activeTab === '故障预案'">
         <div class="title-form-item">
           <span class="title">自动处置</span>
-          <el-switch v-model="ruleForm.config.open"></el-switch>
+          <el-switch v-model="ruleForm.config.open" :disabled="true"></el-switch>
         </div>
         <div class="config-item">
           <div class="config-item-label">处置指令配置</div>
-          <el-button type="primary" size="small" @click="innerDrawer = true">
+          <el-button  :disabled="true" type="primary" size="small" @click="innerDrawer = true">
             配置
           </el-button>
           <!-- 配置嵌套的drawer -->

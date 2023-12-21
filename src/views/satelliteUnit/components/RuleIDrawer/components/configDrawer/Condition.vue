@@ -11,9 +11,8 @@
           v-model="formCondition.paramValue"
           :options="packageNameTree"
           placeholder="请选择/搜索参数"
-          @change="changeParam"
           filterable
-          :disabled="readonly"
+          :disabled="true"
           clearable
         ></el-cascader>
       </el-form-item>
@@ -23,9 +22,8 @@
           v-model="formCondition.categoryValue"
           size="small"
           :options="categoryOptions"
-          @change="changeCategory"
           placeholder="请选择分类"
-          :disabled="readonly"
+          :disabled="true"
           clearable
         ></el-cascader>
       </el-form-item>
@@ -39,17 +37,16 @@
         >
           <el-switch
             v-if="item.component === 'switch'"
-            @change="changeValue($event, index)"
             v-model="formCondition.values[index]"
-            :disabled="readonly"
+            :disabled="true"
           ></el-switch>
           <el-input
             size="small"
             :placeholder="item.placeholder"
             v-if="item.component === 'input'"
-            @change="changeValue($event, index)"
             v-model="formCondition.values[index]"
             :readonly="readonly"
+            :disabled="true"
             clearable
           ></el-input>
           <el-select
@@ -57,9 +54,8 @@
             :placeholder="item.placeholder"
             size="small"
             v-if="item.component === 'select'"
-            @change="changeValue($event, index)"
             v-model="formCondition.values[index]"
-            :disabled="readonly"
+            :disabled="true"
             multiple
             clearable
           >
@@ -72,52 +68,11 @@
           </el-select>
         </el-form-item>
       </div>
-      <!-- <el-form-item class="rule-times" prop="resendCount">
-        <span>持续次数</span>
-        <el-input-number
-          size="small"
-          v-model="formCondition.resendCount"
-          controls-position="right"
-          @change="changeResendCount"
-          :min="1"
-          :max="9999"
-        ></el-input-number>
-      </el-form-item> -->
     </el-form>
     <div class="logic-text" v-if="!data.isLast">
       <div class="logic-text-line"></div>
       <span>{{ data.logic === 'or' ? '或' : '且' }}</span>
       <div class="logic-text-line"></div>
-    </div>
-    <div class="logic-btns" v-if="data.isLast && !readonly">
-      <el-button
-        icon="el-icon-plus"
-        size="mini"
-        type="primary"
-        plain
-        @click="addCondition(data.fakeId, 'and')"
-      >
-        且
-      </el-button>
-      <el-button
-        icon="el-icon-plus"
-        size="mini"
-        type="primary"
-        plain
-        @click="addCondition(data.fakeId, 'or')"
-      >
-        或
-      </el-button>
-      <el-button
-        type="danger"
-        plain
-        class="logic-btns-del"
-        size="mini"
-        v-if="index !== 0"
-        @click="delCondition(data.fakeId)"
-      >
-        删除
-      </el-button>
     </div>
   </div>
 </template>
@@ -249,96 +204,6 @@ export default {
             this.procDescOptions = procDescOptions
           }
           return true
-        }
-      })
-    },
-
-    /**
-     * 选择参数
-     */
-    changeParam(value) {
-      this.$nextTick(() => {
-        this.$refs['formRef'].clearValidate()
-      })
-      /* 如果清空选择参数 */
-      if (value.length === 0) {
-        this.data.form.paramCode = ''
-        this.data.form.paramId = ''
-        return
-      }
-      let [paramCode, paramId, procDesc] = value[1].split('*')
-      this.data.form.paramCode = paramCode
-      this.data.form.paramId = paramId
-      let procDescOptions = []
-      if (procDesc && procDesc.includes('-')) {
-        procDescOptions = procDesc.split('|').map((e) => {
-          let [key, label] = e.split('-')
-          return { key, label }
-        })
-      }
-      this.procDescOptions = procDescOptions
-    },
-    /**
-     * 选择分类
-     */
-    changeCategory(value) {
-      this.$nextTick(() => {
-        this.$refs['formRef'].clearValidate()
-      })
-      this.formCondition.values = []
-      this.data.form.values = []
-      /* 清空分类 */
-      if (value.length === 0) {
-        this.formCondition.components = []
-        this.data.form.ruleType = ''
-        return
-      }
-      let findItem = this.ruleTypeList[value[0]].find((e) => {
-        return e.code === value[1]
-      })
-      this.formCondition.components = findItem.components
-      findItem.components?.forEach((e, index) => {
-        if (e.component === 'switch') {
-          this.data.form.values[index] = false
-          this.formCondition.values[index] = false
-        }
-      })
-      this.data.form.ruleType = value[1]
-    },
-    /**
-     * 修改持续次数
-     */
-    // changeResendCount(count) {
-    //   this.data.form.resendCount = count
-    // },
-    /**
-     * 修改值
-     */
-    changeValue(e, index) {
-      if (Array.isArray(e)) {
-        this.data.form.values = []
-        this.data.form.values.push(...e)
-      } else {
-        this.$set(this.data.form.values, index, e)
-      }
-    },
-    /**
-     * 删除条件
-     * @param { String } fakeId
-     */
-    delCondition(fakeId) {
-      this.$emit('delCondition', fakeId)
-    },
-    /**
-     * 添加条件
-     * @param { String } fakeId 条件id
-     * @param { 'and'| 'or' } type
-     */
-    addCondition(fakeId, logic) {
-      this.$refs['formRef'].validate((valid) => {
-        if (valid) {
-          let newCondition = createCondition()
-          this.$emit('addCondition', fakeId, newCondition, logic)
         }
       })
     },

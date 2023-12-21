@@ -14,6 +14,7 @@
       <el-form-item label="故障编号" prop="code">
         <el-input
           v-model="ruleForm.code"
+          :disabled="true"
           placeholder="请输入故障编号"
           @input="change($event, 'code')"
           clearable
@@ -24,6 +25,7 @@
           v-model="ruleForm.name"
           placeholder="请输入故障名称"
           @input="change($event, 'name')"
+          :disabled="true"
           clearable
         ></el-input>
       </el-form-item>
@@ -34,6 +36,7 @@
           v-model="ruleForm.description"
           @input="change($event, 'description')"
           placeholder="请输入..."
+          :disabled="true"
           clearable
         ></el-input>
       </el-form-item>
@@ -42,6 +45,7 @@
           v-model="ruleForm.presetLevel"
           @change="change($event, 'presetLevel')"
           placeholder="请选择故障等级"
+          :disabled="true"
         >
           <el-option
             v-for="item in presetLevelOptions"
@@ -56,6 +60,7 @@
           v-model="ruleForm.mainSystem"
           @change="change($event, 'mainSystem')"
           placeholder="请选择责任分系统"
+          :disabled="true"
         >
           <el-option
             v-for="item in mainSystemOptions"
@@ -71,6 +76,7 @@
           v-model="relatedSystemArr"
           @change="changeRelatedSystem"
           placeholder="请选择相关分系统"
+          :disabled="true"
         >
           <el-option
             v-for="item in relatedSystemOptions"
@@ -85,6 +91,7 @@
           v-model="ruleForm.assoComponent"
           @change="change($event, 'assoComponent')"
           placeholder="请选择关联部件"
+          :disabled="true"
         >
           <el-option label="部件XXX" value="1"></el-option>
         </el-select>
@@ -98,6 +105,7 @@
           filterable
           clearable
           @change="changeVerifyList"
+          :disabled="true"
         >
           <el-option
             v-for="item in userList"
@@ -115,6 +123,7 @@
           filterable
           clearable
           @change="changeApplyList"
+          :disabled="true"
         >
           <el-option
             v-for="item in userList"

@@ -19,17 +19,6 @@
             ></el-button>
             <span class="title-text">参数配置规则</span>
           </div>
-          <div class="title-right">
-            <el-button
-              type="primary"
-              v-if="!readonly"
-              size="small"
-              @click="saveConfig"
-              :loading="loading"
-            >
-              保存
-            </el-button>
-          </div>
         </div>
       </template>
       <div class="drawer-body">
@@ -161,6 +150,7 @@ export default {
       }
     },
     getPreCondition() {
+      console.log(Object.values(this.flowMainData)[0], '--Object.values(this.flowMainData)[0]--');
       return Object.values(this.flowMainData)[0]
     },
     getPostCondition() {
@@ -208,10 +198,8 @@ export default {
         store.commit('faultManagement/SET_DRAWER_VISIBLE', false)
         return
       }
-      this.$confirm('确认关闭？').then(() => {
-        done()
-        store.commit('faultManagement/SET_DRAWER_VISIBLE', false)
-      })
+      done()
+      store.commit('faultManagement/SET_DRAWER_VISIBLE', false)
     },
     drawerBefore() {
       if (this.readonly) {

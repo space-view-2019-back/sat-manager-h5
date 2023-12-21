@@ -26,36 +26,6 @@
           <span>{{ item.logic === 'or' ? '或' : '且' }}</span>
           <div class="logic-text-line"></div>
         </div>
-        <div class="logic-btns" v-if="item.isLast && !readonly">
-          <el-button
-            icon="el-icon-plus"
-            size="mini"
-            type="primary"
-            plain
-            @click="addBranch(item.fakeId, 'and')"
-          >
-            且
-          </el-button>
-          <el-button
-            icon="el-icon-plus"
-            size="mini"
-            type="primary"
-            plain
-            @click="addBranch(item.fakeId, 'or')"
-          >
-            或
-          </el-button>
-          <el-button
-            type="danger"
-            plain
-            class="logic-btns-del"
-            size="mini"
-            v-if="index !== 0"
-            @click="delBranch(item.fakeId)"
-          >
-            删除
-          </el-button>
-        </div>
       </div>
     </div>
   </div>
@@ -82,15 +52,6 @@ export default {
     ...mapState({
       readonly: (state) => state.faultManagement.readonly,
     }),
-  },
-  methods: {
-    addBranch(fakeId, logic) {
-      let newBranch = createBranchCondition()
-      this.$emit('addBranch', fakeId, newBranch, logic)
-    },
-    delBranch(fakeId) {
-      this.$emit('delBranch', fakeId)
-    },
   },
 }
 </script>
