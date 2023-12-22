@@ -150,7 +150,10 @@ export default {
       }
     },
     getPreCondition() {
-      console.log(Object.values(this.flowMainData)[0], '--Object.values(this.flowMainData)[0]--');
+      console.log(
+        Object.values(this.flowMainData)[0],
+        '--Object.values(this.flowMainData)[0]--'
+      )
       return Object.values(this.flowMainData)[0]
     },
     getPostCondition() {
@@ -169,7 +172,6 @@ export default {
       return ['201'].includes(Object.keys(this.flowMainData)[0])
     },
   },
-  // created() {},
   mounted() {
     this.$EventBus.$on('showApplication', (isOpen) => {
       // 获取规则列表
@@ -207,10 +209,8 @@ export default {
         store.commit('faultManagement/SET_DRAWER_VISIBLE', false)
         return
       }
-      this.$confirm('确认关闭？').then(() => {
-        this.drawerVisible = false
-        store.commit('faultManagement/SET_DRAWER_VISIBLE', false)
-      })
+      this.drawerVisible = false
+      store.commit('faultManagement/SET_DRAWER_VISIBLE', false)
     },
     async saveConfig() {
       this.loading = true

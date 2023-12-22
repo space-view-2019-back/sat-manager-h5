@@ -53,14 +53,13 @@
           v-model="ruleForm.unitId"
           size="small"
           :options="unitIdOptions"
+          :disabled="true"
           placeholder="请选择关联部件"
           @change="changeCascader"
-          :disabled="true"
           clearable
         ></el-cascader>
       </el-form-item>
       <el-form-item label="校对人员" prop="verifyList">
-
         <el-select
           v-model="ruleForm.verifyList"
           placeholder="请选择校对人员"
@@ -118,9 +117,7 @@ export default {
     },
     unitIdOptions: {
       type: Array,
-      default: () => {
-        return []
-      },
+      default: () => [],
     },
   },
   data() {
@@ -154,16 +151,14 @@ export default {
         this.ruleForm[key] = this.getTypeIdsByTypeId(this.preJudge[key])
       } else if (key === 'unitId') {
         // 不回显，等unitIdOptions加载完之后回显
+        this.ruleForm['unitId'] = this.getUnitIdsByUnitId(
+          this.unitIdOptions,
+          this.preJudge['unitId']
+        )
       } else {
         this.ruleForm[key] = this.preJudge[key]
       }
     })
-  },
-  watch: {
-    unitIdOptions(val) {
-      // 回显 unitId
-      this.ruleForm['unitId'] = this.getUnitIdsByUnitId(val, this.preJudge['unitId'])
-    },
   },
   methods: {
     /**

@@ -207,7 +207,6 @@ export default {
   watch: {
     satellite: {
       handler(newSat) {
-        console.log(newSat)
         this.getSystemOptions(newSat?.systemConfig)
       },
       immediate: true,

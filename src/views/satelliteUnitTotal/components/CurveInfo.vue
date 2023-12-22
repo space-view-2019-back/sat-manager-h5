@@ -63,7 +63,6 @@ export default {
       return true
     },
     initChart(id, data) {
-      console.log(data, id)
       if (this.chart[id]) {
         this.chart[id]?.clear()
       }
@@ -134,7 +133,6 @@ export default {
   },
   mounted() {
     this.$EventBus.$on('showCurveInfo', (data) => {
-      console.log(data, 'data')
       this.title.startTime = data.startTime
       this.title.endTime = data.endTime
       this.title.errorCunt = data.planDetailVoList.length

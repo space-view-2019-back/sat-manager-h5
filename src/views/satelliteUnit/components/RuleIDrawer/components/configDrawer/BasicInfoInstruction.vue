@@ -229,7 +229,6 @@ export default {
       } else if (ruleType === 'private') {
         this.changeType()
         // 过滤私有指令
-        console.log(this.ruleForm.insClass)
       }
     },
     // 修改指令类型

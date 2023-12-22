@@ -8,9 +8,9 @@
 
       <div class="right">
         <el-input
-          placeholder="请选择日期"
+          placeholder="搜索规则名称/规则参数"
           suffix-icon="el-icon-search"
-          v-model="input1"
+          v-model="searchText"
           size="small"
         ></el-input>
       </div>
@@ -48,9 +48,9 @@
                 <vxe-column type="seq" width="60"></vxe-column>
                 <vxe-column title="规则分类">
                   <template #default="{ row }">
-                    <span>
+                    <el-tag size="small">
                       {{ row.watchMap['101'] ? '参数规则' : '故障预案' }}
-                    </span>
+                    </el-tag>
                   </template>
                 </vxe-column>
                 <vxe-column title="规则名称">
@@ -77,9 +77,9 @@
                 </vxe-column>
                 <vxe-column title="配置人">
                   <template #default="{ row }">
-                    <span>
+                    <el-tag size="small">
                       {{ getUserName(row) }}
-                    </span>
+                    </el-tag>
                   </template>
                 </vxe-column>
                 <vxe-column field="updateTime" title="更新时间"></vxe-column>
@@ -118,17 +118,52 @@ export default {
     return {
       show: false,
       direction: 'rtl',
+      searchText: '',
       loading: false,
       input1: '',
       drawer: false,
       unitIdOptions: [],
       info: { list: [] },
+      tableData: { list: [] },
     }
   },
   components: {
     RuleIDrawer,
   },
+  watch: {
+    searchText() {
+      clearTimeout(this.timer)
+      this.timer = setTimeout(() => {
+        this.search(this.searchText)
+      }, 200)
+    },
+  },
   methods: {
+    search(text) {
+      const keyWord = text.toUpperCase()
+
+      let list = []
+      for (let i = 0; i < this.tableData.list.length; i++) {
+        const item = this.tableData.list[i]
+        const filterList = item.list.filter((i) => {
+          const code = this.getParamInfo(i, 0)
+          const name = this.getParamInfo(i, 1)
+          if (`${code}${name}`.toUpperCase().includes(keyWord)) {
+            return true
+          }
+          return Object.values(i.watchMap)[0].ruleTitle.toUpperCase().includes(keyWord)
+        })
+        if (filterList.length) {
+          list.push({ name: item.name, list: filterList })
+        }
+      }
+      const { device, providerName, unitGroup } = this.info
+      this.info = { device, providerName, unitGroup, list }
+
+      this.$nextTick(() => {
+        this.$refs.xTable.setAllRowExpand(true)
+      })
+    },
     getParamInfo(row, index) {
       const watchMap = Object.values(row.watchMap)[0]
       const titleInfo = JSON.parse(watchMap.titleInfo)
@@ -146,6 +181,7 @@ export default {
       const res = await SatelliteUnit.getUnitQueryList(satelliteId)
       if (res.data.status) {
         this.unitIdOptions = processTree(res.data.info)
+        this.unitIdOptions = cloneDeep(this.unitIdOptions)
       }
       // 加工表格数据
       function processTree(tree) {
@@ -167,6 +203,7 @@ export default {
     },
     async cellClick({ row }) {
       this.loading = true
+      await this.getUnitQueryList(row.satelliteId)
       const watchMap = cloneDeep(row.watchMap)
       const promiseList = []
       const preJudge = Object.values(watchMap)[0]
@@ -248,8 +285,8 @@ export default {
         }
       })
 
-      console.log(data, '---')
       this.info = data
+      this.tableData = data
       this.show = true
     })
   },
