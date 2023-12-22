@@ -247,6 +247,7 @@ export default {
     async queryAuthedParamGroup() {
       /* 如果vuex已经存在此数据，不再请求 */
       let res = await UserModel.queryAuthedParamGroup()
+      console.log(res, 'res---');
       if (res.data.status) {
         let satIdPackageNameBParamsMaps = Object.freeze(res.data.info)
         store.commit(
@@ -259,6 +260,7 @@ export default {
      * 查询用户可选择参数
      */
     async getParamOptions(satId) {
+      console.log(this.satIdPackageNameBParamsMaps, satId, 'this.satIdPackageNameBParamsMaps');
       let packageNameBParamsMap = this.satIdPackageNameBParamsMaps[satId]
       if (!packageNameBParamsMap) {
         this.$message.warning('当前卫星没有参数，请选择其他卫星')

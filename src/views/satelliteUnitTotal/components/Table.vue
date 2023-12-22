@@ -83,7 +83,6 @@ export default {
       this.loading = true
       const res = await ComponentStatistics.getTotalDetail(query)
       this.loading = false
-      console.log(res, '---')
       this.$EventBus.$emit('showCurveInfo', res.data.info)
     },
     getHeight() {
@@ -135,7 +134,6 @@ export default {
         })
 
         if (length == resData.dataList.length - 1) {
-          console.log(startIndexList, 'startIndexList')
           startIndexList.forEach((i, index) => {
             if (i) {
               const end = length - i

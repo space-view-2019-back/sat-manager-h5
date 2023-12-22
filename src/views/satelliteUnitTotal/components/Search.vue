@@ -163,11 +163,11 @@ export default {
         queryInfo,
       }
       const res = await ComponentStatistics.getTotalInfo(query)
-      if (!res.data.status) {
+      if (!res.data.status || !res.data.info) {
         this.$EventBus.$emit('hideTableLoading')
         return
       }
-      this.$EventBus.$emit('getTotalInfo', { query, data: res.data.info})
+      this.$EventBus.$emit('getTotalInfo', { query, data: res.data.info })
     },
     onSubmit() {
       console.log('submit!')

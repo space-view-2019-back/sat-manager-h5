@@ -8,7 +8,6 @@
           :options="SatelliteGroup"
           filterable
           clearable
-          @change="saveSatelliteId"
         ></el-cascader>
       </el-form-item>
 
@@ -364,28 +363,12 @@ export default {
     SatelliteGroup: {
       deep: true,
       handler() {
-        this.initSatelliteId()
       },
     },
   },
   methods: {
-    saveSatelliteId(data) {
-      localStorage.setItem('satelliteUnit-satelliteId', JSON.stringify(data))
-      this.initSatelliteId()
-    },
-    initSatelliteId() {
-      const localSatelliteIdJSON = localStorage.getItem('satelliteUnit-satelliteId')
-      if (localSatelliteIdJSON) {
-        this.searchForm.SatelliteId = JSON.parse(localSatelliteIdJSON)
-      } else if (!this.searchForm.SatelliteId && this.SatelliteGroup.length) {
-        this.searchForm.SatelliteId = this.SatelliteGroup[0].children[0].value
-      }
-      this.getParamOptions(this.searchForm.SatelliteId)
-    },
+
     async getList() {
-      if (!this.searchForm.SatelliteId) {
-        return
-      }
       const query = {
         size: this.pageSize,
         current: this.current,
@@ -399,6 +382,8 @@ export default {
       if (res.data.status) {
         this.$EventBus.$emit('tableList', res.data.info)
       }
+    },
+    cancel() {
     },
     /**
      * 保存
@@ -417,7 +402,10 @@ export default {
           this.saveLoading = true
           const res = await cotsComponentApi.saveSatelliteUnit(query)
           if (res.data.status) {
-            this.$toastUtil.showMessage('添加成功', 'success')
+            this.$toastUtil.showMessage(
+              this.addType == 'add' ? '添加成功' : '编辑成功',
+              'success'
+            )
             this.getList()
             this.resSetAddFrom()
             this.dialogVisible = false
@@ -565,12 +553,10 @@ export default {
       data['list'] = list
       data['satelliteIds'] = satelliteIds
       this.addForm = { ...this.addForm, ...cloneDeep(data) }
-      console.log(this.addForm)
     })
     this.$EventBus.$on('handleSizeChange', (data) => {
       this.current = 1
       this.pageSize = data.size
-      console.log(data.size, 'data.size')
       this.getList()
     })
     this.$EventBus.$on('handleCurrentChange', (data) => {
@@ -674,6 +660,8 @@ export default {
   }
 
   :deep(.dialog-footer) {
+    position: relative;
+    z-index: 999;
     display: flex;
     align-items: center;
     justify-content: space-between;
