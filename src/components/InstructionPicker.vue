@@ -397,11 +397,10 @@ export default {
       Object.values(this.insTypeInsListMap).forEach((insList) => {
         results = results.concat(
           insList.filter((ins) => {
-            console.log(ins, 'ins----')
             return (
-              ins.name.indexOf(insName) !== -1 ||
-              ins.code.includes(insName) ||
-              ins.fileCode.includes(insName)
+              ins.name?.indexOf(insName) !== -1 ||
+              ins.code?.includes(insName) ||
+              ins.fileCode?.includes(insName)
             )
           })
         )
