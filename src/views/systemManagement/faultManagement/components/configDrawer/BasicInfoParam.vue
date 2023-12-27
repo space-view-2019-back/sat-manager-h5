@@ -149,8 +149,12 @@ export default {
     Object.keys(this.ruleForm).forEach((key) => {
       if (key === 'typeId') {
         this.ruleForm[key] = this.getTypeIdsByTypeId(this.preJudge[key])
-      } else if (key === 'unitId') {
-        // 不回显，等unitIdOptions加载完之后回显
+      } else if (key === 'unitId' && this.unitIdOptions.length > 0) {
+        // 如果unitIdOptions为[]，等unitIdOptions加载完之后回显
+        this.ruleForm['unitId'] = this.getUnitIdsByUnitId(
+          this.unitIdOptions,
+          this.preJudge['unitId']
+        )
       } else {
         this.ruleForm[key] = this.preJudge[key]
       }
@@ -226,6 +230,7 @@ export default {
         return
       }
       this.preJudge.unitId = value[value.length - 1]
+      console.log(this.preJudge.unitId)
     },
     change(value, key) {
       this.preJudge[key] = value
