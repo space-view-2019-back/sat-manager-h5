@@ -48,7 +48,7 @@
             :placeholder="item.placeholder"
             v-if="item.component === 'input'"
             @change="changeValue($event, index)"
-            v-model="formCondition.values[index]"
+            v-model.trim="formCondition.values[index]"
             :readonly="readonly"
             clearable
           ></el-input>
@@ -157,17 +157,16 @@ export default {
     }),
     getRule() {
       const validatorNumber = (_, value, callback) => {
-        if (!value) return callback(new Error('请输入数字'))
-        if (!Number(value)) return callback(new Error('请输入正确的数字值'))
-        // let reg = /^(([1-9]{1}\d*)|(0{1}))(\.\d{0,2})$/g; //小数限制0-2位
-        let reg = /((^[1-9]\d*)|^0)(\.\d{1,}){0,1}$/
-        if (!reg.test(value)) return callback(new Error('请输入正确的数字值'))
+        if (value === '') return callback(new Error('请输入值'))
+        if (isNaN(value)) return callback(new Error('请输入正确的数字值'))
         callback()
       }
       return (component) => {
         switch (component) {
           case 'input':
-            return [{ required: true, validator: validatorNumber, trigger: 'blur' }]
+            return [
+              { required: true, validator: validatorNumber, trigger: ['blur', 'change'] },
+            ]
           default:
             return [{ required: true, message: '不能为空' }]
         }
