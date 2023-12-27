@@ -87,7 +87,7 @@ export default {
         { label: '我收到的', value: 2 },
         { label: '我发起的', value: 3 },
       ],
-      activeValue: 3,
+      activeValue: 1,
     }
   },
   computed: {
