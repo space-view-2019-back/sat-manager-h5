@@ -1,6 +1,12 @@
 <template>
   <div class="cost-table">
-    <vxe-table :align="allAlign" :data="tableData" :height="height" stripe>
+    <vxe-table
+      :align="allAlign"
+      :scroll-y="{ enabled: true }"
+      :data="tableData"
+      :height="height"
+      stripe
+    >
       <vxe-column type="seq" width="80" align="center" title="序号"></vxe-column>
       <vxe-column field="unitType" title="类型"></vxe-column>
       <vxe-column title="分系统">
