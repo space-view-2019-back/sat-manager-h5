@@ -40,6 +40,11 @@
           </div>
         </template>
       </vxe-column>
+      <vxe-column title="触发时机">
+        <template #default="{ row }">
+          {{ row.formulaResult ? '满足' : '不满足' }}
+        </template>
+      </vxe-column>
       <vxe-column
         title="发起人"
         :filters="[{ data: '' }]"

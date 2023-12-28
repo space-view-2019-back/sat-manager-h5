@@ -8,12 +8,12 @@
       :row-class-name="getRowClassName"
     >
       <vxe-column type="seq" width="90" title="序号"></vxe-column>
-      <vxe-column field="name" title="规则名称" width="120">
+      <vxe-column field="name" title="规则名称" width="160">
         <template #default="{ row }">
           {{ getName(row) }}
         </template>
       </vxe-column>
-      <vxe-column field="description" title="规则描述" width="120">
+      <vxe-column field="description" title="规则描述" width="160">
         <template #default="{ row }">
           {{ getDesc(row) }}
         </template>
@@ -21,6 +21,11 @@
       <vxe-column title="规则参数">
         <template #default="{ row }">
           {{ getParam(row) }}
+        </template>
+      </vxe-column>
+      <vxe-column title="触发时机">
+        <template #default="{ row }">
+          {{ row.formulaResult ? '满足' : '不满足' }}
         </template>
       </vxe-column>
       <vxe-column field="unitId" title="关联部件">
@@ -96,7 +101,7 @@
           </div>
         </template>
       </vxe-column>
-      <vxe-column field="updateTime" title="更新时间" sortable></vxe-column>
+      <vxe-column field="updateTime" title="更新时间" sortable width="150"></vxe-column>
       <vxe-column title="操作" width="150">
         <template #default="{ row }">
           <el-button type="text" @click="editFlow(row)" :loading="row.loading">
@@ -147,7 +152,6 @@ import { mapState } from 'vuex'
 import { nextTick } from 'vue'
 import { cloneDeep } from 'lodash'
 import store from 'store/store'
-import { List } from 'echarts'
 
 export default {
   props: {
@@ -195,10 +199,12 @@ export default {
     this.$EventBus.$off('updateRuleList')
   },
   watch: {
-    filterText(value) {
+    filterText() {
       this.timer && clearTimeout(this.timer)
       this.timer = setTimeout(() => {
-        this.filterTable(value)
+        // this.filterTable(value)
+        this.tablePage.current = 1
+        this.queryRuleList()
       }, 300)
     },
     satellite() {
@@ -218,14 +224,18 @@ export default {
       this.loadings.tableLoading = true
       const promise = await WatchRule.queryRuleList({
         type,
+        queryInfo: this.filterText,
         satelliteId: this.satellite.id,
         size: this.tablePage.size,
         current: this.tablePage.current,
       })
       if (promise.data.status) {
         this.tableData = promise.data.info.records
-        this.filterTable(this.filterText)
+        // this.filterTable(this.filterText)
         this.tablePage.total = promise.data.info.total
+        nextTick(() => {
+          this.$refs.tableRef.reloadData(this.tableData)
+        })
       }
       this.loadings.tableLoading = false
     },
@@ -233,24 +243,24 @@ export default {
      * 表格筛选（前端）
      */
     filterTable(filterText) {
-      let tableData = []
-      if (filterText === '') {
-        tableData = this.tableData
-      } else {
-        tableData = this.tableData.filter((e) => {
-          const { ruleTitle, typeId } = e.watchMap['101']
-          const filterTextUpperCase = filterText.toUpperCase()
-          const typeNameUpperCase = this.packageIdNameMaps[typeId]
-          if (ruleTitle.toUpperCase().includes(filterTextUpperCase)) {
-            return true
-          } else {
-            return typeNameUpperCase.includes(filterTextUpperCase)
-          }
-        })
-      }
-      nextTick(() => {
-        this.$refs.tableRef.reloadData(tableData)
-      })
+      // let tableData = []
+      // if (filterText === '') {
+      //   tableData = this.tableData
+      // } else {
+      //   tableData = this.tableData.filter((e) => {
+      //     const { ruleTitle, typeId } = e.watchMap['101']
+      //     const filterTextUpperCase = filterText.toUpperCase()
+      //     const typeNameUpperCase = this.packageIdNameMaps[typeId]
+      //     if (ruleTitle.toUpperCase().includes(filterTextUpperCase)) {
+      //       return true
+      //     } else {
+      //       return typeNameUpperCase.includes(filterTextUpperCase)
+      //     }
+      //   })
+      // }
+      // nextTick(() => {
+      //   this.$refs.tableRef.reloadData(tableData)
+      // })
     },
     async handlePageChange({ currentPage, pageSize }) {
       this.loadings.pageLoading = true

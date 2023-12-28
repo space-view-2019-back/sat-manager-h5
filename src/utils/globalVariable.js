@@ -5,13 +5,12 @@ const baseUrl = {
   /**
    * 后端微服务URL
    */
-  // webSocket: '10.67.206.44:7000',
-  webSocket: '10.67.206.44:7000',
-  // webSocket: '10.67.206.5:32101',
-  // webSocket: 'backend.satmanager.qxsjcloud.com',
-  // satManager: 'https://backend.satmanager.qxsjcloud.com',
-  satManager: 'http://10.67.206.44:7000',
-  // satManager: 'http://10.67.206.72:7000',
+  // webSocket: '10.67.206.5:7000',
+  // webSocket: 'http://10.67.194.7:30576',
+  webSocket: 'backend.satmanager.qxsjcloud.com',
+  satManager: 'https://backend.satmanager.qxsjcloud.com',
+  // satManager: 'http://10.67.206.5:7000', // 王欢
+  // satManager: 'http://10.67.194.7:30576', // 测试
   /**
    * 短连接服务URL
    */
@@ -26,8 +25,8 @@ const baseUrl = {
    */
   tianditu: {
     vec: 'https://t4.tianditu.gov.cn/DataServer?T=vec_w&x={x}&y={y}&l={z}&tk=d5bfee021b7bd548a4c24cd3fe22031c', // 矢量图层
-    cva: 'https://t4.tianditu.gov.cn/DataServer?T=cva_w&x={x}&y={y}&l={z}&tk=d5bfee021b7bd548a4c24cd3fe22031c' // 矢量标注图层
-  }
+    cva: 'https://t4.tianditu.gov.cn/DataServer?T=cva_w&x={x}&y={y}&l={z}&tk=d5bfee021b7bd548a4c24cd3fe22031c', // 矢量标注图层
+  },
 }
 
 /**
@@ -35,10 +34,10 @@ const baseUrl = {
  */
 const key = {
   /* 高德地图开发者key */
-  amapWebApiKey: 'cafb6f8ddc1be4639341d42f6d85adbe'
+  amapWebApiKey: 'cafb6f8ddc1be4639341d42f6d85adbe',
 }
 
 export default {
   baseUrl,
-  key
+  key,
 }

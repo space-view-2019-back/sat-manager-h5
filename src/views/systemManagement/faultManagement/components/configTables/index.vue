@@ -101,7 +101,7 @@ export default {
       const key = this.activeTab
       switch (key) {
         case '参数规则':
-          return '请输入规则名称/规则参数'
+          return '请输入规则名称/规则名称'
         case '故障预案':
           return '请输入故障编号/故障名称'
         case '指令规则':
