@@ -490,42 +490,7 @@ export default {
         )
       }
     },
-    /**
-     * 查询用户可选择参数
-     */
-    async getParamOptions(satId) {
-      let packageNameBParamsMap = this.satIdPackageNameBParamsMaps[satId]
-      if (!packageNameBParamsMap) {
-        this.$message.warning('当前卫星没有参数，请选择其他卫星')
-        store.commit('faultManagement/SET_PACKAGE_NAME_TREE', [])
-        return
-      }
-      let packageNameTree = []
-      let packageIdNameMaps = {}
-      Object.keys(packageNameBParamsMap)?.forEach((e) => {
-        let newItem = {
-          label: e,
-          value: e,
-          children: [],
-        }
-        newItem.children = packageNameBParamsMap[e].map((e) => {
-          packageIdNameMaps[e.id] = `${e.paraCode}-${e.paraName}`
-          return {
-            label: `${e.paraCode}-${e.paraName}`,
-            value: `${e.paraCode}*${e.id}*${e.procDesc}`,
-          }
-        })
-        packageNameTree.push(newItem)
-      })
-      store.commit(
-        'faultManagement/SET_PACKAGE_ID_NAME_MAPS',
-        Object.freeze(packageIdNameMaps)
-      )
-      store.commit(
-        'faultManagement/SET_PACKAGE_NAME_TREE',
-        Object.freeze(packageNameTree)
-      )
-    },
+
     onSubmit() {
       console.log('submit!')
     },

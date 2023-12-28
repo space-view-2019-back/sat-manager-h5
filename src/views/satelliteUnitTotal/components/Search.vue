@@ -178,6 +178,7 @@ export default {
     async getTotalQueryInfo() {
       const res = await ComponentStatistics.getTotalQueryInfo(this.formInline.groupByUnit)
       this.options = res.data.info
+      this.formInline.queryInfo = []
     },
   },
   watch: {
@@ -193,6 +194,16 @@ export default {
           },
         }
       },
+    },
+    'formInline.time'() {
+      if (!this.formInline.time) {
+        this.timePickerOptions = {
+          ...this.timePickerOptions,
+          disabledDate() {
+            return false
+          },
+        }
+      }
     },
   },
   mounted() {

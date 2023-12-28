@@ -25,7 +25,9 @@
           expandAll: true,
         }"
         :data="info.list"
+        :height="height"
         ref="xTable"
+        :scroll-y="{ enabled: true }"
       >
         <vxe-column title="序号" type="seq" width="60">
           <template #default="{ row }">
@@ -103,6 +105,7 @@
 import WatchRule from 'api/sat-basic/WatchRuleModel'
 import SatelliteUnit from 'api/sat-basic/SatelliteUnit'
 import RuleIDrawer from './RuleIDrawer/components/configDrawer/index'
+import { mapState } from 'vuex'
 import { cloneDeep } from 'lodash'
 
 import store from 'store/store'
@@ -120,6 +123,7 @@ export default {
       direction: 'rtl',
       searchText: '',
       loading: false,
+      height: 0,
       input1: '',
       drawer: false,
       unitIdOptions: [],
@@ -139,9 +143,21 @@ export default {
     },
   },
   methods: {
+    getHeight() {
+      const height = document.querySelector('.ruleInterpretation')?.clientHeight
+      const searchHeight = document.querySelector(
+        '.ruleInterpretation .header'
+      )?.clientHeight
+
+      if (!height && !searchHeight) {
+        setTimeout(() => {
+          this.getHeight()
+        }, 20)
+      }
+      this.height = height - searchHeight
+    },
     search(text) {
       const keyWord = text.toUpperCase()
-
       let list = []
       for (let i = 0; i < this.tableData.list.length; i++) {
         const item = this.tableData.list[i]
@@ -201,9 +217,46 @@ export default {
     handleClose(done) {
       done()
     },
+    /**
+     * 查询用户可选择参数
+     */
+    async getParamOptions(satId) {
+      let packageNameBParamsMap = this.satIdPackageNameBParamsMaps[satId]
+      if (!packageNameBParamsMap) {
+        this.$message.warning('当前卫星没有参数，请选择其他卫星')
+        store.commit('faultManagement/SET_PACKAGE_NAME_TREE', [])
+        return
+      }
+      let packageNameTree = []
+      let packageIdNameMaps = {}
+      Object.keys(packageNameBParamsMap)?.forEach((e) => {
+        let newItem = {
+          label: e,
+          value: e,
+          children: [],
+        }
+        newItem.children = packageNameBParamsMap[e].map((e) => {
+          packageIdNameMaps[e.id] = `${e.paraCode}-${e.paraName}`
+          return {
+            label: `${e.paraCode}-${e.paraName}`,
+            value: `${e.paraCode}*${e.id}*${e.procDesc}`,
+          }
+        })
+        packageNameTree.push(newItem)
+      })
+      store.commit(
+        'faultManagement/SET_PACKAGE_ID_NAME_MAPS',
+        Object.freeze(packageIdNameMaps)
+      )
+      store.commit(
+        'faultManagement/SET_PACKAGE_NAME_TREE',
+        Object.freeze(packageNameTree)
+      )
+    },
     async cellClick({ row }) {
       this.loading = true
       await this.getUnitQueryList(row.satelliteId)
+      await this.getParamOptions(row.satelliteId)
       const watchMap = cloneDeep(row.watchMap)
       const promiseList = []
       const preJudge = Object.values(watchMap)[0]
@@ -278,6 +331,7 @@ export default {
   },
   mounted() {
     this.$EventBus.$on('showRuleInterpretation', (data) => {
+      this.getHeight()
       data['list'] = Object.keys(data.table).map((key) => {
         return {
           name: key,
@@ -292,6 +346,12 @@ export default {
   },
   beforeDestroy() {
     this.$EventBus.$off('showRuleInterpretation')
+  },
+  computed: {
+    ...mapState({
+      satIdPackageNameBParamsMaps: (state) =>
+        state.faultManagement.satIdPackageNameBParamsMaps,
+    }),
   },
 }
 </script>

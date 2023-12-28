@@ -150,10 +150,6 @@ export default {
       }
     },
     getPreCondition() {
-      console.log(
-        Object.values(this.flowMainData)[0],
-        '--Object.values(this.flowMainData)[0]--'
-      )
       return Object.values(this.flowMainData)[0]
     },
     getPostCondition() {
