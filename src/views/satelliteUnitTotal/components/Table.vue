@@ -1,15 +1,15 @@
 <template>
   <div class="cost-table">
     <vxe-grid v-bind="gridOptions" :loading="loading">
-      <template #time="data">
-        <el-button type="text" @click="showCurveInfo(data)">
-          {{ getValue(data) }}
-        </el-button>
-      </template>
       <template #rule="data">
         <span>
           {{ getRuleValue(data) }}
         </span>
+      </template>
+      <template #time="data">
+        <el-button type="text" @click="showCurveInfo(data)">
+          {{ getValue(data) }}
+        </el-button>
       </template>
     </vxe-grid>
   </div>
@@ -63,14 +63,17 @@ export default {
       if (!key) {
         return '-'
       }
-      return data.row[key]?.split('_')[0]
+      return data.row[key]?.split('@')[0]
     },
     edit(data) {
       this.$EventBus.$emit('editCost', data)
     },
     async showCurveInfo(data) {
       const key = data.column?.field
-      const ruleId = data.row['判断规则']?.split('_')[1]
+      if (Array.isArray(data.row[key]) && !data.row[key].length) {
+        return
+      }
+      const ruleId = data.row['判断规则']?.split('@')[1]
       const query = {
         startTime: this.search.startTime,
         endTime: this.search.endTime,

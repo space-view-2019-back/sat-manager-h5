@@ -1,69 +1,70 @@
 <template>
   <div class="search">
-    <el-form :inline="true" :model="searchForm" class="demo-form-inline">
-      <el-form-item label="星座卫星">
-        <el-cascader
-          v-model="searchForm.SatelliteId"
-          size="small"
-          :options="SatelliteGroup"
-          filterable
-          clearable
-        ></el-cascader>
-      </el-form-item>
+    <div class="content">
+      <el-form :inline="true" :model="searchForm" class="demo-form-inline">
+        <el-form-item label="星座卫星">
+          <el-cascader
+            v-model="searchForm.SatelliteId"
+            size="small"
+            :options="SatelliteGroup"
+            filterable
+            clearable
+          ></el-cascader>
+        </el-form-item>
 
-      <el-form-item label="分系统">
-        <el-select
-          v-model="searchForm.sysCode"
-          size="small"
-          style="width: 200px"
-          placeholder="请选择分系统"
-          clearable
-        >
-          <el-option
-            :label="item.label"
-            :value="item.value"
-            v-for="(item, index) in systemOptions"
-            :key="index"
-          ></el-option>
-        </el-select>
-      </el-form-item>
+        <el-form-item label="分系统">
+          <el-select
+            v-model="searchForm.sysCode"
+            size="small"
+            style="width: 200px"
+            placeholder="请选择分系统"
+            clearable
+          >
+            <el-option
+              :label="item.label"
+              :value="item.value"
+              v-for="(item, index) in systemOptions"
+              :key="index"
+            ></el-option>
+          </el-select>
+        </el-form-item>
 
-      <el-form-item label="厂家">
-        <el-select
-          v-model="searchForm.providerName"
-          size="small"
-          style="width: 250px"
-          placeholder="请选择厂家"
-          clearable
-        >
-          <el-option
-            :label="item.label"
-            :value="item.value"
-            v-for="(item, index) in providerConfig"
-            :key="index"
-          ></el-option>
-        </el-select>
-      </el-form-item>
+        <el-form-item label="厂家">
+          <el-select
+            v-model="searchForm.providerName"
+            size="small"
+            style="width: 250px"
+            placeholder="请选择厂家"
+            clearable
+          >
+            <el-option
+              :label="item.label"
+              :value="item.value"
+              v-for="(item, index) in providerConfig"
+              :key="index"
+            ></el-option>
+          </el-select>
+        </el-form-item>
 
-      <el-form-item label="部件">
-        <el-cascader
-          v-model="searchForm.unitGroup"
-          :options="componentList"
-          size="small"
-          style="width: 250px"
-          placeholder="请选择部件"
-          clearable
-        ></el-cascader>
-      </el-form-item>
+        <el-form-item label="部件">
+          <el-cascader
+            v-model="searchForm.unitGroup"
+            :options="componentList"
+            size="small"
+            style="width: 250px"
+            placeholder="请选择部件"
+            clearable
+          ></el-cascader>
+        </el-form-item>
+      </el-form>
 
-      <el-form-item label="" label-width="0">
-        <el-button size="small" @click="addCots">
+      <div class="add-btn-content">
+        <el-button size="small" @click="addCots" class="add-btn">
           <i class="el-icon-plus"></i>
           添加部件
         </el-button>
-      </el-form-item>
-    </el-form>
-
+      </div>
+    </div>
     <el-dialog
       :title="addType == 'add' ? '添加部件' : '编辑部件'"
       :visible.sync="dialogVisible"
@@ -85,7 +86,7 @@
               size="small"
               placeholder="请选择类型"
             >
-              <el-option label="COST" value="COST"></el-option>
+              <el-option label="COTS" value="COTS"></el-option>
             </el-select>
           </el-form-item>
 
@@ -318,7 +319,7 @@ export default {
       },
       addForm: {
         satelliteIds: [],
-        unitType: 'COST', // 部件类型
+        unitType: 'COTS', // 部件类型
         sysCode: '', // 分系统
         unitGroup: '', // 部件统称
         unitStyle: '', // 部件型号
@@ -362,12 +363,10 @@ export default {
     },
     SatelliteGroup: {
       deep: true,
-      handler() {
-      },
+      handler() {},
     },
   },
   methods: {
-
     async getList() {
       const query = {
         size: this.pageSize,
@@ -383,8 +382,7 @@ export default {
         this.$EventBus.$emit('tableList', res.data.info)
       }
     },
-    cancel() {
-    },
+    cancel() {},
     /**
      * 保存
      */
@@ -451,7 +449,7 @@ export default {
       setTimeout(() => {
         this.addForm = {
           satelliteIds: [],
-          unitType: 'COST', // 部件类型
+          unitType: 'COTS', // 部件类型
           sysCode: '', // 分系统
           unitGroup: '', // 部件统称
           unitStyle: '', // 部件型号
@@ -551,20 +549,34 @@ export default {
   .el-form-item {
     margin-right: 100px;
 
-    &:last-child {
-      margin-right: 0;
-      width: 100px;
-      height: 40px;
-      :deep(.el-form-item__content) {
-        width: 100%;
-        height: 40px;
-      }
-    }
+    // &:last-child {
+    //   margin-right: 0;
+    //   width: 100px;
+    //   height: 40px;
+    //   :deep(.el-form-item__content) {
+    //     width: 100%;
+    //     height: 40px;
+    //   }
+    // }
   }
 
   .add {
     display: flex;
     justify-content: end;
+  }
+
+  .content {
+    display: flex;
+    align-content: center;
+    justify-content: space-between;
+
+    .add-btn-content {
+      height: 40px;
+      line-height: 40px ;
+    }
+    .add-btn {
+      height: 32px;
+    }
   }
 
   .add-form {
