@@ -18,7 +18,7 @@
       <vxe-column field="unitStyle" title="部件型号"></vxe-column>
       <vxe-column field="providerName" title="厂家名称"></vxe-column>
       <vxe-column field="device" title="所属设备"></vxe-column>
-      <vxe-column title="卫星星座" min-width="400">
+      <vxe-column title="卫星星座" min-width="450">
         <template #default="{ row }">
           <div v-if="row.unitPersonList">
             <div
@@ -48,7 +48,7 @@
           </div>
         </template>
       </vxe-column>
-      <vxe-column title="操作" width="200">
+      <vxe-column title="操作" width="150">
         <template #default="{ row }">
           <div>
             <el-button type="text" @click="edit(row)">编辑</el-button>
@@ -252,12 +252,20 @@ export default {
       flex-wrap: wrap;
     }
     .item {
-      width: 33.333%;
-      margin-bottom: 3px;
+      width: calc(33.333% - 10px);
+      margin-bottom: 10px;
+      margin-right: 10px;
+      display: flex;
+      align-content: center;
+      justify-content: space-between;
 
       .satellite-name {
         display: inline-block;
         min-width: 90px;
+        max-width: calc(100% - 60px);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
       }
     }
     .el-tag--small {

@@ -138,7 +138,9 @@ export default {
     async search() {
       let queryInfo = null
       if (this.formInline.queryInfo.length) {
-        queryInfo = this.formInline.queryInfo[0][this.formInline.queryInfo[0].length - 1]
+        queryInfo = this.formInline.queryInfo.map(i => i[i.length - 1])
+        console.log( queryInfo)
+
       }
 
       if (!queryInfo) {
@@ -160,7 +162,7 @@ export default {
         cycleType: this.formInline.cycle,
         groupByUnit: this.formInline.groupByUnit,
         cycleInterval: '1',
-        queryInfo,
+        queryInfoList: queryInfo,
       }
       const res = await ComponentStatistics.getTotalInfo(query)
       if (!res.data.status || !res.data.info) {
