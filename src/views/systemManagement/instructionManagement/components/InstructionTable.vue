@@ -82,11 +82,12 @@ export default {
           return row.isDisable ? 'ins-disable' : ''
         },
         columns: [
-          { type: 'checkbox', width: 60 },
-          { type: 'seq', width: 80, title: '序号' },
+          { type: 'checkbox', width: 40 },
+          { type: 'seq', width: 60, title: '序号' },
           {
             field: 'code',
             title: '指令代号',
+            width: 100,
             sortable: true,
           },
           {
@@ -94,12 +95,13 @@ export default {
             title: '星上代号',
             showHeaderOverflow: true,
             sortable: true,
-            width: 120,
+            width: 100,
           },
           {
             field: 'type',
             title: '指令类型',
             showOverflow: true,
+            width: 100,
             filters: [
               { label: '直接指令', value: 1 },
               { label: '间接指令', value: 2 },

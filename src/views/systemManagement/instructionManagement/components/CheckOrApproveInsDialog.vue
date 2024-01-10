@@ -51,16 +51,17 @@
           </template>
           <!-- 指令代号 -->
           <template #code="{ row }">
-            <span class="font-color-green">
-              {{ row.code }}
-            </span>
+            <div class="font-color-green">
+              <div>{{ row.code }}</div>
+              <div>({{ row.fileCode }})</div>
+            </div>
           </template>
           <!-- 星上代号 -->
-          <template #fileCode="{ row }">
+          <!-- <template #fileCode="{ row }">
             <span class="font-color-green">
               {{ row.fileCode }}
             </span>
-          </template>
+          </template> -->
           <!-- 校审状态 -->
           <template #insStatus="{ row }">
             <el-tag
@@ -263,10 +264,10 @@
           </template>
           <!-- 指令代号 -->
           <template #code="{ row }">
-            {{ row.code }}
-          </template>
-          <template #fileCode="{ row }">
-            {{ row.fileCode }}
+            <div>
+              <div>{{ row.code }}</div>
+              <div>({{ row.fileCode }})</div>
+            </div>
           </template>
           <!-- 校对人 -->
           <template #verifyInfo="{ row }">
@@ -469,6 +470,7 @@ export default {
           {
             field: 'satelliteName',
             title: '卫星名',
+            width: 110,
             filters: this.satelliteNames,
           },
           {
@@ -532,14 +534,14 @@ export default {
               default: 'code',
             },
           },
-          {
-            field: 'fileCode',
-            title: '星上代号',
-            sortable: true,
-            slots: {
-              default: 'fileCode',
-            },
-          },
+          // {
+          //   field: 'fileCode',
+          //   title: '星上代号',
+          //   sortable: true,
+          //   slots: {
+          //     default: 'fileCode',
+          //   },
+          // },
           {
             field: 'type',
             title: '指令类型',
@@ -554,7 +556,7 @@ export default {
             ],
           },
           { field: 'name', title: '指令名称' },
-          { field: 'content', title: '指令数据' },
+          { field: 'content', title: '指令数据', minWidth: 200 },
           {
             width: 220,
             title: '校对人',
@@ -610,6 +612,7 @@ export default {
           {
             field: 'satelliteName',
             title: '卫星名',
+            width: 110,
             filters: this.satelliteNames,
             // filters: [{ data: '' }],
             // filterMethod: ({ option, row }) => {
@@ -625,6 +628,7 @@ export default {
           {
             field: 'operateType',
             title: '操作类型',
+            width: 100,
             filters: [
               { label: '添加', value: 1 },
               { label: '编辑', value: 2 },
@@ -638,6 +642,7 @@ export default {
           {
             field: 'groupInfo',
             title: '指令分组',
+            width: 100,
             filters: [{ data: '' }],
             filterMethod: ({ option, row }) => {
               const groupInfo = this.idGroupMaps[row.groupId]
@@ -652,22 +657,16 @@ export default {
           {
             field: 'code',
             title: '指令代号',
+            width: 100,
             sortable: true,
             slots: {
               default: 'code',
             },
           },
           {
-            field: 'fileCode',
-            title: '星上代号',
-            sortable: true,
-            slots: {
-              default: 'fileCode',
-            },
-          },
-          {
             field: 'type',
             title: '指令类型',
+            width: 100,
             slots: {
               default: 'insType',
             },
@@ -679,10 +678,11 @@ export default {
             ],
           },
           { field: 'name', title: '指令名称' },
-          { field: 'content', title: '指令数据', width: 150 },
+          { field: 'content', title: '指令数据', minWidth: 200 },
           {
             field: 'insStatus',
             title: '校审状态',
+            width: 100,
             filters: [
               { label: '校验中', value: 1 },
               { label: '校验失败', value: 2 },
