@@ -1,7 +1,11 @@
 <template>
   <div>
     <!-- 保存为快速序列Dialog   -->
-    <el-dialog title="快速序列" :visible.sync="editDialog.isVisible">
+    <el-dialog
+      title="快速序列"
+      :visible.sync="editDialog.isVisible"
+      v-if="editDialog.isVisible"
+    >
       <el-form label-width="80px">
         <el-form-item label="下载模板">
           <template #default>
@@ -196,12 +200,40 @@ export default {
      */
     restUpload() {
       this.uploadList = []
+      this.sequenceList = {
+        dataList: [],
+      }
     },
     /**
      * 保存快速序列事件
      */
     async saveInsSequence() {
       this.saveLoading = true
+      let html = ''
+      const pattern = /[\u4E00-\u9FFF\u3400-\u4DFF]+/
+      this.sequenceList.dataList.forEach((item) => {
+        item.seqList.forEach((i) => {
+          if (pattern.test(i.insContent)) {
+            html += `<b>${item.groupName} - ${i.insName}: </b> 指令数据不允许输入汉字 </br>`
+          }
+
+          if (i.insType == '间接指令' && i.insContent.length > 8) {
+            html += `<b>${item.groupName} - ${i.insName}: </b> 指令数据长度超8位 </br>`
+          }
+        })
+      })
+
+      if (html) {
+        this.$notify({
+          customClass: 'saveInsSequenceWarning',
+          title: '存在数据错误',
+          type: 'warning',
+          duration: 1000 * 10,
+          dangerouslyUseHTMLString: true,
+          message: html,
+        })
+        return
+      }
       let promise = await UserSequenceModel.batchSave(this.sequenceList)
       if (promise.data.status) {
         this.$toastUtil.showMessage('保存成功!', 'success')
@@ -236,9 +268,23 @@ export default {
         }
       },
     },
+    'editDialog.isVisible'() {
+      if (!this.editDialog.isVisible) {
+        this.restUpload()
+      }
+    },
   },
 }
 </script>
+
+<style lang="scss">
+.saveInsSequenceWarning {
+  width: 400px !important;
+  b {
+    font-weight: bold;
+  }
+}
+</style>
 
 <style rel="stylesheet/scss" lang="scss" scoped>
 :deep(.el-upload-dragger) {
