@@ -80,8 +80,8 @@ export default {
   },
   data() {
     return {
-      // tabs: ['参数规则', '故障预案', '指令规则', '校审中心'],
-      tabs: ['参数规则', '校审中心'],
+      tabs: ['参数规则', '故障预案', '指令规则', '校审中心'], // #临时修改
+      // tabs: ['参数规则', '校审中心'],
       names: [
         { label: '待处理的', value: 1 },
         { label: '我收到的', value: 2 },
@@ -145,6 +145,11 @@ export default {
         preJudge.type = 201
         preJudge.satelliteId = this.satellite.id
         flowMainData['201'] = preJudge
+        // 临时新增
+        preJudge.handleConfig.config = {
+          open: false,
+          content: [],
+        }
       } else if (this.activeTab === '指令规则') {
         // 默认 公有-间接指令
         let postJudge = createTemplate()

@@ -239,6 +239,11 @@ export default {
       })
     },
     async saveConfig() {
+      // #临时修改
+      if (this.activeTab !== '参数规则') {
+        this.$message.warning('功能测试中，暂不支持保存！')
+        return
+      }
       this.loading = true
       let flow = Object.values(this.flowMainData)
       let promise = await WatchRule.saveOrUpdateList(flow)

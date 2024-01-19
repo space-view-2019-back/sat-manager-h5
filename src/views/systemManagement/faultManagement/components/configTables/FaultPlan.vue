@@ -115,7 +115,7 @@
           <el-popconfirm title="是否确认删除？" @confirm="delRow(row)">
             <el-button slot="reference" type="text" class="del-btn">删除</el-button>
           </el-popconfirm>
-          <el-popconfirm title="是否确认删除？" @confirm="changeStatus(row)">
+          <el-popconfirm title="是否确认禁用？" @confirm="changeStatus(row)">
             <el-button slot="reference" type="text">禁用</el-button>
           </el-popconfirm>
         </template>
@@ -149,7 +149,7 @@ export default {
       loading: false,
       tablePage: {
         current: 1,
-        size: 10,
+        size: 20,
         total: 0,
         pageSizes: [10, 20, 30],
       },
@@ -167,7 +167,7 @@ export default {
     },
   },
   mounted() {
-    this.handlePageChange({ currentPage: 1, pageSize: 10 })
+    this.handlePageChange({ currentPage: 1, pageSize: 20 })
   },
   watch: {
     filterText(value) {
@@ -183,7 +183,7 @@ export default {
         return {
           id: 10001 + index,
           code: 'E101',
-          name: '能源安全异常',
+          name: '模拟数据！！！',
           assoComponent: '关联部件',
           description: '请输入故障描述',
           level: Math.floor(Math.random() * 4) + 1,
