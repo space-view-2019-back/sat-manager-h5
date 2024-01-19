@@ -53,7 +53,7 @@
           <template #code="{ row }">
             <div class="font-color-green">
               <div>{{ row.code }}</div>
-              <div>({{ row.fileCode }})</div>
+              <div>{{ row.fileCode ? `(${row.fileCode})` : '' }}</div>
             </div>
           </template>
           <!-- 星上代号 -->
