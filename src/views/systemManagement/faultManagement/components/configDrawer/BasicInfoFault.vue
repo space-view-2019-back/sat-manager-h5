@@ -243,7 +243,7 @@ export default {
         this.ruleForm.verifyList = this.preJudge.verifyList
       } else if (key === 'applyList') {
         this.ruleForm.applyList = this.preJudge.applyList
-      } else if (key === 'relatedSystem') {
+      } else if (key === 'relatedSystem' && this.preJudge.errorInfo.relatedSystem) {
         this.relatedSystemArr = this.preJudge.errorInfo.relatedSystem.split(',')
       } else if (this.preJudge.errorInfo.hasOwnProperty(key)) {
         this.ruleForm[key] = this.preJudge.errorInfo[key]

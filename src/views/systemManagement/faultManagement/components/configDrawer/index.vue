@@ -136,6 +136,7 @@ export default {
       drawerVisible: false,
       loading: false,
       description: '',
+      flowMainDataBackup: null,
     }
   },
   computed: {
@@ -182,8 +183,11 @@ export default {
   // created() {},
   mounted() {
     this.$EventBus.$on('showApplication', (isOpen) => {
-      // 获取规则列表
-      isOpen && this.getRuleTypeList()
+      if (isOpen) {
+        // 获取规则列表
+        this.getRuleTypeList()
+        this.flowMainDataBackup = JSON.stringify(this.flowMainData)
+      }
       this.drawerVisible = isOpen
       store.commit('faultManagement/SET_DRAWER_VISIBLE', isOpen)
     })
@@ -203,28 +207,43 @@ export default {
       }
     },
     handleClose(done) {
-      if (this.readonly) {
+      if (
+        this.readonly ||
+        JSON.stringify(this.flowMainData) === this.flowMainDataBackup
+      ) {
         this.drawerVisible = false
+        this.flowMainDataBackup = null
         store.commit('faultManagement/SET_DRAWER_VISIBLE', false)
         return
       }
       this.$confirm('确认关闭？').then(() => {
         done()
+        this.flowMainDataBackup = null
         store.commit('faultManagement/SET_DRAWER_VISIBLE', false)
       })
     },
     drawerBefore() {
-      if (this.readonly) {
+      if (
+        this.readonly ||
+        JSON.stringify(this.flowMainData) === this.flowMainDataBackup
+      ) {
         this.drawerVisible = false
+        this.flowMainDataBackup = null
         store.commit('faultManagement/SET_DRAWER_VISIBLE', false)
         return
       }
       this.$confirm('确认关闭？').then(() => {
         this.drawerVisible = false
+        this.flowMainDataBackup = null
         store.commit('faultManagement/SET_DRAWER_VISIBLE', false)
       })
     },
     async saveConfig() {
+      // #临时修改
+      if (this.activeTab !== '参数规则') {
+        this.$message.warning('功能测试中，暂不支持保存！')
+        return
+      }
       this.loading = true
       let flow = Object.values(this.flowMainData)
       let promise = await WatchRule.saveOrUpdateList(flow)

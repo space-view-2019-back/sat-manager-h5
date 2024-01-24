@@ -318,10 +318,14 @@ export default {
      * 验证公式是否包含
      */
     validFormulaInfo(formulaInfo, typeId) {
-      if (!typeId) {
+      // 故障预案201 和指令规则21-42 先不校验 #临时修改
+      if ([201, 21, 22, 31, 32, 41, 42].includes(this.judge.type)) {
+        return true
+      } else if (!typeId) {
         this.$message.error('公式生成失败，请先设置规则参数')
         return
       }
+      /*********************/
 
       let findTypeId = false
       function check(array) {

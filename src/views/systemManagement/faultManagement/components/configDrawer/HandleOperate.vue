@@ -149,9 +149,10 @@ export default {
   },
   created() {
     if (this.activeTab === '故障预案') {
-      // this.ruleForm = this.judge.handleConfig
-      // this.faultInsConfig = [] || this.mockData.condition.operate.config.content
-      // this.faultInsConfigBackup = cloneDeep(this.faultInsConfig)
+      // #临时修改
+      this.ruleForm = this.judge.handleConfig
+      this.faultInsConfig = [] || this.mockData.condition.operate.config.content
+      this.faultInsConfigBackup = cloneDeep(this.faultInsConfig)
     } else {
       this.ruleForm = this.judge.handleConfig
     }
@@ -165,8 +166,7 @@ export default {
   },
   methods: {
     updateVuexData(config) {
-      let mockData = this.$store.state.faultManagement.mockData
-      mockData.condition.operate.config.content = config
+      this.judge.handleConfig.config.content = config
       this.faultInsConfig = config
     },
     /**

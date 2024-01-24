@@ -73,7 +73,7 @@
       <vxe-column title="更新时间" field="updateTime" min-width="165" align="center"/>
       <vxe-column title="操作" min-width="125" align="center">
         <template #default="{ row }">
-          <el-button type="text" @click="openHandleDialog(row)">处理</el-button>
+          <el-button type="text" @click="openHandleDialog(row)" v-if="auth('edit', $route, satellite)">处理</el-button>
           <el-button type="text" @click="openDetailDialog(row)">详情</el-button>
         </template>
       </vxe-column>
@@ -98,8 +98,10 @@ import enums from '../enums/enums'
 import TaskDataModel from '@/api/sat-basic/TaskDataModel'
 import { cloneDeep } from 'lodash'
 import threadUtil from '@/utils/threadUtil'
+import authMixin from '@/mixins/authMixin'
 
 export default {
+  mixins: [authMixin],
   props: {
     headerHeight: {
       type: Number,

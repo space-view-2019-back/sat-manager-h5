@@ -153,7 +153,7 @@ export default {
       },
       tablePage: {
         current: 1,
-        size: 10,
+        size: 20,
         total: 0,
         pageSizes: [10, 20, 30],
       },
@@ -169,7 +169,7 @@ export default {
     },
   },
   mounted() {
-    this.handlePageChange({ currentPage: 1, pageSize: 10 })
+    this.handlePageChange({ currentPage: 1, pageSize: 20 })
   },
   watch: {
     filterText(value) {
@@ -188,7 +188,7 @@ export default {
           ruleType: Math.random() > 0.5 ? 1 : 2,
           type: Math.floor(Math.random() * 4) + 1,
           associativeIns: 'A001-OBC主开备关',
-          name: '动量轮X的故障判读规则',
+          name: '模拟数据！！！',
           description: '规则描述',
           status: Math.floor(Math.random() * 4) + 1,
           verify: ['1001', '1002'],
