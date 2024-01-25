@@ -1,6 +1,7 @@
 <template>
   <el-dialog
     :visible.sync="isVisible"
+    v-if="isVisible"
     title="选择导出设置"
     width="50%">
     <el-form label-position="top" label-width="80px">
