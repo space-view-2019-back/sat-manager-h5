@@ -56,7 +56,7 @@
             v-model="search.paramTypes"
             collapse-tags
             multiple
-            style="width: 185px"
+            style="min-width: 100px"
           >
             <el-option :key="2" label="实时(随路+测控)" :value="1" />
             <el-option :key="3" label="延时(随路+测控)" :value="2" />

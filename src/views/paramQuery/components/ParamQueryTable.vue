@@ -299,7 +299,7 @@ export default {
       return function (rowData, paramId) {
         let paramData = rowData[paramId]
         if (!paramData) {
-          return ''
+          return '-'
         }
 
         let paraValue = ''
@@ -335,7 +335,7 @@ export default {
         if (errorFlag) {
           paraValue += `(${errorFlagMap[errorFlag]})`
         }
-        return paraValue
+        return paraValue || '-'
       }
     },
     /**

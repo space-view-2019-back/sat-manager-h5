@@ -71,6 +71,7 @@
       :row-config="{ height: '100' }"
       :data="footData"
       :border="true"
+      align="center"
       :show-header="false"
       :merge-cells="mergeFooter()"
       class="foot-grid"
@@ -308,17 +309,18 @@ export default {
           if (index > 1) {
             return
           }
-          let scrollTimer = ''
+
+          function setScrollLeft(e) {
+            const scrollLeft = e.target?.scrollLeft
+            if (index === 0) {
+              tableBodyS[1].scrollLeft = scrollLeft
+            } else {
+              tableBodyS[0].scrollLeft = scrollLeft
+            }
+          }
+
           body.addEventListener('scroll', (e) => {
-            clearTimeout(scrollTimer)
-            scrollTimer = setTimeout(() => {
-              const scrollLeft = e.target?.scrollLeft
-              if (index === 0) {
-                tableBodyS[1].scrollLeft = scrollLeft
-              } else {
-                tableBodyS[0].scrollLeft = scrollLeft
-              }
-            }, 10)
+            setScrollLeft(e)
           })
         })
       })
@@ -370,6 +372,7 @@ export default {
                 title,
                 field: title,
                 minWidth: 100,
+                align: 'center',
                 slots: { default: 'text' },
               }
             }
