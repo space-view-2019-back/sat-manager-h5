@@ -85,13 +85,20 @@ export default {
       if (promise.data.status) {
         this.groupList = promise.data.info
         store.commit('instructionManagement/SET_GROUP_LIST', this.groupList)
-        if (!this.activeGroupId && this.groupList.length) {
+        if (this.groupList.length === 0) {
+          this.activeGroupId = ''
+          store.commit('instructionManagement/SET_ACTIVE_GROUP_ID', '')
+          return
+        }
+        if (!this.activeGroupId) {
           // 默认激活第一个
           this.activeGroupId = this.groupList[0] && this.groupList[0].id
-          this.$EventBus.$emit('updateInsTable', this.activeGroupId, null, null)
+          store.commit('instructionManagement/SET_ACTIVE_GROUP_ID', this.activeGroupId)
+          this.$EventBus.$emit('updateInsTable', this.activeGroupId)
         } else {
-          // 置空表格
-          this.$EventBus.$emit('updateInsTable')
+          // 激活之前选中的分组
+          store.commit('instructionManagement/SET_ACTIVE_GROUP_ID', this.activeGroupId)
+          this.$EventBus.$emit('updateInsTable', null)
         }
       }
     },
@@ -100,7 +107,8 @@ export default {
      */
     activeGroup(groupId) {
       this.activeGroupId = groupId
-      this.$EventBus.$emit('updateInsTable', groupId, null, null)
+      store.commit('instructionManagement/SET_ACTIVE_GROUP_ID', groupId)
+      this.$EventBus.$emit('updateInsTable', groupId)
     },
   },
   computed: {
@@ -130,21 +138,21 @@ export default {
       if (mode === 'saveOrUpdate') {
         await this.getGroupList(satId)
       } else if (mode === 'remove') {
-        // 删除分组
-        let currentGroupIndex = this.groupList.findIndex((e) => e.id === groupId)
-        if (currentGroupIndex === 0) {
-          // 删除第1个，激活后一个
-          this.activeGroupId = this.groupList[1]?.id
-        } else {
-          // 删除前2-n个，激活前一个
-          this.activeGroupId = this.groupList[currentGroupIndex - 1]?.id
+        if (this.activeGroupId === groupId) {
+          // 删除的是当前组，切换到前一个或后一个
+          let currentGroupIndex = this.groupList.findIndex((e) => e.id === groupId)
+          if (currentGroupIndex === 0) {
+            // 删除第1个，激活后一个
+            this.activeGroupId = this.groupList[1]?.id
+          } else {
+            // 删除前2-n个，激活前一个
+            this.activeGroupId = this.groupList[currentGroupIndex - 1]?.id
+          }
         }
         await this.getGroupList(satId)
-        this.activeGroup(this.activeGroupId)
       } else if (mode === 'batchAddIns') {
         // 批量添加指令
         await this.getGroupList(satId)
-        this.activeGroup(this.activeGroupId)
       }
     })
     this.$EventBus.$on('updateGroupByAddIns', async (groupId) => {

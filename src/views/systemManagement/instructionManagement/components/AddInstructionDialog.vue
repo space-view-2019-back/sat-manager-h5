@@ -282,7 +282,6 @@ export default {
           },
         ],
       },
-      activeGroupId: '',
       excelInfo: {
         dataList: [],
         satelliteId: '',
@@ -299,9 +298,6 @@ export default {
       this.form.applyInfoMap = (list['3'] || []).map((e) => e.id)
       this.form.groupId = this.activeGroupId
       this.visible = true
-    })
-    this.$EventBus.$on('updateInsTable', (groupId) => {
-      this.activeGroupId = groupId
     })
   },
   methods: {
@@ -489,6 +485,7 @@ export default {
       idUserMaps: (state) => state.instructionManagement.idUserMaps,
       groupList: (state) => state.instructionManagement.groupList,
       satellite: (state) => state.commonState.satellite,
+      activeGroupId: (state) => state.instructionManagement.activeGroupId,
     }),
     showGroups() {
       return this.form.addType === 'batch' && Object.keys(this.groupMaps || {}).length > 0

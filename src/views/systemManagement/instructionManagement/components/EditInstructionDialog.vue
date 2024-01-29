@@ -197,7 +197,7 @@ export default {
         if (promise.data.status) {
           this.$message.success('修改成功')
           this.visible = false
-          this.$EventBus.$emit('updateInsTable', null, 'keepGroupId')
+          this.$EventBus.$emit('updateInsTable')
           this.$EventBus.$emit('updateCheckOrApproveCount')
         }
       })
@@ -212,7 +212,7 @@ export default {
       if (promise.data.status) {
         this.$message.success('删除成功')
         this.visible = false
-        this.$EventBus.$emit('updateInsTable', null, 'keepGroupId')
+        this.$EventBus.$emit('updateInsTable', null)
         this.$EventBus.$emit('updateCheckOrApproveCount')
       }
     },
