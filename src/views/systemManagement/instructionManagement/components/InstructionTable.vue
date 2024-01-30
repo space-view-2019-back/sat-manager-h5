@@ -63,8 +63,7 @@ export default {
   },
   data() {
     return {
-      idBackup: '',
-      options: null,
+      options: {},
       gridOptions: {
         loading: false,
         stripe: true,
@@ -194,7 +193,7 @@ export default {
       this.$set(row, 'statusLoading', false)
       if (promise.data.status) {
         this.$message.success(`${row.isDisable ? '启用' : '禁用'}成功`)
-        await this.getInsListByGroupId(this.idBackup, this.options)
+        await this.getInsListByGroupId(this.activeGroupId, this.options)
         this.$EventBus.$emit('updateCheckOrApproveCount')
       }
     },
@@ -203,13 +202,29 @@ export default {
      */
     async getInsListByGroupId(id, options) {
       this.gridOptions.loading = true
-      const promise = await InstructionGroupModel.getInsList({
-        groupIdList: [id],
-        ...options,
-      })
+      let params
+      if (options?.isCrossGroup) {
+        // 后端查询
+        params = {
+          type: options.type,
+          insData: options.insData,
+          satelliteId: this.satellite.id,
+        }
+      } else {
+        params = {
+          type: options?.type,
+          groupIdList: [id],
+          satelliteId: this.satellite.id,
+        }
+      }
+      const promise = await InstructionGroupModel.getInsList(params)
       if (promise.data.status) {
         this.tableList = promise.data.info
-        this.filterTableList()
+        if (options?.isCrossGroup) {
+          this.$refs.xGridRef.reloadData(this.tableList)
+        } else {
+          this.filterTableList()
+        }
       }
       this.gridOptions.loading = false
     },
@@ -217,18 +232,24 @@ export default {
      * 过滤表格
      */
     filterTableList() {
-      if (this.keyWords) {
+      const { insData, type } = this.options
+      let filterTableList = []
+      if (insData && insData.trim()) {
         const keys = ['code', 'fileCode', 'name', 'content']
-        let filterTableList = this.tableList.filter((e) => {
+        filterTableList = this.tableList.filter((e) => {
           return keys.find((k) => {
-            if (typeof e[k] === 'string' && e[k].includes(this.keyWords)) {
+            if (typeof e[k] === 'string' && e[k].includes(insData)) {
               return true
             }
           })
         })
-        this.$refs.xGridRef.reloadData(filterTableList)
       } else {
-        this.$refs.xGridRef.reloadData(this.tableList)
+        filterTableList = this.tableList
+      }
+      if (type) {
+        this.$refs.xGridRef?.reloadData(filterTableList.filter((e) => e.type === type))
+      } else {
+        this.$refs.xGridRef?.reloadData(filterTableList)
       }
       this.$refs.xGridRef?.scrollTo(0, 0)
     },
@@ -240,6 +261,7 @@ export default {
     },
     ...mapState({
       satellite: (state) => state.commonState.satellite,
+      activeGroupId: (state) => state.instructionManagement.activeGroupId,
     }),
   },
   mounted() {
@@ -256,25 +278,26 @@ export default {
       this.$EventBus.$emit('setLoading', 'delInsLoading', false)
       if (promise.data.status) {
         this.$message.success('删除成功')
-        await this.getInsListByGroupId(this.idBackup, this.options)
+        await this.getInsListByGroupId(this.activeGroupId, this.options)
         this.$EventBus.$emit('updateCheckOrApproveCount')
       }
     })
-    this.$EventBus.$on('updateInsTable', async (id, flag, options) => {
-      if (flag === 'keepGroupId') {
-        // 如果标记groupId不变，则不修改GroupId
-        id = this.idBackup
+    this.$EventBus.$on('updateInsTable', async (id, options) => {
+      // 跨组查询
+      if (options?.isCrossGroup) {
+        await this.getInsListByGroupId(id, options)
+        this.options = options
+        return
       }
-      if (!id) {
+      if (!this.activeGroupId) {
         this.$refs.xGridRef?.reloadData([])
         return
       }
       options && (this.options = options)
-      await this.getInsListByGroupId(id, options || this.options)
-      this.idBackup = id
+      await this.getInsListByGroupId(id || this.activeGroupId, options || this.options)
     })
-    this.$EventBus.$on('filterInsTable', async (keyWords) => {
-      this.keyWords = keyWords.trim()
+    this.$EventBus.$on('filterInsTable', async (options) => {
+      options && (this.options = options)
       if (!this.tableList.length) return
       this.filterTableList()
     })

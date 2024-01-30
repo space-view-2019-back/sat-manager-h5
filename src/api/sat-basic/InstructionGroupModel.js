@@ -28,6 +28,12 @@ export default {
   },
   /**
    * 根据指令分组获取指令列表
+   * @param {data} {
+   *  type, // 分组类型
+   *  insData, // 过滤字段
+   *  groupIdList, // 分组列表可选
+   *  satelliteId, // 卫星id
+   * }
    */
   getInsList(data) {
     return axios.postJson(`${BaseUrl}/sat-basic/instruction/getList`, data)

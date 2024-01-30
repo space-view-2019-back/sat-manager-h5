@@ -5,6 +5,12 @@
     </div>
     <div class="instruction-management__condition-container">
       <el-form :inline="true">
+        <el-form-item label="跨组查询:">
+          <el-checkbox
+            v-model="condition.isCrossGroup"
+            @change="changeCrossGroupStatus"
+          ></el-checkbox>
+        </el-form-item>
         <!-- 模板选择 -->
         <el-form-item label="指令类型:">
           <el-select
@@ -26,7 +32,7 @@
             size="small"
             type="text"
             placeholder="请输入指令代号/文件代号/指令名称/指令数据"
-            v-model="condition.keyWords"
+            v-model="condition.insData"
             @input="filterByKeyWords"
             suffix-icon="el-icon-search"
             class="time-duration-input"
@@ -101,8 +107,9 @@ export default {
     return {
       options: [],
       condition: {
+        isCrossGroup: false, // 是否跨组
         type: null,
-        keyWords: '',
+        insData: '',
       },
       loading: false,
       timer: null,
@@ -114,21 +121,42 @@ export default {
   },
   methods: {
     /**
+     * 修改跨组状态
+     */
+    changeCrossGroupStatus() {
+      this.$EventBus.$emit('updateInsTable', null, {
+        ...this.condition,
+      })
+    },
+    /**
      * 切换指令类型
      */
-    changeType(type) {
-      this.$EventBus.$emit('updateInsTable', null, 'keepGroupId', {
-        type,
-      })
+    changeType() {
+      this.updateInsTable()
     },
     /**
      * 文字前端过滤
      */
-    filterByKeyWords(keyWords) {
+    filterByKeyWords() {
       this.timer && clearTimeout(this.timer)
       this.timer = setTimeout(() => {
-        this.$EventBus.$emit('filterInsTable', keyWords)
+        this.updateInsTable()
       }, 200)
+    },
+    // 前端或后端更新数据
+    updateInsTable() {
+      const { isCrossGroup } = this.condition
+      if (isCrossGroup) {
+        // 后端更新
+        this.$EventBus.$emit('updateInsTable', null, {
+          ...this.condition,
+        })
+      } else {
+        // 前端更新
+        this.$EventBus.$emit('filterInsTable', {
+          ...this.condition,
+        })
+      }
     },
     /**
      * 处理指令
@@ -227,7 +255,7 @@ export default {
   align-items: center;
   border: 1px solid #ebeef5;
   background-color: #fff;
-  height: 55px;
+  height: 75px;
   .instruction-management-bar__label-container {
     background-color: #f8f8f8;
     height: 100%;

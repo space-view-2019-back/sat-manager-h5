@@ -76,7 +76,7 @@ export default {
   methods: {
     // 获取pager-header的高度
     onPageHeaderHeightChange(height) {
-      this.defaultPageHeight = height + 162
+      this.defaultPageHeight = height + 182
     },
   },
   computed: {
