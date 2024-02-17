@@ -7,14 +7,20 @@
             <vc-viewer :shouldAnimate="true" @ready="ready">
               <!--加载天地图图层-->
               <vc-layer-imagery>
-                <vc-provider-imagery-tianditu :token="tk" mapStyle="img_c"></vc-provider-imagery-tianditu>
+                <vc-provider-imagery-tianditu
+                  :token="tk"
+                  mapStyle="img_c"
+                ></vc-provider-imagery-tianditu>
               </vc-layer-imagery>
               <vc-layer-imagery ref="layerText">
-                <vc-provider-imagery-tianditu :token="tk" mapStyle="cia_c"></vc-provider-imagery-tianditu>
+                <vc-provider-imagery-tianditu
+                  :token="tk"
+                  mapStyle="cia_c"
+                ></vc-provider-imagery-tianditu>
               </vc-layer-imagery>
               <vc-datasource-czml
                 v-if="czml"
-                :czml=czml
+                :czml="czml"
                 @click="clicked"
                 @ready="subReady"
               ></vc-datasource-czml>
@@ -56,20 +62,20 @@ import Information from './components/Information'
 import FollowTable from './components/FollowTable'
 import RealTable from './components/RealTable'
 import RealTimeData from './components/RealTimeData'
-import TleModel from 'api/sat-basic/TleModel'
+import TleModel from 'api/sat-space-dynamics/CesiumModel'
 import SubscribeModel from 'api/sat-basic/SubscribeModel'
 import { isArray } from 'xe-utils'
 
 export default {
-  data () {
+  data() {
     const example1 = {
-      content: '准备起飞了'
+      content: '准备起飞了',
     }
     const example2 = {
-      content: '起飞完毕了'
+      content: '起飞完毕了',
     }
     const example3 = {
-      content: '降落了'
+      content: '降落了',
     }
     const items = [example1, example2, example3]
     return {
@@ -77,52 +83,54 @@ export default {
       czml: null,
       show: true,
       tk: '436ce7e50d27eede2f2929307e6b33c0',
-      satelliteIds: []
+      satelliteIds: [],
     }
   },
-  created () {
+  created() {
     this.getData()
   },
   methods: {
     // 获取用户订阅的卫星
-    async getData () {
+    async getData() {
       const res = await SubscribeModel.subscribableSatList()
-      const { data: { info } } = res
+      const {
+        data: { info },
+      } = res
       const arr = []
-      if(!isArray(info)) return
-      info.forEach(v => {
+      if (!isArray(info)) return
+      info.forEach((v) => {
         arr.push(v.id)
       })
       this.satelliteIds = arr
       await this.getCzmlData()
     },
-    getItem (row) {
+    getItem(row) {
       this.$refs.positionTable?.setCurrent(row)
     },
-    async getCzmlData () {
+    async getCzmlData() {
       const satelliteIds = this.satelliteIds
       let res = await TleModel.getCzmlByCondition(satelliteIds)
       const { data } = res
       this.czml = data
     },
-    ready (cesiumInstance) {
+    ready(cesiumInstance) {
       const { viewer } = cesiumInstance
       viewer.scene.globe.depthTestAgainstTerrain = true
       viewer.scene.globe.enableLighting = true
     },
-    subReady (e) {
+    subReady(e) {
       console.log(e)
     },
-    clicked (e) {
+    clicked(e) {
       console.log(e)
-    }
+    },
   },
   components: {
     Information,
     FollowTable,
     RealTable,
-    RealTimeData
-  }
+    RealTimeData,
+  },
 }
 </script>
 
@@ -132,7 +140,7 @@ export default {
     margin-top: 6px;
   }
   .cesium-viewer-bottom {
-    display: none!important;
+    display: none !important;
   }
 
   .home-item {
@@ -142,7 +150,7 @@ export default {
       display: block;
       height: 28px;
       line-height: 28px;
-      background-color: #FFFFFF;
+      background-color: #ffffff;
       padding: 0 5px;
       font-size: 14px;
       font-weight: bold;
@@ -150,11 +158,12 @@ export default {
 
     .info-col-main {
       padding: 0 10px;
-      background-color: #FFFFFF;
+      background-color: #ffffff;
       height: calc(100% - 28px);
     }
 
-    .el-row, .el-col {
+    .el-row,
+    .el-col {
       height: 100%;
       overflow: hidden;
       //background-color: #FFFFFF;

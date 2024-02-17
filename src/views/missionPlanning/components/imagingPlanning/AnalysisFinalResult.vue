@@ -1,47 +1,49 @@
 <!-- 初步分析页 -->
 <template>
-  <div class="analysis-final-result"
-       v-loading="loading.conflictLoading"
-       element-loading-text="正在进行任务冲突检测..."
-       element-loading-spinner="el-icon-loading"
-       element-loading-background="rgba(255, 255, 255, 0.9)">
+  <div
+    class="analysis-final-result"
+    v-loading="loading.conflictLoading"
+    element-loading-text="正在进行任务冲突检测..."
+    element-loading-spinner="el-icon-loading"
+    element-loading-background="rgba(255, 255, 255, 0.9)"
+  >
     <!-- 当前已选中条目 -->
     <select-table-header class="select-tips">
       <template v-slot:content>
         <span>
-          当前选中了<span class="color">{{ table.selectedNum }}</span>项
+          当前选中了
+          <span class="color">{{ table.selectedNum }}</span>
+          项
         </span>
 
-        <div style="display: flex;align-items: center">
-          <div style="width: 10px;height: 10px;background: #FFA2A2;margin-right: 5px"/>
+        <div style="display: flex; align-items: center">
+          <div
+            style="width: 10px; height: 10px; background: #ffa2a2; margin-right: 5px"
+          />
           <div style="margin-right: 10px">存在冲突任务</div>
-          <div style="width: 10px;height: 10px;background: #8FBC8F;margin-left: 10px;margin-right: 5px"/>
+          <div
+            style="
+              width: 10px;
+              height: 10px;
+              background: #8fbc8f;
+              margin-left: 10px;
+              margin-right: 5px;
+            "
+          />
           <div style="margin-right: 10px">完成设置任务</div>
         </div>
 
         <span class="tips-buttons">
-          <el-button
-            class="tips-button"
-            type="text"
-            @click="stepBack()">
+          <el-button class="tips-button" type="text" @click="stepBack()">
             返回上步
           </el-button>
-          <el-button
-            class="tips-button"
-            type="text"
-            @click="removeResultBatch()">
+          <el-button class="tips-button" type="text" @click="removeResultBatch()">
             清除结果
           </el-button>
-          <el-button
-            class="tips-button"
-            type="text"
-            @click="showTaskPlanningDialog()">
+          <el-button class="tips-button" type="text" @click="showTaskPlanningDialog()">
             插入数传
           </el-button>
-          <el-button
-            class="tips-button"
-            type="text"
-            @click="saveResultBatch()">
+          <el-button class="tips-button" type="text" @click="saveResultBatch()">
             添加任务
           </el-button>
         </span>
@@ -61,10 +63,12 @@
       @cell-mouse-leave="onCellMouseLeave"
       :highlightCurrentRow="false"
       keep-source
-      :checkboxConfig="{checkField:getRowKey}"
-      stripe beautify-table
+      :checkboxConfig="{ checkField: getRowKey }"
+      stripe
+      beautify-table
       :row-class-name="markTask"
-      :edit-config="{trigger: 'click', mode: 'cell'}">
+      :edit-config="{ trigger: 'click', mode: 'cell' }"
+    >
       <ux-table-column width="35" type="expand">
         <template v-slot:content="{ row }">
           <template>
@@ -72,40 +76,57 @@
             <div
               class="associated-tasks-block"
               v-for="task in row.associatedTasks"
-              :key="task.key">
-              <div class="item"><span>类型：</span>{{ task.type }}</div>
-              <div class="item"><span>名称：</span>{{ task.name }}</div>
-              <div class="item"><span>开始时间：</span>{{ task.visibleDetail.startTime }}</div>
-              <div class="item"><span>结束时间：</span>{{ task.visibleDetail.endTime }}</div>
-              <div class="item"><span>时长：</span>{{ task.visibleDetail.duration }}秒</div>
+              :key="task.key"
+            >
+              <div class="item">
+                <span>类型：</span>
+                {{ task.type }}
+              </div>
+              <div class="item">
+                <span>名称：</span>
+                {{ task.name }}
+              </div>
+              <div class="item">
+                <span>开始时间：</span>
+                {{ task.visibleDetail.startTime }}
+              </div>
+              <div class="item">
+                <span>结束时间：</span>
+                {{ task.visibleDetail.endTime }}
+              </div>
+              <div class="item">
+                <span>时长：</span>
+                {{ task.visibleDetail.duration }}秒
+              </div>
             </div>
           </template>
         </template>
       </ux-table-column>
-      <ux-table-column align="center" type="checkbox" width="35"/>
-      <ux-table-column align="center" type="index" title="序号" width="45"/>
-      <ux-table-column align="center" field="type" title="类型" min-width="65"/>
-      <ux-table-column align="center" field="name" title="目标名称" min-width="100"/>
+      <ux-table-column align="center" type="checkbox" width="35" />
+      <ux-table-column align="center" type="index" title="序号" width="45" />
+      <ux-table-column align="center" field="type" title="类型" min-width="65" />
+      <ux-table-column align="center" field="name" title="目标名称" min-width="100" />
       <ux-table-column
         align="center"
         title="预计开始时间"
         width="160"
-        :edit-render="{autofocus: '.el-input__inner'}">
+        :edit-render="{ autofocus: '.el-input__inner' }"
+      >
         <template v-slot="{ row }">
           <div class="result-time">
             <span>{{ row.visibleDetail.startTime }}</span>
             <el-input-number
-              v-if="row.type!=='数传任务'"
+              v-if="row.type !== '数传任务'"
               size="small"
               v-model="row.timeCounter"
               controls-position="right"
               @click.stop.native=""
-              @change="changeResultTime(arguments,'startTime',row)"
+              @change="changeResultTime(arguments, 'startTime', row)"
             />
           </div>
         </template>
-        <template v-slot:edit="{row}">
-          <span v-if="row.type==='数传任务'">
+        <template v-slot:edit="{ row }">
+          <span v-if="row.type === '数传任务'">
             {{ row.visibleDetail.startTime }}
           </span>
           <el-date-picker
@@ -116,7 +137,7 @@
             placeholder="开始时间"
             value-format="yyyy-MM-dd HH:mm:ss"
             :clearable="false"
-            @change="onResultTimeChange($event,'startTime',row)"
+            @change="onResultTimeChange($event, 'startTime', row)"
           />
         </template>
       </ux-table-column>
@@ -124,22 +145,23 @@
         align="center"
         title="预计结束时间"
         width="160"
-        :edit-render="{autofocus: '.el-input__inner'}">
+        :edit-render="{ autofocus: '.el-input__inner' }"
+      >
         <template v-slot="{ row }">
           <div class="result-time">
             <span>{{ row.visibleDetail.endTime }}</span>
             <el-input-number
-              v-if="row.type!=='数传任务'"
+              v-if="row.type !== '数传任务'"
               size="small"
               v-model="row.timeCounter"
               controls-position="right"
               @click.stop.native=""
-              @change="changeResultTime(arguments,'endTime',row)"
+              @change="changeResultTime(arguments, 'endTime', row)"
             />
           </div>
         </template>
-        <template v-slot:edit="{row}">
-          <span v-if="row.type==='数传任务'">
+        <template v-slot:edit="{ row }">
+          <span v-if="row.type === '数传任务'">
             {{ row.visibleDetail.endTime }}
           </span>
           <el-date-picker
@@ -150,50 +172,48 @@
             placeholder="开始时间"
             value-format="yyyy-MM-dd HH:mm:ss"
             :clearable="false"
-            @change="onResultTimeChange($event,'endTime',row)"
+            @change="onResultTimeChange($event, 'endTime', row)"
           />
         </template>
       </ux-table-column>
       <ux-table-column align="center" title="预计时长" min-width="100">
-        <template slot-scope="{row}">
+        <template slot-scope="{ row }">
           {{ `${row.visibleDetail.duration}秒` }}
         </template>
       </ux-table-column>
       <ux-table-column align="center" title="太阳高度角" width="95">
-        <template slot-scope="{row}">
-          {{ row.visibleDetail.pointSolarInfo ? `${row.visibleDetail.pointSolarInfo.altitude}°` : '-' }}
+        <template slot-scope="{ row }">
+          {{
+            row.visibleDetail.pointSolarInfo
+              ? `${row.visibleDetail.pointSolarInfo.altitude}°`
+              : '-'
+          }}
         </template>
       </ux-table-column>
       <ux-table-column align="center" title="侧摆角" width="105">
-        <template slot-scope="{row}">
+        <template slot-scope="{ row }">
           {{ row.yawAngle ? `${row.yawAngle}°` : '-' }}
         </template>
       </ux-table-column>
       <ux-table-column align="center" title="任务间隔" width="75">
-        <template slot-scope="{row}">
+        <template slot-scope="{ row }">
           {{ row.intervalTime ? `${row.intervalTime}分` : '-' }}
         </template>
       </ux-table-column>
       <ux-table-column align="center" title="操作" width="150">
-        <template slot-scope="{row}">
-          <el-button
-            size="mini"
-            type="text"
-            @click="removeResult(row)">
+        <template slot-scope="{ row }">
+          <el-button size="mini" type="text" @click="removeResult(row)">
             删除任务
           </el-button>
-          <el-button
-            size="mini"
-            type="text"
-            @click="showSettingDialog(row)">
+          <el-button size="mini" type="text" @click="showSettingDialog(row)">
             详细设置
           </el-button>
         </template>
       </ux-table-column>
     </ux-grid>
 
-    <task-planning-dialog ref="taskPlanningDialog"/>
-    <imaging-task-setting/>
+    <task-planning-dialog ref="taskPlanningDialog" />
+    <imaging-task-setting />
   </div>
 </template>
 
@@ -204,7 +224,7 @@ import { cloneDeep } from 'lodash'
 import SelectTableHeader from 'components/SelectTableHeader'
 import TaskPlanningDialog from './TaskPlanningDialog'
 import ImagingTaskSetting from '../settingDialog/ImagingTaskSetting'
-import OrekitModel from 'api/sat-orekit/OrekitModel'
+import OrekitModel from 'api/sat-space-dynamics/OrekitModel'
 import TaskPlanModel from 'api/sat-basic/TaskPlanModel'
 import DataTransmissionTaskModel from 'api/sat-basic/DataTransmissionTaskModel'
 import ImagingTaskModel from 'api/sat-basic/ImagingTaskModel'
@@ -215,23 +235,23 @@ export default {
   components: {
     SelectTableHeader,
     TaskPlanningDialog,
-    ImagingTaskSetting
+    ImagingTaskSetting,
   },
-  data () {
+  data() {
     return {
       table: {
         selectedNum: 0,
         height: 100,
-        currentRow: null // 当前正在操作的row
+        currentRow: null, // 当前正在操作的row
       },
       loading: {
         conflictLoading: false,
-        analysisLoadingMap: {}
+        analysisLoadingMap: {},
       },
-      timeCounter: 0 // 计数器，用于单秒变更
+      timeCounter: 0, // 计数器，用于单秒变更
     }
   },
-  mounted () {
+  mounted() {
     this.registerOnEventBus()
     this.getTableHeight()
     /* 默认全选数据 */
@@ -239,42 +259,44 @@ export default {
     /* 检测圈次冲突 */
     this.checkConflictBatch()
   },
-  beforeDestroy () {
+  beforeDestroy() {
     this.clearVisibleAreas()
     this.destroyFromEventBus()
   },
   methods: {
-    onSelectionChange () {
+    onSelectionChange() {
       this.table.selectedNum = this.getSelectedData().length
       /* 选项变更时重绘可见区域 */
       this.repaintVisibleAreas()
     },
-    onCellMouseEnter (row) {
-      row.visibleAreaLeafletIds?.forEach(leafletId => {
+    onCellMouseEnter(row) {
+      row.visibleAreaLeafletIds?.forEach((leafletId) => {
         this.$EventBus.$emit('highlightLayer', leafletId, true)
       })
     },
-    onCellMouseLeave (row) {
-      row.visibleAreaLeafletIds?.forEach(leafletId => {
+    onCellMouseLeave(row) {
+      row.visibleAreaLeafletIds?.forEach((leafletId) => {
         this.$EventBus.$emit('highlightLayer', leafletId, false, {
           stroke: true,
           color: '#FF8F00',
-          opacity: 0.5
+          opacity: 0.5,
         })
       })
     },
-    getSelectedData () {
+    getSelectedData() {
       return this.$refs.finalTable.getCheckboxRecords()
     },
-    removeResult (result) {
+    removeResult(result) {
       /* 用于修复u-table中数据删除后getCheckboxRecords()时被删除数据依旧还在的bug */
-      this.$refs.finalTable.toggleRowSelection([{
-        row: result,
-        selected: false
-      }])
+      this.$refs.finalTable.toggleRowSelection([
+        {
+          row: result,
+          selected: false,
+        },
+      ])
 
       let cloneFinalList = cloneDeep(this.finalList)
-      let index = cloneFinalList.findIndex(e => e.key === result.key)
+      let index = cloneFinalList.findIndex((e) => e.key === result.key)
       if (index === -1) {
         return
       }
@@ -287,11 +309,11 @@ export default {
       /* 数据变更后重绘可见区域图层 */
       this.onSelectionChange()
     },
-    removeResultBatch () {
+    removeResultBatch() {
       let selectedResults = this.getSelectedData()
-      selectedResults.forEach(result => this.removeResult(result))
+      selectedResults.forEach((result) => this.removeResult(result))
     },
-    async saveResultBatch () {
+    async saveResultBatch() {
       let selectedResults = this.getSelectedData()
       if (!selectedResults.length) {
         this.$toastUtil.showErrorMessage('请选择待保存结果！')
@@ -309,8 +331,8 @@ export default {
       /* 数传任务归类入库 */
       let dataTransmissionTaskParams = []
       selectedResults
-        .filter(e => e.type === '数传任务')
-        .forEach(result => {
+        .filter((e) => e.type === '数传任务')
+        .forEach((result) => {
           let taskDetail = result.taskDetail
           let settings = taskDetail?.settings
           let task = {
@@ -321,26 +343,28 @@ export default {
             scheduledStartTime: taskDetail.startTime,
             scheduledEndTime: taskDetail.endTime,
             telemetryPlanId: settings?.telemetryPlanId,
-            imagingTaskIds: result.associatedTasks.map(e => e.key).join(','),
+            imagingTaskIds: result.associatedTasks.map((e) => e.key).join(','),
             minElevation: taskDetail.minElevation,
             maxElevation: taskDetail.maxElevation,
-            codeRate: result.visibleDetail.codeRate
+            codeRate: result.visibleDetail.codeRate,
           }
           dataTransmissionTaskParams.push({
             presetId: taskDetail.id,
-            isNeedInstruction: !!(settings?.instructionTemplate),
+            isNeedInstruction: !!settings?.instructionTemplate,
             instructionTemplate: settings?.instructionTemplate,
             templateOptions: settings?.templateUserOptions,
-            dataTransmissionTask: task
+            dataTransmissionTask: task,
           })
         })
-      let dataTransmissionPromise = await DataTransmissionTaskModel.saveBatch(dataTransmissionTaskParams)
+      let dataTransmissionPromise = await DataTransmissionTaskModel.saveBatch(
+        dataTransmissionTaskParams
+      )
 
       /* 成像任务归类入库 */
       let imagingTaskParams = []
       selectedResults
-        .filter(e => e.type !== '数传任务')
-        .forEach(result => {
+        .filter((e) => e.type !== '数传任务')
+        .forEach((result) => {
           let visibleDetail = result.visibleDetail
           let settings = result.taskDetail?.settings
           let task = {
@@ -354,15 +378,17 @@ export default {
             rollAngle: settings?.taskRow.yawAngle,
             headingAngle: settings?.taskRow.headingAngle,
             pitchAngle: settings?.taskRow.pitchAngle,
-            dataTransmissionTaskIds: result.dataTransmissionTaskIds ? Array.from(result.dataTransmissionTaskIds).join(',') : undefined,
-            demandId: result.demandDetail?.id
+            dataTransmissionTaskIds: result.dataTransmissionTaskIds
+              ? Array.from(result.dataTransmissionTaskIds).join(',')
+              : undefined,
+            demandId: result.demandDetail?.id,
           }
           imagingTaskParams.push({
             presetId: result.key,
-            isNeedInstruction: !!(settings?.instructionTemplate),
+            isNeedInstruction: !!settings?.instructionTemplate,
             instructionTemplate: settings?.instructionTemplate,
             templateOptions: settings?.templateUserOptions,
-            imagingTask: task
+            imagingTask: task,
           })
         })
       let imagingPromise = await ImagingTaskModel.saveBatch(imagingTaskParams)
@@ -374,21 +400,22 @@ export default {
         this.$toastUtil.showSuccessMessage('任务添加失败！')
       }
     },
-    stepBack () {
+    stepBack() {
       this.$EventBus.$emit('changeCurrentStep', -1)
     },
-    getTableHeight () {
+    getTableHeight() {
       this.$nextTick(() => {
-        this.table.height = document.getElementsByClassName('analysis-final-result')[0].offsetHeight - 40
+        this.table.height =
+          document.getElementsByClassName('analysis-final-result')[0].offsetHeight - 40
       })
     },
     /**
      * 清除目标可见区域图层
      */
-    clearVisibleAreas () {
+    clearVisibleAreas() {
       let finalList = cloneDeep(this.finalList)
-      finalList.forEach(result => {
-        result.visibleAreaLeafletIds?.forEach(leafletId => {
+      finalList.forEach((result) => {
+        result.visibleAreaLeafletIds?.forEach((leafletId) => {
           this.$EventBus.$emit('removeLayer', leafletId)
         })
         delete result.visibleAreaLeafletIds
@@ -398,24 +425,24 @@ export default {
     /**
      * 重绘目标可见区域图层
      */
-    repaintVisibleAreas () {
+    repaintVisibleAreas() {
       this.clearVisibleAreas()
       /* 过滤出需要绘制可见区域的数据 */
-      let paintKeys = this.getSelectedData().map(e => e.key)
+      let paintKeys = this.getSelectedData().map((e) => e.key)
       /* 绘制可见区域 */
       this.$EventBus.$emit('paintFinalVisibleAreas', paintKeys)
     },
     /**
      * 检测圈次冲突
      */
-    async checkConflictBatch () {
+    async checkConflictBatch() {
       this.loading.conflictLoading = true
       /* 等待一会儿，等待图层绘制完毕 */
       await this.$threadUtil.sleep(1000)
       /* 封装冲突检测入参 */
       let finalList = cloneDeep(this.finalList)
       let params = []
-      finalList.forEach(result => {
+      finalList.forEach((result) => {
         if (!result.visibleDetail || result.type === '数传任务') {
           return
         }
@@ -425,24 +452,26 @@ export default {
           type: 3,
           satellite: this.satellite.id,
           startTime: result.visibleDetail.startTime,
-          endTime: result.visibleDetail.endTime
+          endTime: result.visibleDetail.endTime,
         })
       })
 
       let promise = await TaskPlanModel.checkConflictBatch(params)
       if (!promise.data.status) {
         this.loading.conflictLoading = false
-        this.$toastUtil.showErrorMessage(`结果任务冲突检测失败！原因：${promise.data.msg}`)
+        this.$toastUtil.showErrorMessage(
+          `结果任务冲突检测失败！原因：${promise.data.msg}`
+        )
       }
 
       let keyConflictResultMap = promise.data.info
-      finalList.forEach(detailedResult => {
+      finalList.forEach((detailedResult) => {
         detailedResult.conflictResult = keyConflictResultMap[detailedResult.key]
       })
       store.commit('imagingPlanning/SET_FINAL_LIST', finalList)
       this.loading.conflictLoading = false
     },
-    markTask (data) {
+    markTask(data) {
       let row = data.row
       let classNames = []
       if (row.type !== '数传任务') {
@@ -456,32 +485,34 @@ export default {
       }
       return classNames.join(' ')
     },
-    showConflictDetail (row) {
+    showConflictDetail(row) {
       this.$refs.conflictDetail.openDialog(row.conflictResult)
     },
     /**
      * 显示数传任务规划页面
      */
-    showTaskPlanningDialog () {
+    showTaskPlanningDialog() {
       let selectedData = this.getSelectedData()
       if (!selectedData.length) {
         this.$toastUtil.showErrorMessage('未选择数传任务对应的成像任务！')
         return
       }
-      this.$refs.taskPlanningDialog.showDialog(selectedData.filter(e => e.type !== '数传任务'))
+      this.$refs.taskPlanningDialog.showDialog(
+        selectedData.filter((e) => e.type !== '数传任务')
+      )
     },
     /**
      * 向finalList某数据之后插入新数据
      * @param data 新插入的数据
      */
-    insertData (data) {
+    insertData(data) {
       let finalList = cloneDeep(this.finalList)
 
       /* 将数传任务关联的成像任务对象中赋值上关联的数传任务id */
       if (data.type === '数传任务') {
-        data.associatedTasks.forEach(task => {
+        data.associatedTasks.forEach((task) => {
           let taskKey = task.key
-          let imagingTask = finalList.find(e => e.key === taskKey)
+          let imagingTask = finalList.find((e) => e.key === taskKey)
           if (imagingTask.dataTransmissionTaskIds) {
             imagingTask.dataTransmissionTaskIds.add(data.taskDetail.id)
           } else {
@@ -497,7 +528,7 @@ export default {
     /**
      * 显示任务设置页面
      */
-    showSettingDialog (row) {
+    showSettingDialog(row) {
       if (row.type === '数传任务') {
         this.$EventBus.$emit('showDataTransmissionSetting', row.taskDetail)
       } else {
@@ -509,40 +540,47 @@ export default {
           yawAngle: row.yawAngle,
           pitchAngle: row.taskDetail?.pitchAngle || '',
           headingAngle: row.taskDetail?.headingAngle || '',
-          settings: row.taskDetail?.settings
+          settings: row.taskDetail?.settings,
         })
       }
     },
     /**
      * 设定数传任务设置
      */
-    onDataTransmissionSettingConfirmed (settings) {
+    onDataTransmissionSettingConfirmed(settings) {
       let { taskRow } = settings
       let finalList = cloneDeep(this.finalList)
       /* 查询对应数传任务 */
-      let task = finalList.find(e => e?.taskDetail?.id === taskRow.id)
+      let task = finalList.find((e) => e?.taskDetail?.id === taskRow.id)
       /* 设置数传任务设置 */
       task.taskDetail.settings = settings
-      task.visibleDetail.startTime = task.taskDetail.startTime = settings.taskRow.startTime
+      task.visibleDetail.startTime = task.taskDetail.startTime =
+        settings.taskRow.startTime
       task.visibleDetail.endTime = task.taskDetail.endTime = settings.taskRow.endTime
       task.visibleDetail.codeRate = task.taskDetail.codeRate = settings.template.codeRate
-      task.visibleDetail.duration = task.taskDetail.duration = dateUtil.duration(settings.taskRow.startTime, settings.taskRow.endTime)
+      task.visibleDetail.duration = task.taskDetail.duration = dateUtil.duration(
+        settings.taskRow.startTime,
+        settings.taskRow.endTime
+      )
       store.commit('imagingPlanning/SET_FINAL_LIST', finalList)
     },
     /**
      * 设定成像任务设置
      */
-    onImagingTaskSettingConfirmed (settings) {
+    onImagingTaskSettingConfirmed(settings) {
       let { taskRow } = settings
       let finalList = cloneDeep(this.finalList)
       /* 查询对应成像任务 */
-      let task = finalList.find(e => e.key === taskRow.key)
+      let task = finalList.find((e) => e.key === taskRow.key)
       /* 设置成像任务设置 */
       task.description = settings.taskRow.description
       task.yawAngle = settings.taskRow.yawAngle
       task.visibleDetail.startTime = settings.taskRow.startTime
       task.visibleDetail.endTime = settings.taskRow.endTime
-      task.visibleDetail.duration = dateUtil.duration(settings.taskRow.startTime, settings.taskRow.endTime)
+      task.visibleDetail.duration = dateUtil.duration(
+        settings.taskRow.startTime,
+        settings.taskRow.endTime
+      )
       task.taskDetail = {
         settings: settings,
         startTime: task.visibleDetail.startTime,
@@ -550,7 +588,7 @@ export default {
         duration: task.visibleDetail.duration,
         yawAngle: settings.taskRow.yawAngle,
         pitchAngle: settings.taskRow.pitchAngle,
-        headingAngle: settings.taskRow.headingAngle
+        headingAngle: settings.taskRow.headingAngle,
       }
       store.commit('imagingPlanning/SET_FINAL_LIST', finalList)
     },
@@ -560,11 +598,14 @@ export default {
      * @param type 改变的是预计开始时间还是预计结束时间，startTime/endTime
      * @param row 触发事件的当前行
      */
-    async onResultTimeChange (newTime, type, row) {
+    async onResultTimeChange(newTime, type, row) {
       const rowKey = row.key
       let finalList = cloneDeep(this.finalList)
-      let task = finalList.find(e => e.key === rowKey)
-      let durationSec = dateUtil.duration(row.visibleDetail.startTime, row.visibleDetail.endTime)
+      let task = finalList.find((e) => e.key === rowKey)
+      let durationSec = dateUtil.duration(
+        row.visibleDetail.startTime,
+        row.visibleDetail.endTime
+      )
       task.visibleDetail.duration = durationSec
       if (durationSec <= 0) {
         this.$toastUtil.showErrorMessage(`任务${row.name}预计任务时长为负！`)
@@ -582,26 +623,21 @@ export default {
       /* 获取新可见数据 */
       const satelliteId = this.satellite.id
       // 生成 satelliteIdTleMap和satelliteIdYawAngleMap
-      let satelliteIdTleMap = {}
-      if (['1', '2'].includes(task.orbit.type.toString())) {
-        if (satelliteId === task.orbit.satelliteId) {
-          satelliteIdTleMap[satelliteId] = task.orbit.data
-        }
-      }
       let satelliteIdYawAngleMap = {}
       satelliteIdYawAngleMap[satelliteId] = task.yawAngle
       let params = {
         satelliteIds: [satelliteId],
-        satelliteIdTleMap: satelliteIdTleMap,
         satelliteIdYawAngleMap: satelliteIdYawAngleMap,
         scheduledStartTime: row.visibleDetail.startTime,
         scheduledEndTime: row.visibleDetail.endTime,
-        intervalSecond: 5
+        intervalSecond: 5,
       }
       // 接口调用
       const promise = await OrekitModel.analyseFovTrack(params)
       if (!promise.data.status) {
-        this.$toastUtil.showErrorMessage(`目标“${task.name}”轨迹分析失败！原因：${promise.data.msg}`)
+        this.$toastUtil.showErrorMessage(
+          `目标“${task.name}”轨迹分析失败！原因：${promise.data.msg}`
+        )
         return
       }
       task.visibleDetail.visibleAreaGeoJson = promise.data.info[satelliteId]
@@ -611,44 +647,52 @@ export default {
     /**
      * 单秒更变任务预计开始时间
      */
-    changeResultTime (args, type, row) {
+    changeResultTime(args, type, row) {
       const newVal = args[0]
       const oldVal = args[1] || 0
       const isIncrease = newVal > oldVal // 是否增加时间
 
       let finalList = cloneDeep(this.finalList)
-      let task = finalList.find(e => e.key === row.key)
+      let task = finalList.find((e) => e.key === row.key)
       let plusSec = isIncrease ? 1 : -1
-      task.visibleDetail[type] = dateUtil.plusSecond(task.visibleDetail[type], plusSec, 'string')
+      task.visibleDetail[type] = dateUtil.plusSecond(
+        task.visibleDetail[type],
+        plusSec,
+        'string'
+      )
       store.commit('imagingPlanning/SET_FINAL_LIST', finalList)
       this.onResultTimeChange(task.visibleDetail[type], type, row)
     },
     /**
      * 通过EventBus对外暴露接口
      */
-    registerOnEventBus () {
-      this.$EventBus.$on('onDataTransmissionSettingConfirmed', (settings) => this.onDataTransmissionSettingConfirmed(settings))
-      this.$EventBus.$on('onImagingTaskSettingConfirmed', (settings) => this.onImagingTaskSettingConfirmed(settings))
+    registerOnEventBus() {
+      this.$EventBus.$on('onDataTransmissionSettingConfirmed', (settings) =>
+        this.onDataTransmissionSettingConfirmed(settings)
+      )
+      this.$EventBus.$on('onImagingTaskSettingConfirmed', (settings) =>
+        this.onImagingTaskSettingConfirmed(settings)
+      )
     },
     /**
      * 销毁EventBus中对外暴露的接口
      */
-    destroyFromEventBus () {
+    destroyFromEventBus() {
       this.$EventBus.$off('onDataTransmissionSettingConfirmed')
       this.$EventBus.$off('onImagingTaskSettingConfirmed')
-    }
+    },
   },
   computed: {
     ...mapState({
-      satellite: state => state.missionPlanning.satellite,
-      finalList: state => state.imagingPlanning.finalList
+      satellite: (state) => state.missionPlanning.satellite,
+      finalList: (state) => state.imagingPlanning.finalList,
     }),
-    getRowKey () {
+    getRowKey() {
       return function (row) {
         return row.key
       }
-    }
-  }
+    },
+  },
 }
 </script>
 
@@ -682,12 +726,12 @@ export default {
 
   /* 已设置的任务 */
   .configured-task {
-    background: #8FBC8F !important;
+    background: #8fbc8f !important;
   }
 
   /* 冲突任务 */
   .conflicting-task {
-    background: #FFA2A2 !important;
+    background: #ffa2a2 !important;
   }
 
   /* 隐藏成像任务的任务展开箭头 */
@@ -696,7 +740,7 @@ export default {
   }
 
   /* 调整expandedCell样式 */
-  .el-table__expanded-cell[class*=cell] {
+  .el-table__expanded-cell[class*='cell'] {
     padding: 0 50px;
   }
 
@@ -724,7 +768,8 @@ export default {
       width: 32px !important;
       height: 30px;
 
-      .el-input-number__decrease, .el-input-number__increase {
+      .el-input-number__decrease,
+      .el-input-number__increase {
         border: unset;
         line-height: 12px;
       }

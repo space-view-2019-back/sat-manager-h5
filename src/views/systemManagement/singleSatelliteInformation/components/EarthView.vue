@@ -30,11 +30,6 @@
 
 <script>
 import 'vue-cesium/lib/vc-navigation.css'
-import TleModel from 'api/sat-basic/TleModel'
-import cesiumUtil from 'utils/cesiumUtil'
-import StationModel from 'api/sat-basic/StationModel'
-import { cloneDeep } from 'lodash'
-import store from 'store/store'
 import { mapState } from 'vuex'
 
 let vm
