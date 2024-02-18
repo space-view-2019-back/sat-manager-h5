@@ -11,20 +11,20 @@ export default {
   props: {
     pageName: {
       type: String,
-      default: ''
+      default: '',
     },
   },
-  data () {
+  data() {
     return {
       wsObj: null,
       isDestroy: false,
       linkState: 0, // 0等待 1连接正常 -1断开 2重连
     }
   },
-  created () {
+  created() {
     this.keepAlive()
   },
-  beforeDestroy () {
+  beforeDestroy() {
     // console.log(`${this.pageName}页面,已进行销毁!`)
     this.isDestroy = true
     this.safeClose()
@@ -33,7 +33,7 @@ export default {
     /**
      * 初始化WebSocket
      */
-    init () {
+    init() {
       // console.log(`${this.pageName}页面,正在初始化Websocket!`)
       if (this.wsObj) {
         this.safeClose()
@@ -41,7 +41,9 @@ export default {
       /* 各页面的url都是此格式，仅根据连接成功后发送的消息类型，表达当前连接类型 */
       let Secure = this.$var.baseUrl.webSocket.includes('qxsjcloud') ? 'wss' : 'ws'
       let token = authUtil.getToken()
-      const url = `${Secure}://${this.$var.baseUrl.webSocket}/infoWebSocket/${this.$fun.getUUID()}/${token}`
+      const url = `${Secure}://${
+        this.$var.baseUrl.webSocket
+      }/infoWebSocket/${this.$fun.getUUID()}/${token}`
       this.wsObj = new WebSocket(url)
       this.wsObj.onmessage = this.onMessage
       this.wsObj.onopen = this.onOpen
@@ -51,28 +53,35 @@ export default {
     /**
      * 连接建立之后执行回调函数
      */
-    onOpen () {
+    onOpen() {
       // console.log(`${this.pageName}页面,Websocket与服务器连接成功!`)
-      this.$toastUtil.showNotification('提示', `${this.pageName}页面,Websocket与服务器连接成功!`, 'success', 800)
+      this.$toastUtil.showNotification(
+        '提示',
+        `${this.pageName}页面,Websocket与服务器连接成功!`,
+        'success',
+        800
+      )
       /* WS连接成功后调用父组件相应的连接成功业务代码 */
-      this.linkState = this.linkState === 0 ? 1 : 2;
+      this.linkState = this.linkState === 0 ? 1 : 2
       try {
         this.$parent.onWSOpen()
-      } catch (e) {
-      }
+      } catch (e) {}
     },
     /**
      * 连接建立失败
      */
-    async onError () {
+    async onError() {
       // console.log(`${this.pageName}页面,Websocket与服务器连接失败!`)
-      this.$toastUtil.showNotification('错误', `${this.pageName}页面,Websocket与服务器连接失败!`)
-      this.linkState = this.linkState === 0 ? 0 : -1;
+      this.$toastUtil.showNotification(
+        '错误',
+        `${this.pageName}页面,Websocket与服务器连接失败!`
+      )
+      this.linkState = this.linkState === 0 ? 0 : -1
     },
     /**
      * 数据接收
      */
-    onMessage (e) {
+    onMessage(e) {
       let msg = e.data
       if (!msg || msg === 'success') {
         return
@@ -98,18 +107,17 @@ export default {
     /**
      * 断开连接（正常断开、异常断开都会触发）
      */
-    async onClose () {
+    async onClose() {
       // console.log(`${this.pageName}页面,Websocket与服务器断开连接!`)
       try {
         /* 可选，父类不一定要构造此方法 */
         this.$parent.onWSClose()
-      } catch (e) {
-      }
+      } catch (e) {}
     },
     /**
      * 数据发送
      */
-    async sendMessage (message) {
+    async sendMessage(message) {
       const readyState = this.wsObj?.readyState
       if (readyState === WebSocket.OPEN) {
         this.wsObj.send(message)
@@ -123,7 +131,7 @@ export default {
     /**
      * 安全销毁WebSocket
      */
-    safeClose () {
+    safeClose() {
       /* 对象为空直接return */
       if (!this.wsObj) {
         return
@@ -141,33 +149,36 @@ export default {
     /**
      * 维持WebSocket存活
      */
-    async keepAlive () {
+    async keepAlive() {
       while (true) {
-        if (this.isDestroy) {
-          break
-        }
+        try {
+          if (this.isDestroy) {
+            break
+          }
 
-        if (this.wsObj && this.wsObj.readyState === WebSocket.OPEN) {
-          await this.sendMessage(JSON.stringify({ type: 'heart' }))
-        } else if (this.wsObj && this.wsObj.readyState === WebSocket.CONNECTING) {
-          // WebSocket正在进行连接，等待
-        } else {
-          // console.log(`${this.pageName}页面,检测到WebSocket断开，即将进行重连!`)
-          this.init()
+          if (this.wsObj && this.wsObj.readyState === WebSocket.OPEN) {
+            await this.sendMessage(JSON.stringify({ type: 'heart' }))
+          } else if (this.wsObj && this.wsObj.readyState === WebSocket.CONNECTING) {
+            // WebSocket正在进行连接，等待
+          } else {
+            // console.log(`${this.pageName}页面,检测到WebSocket断开，即将进行重连!`)
+            this.init()
+          }
+          await threadUtil.sleep(1000)
+        } catch (error) {
+          console.log(error)
         }
-        await threadUtil.sleep(1000)
       }
-    }
+    },
   },
   watch: {
     linkState() {
       if (this.linkState === 2) {
-        this.$emit('reconnect');
+        this.$emit('reconnect')
       }
-    }
-  }
+    },
+  },
 }
 </script>
 
-<style>
-</style>
+<style></style>
