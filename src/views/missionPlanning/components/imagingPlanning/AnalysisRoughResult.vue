@@ -79,7 +79,7 @@
       </ux-table-column>
       <ux-table-column align="center" title="升降轨" min-width="120">
         <template slot-scope="{ row }">
-          {{ row.visibleDetail.isRising ? '升轨' : '降轨' }}
+          {{ row.visibleDetail.ascendingFlag ? '升轨' : '降轨' }}
         </template>
       </ux-table-column>
       <ux-table-column align="center" title="云量要求" min-width="75">
@@ -222,18 +222,19 @@ export default {
       /* 组装接口入参 */
       const scheduledStartTime = result.visibleDetail.startTime
       const scheduledEndTime = result.visibleDetail.endTime
-      let params = {
-        satelliteId: this.satellite.id,
-        target: geojsonRewind({
-          type: 'FeatureCollection',
-          features: [result.geoJson],
-        }),
-        scheduledStartTime: scheduledStartTime,
-        scheduledEndTime: scheduledEndTime,
-      }
 
       /* 接口调用 */
-      return await OrekitModel.analysisLateralSwingAngleRange(params)
+      return await OrekitModel.analysisLateralSwingAngleRange(
+        this.satellite.id,
+        JSON.stringify(
+          geojsonRewind({
+            type: 'FeatureCollection',
+            features: [result.geoJson],
+          })
+        ),
+        scheduledStartTime,
+        scheduledEndTime
+      )
     },
     stepBack() {
       this.$EventBus.$emit('changeCurrentStep', -1)

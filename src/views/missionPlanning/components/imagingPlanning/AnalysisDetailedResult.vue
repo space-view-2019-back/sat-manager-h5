@@ -389,36 +389,32 @@ export default {
 
       const satelliteId = this.satellite.id
 
-      /* 生成 satelliteIdTleMap和satelliteIdYawAngleMap */
-      let satelliteIdYawAngleMap = {}
-      satelliteIdYawAngleMap[satelliteId] = result.yawAngle
-
       /* 组装接口入参 */
       if (!result.detailedAnalysisTimeRange && result.visibleDetail) {
         let startTime = this.$dateUtil.formatByDefault(
-          new Date(new Date(result.visibleDetail.startTime).getTime() - 5 * 60 * 1000)
+          new Date(new Date(result.visibleDetail.startTime).getTime() - 60 * 1000)
         )
         let endTime = this.$dateUtil.formatByDefault(
-          new Date(new Date(result.visibleDetail.endTime).getTime() + 5 * 60 * 1000)
+          new Date(new Date(result.visibleDetail.endTime).getTime() + 60 * 1000)
         )
         result.detailedAnalysisTimeRange = [startTime, endTime]
       }
 
       const scheduledStartTime = result.detailedAnalysisTimeRange[0]
       const scheduledEndTime = result.detailedAnalysisTimeRange[1]
-      let params = {
-        satelliteIds: [satelliteId],
-        satelliteIdYawAngleMap: satelliteIdYawAngleMap,
-        target: geojsonRewind({
-          type: 'FeatureCollection',
-          features: [result.geoJson],
-        }),
-        scheduledStartTime: scheduledStartTime,
-        scheduledEndTime: scheduledEndTime,
-      }
-
       /* 接口调用 */
-      const promise = await OrekitModel.analyseAreaVisibility(params)
+      const promise = await OrekitModel.analyseAreaVisibility(
+        satelliteId,
+        result.yawAngle,
+        JSON.stringify(
+          geojsonRewind({
+            type: 'FeatureCollection',
+            features: [result.geoJson],
+          })
+        ),
+        scheduledStartTime,
+        scheduledEndTime
+      )
       if (!promise.data.status) {
         this.$toastUtil.showErrorMessage(
           `目标“${result.name}”详细分析失败！原因：${promise.data.msg}`

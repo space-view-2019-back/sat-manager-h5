@@ -23,37 +23,64 @@ export default {
   /**
    * 精确分析区域目标可见性分析接口
    */
-  analyseAreaVisibility(condition) {
+  analyseAreaVisibility(
+    satelliteId,
+    yawAngle,
+    target,
+    scheduledStartTime,
+    scheduledEndTime
+  ) {
     return axios.postJson(
       `${globalVariable.baseUrl.satManager}/sat-space-dynamics/orekit/analyseAreaVisibility`,
-      condition
+      {
+        satelliteId,
+        yawAngle,
+        target,
+        scheduledStartTime,
+        scheduledEndTime,
+      }
     )
   },
   /**
    * 范围分析区域目标可见性分析接口（批量）
    */
-  analyseAreaVisibilityWidelyBatch(conditions) {
+  analyseAllYawAngleVisibilityBatch(conditions) {
     return axios.postJson(
-      `${globalVariable.baseUrl.satManager}/sat-space-dynamics/orekit/analyseAreaVisibilityWidelyBatch`,
+      `${globalVariable.baseUrl.satManager}/sat-space-dynamics/orekit/analyseAllYawAngleVisibilityBatch`,
       conditions
     )
   },
   /**
    * 获取某时间段内卫星视场轨迹
    */
-  analyseFovTrack(condition) {
+  analyseFovTrack(satelliteId, yawAngle, scheduledStartTime, scheduledEndTime) {
     return axios.postJson(
       `${globalVariable.baseUrl.satManager}/sat-space-dynamics/orekit/analyseFovTrack`,
-      condition
+      {
+        satelliteId,
+        yawAngle,
+        scheduledStartTime,
+        scheduledEndTime,
+      }
     )
   },
   /**
    * 分析卫星对某区域的可见侧摆角范围
    */
-  analysisLateralSwingAngleRange(condition) {
+  analysisLateralSwingAngleRange(
+    satelliteId,
+    target,
+    scheduledStartTime,
+    scheduledEndTime
+  ) {
     return axios.postJson(
       `${globalVariable.baseUrl.satManager}/sat-space-dynamics/orekit/analysisLateralSwingAngleRange`,
-      condition
+      {
+        satelliteId,
+        target,
+        scheduledStartTime,
+        scheduledEndTime,
+      }
     )
   },
 }

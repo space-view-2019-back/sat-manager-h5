@@ -620,27 +620,20 @@ export default {
       delete task.visibleDetail.visibleArea
       delete task.visibleDetail.visibleAreaGeoJson
 
-      /* 获取新可见数据 */
-      const satelliteId = this.satellite.id
-      // 生成 satelliteIdTleMap和satelliteIdYawAngleMap
-      let satelliteIdYawAngleMap = {}
-      satelliteIdYawAngleMap[satelliteId] = task.yawAngle
-      let params = {
-        satelliteIds: [satelliteId],
-        satelliteIdYawAngleMap: satelliteIdYawAngleMap,
-        scheduledStartTime: row.visibleDetail.startTime,
-        scheduledEndTime: row.visibleDetail.endTime,
-        intervalSecond: 5,
-      }
       // 接口调用
-      const promise = await OrekitModel.analyseFovTrack(params)
+      const promise = await OrekitModel.analyseFovTrack(
+        this.satellite.id,
+        task.yawAngle,
+        row.visibleDetail.startTime,
+        row.visibleDetail.endTime
+      )
       if (!promise.data.status) {
         this.$toastUtil.showErrorMessage(
           `目标“${task.name}”轨迹分析失败！原因：${promise.data.msg}`
         )
         return
       }
-      task.visibleDetail.visibleAreaGeoJson = promise.data.info[satelliteId]
+      task.visibleDetail.visibleAreaGeoJson = promise.data.info
       store.commit('imagingPlanning/SET_FINAL_LIST', finalList)
       this.repaintVisibleAreas()
     },

@@ -51,7 +51,7 @@
     >
       <ux-table-column align="center" type="checkbox" width="35" />
       <ux-table-column align="center" type="index" title="序号" width="45" />
-      <ux-table-column align="center" field="type" title="类型" min-width="65" />
+      <ux-table-column align="center" field="type" title="类型" width="65" />
       <ux-table-column
         align="center"
         title="名称"
@@ -101,33 +101,6 @@
       <ux-table-column align="center" title="用户" width="65">
         <template slot-scope="{ row }">
           {{ row.userName || '-' }}
-        </template>
-      </ux-table-column>
-      <ux-table-column
-        align="center"
-        title="分析时间"
-        min-width="250"
-        :edit-render="{ autofocus: '.el-range-input' }"
-      >
-        <template v-slot="{ row }">
-          {{
-            row.timeRange.length === 2
-              ? `${row.timeRange[0]}至${row.timeRange[1]}`
-              : '未设置'
-          }}
-        </template>
-        <template v-slot:edit="{ row }">
-          <el-date-picker
-            @change="onTimeRangeChange($event, row)"
-            size="mini"
-            :clearable="false"
-            type="datetimerange"
-            v-model="row.timeRange"
-            range-separator="至"
-            start-placeholder="开始时间"
-            end-placeholder="结束时间"
-            value-format="yyyy-MM-dd HH:mm:ss"
-          />
         </template>
       </ux-table-column>
       <ux-table-column align="center" title="操作" width="120">
@@ -228,15 +201,12 @@ export default {
       }
 
       /* 校验分析时间 */
-      for (let target of selectedTargets) {
-        if (!target.timeRange || target.timeRange.length !== 2) {
-          this.$toastUtil.showErrorMessage(`目标“${target.name}”未选择分析时间！`)
-          return
-        }
+      if (!this.taskTime || this.taskTime.length !== 2) {
+        this.$toastUtil.showErrorMessage(`未选择任务规划分析时间！`)
+        return
       }
 
       /* 生成粗分析接口入参 */
-      let satelliteId = this.satellite.id
       this.loading.isLoading = true
       let params = []
       for (let i = 0, len = selectedTargets.length; i < len; i++) {
@@ -244,18 +214,20 @@ export default {
         // 接口入参
         params.push({
           key: target.key,
-          satelliteIds: [satelliteId],
-          target: geojsonRewind({
-            type: 'FeatureCollection',
-            features: [target.geoJson],
-          }),
-          scheduledStartTime: target.timeRange[0],
-          scheduledEndTime: target.timeRange[1],
+          satelliteId: this.satellite.id,
+          target: JSON.stringify(
+            geojsonRewind({
+              type: 'FeatureCollection',
+              features: [target.geoJson],
+            })
+          ),
+          scheduledStartTime: this.taskTime[0],
+          scheduledEndTime: this.taskTime[1],
         })
       }
 
       /* 接口调用 */
-      const promise = await OrekitModel.analyseAreaVisibilityWidelyBatch(params)
+      const promise = await OrekitModel.analyseAllYawAngleVisibilityBatch(params)
 
       /* 失败结果处理 */
       if (!promise.data.status) {
@@ -269,9 +241,8 @@ export default {
       let roughList = [] // 初步分析结果
       for (let i = 0, len = selectedTargets.length; i < len; i++) {
         const target = selectedTargets[i]
-        let satVisibleDetailMap = targetSatVisibleDetailMap[target.key]
-        let visibleDetails = satVisibleDetailMap[satelliteId]
-        if (!satVisibleDetailMap || !visibleDetails) {
+        let visibleDetails = targetSatVisibleDetailMap[target.key]
+        if (!visibleDetails) {
           continue
         }
 
@@ -296,20 +267,6 @@ export default {
       store.commit('imagingPlanning/SET_ROUGH_LIST', roughList)
     },
     /**
-     * 任务规划时间变更触发事件
-     */
-    onTimeRangeChange(value, row) {
-      let targetList = cloneDeep(this.targetList)
-      let currentTarget = targetList.find((target) => target.key === row.key)
-      store.commit('imagingPlanning/SET_TARGET_LIST', targetList)
-      this.$refs.targetTable.toggleRowSelection([
-        {
-          row: currentTarget,
-          selected: true,
-        },
-      ])
-    },
-    /**
      * 结果名称变更触发事件
      */
     onNameChange(newName, row) {
@@ -325,6 +282,7 @@ export default {
   computed: {
     ...mapState({
       satellite: (state) => state.missionPlanning.satellite,
+      taskTime: (state) => state.missionPlanning.taskTime,
       targetList: (state) => state.imagingPlanning.targetList,
     }),
     getRowKey() {
