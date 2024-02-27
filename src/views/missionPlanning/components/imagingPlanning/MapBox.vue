@@ -105,8 +105,8 @@ export default {
             polygon: true,
             polyline: false, // 禁用线段
             marker: false, // 禁用点
-            circle: true,
-            circlemarker: true,
+            circle: false,
+            circlemarker: false,
           },
           edit: {
             featureGroup: featureGroup,
