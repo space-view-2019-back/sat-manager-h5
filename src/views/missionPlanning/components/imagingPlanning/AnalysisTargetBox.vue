@@ -128,8 +128,8 @@ import { mapState } from 'vuex'
 import store from 'store/store'
 import OrekitModel from 'api/sat-space-dynamics/OrekitModel'
 import SelectTableHeader from 'components/SelectTableHeader'
-import geojsonRewind from 'geojson-rewind'
 import { cloneDeep } from 'lodash'
+import { rewind } from '@turf/turf'
 
 export default {
   name: 'AnalysisTargetBox',
@@ -208,23 +208,18 @@ export default {
 
       /* 生成粗分析接口入参 */
       this.loading.isLoading = true
-      let params = []
-      for (let i = 0, len = selectedTargets.length; i < len; i++) {
-        const target = selectedTargets[i]
-        // 接口入参
-        params.push({
-          key: target.key,
-          satelliteId: this.satellite.id,
-          target: JSON.stringify(
-            geojsonRewind({
-              type: 'FeatureCollection',
-              features: [target.geoJson],
-            })
-          ),
-          scheduledStartTime: this.taskTime[0],
-          scheduledEndTime: this.taskTime[1],
-        })
-      }
+      let params = selectedTargets.map((target) => ({
+        key: target.key,
+        satelliteId: this.satellite.id,
+        target: JSON.stringify(
+          rewind({
+            type: 'FeatureCollection',
+            features: [target.geoJson],
+          })
+        ),
+        scheduledStartTime: this.taskTime[0],
+        scheduledEndTime: this.taskTime[1],
+      }))
 
       /* 接口调用 */
       const promise = await OrekitModel.analyseAllYawAngleVisibilityBatch(params)

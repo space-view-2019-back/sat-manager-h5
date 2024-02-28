@@ -30,7 +30,7 @@ import { cloneDeep } from 'lodash'
 import SearchBar from './SearchBar'
 import DemandBox from './DemandBox'
 import LatLngInputBox from './LatLngInputBox'
-import geojsonRewind from 'geojson-rewind'
+import { circle, rewind } from '@turf/turf'
 
 require('leaflet-draw')
 
@@ -89,7 +89,7 @@ export default {
       map = L.map('map-container', this.mapOpt)
 
       /* 设置地图区域选择的提示语 */
-      this.setDrawTooltip()
+      this.LocalizedMapTooltip()
 
       /* 加载地图 第一层为矢量图层，第二层为矢量标注图层 */
       L.tileLayer(this.$var.baseUrl.tianditu.vec).addTo(map)
@@ -105,8 +105,8 @@ export default {
             polygon: true,
             polyline: false, // 禁用线段
             marker: false, // 禁用点
-            circle: false,
-            circlemarker: false,
+            circle: true,
+            circlemarker: true,
           },
           edit: {
             featureGroup: featureGroup,
@@ -131,27 +131,113 @@ export default {
       map.on(L?.Draw.Event.EDITED, (e) => this.onDrawEdited(e))
     },
     /**
-     * 设置地图区域选择的提示语
+     * 本地化地图操作提示语
      */
-    setDrawTooltip() {
-      /* 多边形绘制提示 */
-      L.drawLocal.draw.handlers.polygon = {
-        tooltip: {
-          start: '点击地图开始绘制多边形',
-          cont: '继续选择',
-          end: '点击起点完成绘制',
+    LocalizedMapTooltip() {
+      L.drawLocal = {
+        draw: {
+          toolbar: {
+            actions: {
+              title: '取消绘制',
+              text: '取消',
+            },
+            finish: {
+              title: '完成绘制',
+              text: '完成',
+            },
+            undo: {
+              title: '删除最后一次绘制点',
+              text: '删除最后一次绘制点',
+            },
+            buttons: {
+              polyline: '绘制折线',
+              polygon: '绘制多边形',
+              rectangle: '绘制矩形',
+              circle: '绘制圆形',
+              marker: '绘制标记',
+              circlemarker: '绘制圆形标记（点目标）',
+            },
+          },
+          handlers: {
+            circle: {
+              tooltip: {
+                start: '点击并拖拽以绘制圆形',
+              },
+              radius: '半径',
+            },
+            circlemarker: {
+              tooltip: {
+                start: '点击地图放置圆形标记（点目标）。',
+              },
+            },
+            marker: {
+              tooltip: {
+                start: '点击地图放置标记。',
+              },
+            },
+            polygon: {
+              tooltip: {
+                start: '点击开始绘制多边形。',
+                cont: '点击继续绘制多边形。',
+                end: '点击起始点完成绘制多边形。',
+              },
+            },
+            polyline: {
+              error: '<strong>错误：</strong>形状边缘不能相交！',
+              tooltip: {
+                start: '点击开始绘制线条。',
+                cont: '点击继续绘制线条。',
+                end: '点击最后一个点完成绘制线条。',
+              },
+            },
+            rectangle: {
+              tooltip: {
+                start: '点击并拖拽以绘制矩形。',
+              },
+            },
+            simpleshape: {
+              tooltip: {
+                end: '释放鼠标以完成绘制。',
+              },
+            },
+          },
         },
-      }
-      /* 矩形绘制提示 */
-      L.drawLocal.draw.handlers.rectangle = {
-        tooltip: {
-          start: '点击地图并拖拽鼠标以绘制矩形',
-        },
-      }
-      /* 简单图型结束绘制提示 */
-      L.drawLocal.draw.handlers.simpleshape = {
-        tooltip: {
-          end: '再次点击鼠标结束图型绘制',
+        edit: {
+          toolbar: {
+            actions: {
+              save: {
+                title: '保存更改',
+                text: '保存',
+              },
+              cancel: {
+                title: '取消编辑，放弃所有更改',
+                text: '取消',
+              },
+              clearAll: {
+                title: '清除所有图层',
+                text: '全部清除',
+              },
+            },
+            buttons: {
+              edit: '编辑图层',
+              editDisabled: '没有图层可以编辑',
+              remove: '删除图层',
+              removeDisabled: '没有图层可以删除',
+            },
+          },
+          handlers: {
+            edit: {
+              tooltip: {
+                text: '拖拽手柄或标记来编辑图型。',
+                subtext: '点击取消以撤销更改。',
+              },
+            },
+            remove: {
+              tooltip: {
+                text: '点击图型进行移除。',
+              },
+            },
+          },
         },
       }
     },
@@ -163,18 +249,14 @@ export default {
       let targetList = cloneDeep(this.targetList)
 
       targetList.forEach((target) => {
-        let layer = null
-        if (target.layerType === 'polygon') {
-          /* 绘制多边形 */
-          layer = L.polygon([target.latlngArr], defaultDrawOptions)
-            .addTo(map)
-            .bindPopup(target.name)
-        } else if (target.layerType === 'rectangle') {
-          /* 绘制正方形 */
-          layer = L.rectangle(target.latlngArr, defaultDrawOptions)
-            .addTo(map)
-            .bindPopup(target.name)
-        }
+        let layer = L.geoJSON(target.geoJson, {
+          style: () => {
+            return {
+              ...defaultDrawOptions,
+              fillColor: defaultDrawOptions.fillColor || defaultDrawOptions.color, // 如果fillColor为null，则使用color作为填充色
+            }
+          },
+        }).addTo(map)
 
         /* 将恢复出的图层加到feature，这样才能编辑或删除 */
         if (layer) {
@@ -198,32 +280,30 @@ export default {
       const {
         layer,
         layerType,
-        layer: { _leaflet_id: leafletId = null, _latlngs: latlngs },
+        layer: { _leaflet_id: leafletId = null },
       } = e
-      const geoJson = layer.toGeoJSON()
-      geoJson.geometry.coordinates[0].reverse()
-      let newTarget = {}
-      if (['rectangle', 'polygon'].includes(layerType)) {
-        // 画的是 正方形 或者多边形
-        const latlngArr = []
-        latlngs[0].forEach((v) => {
-          const newArr = [v.lat, v.lng]
-          latlngArr.push(newArr)
-        })
-        newTarget = {
-          key: this.$fun.getSnowFlakeId(), // 生成一个唯一id
-          _leaflet_id: leafletId,
-          type: '手动框选',
-          name: '临时目标' + leafletId,
-          description: '用户手动框选区域',
-          createTime: this.$dateUtil.getCurrentTime(),
-          latlngArr: latlngArr,
-          layerType,
-          geoJson,
-          userName: this.nickname,
-          timeRange: this.taskTime,
-          orbit: cloneDeep(this.orbit),
-        }
+      let geoJson
+      if (['circle', 'circlemarker'].includes(layerType)) {
+        // 对于圆形图层，使用@turf/circle来创建GeoJSON
+        const center = [layer.getLatLng().lng, layer.getLatLng().lat]
+        // 获取半径，单位是米。对于圆形marker默认设置半径为10m
+        const radius = layerType === 'circlemarker' ? 10.0 : layer.getRadius()
+        // Turf的circle函数默认半径单位是千米，所以这里需要转换
+        geoJson = circle(center, radius / 1000, { steps: 64, units: 'kilometers' })
+      } else {
+        // 对于其他类型的图层，直接使用.toGeoJSON()
+        geoJson = rewind(layer.toGeoJSON())
+      }
+
+      let newTarget = {
+        key: this.$fun.getSnowFlakeId(), // 生成一个唯一id
+        _leaflet_id: leafletId,
+        type: '手动框选',
+        name: '临时目标' + leafletId,
+        description: '用户手动框选区域',
+        layerType,
+        geoJson,
+        userName: this.nickname,
       }
 
       /* 添加popup */
@@ -275,14 +355,8 @@ export default {
         let target = targetList.find(
           (e) => e._leaflet_id.toString() === layerId.toString()
         )
-        /* 获取layer的经纬度 */
-        let latlngArr = layer._latlngs[0].map((e) => [e.lat, e.lng])
         /* 获取layer的geoJson */
-        const geoJson = layer.toGeoJSON()
-        geoJson.geometry.coordinates[0].reverse()
-        /* 更新数据 */
-        target.latlngArr = latlngArr
-        target.geoJson = geoJson
+        target.geoJson = rewind(layer.toGeoJSON())
       }
       store.commit('imagingPlanning/SET_TARGET_LIST', targetList)
     },
@@ -363,14 +437,11 @@ export default {
       this.getLayer(leafletId).setStyle(style)
     },
     createGeoJsonLayer(map, geoJson, style, popup) {
-      if (geoJson) {
-        if (typeof geoJson === 'string') {
-          let geoJsonObj = JSON.parse(geoJson)
-          return L.geoJSON(geoJsonObj, style).bindPopup(popup).addTo(map)
-        } else {
-          return L.geoJSON(geoJson, style).bindPopup(popup).addTo(map)
-        }
+      if (!geoJson) {
       }
+      return L.geoJSON(typeof geoJson === 'string' ? JSON.parse(geoJson) : geoJson, style)
+        .bindPopup(popup)
+        .addTo(map)
     },
     /**
      * 为AnalysisRoughResult页面绘制成像可见区域
@@ -533,16 +604,9 @@ export default {
 
       /* 组装target */
       layer = layer._layers[Object.keys(layer._layers)[0]]
-      let { _leaflet_id: leafletId, _latlngs: latlngs } = layer
-      // 获取经纬度数组
-      const latlngArr = []
-      latlngs[0].forEach((v) => {
-        const newArr = [v.lat, v.lng]
-        latlngArr.push(newArr)
-      })
+      let { _leaflet_id: leafletId } = layer
       // 获取layer的GeoJson
-      const layerGeoJson = layer.toGeoJSON()
-      layerGeoJson.geometry.coordinates[0].reverse()
+      const layerGeoJson = rewind(layer.toGeoJSON())
 
       let newTarget = {
         key: this.$fun.getSnowFlakeId(), // 生成一个唯一id
@@ -550,13 +614,9 @@ export default {
         type: '需求目标',
         name: demandName,
         description: demand.demandDesc,
-        createTime: this.$dateUtil.getCurrentTime(),
-        latlngArr: latlngArr,
         layerType: layer.feature.geometry.type.toLowerCase(),
         geoJson: layerGeoJson,
         userName: this.nickname,
-        timeRange: this.taskTime,
-        orbit: cloneDeep(this.orbit),
         priority: demand.priority,
         frequency: demand.frequency,
         cloudPercent: demand.cloudPercent,
@@ -586,7 +646,7 @@ export default {
      */
     addCustomTarget(lngLatArr) {
       /* 绘制需求框选区域 */
-      const geoJson = geojsonRewind({
+      const geoJson = rewind({
         type: 'Feature',
         properties: {},
         geometry: {
@@ -599,16 +659,10 @@ export default {
 
       /* 组装target */
       layer = layer._layers[Object.keys(layer._layers)[0]]
-      let { _leaflet_id: leafletId, _latlngs: latlngs } = layer
-      // 获取经纬度数组
-      const latlngArr = []
-      latlngs[0].forEach((v) => {
-        const newArr = [v.lat, v.lng]
-        latlngArr.push(newArr)
-      })
+      let { _leaflet_id: leafletId } = layer
+
       // 获取layer的GeoJson
-      const layerGeoJson = layer.toGeoJSON()
-      layerGeoJson.geometry.coordinates[0].reverse()
+      const layerGeoJson = rewind(layer.toGeoJSON())
 
       let newTarget = {
         key: this.$fun.getSnowFlakeId(), // 生成一个唯一id
@@ -616,13 +670,9 @@ export default {
         type: '手动框选',
         name: targetName,
         description: '用户自定义输入目标',
-        createTime: this.$dateUtil.getCurrentTime(),
-        latlngArr: latlngArr,
         layerType: layer.feature.geometry.type.toLowerCase(),
         geoJson: layerGeoJson,
         userName: this.nickname,
-        timeRange: this.taskTime,
-        orbit: cloneDeep(this.orbit),
       }
 
       /* 保存数据 */
@@ -682,7 +732,6 @@ export default {
       detailedList: (state) => state.imagingPlanning.detailedList,
       finalList: (state) => state.imagingPlanning.finalList,
       taskTime: (state) => state.missionPlanning.taskTime,
-      orbit: (state) => state.missionPlanning.orbit,
     }),
   },
 }

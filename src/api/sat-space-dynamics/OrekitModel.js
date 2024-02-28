@@ -67,14 +67,9 @@ export default {
   /**
    * 分析卫星对某区域的可见侧摆角范围
    */
-  analysisLateralSwingAngleRange(
-    satelliteId,
-    target,
-    scheduledStartTime,
-    scheduledEndTime
-  ) {
+  analyseYawAngleRange(satelliteId, target, scheduledStartTime, scheduledEndTime) {
     return axios.postJson(
-      `${globalVariable.baseUrl.satManager}/sat-space-dynamics/orekit/analysisLateralSwingAngleRange`,
+      `${globalVariable.baseUrl.satManager}/sat-space-dynamics/orekit/analyseYawAngleRange `,
       {
         satelliteId,
         target,

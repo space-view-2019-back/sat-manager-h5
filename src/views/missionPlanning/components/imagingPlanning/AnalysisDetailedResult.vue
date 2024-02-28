@@ -179,8 +179,8 @@ import SelectTableHeader from 'components/SelectTableHeader'
 import ConflictDetail from '../ConflictDetail'
 import TaskPlanModel from 'api/sat-basic/TaskPlanModel'
 import OrekitModel from 'api/sat-space-dynamics/OrekitModel'
-import geojsonRewind from 'geojson-rewind'
 import globalFunction from 'utils/globalFunction'
+import { rewind } from '@turf/turf'
 
 export default {
   name: 'AnalysisDetailedResult',
@@ -407,7 +407,7 @@ export default {
         satelliteId,
         result.yawAngle,
         JSON.stringify(
-          geojsonRewind({
+          rewind({
             type: 'FeatureCollection',
             features: [result.geoJson],
           })

@@ -12,21 +12,18 @@
       />
 
       <!-- 分析Box按钮 -->
-      <i
-        class="el-icon-set-up analysis-button"
-        @click="toggleAnalysisBox()"
-      />
+      <i class="el-icon-set-up analysis-button" @click="toggleAnalysisBox()" />
     </div>
 
     <!-- 地点提示 -->
     <div class="tip-list">
       <template v-for="(item, index) in tips">
         <div :key="index" class="map-item" @click="changeAddress(item)">
-          <i class="el-icon-location"/>
+          <i class="el-icon-location" />
           <div class="map-item-text">
             <span class="map-item-info map-item-name">{{ item.name }}</span>
             <span class="map-item-last-info map-item-name">
-                {{ concatLocationDetail(item) }}
+              {{ concatLocationDetail(item) }}
             </span>
           </div>
         </div>
@@ -44,33 +41,33 @@ import TargetModel from '@/api/sat-basic/TargetModel'
 
 export default {
   name: 'SearchBar',
-  data () {
+  data() {
     return {
       address: null, // 搜索地点
-      tips: [] // 地点输入提示返回的结果,
+      tips: [], // 地点输入提示返回的结果,
     }
   },
   computed: {
-    concatLocationDetail () {
+    concatLocationDetail() {
       return function (location) {
         const {
           pname = '未知省份',
           cityname = '未知市',
           adname = '未知区',
-          address = '未知街道'
+          address = '未知街道',
         } = location
         if (!address || !address.length) {
           return `${pname}-${cityname}-${adname}`
         }
         return `${pname}-${cityname}-${adname}-${address}`
       }
-    }
+    },
   },
   methods: {
     /**
      * 地点搜索
      */
-    changeAddress (tip) {
+    changeAddress(tip) {
       this.tips = []
       this.address = null
       // 将高德地图返回的GCJ-02加密经纬度转换为WSG84坐标系下GPS标准经纬度
@@ -94,25 +91,21 @@ export default {
     /**
      * 对地点查询进行防抖处理
      */
-    queryAddressDebounce: globalFunction.debounce(
-      async function () {
-        await this.queryAddress()
-      }, 500),
+    queryAddressDebounce: globalFunction.debounce(async function () {
+      await this.queryAddress()
+    }, 500),
     /**
      * 调用高德API对目标地点搜索
      */
-    async queryAddress () {
+    async queryAddress() {
       const params = {
         key: this.$var.key.amapWebApiKey,
         keywords: this.address,
-        city: '0755',
-        citylimit: true,
-        datatype: 'all',
-        output: 'JSON'
+        output: 'JSON',
       }
       const data = await TargetModel.getAddressSearch(params)
       const {
-        data: { pois = [] }
+        data: { pois = [] },
       } = data
       if (!pois.length) {
         this.$message.warning('要搜索的地址不存在')
@@ -124,10 +117,10 @@ export default {
     /**
      * 切换AnalysisBox显隐状态
      */
-    toggleAnalysisBox (status = null) {
+    toggleAnalysisBox(status = null) {
       store.commit('taskManagement/TOGGLE_ANALYSIS_BOX_COLLAPSE', status)
-    }
-  }
+    },
+  },
 }
 </script>
 
@@ -141,7 +134,7 @@ $searchInputML: 18px;
 .search-container {
   width: $containerWidth;
   height: $containerHeight;
-  background-color: #4C4C4CBA;
+  background-color: #4c4c4cba;
   border-radius: 4px;
   user-select: none;
 }
@@ -156,7 +149,8 @@ $searchInputML: 18px;
   align-items: center;
   margin-left: $searchInputML;
 
-  ::v-deep .el-input, ::v-deep .el-input__inner {
+  ::v-deep .el-input,
+  ::v-deep .el-input__inner {
     width: $searchInputWidth;
     height: $searchInputHeight;
   }
@@ -176,8 +170,8 @@ $searchInputML: 18px;
     padding: 3px;
     cursor: pointer;
     transition: background-color 250ms cubic-bezier(0.4, 0, 0.2, 1) 0ms,
-    box-shadow 250ms cubic-bezier(0.4, 0, 0.2, 1) 0ms,
-    border 250ms cubic-bezier(0.4, 0, 0.2, 1) 0ms;
+      box-shadow 250ms cubic-bezier(0.4, 0, 0.2, 1) 0ms,
+      border 250ms cubic-bezier(0.4, 0, 0.2, 1) 0ms;
 
     &:hover {
       background-color: #33323160;
