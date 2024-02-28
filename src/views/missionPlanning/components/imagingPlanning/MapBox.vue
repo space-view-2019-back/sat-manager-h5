@@ -363,7 +363,14 @@ export default {
       this.getLayer(leafletId).setStyle(style)
     },
     createGeoJsonLayer(map, geoJson, style, popup) {
-      return L.geoJSON(JSON.parse(geoJson), style).bindPopup(popup).addTo(map)
+      if (geoJson) {
+        if (typeof geoJson === 'string') {
+          let geoJsonObj = JSON.parse(geoJson)
+          return L.geoJSON(geoJsonObj, style).bindPopup(popup).addTo(map)
+        } else {
+          return L.geoJSON(geoJson, style).bindPopup(popup).addTo(map)
+        }
+      }
     },
     /**
      * 为AnalysisRoughResult页面绘制成像可见区域
