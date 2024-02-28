@@ -183,7 +183,7 @@ export default {
         // line-height: 12px;
         // transform: scaleX(0.8) scaleY(0.85) translateY(-2px);
         // transform-origin: 0 -100%;
-        transform: translateY(-3px);
+        transform: translateY(-4px) scale(0.85);
         color: #fff;
         font-style: italic;
         font-family: '站酷高端黑';

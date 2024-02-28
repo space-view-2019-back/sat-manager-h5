@@ -106,7 +106,7 @@
 
 <script>
 import 'vue-cesium/lib/vc-navigation.css'
-import TleModel from 'api/sat-basic/TleModel'
+import TleModel from 'api/sat-space-dynamics/CesiumModel'
 import cesiumUtil from 'utils/cesiumUtil'
 import StationModel from 'api/sat-basic/StationModel'
 import EyeView from './EyeView.vue'

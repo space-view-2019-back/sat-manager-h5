@@ -1,41 +1,46 @@
 <!-- 初步分析页 -->
 <template>
-  <div class="analysis-detailed-result"
-       v-loading="loading.conflictLoading"
-       element-loading-text="正在进行任务冲突检测..."
-       element-loading-spinner="el-icon-loading"
-       element-loading-background="rgba(255, 255, 255, 0.9)">
+  <div
+    class="analysis-detailed-result"
+    v-loading="loading.conflictLoading"
+    element-loading-text="正在进行任务冲突检测..."
+    element-loading-spinner="el-icon-loading"
+    element-loading-background="rgba(255, 255, 255, 0.9)"
+  >
     <!-- 当前已选中条目 -->
     <select-table-header class="select-tips">
       <template v-slot:content>
         <span>
-          当前选中了<span class="color">{{ table.selectedNum }}</span>项
+          当前选中了
+          <span class="color">{{ table.selectedNum }}</span>
+          项
         </span>
 
-        <div style="display: flex;align-items: center">
-          <div style="width: 10px;height: 10px;background: #FFD69A;margin-right: 5px"/>
+        <div style="display: flex; align-items: center">
+          <div
+            style="width: 10px; height: 10px; background: #ffd69a; margin-right: 5px"
+          />
           <div style="margin-right: 10px">未精密分析任务</div>
-          <div style="width: 10px;height: 10px;background: #FFA2A2;margin-left: 10px ; margin-right: 5px"/>
+          <div
+            style="
+              width: 10px;
+              height: 10px;
+              background: #ffa2a2;
+              margin-left: 10px;
+              margin-right: 5px;
+            "
+          />
           <div style="margin-right: 10px">不可见/存在冲突任务</div>
         </div>
 
         <span class="tips-buttons">
-          <el-button
-            class="tips-button"
-            type="text"
-            @click="stepBack()">
+          <el-button class="tips-button" type="text" @click="stepBack()">
             返回上步
           </el-button>
-          <el-button
-            class="tips-button"
-            type="text"
-            @click="removeResultBatch()">
+          <el-button class="tips-button" type="text" @click="removeResultBatch()">
             清除结果
           </el-button>
-          <el-button
-            class="tips-button"
-            type="text"
-            @click="saveResultBatch()">
+          <el-button class="tips-button" type="text" @click="saveResultBatch()">
             添加结果
           </el-button>
         </span>
@@ -55,54 +60,63 @@
       @cell-mouse-leave="onCellMouseLeave"
       :highlightCurrentRow="false"
       keep-source
-      :checkboxConfig="{checkField:getRowKey}"
-      stripe beautify-table
+      :checkboxConfig="{ checkField: getRowKey }"
+      stripe
+      beautify-table
       :row-class-name="markTask"
-      :edit-config="{trigger: 'click', mode: 'cell'}">
-      <ux-table-column align="center" type="checkbox" width="35"/>
-      <ux-table-column align="center" type="index" title="序号" width="35"/>
-      <ux-table-column align="center" field="type" title="类型" width="65"/>
+      :edit-config="{ trigger: 'click', mode: 'cell' }"
+    >
+      <ux-table-column align="center" type="checkbox" width="35" />
+      <ux-table-column align="center" type="index" title="序号" width="35" />
+      <ux-table-column align="center" field="type" title="类型" width="65" />
       <ux-table-column
         align="center"
         title="结果名称"
         min-width="120"
-        :edit-render="{autofocus: '.el-input__inner'}">
+        :edit-render="{ autofocus: '.el-input__inner' }"
+      >
         <template v-slot="{ row }">
           {{ row.name }}
         </template>
-        <template v-slot:edit="{row}">
-          <el-input v-model="row.name" @change="onNameChange($event,row)"/>
+        <template v-slot:edit="{ row }">
+          <el-input v-model="row.name" @change="onNameChange($event, row)" />
         </template>
       </ux-table-column>
       <ux-table-column align="center" title="预计开始时间" width="120">
-        <template slot-scope="{row}">
+        <template slot-scope="{ row }">
           {{ row.visibleDetail ? `${row.visibleDetail.startTime}` : '-' }}
         </template>
       </ux-table-column>
       <ux-table-column align="center" title="预计结束时间" width="120">
-        <template slot-scope="{row}">
+        <template slot-scope="{ row }">
           {{ row.visibleDetail ? `${row.visibleDetail.endTime}` : '-' }}
         </template>
       </ux-table-column>
       <ux-table-column align="center" title="预计时长" width="80">
-        <template slot-scope="{row}">
+        <template slot-scope="{ row }">
           {{ row.visibleDetail ? `${row.visibleDetail.duration}秒` : '-' }}
         </template>
       </ux-table-column>
       <ux-table-column align="center" title="云量要求" width="60">
-        <template slot-scope="{row}">
+        <template slot-scope="{ row }">
           {{ row.cloudData || '-' }}
         </template>
       </ux-table-column>
       <ux-table-column align="center" title="云量" width="60">
-        <template slot-scope="{row}">
-          {{ row.visibleDetail && row.visibleDetail.cloudData ? `${row.visibleDetail.cloudData.cloud}%` : '-' }}
+        <template slot-scope="{ row }">
+          {{
+            row.visibleDetail && row.visibleDetail.cloudData
+              ? `${row.visibleDetail.cloudData.cloud}%`
+              : '-'
+          }}
         </template>
       </ux-table-column>
       <ux-table-column align="center" title="太阳高度角" width="95">
-        <template slot-scope="{row}">
+        <template slot-scope="{ row }">
           {{
-            row.visibleDetail && row.visibleDetail.pointSolarInfo ? `${row.visibleDetail.pointSolarInfo.altitude}°` : '-'
+            row.visibleDetail && row.visibleDetail.pointSolarInfo
+              ? `${row.visibleDetail.pointSolarInfo.altitude}°`
+              : '-'
           }}
         </template>
       </ux-table-column>
@@ -112,11 +126,12 @@
         </template>
       </ux-table-column>
       <ux-table-column align="center" title="侧摆角" width="105">
-        <template slot-scope="{row}">
+        <template slot-scope="{ row }">
           <div
             v-loading="loading.analysisLoadingMap[row.key]"
             element-loading-spinner="el-icon-loading"
-            element-loading-background="rgba(0, 0, 0, 0)">
+            element-loading-background="rgba(0, 0, 0, 0)"
+          >
             <el-input-number
               v-model="row.yawAngle"
               size="small"
@@ -136,25 +151,23 @@
         </template>
       </ux-table-column>
       <ux-table-column align="center" title="操作" width="130">
-        <template slot-scope="{row}">
+        <template slot-scope="{ row }">
           <el-button
             v-if="row.conflictResult && row.conflictResult.isConflicting"
             size="mini"
             type="text"
-            @click="showConflictDetail(row)">
+            @click="showConflictDetail(row)"
+          >
             冲突结果
           </el-button>
-          <el-button
-            size="mini"
-            type="text"
-            @click="removeResult(row)">
+          <el-button size="mini" type="text" @click="removeResult(row)">
             删除结果
           </el-button>
         </template>
       </ux-table-column>
     </ux-grid>
 
-    <conflict-detail ref="conflictDetail"/>
+    <conflict-detail ref="conflictDetail" />
   </div>
 </template>
 
@@ -165,7 +178,7 @@ import { cloneDeep } from 'lodash'
 import SelectTableHeader from 'components/SelectTableHeader'
 import ConflictDetail from '../ConflictDetail'
 import TaskPlanModel from 'api/sat-basic/TaskPlanModel'
-import OrekitModel from 'api/sat-orekit/OrekitModel'
+import OrekitModel from 'api/sat-space-dynamics/OrekitModel'
 import geojsonRewind from 'geojson-rewind'
 import globalFunction from 'utils/globalFunction'
 
@@ -173,63 +186,65 @@ export default {
   name: 'AnalysisDetailedResult',
   components: {
     SelectTableHeader,
-    ConflictDetail
+    ConflictDetail,
   },
-  data () {
+  data() {
     return {
       table: {
         selectedNum: 0,
         height: 100,
-        currentRow: null // 当前正在操作的row
+        currentRow: null, // 当前正在操作的row
       },
       loading: {
         conflictLoading: false,
-        analysisLoadingMap: {}
-      }
+        analysisLoadingMap: {},
+      },
     }
   },
-  mounted () {
+  mounted() {
     this.getTableHeight()
     /* 默认全选数据 */
     this.$refs.detailedTable.toggleAllSelection()
     /* 检测圈次冲突 */
     this.checkConflictBatch()
   },
-  beforeDestroy () {
+  beforeDestroy() {
     this.clearVisibleAreas()
   },
   methods: {
-    onSelectionChange () {
+    onSelectionChange() {
       this.table.selectedNum = this.getSelectedData().length
       /* 选项变更时重绘可见区域 */
       this.repaintVisibleAreas()
     },
-    onCellMouseEnter (row) {
-      row.visibleAreaLeafletIds?.forEach(leafletId => {
+    onCellMouseEnter(row) {
+      row.visibleAreaLeafletIds?.forEach((leafletId) => {
         this.$EventBus.$emit('highlightLayer', leafletId, true)
       })
     },
-    onCellMouseLeave (row) {
-      row.visibleAreaLeafletIds?.forEach(leafletId => {
+    onCellMouseLeave(row) {
+      row.visibleAreaLeafletIds?.forEach((leafletId) => {
         this.$EventBus.$emit('highlightLayer', leafletId, false, {
           stroke: true,
           color: '#FF8F00',
-          opacity: 0.5
+          opacity: 0.5,
         })
       })
     },
-    getSelectedData () {
+    getSelectedData() {
       return this.$refs.detailedTable.getCheckboxRecords()
     },
-    removeResult (result) {
+    removeResult(result) {
       /* 用于修复u-table中数据删除后getCheckboxRecords()时被删除数据依旧还在的bug */
-      this.$refs.detailedTable.toggleRowSelection([{
-        row: result,
-        selected: false
-      }])
+      this.$refs.detailedTable.toggleRowSelection([
+        {
+          row: result,
+          selected: false,
+        },
+      ])
 
       let cloneDetailedList = cloneDeep(this.detailedList)
-      let index = cloneDetailedList.findIndex(e => e.key === result.key)
+      let index = cloneDetailedList.findIndex((e) => e.key === result.key)
       if (index === -1) {
         return
       }
@@ -242,11 +257,11 @@ export default {
       /* 数据变更后重绘可见区域图层 */
       this.onSelectionChange()
     },
-    removeResultBatch () {
+    removeResultBatch() {
       let selectedResults = this.getSelectedData()
-      selectedResults.forEach(result => this.removeResult(result))
+      selectedResults.forEach((result) => this.removeResult(result))
     },
-    async saveResultBatch () {
+    async saveResultBatch() {
       let selectedResults = this.getSelectedData()
       if (!selectedResults.length) {
         this.$toastUtil.showErrorMessage('请选择待保存结果！')
@@ -272,21 +287,22 @@ export default {
       store.commit('imagingPlanning/SET_FINAL_LIST', selectedResults)
       this.$EventBus.$emit('changeCurrentStep', 1)
     },
-    stepBack () {
+    stepBack() {
       this.$EventBus.$emit('changeCurrentStep', -1)
     },
-    getTableHeight () {
+    getTableHeight() {
       this.$nextTick(() => {
-        this.table.height = document.getElementsByClassName('analysis-detailed-result')[0].offsetHeight - 40
+        this.table.height =
+          document.getElementsByClassName('analysis-detailed-result')[0].offsetHeight - 40
       })
     },
     /**
      * 清除目标可见区域图层
      */
-    clearVisibleAreas () {
+    clearVisibleAreas() {
       let detailedList = cloneDeep(this.detailedList)
-      detailedList.forEach(result => {
-        result.visibleAreaLeafletIds?.forEach(leafletId => {
+      detailedList.forEach((result) => {
+        result.visibleAreaLeafletIds?.forEach((leafletId) => {
           this.$EventBus.$emit('removeLayer', leafletId)
         })
         delete result.visibleAreaLeafletIds
@@ -296,24 +312,24 @@ export default {
     /**
      * 重绘目标可见区域图层
      */
-    repaintVisibleAreas () {
+    repaintVisibleAreas() {
       this.clearVisibleAreas()
       /* 过滤出需要绘制可见区域的数据 */
-      let paintKeys = this.getSelectedData().map(e => e.key)
+      let paintKeys = this.getSelectedData().map((e) => e.key)
       /* 绘制可见区域 */
       this.$EventBus.$emit('paintDetailedVisibleAreas', paintKeys)
     },
     /**
      * 检测圈次冲突
      */
-    async checkConflictBatch () {
+    async checkConflictBatch() {
       this.loading.conflictLoading = true
       /* 等待一会儿，等待图层绘制完毕 */
       await this.$threadUtil.sleep(1000)
       /* 封装冲突检测入参 */
       let detailedList = cloneDeep(this.detailedList)
       let params = []
-      detailedList.forEach(detailedResult => {
+      detailedList.forEach((detailedResult) => {
         if (!detailedResult.visibleDetail) {
           return
         }
@@ -323,24 +339,26 @@ export default {
           type: 3,
           satellite: this.satellite.id,
           startTime: detailedResult.visibleDetail.startTime,
-          endTime: detailedResult.visibleDetail.endTime
+          endTime: detailedResult.visibleDetail.endTime,
         })
       })
 
       let promise = await TaskPlanModel.checkConflictBatch(params)
       if (!promise.data.status) {
         this.loading.conflictLoading = false
-        this.$toastUtil.showErrorMessage(`结果任务冲突检测失败！原因：${promise.data.msg}`)
+        this.$toastUtil.showErrorMessage(
+          `结果任务冲突检测失败！原因：${promise.data.msg}`
+        )
       }
 
       let keyConflictResultMap = promise.data.info
-      detailedList.forEach(detailedResult => {
+      detailedList.forEach((detailedResult) => {
         detailedResult.conflictResult = keyConflictResultMap[detailedResult.key]
       })
       store.commit('imagingPlanning/SET_DETAILED_LIST', detailedList)
       this.loading.conflictLoading = false
     },
-    markTask (data) {
+    markTask(data) {
       let row = data.row
       if (row.isInvisible) {
         return 'invisible-task'
@@ -351,7 +369,7 @@ export default {
       }
       return ''
     },
-    showConflictDetail (row) {
+    showConflictDetail(row) {
       this.$refs.conflictDetail.openDialog(row.conflictResult)
     },
     /**
@@ -363,49 +381,44 @@ export default {
     /**
      * 侧摆角变更处理函数
      */
-    async handleYawAngleChange (row) {
+    async handleYawAngleChange(row) {
       const rowKey = row.key
       this.$set(this.loading.analysisLoadingMap, rowKey, true)
       let detailedList = cloneDeep(this.detailedList)
-      let result = detailedList.find(e => e.key === rowKey)
+      let result = detailedList.find((e) => e.key === rowKey)
 
       const satelliteId = this.satellite.id
 
-      /* 生成 satelliteIdTleMap和satelliteIdYawAngleMap */
-      let satelliteIdTleMap = {}
-      if (['1', '2'].includes(result.orbit.type.toString())) {
-        if (satelliteId === result.orbit.satelliteId) {
-          satelliteIdTleMap[satelliteId] = result.orbit.data
-        }
-      }
-      let satelliteIdYawAngleMap = {}
-      satelliteIdYawAngleMap[satelliteId] = result.yawAngle
-
       /* 组装接口入参 */
       if (!result.detailedAnalysisTimeRange && result.visibleDetail) {
-        let startTime = this.$dateUtil.formatByDefault(new Date(new Date(result.visibleDetail.startTime).getTime() - 5 * 60 * 1000))
-        let endTime = this.$dateUtil.formatByDefault(new Date(new Date(result.visibleDetail.endTime).getTime() + 5 * 60 * 1000))
+        let startTime = this.$dateUtil.formatByDefault(
+          new Date(new Date(result.visibleDetail.startTime).getTime() - 60 * 1000)
+        )
+        let endTime = this.$dateUtil.formatByDefault(
+          new Date(new Date(result.visibleDetail.endTime).getTime() + 60 * 1000)
+        )
         result.detailedAnalysisTimeRange = [startTime, endTime]
       }
 
       const scheduledStartTime = result.detailedAnalysisTimeRange[0]
       const scheduledEndTime = result.detailedAnalysisTimeRange[1]
-      let params = {
-        satelliteIds: [satelliteId],
-        satelliteIdTleMap: satelliteIdTleMap,
-        satelliteIdYawAngleMap: satelliteIdYawAngleMap,
-        target: geojsonRewind({
-          type: 'FeatureCollection',
-          features: [result.geoJson]
-        }),
-        scheduledStartTime: scheduledStartTime,
-        scheduledEndTime: scheduledEndTime
-      }
-
       /* 接口调用 */
-      const promise = await OrekitModel.analyseAreaVisibility(params)
+      const promise = await OrekitModel.analyseAreaVisibility(
+        satelliteId,
+        result.yawAngle,
+        JSON.stringify(
+          geojsonRewind({
+            type: 'FeatureCollection',
+            features: [result.geoJson],
+          })
+        ),
+        scheduledStartTime,
+        scheduledEndTime
+      )
       if (!promise.data.status) {
-        this.$toastUtil.showErrorMessage(`目标“${result.name}”详细分析失败！原因：${promise.data.msg}`)
+        this.$toastUtil.showErrorMessage(
+          `目标“${result.name}”详细分析失败！原因：${promise.data.msg}`
+        )
         this.$set(this.loading.analysisLoadingMap, rowKey, false)
         return
       }
@@ -414,7 +427,7 @@ export default {
 
       /* 重取一次Vuex中数据，防止在当前行数据分析过程中其他行数据发生了变化 */
       detailedList = cloneDeep(this.detailedList)
-      result = detailedList.find(e => e.key === rowKey)
+      result = detailedList.find((e) => e.key === rowKey)
       result.detailedAnalysisTimeRange = [scheduledStartTime, scheduledEndTime]
 
       /* 赋值 */
@@ -433,23 +446,23 @@ export default {
     /**
      * 结果名称变更触发事件
      */
-    onNameChange (newName, row) {
-      row.visibleAreaLeafletIds?.forEach(leafletId => {
+    onNameChange(newName, row) {
+      row.visibleAreaLeafletIds?.forEach((leafletId) => {
         this.$EventBus.$emit('changePopup', leafletId, newName)
       })
-    }
+    },
   },
   computed: {
     ...mapState({
-      satellite: state => state.missionPlanning.satellite,
-      detailedList: state => state.imagingPlanning.detailedList
+      satellite: (state) => state.missionPlanning.satellite,
+      detailedList: (state) => state.imagingPlanning.detailedList,
     }),
-    getRowKey () {
+    getRowKey() {
       return function (row) {
         return row.key
       }
-    }
-  }
+    },
+  },
 }
 </script>
 
@@ -477,17 +490,17 @@ export default {
 
   /* 不可见任务 */
   .invisible-task {
-    background: #FFA2A2 !important;
+    background: #ffa2a2 !important;
   }
 
   /* 未分析数据 */
   .unanalyzed-task {
-    background: #FFD69A !important;
+    background: #ffd69a !important;
   }
 
   /* 冲突任务 */
   .conflicting-task {
-    background: #FFA2A2 !important;
+    background: #ffa2a2 !important;
   }
 
   /* 细分析时loading样式 */

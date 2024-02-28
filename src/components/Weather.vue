@@ -113,6 +113,7 @@ export default {
     color: #fff;
     .temperature {
       position: relative;
+      text-align: center;
       font-size: 30px;
       line-height: 28px;
       font-family: '站酷高端黑';
@@ -120,7 +121,7 @@ export default {
       transform-origin: 0 100%;
       span {
         position: absolute;
-        right: 7px;
+        right: -12px;
         top: 8px;
         font-family: 'Arial';
         font-size: 12px;
@@ -128,12 +129,12 @@ export default {
       }
     }
     .divide {
-      width: 40px;
+      width: 100%;
       height: 1px;
       background-color: #4c4d4f;
     }
     .pm {
-      width: 40px;
+      width: 100%;
       text-align: center;
       padding-top: 4px;
       font-size: 12px;
