@@ -86,7 +86,7 @@ export default {
       )
 
       /* 调用地图组件调转到目标地点 */
-      this.$parent.onClickLocation(tip)
+      this.$parent.flyToLocation(tip.location[0], location[1])
     },
     /**
      * 对地点查询进行防抖处理

@@ -265,7 +265,6 @@ export default {
       /* 任务分组 */
       let telemetryPlans = []
       let dataTransmissionTasks = []
-      console.log(this.resultTable.selectedData)
       this.resultTable.selectedData.forEach((item) => {
         switch (item.taskType) {
           case '测控':
@@ -341,7 +340,6 @@ export default {
           dataTransmissionTask: taskTemp,
         })
       })
-      console.log(params)
       await DataTransmissionTaskModel.saveBatch(params)
     },
     markTask(data) {

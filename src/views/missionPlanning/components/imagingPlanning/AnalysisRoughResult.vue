@@ -9,7 +9,14 @@
           <span class="color">{{ table.selectedNum }}</span>
           项
         </span>
-        <span class="tips-buttons">
+        <span>
+          <span>
+            卫星侧摆角：{{
+              `-${satellite.fovConfig.maxYawAngle}~${satellite.fovConfig.maxYawAngle}`
+            }}
+          </span>
+        </span>
+        <span>
           <el-button class="tips-button" type="text" @click="stepBack()">
             返回上步
           </el-button>
@@ -120,7 +127,6 @@ import { mapState } from 'vuex'
 import SelectTableHeader from 'components/SelectTableHeader'
 import { cloneDeep } from 'lodash'
 import OrekitModel from 'api/sat-space-dynamics/OrekitModel'
-import { rewind } from '@turf/turf'
 
 export default {
   name: 'AnalysisRoughResult',
@@ -226,12 +232,7 @@ export default {
       /* 接口调用 */
       return await OrekitModel.analyseYawAngleRange(
         this.satellite.id,
-        JSON.stringify(
-          rewind({
-            type: 'FeatureCollection',
-            features: [result.geoJson],
-          })
-        ),
+        result.geoJson,
         scheduledStartTime,
         scheduledEndTime
       )
