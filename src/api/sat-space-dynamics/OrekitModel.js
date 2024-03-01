@@ -1,5 +1,6 @@
 import axios from 'utils/http'
 import globalVariable from 'utils/globalVariable'
+import { circle } from '@turf/turf'
 
 export default {
   /**
@@ -30,6 +31,20 @@ export default {
     scheduledStartTime,
     scheduledEndTime
   ) {
+    let geometry = target.geometry
+    if (geometry.type === 'Point') {
+      /* 将Point视为半径为10m的圆形区域处理 */
+      target = JSON.stringify(
+        circle([geometry.coordinates[0], geometry.coordinates[1]], 10 / 1000, {
+          steps: 64,
+          units: 'kilometers',
+        })
+      )
+    } else {
+      // 其余类型直接转JSON字符串
+      target = JSON.stringify(target)
+    }
+
     return axios.postJson(
       `${globalVariable.baseUrl.satManager}/sat-space-dynamics/orekit/analyseAreaVisibility`,
       {
@@ -45,6 +60,22 @@ export default {
    * 范围分析区域目标可见性分析接口（批量）
    */
   analyseAllYawAngleVisibilityBatch(conditions) {
+    conditions.forEach((condition) => {
+      let target = condition.target
+      let geometry = target.geometry
+      if (geometry.type === 'Point') {
+        /* 将Point视为半径为10m的圆形区域处理 */
+        condition.target = JSON.stringify(
+          circle([geometry.coordinates[0], geometry.coordinates[1]], 10 / 1000, {
+            steps: 64,
+            units: 'kilometers',
+          })
+        )
+      } else {
+        // 其余类型直接转JSON字符串
+        condition.target = JSON.stringify(target)
+      }
+    })
     return axios.postJson(
       `${globalVariable.baseUrl.satManager}/sat-space-dynamics/orekit/analyseAllYawAngleVisibilityBatch`,
       conditions
@@ -67,14 +98,23 @@ export default {
   /**
    * 分析卫星对某区域的可见侧摆角范围
    */
-  analysisLateralSwingAngleRange(
-    satelliteId,
-    target,
-    scheduledStartTime,
-    scheduledEndTime
-  ) {
+  analyseYawAngleRange(satelliteId, target, scheduledStartTime, scheduledEndTime) {
+    let geometry = target.geometry
+    if (geometry.type === 'Point') {
+      /* 将Point视为半径为10m的圆形区域处理 */
+      target = JSON.stringify(
+        circle([geometry.coordinates[0], geometry.coordinates[1]], 10 / 1000, {
+          steps: 64,
+          units: 'kilometers',
+        })
+      )
+    } else {
+      // 其余类型直接转JSON字符串
+      target = JSON.stringify(target)
+    }
+
     return axios.postJson(
-      `${globalVariable.baseUrl.satManager}/sat-space-dynamics/orekit/analysisLateralSwingAngleRange`,
+      `${globalVariable.baseUrl.satManager}/sat-space-dynamics/orekit/analyseYawAngleRange `,
       {
         satelliteId,
         target,

@@ -50,12 +50,12 @@
       element-loading-background="rgba(255, 255, 255, 0.9)"
     >
       <ux-table-column align="center" type="checkbox" width="35" />
-      <ux-table-column align="center" type="index" title="序号" width="45" />
-      <ux-table-column align="center" field="type" title="类型" width="65" />
+      <ux-table-column align="center" type="index" title="序号" min-width="55" />
+      <ux-table-column align="center" field="type" title="类型" min-width="85" />
       <ux-table-column
         align="center"
         title="名称"
-        min-width="100"
+        min-width="150"
         :edit-render="{ autofocus: '.el-input__inner' }"
       >
         <template v-slot="{ row }">
@@ -68,7 +68,7 @@
       <ux-table-column
         align="center"
         title="描述"
-        min-width="130"
+        min-width="300"
         :edit-render="{ autofocus: '.el-input__inner' }"
       >
         <template v-slot="{ row }">
@@ -78,32 +78,32 @@
           <el-input v-model="row.description" />
         </template>
       </ux-table-column>
-      <ux-table-column align="center" title="优先级" width="65">
+      <ux-table-column align="center" title="优先级" min-width="65">
         <template slot-scope="{ row }">
           {{ row.priority || '-' }}
         </template>
       </ux-table-column>
-      <ux-table-column align="center" title="频次要求" width="85">
+      <ux-table-column align="center" title="频次要求" min-width="85">
         <template slot-scope="{ row }">
           {{ row.frequency ? `${row.frequency}小时/次` : '-' }}
         </template>
       </ux-table-column>
-      <ux-table-column align="center" title="侧摆要求" width="75">
+      <ux-table-column align="center" title="侧摆要求" min-width="75">
         <template slot-scope="{ row }">
           {{ row.lateralSwingAngle ? `${row.lateralSwingAngle}°` : '-' }}
         </template>
       </ux-table-column>
-      <ux-table-column align="center" title="云量要求" width="75">
+      <ux-table-column align="center" title="云量要求" min-width="75">
         <template slot-scope="{ row }">
           {{ row.cloudPercent ? `${row.cloudPercent}%` : '-' }}
         </template>
       </ux-table-column>
-      <ux-table-column align="center" title="用户" width="65">
+      <ux-table-column align="center" title="用户" min-width="65">
         <template slot-scope="{ row }">
           {{ row.userName || '-' }}
         </template>
       </ux-table-column>
-      <ux-table-column align="center" title="操作" width="120">
+      <ux-table-column align="center" title="操作" min-width="120">
         <template slot-scope="{ row }">
           <el-button size="mini" type="text" @click="removeTarget(row)">
             删除目标
@@ -128,7 +128,6 @@ import { mapState } from 'vuex'
 import store from 'store/store'
 import OrekitModel from 'api/sat-space-dynamics/OrekitModel'
 import SelectTableHeader from 'components/SelectTableHeader'
-import geojsonRewind from 'geojson-rewind'
 import { cloneDeep } from 'lodash'
 
 export default {
@@ -208,23 +207,13 @@ export default {
 
       /* 生成粗分析接口入参 */
       this.loading.isLoading = true
-      let params = []
-      for (let i = 0, len = selectedTargets.length; i < len; i++) {
-        const target = selectedTargets[i]
-        // 接口入参
-        params.push({
-          key: target.key,
-          satelliteId: this.satellite.id,
-          target: JSON.stringify(
-            geojsonRewind({
-              type: 'FeatureCollection',
-              features: [target.geoJson],
-            })
-          ),
-          scheduledStartTime: this.taskTime[0],
-          scheduledEndTime: this.taskTime[1],
-        })
-      }
+      let params = selectedTargets.map((target) => ({
+        key: target.key,
+        satelliteId: this.satellite.id,
+        target: target.geoJson,
+        scheduledStartTime: this.taskTime[0],
+        scheduledEndTime: this.taskTime[1],
+      }))
 
       /* 接口调用 */
       const promise = await OrekitModel.analyseAllYawAngleVisibilityBatch(params)

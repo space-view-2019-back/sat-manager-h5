@@ -18,19 +18,19 @@
       />
     </svg>
 
-    <el-dialog title="区域经纬度输入" :visible.sync="isVisible" append-to-body>
+    <el-dialog title="目标经纬度输入" :visible.sync="visible" append-to-body>
       <el-form>
-        <el-form-item label="输入格式" :label-width="'120px'" s>
-          <el-select v-model="form.type">
+        <el-form-item label="经纬度顺序" :label-width="'120px'" s>
+          <el-select v-model="form.coordinateOrderType">
             <el-option
-              v-for="item in form.typeOption"
-              :key="item.type"
-              :label="item.description"
-              :value="item.type"
+              v-for="coordinateOrder in form.coordinateOrderTypeOption"
+              :key="coordinateOrder.type"
+              :label="coordinateOrder.description"
+              :value="coordinateOrder.type"
             />
           </el-select>
         </el-form-item>
-        <el-form-item label="区域经纬度" :label-width="'120px'">
+        <el-form-item label="目标经纬度" :label-width="'120px'">
           <el-input
             type="textarea"
             :rows="12"
@@ -40,7 +40,7 @@
         </el-form-item>
       </el-form>
       <div slot="footer" class="dialog-footer">
-        <el-button @click="isVisible = false">取 消</el-button>
+        <el-button @click="visible = false">取 消</el-button>
         <el-button type="primary" @click="addCustomTarget">确 定</el-button>
       </div>
     </el-dialog>
@@ -53,10 +53,10 @@ export default {
   name: 'LatLngInputBox',
   data() {
     return {
-      isVisible: false,
+      visible: false,
       form: {
-        type: 1, // 1-经度在前纬度在后 2-纬度在前经度在后
-        typeOption: [
+        coordinateOrderType: 1, // 1-经度在前纬度在后 2-纬度在前经度在后
+        coordinateOrderTypeOption: [
           {
             type: 1,
             description: '经度在前，纬度在后',
@@ -68,48 +68,51 @@ export default {
         ],
         content: '',
         contentPlaceHolder:
-          '请输入目标区域经纬度\n经度在前纬度在后示例如下：\n109.41 22.63\n120.28 22.63\n120.28 24.63\n109.41 24.63',
+          '请输入目标经纬度，类型系统自动识别\n点目标示例（经度_纬度）：\n109.41 22.63\n\n区域目标示例（经度_纬度）：\n109.41 22.63\n120.28 22.63\n120.28 24.63\n109.41 24.63',
       },
     }
   },
   methods: {
     showDialog() {
       this.resetData()
-      this.isVisible = true
+      this.visible = true
     },
     addCustomTarget() {
-      /* 根据用户输入获取经纬度数组 */
-      let lineContents = this.form.content.split('\n')
-      const regex = /\d+\.?\d*/g
-      let match
       let lngLatArr = []
-      for (let lineContent of lineContents) {
+      let content = this.form.content
+      /* 根据用户输入获取经纬度数组 */
+      let lineSplits = content.split('\n')
+      // 匹配每行的数值
+      const doubleRegex = /\d+\.?\d*/g
+      let match
+      for (let line of lineSplits) {
         let lnglat = []
-        while ((match = regex.exec(lineContent))) {
+        while ((match = doubleRegex.exec(line))) {
           lnglat.push(match[0])
         }
         if (lnglat.length !== 2) {
           this.$toastUtil.showErrorMessage('目标区域经纬度数据不合规！')
           return
         }
-        /* 如果是纬度在前经度在后，反转数组 */
-        if (this.form.type === 2) {
-          lnglat = lnglat.reverse()
+        // 若是纬度在前经度在后则进行反转
+        if (this.form.coordinateOrderType === 2) {
+          lnglat.reverse()
         }
         lngLatArr.push(lnglat)
       }
 
-      /* 如果区域经纬度点小于等于2，不合规 */
-      if (lngLatArr.length <= 2) {
-        this.$toastUtil.showErrorMessage('目标区域经纬度数据不合规，小于3个点！')
-        return
+      let polygonFlag = lineSplits.length > 1
+      if (polygonFlag) {
+        /* 末尾插入第一条数据，令区域闭合 */
+        lngLatArr.push(cloneDeep(lngLatArr[0]))
       }
 
-      /* 末尾插入第一条数据，令区域闭合 */
-      lngLatArr.push(cloneDeep(lngLatArr[0]))
-
-      this.$EventBus.$emit('addCustomTarget', lngLatArr)
-      this.isVisible = false
+      this.$EventBus.$emit(
+        'addCustomTarget',
+        polygonFlag ? 'Polygon' : 'Point',
+        lngLatArr
+      )
+      this.visible = false
     },
     resetData() {
       Object.assign(this.$data, this.$options.data())

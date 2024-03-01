@@ -9,7 +9,14 @@
           <span class="color">{{ table.selectedNum }}</span>
           项
         </span>
-        <span class="tips-buttons">
+        <span>
+          <span>
+            卫星侧摆角：{{
+              `-${satellite.fovConfig.maxYawAngle}~${satellite.fovConfig.maxYawAngle}`
+            }}
+          </span>
+        </span>
+        <span>
           <el-button class="tips-button" type="text" @click="stepBack()">
             返回上步
           </el-button>
@@ -120,7 +127,6 @@ import { mapState } from 'vuex'
 import SelectTableHeader from 'components/SelectTableHeader'
 import { cloneDeep } from 'lodash'
 import OrekitModel from 'api/sat-space-dynamics/OrekitModel'
-import geojsonRewind from 'geojson-rewind'
 
 export default {
   name: 'AnalysisRoughResult',
@@ -204,7 +210,7 @@ export default {
       for (let i = 0, len = cloneResults.length; i < len; i++) {
         let result = cloneResults[i]
         delete result.visibleAreaLeafletIds
-        let promise = await this.analysisLateralSwingAngleRange(result)
+        let promise = await this.analyseYawAngleRange(result)
         if (promise.data.status) {
           result.lateralSwingAngleRange = promise.data.info.join(',')
         } else {
@@ -217,21 +223,16 @@ export default {
     /**
      * 分析卫星侧摆角范围
      */
-    async analysisLateralSwingAngleRange(result) {
+    async analyseYawAngleRange(result) {
       /* 生成 satelliteIdTleMap和satelliteIdYawAngleMap */
       /* 组装接口入参 */
       const scheduledStartTime = result.visibleDetail.startTime
       const scheduledEndTime = result.visibleDetail.endTime
 
       /* 接口调用 */
-      return await OrekitModel.analysisLateralSwingAngleRange(
+      return await OrekitModel.analyseYawAngleRange(
         this.satellite.id,
-        JSON.stringify(
-          geojsonRewind({
-            type: 'FeatureCollection',
-            features: [result.geoJson],
-          })
-        ),
+        result.geoJson,
         scheduledStartTime,
         scheduledEndTime
       )

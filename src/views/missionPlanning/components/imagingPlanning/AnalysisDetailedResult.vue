@@ -179,7 +179,6 @@ import SelectTableHeader from 'components/SelectTableHeader'
 import ConflictDetail from '../ConflictDetail'
 import TaskPlanModel from 'api/sat-basic/TaskPlanModel'
 import OrekitModel from 'api/sat-space-dynamics/OrekitModel'
-import geojsonRewind from 'geojson-rewind'
 import globalFunction from 'utils/globalFunction'
 
 export default {
@@ -406,12 +405,7 @@ export default {
       const promise = await OrekitModel.analyseAreaVisibility(
         satelliteId,
         result.yawAngle,
-        JSON.stringify(
-          geojsonRewind({
-            type: 'FeatureCollection',
-            features: [result.geoJson],
-          })
-        ),
+        result.geoJson,
         scheduledStartTime,
         scheduledEndTime
       )
