@@ -96,6 +96,13 @@
           <p>{{ row.maxElevation && row.maxElevation.toFixed(2) }}</p>
         </template>
       </u-table-column>
+      <u-table-column align="center" label="使用两行" min-width="130">
+        <template slot-scope="{ row }">
+          <el-button type="text" @click="showTleDialog(row.tle)">
+            {{ row.tle.tleTime }}
+          </el-button>
+        </template>
+      </u-table-column>
       <u-table-column align="center" label="操作" min-width="140">
         <template slot-scope="{ row }">
           <el-button
@@ -138,6 +145,30 @@
     </div>
 
     <conflict-detail ref="conflictDetail" />
+    <el-dialog
+      v-if="tleDialog.tle"
+      title="两行数详情"
+      :visible.sync="tleDialog.visible"
+      append-to-body
+    >
+      <el-descriptions :column="1">
+        <el-descriptions-item label="卫星代号">
+          {{ tleDialog.tle.name }}
+        </el-descriptions-item>
+        <el-descriptions-item label="Line 1">
+          {{ tleDialog.tle.tleLine1 }}
+        </el-descriptions-item>
+        <el-descriptions-item label="Line 2">
+          {{ tleDialog.tle.tleLine2 }}
+        </el-descriptions-item>
+        <el-descriptions-item label="两行时间">
+          {{ tleDialog.tle.tleTime }}
+        </el-descriptions-item>
+        <el-descriptions-item label="爬取时间">
+          {{ tleDialog.tle.insertTime }}
+        </el-descriptions-item>
+      </el-descriptions>
+    </el-dialog>
   </div>
 </template>
 
@@ -166,6 +197,10 @@ export default {
         selectedData: [],
         isLoading: false,
         isSaving: false, // 是否正在保存任务
+      },
+      tleDialog: {
+        visible: false,
+        tle: null,
       },
     }
   },
@@ -370,6 +405,10 @@ export default {
     },
     showConflictDetail(conflictResult) {
       this.$refs.conflictDetail.openDialog(conflictResult)
+    },
+    showTleDialog(tle) {
+      this.tleDialog.visible = true
+      this.tleDialog.tle = tle
     },
   },
   computed: {
