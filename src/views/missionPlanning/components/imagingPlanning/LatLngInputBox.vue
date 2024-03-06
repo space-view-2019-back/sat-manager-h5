@@ -83,7 +83,7 @@ export default {
       /* 根据用户输入获取经纬度数组 */
       let lineSplits = content.split('\n')
       // 匹配每行的数值
-      const doubleRegex = /\d+\.?\d*/g
+      const doubleRegex = /-?\d+\.?\d*/g
       let match
       for (let line of lineSplits) {
         let lnglat = []
