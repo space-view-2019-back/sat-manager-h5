@@ -243,7 +243,7 @@ $color-gray: #b6b8bd;
     }
   }
   .weather-time {
-    width: 265px;
+    width: 305px;
     height: 46px;
     display: flex;
     align-items: center;

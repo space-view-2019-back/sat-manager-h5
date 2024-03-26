@@ -1,53 +1,57 @@
 <template>
   <div class="weather-container">
     <img
-      v-if="weather.weaImg === 'qing'"
-      src="@/assets/images/weather/qing.png"
-      alt="晴"
-    />
-    <img
-      v-else-if="weather.weaImg === 'yun'"
-      src="@/assets/images/weather/yun.png"
-      alt="多云"
-    />
-    <img
-      v-else-if="weather.weaImg === 'bingbao'"
-      src="@/assets/images/weather/bingbao.png"
-      alt="冰雹"
-    />
-    <img
-      v-else-if="weather.weaImg === 'shachen'"
-      src="@/assets/images/weather/shachen.png"
-      alt="沙尘"
-    />
-    <img
-      v-else-if="weather.weaImg === 'yin'"
-      src="@/assets/images/weather/yin.png"
-      alt="阴"
-    />
-    <img
-      v-else-if="weather.weaImg === 'yu'"
-      src="@/assets/images/weather/yu.png"
-      alt="雨"
-    />
-    <img
-      v-else-if="weather.weaImg === 'xue'"
+      v-if="weather.wea.includes('SNOW')"
       src="@/assets/images/weather/xue.png"
       alt="雪"
     />
     <img
-      v-else-if="weather.weaImg === 'lei'"
-      src="@/assets/images/weather/lei.png"
-      alt="雷"
+      v-else-if="weather.wea.includes('RAIN')"
+      src="@/assets/images/weather/yu.png"
+      alt="雨"
     />
-    <img v-else src="@/assets/images/weather/wu.png" alt="" />
+    <img
+      v-else-if="weather.wea === 'FOG'"
+      src="@/assets/images/weather/wu.png"
+      alt="雾"
+    />
+    <img
+      v-else-if="['DUST', 'SAND'].includes(weather.wea)"
+      src="@/assets/images/weather/shachen.png"
+      alt="沙尘"
+    />
+    <img
+      v-else-if="weather.wea.includes('HAZE')"
+      src="@/assets/images/weather/mai.png"
+      alt="雾霾"
+    />
+    <img
+      v-else-if="weather.wea === 'WIND'"
+      src="@/assets/images/weather/feng.png"
+      alt="大风"
+    />
+    <img
+      v-else-if="weather.wea === 'CLOUDY'"
+      src="@/assets/images/weather/yin.png"
+      alt="阴"
+    />
+    <img
+      v-else-if="['PARTLY_CLOUDY_DAY', 'PARTLY_CLOUDY_NIGHT'].includes(weather.wea)"
+      src="@/assets/images/weather/yun.png"
+      alt="多云"
+    />
+    <img
+      v-else-if="['CLEAR_DAY', 'CLEAR_NIGHT'].includes(weather.wea)"
+      src="@/assets/images/weather/qing.png"
+      alt="晴"
+    />
     <div class="weather-detail">
       <div class="temperature">
-        {{ weather.tem }}
+        {{ getTem(weather.tem) }}
         <span>℃</span>
       </div>
       <div class="divide"></div>
-      <div class="pm">{{ weather.wea }}</div>
+      <div class="pm">{{ getWea(weather.wea) }}</div>
     </div>
   </div>
 </template>
@@ -67,7 +71,7 @@ export default {
         temNight: '',
         updateTime: '',
         wea: '',
-        weaImg: '',
+        wea: '',
         win: '',
         winMeter: '',
         winSpeed: '',
@@ -81,6 +85,34 @@ export default {
       if (res?.data?.status) {
         this.weather = res.data.info || {}
       }
+    },
+    getTem(tem) {
+      return Number(tem).toFixed(1)
+    },
+    getWea(wea) {
+      const weatherPhenomena = {
+        CLEAR_DAY: '晴（白天）',
+        CLEAR_NIGHT: '晴（夜间）',
+        PARTLY_CLOUDY_DAY: '多云（白天）',
+        PARTLY_CLOUDY_NIGHT: '多云（夜间）',
+        CLOUDY: '阴',
+        LIGHT_HAZE: '轻度雾霾',
+        MODERATE_HAZE: '中度雾霾',
+        HEAVY_HAZE: '重度雾霾',
+        LIGHT_RAIN: '小雨',
+        MODERATE_RAIN: '中雨',
+        HEAVY_RAIN: '大雨',
+        STORM_RAIN: '暴雨',
+        FOG: '雾',
+        LIGHT_SNOW: '小雪',
+        MODERATE_SNOW: '中雪',
+        HEAVY_SNOW: '大雪',
+        STORM_SNOW: '暴雪',
+        DUST: '浮尘',
+        SAND: '沙尘',
+        WIND: '大风',
+      }
+      return weatherPhenomena[wea]
     },
   },
   mounted() {
@@ -97,7 +129,7 @@ export default {
 
 <style lang="scss" scoped>
 .weather-container {
-  width: 125px;
+  width: 135px;
   height: 46px;
   display: flex;
   align-items: center;
@@ -109,7 +141,7 @@ export default {
   .weather-detail {
     display: flex;
     flex-direction: column;
-    width: 60px;
+    padding: 0 4px;
     color: #fff;
     .temperature {
       position: relative;
@@ -121,7 +153,7 @@ export default {
       transform-origin: 0 100%;
       span {
         position: absolute;
-        right: -12px;
+        right: -18px;
         top: 8px;
         font-family: 'Arial';
         font-size: 12px;
