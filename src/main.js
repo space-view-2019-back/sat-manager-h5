@@ -8,8 +8,6 @@ import '@/permission' // 权限
 /* Element-UI */
 import ElementUI from 'element-ui'
 import 'element-ui/lib/theme-chalk/index.css'
-/* Service Worker */
-import '@/unregisterServiceWorker'
 /* 引入工具类 */
 import axiosInstance from 'utils/http'
 import globalVariable from 'utils/globalVariable'
