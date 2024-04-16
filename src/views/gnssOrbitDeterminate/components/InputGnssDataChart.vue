@@ -1,0 +1,157 @@
+<template>
+  <div style="background-color:white;">
+    <div ref="echartsRef" style="width: 100vw; height: 400px;"></div>
+  </div>
+</template>
+
+<script>
+// 导入 ECharts 主模块
+import * as echarts from 'echarts'
+
+let chartInstance = null
+export default {
+  name: 'GnssChart',
+  data () {
+    return {
+    }
+  },
+  mounted () {
+    this.initChart()
+    this.$EventBus.$on('updateInputGnssDataChart', (gnssDataList) => {
+      this.updateChart(gnssDataList)
+    })
+  },
+  methods: {
+    initChart () {
+      const dom = this.$refs.echartsRef
+      chartInstance = echarts.init(dom)
+    },
+    updateChart (gnssDataList) {
+      const option = {
+        title: {
+          text: '定轨算法输入GNSS数据'
+        },
+        grid: {
+          left: 20,
+          right: 260,
+          bottom: 50,
+          containLabel: true
+        },
+        tooltip: {
+          trigger: 'axis',
+          axisPointer: {
+            type: 'cross',
+            label: {
+              show: false
+            }
+          },
+          enterable: true,
+          formatter: this.echartsToolTipsFormatter,
+          extraCssText: 'max-height:80%;overflow:auto',
+          showDelay: 0
+        },
+        legend: {
+          selector: [
+            {
+              type: 'all',
+              // 可以是任意你喜欢的 title
+              title: '全选'
+            },
+            {
+              type: 'inverse',
+              title: '反选'
+            }
+          ],
+          data: ['X轴位置', 'Y轴位置', 'Z轴位置', 'X轴速度', 'Y轴速度', 'Z轴速度']
+        },
+        xAxis: {
+          type: 'category',
+          data: gnssDataList.map(data => data.gnssTime)
+        },
+        yAxis: {
+          type: 'value'
+        },
+        dataZoom: [
+          {
+            type: 'slider',
+            show: true
+          },
+          {
+            type: 'inside'
+          }
+
+        ],
+        series: this.createSeries(gnssDataList)
+      }
+
+      chartInstance.setOption(option)
+    },
+    createSeries (gnssDataList) {
+      const seriesNames = [
+        { key: 'fx', name: 'X轴位置' },
+        { key: 'fy', name: 'Y轴位置' },
+        { key: 'fz', name: 'Z轴位置' },
+        { key: 'fvx', name: 'X轴速度' },
+        { key: 'fvy', name: 'Y轴速度' },
+        { key: 'fvz', name: 'Z轴速度' }
+      ]
+      return seriesNames.map((series) => ({
+        name: series.name,
+        type: 'line',
+        data: gnssDataList.map((data) => {
+          const value = {
+            value: [data.gnssTime, data[series.key]],
+            itemStyle: {}
+          }
+          if (!data.validFlag) {
+            value.itemStyle = { color: 'red' }
+            value.symbol = 'circle'
+            value.symbolSize = 10
+          }
+          return value
+        })
+      }))
+    },
+    echartsToolTipsFormatter (params) {
+      let tooltipHtml = 'GNSS时间(UTC8): ' + params[0].axisValueLabel + '<br/>'
+      let dataPoint
+      params.forEach((item) => {
+        dataPoint = gnssDataList[item.dataIndex]
+        tooltipHtml += `<div style="color: ${item.color}">${item.marker} ${item.seriesName}: ${item.value[1]}</div>`
+      })
+
+      const additionParams = [
+        { name: '星上时间', field: 'satelliteTime' },
+        { name: '绝对定位时间整秒', field: 'sec' },
+        { name: 'D14：定位状态', field: 'valid' },
+        { name: 'D15：定位、时间来源', field: 'gnssDataSource' },
+        { name: 'D11～D8：北斗可用星数', field: 'beidouAvailableSatellites' },
+        { name: 'D7～D4：GPS可用星数', field: 'gpsAvailableSatellites' }
+      ]
+
+      additionParams.forEach(param => {
+        const color = dataPoint.validFlag ? 'grey' : 'red'
+        tooltipHtml += `<div style="color: ${color}">
+          <span style="display:inline-block;margin-right:4px;border-radius:10px;width:10px;height:10px;background-color:${color};"></span>
+          ${param.name}: ${dataPoint[param.field]}<br/>
+          </div>`
+      })
+
+      if (!dataPoint.validFlag) {
+        tooltipHtml += `<div style="color: red;">不合规原因: ${dataPoint.invalidReason}</div>`
+      }
+      return tooltipHtml
+    }
+  },
+  beforeDestroy () {
+    if (chartInstance) {
+      chartInstance.dispose()
+    }
+    this.$EventBus.$off('updateInputGnssDataChart')
+  }
+}
+</script>
+
+<style scoped lang="scss">
+
+</style>

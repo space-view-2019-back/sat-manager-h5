@@ -1,0 +1,140 @@
+<template>
+  <div style="background-color:white;">
+    <div ref="echartsRef" style="width: 100vw; height: 400px;"></div>
+  </div>
+</template>
+
+<script>
+// 导入 ECharts 主模块
+import * as echarts from 'echarts'
+
+let chartInstance = null
+export default {
+  name: 'ForecastPositionStateDifferenceChart',
+  data () {
+    return {
+    }
+  },
+  mounted () {
+    this.initChart()
+    this.$EventBus.$on('updateForecastPositionStateDifferenceChart', (stateVectors) => {
+      this.updateChart(stateVectors)
+    })
+  },
+  methods: {
+    initChart () {
+      const dom = this.$refs.echartsRef
+      chartInstance = echarts.init(dom)
+    },
+    updateChart (stateVectors) {
+      const option = {
+        title: {
+          text: '算法预测卫星位置与实际GNSS数据差值（km）'
+        },
+        grid: {
+          left: 20,
+          right: 260,
+          bottom: 50,
+          containLabel: true
+        },
+        tooltip: {
+          trigger: 'axis',
+          axisPointer: {
+            type: 'cross',
+            label: {
+              show: false
+            }
+          },
+          enterable: true,
+          formatter: this.echartsToolTipsFormatter,
+          extraCssText: 'max-height:80%;overflow:auto',
+          showDelay: 0
+        },
+        legend: {
+          selector: [
+            {
+              type: 'all',
+              // 可以是任意你喜欢的 title
+              title: '全选'
+            },
+            {
+              type: 'inverse',
+              title: '反选'
+            }
+          ],
+          data: ['Sofa X轴位置', 'Sofa Y轴位置', 'Sofa Z轴位置', 'Sofa 三轴位置', 'TLE X轴位置', 'TLE Y轴位置', 'TLE Z轴位置', 'TLE 三轴位置']
+        },
+        xAxis: {
+          type: 'category',
+          data: stateVectors.map(data => data.time)
+        },
+        yAxis: {
+          type: 'value'
+        },
+        dataZoom: [
+          {
+            type: 'slider',
+            show: true
+          },
+          {
+            type: 'inside'
+          }
+
+        ],
+        series: this.createSeries(stateVectors)
+      }
+
+      chartInstance.setOption(option)
+    },
+    createSeries (stateVectors) {
+      const seriesNames = [
+        { type: 'sofa', key: 'posX', name: 'Sofa X轴位置' },
+        { type: 'sofa', key: 'posY', name: 'Sofa Y轴位置' },
+        { type: 'sofa', key: 'posZ', name: 'Sofa Z轴位置' },
+        { type: 'sofa', key: 'pos', name: 'Sofa 三轴位置' },
+        { type: 'tle', key: 'posX', name: 'TLE X轴位置' },
+        { type: 'tle', key: 'posY', name: 'TLE Y轴位置' },
+        { type: 'tle', key: 'posZ', name: 'TLE Z轴位置' },
+        { type: 'tle', key: 'pos', name: 'TLE 三轴位置' }
+      ]
+      return seriesNames.map((series) => ({
+        name: series.name,
+        type: 'line',
+        sampling: 'lttb',
+        data: stateVectors.map((data) => {
+          if (series.type === 'sofa') {
+            const value = {
+              value: [data.time, data.sofaStateVectorDifference[series.key]],
+              itemStyle: {}
+            }
+            return value
+          } else if (series.type === 'tle') {
+            const value = {
+              value: [data.time, data.tleStateVectorDifference[series.key]],
+              itemStyle: {}
+            }
+            return value
+          }
+        })
+      }))
+    },
+    echartsToolTipsFormatter (params) {
+      let tooltipHtml = 'GNSS时间(UTC8): ' + params[0].axisValueLabel + '<br/>'
+      params.forEach((item) => {
+        tooltipHtml += `<div style="color: ${item.color}">${item.marker} ${item.seriesName}: ${item.value[1]}</div>`
+      })
+      return tooltipHtml
+    }
+  },
+  beforeDestroy () {
+    if (chartInstance) {
+      chartInstance.dispose()
+    }
+    this.$EventBus.$off('updateForecastPositionStateDifferenceChart')
+  }
+}
+</script>
+
+<style scoped lang="scss">
+
+</style>
