@@ -1,12 +1,12 @@
 <template>
-  <div style="background-color: white">
+  <div style="background-color: white;width: 100%">
     <div style="margin-left: 10px;margin-top: 10px">
       <span style="font-size: 20px;font-weight: bold">定轨算法输入的GNSS数据</span>
       <span style="font-size: 12px;color: grey;letter-spacing: 1px">
         GNSS数据获取条件为：先查询最近的【CAN实时遥测】时间t，再查询【t-输入GNSS数据时长，t】之间的GNSS数据作为算法输入。注意：为了优化性能用了曲线抽稀算法，需要放大图表才能看到错误数据！
       </span>
     </div>
-    <div ref="echartsRef" style="width: 100vw; height: 500px"></div>
+    <div ref="echartsRef" style="width: 100%; height: 500px"></div>
   </div>
 </template>
 
@@ -35,7 +35,7 @@ export default {
       const option = {
         grid: {
           left: 60,
-          right: 260,
+          right: 30,
           bottom: 50,
           containLabel: true
         },

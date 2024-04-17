@@ -1,12 +1,12 @@
 <template>
-  <div style="background-color: white">
+  <div style="background-color: white;width: 100%">
     <div style="margin-left: 10px;margin-top: 10px">
       <span style="font-size: 20px;font-weight: bold">算法预测卫星速度与实际GNSS数据差值（m/s）</span>
       <span style="font-size: 12px;color: grey;letter-spacing: 1px">
         与实际的GNSS数据进行对比，GNSS数据包含【定轨输入的GNSS数据】+【算法预测期间的GNSS数据(实时+CAN实时)】，用于回测算法与使用实际数据验证算法预测精度（若t0为历史时间则会有实际数据用于对比）
       </span>
     </div>
-    <div ref="echartsRef" style="width: 100vw; height: 500px"></div>
+    <div ref="echartsRef" style="width: 100%; height: 500px"></div>
   </div>
 </template>
 
@@ -35,7 +35,7 @@ export default {
       const option = {
         grid: {
           left: 60,
-          right: 260,
+          right: 30,
           bottom: 50,
           containLabel: true
         },

@@ -11,6 +11,9 @@
     <ConditionBar class="condition-bar-container"/>
 
     <div class="display-container" :style="checkStyle">
+      <!-- 输入信息描述 -->
+      <InputInformation/>
+
       <!-- 算法输入的GNSS数据图表 -->
       <InputGnssDataChart/>
 
@@ -27,6 +30,7 @@
 import { mapState } from 'vuex'
 import store from 'store/store'
 import SatellitePicker from 'components/ConstellationPageHeader'
+import InputInformation from './components/InputInformation.vue'
 import ConditionBar from './components/ConditionBar.vue'
 import InputGnssDataChart from './components/InputGnssDataChart.vue'
 import ForecastPositionStateChart from './components/ForecastPositionStateChart.vue'
@@ -37,6 +41,7 @@ import ForecastVelocityStateDifferenceChart from './components/ForecastVelocityS
 export default {
   components: {
     SatellitePicker,
+    InputInformation,
     ConditionBar,
     InputGnssDataChart,
     ForecastPositionStateChart,
@@ -86,5 +91,9 @@ export default {
   width: 100%;
   height: calc(100vh - (180px + var(--page-header-height))) !important;
   overflow-y: scroll;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  flex-grow: unset;
 }
 </style>
