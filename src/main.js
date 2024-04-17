@@ -8,8 +8,6 @@ import '@/permission' // 权限
 /* Element-UI */
 import ElementUI from 'element-ui'
 import 'element-ui/lib/theme-chalk/index.css'
-/* Service Worker */
-import '@/unregisterServiceWorker'
 /* 引入工具类 */
 import axiosInstance from 'utils/http'
 import globalVariable from 'utils/globalVariable'
@@ -62,7 +60,7 @@ Vue.use(animated)
 Vue.use(VueCesium, {
   cesiumPath: './Cesium/Cesium.js',
   accessToken:
-    'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJqdGkiOiIzNjhhZGYyMi05NzVjLTQ4MTktYjcwMS02NDVlNDBiMTYyZDAiLCJpZCI6MjU0MzEsInNjb3BlcyI6WyJhc3IiLCJnYyJdLCJpYXQiOjE1ODU5MDM3MTV9.EwAoTZtUEnBIAg49S1wuNpB6ZQ72rmPTqIEE9Ld_ugw'
+    'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJqdGkiOiIzNjhhZGYyMi05NzVjLTQ4MTktYjcwMS02NDVlNDBiMTYyZDAiLCJpZCI6MjU0MzEsInNjb3BlcyI6WyJhc3IiLCJnYyJdLCJpYXQiOjE1ODU5MDM3MTV9.EwAoTZtUEnBIAg49S1wuNpB6ZQ72rmPTqIEE9Ld_ugw',
 })
 Vue.use(VueClipboard)
 
@@ -83,14 +81,14 @@ Vue.prototype.$EventBus = new Vue()
 Vue.config.productionTip = false
 
 const originalPush = Router.prototype.push
-Router.prototype.push = function push (location) {
-  return originalPush.call(this, location).catch(err => err)
+Router.prototype.push = function push(location) {
+  return originalPush.call(this, location).catch((err) => err)
 }
 
 listen23Promise().then(() => {
   new Vue({
     router,
     store,
-    render: h => h(App)
+    render: (h) => h(App),
   }).$mount('#app')
 })
