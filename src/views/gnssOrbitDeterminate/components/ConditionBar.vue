@@ -63,6 +63,11 @@ export default {
       }
     }
   },
+  mounted () {
+    this.$nextTick(() => {
+      this.gnssOrbitDeterminate()
+    })
+  },
   methods: {
     async gnssOrbitDeterminate () {
       this.loading = true
@@ -76,6 +81,7 @@ export default {
 
         this.loading = false
         if (promise.data.status) {
+          this.$EventBus.$emit('updateInputInformation', promise.data.info)
           this.$EventBus.$emit(
             'updateInputGnssDataChart',
             promise.data.info.inputGnssDataList

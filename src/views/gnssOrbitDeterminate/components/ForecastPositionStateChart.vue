@@ -1,10 +1,10 @@
 <template>
-  <div style="background-color: white">
+  <div style="background-color: white;width: 100%">
     <div style="margin-left: 10px;margin-top: 10px">
       <span style="font-size: 20px;font-weight: bold">算法预测卫星位置（m）</span>
       <span style="font-size: 12px;color: grey;letter-spacing: 1px">算法预测的从【t0，t0+预测时长】的卫星X/Y/Z轴位置(m)</span>
     </div>
-    <div ref="echartsRef" style="width: 100vw; height: 500px"></div>
+    <div ref="echartsRef" style="width: 100%; height: 500px"></div>
   </div>
 </template>
 
@@ -33,7 +33,7 @@ export default {
       const option = {
         grid: {
           left: 60,
-          right: 260,
+          right: 30,
           bottom: 50,
           containLabel: true
         },
