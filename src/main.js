@@ -33,6 +33,7 @@ import SlideVerify from 'vue-monoplasty-slide-verify'
 /* animate.css */
 import animated from 'animate.css'
 /* VueCesium */
+import lang from 'vue-cesium/lang/zh-hans'
 import VueCesium from 'vue-cesium'
 /* VueClipboard */
 import VueClipboard from 'vue-clipboard2'
@@ -40,16 +41,14 @@ import VueClipboard from 'vue-clipboard2'
 import Router from 'vue-router'
 /* 23所密钥监听 */
 import listen23Promise from 'utils/listen23Promise'
+/* Iconfont Resources */
 import '@/assets/css/iconfont.css'
 import '@/assets/css/iconfont.js'
 
-/* 前端更新提示 femessage/update-popup */
-// import '@femessage/update-popup/app/main'
 /* 系统全局样式引入 */
 import 'styles/index.scss'
 /* 大屏自适应 */
 import 'utils/toRem'
-// window.CESIUM_BASE_URL = '/Cesium'
 
 Vue.use(directives)
 Vue.use(ElementUI)
@@ -61,6 +60,7 @@ Vue.use(VueCesium, {
   cesiumPath: './Cesium/Cesium.js',
   accessToken:
     'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJqdGkiOiIzNjhhZGYyMi05NzVjLTQ4MTktYjcwMS02NDVlNDBiMTYyZDAiLCJpZCI6MjU0MzEsInNjb3BlcyI6WyJhc3IiLCJnYyJdLCJpYXQiOjE1ODU5MDM3MTV9.EwAoTZtUEnBIAg49S1wuNpB6ZQ72rmPTqIEE9Ld_ugw',
+  lang: lang, // 2.0.3+ //  zh-hans
 })
 Vue.use(VueClipboard)
 
