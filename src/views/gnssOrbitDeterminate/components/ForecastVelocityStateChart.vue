@@ -1,5 +1,11 @@
 <template>
   <div style="background-color: white">
+    <div style="margin-left: 10px;margin-top: 10px">
+      <span style="font-size: 20px;font-weight: bold">算法预测卫星速度（m/s）</span>
+      <span style="font-size: 12px;color: grey;letter-spacing: 1px">
+        算法预测的从【t0，t0+预测时长】的卫星X/Y/Z轴速度(m/s)
+      </span>
+    </div>
     <div ref="echartsRef" style="width: 100vw; height: 500px"></div>
   </div>
 </template>
@@ -10,7 +16,7 @@ import * as echarts from 'echarts'
 
 let chartInstance = null
 export default {
-  name: 'ForecastStateChart',
+  name: 'ForecastVelocityStateChart',
   data () {
     return {}
   },
@@ -27,9 +33,6 @@ export default {
     },
     updateChart (stateVectors) {
       const option = {
-        title: {
-          text: '算法预测卫星速度（m/s）'
-        },
         grid: {
           left: 60,
           right: 260,
