@@ -1,6 +1,6 @@
 <template>
-  <div style="background-color:white;">
-    <div ref="echartsRef" style="width: 100vw; height: 400px;"></div>
+  <div style="background-color: white">
+    <div ref="echartsRef" style="width: 100vw; height: 500px"></div>
   </div>
 </template>
 
@@ -12,8 +12,7 @@ let chartInstance = null
 export default {
   name: 'ForecastPositionStateDifferenceChart',
   data () {
-    return {
-    }
+    return {}
   },
   mounted () {
     this.initChart()
@@ -32,7 +31,7 @@ export default {
           text: '算法预测卫星位置与实际GNSS数据差值（km）'
         },
         grid: {
-          left: 20,
+          left: 60,
           right: 260,
           bottom: 50,
           containLabel: true
@@ -62,11 +61,20 @@ export default {
               title: '反选'
             }
           ],
-          data: ['Sofa X轴位置', 'Sofa Y轴位置', 'Sofa Z轴位置', 'Sofa 三轴位置', 'TLE X轴位置', 'TLE Y轴位置', 'TLE Z轴位置', 'TLE 三轴位置']
+          data: [
+            'Sofa X轴位置',
+            'Sofa Y轴位置',
+            'Sofa Z轴位置',
+            'Sofa 三轴位置',
+            'TLE X轴位置',
+            'TLE Y轴位置',
+            'TLE Z轴位置',
+            'TLE 三轴位置'
+          ]
         },
         xAxis: {
           type: 'category',
-          data: stateVectors.map(data => data.time)
+          data: stateVectors.map((data) => data.time)
         },
         yAxis: {
           type: 'value'
@@ -78,8 +86,14 @@ export default {
           },
           {
             type: 'inside'
+          },
+          {
+            type: 'slider',
+            show: true,
+            yAxisIndex: 0,
+            height: '76%',
+            left: '15px'
           }
-
         ],
         series: this.createSeries(stateVectors)
       }
@@ -135,6 +149,4 @@ export default {
 }
 </script>
 
-<style scoped lang="scss">
-
-</style>
+<style scoped lang="scss"></style>

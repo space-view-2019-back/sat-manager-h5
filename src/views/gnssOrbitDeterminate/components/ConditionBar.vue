@@ -12,17 +12,24 @@
             v-model="condition.t0"
             type="datetime"
             placeholder="选择日期时间"
-            value-format="yyyy-MM-dd HH:mm:ss">
+            value-format="yyyy-MM-dd HH:mm:ss"
+          >
           </el-date-picker>
         </el-form-item>
 
         <!-- 查询选项 -->
         <el-form-item label="输入GNSS数据时长(min)">
-          <el-input-number v-model="condition.inputGnssDataMinutes" :step="60"></el-input-number>
+          <el-input-number
+            v-model="condition.inputGnssDataMinutes"
+            :step="60"
+          ></el-input-number>
         </el-form-item>
 
         <el-form-item label="预测时长(min)">
-          <el-input-number v-model="condition.forecastMinutes" :step="60"></el-input-number>
+          <el-input-number
+            v-model="condition.forecastMinutes"
+            :step="60"
+          ></el-input-number>
         </el-form-item>
 
         <el-form-item label="">
@@ -59,14 +66,39 @@ export default {
   methods: {
     async gnssOrbitDeterminate () {
       this.loading = true
-      let promise = await GnssOrbitDeterminateModel.getGnssForecastTestInfo(this.satellite.id, this.condition.t0, this.condition.inputGnssDataMinutes, this.condition.forecastMinutes)
-      this.loading = false
-      if (promise.data.status) {
-        this.$EventBus.$emit('updateInputGnssDataChart', promise.data.info.inputGnssDataList)
-        this.$EventBus.$emit('updateForecastPositionStateChart', promise.data.info.forecastStateVectorList)
-        this.$EventBus.$emit('updateForecastVelocityStateChart', promise.data.info.forecastStateVectorList)
-        this.$EventBus.$emit('updateForecastPositionStateDifferenceChart', promise.data.info.forecastStateVectorDifferentList)
-        this.$EventBus.$emit('updateForecastVelocityStateDifferenceChart', promise.data.info.forecastStateVectorDifferentList)
+      try {
+        let promise = await GnssOrbitDeterminateModel.getGnssForecastTestInfo(
+          this.satellite.id,
+          this.condition.t0,
+          this.condition.inputGnssDataMinutes,
+          this.condition.forecastMinutes
+        )
+
+        this.loading = false
+        if (promise.data.status) {
+          this.$EventBus.$emit(
+            'updateInputGnssDataChart',
+            promise.data.info.inputGnssDataList
+          )
+          this.$EventBus.$emit(
+            'updateForecastPositionStateChart',
+            promise.data.info.forecastStateVectorList
+          )
+          this.$EventBus.$emit(
+            'updateForecastVelocityStateChart',
+            promise.data.info.forecastStateVectorList
+          )
+          this.$EventBus.$emit(
+            'updateForecastPositionStateDifferenceChart',
+            promise.data.info.forecastStateVectorDifferentList
+          )
+          this.$EventBus.$emit(
+            'updateForecastVelocityStateDifferenceChart',
+            promise.data.info.forecastStateVectorDifferentList
+          )
+        }
+      } catch (e) {
+        this.loading = false
       }
     }
   },

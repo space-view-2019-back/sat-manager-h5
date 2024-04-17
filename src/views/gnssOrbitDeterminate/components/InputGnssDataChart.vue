@@ -1,6 +1,6 @@
 <template>
-  <div style="background-color:white;">
-    <div ref="echartsRef" style="width: 100vw; height: 400px;"></div>
+  <div style="background-color: white">
+    <div ref="echartsRef" style="width: 100vw; height: 500px"></div>
   </div>
 </template>
 
@@ -12,8 +12,7 @@ let chartInstance = null
 export default {
   name: 'GnssChart',
   data () {
-    return {
-    }
+    return {}
   },
   mounted () {
     this.initChart()
@@ -32,7 +31,7 @@ export default {
           text: '定轨算法输入GNSS数据'
         },
         grid: {
-          left: 20,
+          left: 60,
           right: 260,
           bottom: 50,
           containLabel: true
@@ -47,7 +46,7 @@ export default {
           },
           enterable: true,
           formatter: (params) => {
-          return this.echartsToolTipsFormatter(params, gnssDataList)
+            return this.echartsToolTipsFormatter(params, gnssDataList)
           },
           extraCssText: 'max-height:80%;overflow:auto',
           showDelay: 0
@@ -68,7 +67,7 @@ export default {
         },
         xAxis: {
           type: 'category',
-          data: gnssDataList.map(data => data.gnssTime)
+          data: gnssDataList.map((data) => data.gnssTime)
         },
         yAxis: {
           type: 'value'
@@ -80,8 +79,14 @@ export default {
           },
           {
             type: 'inside'
+          },
+          {
+            type: 'slider',
+            show: true,
+            yAxisIndex: 0,
+            height: '76%',
+            left: '15px'
           }
-
         ],
         series: this.createSeries(gnssDataList)
       }
@@ -131,7 +136,7 @@ export default {
         { name: 'D7～D4：GPS可用星数', field: 'gpsAvailableSatellites' }
       ]
 
-      additionParams.forEach(param => {
+      additionParams.forEach((param) => {
         const color = dataPoint.validFlag ? 'grey' : 'red'
         tooltipHtml += `<div style="color: ${color}">
           <span style="display:inline-block;margin-right:4px;border-radius:10px;width:10px;height:10px;background-color:${color};"></span>
@@ -154,6 +159,4 @@ export default {
 }
 </script>
 
-<style scoped lang="scss">
-
-</style>
+<style scoped lang="scss"></style>

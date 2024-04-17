@@ -1,6 +1,6 @@
 <template>
-  <div style="background-color:white;">
-    <div ref="echartsRef" style="width: 100vw; height: 400px;"></div>
+  <div style="background-color: white">
+    <div ref="echartsRef" style="width: 100vw; height: 500px"></div>
   </div>
 </template>
 
@@ -12,8 +12,7 @@ let chartInstance = null
 export default {
   name: 'ForecastStateChart',
   data () {
-    return {
-    }
+    return {}
   },
   mounted () {
     this.initChart()
@@ -32,7 +31,7 @@ export default {
           text: '算法预测卫星速度（m/s）'
         },
         grid: {
-          left: 20,
+          left: 60,
           right: 260,
           bottom: 50,
           containLabel: true
@@ -62,11 +61,18 @@ export default {
               title: '反选'
             }
           ],
-          data: ['Sofa X轴速度', 'Sofa Y轴速度', 'Sofa Z轴速度', 'TLE X轴速度', 'TLE Y轴速度', 'TLE Z轴速度']
+          data: [
+            'Sofa X轴速度',
+            'Sofa Y轴速度',
+            'Sofa Z轴速度',
+            'TLE X轴速度',
+            'TLE Y轴速度',
+            'TLE Z轴速度'
+          ]
         },
         xAxis: {
           type: 'category',
-          data: stateVectors.map(data => data.time)
+          data: stateVectors.map((data) => data.time)
         },
         yAxis: {
           type: 'value'
@@ -78,8 +84,14 @@ export default {
           },
           {
             type: 'inside'
+          },
+          {
+            type: 'slider',
+            show: true,
+            yAxisIndex: 0,
+            height: '76%',
+            left: '15px'
           }
-
         ],
         series: this.createSeries(stateVectors)
       }
@@ -133,6 +145,4 @@ export default {
 }
 </script>
 
-<style scoped lang="scss">
-
-</style>
+<style scoped lang="scss"></style>
