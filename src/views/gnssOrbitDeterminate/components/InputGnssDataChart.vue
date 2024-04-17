@@ -46,7 +46,9 @@ export default {
             }
           },
           enterable: true,
-          formatter: this.echartsToolTipsFormatter,
+          formatter: (params) => {
+          return this.echartsToolTipsFormatter(params, gnssDataList)
+          },
           extraCssText: 'max-height:80%;overflow:auto',
           showDelay: 0
         },
@@ -112,7 +114,7 @@ export default {
         })
       }))
     },
-    echartsToolTipsFormatter (params) {
+    echartsToolTipsFormatter (params, gnssDataList) {
       let tooltipHtml = 'GNSS时间(UTC8): ' + params[0].axisValueLabel + '<br/>'
       let dataPoint
       params.forEach((item) => {

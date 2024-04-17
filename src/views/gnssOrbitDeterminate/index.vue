@@ -85,6 +85,6 @@ export default {
 .display-container {
   width: 100%;
   height: calc(100vh - (180px + var(--page-header-height))) !important;
-  overflow: auto;
+  overflow-y: scroll;
 }
 </style>
