@@ -88,7 +88,7 @@
 import ComponentStatistics from 'api/sat-basic/componentStatistics'
 import dateUtil from 'utils/dateUtil'
 export default {
-  data() {
+  data () {
     let self = this
     return {
       startTime: '',
@@ -99,10 +99,10 @@ export default {
         date: '1',
         cycle: '4',
         groupByUnit: true,
-        queryInfo: [],
+        queryInfo: []
       },
       timePickerOptions: {
-        onPick(data) {
+        onPick (data) {
           if (!data.maxDate && data.minDate) {
             self.startTime = data.minDate.getTime()
           }
@@ -111,36 +111,35 @@ export default {
           this.$fun.generateShortcut('近1天', 'day', 1),
           this.$fun.generateShortcut('近2天', 'day', 2),
           this.$fun.generateShortcut('近3天', 'day', 3),
-          this.$fun.generateShortcut('近1周', 'day', 7),
-        ],
+          this.$fun.generateShortcut('近1周', 'day', 7)
+        ]
       },
       props: { multiple: true },
       startPlaceholder: '',
       endPlaceholder: '',
 
-      options: [],
+      options: []
     }
   },
   methods: {
     // 近N天 - new Date()
-    getRecentDayDate(n) {
+    getRecentDayDate (n) {
       let dd = new Date()
-      dd.setDate(dd.getDate() + n) //获取n天后的日期
+      dd.setDate(dd.getDate() + n) // 获取n天后的日期
       let y = dd.getFullYear()
-      let m = dd.getMonth() + 1 //获取当前月份的日期
+      let m = dd.getMonth() + 1 // 获取当前月份的日期
       let d = dd.getDate()
       let day = y + '-' + m + '-' + d
       return day
     },
-    setPlaceholder() {
+    setPlaceholder () {
       this.startPlaceholder = this.getRecentDayDate(7)
     },
-    async search() {
+    async search () {
       let queryInfo = null
       if (this.formInline.queryInfo.length) {
         queryInfo = this.formInline.queryInfo.map(i => i[i.length - 1])
-        console.log( queryInfo)
-
+        console.log(queryInfo)
       }
 
       if (!queryInfo) {
@@ -162,7 +161,7 @@ export default {
         cycleType: this.formInline.cycle,
         groupByUnit: this.formInline.groupByUnit,
         cycleInterval: '1',
-        queryInfoList: queryInfo,
+        queryInfoList: queryInfo
       }
       const res = await ComponentStatistics.getTotalInfo(query)
       if (!res.data.status || !res.data.info) {
@@ -171,47 +170,47 @@ export default {
       }
       this.$EventBus.$emit('getTotalInfo', { query, data: res.data.info })
     },
-    onSubmit() {
+    onSubmit () {
       console.log('submit!')
     },
-    setCycle(type) {
+    setCycle (type) {
       this.formInline.cycle = type
     },
-    async getTotalQueryInfo() {
+    async getTotalQueryInfo () {
       const res = await ComponentStatistics.getTotalQueryInfo(this.formInline.groupByUnit)
       this.options = res.data.info
       this.formInline.queryInfo = []
-    },
+    }
   },
   watch: {
     startTime: {
       deep: true,
-      handler() {
+      handler () {
         const endTime = dateUtil.plusDay(this.startTime, 15).getTime()
         const startTime = dateUtil.plusDay(this.startTime, -15).getTime()
         this.timePickerOptions = {
           ...this.timePickerOptions,
-          disabledDate(time) {
+          disabledDate (time) {
             return time.getTime() > endTime || time.getTime() < startTime
-          },
-        }
-      },
-    },
-    'formInline.time'() {
-      if (!this.formInline.time) {
-        this.timePickerOptions = {
-          ...this.timePickerOptions,
-          disabledDate() {
-            return false
-          },
+          }
         }
       }
     },
+    'formInline.time' () {
+      if (!this.formInline.time) {
+        this.timePickerOptions = {
+          ...this.timePickerOptions,
+          disabledDate () {
+            return false
+          }
+        }
+      }
+    }
   },
-  mounted() {
+  mounted () {
     this.getTotalQueryInfo()
   },
-  beforeDestroy() {},
+  beforeDestroy () {}
 }
 </script>
 
@@ -230,7 +229,7 @@ export default {
 
   .add {
     display: flex;
-    justify-content: end;
+    justify-content: flex-end;
   }
 
   .add-form {

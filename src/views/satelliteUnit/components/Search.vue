@@ -275,34 +275,34 @@ export default {
   props: {
     SatelliteGroup: {
       type: Array,
-      default: () => [],
+      default: () => []
     },
     satelliteGroupList: {
       type: Object,
-      default: () => ({}),
+      default: () => ({})
     },
     userList: {
       type: Array,
-      default: () => [],
+      default: () => []
     },
     unitGroupList: {
       type: Array,
-      default: () => [],
+      default: () => []
     },
     providerConfig: {
       type: Array,
-      default: () => [],
+      default: () => []
     },
     componentList: {
       type: Array,
-      default: () => [],
+      default: () => []
     },
     unitGroupVoList: {
       type: Array,
-      default: () => [],
-    },
+      default: () => []
+    }
   },
-  data() {
+  data () {
     return {
       systemOptions,
       dialogVisible: false,
@@ -315,7 +315,7 @@ export default {
         sysCode: '', // 分系统
         providerName: '', // 厂家名称
         unitGroup: '',
-        SatelliteId: '',
+        SatelliteId: ''
       },
       addForm: {
         satelliteIds: [],
@@ -330,9 +330,9 @@ export default {
           {
             satId: '',
             satName: '',
-            userId: '',
-          },
-        ],
+            userId: ''
+          }
+        ]
       },
       rules: {
         unitType: [{ required: true, message: ' ', trigger: 'change' }],
@@ -341,33 +341,33 @@ export default {
         unitStyle: [{ required: true, message: ' ', trigger: 'change' }],
         providerName: [{ required: true, message: ' ', trigger: 'change' }],
         device: [{ required: true, message: ' ', trigger: 'change' }],
-        satelliteIds: [{ required: true, message: ' ', trigger: 'change' }],
-      },
+        satelliteIds: [{ required: true, message: ' ', trigger: 'change' }]
+      }
     }
   },
-  created() {
+  created () {
     this.queryAuthedParamGroup()
     this.getList()
   },
   watch: {
     searchForm: {
       deep: true,
-      handler() {
+      handler () {
         this.getList()
-      },
+      }
     },
-    dialogVisible() {
+    dialogVisible () {
       if (!this.dialogVisible) {
         this.resSetAddFrom()
       }
     },
     SatelliteGroup: {
       deep: true,
-      handler() {},
-    },
+      handler () {}
+    }
   },
   methods: {
-    async getList() {
+    async getList () {
       const query = {
         size: this.pageSize,
         current: this.current,
@@ -375,24 +375,24 @@ export default {
         sysCode: this.searchForm.sysCode,
         unitStyle: this.searchForm.unitStyle,
         providerName: this.searchForm.providerName,
-        unitGroup: this.searchForm.unitGroup[this.searchForm.unitGroup.length - 1],
+        unitGroup: this.searchForm.unitGroup[this.searchForm.unitGroup.length - 1]
       }
       const res = await cotsComponentApi.getSatelliteUnitList(query)
       if (res.data.status) {
         this.$EventBus.$emit('tableList', res.data.info)
       }
     },
-    cancel() {},
+    cancel () {},
     /**
      * 保存
      */
-    saveSatelliteUnit() {
-      this.$refs['addForm'].validate(async (valid) => {
+    saveSatelliteUnit () {
+      this.$refs.addForm.validate(async (valid) => {
         if (valid) {
           const query = {
             ...this.addForm,
             unitPersonList: this.addForm.list,
-            id: this.addType == 'add' ? null : this.addForm.id,
+            id: this.addType === 'add' ? null : this.addForm.id
           }
           delete query.list
           delete query.satelliteIds
@@ -401,7 +401,7 @@ export default {
           const res = await cotsComponentApi.saveSatelliteUnit(query)
           if (res.data.status) {
             this.$toastUtil.showMessage(
-              this.addType == 'add' ? '添加成功' : '编辑成功',
+              this.addType === 'add' ? '添加成功' : '编辑成功',
               'success'
             )
             this.getList()
@@ -418,7 +418,7 @@ export default {
     /**
      * 删除
      */
-    async del() {
+    async del () {
       this.delLoading = true
       const res = await cotsComponentApi.satelliteUnitDelete(this.addForm.id)
       if (res.data.status) {
@@ -429,20 +429,20 @@ export default {
       }
       this.delLoading = true
     },
-    setSatelliteIds() {
+    setSatelliteIds () {
       const arr = []
       for (let i = 0; i < this.addForm.satelliteIds.length; i++) {
         const [key, satId] = this.addForm.satelliteIds[i]
         arr.push({
           satId: satId,
-          satName: this.satelliteGroupList[key].find((i) => i.id == satId)?.cnName,
-          userId: '',
+          satName: this.satelliteGroupList[key].find((i) => i.id === satId)?.cnName,
+          userId: ''
         })
       }
       this.addForm.list = arr
     },
-    resSetAddFrom() {
-      if (!this.$refs['addForm']) {
+    resSetAddFrom () {
+      if (!this.$refs.addForm) {
         this.resSetAddFrom()
         return
       }
@@ -460,14 +460,14 @@ export default {
             {
               satId: '',
               satName: '',
-              userId: '',
-            },
-          ],
+              userId: ''
+            }
+          ]
         }
-        this.$refs['addForm'].resetFields()
+        this.$refs.addForm.resetFields()
       }, 100)
     },
-    addCots() {
+    addCots () {
       this.dialogVisible = true
       this.addType = 'add'
       this.$nextTick(() => {
@@ -477,7 +477,7 @@ export default {
     /**
      * 查询用户拥有权限的参数
      */
-    async queryAuthedParamGroup() {
+    async queryAuthedParamGroup () {
       /* 如果vuex已经存在此数据，不再请求 */
       let res = await UserModel.queryAuthedParamGroup()
       if (res.data.status) {
@@ -489,14 +489,14 @@ export default {
       }
     },
 
-    onSubmit() {
+    onSubmit () {
       console.log('submit!')
     },
-    handleClose(done) {
+    handleClose (done) {
       done()
-    },
+    }
   },
-  mounted() {
+  mounted () {
     this.$EventBus.$on('editCost', (data) => {
       this.dialogVisible = true
       this.addType = 'edit'
@@ -509,12 +509,12 @@ export default {
           list.push({
             satId: i.satId,
             satName: i.satelliteName,
-            userId: i.userId,
+            userId: i.userId
           })
         })
       })
-      data['list'] = list
-      data['satelliteIds'] = satelliteIds
+      data.list = list
+      data.satelliteIds = satelliteIds
       this.addForm = { ...this.addForm, ...cloneDeep(data) }
     })
     this.$EventBus.$on('handleSizeChange', (data) => {
@@ -530,14 +530,14 @@ export default {
   computed: {
     ...mapState({
       satIdPackageNameBParamsMaps: (state) =>
-        state.faultManagement.satIdPackageNameBParamsMaps,
-    }),
+        state.faultManagement.satIdPackageNameBParamsMaps
+    })
   },
-  beforeDestroy() {
+  beforeDestroy () {
     this.$EventBus.$off('editCost')
     this.$EventBus.$off('handleSizeChange')
     this.$EventBus.$off('handleCurrentChange')
-  },
+  }
 }
 </script>
 
@@ -562,7 +562,7 @@ export default {
 
   .add {
     display: flex;
-    justify-content: end;
+    justify-content: flex-end;
   }
 
   .content {
