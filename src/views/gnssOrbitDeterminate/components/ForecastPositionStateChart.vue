@@ -97,7 +97,7 @@ export default {
         series: this.createSeries(stateVectors)
       }
 
-      chartInstance.setOption(option)
+      chartInstance.setOption(option, true)
     },
     createSeries (stateVectors) {
       const seriesNames = [

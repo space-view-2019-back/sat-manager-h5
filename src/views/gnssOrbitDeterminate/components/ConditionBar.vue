@@ -51,6 +51,7 @@
 <script>
 import { mapState } from 'vuex'
 import GnssOrbitDeterminateModel from '../../../api/sat-space-dynamics/GnssOrbitDeterminateModel'
+import ThreadUtil from '../../../utils/threadUtil'
 
 export default {
   data () {
@@ -63,9 +64,10 @@ export default {
       }
     }
   },
-  mounted () {
-    this.$nextTick(() => {
-      this.gnssOrbitDeterminate()
+   mounted () {
+    this.$nextTick(async () => {
+      await ThreadUtil.sleep(300)
+      await this.gnssOrbitDeterminate()
     })
   },
   methods: {
@@ -80,6 +82,7 @@ export default {
         )
 
         this.loading = false
+        this.$message.success('图表渲染完成！')
         if (promise.data.status) {
           this.$EventBus.$emit('updateInputInformation', promise.data.info)
           this.$EventBus.$emit(
