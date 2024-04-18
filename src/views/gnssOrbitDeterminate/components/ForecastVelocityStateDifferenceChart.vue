@@ -22,8 +22,8 @@ export default {
   },
   mounted () {
     this.initChart()
-    this.$EventBus.$on('updateForecastVelocityStateDifferenceChart', (stateVectors) => {
-      this.updateChart(stateVectors)
+    this.$EventBus.$on('updateForecastVelocityStateDifferenceChart', (stateVectorsDifferenceList) => {
+      this.updateChart(stateVectorsDifferenceList)
     })
   },
   methods: {
@@ -31,7 +31,7 @@ export default {
       const dom = this.$refs.echartsRef
       chartInstance = echarts.init(dom)
     },
-    updateChart (stateVectors) {
+    updateChart (stateVectorsDifferenceList) {
       const option = {
         grid: {
           left: 60,
@@ -48,8 +48,10 @@ export default {
             }
           },
           enterable: true,
-          formatter: this.echartsToolTipsFormatter,
-          extraCssText: 'max-height:80%;overflow:auto',
+          formatter: (params) => {
+            return this.echartsToolTipsFormatter(params, stateVectorsDifferenceList)
+          },
+          extraCssText: 'max-height:100%;overflow:auto',
           showDelay: 0
         },
         legend: {
@@ -65,19 +67,19 @@ export default {
             }
           ],
           data: [
-            'Sofa X轴速度',
-            'Sofa Y轴速度',
-            'Sofa Z轴速度',
-            'Sofa 三轴速度',
-            'TLE X轴速度',
-            'TLE Y轴速度',
-            'TLE Z轴速度',
-            'TLE 三轴速度'
+            'Sofa X轴速度差值',
+            'Sofa Y轴速度差值',
+            'Sofa Z轴速度差值',
+            'Sofa 三轴速度差值',
+            'TLE X轴速度差值',
+            'TLE Y轴速度差值',
+            'TLE Z轴速度差值',
+            'TLE 三轴速度差值'
           ]
         },
         xAxis: {
           type: 'category',
-          data: stateVectors.map((data) => data.time)
+          data: stateVectorsDifferenceList.map((data) => data.time)
         },
         yAxis: {
           type: 'value'
@@ -98,27 +100,27 @@ export default {
             left: '15px'
           }
         ],
-        series: this.createSeries(stateVectors)
+        series: this.createSeries(stateVectorsDifferenceList)
       }
 
       chartInstance.setOption(option)
     },
-    createSeries (stateVectors) {
+    createSeries (stateVectorsDifferenceList) {
       const seriesNames = [
-        { type: 'sofa', key: 'velX', name: 'Sofa X轴速度' },
-        { type: 'sofa', key: 'velY', name: 'Sofa Y轴速度' },
-        { type: 'sofa', key: 'velZ', name: 'Sofa Z轴速度' },
-        { type: 'sofa', key: 'vel', name: 'Sofa 三轴速度' },
-        { type: 'tle', key: 'velX', name: 'TLE X轴速度' },
-        { type: 'tle', key: 'velY', name: 'TLE Y轴速度' },
-        { type: 'tle', key: 'velZ', name: 'TLE Z轴速度' },
-        { type: 'tle', key: 'vel', name: 'TLE 三轴速度' }
+        { type: 'sofa', key: 'velX', name: 'Sofa X轴速度差值' },
+        { type: 'sofa', key: 'velY', name: 'Sofa Y轴速度差值' },
+        { type: 'sofa', key: 'velZ', name: 'Sofa Z轴速度差值' },
+        { type: 'sofa', key: 'vel', name: 'Sofa 三轴速度差值' },
+        { type: 'tle', key: 'velX', name: 'TLE X轴速度差值' },
+        { type: 'tle', key: 'velY', name: 'TLE Y轴速度差值' },
+        { type: 'tle', key: 'velZ', name: 'TLE Z轴速度差值' },
+        { type: 'tle', key: 'vel', name: 'TLE 三轴速度差值' }
       ]
       return seriesNames.map((series) => ({
         name: series.name,
         type: 'line',
         sampling: 'lttb',
-        data: stateVectors.map((data) => {
+        data: stateVectorsDifferenceList.map((data) => {
           if (series.type === 'sofa') {
             const value = {
               value: [data.time, data.sofaStateVectorDifference[series.key]],
@@ -135,11 +137,46 @@ export default {
         })
       }))
     },
-    echartsToolTipsFormatter (params) {
+    echartsToolTipsFormatter (params, stateVectorsDifferenceList) {
       let tooltipHtml = 'GNSS时间(UTC8): ' + params[0].axisValueLabel + '<br/>'
+      let dataIndex
       params.forEach((item) => {
+        dataIndex = item.dataIndex
         tooltipHtml += `<div style="color: ${item.color}">${item.marker} ${item.seriesName}: ${item.value[1]}</div>`
       })
+
+      let stateVectorsDifference = stateVectorsDifferenceList[dataIndex]
+      // Gnss数据
+      let sofaStateVectorDifference = stateVectorsDifference.sofaStateVectorDifference
+      let tleStateVectorDifference = stateVectorsDifference.tleStateVectorDifference
+      let gnssData = sofaStateVectorDifference.gnssData
+      tooltipHtml += `<div style="grey">
+          <span style="display:inline-block;margin-right:4px;border-radius:10px;width:10px;height:10px;background-color:grey;"></span>
+            GNSS X轴速度: ${gnssData.ivx}<br/>
+          <span style="display:inline-block;margin-right:4px;border-radius:10px;width:10px;height:10px;background-color:grey;"></span>
+            GNSS Y轴速度: ${gnssData.ivy}<br/>
+          <span style="display:inline-block;margin-right:4px;border-radius:10px;width:10px;height:10px;background-color:grey;"></span>
+            GNSS Z轴速度: ${gnssData.ivz}<br/>
+          <span style="display:inline-block;margin-right:4px;border-radius:10px;width:10px;height:10px;background-color:grey;"></span>
+            GNSS 定位状态: ${gnssData.valid}<br/>
+          <span style="display:inline-block;margin-right:4px;border-radius:10px;width:10px;height:10px;background-color:grey;"></span>
+            GNSS 定位时间来源: ${gnssData.gnssDataSource === 0 ? '北斗' : 'GPS'}<br/>
+          <span style="display:inline-block;margin-right:4px;border-radius:10px;width:10px;height:10px;background-color:grey;"></span>
+            GNSS ${gnssData.gnssDataSource === 0 ? '北斗' : 'GPS'}可用星数:
+            ${gnssData.gnssDataSource === 0 ? gnssData.beidouAvailableSatellites : gnssData.gpsAvailableSatellites}<br/>
+            <span style="display:inline-block;margin-right:4px;border-radius:10px;width:10px;height:10px;background-color:grey;"></span>
+            Sofa X轴速度: ${sofaStateVectorDifference.forecastStateVector.xDot}<br/>
+          <span style="display:inline-block;margin-right:4px;border-radius:10px;width:10px;height:10px;background-color:grey;"></span>
+            Sofa Y轴速度: ${sofaStateVectorDifference.forecastStateVector.yDot}<br/>
+          <span style="display:inline-block;margin-right:4px;border-radius:10px;width:10px;height:10px;background-color:grey;"></span>
+            Sofa Z轴速度: ${sofaStateVectorDifference.forecastStateVector.zDot}<br/>
+            <span style="display:inline-block;margin-right:4px;border-radius:10px;width:10px;height:10px;background-color:grey;"></span>
+            TLE X轴速度: ${tleStateVectorDifference.forecastStateVector.xDot}<br/>
+          <span style="display:inline-block;margin-right:4px;border-radius:10px;width:10px;height:10px;background-color:grey;"></span>
+            TLE Y轴速度: ${tleStateVectorDifference.forecastStateVector.yDot}<br/>
+          <span style="display:inline-block;margin-right:4px;border-radius:10px;width:10px;height:10px;background-color:grey;"></span>
+            TLE Z轴速度: ${tleStateVectorDifference.forecastStateVector.zDot}<br/>
+        </div>`
       return tooltipHtml
     }
   },

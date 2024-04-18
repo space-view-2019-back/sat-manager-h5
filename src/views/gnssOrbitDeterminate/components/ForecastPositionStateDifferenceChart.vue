@@ -22,8 +22,8 @@ export default {
   },
   mounted () {
     this.initChart()
-    this.$EventBus.$on('updateForecastPositionStateDifferenceChart', (stateVectors) => {
-      this.updateChart(stateVectors)
+    this.$EventBus.$on('updateForecastPositionStateDifferenceChart', (stateVectorsDifferenceList) => {
+      this.updateChart(stateVectorsDifferenceList)
     })
   },
   methods: {
@@ -31,7 +31,7 @@ export default {
       const dom = this.$refs.echartsRef
       chartInstance = echarts.init(dom)
     },
-    updateChart (stateVectors) {
+    updateChart (stateVectorsDifferenceList) {
       const option = {
         grid: {
           left: 60,
@@ -48,8 +48,10 @@ export default {
             }
           },
           enterable: true,
-          formatter: this.echartsToolTipsFormatter,
-          extraCssText: 'max-height:80%;overflow:auto',
+          formatter: (params) => {
+            return this.echartsToolTipsFormatter(params, stateVectorsDifferenceList)
+          },
+          extraCssText: 'max-height:100%;overflow:auto',
           showDelay: 0
         },
         legend: {
@@ -65,19 +67,19 @@ export default {
             }
           ],
           data: [
-            'Sofa X轴位置',
-            'Sofa Y轴位置',
-            'Sofa Z轴位置',
-            'Sofa 三轴位置',
-            'TLE X轴位置',
-            'TLE Y轴位置',
-            'TLE Z轴位置',
-            'TLE 三轴位置'
+            'Sofa X轴位置差值',
+            'Sofa Y轴位置差值',
+            'Sofa Z轴位置差值',
+            'Sofa 三轴位置差值',
+            'TLE X轴位置差值',
+            'TLE Y轴位置差值',
+            'TLE Z轴位置差值',
+            'TLE 三轴位置差值'
           ]
         },
         xAxis: {
           type: 'category',
-          data: stateVectors.map((data) => data.time)
+          data: stateVectorsDifferenceList.map((data) => data.time)
         },
         yAxis: {
           type: 'value'
@@ -98,27 +100,27 @@ export default {
             left: '15px'
           }
         ],
-        series: this.createSeries(stateVectors)
+        series: this.createSeries(stateVectorsDifferenceList)
       }
 
       chartInstance.setOption(option)
     },
-    createSeries (stateVectors) {
+    createSeries (stateVectorsDifferenceList) {
       const seriesNames = [
-        { type: 'sofa', key: 'posX', name: 'Sofa X轴位置' },
-        { type: 'sofa', key: 'posY', name: 'Sofa Y轴位置' },
-        { type: 'sofa', key: 'posZ', name: 'Sofa Z轴位置' },
-        { type: 'sofa', key: 'pos', name: 'Sofa 三轴位置' },
-        { type: 'tle', key: 'posX', name: 'TLE X轴位置' },
-        { type: 'tle', key: 'posY', name: 'TLE Y轴位置' },
-        { type: 'tle', key: 'posZ', name: 'TLE Z轴位置' },
-        { type: 'tle', key: 'pos', name: 'TLE 三轴位置' }
+        { type: 'sofa', key: 'posX', name: 'Sofa X轴位置差值' },
+        { type: 'sofa', key: 'posY', name: 'Sofa Y轴位置差值' },
+        { type: 'sofa', key: 'posZ', name: 'Sofa Z轴位置差值' },
+        { type: 'sofa', key: 'pos', name: 'Sofa 三轴位置差值' },
+        { type: 'tle', key: 'posX', name: 'TLE X轴位置差值' },
+        { type: 'tle', key: 'posY', name: 'TLE Y轴位置差值' },
+        { type: 'tle', key: 'posZ', name: 'TLE Z轴位置差值' },
+        { type: 'tle', key: 'pos', name: 'TLE 三轴位置差值' }
       ]
       return seriesNames.map((series) => ({
         name: series.name,
         type: 'line',
         sampling: 'lttb',
-        data: stateVectors.map((data) => {
+        data: stateVectorsDifferenceList.map((data) => {
           if (series.type === 'sofa') {
             const value = {
               value: [data.time, data.sofaStateVectorDifference[series.key]],
@@ -135,11 +137,46 @@ export default {
         })
       }))
     },
-    echartsToolTipsFormatter (params) {
+    echartsToolTipsFormatter (params, stateVectorsDifferenceList) {
       let tooltipHtml = 'GNSS时间(UTC8): ' + params[0].axisValueLabel + '<br/>'
+      let dataIndex
       params.forEach((item) => {
+        dataIndex = item.dataIndex
         tooltipHtml += `<div style="color: ${item.color}">${item.marker} ${item.seriesName}: ${item.value[1]}</div>`
       })
+
+      let stateVectorsDifference = stateVectorsDifferenceList[dataIndex]
+      // Gnss数据
+      let sofaStateVectorDifference = stateVectorsDifference.sofaStateVectorDifference
+      let tleStateVectorDifference = stateVectorsDifference.tleStateVectorDifference
+      let gnssData = sofaStateVectorDifference.gnssData
+      tooltipHtml += `<div style="grey">
+          <span style="display:inline-block;margin-right:4px;border-radius:10px;width:10px;height:10px;background-color:grey;"></span>
+            GNSS X轴位置(km): ${gnssData.ix / 1000.0}<br/>
+          <span style="display:inline-block;margin-right:4px;border-radius:10px;width:10px;height:10px;background-color:grey;"></span>
+            GNSS Y轴位置(km): ${gnssData.iy / 1000.0}<br/>
+          <span style="display:inline-block;margin-right:4px;border-radius:10px;width:10px;height:10px;background-color:grey;"></span>
+            GNSS Z轴位置(km): ${gnssData.iz / 1000.0}<br/>
+          <span style="display:inline-block;margin-right:4px;border-radius:10px;width:10px;height:10px;background-color:grey;"></span>
+            GNSS 定位状态: ${gnssData.valid}<br/>
+          <span style="display:inline-block;margin-right:4px;border-radius:10px;width:10px;height:10px;background-color:grey;"></span>
+            GNSS 定位时间来源: ${gnssData.gnssDataSource === 0 ? '北斗' : 'GPS'}<br/>
+          <span style="display:inline-block;margin-right:4px;border-radius:10px;width:10px;height:10px;background-color:grey;"></span>
+            GNSS ${gnssData.gnssDataSource === 0 ? '北斗' : 'GPS'}可用星数:
+            ${gnssData.gnssDataSource === 0 ? gnssData.beidouAvailableSatellites : gnssData.gpsAvailableSatellites}<br/>
+            <span style="display:inline-block;margin-right:4px;border-radius:10px;width:10px;height:10px;background-color:grey;"></span>
+            Sofa X轴位置(km): ${sofaStateVectorDifference.forecastStateVector.x / 1000.0}<br/>
+          <span style="display:inline-block;margin-right:4px;border-radius:10px;width:10px;height:10px;background-color:grey;"></span>
+            Sofa Y轴位置(km): ${sofaStateVectorDifference.forecastStateVector.y / 1000.0}<br/>
+          <span style="display:inline-block;margin-right:4px;border-radius:10px;width:10px;height:10px;background-color:grey;"></span>
+            Sofa Z轴位置(km): ${sofaStateVectorDifference.forecastStateVector.z / 1000.0}<br/>
+            <span style="display:inline-block;margin-right:4px;border-radius:10px;width:10px;height:10px;background-color:grey;"></span>
+            TLE X轴位置(km): ${tleStateVectorDifference.forecastStateVector.x / 1000.0}<br/>
+          <span style="display:inline-block;margin-right:4px;border-radius:10px;width:10px;height:10px;background-color:grey;"></span>
+            TLE Y轴位置(km): ${tleStateVectorDifference.forecastStateVector.y / 1000.0}<br/>
+          <span style="display:inline-block;margin-right:4px;border-radius:10px;width:10px;height:10px;background-color:grey;"></span>
+            TLE Z轴位置(km): ${tleStateVectorDifference.forecastStateVector.z / 1000.0}<br/>
+        </div>`
       return tooltipHtml
     }
   },
