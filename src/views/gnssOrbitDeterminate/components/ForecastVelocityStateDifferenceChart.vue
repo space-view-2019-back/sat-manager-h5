@@ -103,7 +103,7 @@ export default {
         series: this.createSeries(stateVectorsDifferenceList)
       }
 
-      chartInstance.setOption(option)
+      chartInstance.setOption(option, true)
     },
     createSeries (stateVectorsDifferenceList) {
       const seriesNames = [

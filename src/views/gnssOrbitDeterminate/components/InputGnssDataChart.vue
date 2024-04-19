@@ -94,7 +94,7 @@ export default {
         series: this.createSeries(gnssDataList)
       }
 
-      chartInstance.setOption(option)
+      chartInstance.setOption(option, true)
     },
     createSeries (gnssDataList) {
       const seriesNames = [
