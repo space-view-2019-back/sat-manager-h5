@@ -1,22 +1,26 @@
 <template>
-  <div class="transit-information">
-    <div class="top-info">
-      <div class="serial-num">{{ getSerialNum(serial) }}</div>
+  <div class="transit-information" @click="$emit('goSingleTransitDetails')">
+    <div class="top-info" v-show="showTopInfo">
+      <svg-icon icon="transit2" />
+      <div class="serial-num" :class="getClass">[{{ getSerialNum(serial) }}]</div>
       <div class="sat-name" :style="{ color: transitDetails.hasError ? '#FF8D1A' : '' }">
         {{ transitDetails.satellite.cnName }}
       </div>
-      <div class="time">
-        <span v-html="getTimeDesc(transitDetails)"></span>
-      </div>
+      <div class="station-info">{{ transitDetails.stationInfo }}</div>
     </div>
+    <div class="time" :class="getClass" v-html="getTimeDesc"></div>
     <div class="progress">
       <el-progress
         :text-inside="true"
-        :stroke-width="10"
+        :stroke-width="8"
         :percentage="getPercentage(transitDetails)"
-        :color="getColor(transitDetails)"
-        :class="getClass(transitDetails)"
       ></el-progress>
+    </div>
+    <div class="time-range" v-show="showTime">
+      <span>{{
+        transitDetails.actualStartTime || transitDetails.scheduledStartTime
+      }}</span>
+      <span>{{ transitDetails.actualEndTime || transitDetails.scheduledEndTime }}</span>
     </div>
   </div>
 </template>
@@ -41,6 +45,14 @@ export default {
         }
       },
     },
+    showTime: {
+      type: Boolean,
+      default: false,
+    },
+    showTopInfo: {
+      type: Boolean,
+      default: false,
+    },
   },
   data() {
     return {
@@ -51,28 +63,48 @@ export default {
       },
     }
   },
+  computed: {
+    // 进度条是否到达100%
+    isOver() {
+      if (this.transitDetails.actualEndTime) {
+        return 'over'
+      } else {
+        return 'no-over'
+      }
+    },
+    getTimeDesc() {
+      const { transitDetails } = this
+
+      if (transitDetails.betweenMinutes < 0) {
+        return `超时未过境`
+      }
+      if (transitDetails.actualEndTime) {
+        /* 已过境 */
+        return `【已过境】<span class="transit-type">${transitDetails.betweenMinutes}</span>分钟`
+      } else if (transitDetails.actualStartTime) {
+        return '【正在过境】'
+      } else {
+        return `【距离过境】<span class="transit-type">${transitDetails.betweenMinutes}</span>分钟`
+      }
+    },
+    getClass() {
+      const { transitDetails } = this
+      if (transitDetails.betweenMinutes < 0) {
+        return 'overtime-transit'
+      }
+      if (!transitDetails.actualEndTime && transitDetails.actualStartTime) {
+        return 'transiting'
+      } else if (!transitDetails.actualEndTime && !transitDetails.actualStartTime) {
+        return 'no-transit'
+      }
+    },
+  },
   methods: {
     getSerialNum(serial) {
       if (serial < 9) {
         return `0${serial + 1}`
       } else {
         return serial + 1
-      }
-    },
-    /**
-     * 获取已过境/未过境时间
-     */
-    getTimeDesc(transitDetails) {
-      if (transitDetails.betweenMinutes < 0) {
-        return `超时未过境`
-      }
-      if (transitDetails.actualEndTime) {
-        /* 已过境 */
-        return `已过境<span class="transit-type">${transitDetails.betweenMinutes}</span>分钟`
-      } else if (transitDetails.actualStartTime) {
-        return '正在过境'
-      } else {
-        return `距离过境<span class="transit-type">${transitDetails.betweenMinutes}</span>分钟`
       }
     },
     /**
@@ -105,23 +137,6 @@ export default {
         return 0
       }
     },
-    getColor(transitDetails) {
-      if (transitDetails.actualEndTime) {
-        return '#18fef0'
-      } else {
-        return '#ffffff'
-      }
-    },
-    getClass(transitDetails) {
-      if (transitDetails.betweenMinutes < 0) {
-        return 'overtime-transit'
-      }
-      if (!transitDetails.actualEndTime && transitDetails.actualStartTime) {
-        return 'transiting'
-      } else if (!transitDetails.actualEndTime && !transitDetails.actualStartTime) {
-        return 'no-transit'
-      }
-    },
   },
 }
 </script>
@@ -129,78 +144,94 @@ export default {
 <style lang="scss" scoped>
 .transit-information {
   color: #fff;
-  width: 190px;
-  height: 48px;
-  margin-top: 10px;
+  width: calc(100% - 8 * 2px);
+  padding: 0 8px;
+  margin-bottom: 16px;
+  cursor: pointer;
+  scroll-snap-align: start; /* 列表项顶部对齐到滚动容器的顶部 */
+  overflow: hidden;
+  &:hover {
+    background: rgba(255, 255, 255, 0.1);
+  }
   .top-info {
     display: flex;
     justify-content: space-between;
+    align-items: center;
     position: relative;
     height: 30px;
+    font-family: 'Open Sans';
+    :deep(.svg-icon) {
+      width: 25px !important;
+      height: 25px !important;
+    }
     .serial-num {
       height: 18px;
       padding: 0 1px;
+      margin-left: 7px;
       font-size: 14px;
       text-align: center;
       line-height: 18px;
-      border: 1px solid #fff;
+    }
+    .serial-num.transiting {
+      color: #62e2ce;
     }
     .sat-name {
       flex: 1;
       color: #9c9c9c;
-      margin-left: 10px;
+      margin-left: 4px;
       font-size: 14px;
       line-height: 18px;
     }
-    .time {
-      position: absolute;
-      top: 12px;
-      right: 0;
-      font-family: '站酷酷黑';
-      font-style: italic;
-      color: #9c9c9c;
-      letter-spacing: 1px;
-      span {
-        display: inline-block;
-        font-size: 12px;
-        transform: scaleY(1.4);
-        ::v-deep .transit-type {
-          display: inline-block;
-          transform: scaleY(1.3);
-          color: #fff;
-          font-size: 16px !important;
-          margin: 0 2px;
-        }
-      }
+    .station-info {
+      max-width: 150px;
+      line-height: 16px;
+      font-size: 12px;
+      font-weight: 700;
     }
   }
+  .time {
+    letter-spacing: 1px;
+    color: #ffffffb2;
+    font-size: 12px;
+  }
+  .time.transiting {
+    color: #f57136;
+  }
   .progress {
-    margin-top: 4px;
-    .no-transit,
-    .overtime-transit {
-      ::v-deep .el-progress-bar__innerText {
-        font-size: 12px;
-        // line-height: 12px;
-        // transform: scaleX(0.8) scaleY(0.85) translateY(-2px);
-        // transform-origin: 0 -100%;
-        transform: translateY(-4px) scale(0.85);
-        color: #fff;
-        font-style: italic;
-        font-family: '站酷高端黑';
-      }
+    :deep(.el-progress-bar__inner) {
+      line-height: 8px;
+      background: linear-gradient(270deg, #ffffff 0%, rgba(255, 255, 255, 0) 146.61%);
     }
-    ::v-deep .el-progress-bar__innerText {
+    :deep(.el-progress-bar__innerText) {
+      position: relative;
       font-size: 12px;
-      // line-height: 12px;
-      // transform: scaleX(0.8) scaleY(0.85) translateY(-2px);
-      // transform-origin: 0 -100%;
-      transform: translateY(-30%);
-      color: #000;
-      font-style: italic;
-      font-family: '站酷高端黑';
+      transform: scale(0.83);
+      font-weight: 700;
+      font-family: 'Open Sans';
+      color: #111 !important;
+      vertical-align: unset;
     }
-    ::v-deep .el-progress-bar__outer {
-      background-color: #333639;
+    :deep(.el-progress-bar__outer) {
+      background-color: #4c4c4c !important;
+    }
+  }
+  .time-range {
+    height: 16px;
+    font-size: 12px;
+    color: #b8b8b8;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 4px;
+    font-family: Microsoft YaHei;
+    span {
+      transform: scale(0.8);
+      &:first-child {
+        transform-origin: left center;
+      }
+      &:last-child {
+        transform-origin: right center;
+      }
     }
   }
 }

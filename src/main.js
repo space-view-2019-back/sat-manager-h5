@@ -45,6 +45,9 @@ import listen23Promise from 'utils/listen23Promise'
 import '@/assets/css/iconfont.css'
 import '@/assets/css/iconfont.js'
 
+/* svg-icon */
+import '@/icons/index.js'
+
 /* 前端更新提示 femessage/update-popup */
 // import '@femessage/update-popup/app/main'
 /* 系统全局样式引入 */
@@ -62,7 +65,7 @@ Vue.use(animated)
 Vue.use(VueCesium, {
   cesiumPath: './Cesium/Cesium.js',
   accessToken:
-    'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJqdGkiOiIzNjhhZGYyMi05NzVjLTQ4MTktYjcwMS02NDVlNDBiMTYyZDAiLCJpZCI6MjU0MzEsInNjb3BlcyI6WyJhc3IiLCJnYyJdLCJpYXQiOjE1ODU5MDM3MTV9.EwAoTZtUEnBIAg49S1wuNpB6ZQ72rmPTqIEE9Ld_ugw'
+    'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJqdGkiOiIzNTg0MGMwNS04ODk0LTRhMzYtYjgyZS0wNGM3NDAwYzU1N2EiLCJpZCI6MTMyNTM1LCJpYXQiOjE2ODA4MzE0MDZ9.ZhpSsurrCfNNOLdSRUTcVytET3lWlAPGnvLvU6pLJFE',
 })
 Vue.use(VueClipboard)
 
@@ -83,14 +86,14 @@ Vue.prototype.$EventBus = new Vue()
 Vue.config.productionTip = false
 
 const originalPush = Router.prototype.push
-Router.prototype.push = function push (location) {
-  return originalPush.call(this, location).catch(err => err)
+Router.prototype.push = function push(location) {
+  return originalPush.call(this, location).catch((err) => err)
 }
 
 listen23Promise().then(() => {
   new Vue({
     router,
     store,
-    render: h => h(App)
+    render: (h) => h(App),
   }).$mount('#app')
 })

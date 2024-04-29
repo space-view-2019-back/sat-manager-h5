@@ -6,7 +6,7 @@ export const setRem = () => {
   if (routeIsBigScreen) {
     scale = document.documentElement.clientWidth / 1920
     if (scale > 1) {
-      scale = (scale - 1) * 0.8 + 1
+      scale = (scale - 1) * 0.5 + 1
     }
   } else {
     scale = 1
