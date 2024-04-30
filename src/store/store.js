@@ -20,6 +20,7 @@ import instructionManagement from './modules/instructionManagement'
 import faultManagement from './modules/faultManagement'
 import dataQuery from './modules/dataQuery'
 import healthMonitor from './modules/healthMonitor'
+import gnssOrbitDeterminate from './modules/gnssOrbitDeterminate'
 
 Vue.use(Vuex)
 
@@ -44,6 +45,7 @@ export default new Vuex.Store({
     faultManagement,
     dataQuery,
     healthMonitor,
+    gnssOrbitDeterminate
   },
   getters,
 })
