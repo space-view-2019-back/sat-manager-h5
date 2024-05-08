@@ -15,4 +15,16 @@ export default {
       data
     )
   },
+  /**
+   *  @param file              文件流
+   */
+  aitFrameExtract(data) {
+    return axios.postJson(
+      `${globalVariable.baseUrl.satManager}/sat-telemetry/telemetryFrame/aitFrameExtract`,
+      data,
+      {
+        responseType: 'arraybuffer',
+      }
+    )
+  },
 }
