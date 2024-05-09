@@ -24,8 +24,8 @@
           </div>
         </el-form-item>
 
-        <el-form-item label="间隔" prop="split">
-          <el-slider v-model="form.interval" :max="100"></el-slider>
+        <el-form-item label="间隔（毫秒）" prop="split">
+          <el-slider v-model="form.interval" :max="5000" :min="100" :step="100"></el-slider>
         </el-form-item>
 
         <el-form-item label="健康判读" prop="split">
