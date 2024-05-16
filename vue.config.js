@@ -146,4 +146,5 @@ module.exports = {
       msTileImage: 'favicon.ico',
     },
   },
+  transpileDependencies: ['element-ui/packages/scrollbar'],
 }
