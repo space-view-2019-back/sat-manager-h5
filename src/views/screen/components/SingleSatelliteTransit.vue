@@ -13,7 +13,12 @@
         :class="{ 'last-transit': transitDetailsArr.length - 1 === index }"
       />
     </div>
-    <RealTimeFrame :currentPlan="currentPlan" class="real-time-frame" identify="single" />
+    <RealTimeFrame
+      :stopUpdate="showTransitInformation"
+      :currentPlan="currentPlan"
+      class="real-time-frame"
+      identify="single"
+    />
     <div class="instruction-queue">
       <InstructionQueue :currentPlan="currentPlan" identify="single" />
     </div>
@@ -34,6 +39,7 @@ import DutyStaff from './DutyStaff.vue'
 import TitleBox from './TitleBox.vue'
 import RealTimeFrame from './RealTimeFrame.vue'
 import InstructionQueue from './InstructionQueue.vue'
+import { mapState } from 'vuex'
 
 export default {
   mixins: [authMixin],
@@ -62,11 +68,20 @@ export default {
       autoFocusTimeoutId: null, // 自动启用聚焦功能的定时器
     }
   },
+  computed: {
+    ...mapState({
+      showTransitInformation: (state) => state.monitorCenter.showTransitInformation,
+    }),
+  },
   methods: {
     async startAutoFocusOnTransiting() {
       while (true) {
         if (this.isExit) {
           break
+        }
+        if (this.showTransitInformation) {
+          await this.$threadUtil.sleep(5000)
+          continue
         }
         if (this.isAutoFocus) {
           const transitingElement = document.querySelector('.transiting')
@@ -111,7 +126,9 @@ export default {
     },
   },
   mounted() {
-    this.startAutoFocusOnTransiting()
+    setTimeout(() => {
+      this.startAutoFocusOnTransiting()
+    }, 3000)
     this.smartSuspendAutoFocus()
   },
   beforeDestroy() {

@@ -66,6 +66,7 @@ export default {
       flex-direction: column;
       justify-content: center;
       left: 20px;
+      top: -2px;
     }
     .title-cn {
       font-size: 16px;

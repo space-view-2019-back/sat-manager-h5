@@ -82,7 +82,6 @@ export default {
   },
   data() {
     return {
-      id: '',
       isExit: false,
       isAutoFocus: true,
       timer: null,
@@ -160,9 +159,7 @@ export default {
      * 获取授权卫星列表
      */
     async getListTcpServer() {
-      let id = this.$fun.getSnowFlakeId()
-      this.id = id
-      while (!this.isExit && id === this.id) {
+      while (!this.isExit) {
         const satelliteId = this.currentPlan?.satelliteId || undefined
         const promise = await TcpServerModel.listTcpServer(satelliteId, false)
         if (promise?.data?.status) {

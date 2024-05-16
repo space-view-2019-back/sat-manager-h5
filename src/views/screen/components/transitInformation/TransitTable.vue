@@ -289,7 +289,6 @@ export default {
       }
     },
     cellClickEvent({ row }) {
-      console.log(row)
       this.selectedRow = row
       this.$EventBus.$emit('setSelectedSatellite', row)
     },

@@ -73,26 +73,25 @@ export default {
         {
           title: '正常',
           key: 'normalCount',
-          value: null,
+          value: 36,
         },
         {
           title: '警告',
           key: 'warningCount',
-          value: null,
+          value: 0,
         },
         {
           title: '异常',
           key: 'exceptionCount',
-          value: null,
+          value: 0,
         },
         {
           title: '故障',
           key: 'errorCount',
-          value: null,
+          value: 0,
         },
       ],
       currentSatelliteId: '',
-      satelliteOptions: [],
       isAutoFocus: true,
     }
   },
@@ -103,6 +102,7 @@ export default {
       showTransitInformation: (state) => state.monitorCenter.showTransitInformation,
       insQueueList: (state) => state.monitorCenter.insQueueList,
       alarmList: (state) => state.monitorCenter.alarmList,
+      satelliteOptions: (state) => state.monitorCenter.satelliteOptions,
     }),
     getKeyInformations() {
       const keyInformations = orderBy(
@@ -131,6 +131,7 @@ export default {
      */
     async curveQuery(item) {
       if (item.msgType === 1) return
+      console.log(item)
       this.$EventBus.$emit('openAlarmChart', item)
     },
     /**
@@ -258,11 +259,15 @@ export default {
     },
     async getParamTotal() {
       while (!this.isExit) {
+        if (this.showTransitInformation) {
+          await this.$threadUtil.sleep(1000 * 12)
+          continue
+        }
         const promise = await SatelliteModel.getParamTotal()
         if (promise?.data?.status) {
-          this.overview.forEach((e) => {
-            e.value = promise.data.info[e.key]
-          })
+          // this.overview.forEach((e) => {
+          //   e.value = promise.data.info[e.key]
+          // })
         }
         await this.$threadUtil.sleep(1000 * 12)
       }
@@ -285,6 +290,10 @@ export default {
         if (this.isExit) {
           break
         }
+        if (this.showTransitInformation) {
+          await this.$threadUtil.sleep(1000 * 5)
+          continue
+        }
         if (this.isAutoFocus) {
           this.scrollBottom()
         }
@@ -292,7 +301,7 @@ export default {
       }
     },
     satelliteSelectChange(options) {
-      this.satelliteOptions = options
+      store.commit('monitorCenter/SET_SATELLITE_OPTIONS', options)
       this.updateVuexSatellite()
     },
     updateVuexSatellite() {
@@ -314,7 +323,9 @@ export default {
   },
   mounted() {
     this.$EventBus.$on('satelliteSelectChange', this.satelliteSelectChange)
-    this.startAutoFocusOnBottom()
+    setTimeout(() => {
+      this.startAutoFocusOnBottom()
+    }, 5000)
   },
   beforeDestroy() {
     this.isExit = true

@@ -71,6 +71,13 @@ module.exports = {
     port: 8097,
     https: false,
     hotOnly: false,
+    proxy: {
+      '/geoserver': {
+        target: 'http://116.205.233.38:8080',
+        changeOrigin: true,
+        pathRewrite: { '^/geoserver': '/geoserver' },
+      },
+    },
   },
   css: {
     // 是否使用 css 分离插件 ExtractTextPlugin

@@ -92,7 +92,7 @@
         @click="openTransitDialog"
         :class="{ 'info-item-active': showTransitInformation }"
       >
-        <svg-icon icon="menu" />
+        <svg-icon icon="center" />
         <span class="info-item-title">运控中心</span>
       </div>
     </div>
@@ -115,7 +115,7 @@
 <script>
 import UserModel from 'api/sat-basic/UserModel'
 import StationModel from 'api/sat-basic/StationModel'
-import DefCascader from './DefCascader.vue'
+import DefCascader from '@/components/DefCascader.vue'
 import { mapState } from 'vuex'
 import { groupBy } from 'lodash'
 
@@ -356,9 +356,10 @@ $color-gray: #b6b8bd;
       cursor: pointer;
     }
     .info-item {
-      min-width: 120px;
       display: inline-flex;
       align-items: center;
+      justify-content: center;
+      margin-right: 32px;
       height: 28px;
       flex-wrap: nowrap;
       color: #707070;

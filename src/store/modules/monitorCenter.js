@@ -7,6 +7,7 @@ export default {
     showTransitInformation: false, // 是否显示卫星过境信息
     insQueueList: [], // 指令队列信息 msgType === 1
     alarmList: [], // 报警信息 msgType === 1
+    satelliteOptions: [], // 卫星选项
   },
   mutations: {
     SET_SATELLITE: (state, satellite) => {
@@ -26,6 +27,9 @@ export default {
     },
     SET_ALARM_LIST: (state, value) => {
       state.alarmList = value
+    },
+    SET_SATELLITE_OPTIONS: (state, value) => {
+      state.satelliteOptions = value
     },
   },
   actions: {},

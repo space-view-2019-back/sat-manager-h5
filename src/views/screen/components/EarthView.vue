@@ -3,12 +3,13 @@
     class="viewer-container"
     :class="{ 'viewer-container-full': !isShowKeyInformations }"
   >
-    <vc-viewer
-      ref="vcViewer"
-      v-bind="viewerOptions"
-      @ready="ready"
-      @LEFT_CLICK="clickViewer"
-    >
+    <vc-viewer ref="vcViewer" v-bind="viewerOptions" @ready="ready">
+      <!-- 闪点 -->
+      <vc-shine-point
+        :position="companyPosition"
+        color="#6dffe9"
+        :pixelSize="16"
+      ></vc-shine-point>
       <!-- 单张图片 -->
       <vc-layer-imagery :brightness="1" :contrast="1.0">
         <vc-provider-imagery-tile-single
@@ -29,18 +30,18 @@
         ></vc-provider-imagery-tianditu>
       </vc-layer-imagery> -->
       <!-- wms地图 -->
-      <!-- <vc-layer-imagery>
+      <vc-layer-imagery>
         <vc-provider-imagery-wms
           :url="worldUrl"
           layers="foshan:shijieditu"
+          :enablePickFeatures="false"
         ></vc-provider-imagery-wms>
-      </vc-layer-imagery> -->
+      </vc-layer-imagery>
       <!--加载czml轨道 -->
       <vc-datasource-czml
         :czml="czml"
         @click="clickCzml"
         @ready="readyCzml"
-        @dblclick="goSingleSatellitePage"
         @clickout="clickCzmlOut"
         :show="true"
         v-if="czml"
@@ -75,7 +76,9 @@
       <el-button type="text" @click="handleAllSatelliteCoverage">
         <svg
           class="icon"
-          :class="{ isActive: isActiveAllSatelliteCoverage || currentClickedSatelliteId }"
+          :class="{
+            isActive: isActiveAllSatelliteCoverage || currentClickedSatelliteId,
+          }"
           aria-hidden="true"
         >
           <use xlink:href="#iconjinzita" />
@@ -101,6 +104,7 @@
       :form="form"
       :show="show"
       @input="changeForm"
+      @closeEditAnglePanel="closeEditAnglePanel"
     />
     <!-- 底部蒙版 -->
     <div class="bottom-mask"></div>
@@ -113,6 +117,7 @@ import 'vue-cesium/lib/vc-navigation.css'
 import TleModel from 'api/sat-space-dynamics/CesiumModel'
 import cesiumUtil from 'utils/cesiumUtil'
 import StationModel from 'api/sat-basic/StationModel'
+import TelemetryPlanModel from 'api/sat-basic/TelemetryPlanModel'
 import EyeView from './EyeView.vue'
 import { cloneDeep } from 'lodash'
 import SatelliteCoverageSimulation from 'utils/cesiumPlugin/SatelliteCoverageSimulation'
@@ -125,6 +130,7 @@ import starpy from '@/assets/images/bigScreen/starpy.jpg'
 import starmz from '@/assets/images/bigScreen/starmz.jpg'
 import starpz from '@/assets/images/bigScreen/starpz.jpg'
 import { mapState } from 'vuex'
+import moment from 'moment'
 
 import { mainland, hainan, taiwan } from '../config/bounds'
 
@@ -141,7 +147,7 @@ export default {
     return {
       // viewer: null,
       worldUrl: 'http://116.205.233.38:8080/geoserver/foshan/wms',
-      earthUrl: require('images/background/earth2.png'),
+      earthUrl: require('images/background/earth.png'),
       viewerOptions: {
         animation: true,
         baseLayerPicker: false,
@@ -165,7 +171,7 @@ export default {
       // baseStationArr: [], //不需要响应式
       // satelliteIdCoverageSimulationMap: {}, //不需要响应式
       // cesiumObject: null, //不需要响应式
-      currentStationDetails: [],
+      // currentStationDetails: [],
       // baseStationEntities: [], // 基站信息
       sceneMode: '3D',
       multiplier: 1,
@@ -180,15 +186,17 @@ export default {
       // currentEntity: null,
       // billboardFrameId:null,
       candeleteLargeSatelliteModel: false,
+      companyPosition: { lng: 113.934969, lat: 22.528265, height: 55000 },
     }
   },
   mounted() {
     vm = this
-    this.$EventBus.$on('stationSelectChange', this.stationSelectChange)
+    this.$EventBus.$on('stationSelectChange', this.addBaseStation)
   },
   computed: {
     ...mapState({
       isShowKeyInformations: (state) => state.monitorCenter.isShowKeyInformations,
+      satelliteOptions: (state) => state.monitorCenter.satelliteOptions,
     }),
   },
   beforeDestroy() {
@@ -240,10 +248,6 @@ export default {
         },
       })
       //  加载中国地图多线
-      // cesiumUtil.loadGeoJson(viewer, '/chinaBound.json', {
-      //   stroke: new Cesium.Color(174 / 255, 231 / 255, 1, 1),
-      //   strokeWidth: 2,
-      // })
       cesiumUtil.loadGeoJson(viewer, '/chinaFill.json', {
         stroke: new Cesium.Color(174 / 255, 231 / 255, 1, 1),
         strokeWidth: 1,
@@ -257,6 +261,18 @@ export default {
 
       // 更换_selectionIndicator样式
       cesiumUtil.changeSelectionIndicator(viewer)
+    },
+    /**
+     * 修改position高度，向上增加height
+     */
+    changePositionHeight(position, height) {
+      const cartographic = Cesium.Cartographic.fromCartesian(position)
+      cartographic.height += height
+      return Cesium.Cartesian3.fromRadians(
+        cartographic.longitude,
+        cartographic.latitude,
+        cartographic.height
+      )
     },
     /**
      * 添加glb卫星模型
@@ -277,10 +293,15 @@ export default {
         id: 'satellite_gltf',
         name: '卫星模型gltf',
         position: new Cesium.CallbackProperty(() => {
-          return this.currentEntity.position.getValue(this.viewer.clock.currentTime)
+          const position = this.currentEntity.position.getValue(
+            this.viewer.clock.currentTime
+          )
+          return this.changePositionHeight(position, -60)
         }, false),
+
         model: {
           uri: 'satellite.glb',
+          scale: 1,
         },
       })
       /* 飞行方法一 */
@@ -289,33 +310,6 @@ export default {
         this.viewer.clockViewModel.shouldAnimate = true
         this.candeleteLargeSatelliteModel = true
       })
-      /* 飞行方法二 */
-      // const futureTime = Cesium.JulianDate.addSeconds(
-      //   this.viewer.clock.currentTime,
-      //   0,
-      //   new Cesium.JulianDate()
-      // )
-      // const futurePosition = this.currentEntity.position.getValue(futureTime)
-      // const cartographic = Cesium.Cartographic.fromCartesian(futurePosition)
-      // cartographic.height += 3000
-      // const newPosition = Cesium.Cartesian3.fromRadians(
-      //   cartographic.longitude,
-      //   cartographic.latitude,
-      //   cartographic.height
-      // )
-      // this.viewer.camera.flyTo({
-      //   destination: newPosition,
-      //   orientation: {
-      //     heading: 6.283185307179586,
-      //     pitch: -0.8422515845904117,
-      //     roll: 6.283185307179586,
-      //   },
-      //   duration: 3,
-      //   complete: () => {
-      //     this.viewer.trackedEntity = entity
-      //     this.viewer.clockViewModel.shouldAnimate = true
-      //   },
-      // })
     },
     addWmsLayer(viewer) {
       const imageryProvider = new Cesium.WebMapServiceImageryProvider({
@@ -432,7 +426,7 @@ export default {
      * czml显示和隐藏
      */
     async handleCzmlVisible() {
-      // 此时拾取焦点， 当前激活卫星id为空
+      // 此时失去焦点， 当前激活卫星id为空
       this.currentClickedSatelliteId = ''
 
       if (this.czml) {
@@ -458,8 +452,14 @@ export default {
         if (e.path) {
           e.path.material.solidColor.color.rgba = [137, 198, 215, 240]
         }
+        const labelOffset = e?.label?.pixelOffset
+        if (labelOffset?.cartesian2) {
+          labelOffset.cartesian2 = [0, -45]
+          e.label.verticalOrigin = 'BOTTOM'
+          e.label.horizontalOrigin = 'CENTER'
+        }
       })
-      return Object.freeze(czml)
+      return czml
     },
     /**
      * 点击czml
@@ -468,7 +468,9 @@ export default {
       const pickedFeatureId = e.pickedFeature.id.id
       this.addSatelliteCoverageByClicked(pickedFeatureId)
       this.currentClickedCzml = this.czml.filter((e) => {
-        return e.id === pickedFeatureId
+        if (e.id === pickedFeatureId) {
+          return true
+        }
       })
       if (this.currentClickedCzml.length) {
         this.currentClickedCzml.unshift(this.czml[0])
@@ -489,20 +491,21 @@ export default {
      * 点击czml以外区域
      */
     clickCzmlOut() {
-      this.currentClickedCzml = []
-      this.currentClickedSatelliteId = ''
+      // this.currentClickedCzml = []
+      // this.currentClickedSatelliteId = ''
+      this.viewer.trackedEntity = undefined
     },
     /**
      * 加载基站entity
      */
     addBaseStation(stationList) {
       const stationIdList = []
-      this.baseStationEntities = stationList.map((e) => {
+      const baseStationEntities = stationList.map((e) => {
         stationIdList.push(e.id)
         const phaseOffset = Math.random()
         return {
           id: e.id,
-          name: `${e.name}-${e.providerName}`,
+          name: '基站图标',
           position: Cesium.Cartesian3.fromDegrees(e.longitude, e.latitude, 55000.0),
           billboard: {
             image: require('images/bigScreen/base-station2.png'),
@@ -510,7 +513,6 @@ export default {
             width: 24,
             height: 39,
             scaleByDistance: new Cesium.NearFarScalar(1.5e2, 2.0, 1.5e7, 0.5),
-            // heightReference: Cesium.RELATIVE_TO_GROUND,
           },
           ellipse: {
             height: 12,
@@ -518,7 +520,6 @@ export default {
             semiMajorAxis: 1700000.0,
             material: new Cesium.EllipsoidFadeMaterialProperty(
               new Cesium.Color(24 / 255, 1, 240 / 255, 0.4),
-              // new Cesium.Color(Math.random(), Math.random(), Math.random(), 0.6),
               3000,
               phaseOffset
             ),
@@ -529,8 +530,13 @@ export default {
       // 删除entities中不存在的id
       const removeIdList = []
       this.viewer.entities.values.forEach((entity) => {
-        if (!stationIdList.includes(entity.id) && entity.name !== '动态墙') {
+        const { id } = entity.defParams || {}
+        if (!stationIdList.includes(entity.id) && entity.name === '基站图标') {
           removeIdList.push(entity.id)
+          if (id) {
+            // 详情的基站被删除
+            this.removeCurrentStationDetails(id)
+          }
         }
       })
       removeIdList.forEach((id) => {
@@ -541,47 +547,118 @@ export default {
       this.cancelBillboardRotation()
 
       // 添加entities中不存在的id
-      this.baseStationEntities.forEach((e) => {
+      baseStationEntities.forEach((e) => {
         if (!this.viewer.entities.getById(e.id)) {
-          this.viewer.entities.add(e)
+          let entity = this.viewer.entities.add(e)
+          entity.addProperty('defParams')
+          entity.defParams = {
+            id: e.id,
+            frequencyChannels: e.raw.frequencyChannels,
+            functions: e.raw.functions,
+            stationDetails: e.raw.stationDetails,
+            name: e.raw.name,
+            providerName: e.raw.providerName,
+            altitude: e.raw.altitude,
+          }
         }
       })
     },
     /**
      * 添加基站详情billboard
      */
-    async addBaseStationDetail(viewer, entity, entityRaw) {
+    async addBaseStationDetail(viewer, entity) {
       this.removeCurrentStationDetails()
-      this.currentStationDetails = cesiumUtil.addBaseStationDetail(
-        viewer,
-        entity,
-        entityRaw
-      )
-      await this.addClockListener()
+      this.currentStationDetails = cesiumUtil.addBaseStationDetail(viewer, entity)
+      await this.addClockListener(entity)
       await this.$threadUtil.sleep(1000)
       setTimeout(() => {
         this.rotateBillboard()
       }, 1000)
     },
     /**
-     * 开启每秒一次监听事件
+     * 开启监听事件, 存在结果时每2秒刷新一次，没有结果时每10秒刷新一次
      */
-    async addClockListener() {
-      let num = 0
-      this.timer = setInterval(() => {
-        if (num < 100) {
-          num += 1
-        } else {
-          num = 0
-        }
-        const entitiesLength = this.currentStationDetails.length
-        if (entitiesLength > 0) {
-          const progress = this.currentStationDetails[entitiesLength - 1]
-          progress.billboard.image = cesiumUtil.createHtmlCanvas(num)
-        } else {
+    async addClockListener(entity) {
+      this.timer && clearInterval(this.timer)
+      const info = await getReceiveTelemetry(entity.id)
+      const duration = info ? 2000 : 10000
+      this.timer = setInterval(async () => {
+        const infoNew = await getReceiveTelemetry(entity.id)
+        if (Boolean(infoNew) !== Boolean(info)) {
           clearInterval(this.timer)
+          await this.addClockListener(entity)
         }
-      }, 1000)
+      }, duration)
+
+      async function getReceiveTelemetry(id) {
+        const promise = await TelemetryPlanModel.getReceiveTelemetry(id)
+        if (promise.data.status) {
+          const entitiesLength = vm.currentStationDetails.length
+          if (entitiesLength > 0) {
+            const stationBackground = vm.currentStationDetails[0]
+            const right = vm.currentStationDetails[1]
+            const mask = vm.currentStationDetails[4]
+            if (promise.data.info && stationBackground.status === 'offline') {
+              stationBackground.status = 'online'
+              stationBackground.billboard.image = require('images/bigScreen/station-online.png')
+              right.billboard.image = require('images/bigScreen/right.png')
+            } else if (!promise.data.info && stationBackground.status === 'online') {
+              stationBackground.status = 'offline'
+              stationBackground.billboard.image = require('images/bigScreen/station-offline.png')
+              right.billboard.image = require('images/bigScreen/error.png')
+            }
+            // 修改跟踪卫星
+            vm.changeSatellite(mask, promise.data.info)
+            const progress = vm.currentStationDetails[entitiesLength - 1]
+            const percent = vm.getPercent(promise.data.info)
+            progress.billboard.image = cesiumUtil.createHtmlCanvas(percent)
+          }
+          return promise.data.info
+        }
+        return null
+      }
+    },
+    // 修改跟踪卫星
+    changeSatellite(mask, info) {
+      const oldSatelliteCnName = mask.lineTexts[5].split('：')[1]
+      const findNewSatellite = info
+        ? this.satelliteOptions.find((e) => e.value === info.satelliteId)
+        : null
+      const newSatelliteCnName = findNewSatellite?.label || '-'
+      if (oldSatelliteCnName !== newSatelliteCnName) {
+        mask.lineTexts[5] = `在跟卫星：${newSatelliteCnName || '-'}`
+        mask.billboard.image = cesiumUtil.createtRect(mask.lineTexts)
+      }
+    },
+    getPercent(transitDetails) {
+      if (
+        !transitDetails ||
+        (transitDetails.betweenMinutes && transitDetails.betweenMinutes < 0)
+      ) {
+        return 0
+      }
+      if (transitDetails.actualEndTime) {
+        return 100
+      } else if (transitDetails.actualStartTime) {
+        const actualStartTimeStamp = moment(transitDetails.actualStartTime)
+        const actualTimeDiff = moment().diff(actualStartTimeStamp, 'seconds')
+        const scheduledStartTimeStamp = moment(transitDetails.scheduledStartTime)
+        const scheduledEndTimeStamp = moment(transitDetails.scheduledEndTime)
+        const scheduleTimeDiff = scheduledEndTimeStamp.diff(
+          scheduledStartTimeStamp,
+          'seconds'
+        )
+        const percentage = Math.floor((actualTimeDiff / scheduleTimeDiff) * 100)
+        if (percentage > 100) {
+          return 100
+        } else if (percentage > 0) {
+          return percentage
+        } else {
+          return 0
+        }
+      } else {
+        return 0
+      }
     },
     /**
      * 控制billboard的旋转
@@ -633,15 +710,12 @@ export default {
         const pick = viewer.scene.pick(movement.position)
         if (Cesium.defined(pick) && pick.id.id) {
           const entity = pick.id
-          const stationEntityRaw = this.baseStationEntities?.find(
-            (e) => e.id === entity.id
-          )
-          if (stationEntityRaw) {
-            // 点击了基站
-            this.addBaseStationDetail(viewer, entity, stationEntityRaw.raw)
-          } else {
-            // 点击了除基站以外的模型
-            // console.log(entity)
+          if (entity.isSelectable === false) {
+            // 如果该实体不可选中，则清空选中
+            this.viewer.selectedEntity = undefined
+          }
+          if (entity.name === '基站图标') {
+            this.addBaseStationDetail(viewer, entity)
           }
         } else {
           this.removeCurrentStationDetails()
@@ -673,24 +747,22 @@ export default {
      * 删除所有基站详情和监听进度事件
      * 移除卫星大模型
      */
-    removeCurrentStationDetails() {
-      clearInterval(this.timer)
-      this.cancelBillboardRotation()
-      this.currentStationDetails.forEach((e) => {
-        this.viewer.entities.remove(e)
-      })
-      this.currentStationDetails = []
+    removeCurrentStationDetails(id) {
+      if (id && this.currentStationDetails && this.currentStationDetails.length) {
+        // id存在时，判断当前选中的基站详情是否与id相等
+        const defId = this.currentStationDetails[0].defId
+        if (defId === id) {
+          this.removeCurrentStationDetails()
+        }
+      } else {
+        clearInterval(this.timer)
+        this.cancelBillboardRotation()
+        this.currentStationDetails?.forEach((e) => {
+          this.viewer.entities.remove(e)
+        })
+        this.currentStationDetails = []
+      }
     },
-    /**
-     * 删除所有基站详情
-     */
-    removeAllStation() {
-      this.baseStationEntities.forEach((e) => {
-        this.viewer.entities.remove(e)
-      })
-      this.baseStationEntities = []
-    },
-
     /**
      * 2D和3D切换
      */
@@ -721,28 +793,6 @@ export default {
       })
       this.viewer.trackedEntity = undefined
     },
-    /**
-     * 基站发生变化
-     */
-    stationSelectChange(stationList) {
-      this.addBaseStation(stationList)
-    },
-    /**
-     * 跳转到单星详情页面
-     */
-    goSingleSatellitePage(e) {
-      // let currentCzml = []
-      // currentCzml.push(this.czml[0])
-      // this.czml.forEach((v) => {
-      //   if (v.id === e.pickedFeature.id.id) {
-      //     currentCzml.push(v)
-      //   }
-      // })
-      // store.commit('monitorCenter/SET_CURRENT_CZML', currentCzml)
-      // this.$storageUtil.setLocalStorage('czml', currentCzml)
-      // this.$router.push('/satelliteInformation')
-    },
-    clickViewer() {},
     /**
      * 添加所有卫星椎体
      */
@@ -798,9 +848,12 @@ export default {
       } else {
         if (this.satelliteIdCoverageSimulationMap[pickedFeatureId]) {
           // 如果视椎体已激活则移除
-          this.removeSatelliteCoverageById(pickedFeatureId)
-          this.currentClickedSatelliteId = ''
+          // this.removeSatelliteCoverageById(pickedFeatureId)
+          // this.currentClickedSatelliteId = ''
         } else {
+          // 先删除之前点击的
+          this.removeSatelliteCoverageById(this.currentClickedSatelliteId)
+          this.currentClickedSatelliteId = ''
           this.currentClickedSatelliteId = pickedFeatureId
           // 如果未激活，则添加
           const entity = this.findCzmlById(pickedFeatureId)
@@ -825,6 +878,7 @@ export default {
      * 删除卫星视椎体
      */
     removeSatelliteCoverageById(id) {
+      if (!id) return
       const entity = this.satelliteIdCoverageSimulationMap[id]
       if (entity) {
         entity.remove()
@@ -843,6 +897,13 @@ export default {
       } else {
         entity[type] = value
       }
+    },
+    /**
+     * 关闭视椎体面板
+     */
+    closeEditAnglePanel() {
+      this.removeSatelliteCoverageById(this.currentClickedSatelliteId)
+      this.currentClickedSatelliteId = ''
     },
   },
   watch: {
@@ -875,6 +936,7 @@ export default {
       } else {
         this.show = false
         this.form = {}
+        this.currentClickedCzml = null
       }
     },
   },
@@ -990,7 +1052,7 @@ export default {
     height: 216px;
     z-index: 4;
     bottom: 60px;
-    right: 376px;
+    right: 386px;
   }
 
   .edit-angle-panel {
@@ -998,7 +1060,7 @@ export default {
     width: 220px;
     z-index: 4;
     top: 80px;
-    left: 460px;
+    left: 400px;
     padding: 4px;
     border-radius: 6px;
     background-color: rgba($color: #000000, $alpha: 0.4);

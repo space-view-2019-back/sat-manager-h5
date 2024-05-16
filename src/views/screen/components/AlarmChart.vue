@@ -138,24 +138,25 @@ export default {
       )
     },
     /**
-     * 根据当前时间获取前后3.5天的时间，
-     * 如果后3.5天晚于当前时间，则查询当前时间前7天的数据
+     * 根据当前时间获取前后5分钟的时间，
      */
     getTimeRange(insertTime) {
-      const startDateFormat = this.$dateUtil.plusSecond(insertTime, -10 * 60, 'string')
-      const endDateFormat = this.$dateUtil.plusSecond(insertTime, 10 * 60, 'string')
-      this.timeRange = [startDateFormat, endDateFormat]
+      const startDateFormat = this.$dateUtil.plusSecond(insertTime, -5 * 60, 'string')
+      const endDateFormat = this.$dateUtil.plusSecond(insertTime, 5 * 60, 'string')
+      return [startDateFormat, endDateFormat]
     },
     /**
      * 查询表格数据
      */
     async queryByCondition() {
+      const paramIds = JSON.parse(this.queryParams.paramInfo)
+      const timeRange = this.getTimeRange(this.queryParams.insertTime)
       let promise = await ParamDataModel.queryForEcharts(
-        this.mockQueryParams.satelliteId,
-        this.mockQueryParams.paramIds,
-        this.mockQueryParams.paramTypes,
-        this.mockQueryParams.timeType,
-        this.timeRange
+        null,
+        paramIds,
+        [1, 2],
+        1,
+        timeRange
       )
       if (!promise.data.status) {
         this.$toastUtil.showMessage(`参数历史查询失败，原因：${promise.data.msg}`)
@@ -196,26 +197,7 @@ export default {
   mounted() {
     this.$EventBus.$on('openAlarmChart', (item) => {
       this.queryParams = item
-      this.getTimeRange('2024-04-27 16:26:34')
       this.dialogVisible = true
-      // item:
-      // {
-      //   id: '1784137048739782657',
-      //   type: 2,
-      //   title: '微厘S8_太阳电池阵输出电流--异常判断',
-      //   message:
-      //     '**太阳电池阵输出电流--异常判断**\n\n星上时间：2024-04-27 16:26:31\n\n判读次数：3\n\n满足判读公式：NS021_太阳电池阵输出电流在(12,18)内 并且 ZA003_B5:进入地影区标志在列表 (0`-阳照区`)中 并且 ZD044_正Y侧太阳帆板对日指向角 在(-99,30)内\n\n参数详情：\n\n> NS021 : 12.6738A(0x7A)\n\n> ZA003 : 0-阳照区(0x00)\n\n> ZD044 : 28.4998度(0x0F)\n\n',
-      //   insertTime: '2024-04-27 16:26:34',
-      //   msgType: 4,
-      // }
-      this.mockQueryParams = {
-        satelliteId: '12',
-        paramIds: ['1486240969715118085'],
-        paramTypes: [1, 2],
-        timeType: 1,
-        searchTimeRange: ['2024-04-21 14:02:32', '2024-04-22 14:02:32'],
-        showErrorSatelliteTimeData: false,
-      }
       this.$nextTick(() => {
         this.initChart()
         this.queryByCondition()

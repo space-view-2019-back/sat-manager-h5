@@ -95,6 +95,7 @@ export default {
     ...mapState({
       satellite: (state) => state.monitorCenter.satellite,
       isShowKeyInformations: (state) => state.monitorCenter.isShowKeyInformations,
+      showTransitInformation: (state) => state.monitorCenter.showTransitInformation,
     }),
     getTransitDetailsArr() {
       if (this.satellite?.value) {
@@ -118,6 +119,10 @@ export default {
   methods: {
     async getTelemetryPlanTotal() {
       while (!this.isExit) {
+        if (this.showTransitInformation) {
+          await this.$threadUtil.sleep(1000 * 3)
+          continue
+        }
         const promise = await TelemetryPlanModel.getTelemetryPlanTotal(true)
         if (promise?.data?.status) {
           this.transitDetailsArr = promise.data.info.planList
@@ -132,6 +137,10 @@ export default {
       while (true) {
         if (this.isExit) {
           break
+        }
+        if (this.showTransitInformation) {
+          await this.$threadUtil.sleep(5000)
+          continue
         }
         if (this.isAutoFocus) {
           const transitingElement = document.querySelector('.transiting')
@@ -186,7 +195,9 @@ export default {
     this.getTelemetryPlanTotal()
   },
   mounted() {
-    this.startAutoFocusOnTransiting()
+    setTimeout(() => {
+      this.startAutoFocusOnTransiting()
+    }, 4000)
     this.smartSuspendAutoFocus()
   },
   beforeDestroy() {

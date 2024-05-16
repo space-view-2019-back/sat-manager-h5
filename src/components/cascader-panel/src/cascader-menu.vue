@@ -145,6 +145,7 @@ export default {
           ></cascader-node>
         )
       })
+      const { multiple } = this.panel
 
       let titleNode = ''
       if (this.index === 0) {
@@ -168,14 +169,17 @@ export default {
           </div>
         )
       }
-
-      return [
-        titleNode,
+      const nodeList = [
         ...nodes,
         isHoverMenu ? (
           <svg ref="hoverZone" class="el-cascader-menu__hover-zone"></svg>
         ) : null,
       ]
+      if (multiple) {
+        return [titleNode, ...nodeList]
+      } else {
+        return [...nodeList]
+      }
     },
   },
 

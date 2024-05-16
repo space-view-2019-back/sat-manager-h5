@@ -1,5 +1,12 @@
 <template>
   <div v-if="show">
+    <div class="close">
+      <el-button
+        type="text"
+        @click="$emit('closeEditAnglePanel')"
+        icon="el-icon-close"
+      ></el-button>
+    </div>
     <div class="div-item">
       <div class="div-item-title">夹角1</div>
       <div class="div-item-content">
@@ -111,6 +118,15 @@ export default {
 </script>
 
 <style lang="scss" scoped>
+.close {
+  text-align: right;
+  height: 28px;
+  .el-button {
+    margin: 0;
+    padding: 4px;
+    color: #fff;
+  }
+}
 .div-item {
   display: flex;
   color: white;

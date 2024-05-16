@@ -12,6 +12,10 @@ let frameChartObj = null
 
 export default {
   props: {
+    stopUpdate: {
+      type: Boolean,
+      default: false,
+    },
     identify: {
       type: String,
       default: '',
@@ -26,16 +30,27 @@ export default {
   watch: {
     currentPlan: {
       async handler(newValue) {
-        if (!newValue || !newValue.satelliteId || !newValue.id) return
+        if (
+          !newValue ||
+          !newValue.satelliteId ||
+          !newValue.id ||
+          this.newValueId === newValue.id
+        ) {
+          return
+        }
+        this.id = ''
+        this.newValueId = newValue.id
         await this.smartUpdateFrameQualityChart()
       },
-      immediate: true,
+      immediate: false,
       deep: true,
     },
   },
   data() {
     return {
       isExit: false,
+      id: '',
+      newValueId: '',
     }
   },
   mounted() {
@@ -245,23 +260,31 @@ export default {
       frameChartObj.setOption(options)
     },
     async smartUpdateFrameQualityChart() {
-      while (!this.isExit) {
+      const id = this.$fun.getSnowFlakeId()
+      while (!this.isExit && (this.id === id || this.id === '')) {
+        if (this.stopUpdate) {
+          await this.$threadUtil.sleep(3000)
+          continue
+        }
         if (this.currentPlan && this.currentPlan.id) {
           /* 如果 当前时间-预计结束时间>10分钟不再更新 */
           let { scheduledStartTime, scheduledEndTime } = this.currentPlan
           if (this.$dateUtil.duration(scheduledEndTime, new Date(), 'minutes') > 15) {
             /* 过境超过15分钟，仅更新一次 */
             await this.updateFrameQualityChart(this.currentPlan.id)
+            this.id = id
             break
           }
           /* 如果 预计开始时间-当前时间>10分钟 */
           if (this.$dateUtil.duration(new Date(), scheduledStartTime, 'minutes') > 10) {
             /* 离过境还有超过10分钟，10秒更新一次 */
             await this.updateFrameQualityChart(this.currentPlan.id)
+            this.id = id
             await this.$threadUtil.sleep(10000)
             continue
           }
           await this.updateFrameQualityChart(this.currentPlan.id)
+          this.id = id
           await this.$threadUtil.sleep(800)
         } else {
           await this.$threadUtil.sleep(300)

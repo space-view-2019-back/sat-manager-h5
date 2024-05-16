@@ -316,7 +316,7 @@ export default {
             this.panel.scrollIntoView()
           })
         }
-        input.$refs.input.setAttribute('aria-expanded', visible)
+        input && input.$refs.input.setAttribute('aria-expanded', visible)
         this.$emit('visible-change', visible)
       }
     },
