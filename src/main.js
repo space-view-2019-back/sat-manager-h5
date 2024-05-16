@@ -8,8 +8,6 @@ import '@/permission' // 权限
 /* Element-UI */
 import ElementUI from 'element-ui'
 import 'element-ui/lib/theme-chalk/index.css'
-/* Service Worker */
-import '@/unregisterServiceWorker'
 /* 引入工具类 */
 import axiosInstance from 'utils/http'
 import globalVariable from 'utils/globalVariable'
@@ -35,6 +33,7 @@ import SlideVerify from 'vue-monoplasty-slide-verify'
 /* animate.css */
 import animated from 'animate.css'
 /* VueCesium */
+import lang from 'vue-cesium/lang/zh-hans'
 import VueCesium from 'vue-cesium'
 /* VueClipboard */
 import VueClipboard from 'vue-clipboard2'
@@ -42,6 +41,7 @@ import VueClipboard from 'vue-clipboard2'
 import Router from 'vue-router'
 /* 23所密钥监听 */
 import listen23Promise from 'utils/listen23Promise'
+/* Iconfont Resources */
 import '@/assets/css/iconfont.css'
 import '@/assets/css/iconfont.js'
 
@@ -54,7 +54,6 @@ import '@/icons/index.js'
 import 'styles/index.scss'
 /* 大屏自适应 */
 import 'utils/toRem'
-// window.CESIUM_BASE_URL = '/Cesium'
 
 Vue.use(directives)
 Vue.use(ElementUI)

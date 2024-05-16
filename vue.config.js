@@ -1,6 +1,5 @@
 const CopyWebpackPlugin = require('copy-webpack-plugin')
 const path = require('path')
-const UpdatePopup = require('@femessage/update-popup')
 const webpack = require('webpack')
 const timestamp = new Date().getTime()
 const cesiumSource = './node_modules/cesium/Source'
@@ -29,8 +28,6 @@ module.exports = {
   lintOnSave: false,
   /* webpack 配置进行更细粒度的修改  https://cli.vuejs.org/zh/config/#chainwebpack */
   chainWebpack: (config) => {
-    // 通过 femessage-update-popup 实现版本更新提示
-    config.plugin('femessage-update-popup').use(UpdatePopup, [{ auto: true }])
     // 修改文件引入自定义路径
     config.resolve.alias
       // .set('@', resolve('src')) // vue-cli3默认设置就是@对应src
@@ -149,5 +146,4 @@ module.exports = {
       msTileImage: 'favicon.ico',
     },
   },
-  transpileDependencies: ['element-ui/packages/scrollbar'],
 }
