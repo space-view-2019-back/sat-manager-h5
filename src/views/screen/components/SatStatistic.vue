@@ -59,13 +59,6 @@ export default {
       },
     },
   },
-  data() {
-    return {
-      batteryGreenUrl: require('images/bigScreen/battery-green.png'),
-      batteryWhiteUrl: require('images/bigScreen/battery-white.png'),
-    }
-  },
-  methods: {},
 }
 </script>
 

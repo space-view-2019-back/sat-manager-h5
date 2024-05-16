@@ -26,8 +26,6 @@
 </template>
 
 <script>
-import RectangleButton from 'components/RectangleButton.vue'
-import MessageBox from './MessageBox.vue'
 import SatStatistic from './SatStatistic.vue'
 import TitleBox from './TitleBox.vue'
 import StatusOverview from './StatusOverview.vue'
@@ -46,8 +44,6 @@ import { cloneDeep, orderBy } from 'lodash'
 
 export default {
   components: {
-    RectangleButton,
-    MessageBox,
     SatStatistic,
     TitleBox,
     WebSocket,
@@ -73,7 +69,7 @@ export default {
         {
           title: '正常',
           key: 'normalCount',
-          value: 36,
+          value: 0,
         },
         {
           title: '警告',
@@ -265,9 +261,9 @@ export default {
         }
         const promise = await SatelliteModel.getParamTotal()
         if (promise?.data?.status) {
-          // this.overview.forEach((e) => {
-          //   e.value = promise.data.info[e.key]
-          // })
+          this.overview.forEach((e) => {
+            e.value = promise.data.info[e.key]
+          })
         }
         await this.$threadUtil.sleep(1000 * 12)
       }
