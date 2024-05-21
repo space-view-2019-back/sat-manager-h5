@@ -17,7 +17,12 @@
             :key="item.value"
             :label="item.label"
             :value="item.value"
-          ></el-option>
+          >
+            <div class="def-satellite-option">
+              <svg-icon icon="satellite" />
+              <span>{{ item.label }}</span>
+            </div>
+          </el-option>
         </el-select>
       </div>
       <div class="key-information-content" id="scroll-container">
@@ -133,6 +138,25 @@ export default {
     }
     &::-webkit-scrollbar-corner {
       background: #18fefe;
+    }
+  }
+}
+</style>
+
+<style lang="scss">
+.screen-el-select {
+  .def-satellite-option {
+    .svg-icon {
+      margin-right: 12px;
+      color: #606266 !important;
+    }
+  }
+  .selected,
+  .hover {
+    .def-satellite-option {
+      .svg-icon {
+        color: #ffffff !important;
+      }
     }
   }
 }

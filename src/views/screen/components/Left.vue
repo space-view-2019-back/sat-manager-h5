@@ -11,7 +11,7 @@
       <key-information
         class="key-information"
         :currentSatelliteId="currentSatelliteId"
-        :keyInformations="getKeyInformations"
+        :keyInformations="keyInformations"
         :satelliteOptions="satelliteOptions"
         @changeSatelliteId="changeSatelliteId"
         @mouseover.native="isAutoFocus = false"
@@ -21,7 +21,7 @@
       <!-- 报警信息图表 -->
       <alarm-chart />
     </div>
-    <web-socket ref="webSocket" :pageName="'[大屏展示]'" @reconnect="reconnectSocket" />
+    <!-- <web-socket ref="webSocket" :pageName="'[大屏展示]'" @reconnect="reconnectSocket" /> -->
   </div>
 </template>
 
@@ -32,21 +32,16 @@ import StatusOverview from './StatusOverview.vue'
 import KeyInformation from './KeyInformation.vue'
 import AlarmChart from './AlarmChart.vue'
 
-import WebSocket from 'components/WebSocket'
 import SatelliteModel from 'api/sat-basic/SatelliteModel'
 import UserModel from 'api/sat-basic/UserModel'
-import SubscribeModel from 'api/sat-basic/SubscribeModel'
-import authUtil from '@/utils/authUtil'
 
 import store from 'store/store'
 import { mapState } from 'vuex'
-import { cloneDeep, orderBy } from 'lodash'
 
 export default {
   components: {
     SatStatistic,
     TitleBox,
-    WebSocket,
     StatusOverview,
     KeyInformation,
     AlarmChart,
@@ -89,6 +84,9 @@ export default {
       ],
       currentSatelliteId: '',
       isAutoFocus: true,
+      overviewId: '',
+      messageId: '',
+      keyInformations: [],
     }
   },
   computed: {
@@ -96,29 +94,12 @@ export default {
       satellite: (state) => state.monitorCenter.satellite,
       isShowKeyInformations: (state) => state.monitorCenter.isShowKeyInformations,
       showTransitInformation: (state) => state.monitorCenter.showTransitInformation,
-      insQueueList: (state) => state.monitorCenter.insQueueList,
-      alarmList: (state) => state.monitorCenter.alarmList,
       satelliteOptions: (state) => state.monitorCenter.satelliteOptions,
     }),
-    getKeyInformations() {
-      const keyInformations = orderBy(
-        [...this.insQueueList, ...this.alarmList],
-        'insertTime',
-        'asc'
-      )
-      if (this.satellite?.label) {
-        return keyInformations.filter((e) => e.title?.includes(this.satellite.label))
-      } else {
-        return keyInformations
-      }
-    },
   },
   watch: {
     satellite() {
       this.scrollBottom()
-    },
-    showTransitInformation(visible) {
-      visible && this.getUserMessage(4) // 报警
     },
   },
   methods: {
@@ -127,81 +108,7 @@ export default {
      */
     async curveQuery(item) {
       if (item.msgType === 1) return
-      console.log(item)
       this.$EventBus.$emit('openAlarmChart', item)
-    },
-    /**
-     * 连接建立之后执行回调函数
-     */
-    onWSOpen() {
-      this.subscribeMsgWSData()
-    },
-    /* webSocket发生重连 */
-    reconnectSocket() {
-      this.subscribeMsgWSData()
-    },
-    /**
-     * 订阅当前消息WebSocket数据
-     */
-    subscribeMsgWSData() {
-      /* 通知后端页面订阅卫星 */
-      let token = authUtil.getToken()
-      let connectKey = {
-        params: token,
-        type: 'user',
-      }
-      this.$refs.webSocket.sendMessage(JSON.stringify(connectKey))
-    },
-    /**
-     * 数据接收
-     */
-    async onWSMessage(data) {
-      if (!data) {
-        return
-      }
-      /* 通知websocket停止该消息再推送 */
-      await this.pauseMessagePush(data)
-      /* 追加消息到数据中 */
-      this.appendDataToKeyInformations(data)
-      this.scrollBottom()
-    },
-    /**
-     * 暂停消息推送
-     */
-    async pauseMessagePush(data) {
-      if (Array.isArray(data) && data.length) {
-        const messageIds = data
-          .map((e) => {
-            return e.id
-          })
-          .join(',')
-        await SubscribeModel.setMessageReadByHome(messageIds)
-      } else {
-        await SubscribeModel.setMessageReadByHome(data.id)
-      }
-    },
-    /**
-     * 追加数据到KeyInformations中
-     * msgType消息类型: 1-出入境提醒, 4-异常报警
-     */
-    appendDataToKeyInformations(data) {
-      const insQueueList = cloneDeep(this.insQueueList)
-      const alarmList = cloneDeep(this.alarmList)
-      if (Array.isArray(data)) {
-        data.forEach((e) => {
-          if (e.msgType === 1) {
-            insQueueList.push(e)
-          } else if (e.msgType === 4) {
-            alarmList.push(e)
-          }
-        })
-      } else if (data.msgType === 1) {
-        insQueueList.push(data)
-      } else if (data.msgType === 4) {
-        alarmList.push(data)
-      }
-      this.$store.commit('monitorCenter/SET_INS_QUEUE_LIST', insQueueList)
-      this.$store.commit('monitorCenter/SET_ALARM_LIST', alarmList)
     },
     /**
      * 获取卫星汇总信息
@@ -224,6 +131,26 @@ export default {
       }
     },
     /**
+     * 获取卫星汇总信息
+     */
+    async startAutoGetUserMessage() {
+      const messageId = this.$fun.getSnowFlakeId()
+      this.messageId = messageId
+      while (!this.isExit && this.messageId === messageId) {
+        if (this.showTransitInformation) {
+          await this.$threadUtil.sleep(1000 * 12)
+          continue
+        }
+        console.log(messageId)
+        const satelliteName = this.satellite?.label || null
+        const promise = await UserModel.getUserScreenMessage(satelliteName)
+        if (promise?.data?.status) {
+          this.keyInformations = promise.data.info
+        }
+        await this.$threadUtil.sleep(1000 * 3)
+      }
+    },
+    /**
      * 分钟 转成 x年x天 x小时x分
      * @param { Number } minutes
      */
@@ -234,32 +161,16 @@ export default {
       const mins = minutes - years * 60 * 24 * 365 - days * 60 * 24 - hours * 60
       return [`${years}年${days}天`, `${hours}小时${mins}分`]
     },
-    /**
-     * 获取用户消息
-     */
-    async getUserMessage(msgType) {
-      let promise = await UserModel.getUserMessage(msgType)
-      if (promise?.data?.status) {
-        const keyInformations = promise.data.info.filter((e) => {
-          // 异常信息过滤掉message包含NH001-NH004的项
-          if (!/NH001|NH002|NH003|NH004/.test(e.message)) {
-            return true
-          }
-        })
-        if (msgType === 1) {
-          this.$store.commit('monitorCenter/SET_INS_QUEUE_LIST', keyInformations)
-        } else if (msgType === 4) {
-          this.$store.commit('monitorCenter/SET_ALARM_LIST', keyInformations)
-        }
-      }
-    },
     async getParamTotal() {
-      while (!this.isExit) {
+      const overviewId = this.$fun.getSnowFlakeId()
+      this.overviewId = overviewId
+      while (!this.isExit && this.overviewId === overviewId) {
         if (this.showTransitInformation) {
           await this.$threadUtil.sleep(1000 * 12)
           continue
         }
-        const promise = await SatelliteModel.getParamTotal()
+        const satelliteId = this.currentSatelliteId || null
+        const promise = await SatelliteModel.getParamTotal(satelliteId)
         if (promise?.data?.status) {
           this.overview.forEach((e) => {
             e.value = promise.data.info[e.key]
@@ -271,6 +182,7 @@ export default {
     changeSatelliteId(id) {
       this.currentSatelliteId = id
       this.updateVuexSatellite()
+      this.startAutoGetUserMessage()
     },
     /**
      * 滚动到底部
@@ -305,17 +217,17 @@ export default {
         (e) => e.value === this.currentSatelliteId
       )
       this.currentSatelliteId = satellite?.value || ''
+      this.getParamTotal()
       store.commit('monitorCenter/SET_SATELLITE', satellite)
     },
   },
   async created() {
     /* 获取卫星汇总信息 */
     this.getTotalInfo()
-    /* 获取用户消息 */
-    await this.getUserMessage(1) // 指令队列
-    await this.getUserMessage(4) // 指令队列
     /* 获取参数统计信息 */
     this.getParamTotal()
+    /* 获取信息 */
+    this.startAutoGetUserMessage()
   },
   mounted() {
     this.$EventBus.$on('satelliteSelectChange', this.satelliteSelectChange)

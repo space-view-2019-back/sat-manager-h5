@@ -12,7 +12,19 @@
       <template #satName="{ row }">
         {{ row.satellite.cnName }}
       </template>
-      <!-- <template #duration="{ row }">{{ getTimeDesc(row) }}</template> -->
+      <template #satNameFilter="{ $panel, column }">
+        <template v-for="(option, index) in column.filters">
+          <input
+            class="my-input"
+            type="type"
+            :key="index"
+            v-model="option.data"
+            @input="$panel.changeOption($event, !!option.data, option)"
+            @keyup.enter="$panel.confirmFilter()"
+            placeholder="按回车确认筛选"
+          />
+        </template>
+      </template>
       <template #progress="{ row }">
         <div class="progress">
           <el-progress
@@ -25,15 +37,7 @@
           <span class="transit-time">{{ getTimeDesc(row) }}</span>
         </div>
       </template>
-      <!-- <template #detail="{ row }">
-        <el-button type="text" @click="getDetail(row)">
-          <svg class="icon detail-icon" fill="currentColor" aria-hidden="true">
-            <use xlink:href="#icondaochu1024-14" />
-          </svg>
-        </el-button>
-      </template> -->
     </vxe-grid>
-    <!-- <details-dialog ref="detailsDialog" /> -->
   </div>
 </template>
 
@@ -66,7 +70,7 @@ export default {
           {
             type: 'seq',
             title: '序号 ',
-            width: 50,
+            width: 100,
           },
           {
             field: 'name',
@@ -74,6 +78,11 @@ export default {
             className: 'sat-name',
             slots: {
               default: 'satName',
+              filter: 'satNameFilter',
+            },
+            filters: [{ data: '' }],
+            filterMethod: ({ option, row }) => {
+              return row.satellite.cnName.includes(option.data)
             },
           },
           {
@@ -398,6 +407,20 @@ export default {
   }
   :deep(.vxe-table--render-default) {
     color: #a1a1a1;
+  }
+  :deep(.vxe-table--filter-wrapper) {
+    background: #333;
+    .my-input {
+      color: #fff;
+      border: none;
+      background: #222;
+    }
+    .vxe-table--filter-footer {
+      border: none;
+      button {
+        color: #fff;
+      }
+    }
   }
 }
 </style>
