@@ -3,7 +3,7 @@
     <div class="top-info" v-show="showTopInfo">
       <svg-icon icon="transit2" />
       <div class="serial-num" :class="getClass">[{{ getSerialNum(serial) }}]</div>
-      <div class="sat-name" :style="{ color: transitDetails.hasError ? '#FF8D1A' : '' }">
+      <div class="sat-name" :style="{ color: getColor }">
         {{ transitDetails.satellite.cnName }}
       </div>
       <div class="station-info">{{ transitDetails.stationInfo }}</div>
@@ -96,6 +96,14 @@ export default {
         return 'transiting'
       } else if (!transitDetails.actualEndTime && !transitDetails.actualStartTime) {
         return 'no-transit'
+      }
+    },
+    getColor() {
+      const { transitDetails } = this
+      if (transitDetails.actualStartTime && !transitDetails.actualEndTime) {
+        return '#FF8D1A'
+      } else {
+        return ''
       }
     },
   },

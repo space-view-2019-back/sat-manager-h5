@@ -1,7 +1,7 @@
 <template>
   <div class="right-container-single">
     <!-- 过境统计 -->
-    <DutyStaff />
+    <DutyStaff :dutyPersons="getDutyPersons" v-if="getDutyPersons.length > 0" />
     <div class="single-information-scroll-container">
       <transit-information
         v-for="(item, index) in transitDetailsArr"
@@ -19,7 +19,10 @@
       class="real-time-frame"
       identify="single"
     />
-    <div class="instruction-queue">
+    <div
+      class="instruction-queue"
+      :class="{ 'instruction-queue-larger': getDutyPersons.length === 0 }"
+    >
       <InstructionQueue :currentPlan="currentPlan" identify="single" />
     </div>
     <el-button type="text" @click="$emit('goMultipleTransitDetails')">
@@ -60,6 +63,10 @@ export default {
       type: Object,
       default: () => {},
     },
+    dutyPersons: {
+      type: Array,
+      default: () => [],
+    },
   },
   data() {
     return {
@@ -72,6 +79,9 @@ export default {
     ...mapState({
       showTransitInformation: (state) => state.monitorCenter.showTransitInformation,
     }),
+    getDutyPersons() {
+      return this.transitDetailsArr.filter((e) => e.caretakerUser)
+    },
   },
   methods: {
     async startAutoFocusOnTransiting() {
@@ -161,6 +171,9 @@ export default {
   .instruction-queue {
     margin-top: 8px;
     height: calc(100% - 394px);
+  }
+  .instruction-queue-larger {
+    height: calc(100% - 394px + 116px);
   }
   .el-button {
     position: absolute;

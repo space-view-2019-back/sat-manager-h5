@@ -40,8 +40,8 @@ export default {
         grid: {
           top: '5%',
           bottom: '26%',
-          left: '15%',
-          right: '8%',
+          left: '18%',
+          right: '10%',
         },
         legend: {
           top: '0%',

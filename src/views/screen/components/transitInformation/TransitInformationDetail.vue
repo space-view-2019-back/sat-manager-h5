@@ -23,7 +23,7 @@
         </template>
       </vxe-grid>
       <!-- 值班人员 -->
-      <DutyStaffInTransit :caretakerUserId="currentPlan?.caretakerUserId || ''" />
+      <DutyStaffInTransit :caretakerUser="currentPlan?.caretakerUser" />
     </div>
     <!-- 当前圈次过境进度 -->
     <transit-information :transitDetails="currentPlan" v-if="currentPlan" showTime />
@@ -43,11 +43,11 @@
             @mouseout="isAutoFocus = true"
           >
             <message-box
-              v-for="(item, index) in getAlarmList"
+              v-for="(item, index) in alarmList"
               :key="index"
               :keyInformation="item"
               :class="{
-                'last-one': index === getAlarmList.length - 1,
+                'last-one': index === alarmList.length - 1,
               }"
             />
           </div>
@@ -67,9 +67,8 @@ import TransitInformation from 'components/TransitInformation.vue'
 import RealTimeFrame from '../RealTimeFrame.vue'
 import MessageBox from '../MessageBox.vue'
 import InstructionQueue from '../InstructionQueue.vue'
-
 import TcpServerModel from 'api/sat-information/TcpServerModel'
-import { mapState } from 'vuex'
+import UserModel from 'api/sat-basic/UserModel'
 
 export default {
   components: {
@@ -138,13 +137,11 @@ export default {
           name: '实时数传接收',
         },
       ],
+      alarmList: [],
+      messageId: '',
     }
   },
   computed: {
-    ...mapState({
-      alarmList: (state) => state.monitorCenter.alarmList,
-      insQueueList: (state) => state.monitorCenter.insQueueList,
-    }),
     getAlarmList() {
       const satelliteName = this.currentPlan?.satellite?.cnName
       if (satelliteName) {
@@ -181,6 +178,39 @@ export default {
         await this.$threadUtil.sleep(1000 * 5)
       }
     },
+    /**
+     * 获取卫星汇总信息
+     */
+    async startAutoGetUserMessage() {
+      const messageId = this.$fun.getSnowFlakeId()
+      this.messageId = messageId
+      while (!this.isExit && this.messageId === messageId) {
+        if (!this.currentPlan) {
+          await this.$threadUtil.sleep(1000 * 3)
+          continue
+        }
+        const satelliteName = this.currentPlan.satellite?.cnName
+        const scheduledStartTime = this.currentPlan.scheduledStartTime
+        const [startTime, endTime] = this.getTimeRange(scheduledStartTime)
+        const promise = await UserModel.getUserScreenMessage(
+          satelliteName,
+          startTime,
+          endTime
+        )
+        if (promise?.data?.status) {
+          this.alarmList = promise.data.info
+        }
+        await this.$threadUtil.sleep(1000 * 3)
+      }
+    },
+    /**
+     * 根据当前时间获取前后5分钟的时间，
+     */
+    getTimeRange(insertTime) {
+      const startDateFormat = this.$dateUtil.plusSecond(insertTime, -5 * 60, 'string')
+      const endDateFormat = this.$dateUtil.plusSecond(insertTime, 5 * 60, 'string')
+      return [startDateFormat, endDateFormat]
+    },
   },
   mounted() {
     this.$EventBus.$on('setSelectedSatellite', (currentPlan) => {
@@ -188,8 +218,11 @@ export default {
         this.gridOptions.loading = true
       }
       this.currentPlan = currentPlan // 注意可能为null
+      this.startAutoGetUserMessage()
     })
     this.startAutoFocusOnBottom()
+    /* 获取报警信息 */
+    // this.startAutoGetUserMessage()
   },
   created() {
     this.getListTcpServer()

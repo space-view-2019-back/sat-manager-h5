@@ -4,17 +4,17 @@
       <div class="title">值班人</div>
       <div class="information">
         <div class="information-item">
-          <span>姓名</span><span>{{ item.nickname }}</span>
+          <span>姓名</span><span>{{ item.caretakerUser.nickname }}</span>
         </div>
         <div class="information-item">
-          <span>职位</span><span>{{ item.position }}</span>
+          <span>职位</span><span>{{ item.caretakerUser.position }}</span>
         </div>
         <div class="information-item">
-          <span>联系方式</span><span>{{ item.mobile }}</span>
+          <span>联系方式</span><span>{{ item.caretakerUser.mobile }}</span>
         </div>
       </div>
       <div class="photo">
-        <img :src="item.avatar" />
+        <img :src="item.caretakerUser.avatar" />
       </div>
     </div>
   </div>
@@ -24,29 +24,35 @@
 import TelemetryPlanModel from 'api/sat-basic/TelemetryPlanModel'
 
 export default {
+  props: {
+    dutyPersons: {
+      type: Array,
+      default: () => [],
+    },
+  },
   data() {
     return {
-      isExit: false, // 是否退出组件
-      dutyPersons: [],
+      // isExit: false, // 是否退出组件
+      // dutyPersons: [],
     }
   },
   methods: {
-    async getSendDirectlyUser() {
-      while (!this.isExit) {
-        const promise = await TelemetryPlanModel.getSendDirectlyUser()
-        if (promise?.data?.status) {
-          this.dutyPersons = promise.data.info
-        }
-        await this.$threadUtil.sleep(1000 * 60 * 10)
-      }
-    },
+    // async getSendDirectlyUser() {
+    //   while (!this.isExit) {
+    //     const promise = await TelemetryPlanModel.getSendDirectlyUser()
+    //     if (promise?.data?.status) {
+    //       this.dutyPersons = promise.data.info
+    //     }
+    //     await this.$threadUtil.sleep(1000 * 60 * 10)
+    //   }
+    // },
   },
   async created() {
     /* 获取值班人员信息 */
-    this.getSendDirectlyUser()
+    // this.getSendDirectlyUser()
   },
   beforeDestroy() {
-    this.isExit = true
+    // this.isExit = true
   },
 }
 </script>

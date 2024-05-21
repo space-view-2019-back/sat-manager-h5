@@ -1,66 +1,33 @@
 <template>
   <div class="duty-staff">
-    <div class="person-detail" v-for="(item, index) in getDutyPersons" :key="index">
+    <div class="person-detail" v-if="caretakerUser?.id">
       <div class="photo">
-        <img :src="item.avatar" />
+        <img :src="caretakerUser?.avatar" />
       </div>
       <div class="title">值班人</div>
       <div class="information">
         <div class="information-item">
-          <span>姓名</span><span>{{ item.nickname }}</span>
+          <span>姓名</span><span>{{ caretakerUser?.nickname }}</span>
         </div>
         <div class="information-item">
-          <span>职位</span><span>{{ item.position }}</span>
+          <span>职位</span><span>{{ caretakerUser?.position }}</span>
         </div>
         <div class="information-item">
-          <span>联系方式</span><span>{{ item.mobile }}</span>
+          <span>联系方式</span><span>{{ caretakerUser?.mobile }}</span>
         </div>
       </div>
     </div>
+    <div v-else class="person-detail-empty">无值班人</div>
   </div>
 </template>
 
 <script>
-import TelemetryPlanModel from 'api/sat-basic/TelemetryPlanModel'
-
 export default {
   props: {
-    caretakerUserId: {
-      type: String,
-      default: '',
+    caretakerUser: {
+      type: Object,
+      default: () => ({}),
     },
-  },
-  data() {
-    return {
-      isExit: false, // 是否退出组件
-      dutyPersons: [],
-    }
-  },
-  computed: {
-    getDutyPersons() {
-      if (this.caretakerUserId) {
-        return this.dutyPersons.filter((item) => item.id === this.caretakerUserId)
-      }
-      return this.dutyPersons
-    },
-  },
-  methods: {
-    async getSendDirectlyUser() {
-      while (!this.isExit) {
-        const promise = await TelemetryPlanModel.getSendDirectlyUser()
-        if (promise?.data?.status) {
-          this.dutyPersons = promise.data.info
-        }
-        await this.$threadUtil.sleep(1000 * 60 * 10)
-      }
-    },
-  },
-  async created() {
-    /* 获取值班人员信息 */
-    this.getSendDirectlyUser()
-  },
-  beforeDestroy() {
-    this.isExit = true
   },
 }
 </script>
@@ -132,6 +99,12 @@ export default {
         }
       }
     }
+  }
+  .person-detail-empty {
+    width: 100%;
+    height: 100%;
+    text-align: center;
+    line-height: 142px;
   }
 }
 </style>

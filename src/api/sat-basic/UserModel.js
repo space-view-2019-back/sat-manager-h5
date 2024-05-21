@@ -310,6 +310,19 @@ export default {
     )
   },
   /**
+   * 获取用户消息
+   */
+  getUserScreenMessage(satelliteName, startTime, endTime) {
+    return axios.postJson(
+      `${globalVariable.baseUrl.satManager}/sat-basic/user/getUserScreenMessage`,
+      {
+        satelliteName,
+        startTime,
+        endTime,
+      }
+    )
+  },
+  /**
    * 删除用户
    */
   removeUser(userId) {

@@ -10,7 +10,7 @@
       <transit-statistics class="transit-statistics" :statistics="statistics" />
       <div class="information-scroll-container">
         <transit-information
-          v-for="(item, index) in getTransitDetailsArr"
+          v-for="(item, index) in transitDetailsArr"
           :serial="index"
           :key="index"
           showTopInfo
@@ -81,6 +81,7 @@ export default {
       isSingleTransitDetails: false,
       // 被点击的圈次
       currentPlan: null,
+      id: '',
     }
   },
   watch: {
@@ -88,6 +89,9 @@ export default {
       handler() {
         this.isSingleTransitDetails = false
         this.currentPlan = null
+        const id = this.$fun.getSnowFlakeId()
+        this.id = id
+        this.getTelemetryPlanTotal(id)
       },
     },
   },
@@ -97,15 +101,6 @@ export default {
       isShowKeyInformations: (state) => state.monitorCenter.isShowKeyInformations,
       showTransitInformation: (state) => state.monitorCenter.showTransitInformation,
     }),
-    getTransitDetailsArr() {
-      if (this.satellite?.value) {
-        return this.transitDetailsArr.filter(
-          (e) => e.satelliteId === this.satellite.value
-        )
-      } else {
-        return this.transitDetailsArr
-      }
-    },
     getSingleTransitDetailsArr() {
       if (this.currentPlan?.satelliteId) {
         return this.transitDetailsArr.filter(
@@ -117,19 +112,22 @@ export default {
     },
   },
   methods: {
-    async getTelemetryPlanTotal() {
-      while (!this.isExit) {
+    async getTelemetryPlanTotal(id) {
+      while (!this.isExit && this.id === id) {
         if (this.showTransitInformation) {
           await this.$threadUtil.sleep(1000 * 3)
           continue
         }
-        const promise = await TelemetryPlanModel.getTelemetryPlanTotal(true)
+        const satelliteId = this.satellite?.value || null
+        const promise = await TelemetryPlanModel.getTelemetryPlanTotal(true, satelliteId)
         if (promise?.data?.status) {
           this.transitDetailsArr = promise.data.info.planList
+
           this.statistics.forEach((e) => {
             e.value = promise.data.info[e.key]
           })
         }
+        this.id = id
         await this.$threadUtil.sleep(1000 * 3)
       }
     },
@@ -192,7 +190,8 @@ export default {
   },
   async created() {
     /* 获取圈次信息统计 */
-    this.getTelemetryPlanTotal()
+    this.id = ''
+    this.getTelemetryPlanTotal('')
   },
   mounted() {
     setTimeout(() => {

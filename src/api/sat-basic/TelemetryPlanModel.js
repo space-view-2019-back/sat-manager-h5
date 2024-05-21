@@ -171,11 +171,12 @@ export default {
   /**
    *  获取圈次信息统计
    */
-  getTelemetryPlanTotal(queryStation) {
+  getTelemetryPlanTotal(queryStation, satelliteId) {
     return axios.get(
       `${globalVariable.baseUrl.satManager}/sat-basic/telemetryPlan/getTelemetryPlanTotal`,
       {
         queryStation,
+        satelliteId,
       }
     )
   },
