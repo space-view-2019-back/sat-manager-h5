@@ -35,12 +35,14 @@ export default {
   position: relative;
   width: 410px;
   height: 44px;
+  font-family: 'Open Sans';
   .title-box-content {
     display: flex;
     align-items: center;
     height: 100%;
     margin-left: 8px;
     color: #fff;
+    font-size: 16px;
     img {
       width: 20px;
       height: 20px;
