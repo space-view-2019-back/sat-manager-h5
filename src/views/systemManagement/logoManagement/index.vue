@@ -13,7 +13,7 @@
         <template #header>
           <div class="header-screen">
             <p>首页</p>
-            <p>(支持*.png、*.jpg、*.jpeg格式，不超过2M)</p>
+            <p>(支持*.png、*.jpg、*.jpeg格式，不超过1M)</p>
           </div>
         </template>
         <template #default="{ row }">
@@ -27,7 +27,6 @@
               accept=".png,.jpg,.jpeg"
               :multiple="false"
               :show-file-list="false"
-              :before-upload="beforeUploadFile"
               :on-change="onFileChange"
               :on-exceed="onFileExceed"
               :on-error="onUploadError"
@@ -37,7 +36,7 @@
                 size="small"
                 type="text"
                 @click="upload(row, false)"
-                :loading="row.loading"
+                :loading="row.homeLoading"
                 >更换</el-button
               >
             </el-upload>
@@ -48,7 +47,7 @@
         <template #header>
           <div class="header-screen">
             <p>大屏</p>
-            <p>(支持*.png、*.jpg、*.jpeg格式，不超过2M)</p>
+            <p>(支持*.png、*.jpg、*.jpeg格式，不超过1M)</p>
           </div>
         </template>
         <template #default="{ row }">
@@ -62,7 +61,6 @@
               accept=".png,.jpg,.jpeg"
               :multiple="false"
               :show-file-list="false"
-              :before-upload="beforeUploadFile"
               :on-change="onFileChange"
               :on-exceed="onFileExceed"
               :on-error="onUploadError"
@@ -73,7 +71,7 @@
                 size="small"
                 type="text"
                 @click="upload(row, true)"
-                :loading="row.loading"
+                :loading="row.screenLoading"
                 >更换</el-button
               >
             </el-upload>
@@ -93,6 +91,7 @@ export default {
       fileList: [],
       currentRow: null,
       isScreen: false,
+      loading: '',
     }
   },
   computed: {
@@ -107,6 +106,7 @@ export default {
     upload(row, isScreen) {
       this.currentRow = row
       this.isScreen = isScreen
+      this.loading = this.isScreen ? 'screenLoading' : 'homeLoading'
     },
     action: function () {
       return ''
@@ -118,17 +118,21 @@ export default {
       let extension = file.name.substring(file.name.lastIndexOf('.') + 1)
       if (!['png', 'jpg', 'jpeg'].includes(extension)) {
         this.$toastUtil.showMessage('只能上传后缀是png、jpg、jpeg的文件', 'warning')
+        return false
       }
       let fileSize = file.size / 1024 / 1024
-      if (fileSize > 2) {
-        this.$toastUtil.showWarningMessage('文件大小不得超过2M')
+      if (fileSize > 1) {
+        this.$toastUtil.showWarningMessage('文件大小不得超过1M')
+        return false
       }
+      return true
     },
     /**
      * 文件状态改变时的钩子
      */
     async onFileChange(file) {
       if (file.status !== 'ready') return
+      if (!this.beforeUploadFile(file)) return
       this.fileList.push(file.raw)
       await this.uploadFile(file.raw)
     },
@@ -136,7 +140,7 @@ export default {
      * 文件上传
      */
     async uploadFile(file) {
-      this.$set(this.currentRow, 'loading', true)
+      this.$set(this.currentRow, this.loading, true)
       let form = new FormData()
       const source = this.currentRow.source
       form.append('source', source)
@@ -151,11 +155,11 @@ export default {
             if (!this.isScreen) {
               this.$EventBus.$emit('changeLogoUrl')
             }
-            this.$set(this.currentRow, 'loading', false)
+            this.$set(this.currentRow, this.loading, false)
           }
         })
         .catch(() => {
-          this.$set(this.currentRow, 'loading', false)
+          this.$set(this.currentRow, this.loading, false)
           this.fileList = []
           this.$refs.upload.clearFiles()
         })
@@ -167,7 +171,7 @@ export default {
       this.$toastUtil.showErrorMessage(`图片上传失败，原因：${err}`)
       this.fileList = []
       this.$refs.upload.clearFiles()
-      this.$set(this.currentRow, 'loading', false)
+      this.$set(this.currentRow, this.loading, false)
     },
     async getLogoInfo() {
       const promise = await UserModel.getLogoConfigInfo()
@@ -178,13 +182,6 @@ export default {
     onFileExceed(files) {
       this.$message.warning(`当前限制选择 1 个文件，本次选择了 ${files.length} 个文件`)
     },
-    // cellClassName({ column }) {
-    //   if (column.field === 'home' || column.field === 'screen') {
-    //     return 'img-column'
-    //   } else {
-    //     return null
-    //   }
-    // },
   },
 }
 </script>
@@ -220,12 +217,6 @@ export default {
         }
       }
     }
-
-    // :deep(.img-column) {
-    //   background: url('~@/assets/images/background/background.png') no-repeat 0;
-    //   background-size: cover;
-    // }
   }
 }
 </style>
-<style lang="scss"></style>
