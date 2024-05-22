@@ -191,7 +191,9 @@ export default {
         }
         const satelliteName = this.currentPlan.satellite?.cnName
         const scheduledStartTime = this.currentPlan.scheduledStartTime
-        const [startTime, endTime] = this.getTimeRange(scheduledStartTime)
+        const scheduledEndTime = this.currentPlan.scheduledEndTime
+        const startTime = this.$dateUtil.plusSecond(scheduledStartTime, -5 * 60, 'string')
+        const endTime = this.$dateUtil.plusSecond(scheduledEndTime, 5 * 60, 'string')
         const promise = await UserModel.getUserScreenMessage(
           satelliteName,
           startTime,

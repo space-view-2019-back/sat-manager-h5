@@ -295,7 +295,9 @@ export default {
      */
     async queryAuthedSatelliteGroup() {
       let res = await UserModel.queryAuthedSatelliteGroup(this.$route.meta.menuId)
-      this.satelliteoptions = this.formatOptions(res.data.info)
+      if (res.data.status) {
+        this.satelliteoptions = this.formatOptions(res.data.info)
+      }
       this.selectAll('satelliteSelect', this.satelliteoptions)
     },
     formatOptions(obj) {
