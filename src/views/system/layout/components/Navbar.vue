@@ -1,16 +1,17 @@
 <template>
   <div class="main-container">
     <!-- hamburger（显示隐藏左侧菜单）-->
-    <Hamburger/>
+    <Hamburger />
 
     <!-- 公司Logo -->
-    <el-image
-      style="width: 90px; height: 72px"
-      :src="logoUrl"
-      fit="scale-down"/>
+    <el-image style="height: 46px" :src="logoUrl" fit="scale-down" />
 
     <!-- TCP控制 -->
-    <div class="tcp-control" @click="showTCPControlDialog" v-if="auth('TcpControl', getRouterByName('导航栏')) " >
+    <div
+      class="tcp-control"
+      @click="showTCPControlDialog"
+      v-if="auth('TcpControl', getRouterByName('导航栏'))"
+    >
       TCP控制
     </div>
 
@@ -23,8 +24,9 @@
             class="avatar"
             shape="circle"
             size="medium"
-            v-text="nickname.substr(0,1)"/>
-          <i class="el-icon-caret-bottom dragdown-icon"/>
+            v-text="nickname.substr(0, 1)"
+          />
+          <i class="el-icon-caret-bottom dragdown-icon" />
         </div>
 
         <el-dropdown-menu class="user-dropdown" slot="dropdown">
@@ -32,7 +34,7 @@
             <el-dropdown-item>用户中心</el-dropdown-item>
           </router-link>
           <el-dropdown-item divided>
-            <span @click="logout" style="display:block;">退出账号</span>
+            <span @click="logout" style="display: block">退出账号</span>
           </el-dropdown-item>
         </el-dropdown-menu>
       </el-dropdown>
@@ -56,16 +58,31 @@ export default {
   mixins: [authMixin],
   components: {
     Hamburger,
-    TCPControlDialog
+    TCPControlDialog,
   },
-  data () {
+  data() {
     return {
-      logoUrl: require('../../../../assets/images/logo/qxsj-logo.png'),
+      logoUrl: '',
       getRouterByName,
     }
   },
+  created() {
+    this.getLogoUrl()
+  },
+  mounted() {
+    this.$EventBus.$on('changeLogoUrl', this.getLogoUrl)
+  },
+  beforeDestroy() {
+    this.$EventBus.$off('changeLogoUrl')
+  },
   methods: {
-    async logout () {
+    async getLogoUrl() {
+      const promise = await UserModel.getLogoInfo()
+      if (promise.data.status) {
+        this.logoUrl = promise.data.info.menuLogo
+      }
+    },
+    async logout() {
       await UserModel.logout()
       auth.removeToken()
       setTimeout(() => {
@@ -73,14 +90,14 @@ export default {
       }, 500)
     },
     showTCPControlDialog() {
-      this.$refs.TCPControlDialog.showDialog();
+      this.$refs.TCPControlDialog.showDialog()
     },
   },
   computed: {
     ...mapState({
-      nickname: state => state.user.nickname
-    })
-  }
+      nickname: (state) => state.user.nickname,
+    }),
+  },
 }
 </script>
 
@@ -90,8 +107,8 @@ export default {
   overflow: hidden;
   position: relative;
   background: #fff;
-  -webkit-box-shadow: 0 1px 4px rgba(0, 21, 41, .08);
-  box-shadow: 0 1px 4px rgba(0, 21, 41, .08);
+  -webkit-box-shadow: 0 1px 4px rgba(0, 21, 41, 0.08);
+  box-shadow: 0 1px 4px rgba(0, 21, 41, 0.08);
   display: flex;
   flex-wrap: nowrap;
   align-items: center;
@@ -129,7 +146,7 @@ export default {
   }
 
   .dragdown-icon {
-    margin-left: 9px
+    margin-left: 9px;
   }
 }
 </style>

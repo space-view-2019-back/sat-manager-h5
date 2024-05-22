@@ -124,7 +124,7 @@ export default {
   components: { DefCascader },
   data() {
     return {
-      logoUrl: require('images/logo/qxsj-transparent-logo.png'),
+      logoUrl: '',
       titleUrl: require('images/logo/xzygjs-logo.png'),
       weatherUrl: require('images/logo/cloud-logo.png'),
       editionUrl: require('images/logo/edition.png'),
@@ -166,6 +166,12 @@ export default {
     },
   },
   methods: {
+    async getLogoUrl() {
+      const promise = await UserModel.getLogoInfo()
+      if (promise.data.status) {
+        this.logoUrl = promise.data.info.screenLogo
+      }
+    },
     /**
      * 获取所有地面站
      */
@@ -321,6 +327,7 @@ export default {
   },
   created() {
     vm = this
+    this.getLogoUrl()
     this.getAllStation()
     setInterval(() => {
       this.updateTime()
