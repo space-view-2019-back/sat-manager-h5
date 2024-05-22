@@ -330,4 +330,27 @@ export default {
       userId,
     })
   },
+  /**
+   * 获取logo信息
+   */
+  getLogoInfo() {
+    return axios.get(`${globalVariable.baseUrl.satManager}/sat-basic/user/getLogoInfo`)
+  },
+  /**
+   * 获取logo信息
+   */
+  getLogoConfigInfo() {
+    return axios.get(
+      `${globalVariable.baseUrl.satManager}/sat-basic/system/logoConfigInfo`
+    )
+  },
+  /**
+   * 更换logo
+   */
+  updateLogoConfig(form) {
+    return axios.postFile(
+      `${globalVariable.baseUrl.satManager}/sat-basic/system/updateLogoConfig`,
+      form
+    )
+  },
 }
