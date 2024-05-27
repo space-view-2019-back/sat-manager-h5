@@ -2,7 +2,7 @@
   <div class="message-box">
     <div class="time">{{ keyInformation.insertTime }}</div>
     <div class="title">{{ keyInformation.title }}</div>
-    <pre><div class="message" v-html="getHtml(keyInformation.message)"></div></pre>
+    <div class="message" v-html="getHtml(keyInformation.message)"></div>
   </div>
 </template>
 
