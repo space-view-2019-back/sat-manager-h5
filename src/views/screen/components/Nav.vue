@@ -14,7 +14,6 @@
       >
         <def-cascader
           v-model="satelliteSelect"
-          class="info-item"
           :props="{ multiple: true }"
           :options="satelliteoptions"
         >
@@ -49,7 +48,6 @@
         <def-cascader
           ref="stationCascader"
           v-model="stationSelect"
-          class="info-item"
           icon="station"
           :props="{ multiple: true }"
           :options="stationOptions"
@@ -354,7 +352,7 @@ $color-gray: #b6b8bd;
   font-family: 'Open Sans';
 
   &-left {
-    width: 680px;
+    min-width: 720px;
     height: 100%;
     display: inline-flex;
     align-items: center;
@@ -374,6 +372,9 @@ $color-gray: #b6b8bd;
       color: #707070;
       font-size: 14px;
       cursor: pointer;
+      .info-item-title {
+        white-space: nowrap;
+      }
       // 选取前两个子元素
       &:nth-child(-n + 2) {
         position: relative;
