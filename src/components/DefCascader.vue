@@ -28,57 +28,54 @@ import ElScrollbar from 'element-ui/packages/scrollbar'
 import ElCascaderPanel from './cascader-panel'
 import AriaUtils from 'element-ui/src/utils/aria-utils'
 import { t } from 'element-ui/src/locale'
-import { isEqual, isEmpty, kebabCase } from 'element-ui/src/utils/util'
-import { isUndefined, isFunction } from 'element-ui/src/utils/types'
+import { isEmpty, isEqual, kebabCase } from 'element-ui/src/utils/util'
+import { isFunction, isUndefined } from 'element-ui/src/utils/types'
 import { isDef } from 'element-ui/src/utils/shared'
-import {
-  addResizeListener,
-  removeResizeListener,
-} from 'element-ui/src/utils/resize-event'
-import debounce from 'throttle-debounce/debounce'
+import { addResizeListener, removeResizeListener } from 'element-ui/src/utils/resize-event'
+import { debounce } from 'throttle-debounce'
 
 const { keys: KeyCode } = AriaUtils
 const MigratingProps = {
   expandTrigger: {
     newProp: 'expandTrigger',
-    type: String,
+    type: String
   },
   changeOnSelect: {
     newProp: 'checkStrictly',
-    type: Boolean,
+    type: Boolean
   },
   hoverThreshold: {
     newProp: 'hoverThreshold',
-    type: Number,
-  },
+    type: Number
+  }
 }
 
 const PopperMixin = {
   props: {
     placement: {
       type: String,
-      default: 'bottom-start',
+      default: 'bottom-start'
     },
     appendToBody: Popper.props.appendToBody,
     visibleArrow: {
       type: Boolean,
-      default: true,
+      default: true
     },
     arrowOffset: Popper.props.arrowOffset,
     offset: Popper.props.offset,
     boundariesPadding: Popper.props.boundariesPadding,
     popperOptions: Popper.props.popperOptions,
-    transformOrigin: Popper.props.transformOrigin,
+    transformOrigin: Popper.props.transformOrigin
   },
   methods: Popper.methods,
   data: Popper.data,
-  beforeDestroy: Popper.beforeDestroy,
+  beforeDestroy: Popper.beforeDestroy
 }
 
 const InputSizeMap = {
   medium: 36,
   small: 32,
-  mini: 28,
+  mini: 28
 }
 
 export default {
@@ -90,18 +87,18 @@ export default {
 
   inject: {
     elForm: {
-      default: '',
+      default: ''
     },
     elFormItem: {
-      default: '',
-    },
+      default: ''
+    }
   },
 
   components: {
     ElInput,
     ElTag,
     ElScrollbar,
-    ElCascaderPanel,
+    ElCascaderPanel
   },
 
   props: {
@@ -112,7 +109,7 @@ export default {
     size: String,
     placeholder: {
       type: String,
-      default: () => t('el.cascader.placeholder'),
+      default: () => t('el.cascader.placeholder')
     },
     disabled: Boolean,
     clearable: Boolean,
@@ -120,25 +117,26 @@ export default {
     filterMethod: Function,
     separator: {
       type: String,
-      default: ' / ',
+      default: ' / '
     },
     showAllLevels: {
       type: Boolean,
-      default: true,
+      default: true
     },
     collapseTags: Boolean,
     debounce: {
       type: Number,
-      default: 300,
+      default: 300
     },
     beforeFilter: {
       type: Function,
-      default: () => () => {},
+      default: () => () => {
+      }
     },
-    popperClass: String,
+    popperClass: String
   },
 
-  data() {
+  data () {
     return {
       dropDownVisible: true,
       checkedValue: this.value,
@@ -150,22 +148,22 @@ export default {
       filtering: false,
       suggestions: [],
       inputInitialHeight: 0,
-      pressDeleteCount: 0,
+      pressDeleteCount: 0
     }
   },
 
   computed: {
-    realSize() {
+    realSize () {
       const _elFormItemSize = (this.elFormItem || {}).elFormItemSize
       return this.size || _elFormItemSize || (this.$ELEMENT || {}).size
     },
-    tagSize() {
+    tagSize () {
       return ['small', 'mini'].indexOf(this.realSize) > -1 ? 'mini' : 'small'
     },
-    isDisabled() {
+    isDisabled () {
       return this.disabled || (this.elForm || {}).disabled
     },
-    config() {
+    config () {
       const config = this.props || {}
       const { $attrs } = this
 
@@ -182,16 +180,16 @@ export default {
 
       return config
     },
-    multiple() {
+    multiple () {
       return this.config.multiple
     },
-    leafOnly() {
+    leafOnly () {
       return !this.config.checkStrictly
     },
-    readonly() {
+    readonly () {
       return !this.filterable || this.multiple
     },
-    clearBtnVisible() {
+    clearBtnVisible () {
       if (!this.clearable || this.isDisabled || this.filtering || !this.inputHover) {
         return false
       }
@@ -200,22 +198,22 @@ export default {
         ? !!this.checkedNodes.filter((node) => !node.isDisabled).length
         : !!this.presentText
     },
-    panel() {
+    panel () {
       return this.$refs.panel
-    },
+    }
   },
 
   watch: {
-    disabled() {
+    disabled () {
       this.computePresentContent()
     },
-    value(val) {
+    value (val) {
       if (!isEqual(val, this.checkedValue)) {
         this.checkedValue = val
         this.computePresentContent()
       }
     },
-    checkedValue(val) {
+    checkedValue (val) {
       const { value, dropDownVisible } = this
       const { checkStrictly, multiple } = this.config
 
@@ -235,22 +233,22 @@ export default {
       handler: function () {
         this.$nextTick(this.computePresentContent)
       },
-      deep: true,
+      deep: true
     },
-    presentText(val) {
+    presentText (val) {
       this.inputValue = val
     },
-    presentTags(val, oldVal) {
+    presentTags (val, oldVal) {
       if (this.multiple && (val.length || oldVal.length)) {
         this.$nextTick(this.updateStyle)
       }
     },
-    filtering(val) {
+    filtering (val) {
       this.$nextTick(this.updatePopper)
-    },
+    }
   },
 
-  mounted() {
+  mounted () {
     const { input } = this.$refs
     if (input && input.$el) {
       this.inputInitialHeight =
@@ -282,12 +280,12 @@ export default {
     addResizeListener(this.$el, this.updateStyle)
   },
 
-  beforeDestroy() {
+  beforeDestroy () {
     removeResizeListener(this.$el, this.updateStyle)
   },
 
   methods: {
-    getMigratingConfig() {
+    getMigratingConfig () {
       return {
         props: {
           'expand-trigger':
@@ -295,14 +293,14 @@ export default {
           'change-on-select':
             'change-on-select is removed, use `props.checkStrictly` instead.',
           'hover-threshold':
-            'hover-threshold is removed, use `props.hoverThreshold` instead',
+            'hover-threshold is removed, use `props.hoverThreshold` instead'
         },
         events: {
-          'active-item-change': 'active-item-change is renamed to expand-change',
-        },
+          'active-item-change': 'active-item-change is renamed to expand-change'
+        }
       }
     },
-    toggleDropDownVisible(visible) {
+    toggleDropDownVisible (visible) {
       if (this.isDisabled) return
 
       const { dropDownVisible } = this
@@ -320,12 +318,12 @@ export default {
         this.$emit('visible-change', visible)
       }
     },
-    handleDropdownLeave() {
+    handleDropdownLeave () {
       this.filtering = false
       this.inputValue = this.presentText
       this.doDestroy()
     },
-    handleKeyDown(event) {
+    handleKeyDown (event) {
       switch (event.keyCode) {
         case KeyCode.enter:
           this.toggleDropDownVisible()
@@ -341,13 +339,13 @@ export default {
           break
       }
     },
-    handleFocus(e) {
+    handleFocus (e) {
       this.$emit('focus', e)
     },
-    handleBlur(e) {
+    handleBlur (e) {
       this.$emit('blur', e)
     },
-    handleInput(val, event) {
+    handleInput (val, event) {
       !this.dropDownVisible && this.toggleDropDownVisible(true)
 
       if (event && event.isComposing) return
@@ -357,16 +355,16 @@ export default {
         this.filtering = false
       }
     },
-    handleClear() {
+    handleClear () {
       this.presentText = ''
       this.panel.clearCheckedNodes()
     },
-    handleExpandChange(value) {
+    handleExpandChange (value) {
       this.$nextTick(this.updatePopper.bind(this))
       this.$emit('expand-change', value)
       this.$emit('active-item-change', value) // Deprecated
     },
-    focusFirstNode() {
+    focusFirstNode () {
       this.$nextTick(() => {
         const { filtering } = this
         const { popper, suggestionPanel } = this.$refs
@@ -385,7 +383,7 @@ export default {
         }
       })
     },
-    computePresentContent() {
+    computePresentContent () {
       // nextTick is required, because checked nodes may not change right now
       this.$nextTick(() => {
         if (this.config.multiple) {
@@ -396,7 +394,7 @@ export default {
         }
       })
     },
-    isEmptyValue(val) {
+    isEmptyValue (val) {
       const { multiple } = this
       const { emitPath } = this.panel.config
       if (multiple || emitPath) {
@@ -404,7 +402,7 @@ export default {
       }
       return false
     },
-    computePresentText() {
+    computePresentText () {
       const { checkedValue, config } = this
       if (!this.isEmptyValue(checkedValue)) {
         const node = this.panel.getNodeByValue(checkedValue)
@@ -415,7 +413,7 @@ export default {
       }
       this.presentText = null
     },
-    computePresentTags() {
+    computePresentTags () {
       const { isDisabled, leafOnly, showAllLevels, separator, collapseTags } = this
       const checkedNodes = this.getCheckedNodes(leafOnly)
       const tags = []
@@ -425,7 +423,7 @@ export default {
         key: node.uid,
         text: node.getText(showAllLevels, separator),
         hitState: false,
-        closable: !isDisabled && !node.isDisabled,
+        closable: !isDisabled && !node.isDisabled
       })
 
       if (checkedNodes.length) {
@@ -438,7 +436,7 @@ export default {
             tags.push({
               key: -1,
               text: `+ ${restCount}`,
-              closable: false,
+              closable: false
             })
           } else {
             rest.forEach((node) => tags.push(genTag(node)))
@@ -449,7 +447,7 @@ export default {
       this.checkedNodes = checkedNodes
       this.presentTags = tags
     },
-    getSuggestions() {
+    getSuggestions () {
       let { filterMethod } = this
 
       if (!isFunction(filterMethod)) {
@@ -476,7 +474,7 @@ export default {
       this.suggestions = suggestions
       this.$nextTick(this.updatePopper)
     },
-    handleSuggestionKeyDown(event) {
+    handleSuggestionKeyDown (event) {
       const { keyCode, target } = event
       switch (keyCode) {
         case KeyCode.enter:
@@ -496,7 +494,7 @@ export default {
           break
       }
     },
-    handleDelete() {
+    handleDelete () {
       const { inputValue, pressDeleteCount, presentTags } = this
       const lastIndex = presentTags.length - 1
       const lastTag = presentTags[lastIndex]
@@ -512,7 +510,7 @@ export default {
         }
       }
     },
-    handleSuggestionClick(index) {
+    handleSuggestionClick (index) {
       const { multiple } = this
       const targetNode = this.suggestions[index]
 
@@ -525,14 +523,14 @@ export default {
         this.toggleDropDownVisible(false)
       }
     },
-    deleteTag(tag) {
+    deleteTag (tag) {
       const { checkedValue } = this
       const current = tag.node.getValueByOption()
       const val = checkedValue.find((n) => isEqual(n, current))
       this.checkedValue = checkedValue.filter((n) => !isEqual(n, current))
       this.$emit('remove-tag', val)
     },
-    updateStyle() {
+    updateStyle () {
       const { $el, inputInitialHeight } = this
       if (this.$isServer || !$el) return
 
@@ -564,10 +562,10 @@ export default {
     /**
      * public methods
      */
-    getCheckedNodes(leafOnly) {
+    getCheckedNodes (leafOnly) {
       return this.panel.getCheckedNodes(leafOnly)
-    },
-  },
+    }
+  }
 }
 </script>
 
@@ -576,6 +574,7 @@ export default {
   display: flex;
   justify-content: space-between;
   align-items: center;
+
   .svg-icon {
     color: #707070 !important;
   }
