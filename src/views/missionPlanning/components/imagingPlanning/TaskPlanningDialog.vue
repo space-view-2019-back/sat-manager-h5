@@ -52,7 +52,7 @@
         :row-class-name="markTask"
         :data-changes-scroll-top="false"
       >
-        <u-table-column align="center" label="序号" type="index" min-width="45" />
+        <u-table-column align="center" label="序号" type="index" min-width="45"/>
         <u-table-column align="center" label="任务类型" min-width="70">
           <template slot-scope="{ row }">
             <el-tag effect="dark" type="primary">{{ row.taskType }}</el-tag>
@@ -63,7 +63,7 @@
             <el-tag type="success">{{ row.targetProvider.name }}</el-tag>
           </template>
         </u-table-column>
-        <u-table-column align="center" label="圈号" prop="periodNum" min-width="70" />
+        <u-table-column align="center" label="圈号" prop="periodNum" min-width="70"/>
         <u-table-column
           align="center"
           label="地面站名称"
@@ -76,7 +76,7 @@
           prop="startTime"
           min-width="135"
         />
-        <u-table-column align="center" label="结束时间" prop="endTime" min-width="135" />
+        <u-table-column align="center" label="结束时间" prop="endTime" min-width="135"/>
         <u-table-column align="center" label="持续时间(min)" width="100">
           <template slot-scope="{ row }">
             <p>{{ row.duration.toFixed(2) }}</p>
@@ -110,37 +110,37 @@ import TaskPlanModel from 'api/sat-basic/TaskPlanModel'
 
 export default {
   name: 'TaskPlanningDialog',
-  data() {
+  data () {
     return {
       isVisible: false,
       associatedTasks: [], // 触发添加数传任务的成像数据
       condition: {
         stations: [],
-        taskTime: [],
+        taskTime: []
       },
       option: {
-        stations: [],
+        stations: []
       },
       table: {
-        data: [],
-      },
+        data: []
+      }
     }
   },
   methods: {
-    showDialog(associatedTasks) {
+    showDialog (associatedTasks) {
       this.isVisible = true
       this.associatedTasks = associatedTasks
       this.getStationOptions()
       this.table.data = []
       this.condition = {
         stations: [],
-        taskTime: [],
+        taskTime: []
       }
     },
     /**
      * 获取数传可用地面站
      */
-    async getStationOptions() {
+    async getStationOptions () {
       let promise = await SatelliteStationModel.getStationBySatelliteIdAndFunction(
         this.satellite.id,
         '数传'
@@ -150,13 +150,13 @@ export default {
     /**
      * 数传可见性分析
      */
-    async analyseStationVisibility() {
+    async analyseStationVisibility () {
       let { stations, taskTime } = this.condition
       let promise = await OrekitModel.analyseStationVisibility(
+        this.satellite.id,
         stations,
         taskTime[0],
-        taskTime[1],
-        this.satellite.id
+        taskTime[1]
       )
       if (!promise.data.status) {
         this.$toastUtil.showErrorMessage(`数传可见性分析异常，原因：${promise.data.msg}`)
@@ -170,7 +170,7 @@ export default {
     /**
      * 数传任务冲突检测
      */
-    async checkConflictBatch(data) {
+    async checkConflictBatch (data) {
       /* 设置可见性分析结果前对任务进行冲突检测 */
       let checkConflictPlans = []
       data.forEach((e) => {
@@ -181,7 +181,7 @@ export default {
           satelliteId: this.satellite.id,
           stationId: e.targetId,
           startTime: e.startTime,
-          endTime: e.endTime,
+          endTime: e.endTime
         })
       })
       let promise = await TaskPlanModel.checkConflictBatch(checkConflictPlans)
@@ -190,7 +190,7 @@ export default {
     /**
      * 任务被选中时触发
      */
-    onTaskSelected(row) {
+    onTaskSelected (row) {
       /* 数传任务的开始时间应晚于成像最晚结束任务时间 */
       let startTime = row.startTime
       const latestImagingTime =
@@ -212,31 +212,31 @@ export default {
         visibleDetail: {
           startTime: startTime,
           endTime: row.endTime,
-          duration: Math.floor(Number(row.duration) * 60), // convert min to sec
+          duration: Math.floor(Number(row.duration) * 60) // convert min to sec
         },
         taskDetail: row,
-        associatedTasks: this.associatedTasks,
+        associatedTasks: this.associatedTasks
       }
 
       this.$parent.insertData(data)
     },
-    markTask(data) {
+    markTask (data) {
       let row = data.row
       if (row.conflictResult?.isConflicting) {
         return 'conflicting-task'
       }
       return ''
-    },
+    }
   },
   computed: {
     ...mapState({
-      satellite: (state) => state.missionPlanning.satellite,
-    }),
+      satellite: (state) => state.missionPlanning.satellite
+    })
   },
   watch: {
     condition: {
       deep: true,
-      async handler(newVal, oldVal) {
+      async handler (newVal, oldVal) {
         let { stations, taskTime } = this.condition
         if (!stations.length || taskTime.length !== 2) {
           return
@@ -251,9 +251,9 @@ export default {
         this.table.data.forEach((item) => {
           item.conflictResult = conflictResultMap[item.id]
         })
-      },
-    },
-  },
+      }
+    }
+  }
 }
 </script>
 
