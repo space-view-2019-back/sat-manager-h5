@@ -146,7 +146,7 @@ export default {
   data() {
     return {
       // viewer: null,
-      worldUrl: 'http://116.205.233.38:8080/geoserver/foshan/wms',
+      worldUrl: 'https://geoserver.qxsjcloud.com/geoserver/foshan/wms',
       earthUrl: require('images/background/earth.png'),
       viewerOptions: {
         animation: true,
