@@ -70,7 +70,7 @@ module.exports = {
     hotOnly: false,
     proxy: {
       '/geoserver': {
-        target: 'http://116.205.233.38:8080',
+        target: 'https://geoserver.qxsjcloud.com',
         changeOrigin: true,
         pathRewrite: { '^/geoserver': '/geoserver' },
       },
