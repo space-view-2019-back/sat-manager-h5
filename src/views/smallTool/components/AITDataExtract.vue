@@ -12,7 +12,7 @@
             class="upload"
             drag
             :on-change="fileChange"
-            action=""
+            action="/"
             v-if="!form.file.name"
           >
             <div class="el-upload__text">将文件拖到此处，或<em>点击上传</em></div>
@@ -81,6 +81,9 @@ export default {
       this.dialogVisible = false
     },
     async submit() {
+      if (!this.form.file.name) {
+        return this.$message.warning('请先上传文件')
+      }
       this.submitLoading = true
       try {
         const from = new FormData()

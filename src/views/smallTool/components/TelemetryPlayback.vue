@@ -25,7 +25,12 @@
         </el-form-item>
 
         <el-form-item label="间隔（毫秒）" prop="split">
-          <el-slider v-model="form.interval" :max="5000" :min="100" :step="100"></el-slider>
+          <el-slider
+            v-model="form.interval"
+            :max="5000"
+            :min="100"
+            :step="100"
+          ></el-slider>
         </el-form-item>
 
         <el-form-item label="健康判读" prop="split">
@@ -109,6 +114,9 @@ export default {
       this.dialogVisible = false
     },
     async submit() {
+      if (!this.form.file.name) {
+        return this.$message.warning('请先上传文件')
+      }
       this.submitLoading = true
       try {
         const from = new FormData()

@@ -42,7 +42,7 @@ export default {
   height: 100px;
   text-align: center;
   line-height: 100px;
-  margin-right: 10px;
+  margin-right: 7px;
 
   :deep(.el-card__body) {
     padding: 0 !important;
