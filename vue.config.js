@@ -44,6 +44,20 @@ module.exports = {
       .set('utils', resolve('src/utils')) // 全局公用方法、常量
       .set('views', resolve('src/views'))
       .set('cesium', resolve(cesiumBuild))
+    //设置svg
+    config.module.rule('svg').exclude.add(resolve('src/icons')).end()
+    config.module
+      .rule('icons')
+      .test(/\.svg$/)
+      .include.add(resolve('src/icons'))
+      .add(path.resolve('node_modules/element-ui/packages'))
+      .end()
+      .use('svg-sprite-loader')
+      .loader('svg-sprite-loader')
+      .options({
+        symbolId: 'icon-[name]',
+      })
+      .end()
   },
   /* webpack-dev-server 相关配置 */
   devServer: {
@@ -54,6 +68,13 @@ module.exports = {
     port: 8097,
     https: false,
     hotOnly: false,
+    proxy: {
+      '/geoserver': {
+        target: 'https://geoserver.qxsjcloud.com',
+        changeOrigin: true,
+        pathRewrite: { '^/geoserver': '/geoserver' },
+      },
+    },
   },
   css: {
     // 是否使用 css 分离插件 ExtractTextPlugin
@@ -125,4 +146,5 @@ module.exports = {
       msTileImage: 'favicon.ico',
     },
   },
+  transpileDependencies: ['element-ui/packages/scrollbar'],
 }

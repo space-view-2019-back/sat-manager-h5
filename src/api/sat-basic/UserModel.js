@@ -310,11 +310,47 @@ export default {
     )
   },
   /**
+   * 获取用户消息
+   */
+  getUserScreenMessage(satelliteName, startTime, endTime) {
+    return axios.postJson(
+      `${globalVariable.baseUrl.satManager}/sat-basic/user/getUserScreenMessage`,
+      {
+        satelliteName,
+        startTime,
+        endTime,
+      }
+    )
+  },
+  /**
    * 删除用户
    */
   removeUser(userId) {
     return axios.post(`${globalVariable.baseUrl.satManager}/sat-basic/user/remove`, {
       userId,
     })
+  },
+  /**
+   * 获取logo信息
+   */
+  getLogoInfo() {
+    return axios.get(`${globalVariable.baseUrl.satManager}/sat-basic/user/getLogoInfo`)
+  },
+  /**
+   * 获取logo信息
+   */
+  getLogoConfigInfo() {
+    return axios.get(
+      `${globalVariable.baseUrl.satManager}/sat-basic/system/logoConfigInfo`
+    )
+  },
+  /**
+   * 更换logo
+   */
+  updateLogoConfig(form) {
+    return axios.postFile(
+      `${globalVariable.baseUrl.satManager}/sat-basic/system/updateLogoConfig`,
+      form
+    )
   },
 }

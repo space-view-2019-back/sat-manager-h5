@@ -5,8 +5,8 @@ const baseUrl = {
   /**
    * 后端微服务URL
    */
-  // webSocket: '10.67.206.54:7001',
-  webSocket: 'http://10.67.194.7:30576',
+  // webSocket: '10.67.206.54:7001', // 王欢
+  webSocket: '10.67.194.7:30576', // 测试
   // webSocket: 'backend.satmanager.qxsjcloud.com',
   // satManager: 'https://backend.satmanager.qxsjcloud.com',
   // satManager: 'http://10.67.206.54:7001', // 王欢
@@ -34,7 +34,7 @@ const baseUrl = {
  */
 const key = {
   /* 高德地图开发者key */
-  amapWebApiKey: 'cafb6f8ddc1be4639341d42f6d85adbe',
+  amapWebApiKey: '6f9dffe1a45f82862fc24391071119da',
 }
 
 export default {
