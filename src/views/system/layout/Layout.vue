@@ -1,32 +1,40 @@
 <template>
-  <el-container class="app__main-container">
+  <el-container
+    class="app__main-container"
+    :class="{
+      'app__main-container-black': isBlackTheme,
+    }"
+  >
     <!-- Header -->
     <el-header class="app__header" v-if="isShowHeaderAndAside">
-      <Navbar/>
+      <Navbar />
     </el-header>
 
     <!-- Container -->
     <el-container>
       <!-- 侧边栏菜单 -->
       <el-aside width="64" class="app__aside" v-if="isShowHeaderAndAside">
-        <Sidebar/>
+        <Sidebar />
       </el-aside>
 
       <!-- 页面内容container -->
-      <el-main class="app__main" :style="{'--show-header': isShowHeaderAndAside ? 1 : 0}">
-        <router-view ref="contentContainer"/>
+      <el-main
+        class="app__main"
+        :style="{ '--show-header': isShowHeaderAndAside ? 1 : 0 }"
+      >
+        <router-view ref="contentContainer" />
       </el-main>
     </el-container>
 
     <!-- 用户消息推送 -->
-    <MessagePusher/>
+    <MessagePusher />
 
     <!-- 公告 -->
-    <Notice/>
+    <Notice />
 
     <!-- 意见反馈 -->
     <transition name="to-tip">
-      <to-tip v-if="!isCollapse"/>
+      <to-tip v-if="!isCollapse" />
     </transition>
   </el-container>
 </template>
@@ -46,41 +54,49 @@ export default {
     Sidebar,
     MessagePusher,
     Notice,
-    ToTip
+    ToTip,
   },
-  data () {
+  data() {
     return {
       path: '/',
-      menu: null
+      menu: null,
     }
   },
-  mounted () {
+  mounted() {
     this.initAppMainContentContainerHeight()
   },
   methods: {
-    initAppMainContentContainerHeight () {
+    async initAppMainContentContainerHeight() {
       const headerHeight = 54
       const appMainPadding = 5
-      this.$refs.contentContainer.$el.style.height = (document.body.clientHeight - headerHeight - appMainPadding) + 'px'
-    }
+      this.$refs.contentContainer.$el.style.height =
+        document.body.clientHeight - headerHeight - appMainPadding + 'px'
+    },
   },
   watch: {
     /**
      * 监听路由变化
      */
-    $route (to, from) {
+    $route(to, from) {
       this.$nextTick(() => {
         this.initAppMainContentContainerHeight()
       })
-    }
+    },
   },
 
   computed: {
     ...mapState({
-      isCollapse: state => state.sidebar.isCollapse,
-      isShowHeaderAndAside: state => state.commonState.isShowHeaderAndAside
+      isCollapse: (state) => state.sidebar.isCollapse,
+      isShowHeaderAndAside: (state) => state.commonState.isShowHeaderAndAside,
     }),
-  }
+    /**
+     * 是否改为黑色主体
+     */
+    isBlackTheme() {
+      // 成像任务需要设置黑色主题色
+      return this.$route.path === '/imagingTask'
+    },
+  },
 }
 </script>
 <style rel="stylesheet/scss" lang="scss">
@@ -92,6 +108,9 @@ body,
   height: 100%;
   width: 100%;
   background: rgb(242, 242, 242);
+}
+.app__main-container-black {
+  background: #111;
 }
 
 .app {
@@ -117,7 +136,6 @@ body,
 
   /* 主体 */
   &__main {
-
     &-container {
       display: flex;
       flex-direction: column;
@@ -137,11 +155,13 @@ body,
   }
 }
 
-.to-tip-enter-active, .to-tip-leave-active {
-  transition: opacity .9s
+.to-tip-enter-active,
+.to-tip-leave-active {
+  transition: opacity 0.9s;
 }
 
-.to-tip-enter, .to-tip-leave-active {
-  opacity: 0
+.to-tip-enter,
+.to-tip-leave-active {
+  opacity: 0;
 }
 </style>
