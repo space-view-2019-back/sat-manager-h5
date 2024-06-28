@@ -49,36 +49,35 @@ export default {
         background-size: contain;
         background-repeat: no-repeat;
         vertical-align: middle;
-      }
-    }
-    .vxe-icon-checkbox-unchecked {
-      &::before {
         background-image: url('~@/assets/images/bigScreen/no-check.png');
       }
     }
-    .vxe-icon-checkbox-checked {
-      &::before {
+    .is--checked {
+      .vxe-checkbox--icon::before {
         background-image: url('~@/assets/images/bigScreen/checked.png');
       }
     }
-    .vxe-icon-checkbox-indeterminate {
-      &::before {
+    .is--indeterminate {
+      .vxe-checkbox--icon::before {
         background-image: url('~@/assets/images/bigScreen/check-indeterminate.png');
       }
     }
+    .vxe-table--render-wrapper {
+      background: transparent !important;
+    }
     .vxe-table--header-wrapper {
-      background: transparent;
+      background: transparent !important;
       .vxe-table--header {
         border-color: #203737;
       }
     }
     .vxe-table--body-wrapper {
-      background: transparent;
+      background: transparent !important;
       .row--hover {
         background: rgba($color: #000, $alpha: 0.2);
       }
       .vxe-table--body {
-        background: transparent;
+        background: transparent !important;
         .vxe-input {
           .vxe-input--inner {
             background: #1c1c1d;
