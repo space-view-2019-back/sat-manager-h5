@@ -54,7 +54,6 @@ export default {
       },
       timePickerOptions: {
         onPick(data) {
-          console.log('🚀 ~ onPick ~ data:', data.minDate.getTime())
           if (!data.maxDate && data.minDate) {
             self.startTime = data.minDate.getTime()
           }
