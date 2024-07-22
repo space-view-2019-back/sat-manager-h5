@@ -27,8 +27,8 @@
         <el-form-item label="间隔（毫秒）" prop="split">
           <el-slider
             v-model="form.interval"
-            :max="5000"
-            :min="100"
+            :max="2000"
+            :min="0"
             :step="100"
           ></el-slider>
         </el-form-item>
