@@ -63,7 +63,7 @@ export default {
     conditions.forEach((condition) => {
       let target = condition.target
       let geometry = target.geometry
-      if (geometry.type === 'Point') {
+      if (geometry && geometry.type === 'Point') {
         /* 将Point视为半径为10m的圆形区域处理 */
         condition.target = JSON.stringify(
           circle([geometry.coordinates[0], geometry.coordinates[1]], 10 / 1000, {

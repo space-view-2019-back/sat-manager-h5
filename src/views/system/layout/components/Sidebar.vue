@@ -5,11 +5,12 @@
     class="sidebar__main-menu"
     :default-active="$route.path"
     :collapse="isCollapse"
-    background-color="#FFFFFF"
+    :background-color="isBlackTheme ? '#111' : '#FFFFFF'"
     text-color="#696969"
     active-text-color="#409EFF"
-    :default-openeds="getDefaultOpenedIndexArr">
-    <SidebarItem :menus="menus"/>
+    :default-openeds="getDefaultOpenedIndexArr"
+  >
+    <SidebarItem :menus="menus" />
   </el-menu>
 </template>
 
@@ -22,24 +23,33 @@ export default {
   components: { SidebarItem },
   computed: {
     ...mapState({
-      isCollapse: state => state.sidebar.isCollapse,
-      menus: state => state.user.menuTrees
+      isCollapse: (state) => state.sidebar.isCollapse,
+      menus: (state) => state.user.menuTrees,
     }),
-    getDefaultOpenedIndexArr () {
-      return this.menus?.filter(menu => {
-        return menu.children && menu.children.length
-      }).map(item => item.id.toString())
-    }
+    getDefaultOpenedIndexArr() {
+      return this.menus
+        ?.filter((menu) => {
+          return menu.children && menu.children.length
+        })
+        .map((item) => item.id.toString())
+    },
+    /**
+     * 是否改为黑色主体
+     */
+    isBlackTheme() {
+      // 成像任务需要设置黑色主题色
+      return this.$route.path === '/imagingTask'
+    },
   },
   watch: {
-    isCollapse (newVal, oldVal) {
+    isCollapse(newVal, oldVal) {
       if (!this.isCollapse) {
-        this.getDefaultOpenedIndexArr.forEach(index => {
+        this.getDefaultOpenedIndexArr.forEach((index) => {
           this.$refs.elMenu.open(index)
         })
       }
-    }
-  }
+    },
+  },
 }
 </script>
 
