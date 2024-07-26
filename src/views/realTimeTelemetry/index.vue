@@ -283,6 +283,7 @@ export default {
      * 数据发送
      */
     sendWSMessage(data) {
+      console.log(data, 'data')
       this.$refs.webSocket.sendMessage(data)
     },
 
