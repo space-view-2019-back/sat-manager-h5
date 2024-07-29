@@ -49,7 +49,7 @@
       <vxe-column field="lateralSwingAngle" title="侧摆要求" min-width="80"></vxe-column>
       <vxe-column field="cloudPercent" title="云量要求" min-width="80"></vxe-column>
       <vxe-column field="userName" title="用户" min-width="100"></vxe-column>
-      <vxe-column title="操作" min-width="100">
+      <vxe-column title="操作" min-width="120">
         <template #default="{ row }">
           <el-button
             type="text"
@@ -169,7 +169,7 @@ export default {
       if (target.type === 'point') {
         return JSON.stringify([target.positions])
       } else {
-        JSON.stringify(target.positions)
+        return JSON.stringify(target.positions)
       }
     },
     cellMouseenterEvent({ row }) {

@@ -186,7 +186,7 @@
         </template>
       </vxe-column>
       <vxe-column field="lateralSwingAngleRange" title="预估侧摆角" width="80" />
-      <vxe-column title="操作" min-width="140">
+      <vxe-column title="操作" min-width="120">
         <template #default="{ row }">
           <el-popconfirm
             icon="el-icon-info"
@@ -206,7 +206,6 @@
           >
             配置
           </el-button>
-          <el-button size="mini" type="text" class="def-primary"> 导出 </el-button>
         </template>
       </vxe-column>
     </vxe-table>
@@ -220,7 +219,7 @@
 <script>
 import { mapState } from 'vuex'
 import store from 'store/store'
-import { cloneDeep, debounce, throttle } from 'lodash'
+import { cloneDeep, throttle } from 'lodash'
 import OrekitModel from 'api/sat-space-dynamics/OrekitModel'
 import TaskPlanModel from 'api/sat-basic/TaskPlanModel'
 import ImagingTaskSetting from './ImagingTaskSetting.vue'

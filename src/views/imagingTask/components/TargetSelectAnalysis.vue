@@ -132,6 +132,7 @@ import UserModel from 'api/sat-basic/UserModel'
 import DataTransmissionTaskModel from 'api/sat-basic/DataTransmissionTaskModel'
 import ImagingTaskModel from 'api/sat-basic/ImagingTaskModel'
 import { cloneDeep } from 'lodash'
+import { kinks, rewind } from '@turf/turf'
 
 export default {
   components: {
@@ -470,14 +471,29 @@ export default {
         return
       }
       this.loadingText = '正在进行初步分析...'
-      this.loading = true
       const params = targetList.map((target) => ({
         key: target.key,
+        type: target.type,
         satelliteId: this.satelliteSelect[1],
         target: this.getGeoJson(target),
         scheduledStartTime: this.$dateUtil.formatByDefault(this.timeRange[0]),
         scheduledEndTime: this.$dateUtil.formatByDefault(this.timeRange[1]),
       }))
+      /* 判断多边形是否存在交叉点，存在的话直接返回 */
+      const selfIntersectionIndexs = this.selfIntersections(params)
+      if (selfIntersectionIndexs.length > 0) {
+        this.$message.error(
+          `第${selfIntersectionIndexs.join(', ')}个图形存在交叉点，请修改之后继续分析`
+        )
+        return
+      }
+      /* 启用顺时针 */
+      params.forEach((e) => {
+        e.target = rewind(e.target, {
+          reverse: false,
+        })
+      })
+      this.loading = true
       const promise = await OrekitModel.analyseAllYawAngleVisibilityBatch(params)
       if (!promise.data.status) {
         this.loading = false
@@ -553,6 +569,21 @@ export default {
         scheduledStartTime,
         scheduledEndTime
       )
+    },
+    /**
+     * 判断多边形自身是否存在交叉点, 存在时，返回第几个图形
+     */
+    selfIntersections(list) {
+      const indexs = []
+      list.forEach((e, i) => {
+        if (e.type === 'point') return false
+        const flag = kinks(e.target)
+        if (flag.features.length > 0) {
+          indexs.push(i + 1)
+          return true
+        }
+      })
+      return indexs
     },
     getGeoJson(target) {
       let positions = []
