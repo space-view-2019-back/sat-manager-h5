@@ -63,7 +63,7 @@ export default {
   },
   computed: {
     ...mapGetters(['satellite'])
-  }
+  },
 }
 </script>
 <style lang="scss" rel="stylesheet/scss" scoped>

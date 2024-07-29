@@ -7,12 +7,35 @@
         </el-button>
       </el-form-item>
       <el-form-item label="指令内容">
-        <u-table :data="planInstructions" stripe empty-text="暂无数据..." size="small" beautifyTable
-                 :border="false" show-body-overflow="tooltip" style="width: 100%;">
-          <u-table-column label="序号" align="center" type="index" width="50"/>
-          <u-table-column label="指令类型" align="center" prop="instructionTypeDesc" width="85"/>
-          <u-table-column label="指令描述" align="center" prop="description" min-width="100"/>
-          <u-table-column label="指令内容" align="center" prop="content" min-width="180"/>
+        <u-table
+          :data="planInstructions"
+          stripe
+          empty-text="暂无数据..."
+          size="small"
+          beautifyTable
+          :border="false"
+          show-body-overflow="tooltip"
+          style="width: 100%"
+        >
+          <u-table-column label="序号" align="center" type="index" width="50" />
+          <u-table-column
+            label="指令类型"
+            align="center"
+            prop="instructionTypeDesc"
+            width="85"
+          />
+          <u-table-column
+            label="指令描述"
+            align="center"
+            prop="description"
+            min-width="100"
+          />
+          <u-table-column
+            label="指令内容"
+            align="center"
+            prop="content"
+            min-width="180"
+          />
         </u-table>
       </el-form-item>
       <el-form-item>
@@ -26,7 +49,8 @@
       :satelliteId="String(satellite.id)"
       :missionType="1"
       :can-select-passed="false"
-      @onPlanSelected="onPlanSelected"/>
+      @onPlanSelected="onPlanSelected"
+    />
   </el-dialog>
 </template>
 
@@ -34,51 +58,55 @@
 import { mapState } from 'vuex'
 import PlanSelectPage from '@/components/PlanSelectPage'
 import TelemetryPlanModel from '../../../api/sat-basic/TelemetryPlanModel'
+import store from 'store/store'
 
 export default {
   components: { PlanSelectPage },
-  data () {
+  data() {
     return {
       isVisible: false,
       selectedPlan: null,
-      planInstructions: null
+      planInstructions: null,
     }
   },
   methods: {
-    openDialog (planInstructions) {
+    openDialog(planInstructions) {
       this.isVisible = true
       this.selectedPlan = null
       this.planInstructions = planInstructions
     },
-    closeDialog () {
+    closeDialog() {
       this.isVisible = false
       this.planInstructions = null
     },
-    openPlanSelectPage () {
+    openPlanSelectPage() {
       this.$refs.planSelectPage.openPlanSelectPage()
     },
-    onPlanSelected (plan) {
+    onPlanSelected(plan) {
       this.selectedPlan = plan
       this.$toastUtil.showSuccessMessage('测控圈次选择成功！')
     },
-    async onSaveConfirmed () {
+    async onSaveConfirmed() {
       /* 设置圈次id */
       for (let planIns of this.planInstructions) {
         planIns.telemetryPlanId = this.selectedPlan.id
-        await TelemetryPlanModel.saveOrUpdatePlanIns(planIns)
       }
+      await TelemetryPlanModel.saveOrUpdatePlanIns({
+        telemetryPlanId: this.selectedPlan.id,
+        instructionList: this.planInstructions,
+      })
       this.$toastUtil.showSuccessMessage('圈次指令添加成功！！')
+      store.commit('instructionGenerator/SET_IS_CHECK', false)
+      store.commit('instructionGenerator/SET_IS_REJECT', false)
       this.closeDialog()
-    }
+    },
   },
   computed: {
     ...mapState({
-      satellite: state => state.instructionGenerator.satellite
-    })
-  }
+      satellite: (state) => state.instructionGenerator.satellite,
+    }),
+  },
 }
 </script>
 
-<style rel="stylesheet/scss" lang="scss">
-
-</style>
+<style rel="stylesheet/scss" lang="scss"></style>

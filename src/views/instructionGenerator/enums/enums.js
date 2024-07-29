@@ -20,4 +20,7 @@ export default {
     .add('FIXED_VALUE', '固定值', 1)
     .add('SELECTABLE_VALUE', '可选值', 2)
     .add('INPUT_VALUE', '用户输入值', 3)
+    .add('DATA_BLOCK', '数据块"', 4)
+    .add('ANGLE_CONVERT', '角度转换', 5)
+    .add('INSTRUCTION', '指令码', 6)
 }

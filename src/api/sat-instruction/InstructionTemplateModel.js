@@ -25,6 +25,14 @@ export default {
     })
   },
   /**
+   * 指令模板状态设置
+   * @param id 模板id
+   * @param openApi 是否打开 Boolean
+   */
+  changeOpenApiStatus (data) {
+      return axios.postJson(`${urlPath}/sat-instruction/instructionTemplate/changeOpenApiStatus`, data)
+    },
+  /**
    * 获取卫星指令块模板
    * @param satelliteId 卫星id
    * */
@@ -112,13 +120,38 @@ export default {
    * @param endTime             任务结束时间
    * @param idSelectedOptionMap key-b_instruction_block_category_detail或b_data_block_type_detail表id value-用户的选项或输入值
    */
-  generateCustomTemplateInstruction (satelliteId, instructionTemplate, startTime, endTime, idSelectedOptionMap) {
+  generateCustomTemplateInstruction (satelliteId, instructionTemplate, startTime, endTime, idSelectedOptionMap, applicationId) {
     return axios.postJson(`${globalVariable.baseUrl.satManager}/sat-instruction/instructionTemplate/generateCustomTemplateInstruction`, {
       satelliteId: satelliteId,
       instructionTemplate: instructionTemplate,
       startTime: startTime,
       endTime: endTime,
-      idSelectedOptionMap: idSelectedOptionMap
+      idSelectedOptionMap: idSelectedOptionMap,
+      applicationId: applicationId
     })
+  },
+  /**
+    * 卫星ID
+    @param satelliteId;
+    * 模板ID
+    @param templateId;
+    * 查询时间段-开始
+    @param startTime;
+    * 查询时间段-结束
+    @param endTime;
+  */
+  instructionApplicationListPage (data) {
+    return axios.postJson(`${globalVariable.baseUrl.satManager}/sat-instruction/instructionApplication/listPage`, data)
+  },
+    /**
+    * 数据ID
+    @param dataId;
+    * 描述
+    @param description;
+  */
+  instructionApplicationReject (data) {
+    return axios.postJson(`${globalVariable.baseUrl.satManager}/sat-instruction/instructionApplication/reject`, data)
   }
 }
+
+

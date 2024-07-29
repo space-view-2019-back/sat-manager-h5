@@ -119,6 +119,14 @@ export default {
         {
           value: 3,
           label: '其他任务模板'
+        },
+        {
+          value: 4,
+          label: '载荷任务模板'
+        },
+        {
+          value: 5,
+          label: '载荷工作模板'
         }
       ]
     }

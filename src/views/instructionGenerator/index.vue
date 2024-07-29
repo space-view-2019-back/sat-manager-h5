@@ -41,6 +41,10 @@ export default {
     ...mapState({
       satellite: state => state.instructionGenerator.satellite
     })
+  },
+  beforeDestroy() {
+    store.commit('instructionGenerator/SET_TEMPLATE_INSTRUCTION', '')
+    store.commit('instructionGenerator/SET_IS_CHECK', false)
   }
 }
 </script>

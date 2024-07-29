@@ -1,7 +1,7 @@
 <template>
   <!--  指令模板管理-->
   <div class="instruction-manage-container">
-    <pageHeader :type="type" @changeType="changeType" @editDetail="editDetail"/>
+    <pageHeader :type="type" @changeType="changeType" @editDetail="editDetail" />
     <div class="instruction-manage-table">
       <common-table
         :height="getTableHeight"
@@ -10,19 +10,23 @@
         :table-column="tableColumn"
         :table-config="tableConfig"
         :table-data="getTableData"
+        :configWidth="200"
+        :showInstructionChangeStatus="temType == 1"
         @optionEvent="optionEvent"
-      ></common-table>
+      >
+      </common-table>
     </div>
 
     <el-dialog
       :title="modelNameList[temType] + '详情'"
       :visible.sync="isVisible"
-      width="60%">
+      width="60%"
+    >
       <div class="modal-main">
-        <instruction-detail v-if="temType === 1" :from="dataForm"/>
-        <instruction-block-detail v-if="temType === 2" :from="dataForm"/>
-        <instruction-data-detail v-if="temType === 3" :from="dataForm"/>
-        <data-block-content-template-detail v-if="temType === 4" :from="dataForm"/>
+        <instruction-detail v-if="temType === 1" :from="dataForm" />
+        <instruction-block-detail v-if="temType === 2" :from="dataForm" />
+        <instruction-data-detail v-if="temType === 3" :from="dataForm" />
+        <data-block-content-template-detail v-if="temType === 4" :from="dataForm" />
       </div>
     </el-dialog>
     <el-dialog
@@ -30,7 +34,8 @@
       :title="modelNameList[editType] + '编辑'"
       :visible.sync="editVisible"
       :close-on-click-modal="false"
-      width="60%">
+      width="70%"
+    >
       <div class="modal-main">
         <instruction-tem-dialog
           v-if="editType === 1"
@@ -55,7 +60,8 @@
           :satellite-list="satelliteList"
           :select-form="selectForm"
           @showModel="showModel"
-          @successFun="successFun"/>
+          @successFun="successFun"
+        />
         <data-block-content-template-dialog
           v-if="editType === 4"
           :data="dataBlockData"
@@ -64,10 +70,7 @@
         />
       </div>
     </el-dialog>
-    <el-dialog
-      :visible.sync="tableVisible"
-      title="选择模板"
-      width="60%">
+    <el-dialog :visible.sync="tableVisible" title="选择模板" width="60%">
       <div class="modal-main">
         <common-table
           :is-show-selection="false"
@@ -101,7 +104,7 @@ const instructionColumn = [
   {
     label: '任务类型',
     width: 120,
-    render (row) {
+    render(row) {
       if (row?.type === 1) {
         return '数传'
       } else if (row?.type === 2) {
@@ -109,64 +112,81 @@ const instructionColumn = [
       } else {
         return '其它'
       }
-    }
-  }, {
+    },
+  },
+  {
     label: '模板名称',
-    prop: 'name'
-  }, {
+    prop: 'name',
+  },
+  {
     label: '模板描述',
-    prop: 'description'
-  }, {
+    prop: 'description',
+  },
+  {
     label: '创建人',
-    render (row) {
+    render(row) {
       return row.createUser?.nickname || '无'
-    }
-  }, {
+    },
+  },
+  {
     label: '创建时间',
-    prop: 'createTime'
-  }, {
+    prop: 'createTime',
+  },
+  {
     label: '修改人',
-    render (row) {
+    render(row) {
       return row.updateUser?.nickname || '无'
-    }
-  }, {
+    },
+  },
+  {
     label: '修改时间',
-    prop: 'updateTime'
-  }]
+    prop: 'updateTime',
+  },
+]
 const dataBlockColumn = [
   {
     label: '模板名称',
-    prop: 'name'
-  }, {
+    prop: 'name',
+  },
+  {
     label: '模板描述',
-    prop: 'description'
-  }]
+    prop: 'description',
+  },
+]
 const modelNameList = ['', '指令模板', '指令块模板', '数据块模板', '数据块数据域模板']
 export default {
   name: 'index',
   mixins: [heightMinix],
-  data () {
+  data() {
     return {
       tableConfig: [
         {
+          type: 'text',
+          event: 'openStatus',
+          slot: 'instructionChangeStatus',
+        },
+        {
           label: '详情',
           type: 'text',
-          event: 'detailFun'
-        }, {
+          event: 'detailFun',
+        },
+        {
           label: '编辑',
           type: 'text',
-          event: 'editFun'
-        }, {
+          event: 'editFun',
+        },
+        {
           label: '删除',
           type: 'text',
-          event: 'delFun'
-        }],
+          event: 'delFun',
+        },
+      ],
       selectConfig: [
         {
           label: '选择',
           type: 'text',
-          event: 'selectFun'
-        }
+          event: 'selectFun',
+        },
       ],
       dataBlockColumn: dataBlockColumn,
       tableColumn: instructionColumn,
@@ -191,14 +211,14 @@ export default {
       satelliteList: [],
       satelliteId: null,
       params: null,
-      type: 1
+      type: 1,
     }
   },
   computed: {
-    getTableHeight () {
+    getTableHeight() {
       return this.innerHeight - 140
     },
-    getTableData () {
+    getTableData() {
       switch (this.temType) {
         case 1:
           return this.instructionTable
@@ -211,23 +231,36 @@ export default {
         default:
           return []
       }
-    }
+    },
   },
-  mounted () {
+  mounted() {
     this.gatData()
   },
   methods: {
-    async gatData () {
+    // 打开 || 关闭 Api
+    async openStatus(rowConfig) {
+      const res = await instructionTemplateModel.changeOpenApiStatus({
+        id: rowConfig.row.id,
+        openApi: !rowConfig.row.openApi,
+      })
+      if (res.data.status) {
+        this.$message.success(`已${!rowConfig.row.openApi ? '开放' : '关闭'}`)
+      }
+      this.getListData(this.temType, this.params)
+    },
+    async gatData() {
       // 获取卫星列表
       const satelliteRes = await SatelliteModel.querySatelliteGroup()
       if (satelliteRes.data.status) {
-        const { data: { info } } = satelliteRes
+        const {
+          data: { info },
+        } = satelliteRes
         const arr = []
         for (const key in info) {
           if (Object.prototype.hasOwnProperty.call(info, key)) {
             const obj = {
               name: key,
-              options: info[key]
+              options: info[key],
             }
             arr.push(obj)
           }
@@ -235,11 +268,7 @@ export default {
         this.satelliteList = arr
       }
     },
-    changeType ({
-                  templateType,
-                  form,
-                  type
-                }) {
+    changeType({ templateType, form, type }) {
       if (type === 'templateType') {
         this.temType = templateType
       }
@@ -247,7 +276,7 @@ export default {
       this.satelliteId = form.satelliteId
       this.getListData(templateType, form)
     },
-    getListData (templateType, form) {
+    getListData(templateType, form) {
       this.loading = true
       this.getInstructionTemplate(form)
       this.getInstructionBlockTemplate(form)
@@ -266,95 +295,97 @@ export default {
       this.loading = false
     },
     // 获取卫星数据块模板
-    async getDataBlockTemplateDetails ({ satelliteId }) {
+    async getDataBlockTemplateDetails({ satelliteId }) {
       const res = await instructionTemplateModel.getDataBlockTemplateDetails(satelliteId)
-      const { data: { info } } = res
+      const {
+        data: { info },
+      } = res
       this.dataTemTable = info
     },
     // 获取指令模板
-    async getInstructionTemplate ({
-                                    satelliteId,
-                                    templateType
-                                  }) {
-      const res = await instructionTemplateModel.getInstructionTemplateDetails(satelliteId, templateType)
-      const { data: { info } } = res
+    async getInstructionTemplate({ satelliteId, templateType }) {
+      const res = await instructionTemplateModel.getInstructionTemplateDetails(
+        satelliteId,
+        templateType
+      )
+      const {
+        data: { info },
+      } = res
       this.instructionTable = info
     },
     // 获取卫星指令块模板
-    async getInstructionBlockTemplate ({ satelliteId }) {
-      const res = await instructionTemplateModel.getInstructionBlockTemplateDetails(satelliteId)
-      const { data: { info } } = res
+    async getInstructionBlockTemplate({ satelliteId }) {
+      const res = await instructionTemplateModel.getInstructionBlockTemplateDetails(
+        satelliteId
+      )
+      const {
+        data: { info },
+      } = res
       this.blockData = info
     },
     // 获取卫星数据块数据域模板
-    async getDataBlockContentTemplateDetails ({ satelliteId }) {
-      const res = await instructionTemplateModel.getDataBlockContentTemplateDetails(satelliteId)
-      const { data: { info } } = res
+    async getDataBlockContentTemplateDetails({ satelliteId }) {
+      const res = await instructionTemplateModel.getDataBlockContentTemplateDetails(
+        satelliteId
+      )
+      const {
+        data: { info },
+      } = res
       this.dataBlockTable = info
     },
     // 需求列表操作时事件 row当前行数据 index 当前行index列
-    optionEvent ({
-                   event,
-                   row,
-                   index
-                 }) {
+    optionEvent({ event, row, index }) {
       this[event]({
         row,
-        index
+        index,
       })
     },
     // 详情
-    detailFun ({
-                 row,
-                 index
-               }) {
+    detailFun({ row, index }) {
       this.isVisible = true
       this.$nextTick(() => {
         this.dataForm = cloneDeep(row)
       })
     },
     // 编辑
-    editFun ({
-               row,
-               index
-             }) {
+    editFun({ row, index }) {
       this.editType = this.temType
       this.dataBlockData = row
       this.editVisible = true
     },
     // 删除
-    delFun ({
-              row,
-              index
-            }) {
+    delFun({ row, index }) {
       const { id } = row
       this.$confirm('是否确认删除?', '提示', {
         confirmButtonText: '确定',
         cancelButtonText: '取消',
-        type: 'warning'
-      }).then(async () => {
-        const res = await instructionTemplateModel.removeTemplate({
-          type: this.temType,
-          id
-        })
-        const { data: { status } } = res
-        if (status) {
-          this.$message.success('删除成功')
-          this.getListData(this.temType, this.params)
-        }
-      }).catch(() => {
+        type: 'warning',
       })
+        .then(async () => {
+          const res = await instructionTemplateModel.removeTemplate({
+            type: this.temType,
+            id,
+          })
+          const {
+            data: { status },
+          } = res
+          if (status) {
+            this.$message.success('删除成功')
+            this.getListData(this.temType, this.params)
+          }
+        })
+        .catch(() => {})
     },
     // 新增编辑
-    editDetail ({ type }) {
+    editDetail({ type }) {
       this.dataBlockData = {
-        satelliteId: this.satelliteId
+        satelliteId: this.satelliteId,
       }
       this.editType = type
       this.editVisible = true
     },
     // 弹框选择模板
-    showModel (type) {
+    showModel(type) {
       // console.log(type)
       switch (type) {
         case 1:
@@ -369,15 +400,15 @@ export default {
       this.tableVisible = true
     },
     // 弹窗选择
-    selectFun ({ row }) {
+    selectFun({ row }) {
       this.selectForm = row
       this.tableVisible = false
     },
-    successFun () {
+    successFun() {
       this.type = this.temType = this.editType
       this.getListData(this.temType, this.params)
       this.editVisible = false
-    }
+    },
   },
   components: {
     pageHeader,
@@ -389,15 +420,15 @@ export default {
     InstructionBlockDetail,
     InstructionDetail,
     DataBlockContentTemplateDetail,
-    DataBlockContentTemplateDialog
-  }
+    DataBlockContentTemplateDialog,
+  },
 }
 </script>
 
 <style lang="scss" scoped>
 .instruction-manage-container {
   .instruction-manage-table {
-    background-color: #FFFFFF;
+    background-color: #ffffff;
     padding: 5px;
   }
 
