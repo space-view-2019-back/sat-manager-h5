@@ -98,16 +98,16 @@ export default {
     background: rgba($color: #262626, $alpha: 0.7);
     .vxe-table {
       color: #fff;
+      .vxe-table--render-wrapper {
+        background: transparent !important;
+      }
       .vxe-table--header-wrapper {
-        background: transparent;
-        .vxe-table--header {
-          border-bottom: 1px solid #203737;
-        }
+        background: transparent !important;
       }
       .vxe-table--body-wrapper {
-        background: transparent;
+        background: transparent !important;
         .vxe-table--body {
-          background: transparent;
+          background: transparent !important;
         }
       }
       .vxe-cell--title,

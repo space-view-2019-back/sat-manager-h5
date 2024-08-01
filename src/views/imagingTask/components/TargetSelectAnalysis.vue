@@ -163,6 +163,7 @@ export default {
       popoverVisible: false,
       loading: false,
       loadingText: '正在进行初步分析...',
+      cacheTargetSelectCheckboxKeys: [],
     }
   },
   watch: {
@@ -172,6 +173,11 @@ export default {
           // 强制触发 date-picker 的面板显示
           this.$refs.timeRangePicker.handleFocus()
         })
+      }
+    },
+    satellite() {
+      if (this.currentStep === 2) {
+        this.changeToTargetSelect()
       }
     },
   },
@@ -253,9 +259,15 @@ export default {
             dataTransmissionTask: task,
           })
         })
-      let dataTransmissionPromise = await DataTransmissionTaskModel.saveBatch(
-        dataTransmissionTaskParams
-      )
+      if (dataTransmissionTaskParams.length > 0) {
+        let dataTransmissionPromise = await DataTransmissionTaskModel.saveBatch(
+          dataTransmissionTaskParams
+        )
+        if (dataTransmissionPromise?.data.status) {
+          this.$toastUtil.showSuccessMessage('数传任务添加成功！')
+          this.$EventBus.$emit('checkConflictBatch', '成像任务')
+        }
+      }
 
       /* 成像任务归类入库 */
       let imagingTaskParams = []
@@ -288,13 +300,12 @@ export default {
             imagingTask: task,
           })
         })
-      let imagingPromise = await ImagingTaskModel.saveBatch(imagingTaskParams)
-
-      if (dataTransmissionPromise.data.status && imagingPromise.data.status) {
-        this.$toastUtil.showSuccessMessage('任务添加成功！')
-        this.$EventBus.$emit('checkConflictBatch', '数传任务')
-      } else {
-        this.$toastUtil.showSuccessMessage('任务添加失败！')
+      if (imagingTaskParams.length > 0) {
+        let imagingPromise = await ImagingTaskModel.saveBatch(imagingTaskParams)
+        if (imagingPromise?.data.status) {
+          this.$toastUtil.showSuccessMessage('成像任务添加成功！')
+          this.$EventBus.$emit('checkConflictBatch', '数传任务')
+        }
       }
     },
     /**
@@ -432,16 +443,38 @@ export default {
     async switchStep(val) {
       if (this.currentStep === val) return
       if (val === 1) {
-        // 删除目标分析所有数据
-        this.removeTargetAnalysis()
+        this.changeToTargetSelect()
       } else if (val === 2) {
-        const flag = await this.analysisBatch()
-        if (!flag) {
-          return
-        }
+        await this.changeToTargetAnalysis()
       }
-      this.currentStep = val
-      store.commit('imagingPlanning/SET_CURRENT_STEP', val)
+    },
+    /**
+     * 切到目标选择
+     */
+    changeToTargetSelect() {
+      // 删除目标分析所有数据
+      this.removeTargetAnalysis()
+      // 回显目标选择勾选
+      const checkRows = this.featureList.filter((e) =>
+        this.cacheTargetSelectCheckboxKeys.includes(e.key)
+      )
+      this.currentStep = 1
+      store.commit('imagingPlanning/SET_CURRENT_STEP', this.currentStep)
+      this.$nextTick(() => {
+        this.$refs.targetSelect.$refs.xTable.setCheckboxRow(checkRows, true)
+        this.cacheTargetSelectCheckboxKeys = []
+      })
+    },
+    /**
+     * 切到目标分析
+     */
+    async changeToTargetAnalysis() {
+      const flag = await this.analysisBatch()
+      if (!flag) {
+        return
+      }
+      this.currentStep = 2
+      store.commit('imagingPlanning/SET_CURRENT_STEP', this.currentStep)
       this.paintRoughVisibleAreas()
     },
     /**
@@ -530,14 +563,23 @@ export default {
       }
       store.commit('imagingPlanning/SET_ROUGH_LIST', roughList)
       this.$message.success('分析完成！')
+      /* 分析完成之后存储目标选择的keys，用于切回第一步时，回显checkbox */
+      this.cacheTargetSelectCheckboxKeys = targetList.map((e) => e.key)
       return true
     },
     /* 绘制区域 */
     paintRoughVisibleAreas() {
       this.$nextTick(() => {
-        this.$refs.targetAnalysis.$refs.xTable.setAllCheckboxRow(true)
-        const keys = this.roughList.map((e) => e.key)
-        this.$EventBus.$emit('paintRoughVisibleAreas', keys)
+        if (this.currentStep === 1) return
+        if (this.$refs.targetAnalysis?.$refs?.xTable) {
+          this.$refs.targetAnalysis.$refs.xTable.setAllCheckboxRow(true)
+          const keys = this.roughList.map((e) => e.key)
+          this.$EventBus.$emit('paintRoughVisibleAreas', keys)
+        } else {
+          setTimeout(() => {
+            this.paintRoughVisibleAreas()
+          }, 500)
+        }
       })
     },
     /**
