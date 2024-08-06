@@ -218,6 +218,7 @@ export default {
       viewer.scene.highDynamicRange = false
       viewer.scene.globe.depthTestAgainstTerrain = false
       viewer.scene.globe.enableLighting = true
+      viewer.scene.postProcessStages.fxaa.enabled = false
       // 注册鼠标左键单击事件
       this.registerLeftClick(viewer)
       // 获取初始化相机
