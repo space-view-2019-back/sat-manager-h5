@@ -991,6 +991,11 @@ export default {
         }
         .cesium-timeline-ticLabel {
           top: 26px;
+          // 禁止文字被选中
+          -webkit-user-select: none;
+          -moz-user-select: none;
+          -ms-user-select: none;
+          user-select: none;
         }
       }
       .cesium-timeline-trackContainer {

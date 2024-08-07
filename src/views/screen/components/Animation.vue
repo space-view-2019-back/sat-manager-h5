@@ -242,6 +242,11 @@ export default {
     color: #fff;
     background-color: #6d6e70;
     border-radius: 2px;
+    // 禁止文字被选中
+    -webkit-user-select: none;
+    -moz-user-select: none;
+    -ms-user-select: none;
+    user-select: none;
   }
   .date-time {
     left: 100px;
