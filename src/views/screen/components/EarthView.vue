@@ -218,6 +218,7 @@ export default {
       viewer.scene.highDynamicRange = false
       viewer.scene.globe.depthTestAgainstTerrain = false
       viewer.scene.globe.enableLighting = true
+      viewer.scene.postProcessStages.fxaa.enabled = false
       // 注册鼠标左键单击事件
       this.registerLeftClick(viewer)
       // 获取初始化相机
@@ -990,6 +991,11 @@ export default {
         }
         .cesium-timeline-ticLabel {
           top: 26px;
+          // 禁止文字被选中
+          -webkit-user-select: none;
+          -moz-user-select: none;
+          -ms-user-select: none;
+          user-select: none;
         }
       }
       .cesium-timeline-trackContainer {

@@ -1081,9 +1081,9 @@ export function drawPolygonByPosition(viewer, position, id, option = {}) {
           font: '24px Helvetica',
           fillColor: Cesium.Color.WHITE,
           outlineColor: Cesium.Color.BLACK,
-          outlineWidth: 1,
+          outlineWidth: 2,
           style: Cesium.LabelStyle.FILL_AND_OUTLINE,
-          scaleByDistance: new Cesium.NearFarScalar(1.5e2, 1.2, 1.5e7, 0.2),
+          scaleByDistance: new Cesium.NearFarScalar(1.5e2, 1, 1.5e7, 0.2),
           disableDepthTestDistance: Number.POSITIVE_INFINITY, // 禁用深度测试，确保标签始终在前景显示
           heightReference: Cesium.HeightReference.NONE, // 确保标签不被地形影响
           ...option.label,
@@ -1137,9 +1137,9 @@ export function drawRectangleByPosition2(viewer, position, id, option = {}) {
           font: '24px Helvetica',
           fillColor: Cesium.Color.WHITE,
           outlineColor: Cesium.Color.BLACK,
-          outlineWidth: 1,
+          outlineWidth: 2,
           style: Cesium.LabelStyle.FILL_AND_OUTLINE,
-          scaleByDistance: new Cesium.NearFarScalar(1.5e2, 1.2, 1.5e7, 0.2),
+          scaleByDistance: new Cesium.NearFarScalar(1.5e2, 1, 1.5e7, 0.2),
           disableDepthTestDistance: Number.POSITIVE_INFINITY, // 禁用深度测试，确保标签始终在前景显示
           heightReference: Cesium.HeightReference.NONE, // 确保标签不被地形影响
           ...option.label,

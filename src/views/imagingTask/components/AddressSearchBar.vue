@@ -113,6 +113,8 @@ export default {
      * 显示区域搜索
      */
     showRegionSelect() {
+      this.$message.info('敬请期待！')
+      return
       this.$EventBus.$emit('openRegionSelectDialog')
     },
   },

@@ -132,6 +132,7 @@ import UserModel from 'api/sat-basic/UserModel'
 import DataTransmissionTaskModel from 'api/sat-basic/DataTransmissionTaskModel'
 import ImagingTaskModel from 'api/sat-basic/ImagingTaskModel'
 import { cloneDeep } from 'lodash'
+import { kinks, rewind } from '@turf/turf'
 
 export default {
   components: {
@@ -162,6 +163,7 @@ export default {
       popoverVisible: false,
       loading: false,
       loadingText: '正在进行初步分析...',
+      cacheTargetSelectCheckboxKeys: [],
     }
   },
   watch: {
@@ -171,6 +173,11 @@ export default {
           // 强制触发 date-picker 的面板显示
           this.$refs.timeRangePicker.handleFocus()
         })
+      }
+    },
+    satellite() {
+      if (this.currentStep === 2) {
+        this.changeToTargetSelect()
       }
     },
   },
@@ -252,9 +259,15 @@ export default {
             dataTransmissionTask: task,
           })
         })
-      let dataTransmissionPromise = await DataTransmissionTaskModel.saveBatch(
-        dataTransmissionTaskParams
-      )
+      if (dataTransmissionTaskParams.length > 0) {
+        let dataTransmissionPromise = await DataTransmissionTaskModel.saveBatch(
+          dataTransmissionTaskParams
+        )
+        if (dataTransmissionPromise?.data.status) {
+          this.$toastUtil.showSuccessMessage('数传任务添加成功！')
+          this.$EventBus.$emit('checkConflictBatch', '成像任务')
+        }
+      }
 
       /* 成像任务归类入库 */
       let imagingTaskParams = []
@@ -287,13 +300,12 @@ export default {
             imagingTask: task,
           })
         })
-      let imagingPromise = await ImagingTaskModel.saveBatch(imagingTaskParams)
-
-      if (dataTransmissionPromise.data.status && imagingPromise.data.status) {
-        this.$toastUtil.showSuccessMessage('任务添加成功！')
-        this.$EventBus.$emit('checkConflictBatch', '数传任务')
-      } else {
-        this.$toastUtil.showSuccessMessage('任务添加失败！')
+      if (imagingTaskParams.length > 0) {
+        let imagingPromise = await ImagingTaskModel.saveBatch(imagingTaskParams)
+        if (imagingPromise?.data.status) {
+          this.$toastUtil.showSuccessMessage('成像任务添加成功！')
+          this.$EventBus.$emit('checkConflictBatch', '数传任务')
+        }
       }
     },
     /**
@@ -431,16 +443,38 @@ export default {
     async switchStep(val) {
       if (this.currentStep === val) return
       if (val === 1) {
-        // 删除目标分析所有数据
-        this.removeTargetAnalysis()
+        this.changeToTargetSelect()
       } else if (val === 2) {
-        const flag = await this.analysisBatch()
-        if (!flag) {
-          return
-        }
+        await this.changeToTargetAnalysis()
       }
-      this.currentStep = val
-      store.commit('imagingPlanning/SET_CURRENT_STEP', val)
+    },
+    /**
+     * 切到目标选择
+     */
+    changeToTargetSelect() {
+      // 删除目标分析所有数据
+      this.removeTargetAnalysis()
+      // 回显目标选择勾选
+      const checkRows = this.featureList.filter((e) =>
+        this.cacheTargetSelectCheckboxKeys.includes(e.key)
+      )
+      this.currentStep = 1
+      store.commit('imagingPlanning/SET_CURRENT_STEP', this.currentStep)
+      this.$nextTick(() => {
+        this.$refs.targetSelect.$refs.xTable.setCheckboxRow(checkRows, true)
+        this.cacheTargetSelectCheckboxKeys = []
+      })
+    },
+    /**
+     * 切到目标分析
+     */
+    async changeToTargetAnalysis() {
+      const flag = await this.analysisBatch()
+      if (!flag) {
+        return
+      }
+      this.currentStep = 2
+      store.commit('imagingPlanning/SET_CURRENT_STEP', this.currentStep)
       this.paintRoughVisibleAreas()
     },
     /**
@@ -470,14 +504,29 @@ export default {
         return
       }
       this.loadingText = '正在进行初步分析...'
-      this.loading = true
       const params = targetList.map((target) => ({
         key: target.key,
+        type: target.type,
         satelliteId: this.satelliteSelect[1],
         target: this.getGeoJson(target),
         scheduledStartTime: this.$dateUtil.formatByDefault(this.timeRange[0]),
         scheduledEndTime: this.$dateUtil.formatByDefault(this.timeRange[1]),
       }))
+      /* 判断多边形是否存在交叉点，存在的话直接返回 */
+      const selfIntersectionIndexs = this.selfIntersections(params)
+      if (selfIntersectionIndexs.length > 0) {
+        this.$message.error(
+          `第${selfIntersectionIndexs.join(', ')}个图形存在交叉点，请修改之后继续分析`
+        )
+        return
+      }
+      /* 启用顺时针 */
+      params.forEach((e) => {
+        e.target = rewind(e.target, {
+          reverse: false,
+        })
+      })
+      this.loading = true
       const promise = await OrekitModel.analyseAllYawAngleVisibilityBatch(params)
       if (!promise.data.status) {
         this.loading = false
@@ -514,14 +563,23 @@ export default {
       }
       store.commit('imagingPlanning/SET_ROUGH_LIST', roughList)
       this.$message.success('分析完成！')
+      /* 分析完成之后存储目标选择的keys，用于切回第一步时，回显checkbox */
+      this.cacheTargetSelectCheckboxKeys = targetList.map((e) => e.key)
       return true
     },
     /* 绘制区域 */
     paintRoughVisibleAreas() {
       this.$nextTick(() => {
-        this.$refs.targetAnalysis.$refs.xTable.setAllCheckboxRow(true)
-        const keys = this.roughList.map((e) => e.key)
-        this.$EventBus.$emit('paintRoughVisibleAreas', keys)
+        if (this.currentStep === 1) return
+        if (this.$refs.targetAnalysis?.$refs?.xTable) {
+          this.$refs.targetAnalysis.$refs.xTable.setAllCheckboxRow(true)
+          const keys = this.roughList.map((e) => e.key)
+          this.$EventBus.$emit('paintRoughVisibleAreas', keys)
+        } else {
+          setTimeout(() => {
+            this.paintRoughVisibleAreas()
+          }, 500)
+        }
       })
     },
     /**
@@ -553,6 +611,21 @@ export default {
         scheduledStartTime,
         scheduledEndTime
       )
+    },
+    /**
+     * 判断多边形自身是否存在交叉点, 存在时，返回第几个图形
+     */
+    selfIntersections(list) {
+      const indexs = []
+      list.forEach((e, i) => {
+        if (e.type === 'point') return false
+        const flag = kinks(e.target)
+        if (flag.features.length > 0) {
+          indexs.push(i + 1)
+          return true
+        }
+      })
+      return indexs
     },
     getGeoJson(target) {
       let positions = []

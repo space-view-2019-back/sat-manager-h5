@@ -24,7 +24,14 @@
         <vxe-column field="latitude" title="纬度"></vxe-column>
       </vxe-table>
       <span slot="footer" class="dialog-footer">
-        <el-button type="text" @click="copy" icon="el-icon-document-copy">复制</el-button>
+        <el-button
+          type="text"
+          v-clipboard:copy="copyText"
+          v-clipboard:success="onCopy"
+          v-clipboard:error="onError"
+          icon="el-icon-document-copy"
+          >复制</el-button
+        >
       </span>
     </el-dialog>
   </div>
@@ -38,20 +45,18 @@ export default {
       tableData: [],
     }
   },
+  computed: {
+    copyText() {
+      return this.tableData.map((item) => item.longitude + ',' + item.latitude).join('\n')
+    },
+  },
   methods: {
-    copy() {
-      const copyText = this.tableData
-        .map((item) => item.longitude + ',' + item.latitude)
-        .join('\n')
-      navigator.clipboard
-        .writeText(copyText)
-        .then(() => {
-          this.$message.success('坐标复制成功')
-          this.dialogVisible = false
-        })
-        .catch((error) => {
-          console.error('坐标复制失败:', error)
-        })
+    onCopy() {
+      this.$message.success('坐标复制成功')
+      this.dialogVisible = false
+    },
+    onError(error) {
+      this.$message.success(`复制失败${error}`)
     },
   },
   mounted() {
@@ -93,16 +98,16 @@ export default {
     background: rgba($color: #262626, $alpha: 0.7);
     .vxe-table {
       color: #fff;
+      .vxe-table--render-wrapper {
+        background: transparent !important;
+      }
       .vxe-table--header-wrapper {
-        background: transparent;
-        .vxe-table--header {
-          border-bottom: 1px solid #203737;
-        }
+        background: transparent !important;
       }
       .vxe-table--body-wrapper {
-        background: transparent;
+        background: transparent !important;
         .vxe-table--body {
-          background: transparent;
+          background: transparent !important;
         }
       }
       .vxe-cell--title,

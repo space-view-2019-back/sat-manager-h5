@@ -97,7 +97,9 @@ export default {
         this.gridData = promise.data.info
         this.gridData.forEach((e) => {
           e.key = e.id
-          e.positions = JSON.parse(e.regionInfo)
+          if (e.regionInfo) {
+            e.positions = JSON.parse(e.regionInfo)
+          }
         })
         this.handleSearch()
       }
