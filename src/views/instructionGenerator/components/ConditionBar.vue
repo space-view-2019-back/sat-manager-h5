@@ -69,8 +69,9 @@
       </el-form>
 
       <div class="instruction-annotation-application">
-        <el-button size="small" @click="openInstructionAnnotation"
-          >指令上注申请</el-button
+        <el-button size="small" @click="openInstructionAnnotation">
+          <span class="un-handle-count" v-if="unHandleCount">{{ unHandleCount }}</span>
+          <span>指令上注申请</span></el-button
         >
       </div>
     </div>
@@ -103,13 +104,30 @@ export default {
         endTime: '',
         applicationId: null,
       },
+      unHandleCount: 0,
     }
   },
   mounted() {
     this.updateVuexCondition()
     this.getInstructionTemplate()
+    this.getUnHandleCount()
+  },
+  unmounted() {
+    clearInterval(this.getUnHandleCountTimer)
   },
   methods: {
+    async getUnHandleCount() {
+      const getData = async () => {
+        const res = await InstructionTemplateModel.instructionApplicationUnHandleCount()
+        if (res.data.status) {
+          this.unHandleCount = res.data.info
+        }
+      }
+      getData()
+      this.getUnHandleCountTimer = setInterval(async () => {
+        getData()
+      }, 1000 * 10)
+    },
     /**
      * 设置自定义模板Id
      */
@@ -243,8 +261,20 @@ export default {
     }
 
     .instruction-annotation-application {
+      position: relative;
       float: right;
       padding-right: 10px;
+
+      .un-handle-count {
+        position: absolute;
+        top: -5px;
+        left: -5px;
+        padding: 1px 3px;
+        background-color: rgb(250, 0, 0);
+        color: #fff;
+        font-size: 12px;
+        border-radius: 8px;
+      }
     }
 
     .el-form-item {

@@ -515,7 +515,7 @@ export default {
         this.condition.startTime,
         this.condition.endTime,
         this.userOptions,
-        this.condition.applicationId
+        this.checkDataId
       )
 
       let instructionContent = ''
@@ -529,7 +529,8 @@ export default {
           // 多段指令内容
           templateInstruction.split('@').forEach((code, i) => {
             let [_code, produceId] = code.split(':')
-            instructionContent += blockName + ` [${i + 1}]${produceId ? '*' : ''}` + '\r\n'
+            instructionContent +=
+              blockName + ` [${i + 1}]${produceId ? '*' : ''}` + '\r\n'
             instructionContent += _code + '\r\n\r\n'
             if (produceId) {
               idMap[_code] = produceId
@@ -540,7 +541,7 @@ export default {
           instructionContent += blockName + (produceId ? '*' : '') + '\r\n'
           instructionContent += _code + '\r\n\r\n'
           if (produceId) {
-              idMap[_code] = produceId
+            idMap[_code] = produceId
           }
         }
       })
@@ -617,6 +618,7 @@ export default {
       condition: (state) => state.instructionGenerator.condition,
       templateDetail: (state) => state.instructionGenerator.templateDetail,
       isCheck: (state) => state.instructionGenerator.isCheck,
+      checkDataId: (state) => state.instructionGenerator.checkDataId,
     }),
   },
   watch: {

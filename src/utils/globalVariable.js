@@ -5,12 +5,12 @@ const baseUrl = {
   /**
    * 后端微服务URL
    */
-  // webSocket: '10.67.206.54:7001', // 王欢
-  webSocket: '10.67.194.7:30576', // 测试
+  webSocket: '10.67.206.211:32101', // 王欢
+  // webSocket: '10.67.206.211:32101', // 测试
   // webSocket: 'backend.satmanager.qxsjcloud.com',
   // satManager: 'https://backend.satmanager.qxsjcloud.com',
-  // satManager: 'http://10.67.206.54:7001', // 王欢
-  satManager: 'http://10.67.194.7:30576', // 测试
+  satManager: 'http://10.67.206.211:32101', // 王欢
+  // satManager: 'http://10.67.206.211:32101', // 测试
   /**
    * 短连接服务URL
    */

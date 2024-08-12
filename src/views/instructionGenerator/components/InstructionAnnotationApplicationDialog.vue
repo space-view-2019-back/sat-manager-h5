@@ -3,7 +3,7 @@
     <el-dialog
       title="指令上注申请"
       :visible.sync="visible"
-      width="60%"
+      width="70%"
       @close="closeDialog"
     >
       <div class="content">
@@ -16,13 +16,13 @@
                 v-model="satellite"
                 :options="constellationList"
                 placeholder="请选择卫星"
-                style="width: 220px"
+                style="width: 160px"
                 @change="setSatelliteId"
                 clearable
               ></el-cascader>
             </el-form-item>
             <!-- 模板选择 -->
-            <el-form-item label="任务模板:">
+            <el-form-item label="任务模板:" class="rest-input__suffix-top">
               <el-select
                 size="small"
                 v-model="condition.templateId"
@@ -39,10 +39,43 @@
               </el-select>
             </el-form-item>
 
+            <!-- 处理状态 -->
+            <el-form-item label="处理状态:" class="rest-input__suffix-top">
+              <el-select
+                size="small"
+                v-model="condition.handleType"
+                placeholder="请选择处理状态"
+                style="width: 160px"
+              >
+                <el-option
+                  v-for="item in handleTypes"
+                  :key="item.id"
+                  :label="item.label"
+                  :value="item.value"
+                />
+              </el-select>
+            </el-form-item>
+
             <!-- 时间选择器 -->
-            <el-form-item label="查询时间:">
+            <el-form-item label="" class="search-time">
+              <el-select
+                size="small"
+                v-model="condition.timeType"
+                placeholder="查询时间"
+                style="width: 110px"
+                class="search-timeType"
+              >
+                <el-option
+                  v-for="item in timeTypes"
+                  :key="item.id"
+                  :label="item.label"
+                  :value="item.value"
+                />
+              </el-select>
+
               <el-date-picker
                 v-model="condition.time"
+                class="search-time-picker"
                 size="small"
                 type="datetimerange"
                 value-format="yyyy-MM-dd HH:mm:ss"
@@ -65,17 +98,24 @@
             :expand-config="{ labelField: 'sateName', expandAll: false }"
           >
             <vxe-column type="seq" width="40"></vxe-column>
-            <vxe-column field="sateName" title="卫星名称" type="expand" >
+            <vxe-column field="sateName" title="卫星名称" type="expand">
               <template #content="{ row }">
                 <div v-if="row.acceptStatus !== undefined">
-                  <div class="info" style="min-height: 50px; padding: 20px; background-color: #cccc; color: #000;">
+                  <div
+                    class="info"
+                    style="
+                      min-height: 50px;
+                      padding: 20px;
+                      background-color: #cccc;
+                      color: #000;
+                    "
+                  >
                     <b>处理详情：</b> <span>{{ row.acceptDesc }}</span>
                   </div>
                 </div>
               </template>
             </vxe-column>
 
-            
             <vxe-column field="templateName" title="指令模板"></vxe-column>
             <vxe-column field="startTime" title="任务时间">
               <template #default="{ row }">
@@ -170,9 +210,35 @@ export default {
         satelliteId: '',
         templateId: null,
         time: [],
+        timeType: '2',
+        handleType: '3',
       },
       tableData: [],
       satelliteMap: {},
+      timeTypes: [
+        {
+          label: '创建时间',
+          value: '2',
+        },
+        {
+          label: '任务时间',
+          value: '1',
+        },
+      ],
+      handleTypes: [
+        {
+          label: '全部',
+          value: '1',
+        },
+        {
+          label: '已处理',
+          value: '2',
+        },
+        {
+          label: '未处理',
+          value: '3',
+        },
+      ],
     }
   },
   mounted() {},
@@ -193,7 +259,7 @@ export default {
     },
     showInfo(row) {
       store.commit('instructionGenerator/SET_IS_CHECK', true)
-      store.commit('instructionGenerator/SET_CHECK_DATA_ID', row.applicationId)
+      store.commit('instructionGenerator/SET_CHECK_DATA_ID', row.id)
       store.commit('instructionGenerator/SET_IS_REJECT', row.acceptStatus === undefined)
       this.$EventBus.$emit('changeSatellite', this.satelliteMap[row.satelliteId])
       this.$emit('changeTemplateId', row)
@@ -305,5 +371,27 @@ export default {
 }
 .el-form-item {
   margin-bottom: 5px;
+}
+
+:deep(.search-time-picker) {
+  border-top-left-radius: 0;
+  border-bottom-left-radius: 0;
+}
+:deep(.rest-input__suffix-top) {
+  .el-input__suffix {
+    top: 4px;
+  }
+}
+
+:deep(.search-timeType) {
+  transform: translateY(-1px);
+  .el-input__suffix {
+    top: 4px;
+  }
+  input {
+    border-top-right-radius: 0;
+    border-bottom-right-radius: 0;
+    border-right: 0px;
+  }
 }
 </style>
