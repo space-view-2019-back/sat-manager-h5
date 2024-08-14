@@ -29,6 +29,8 @@
                 placeholder="请选择任务模板"
                 style="width: 200px"
                 :disabled="!condition.satelliteId"
+                filterable
+                clearable
               >
                 <el-option
                   v-for="item in options.instructionTemplates"
