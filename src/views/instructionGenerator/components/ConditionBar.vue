@@ -70,7 +70,9 @@
 
       <div class="instruction-annotation-application">
         <el-button size="small" @click="openInstructionAnnotation">
-          <span class="un-handle-count" v-if="unHandleCount">{{ unHandleCount }}</span>
+          <span class="un-handle-count" v-if="unHandleCount && unHandleCount != 0">{{
+            unHandleCount
+          }}</span>
           <span>指令上注申请</span></el-button
         >
       </div>
