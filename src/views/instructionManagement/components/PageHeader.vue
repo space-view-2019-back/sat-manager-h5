@@ -3,51 +3,53 @@
     <div class="instruction-manage-header-main">
       <div class="header-main-left">
         <div class="instruction-manage-header-item">
-          <div class="header-item-title">
-            卫星选择
-          </div>
+          <div class="header-item-title">卫星选择</div>
           <div class="header-item-input">
-            <el-select v-model="form.satelliteId" @change="changeTaskType" placeholder="请选择卫星" size="small">
-              <el-option-group
-                v-for="group in satelliteList"
-                :key="group.name"
-                :label="group.name">
-                <el-option
-                  v-for="item1 in group.options"
-                  :key="item1.id"
-                  :label="item1.cnName"
-                  :value="item1.id">
-                </el-option>
-              </el-option-group>
-            </el-select>
+            <el-cascader
+              size="small"
+              v-model="satelliteId"
+              :options="constellationList"
+              placeholder="请选择卫星"
+              style="width: 220px"
+              @change="changeTaskType"
+            ></el-cascader>
           </div>
         </div>
         <div class="instruction-manage-header-item">
-          <div class="header-item-title">
-            模板类型
-          </div>
+          <div class="header-item-title">模板类型</div>
           <div class="header-item-input">
-            <el-select v-model="templateType" placeholder="请选择" size="small" @change="changeTemplateType">
+            <el-select
+              v-model="templateType"
+              placeholder="请选择"
+              size="small"
+              @change="changeTemplateType"
+            >
               <el-option
                 v-for="item in instructionType"
                 :key="item.value"
                 :label="item.label"
-                :value="item.value">
+                :value="item.value"
+              >
               </el-option>
             </el-select>
           </div>
         </div>
         <div class="instruction-manage-header-item">
-          <div class="header-item-title">
-            任务类型
-          </div>
+          <div class="header-item-title">任务类型</div>
           <div class="header-item-input">
-            <el-select v-model="form.templateType" @change="changeTaskType(1)" clearable placeholder="请选择" size="small">
+            <el-select
+              v-model="form.templateType"
+              @change="changeTaskType(1)"
+              clearable
+              placeholder="请选择"
+              size="small"
+            >
               <el-option
                 v-for="item in taskType"
                 :key="item.value"
                 :label="item.label"
-                :value="item.value">
+                :value="item.value"
+              >
               </el-option>
             </el-select>
           </div>
@@ -73,79 +75,101 @@
 
 <script>
 import SatelliteModel from 'api/sat-basic/SatelliteModel'
+import UserModel from 'api/sat-basic/UserModel'
 
 export default {
   name: 'PageHeader',
   props: ['type'],
   watch: {
-    type (data) {
+    type(data) {
       this.templateType = data
-    }
+    },
   },
-  data () {
+  data() {
     return {
+      satelliteId: [0, '1'], // 分组卫星Id
       form: {
-        satelliteId: 1
+        satelliteId: 1,
       },
       satelliteList: [],
       templateType: this.type,
+      satelliteMap: {},
       instructionType: [
         {
           value: 1,
-          label: '指令模板'
+          label: '指令模板',
         },
         {
           value: 2,
-          label: '指令块模板'
+          label: '指令块模板',
         },
         {
           value: 3,
-          label: '数据块模板'
+          label: '数据块模板',
         },
         {
           value: 4,
-          label: '数据块数据域模板'
-        }
+          label: '数据块数据域模板',
+        },
       ],
       taskType: [
         {
           value: 1,
-          label: '数传任务模板'
+          label: '数传任务模板',
         },
         {
           value: 2,
-          label: '成像任务模板'
+          label: '成像任务模板',
         },
         {
           value: 3,
-          label: '其他任务模板'
+          label: '其他任务模板',
         },
         {
           value: 4,
-          label: '载荷任务模板'
+          label: '载荷任务模板',
         },
         {
           value: 5,
-          label: '载荷工作模板'
-        }
-      ]
+          label: '载荷工作模板',
+        },
+      ],
+      constellationList: [],
     }
   },
-  created () {
+  created() {
     this.gatData()
+    this.queryAuthedSatelliteGroup()
   },
   methods: {
-    async gatData () {
+    /**
+     * 查询星座卫星信息
+     */
+    async queryAuthedSatelliteGroup() {
+      let res = await SatelliteModel.querySatelliteGroup()
+      console.log(res, 'res')
+      this.constellationList = Object.keys(res.data.info).map((key, index) => ({
+        label: key,
+        value: index,
+        children: res.data.info[key].map((i) => {
+          return { label: i.cnName, value: i.id }
+        }),
+      }))
+      console.log(this.constellationList, 'this.constellationList')
+    },
+    async gatData() {
       // 获取卫星列表
       const satelliteRes = await SatelliteModel.querySatelliteGroup()
       if (satelliteRes.data.status) {
-        const { data: { info } } = satelliteRes
+        const {
+          data: { info },
+        } = satelliteRes
         const arr = []
         for (const key in info) {
           if (Object.prototype.hasOwnProperty.call(info, key)) {
             const obj = {
               name: key,
-              options: info[key]
+              options: info[key],
             }
             arr.push(obj)
           }
@@ -153,42 +177,44 @@ export default {
 
         const { id: satelliteId } = arr[0].options[0]
         const form = {
-          satelliteId
+          satelliteId,
         }
         this.form.satelliteId = satelliteId
         this.satelliteList = arr
         this.$emit('changeType', {
           templateType: this.templateType,
-          form
+          form,
         })
       }
     },
     /**
      * 改变指令模板类型
      */
-    changeTemplateType (templateType) {
+    changeTemplateType(templateType) {
       this.$emit('changeType', {
         templateType: templateType,
         form: this.form,
-        type: 'templateType'
+        type: 'templateType',
       })
     },
     /**
      * 改变任务类型
      */
-    changeTaskType (type = 0) {
+    changeTaskType(_type = [0, 0]) {
+      const type = _type[1]
+      this.form.satelliteId = type
       if (this.templateType !== 1 && type === 1) {
         return
       }
       this.$emit('changeType', {
         templateType: this.templateType,
-        form: this.form
+        form: this.form,
       })
     },
-    editDetail (type) {
+    editDetail(type) {
       this.$emit('editDetail', { type })
-    }
-  }
+    },
+  },
 }
 </script>
 
@@ -196,7 +222,7 @@ export default {
 .instruction-manage-header {
   height: 8vh;
   padding: 0 5px;
-  background-color: #FFFFFF;
+  background-color: #ffffff;
   border-radius: 3px;
   margin-bottom: 5px;
 
@@ -207,7 +233,8 @@ export default {
     flex-wrap: wrap;
     height: 100%;
 
-    .header-main-left, .header-main-right {
+    .header-main-left,
+    .header-main-right {
       display: flex;
 
       .instruction-manage-header-item {
