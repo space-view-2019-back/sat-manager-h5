@@ -256,6 +256,8 @@ export default {
       this.condition = {
         satelliteId: '',
         templateId: null,
+        timeType: '2',
+        handleType: '3',
         time: [],
       }
     },
