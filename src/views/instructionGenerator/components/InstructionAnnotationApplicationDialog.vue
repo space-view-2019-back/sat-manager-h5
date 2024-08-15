@@ -3,7 +3,7 @@
     <el-dialog
       title="指令上注申请"
       :visible.sync="visible"
-      width="70%"
+      width="72%"
       @close="closeDialog"
     >
       <div class="content">
@@ -117,8 +117,19 @@
                 </div>
               </template>
             </vxe-column>
+            <vxe-column title="指令模板" width="180">
+              <template #default="{ row }">
+                <div>
+                  <div>
+                    {{ row.templateName }}
+                  </div>
+                  <div>
+                    {{ row.applicationId }}
+                  </div>
+                </div>
+              </template>
+            </vxe-column>
 
-            <vxe-column field="templateName" title="指令模板"></vxe-column>
             <vxe-column field="startTime" title="任务时间">
               <template #default="{ row }">
                 <div>{{ getTime(row.startTime) }}</div>
