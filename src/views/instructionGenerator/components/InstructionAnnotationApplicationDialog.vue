@@ -320,8 +320,9 @@ export default {
       }
     },
     async getInstructionTemplate() {
+      console.log(this.condition.satellite, 'this.condition.satellite');
       let promise = await InstructionTemplateModel.getInstructionTemplateDetails(
-        this.condition.satellite
+        this.condition.satelliteId
       )
       this.options.instructionTemplates = promise.data.info
     },
