@@ -84,6 +84,9 @@ export default {
     type(data) {
       this.templateType = data
     },
+    satelliteId() {
+      this.form.satelliteId = this.satelliteId[this.satelliteId.length - 1]
+    },
   },
   data() {
     return {
@@ -200,15 +203,15 @@ export default {
     /**
      * 改变任务类型
      */
-    changeTaskType(_type = [0, 0]) {
-      const type = _type[1]
-      this.form.satelliteId = type
-      if (this.templateType !== 1 && type === 1) {
-        return
-      }
-      this.$emit('changeType', {
-        templateType: this.templateType,
-        form: this.form,
+    changeTaskType(type = 0) {
+      this.$nextTick(() => {
+        if (this.templateType !== 1 && type === 1) {
+          return
+        }
+        this.$emit('changeType', {
+          templateType: this.templateType,
+          form: this.form,
+        })
       })
     },
     editDetail(type) {
