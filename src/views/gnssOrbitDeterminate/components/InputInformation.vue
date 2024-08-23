@@ -24,9 +24,9 @@ export default {
     }
   },
   mounted () {
-    this.$EventBus.$on('updateInputInformation', (gnssForecastResult) => {
-      this.inputGnssInfo = gnssForecastResult.inputGnssInfo
-      this.tle = gnssForecastResult.tle
+    this.$EventBus.$on('updateInputInformation', (gnssPredictResult) => {
+      this.inputGnssInfo = gnssPredictResult.inputGnssInfo
+      this.tle = gnssPredictResult.tle
     })
   },
   beforeDestroy () {

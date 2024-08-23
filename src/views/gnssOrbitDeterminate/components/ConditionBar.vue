@@ -27,7 +27,7 @@
 
         <el-form-item label="预测时长(min)">
           <el-input-number
-            v-model="condition.forecastMinutes"
+            v-model="condition.predictMinutes"
             :step="60"
           ></el-input-number>
         </el-form-item>
@@ -60,7 +60,7 @@ export default {
       condition: {
         t0: this.$dateUtil.formatByDefault(new Date()),
         inputGnssDataMinutes: 180,
-        forecastMinutes: 1440
+        predictMinutes: 1440
       }
     }
   },
@@ -74,11 +74,11 @@ export default {
     async gnssOrbitDeterminate () {
       this.loading = true
       try {
-        let promise = await GnssOrbitDeterminateModel.getGnssForecastTestInfo(
+        let promise = await GnssOrbitDeterminateModel.predictSatelliteState(
           this.satellite.id,
           this.condition.t0,
           this.condition.inputGnssDataMinutes,
-          this.condition.forecastMinutes
+          this.condition.predictMinutes
         )
 
         this.loading = false
@@ -87,23 +87,23 @@ export default {
           this.$EventBus.$emit('updateInputInformation', promise.data.info)
           this.$EventBus.$emit(
             'updateInputGnssDataChart',
-            promise.data.info.inputGnssDataList
+            promise.data.info.inputGnssPvtDataList
           )
           this.$EventBus.$emit(
-            'updateForecastPositionStateChart',
-            promise.data.info.forecastStateVectorList
+            'updatePredictPositionStateChart',
+            promise.data.info.predictSatelliteStates
           )
           this.$EventBus.$emit(
-            'updateForecastVelocityStateChart',
-            promise.data.info.forecastStateVectorList
+            'updatePredictVelocityStateChart',
+            promise.data.info.predictSatelliteStates
           )
           this.$EventBus.$emit(
-            'updateForecastPositionStateDifferenceChart',
-            promise.data.info.forecastStateVectorDifferentList
+            'updatePredictPositionStateDifferenceChart',
+            promise.data.info.predictSatelliteStateDifferences
           )
           this.$EventBus.$emit(
-            'updateForecastVelocityStateDifferenceChart',
-            promise.data.info.forecastStateVectorDifferentList
+            'updatePredictVelocityStateDifferenceChart',
+            promise.data.info.predictSatelliteStateDifferences
           )
         }
       } catch (e) {

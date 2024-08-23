@@ -5,15 +5,15 @@ export default {
   /**
    * Gnss精密定轨
    */
-  getGnssForecastTestInfo(satelliteId, t0, inputGnssDataMinutes, forecastMinutes) {
+  predictSatelliteState (satelliteId, t0, inputGnssDataMinutes, predictMinutes) {
     return axios.postJson(
-      `${globalVariable.baseUrl.satManager}/sat-space-dynamics/gnssOrbitDeterminate/getGnssForecastTestInfo`,
+      `${globalVariable.baseUrl.satManager}/sat-space-dynamics/gnssOrbitDeterminate/predictSatelliteState`,
       {
         satelliteId,
         t0,
         inputGnssDataMinutes,
-        forecastMinutes,
+        predictMinutes
       }
     )
-  },
+  }
 }
