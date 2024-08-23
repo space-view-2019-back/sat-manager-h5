@@ -38,7 +38,7 @@
       <el-input-number
         size="small"
         :min="1"
-        :max="100"
+        :max="200"
         v-model="times"
         @change="changeTimes"
         :disabled="readonly"
