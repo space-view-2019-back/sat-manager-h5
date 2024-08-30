@@ -1,10 +1,11 @@
 import globalFunction from 'utils/globalFunction'
+import * as turf from '@turf/turf'
 
 /**
  * 获取相机位置和姿态
  * @param {*} viewer
  */
-const getCameraPositionAndOrientation = (viewer) => {
+export const getCameraPositionAndOrientation = (viewer) => {
   // 获取相机姿态
   const heading = viewer.scene.camera.heading
   const pitch = viewer.scene.camera.pitch
@@ -32,7 +33,7 @@ const addBaseStationDetail = (viewer, entity) => {
   const functionsStr = functions.join('/')
   const { minElevation, maxElevation } = stationDetails[0]
   const basePosition = entity.position.getValue()
-  const { longitude, latitude } = cartesianToCartographic(basePosition)
+  const { longitude, latitude } = cartesianToDegrees(basePosition)
 
   const stationBackground = new Cesium.Entity({
     id: globalFunction.getSnowFlakeId(),
@@ -459,7 +460,7 @@ const timeFormat = (viewer) => {
  * @param {Cesium.Ellipsoid} [ellipsoid=Cesium.Ellipsoid.WGS84] - 使用的椭球体，默认为WGS84
  * @returns {Object} 返回一个包含经度、纬度和高度的对象
  */
-export function cartesianToCartographic(position) {
+export function cartesianToDegrees(position) {
   const cartographic = Cesium.Cartographic.fromCartesian(position)
   const longitude = Cesium.Math.toDegrees(cartographic.longitude)
   const latitude = Cesium.Math.toDegrees(cartographic.latitude)
@@ -470,6 +471,31 @@ export function cartesianToCartographic(position) {
     latitude,
     height,
   }
+}
+
+/**
+ * 将 Cartesian3 坐标的高度增加 h
+ * @param {Cesium.Cartesian3} cartesian - 初始的 Cartesian3 坐标
+ * @param {number} h - 要增加的高度（单位：米）
+ * @param {Cesium.Ellipsoid} [ellipsoid=Cesium.Ellipsoid.WGS84] - 椭球体（可选，默认为 WGS84）
+ * @returns {Cesium.Cartesian3} 高度增加后的 Cartesian3 坐标
+ */
+function increaseHeight(cartesian, h, ellipsoid = Cesium.Ellipsoid.WGS84) {
+  // 将 Cartesian3 坐标转换为 Cartographic 坐标
+  const cartographic = ellipsoid.cartesianToCartographic(cartesian)
+  // 增加高度
+  cartographic.height += h
+  // 将 Cartographic 坐标转换回 Cartesian3 坐标
+  return ellipsoid.cartographicToCartesian(cartographic)
+}
+
+function setHeight(cartesian, h, ellipsoid = Cesium.Ellipsoid.WGS84) {
+  // 将 Cartesian3 坐标转换为 Cartographic 坐标
+  const cartographic = ellipsoid.cartesianToCartographic(cartesian)
+  // 增加高度
+  cartographic.height = h
+  // 将 Cartographic 坐标转换回 Cartesian3 坐标
+  return ellipsoid.cartographicToCartesian(cartographic)
 }
 
 /**
@@ -505,6 +531,15 @@ export function loadGeoJson(viewer, url, options) {
   }
 }
 
+/**
+ * 加载geoJsonStr
+ */
+export function loadGeoJsonStr(viewer, json, id, option) {
+  const jsonParse = JSON.parse(json)
+  const position = jsonParse.geometry.coordinates[0]
+  const cartesian3Array = Cesium.Cartesian3.fromDegreesArray(position.flat())
+  drawPolygonByPosition(viewer, cartesian3Array, id, option)
+}
 export function changeSelectionIndicator(viewer) {
   const svg =
     viewer._selectionIndicator.viewModel.selectionIndicatorElement.getElementsByTagName(
@@ -581,8 +616,7 @@ export function decimalToDMS(decimal, type) {
  */
 export function drawPoint(viewer, callback) {
   const tooltip = addTooltip('左键点击绘制点')
-  viewer.scene.globe.depthTestAgainstTerrain = true
-
+  //viewer.scene.globe.depthTestAgainstTerrain = true
   let handler = new Cesium.ScreenSpaceEventHandler(viewer.scene.canvas)
   handler.setInputAction(function (movement) {
     let position = viewer.camera.pickEllipsoid(
@@ -590,7 +624,9 @@ export function drawPoint(viewer, callback) {
       viewer.scene.globe.ellipsoid
     )
     // 调用函数画点
-    const point = drawBillboardByPosition(viewer, position)
+    const point = drawBillboardByPosition(viewer, position, '', {
+      label: {},
+    })
     endDraw()
     callback(point)
   }, Cesium.ScreenSpaceEventType.LEFT_CLICK)
@@ -604,29 +640,45 @@ export function drawPoint(viewer, callback) {
     handler.destroy()
     handler = null
     removeTooltip(tooltip)
-    viewer.scene.globe.depthTestAgainstTerrain = false
+    //viewer.scene.globe.depthTestAgainstTerrain = false
   }
 }
 
-export function drawBillboardByPosition(viewer, position, id) {
+export function drawBillboardByPosition(viewer, position, id, option = {}) {
+  const entityId = id || globalFunction.getSnowFlakeId()
   return viewer.entities.add({
-    id: id || globalFunction.getSnowFlakeId(),
+    id: entityId,
     name: '点',
     position: position,
+    label: option.label
+      ? {
+          text: `point_${entityId.slice(-6)}`,
+          font: '24px Helvetica',
+          fillColor: Cesium.Color.WHITE,
+          outlineColor: Cesium.Color.BLACK,
+          outlineWidth: 2,
+          style: Cesium.LabelStyle.FILL_AND_OUTLINE,
+          pixelOffset: new Cesium.Cartesian2(0, 6),
+          scaleByDistance: new Cesium.NearFarScalar(1.5e2, 1, 1.5e7, 0.2),
+          disableDepthTestDistance: Number.POSITIVE_INFINITY, // 禁用深度测试，确保标签始终在前景显示
+          heightReference: Cesium.HeightReference.NONE, // 确保标签不被地形影响
+          ...option.label,
+        }
+      : undefined,
     billboard: {
       image: require('images/icon/point.png'),
-      scale: 1.5,
+      scale: 1.2,
       verticalOrigin: Cesium.VerticalOrigin.BOTTOM, // 确保以底部为锚点
-      scaleByDistance: new Cesium.NearFarScalar(1.5e2, 2.0, 1.5e7, 0.5),
-      heightReference: Cesium.HeightReference.CLAMP_TO_GROUND,
-      disableDepthTestDistance: Number.POSITIVE_INFINITY, // 禁用深度测试
+      scaleByDistance: new Cesium.NearFarScalar(1.5e2, 1.5, 1.5e7, 0.5),
+      disableDepthTestDistance: Number.POSITIVE_INFINITY, // 禁用深度测试，确保标签始终在前景显示
+      heightReference: Cesium.HeightReference.NONE, // 确保标签不被地形影响
     },
   })
 }
 
 export const createPolygon = (viewer, options, callback) => {
   const tooltip = addTooltip('左键点击绘制多边形，右键结束绘制')
-  viewer.scene.globe.depthTestAgainstTerrain = true
+  //viewer.scene.globe.depthTestAgainstTerrain = true
 
   options = options || {}
   let color = options.color || Cesium.Color.WHITE
@@ -662,6 +714,7 @@ export const createPolygon = (viewer, options, callback) => {
       polygon = viewer.entities.add({
         name: '多边形',
         id: globalFunction.getSnowFlakeId(),
+
         polyline: {
           positions: polylinePoints,
           width: 2,
@@ -710,7 +763,7 @@ export const createPolygon = (viewer, options, callback) => {
     //销毁右击事件
     endDraw()
     if (typeof callback === 'function') {
-      const area = calculateArea(polygon.polyline.positions.getValue(), 'polygon')
+      const area = calculateArea(polygon.polyline.positions.getValue())
       callback(polygon, area)
     }
   }, Cesium.ScreenSpaceEventType.RIGHT_DOWN)
@@ -719,7 +772,7 @@ export const createPolygon = (viewer, options, callback) => {
     handler.destroy()
     handler = null
     removeTooltip(tooltip)
-    viewer.scene.globe.depthTestAgainstTerrain = false
+    //viewer.scene.globe.depthTestAgainstTerrain = false
     tempPointEntities.forEach((entity) => {
       viewer.entities.remove(entity)
     })
@@ -729,7 +782,7 @@ export const createPolygon = (viewer, options, callback) => {
 // 绘制矩形
 export function drawRectangle(viewer, callback) {
   let tooltip = addTooltip('左键点击绘制矩形，右键结束绘制')
-  viewer.scene.globe.depthTestAgainstTerrain = true
+  //viewer.scene.globe.depthTestAgainstTerrain = true
   let activeShapePoints = []
   let activeShape
   let floatingPoint
@@ -761,12 +814,7 @@ export function drawRectangle(viewer, callback) {
         coordinates: new Cesium.CallbackProperty(function () {
           return Cesium.Rectangle.fromCartesianArray(arr)
         }, false),
-        material: new Cesium.Color(29 / 255, 60 / 255, 92 / 255, 0.6),
-        // outlineColor: Cesium.Color.fromCssColorString('#2C6390'),
-        // outline: true,
-        // outlineWidth: 30,
-        // heightReference: Cesium.HeightReference.CLAMP_TO_GROUND,
-        // height: 0,
+        material: new Cesium.Color(29 / 255, 111 / 255, 198 / 255, 0.5),
       },
     })
   }
@@ -800,9 +848,6 @@ export function drawRectangle(viewer, callback) {
       var latitudeString = Cesium.Math.toDegrees(cartographic.latitude)
       we.push(longitudeString)
       ns.push(latitudeString)
-      //获取相机高度
-      var height = Math.ceil(viewer.camera.positionCartographic.height)
-      console.log('(' + longitudeString + ', ' + latitudeString + ',' + height + ')弧度')
       ns.sort(function (a, b) {
         return a - b
       })
@@ -827,17 +872,9 @@ export function drawRectangle(viewer, callback) {
   function terminateShape() {
     // activeShapePoints.pop() //去除最后一个动态点
     if (activeShapePoints.length) {
-      // 方法1
-      // const result = drawShape(activeShapePoints) //绘制最终图
-      // const area = calculateArea(result.rectangle.coordinates.getValue(), 'rectangle')
-      // console.log(
-      //   'activeShapePoints',
-      //   Cesium.Rectangle.fromCartesianArray(activeShapePoints)
-      // )
-      // 方法2
       const rectangle = Cesium.Rectangle.fromCartesianArray(activeShapePoints)
       const positions = rectangleToCartesian3(rectangle)
-      const area = calculateArea(rectangle, 'rectangle')
+      const area = calculateArea(positions)
       const result = drawRectangleByPosition2(viewer, positions) //绘制最终图
       callback(result, area)
     }
@@ -850,7 +887,7 @@ export function drawRectangle(viewer, callback) {
   handler.setInputAction(function (event) {
     terminateShape()
     removeTooltip(tooltip)
-    viewer.scene.globe.depthTestAgainstTerrain = false
+    //viewer.scene.globe.depthTestAgainstTerrain = false
     tempPointEntities.forEach((entity) => {
       viewer.entities.remove(entity)
     })
@@ -877,7 +914,7 @@ function drawPointByPosition(viewer, position) {
 // 绘制圆
 export function drawCircle(viewer, callback) {
   const tooltip = addTooltip('左键开始绘制，再次点击左键结束绘制')
-  viewer.scene.globe.depthTestAgainstTerrain = true
+  //viewer.scene.globe.depthTestAgainstTerrain = true
   var handler = new Cesium.ScreenSpaceEventHandler(viewer.scene.canvas)
   var circle_center_entity = null // 圆心点 entity
   var temporary_circle_entity = null // 临时圆形entity
@@ -900,24 +937,23 @@ export function drawCircle(viewer, callback) {
     // 判断圆心是否已经绘制，如果绘制了，再次点击左键的时候，就是绘制最终结果圆形
     if (circle_center_entity) {
       // 设置最终点
-      circle_end_point = {
-        lon: lon,
-        lat: lat,
-        height: 0,
-      }
+      // circle_end_point = {
+      //   lon: lon,
+      //   lat: lat,
+      //   height: 0,
+      // }
       // 绘制结果多边形
-      // circle_entity = draw_circle()
-      circle_entity = drawCircleByPosition(
-        viewer,
-        Cesium.Cartesian3.fromDegrees(circle_center_point.lon, circle_center_point.lat),
-        two_points_distance(circle_center_point, circle_end_point)
-      )
-      const area = calculateArea(
-        {
-          radius: circle_entity.ellipse.semiMinorAxis.getValue(),
-        },
-        'circle'
-      )
+      // circle_entity = drawCircleByPosition(
+      //   viewer,
+      //   Cesium.Cartesian3.fromDegrees(circle_center_point.lon, circle_center_point.lat),
+      //   two_points_distance(circle_center_point, circle_end_point)
+      // )
+      const latitude = circle_center_point.lat
+      const longitude = circle_center_point.lon
+      const radius = two_points_distance(circle_center_point, circle_end_point)
+      const position = calculatePolygonCoordinates(longitude, latitude, radius)
+      circle_entity = drawPolygonByPosition(viewer, position)
+      const area = calculateArea(position)
 
       callback(circle_entity, area)
       // 清除事件
@@ -927,7 +963,7 @@ export function drawCircle(viewer, callback) {
       viewer.entities.remove(circle_center_entity)
       viewer.entities.remove(temporary_circle_entity)
       removeTooltip(tooltip)
-      viewer.scene.globe.depthTestAgainstTerrain = false
+      //viewer.scene.globe.depthTestAgainstTerrain = false
     } else {
       // 设置中心点坐标和结束点坐标
       circle_end_point = circle_center_point = {
@@ -1002,7 +1038,7 @@ export function drawCircle(viewer, callback) {
           return two_points_distance(point, circle_end_point)
         }, false),
         // 填充色
-        material: new Cesium.Color(29 / 255, 60 / 255, 92 / 255, 0.6),
+        material: new Cesium.Color(29 / 255, 111 / 255, 198 / 255, 0.5),
       },
     })
   }
@@ -1025,23 +1061,58 @@ export function drawCircle(viewer, callback) {
   }
 }
 
-// 绘制多边形
-export function drawPolygonByPosition(viewer, position, id) {
+/**
+ * 绘制多边形
+ * @param {*} viewer
+ * @param {*} position
+ * @param {*} id
+ * @param { {polyline:{},polygon:{}} } option
+ * @returns
+ */
+export function drawPolygonByPosition(viewer, position, id, option = {}) {
+  const entityId = id || globalFunction.getSnowFlakeId()
   return viewer.entities.add({
     name: '多边形',
-    id: id || globalFunction.getSnowFlakeId(),
+    id: entityId,
+    position: getPositionsCenter(position),
+    label: option.label
+      ? {
+          text: `polygon_${entityId.slice(-6)}`,
+          font: '24px Helvetica',
+          fillColor: Cesium.Color.WHITE,
+          outlineColor: Cesium.Color.BLACK,
+          outlineWidth: 2,
+          style: Cesium.LabelStyle.FILL_AND_OUTLINE,
+          scaleByDistance: new Cesium.NearFarScalar(1.5e2, 1, 1.5e7, 0.2),
+          disableDepthTestDistance: Number.POSITIVE_INFINITY, // 禁用深度测试，确保标签始终在前景显示
+          heightReference: Cesium.HeightReference.NONE, // 确保标签不被地形影响
+          ...option.label,
+        }
+      : undefined,
     polyline: {
       positions: position,
       width: 2,
-      material: Cesium.Color.fromCssColorString('#2C6390'),
+      material: Cesium.Color.fromCssColorString('#47a1e9'),
       clampToGround: true,
+      ...option.polyline,
     },
     polygon: {
       hierarchy: position.slice(0, -1),
-      material: new Cesium.Color(29 / 255, 60 / 255, 92 / 255, 0.6),
-      // heightReference: Cesium.HeightReference.NONE,
+      material: new Cesium.Color(29 / 255, 111 / 255, 198 / 255, 0.5),
+      fill: true,
+      clampToGround: true,
+      zIndex: 1,
+      ...option.polygon,
     },
   })
+}
+
+/**
+ * 获取多边形中心点
+ */
+export function getPositionsCenter(positions) {
+  const center = Cesium.BoundingSphere.fromPoints(positions).center
+  return center
 }
 
 // 绘制矩形
@@ -1051,23 +1122,38 @@ export function drawRectangleByPosition(viewer, position, id) {
     name: '矩形',
     rectangle: {
       coordinates: position,
-      material: new Cesium.Color(29 / 255, 60 / 255, 92 / 255, 0.6),
+      material: new Cesium.Color(29 / 255, 111 / 255, 198 / 255, 0.5),
     },
   })
 }
-export function drawRectangleByPosition2(viewer, position, id) {
+export function drawRectangleByPosition2(viewer, position, id, option = {}) {
   return viewer.entities.add({
     name: '矩形',
     id: id || globalFunction.getSnowFlakeId(),
+    position: getPositionsCenter(position),
+    label: option.label
+      ? {
+          text: '',
+          font: '24px Helvetica',
+          fillColor: Cesium.Color.WHITE,
+          outlineColor: Cesium.Color.BLACK,
+          outlineWidth: 2,
+          style: Cesium.LabelStyle.FILL_AND_OUTLINE,
+          scaleByDistance: new Cesium.NearFarScalar(1.5e2, 1, 1.5e7, 0.2),
+          disableDepthTestDistance: Number.POSITIVE_INFINITY, // 禁用深度测试，确保标签始终在前景显示
+          heightReference: Cesium.HeightReference.NONE, // 确保标签不被地形影响
+          ...option.label,
+        }
+      : undefined,
     polyline: {
       positions: position,
       width: 2,
-      material: Cesium.Color.fromCssColorString('#2C6390'),
+      material: Cesium.Color.fromCssColorString('#47a1e9'),
       clampToGround: true,
     },
     polygon: {
       hierarchy: position.slice(0, -1),
-      material: new Cesium.Color(29 / 255, 60 / 255, 92 / 255, 0.6),
+      material: new Cesium.Color(29 / 255, 111 / 255, 198 / 255, 0.5),
     },
   })
 }
@@ -1084,7 +1170,7 @@ export function drawCircleByPosition(viewer, position, radius, id) {
       // 半长轴
       semiMajorAxis: radius,
       // 填充色
-      material: new Cesium.Color(29 / 255, 60 / 255, 92 / 255, 0.6),
+      material: new Cesium.Color(29 / 255, 111 / 255, 198 / 255, 0.5),
     },
   })
 }
@@ -1092,59 +1178,14 @@ export function drawCircleByPosition(viewer, position, radius, id) {
 /**
  * 计算面积
  */
-export function calculateArea(positions, type) {
-  let area = 0
-  // 多边形
-  if (type === 'polygon') {
-    //创建一个geometry
-    let geometry = Cesium.CoplanarPolygonGeometry.createGeometry(
-      Cesium.CoplanarPolygonGeometry.fromPositions({
-        positions: positions,
-        vertexFormat: Cesium.VertexFormat.POSITION_ONLY,
-      })
-    )
-
-    if (!geometry) {
-      area = 0
-    }
-
-    //顶点坐标数组p;
-    let flatPositions = geometry.attributes.position.values
-
-    //确定geometry的基本体的索引，也就是组成其的三角形的索引，每三个为一组，组成一个三角形
-    let indices = geometry.indices
-
-    //计算三角形面积，最后加在一起
-    for (let i = 0; i < indices.length; i += 3) {
-      let p0 = Cesium.Cartesian3.unpack(
-        flatPositions,
-        indices[i] * 3,
-        new Cesium.Cartesian3()
-      )
-      let p1 = Cesium.Cartesian3.unpack(
-        flatPositions,
-        indices[i + 1] * 3,
-        new Cesium.Cartesian3()
-      )
-      let p2 = Cesium.Cartesian3.unpack(
-        flatPositions,
-        indices[i + 2] * 3,
-        new Cesium.Cartesian3()
-      )
-      area += triangleArea(p0, p1, p2)
-    }
-  }
-  // 矩形
-  else if (type === 'rectangle') {
-    // 提取矩形的边界经纬度
-    const cartesian3Array = rectangleToCartesian3(positions)
-    return calculateArea(cartesian3Array, 'polygon')
-  }
-  // 圆
-  else if (type === 'circle') {
-    const { radius } = positions
-    area = Math.PI * radius * radius
-  }
+export function calculateArea(positions) {
+  console.log(positions)
+  const degrees = positions.map((cartesian3) => {
+    const { longitude, latitude } = cartesianToDegrees(cartesian3)
+    return [longitude, latitude]
+  })
+  const polygon = turf.polygon([degrees])
+  const area = turf.area(polygon)
   const areaAbs = Math.abs(area)
   if (areaAbs > 1000 * 1000) {
     return (areaAbs / 1000000).toFixed(2)
@@ -1202,12 +1243,57 @@ function removeTooltip(tooltip) {
   target.style.cursor = 'default'
 }
 
-//计算三角形面积
-function triangleArea(p0, p1, p2) {
-  let v0 = Cesium.Cartesian3.subtract(p0, p1, new Cesium.Cartesian3())
-  let v1 = Cesium.Cartesian3.subtract(p2, p1, new Cesium.Cartesian3())
-  let cross = Cesium.Cartesian3.cross(v0, v1, v0)
-  return Cesium.Cartesian3.magnitude(cross) * 0.5
+/**
+ * 计算圆（正60边形）的顶点坐标数组
+ * @param {number} latitude - 圆心的纬度
+ * @param {number} longitude - 圆心的经度
+ * @param {number} radius - 圆的半径（米）
+ * @param {boolean} isDegree - 是否返回经纬度坐标，默认为false，返回笛卡尔坐标
+ * @returns {Array} 顶点坐标数组
+ */
+export function calculatePolygonCoordinates(longitude, latitude, radius, isDegree) {
+  const geoJson = turf.circle([longitude, latitude], radius / 1000, {
+    steps: 60,
+    units: 'kilometers',
+  })
+  const coordinates = geoJson.geometry.coordinates[0]
+  if (isDegree) {
+    return coordinates
+  } else {
+    return Cesium.Cartesian3.fromDegreesArray(coordinates.flat())
+  }
+}
+/**
+ * 重置相机视角
+ */
+export function resetView(viewer) {
+  viewer.camera.flyTo({
+    destination: {
+      x: -5702903.510657856,
+      y: 21283525.65243803,
+      z: 12700157.984028917,
+    },
+    orientation: {
+      heading: 6.283185307179586,
+      pitch: -1.5707963267948966,
+      roll: 0,
+    },
+  })
+}
+
+/**
+ * cesium加载kml
+ */
+export function parseKml(kml, callback) {
+  Cesium.KmlDataSource.load(kml, {
+    clampToGround: true,
+  }).then((dataSource) => {
+    const entities = dataSource.entities.values
+    callback(entities)
+    // console.log(dataSource.entities.values) //dataSource.entities.values[0].polygon
+    // viewer.dataSources.add(dataSource)
+    // viewer.flyTo(dataSource)
+  })
 }
 
 export default {
@@ -1215,7 +1301,7 @@ export default {
   addBaseStationDetail,
   bindRendering,
   timeFormat,
-  cartesianToCartographic,
+  cartesianToDegrees,
   createHtmlCanvas,
   loadGeoJson,
   dynamicWall,

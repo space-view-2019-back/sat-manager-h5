@@ -532,7 +532,8 @@ export default {
       )
       this.$EventBus.$emit('refreshBParamsAndTabs', packageInfoUniq)
       // await this.getUserSubscribeData()
-    }, // 保存分组
+    },
+    // 保存分组
     async saveGroup() {
       if (!this.subscribeGroupAdd.name) {
         this.$message.warning('请输入分组名称！')

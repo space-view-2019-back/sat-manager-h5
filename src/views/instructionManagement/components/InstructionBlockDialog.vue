@@ -94,6 +94,12 @@
                     </template>
                   </template>
                 </el-table-column>
+                
+                <el-table-column label="开放" width="80">
+                  <template slot-scope="{ row }">
+                    <el-switch v-model="row.openApi"> </el-switch>
+                  </template>
+                </el-table-column>
                 <el-table-column
                   label="默认值">
                   <template slot-scope="{row}">

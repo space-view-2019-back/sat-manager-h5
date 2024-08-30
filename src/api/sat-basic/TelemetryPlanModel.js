@@ -105,7 +105,7 @@ export default {
    */
   saveOrUpdatePlanIns(planInstruction) {
     return axios.postJson(
-      `${globalVariable.baseUrl.satManager}/sat-basic/telemetryPlan/saveOrUpdatePlanIns`,
+      `${globalVariable.baseUrl.satManager}/sat-basic/telemetryPlan/batchSavePlanIns`,
       planInstruction
     )
   },

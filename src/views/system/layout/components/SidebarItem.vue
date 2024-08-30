@@ -4,14 +4,14 @@
       <div :key="item.id">
         <!-- 没有父节点的菜单（）  -->
         <el-menu-item
-          v-if="!item.children || !item.children.length "
+          v-if="!item.children || !item.children.length"
           :index="item.url"
-          style="padding: 0 10px!important;">
-
+          style="padding: 0 10px !important"
+        >
           <svg class="icon" aria-hidden="true">
-            <use :xlink:href="item.icon||'#iconziyuanguanli'"/>
+            <use :xlink:href="item.icon || '#iconziyuanguanli'" />
           </svg>
-          <router-link :to="{path:item.url}" v-text="item.name+''"/>
+          <router-link :to="{ path: item.url }" v-text="item.name + ''" />
         </el-menu-item>
 
         <!--  有父节点的菜单 -->
@@ -19,24 +19,25 @@
           <!-- 父节点 -->
           <template slot="title">
             <svg class="icon" aria-hidden="true">
-              <use :xlink:href="item.icon||'#iconziyuanguanli'"/>
+              <use :xlink:href="item.icon || '#iconziyuanguanli'" />
             </svg>
-            <router-link :to="{path:item.url}" v-text="item.name"/>
+            <router-link :to="{ path: item.url }" v-text="item.name" />
           </template>
 
           <!-- 父节点中的子节点 -->
           <template v-for="child in item.children">
             <sidebar-item
-              v-if="child.children&&child.children.length>0"
+              v-if="child.children && child.children.length > 0"
               :menus="[child]"
-              :key="child.id">
+              :key="child.id"
+            >
             </sidebar-item>
 
             <el-menu-item :index="child.url" :key="child.id">
               <svg class="icon" aria-hidden="true">
-                <use :xlink:href="child.icon||'#iconziyuanguanli'"/>
+                <use :xlink:href="child.icon || '#iconziyuanguanli'" />
               </svg>
-              <router-link :to="{path:child.url}" v-text="child.name"/>
+              <router-link :to="{ path: child.url }" v-text="child.name" />
             </el-menu-item>
           </template>
         </el-submenu>
@@ -50,14 +51,15 @@ export default {
   name: 'SidebarItem',
   props: {
     menus: {
-      type: Array
-    }
-  }
+      type: Array,
+    },
+  },
 }
 </script>
 
 <style rel="stylesheet/scss" lang="scss" scoped>
-::v-deep .el-submenu, ::v-deep .el-menu-item {
+::v-deep .el-submenu,
+::v-deep .el-menu-item {
   a {
     color: unset;
   }

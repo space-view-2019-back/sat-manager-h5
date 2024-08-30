@@ -21,10 +21,7 @@ export default {
   aitFrameExtract(data) {
     return axios.postJson(
       `${globalVariable.baseUrl.satManager}/sat-telemetry/telemetryFrame/aitFrameExtract`,
-      data,
-      {
-        responseType: 'arraybuffer',
-      }
+      data
     )
   },
 }

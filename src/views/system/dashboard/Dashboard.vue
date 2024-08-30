@@ -117,6 +117,7 @@ export default {
       const { viewer } = cesiumInstance
       viewer.scene.globe.depthTestAgainstTerrain = true
       viewer.scene.globe.enableLighting = true
+      viewer.scene.postProcessStages.fxaa.enabled = false
     },
     subReady(e) {
       console.log(e)

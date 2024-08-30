@@ -2,7 +2,8 @@
   <div style="background-color: white;width: 100%">
     <div style="margin-left: 10px;margin-top: 10px">
       <span style="font-size: 20px;font-weight: bold">算法预测卫星位置（m）</span>
-      <span style="font-size: 12px;color: grey;letter-spacing: 1px">算法预测的从【t0，t0+预测时长】的卫星X/Y/Z轴位置(m)</span>
+      <span
+        style="font-size: 12px;color: grey;letter-spacing: 1px">算法预测的从【t0，t0+预测时长】的卫星X/Y/Z轴位置(m)</span>
     </div>
     <div ref="echartsRef" style="width: 100%; height: 500px"></div>
   </div>
@@ -14,14 +15,14 @@ import * as echarts from 'echarts'
 
 let chartInstance = null
 export default {
-  name: 'ForecastPositionStateChart',
+  name: 'PredictPositionStateChart',
   data () {
     return {}
   },
   mounted () {
     this.initChart()
-    this.$EventBus.$on('updateForecastPositionStateChart', (stateVectors) => {
-      this.updateChart(stateVectors)
+    this.$EventBus.$on('updatePredictPositionStateChart', (SatelliteStates) => {
+      this.updateChart(SatelliteStates)
     })
   },
   methods: {
@@ -29,7 +30,7 @@ export default {
       const dom = this.$refs.echartsRef
       chartInstance = echarts.init(dom)
     },
-    updateChart (stateVectors) {
+    updateChart (predictSatelliteStates) {
       const option = {
         grid: {
           left: 60,
@@ -63,9 +64,9 @@ export default {
             }
           ],
           data: [
-            'Sofa X轴位置',
-            'Sofa Y轴位置',
-            'Sofa Z轴位置',
+            'Kalman X轴位置',
+            'Kalman Y轴位置',
+            'Kalman Z轴位置',
             'TLE X轴位置',
             'TLE Y轴位置',
             'TLE Z轴位置'
@@ -73,7 +74,7 @@ export default {
         },
         xAxis: {
           type: 'category',
-          data: stateVectors.map((data) => data.time)
+          data: predictSatelliteStates.map((data) => data.time)
         },
         yAxis: {
           type: 'value'
@@ -94,16 +95,16 @@ export default {
             left: '15px'
           }
         ],
-        series: this.createSeries(stateVectors)
+        series: this.createSeries(predictSatelliteStates)
       }
 
       chartInstance.setOption(option, true)
     },
-    createSeries (stateVectors) {
+    createSeries (SatelliteStates) {
       const seriesNames = [
-        { type: 'sofa', key: 'x', name: 'Sofa X轴位置' },
-        { type: 'sofa', key: 'y', name: 'Sofa Y轴位置' },
-        { type: 'sofa', key: 'z', name: 'Sofa Z轴位置' },
+        { type: 'kalman', key: 'x', name: 'Kalman X轴位置' },
+        { type: 'kalman', key: 'y', name: 'Kalman Y轴位置' },
+        { type: 'kalman', key: 'z', name: 'Kalman Z轴位置' },
         { type: 'tle', key: 'x', name: 'TLE X轴位置' },
         { type: 'tle', key: 'y', name: 'TLE Y轴位置' },
         { type: 'tle', key: 'z', name: 'TLE Z轴位置' }
@@ -112,16 +113,16 @@ export default {
         name: series.name,
         type: 'line',
         sampling: 'lttb',
-        data: stateVectors.map((data) => {
-          if (series.type === 'sofa') {
+        data: SatelliteStates.map((data) => {
+          if (series.type === 'kalman') {
             const value = {
-              value: [data.time, data.sofaStateVector[series.key]],
+              value: [data.time, data.kalmanSatelliteState[series.key]],
               itemStyle: {}
             }
             return value
           } else if (series.type === 'tle') {
             const value = {
-              value: [data.time, data.tleStateVector[series.key]],
+              value: [data.time, data.tleSatelliteState[series.key]],
               itemStyle: {}
             }
             return value
@@ -141,7 +142,7 @@ export default {
     if (chartInstance) {
       chartInstance.dispose()
     }
-    this.$EventBus.$off('updateForecastPositionStateChart')
+    this.$EventBus.$off('updatePredictPositionStateChart')
   }
 }
 </script>

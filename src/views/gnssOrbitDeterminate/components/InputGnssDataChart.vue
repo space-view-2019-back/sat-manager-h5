@@ -98,12 +98,12 @@ export default {
     },
     createSeries (gnssDataList) {
       const seriesNames = [
-        { key: 'fx', name: 'X轴位置' },
-        { key: 'fy', name: 'Y轴位置' },
-        { key: 'fz', name: 'Z轴位置' },
-        { key: 'fvx', name: 'X轴速度' },
-        { key: 'fvy', name: 'Y轴速度' },
-        { key: 'fvz', name: 'Z轴速度' }
+        { key: 'positionX', name: 'X轴位置' },
+        { key: 'positionY', name: 'Y轴位置' },
+        { key: 'positionZ', name: 'Z轴位置' },
+        { key: 'velocityX', name: 'X轴速度' },
+        { key: 'velocityY', name: 'Y轴速度' },
+        { key: 'velocityZ', name: 'Z轴速度' }
       ]
       return seriesNames.map((series) => ({
         name: series.name,
@@ -113,7 +113,7 @@ export default {
             value: [data.gnssTime, data[series.key]],
             itemStyle: {}
           }
-          if (!data.validFlag) {
+          if (!data.dataCompliantFlag) {
             value.itemStyle = { color: 'red' }
             value.symbol = 'circle'
             value.symbolSize = 10
@@ -132,23 +132,23 @@ export default {
 
       const additionParams = [
         { name: '星上时间', field: 'satelliteTime' },
-        { name: '绝对定位时间整秒', field: 'sec' },
-        { name: 'D14：定位状态', field: 'valid' },
+        { name: '绝对定位时间整秒', field: 'absolutePositioningSecond' },
+        { name: 'D14：定位状态', field: 'positioningValid' },
         { name: 'D15：定位、时间来源', field: 'gnssDataSource' },
         { name: 'D11～D8：北斗可用星数', field: 'beidouAvailableSatellites' },
         { name: 'D7～D4：GPS可用星数', field: 'gpsAvailableSatellites' }
       ]
 
       additionParams.forEach((param) => {
-        const color = dataPoint.validFlag ? 'grey' : 'red'
+        const color = dataPoint.dataCompliantFlag ? 'grey' : 'red'
         tooltipHtml += `<div style="color: ${color}">
           <span style="display:inline-block;margin-right:4px;border-radius:10px;width:10px;height:10px;background-color:${color};"></span>
           ${param.name}: ${dataPoint[param.field]}<br/>
           </div>`
       })
 
-      if (!dataPoint.validFlag) {
-        tooltipHtml += `<div style="color: red;">不合规原因: ${dataPoint.invalidReason}</div>`
+      if (!dataPoint.dataCompliantFlag) {
+        tooltipHtml += `<div style="color: red;">不合规原因: ${dataPoint.nonComplianceReason}</div>`
       }
       return tooltipHtml
     }

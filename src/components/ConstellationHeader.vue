@@ -6,7 +6,7 @@
           <p>星座:</p>
         </div>
 
-        <div class="right-choices">
+        <div class="right-choices" >
           <el-radio-group
             v-for="item in constellationSelect.options"
             :key="item"
@@ -24,7 +24,7 @@
           <p>卫星:</p>
         </div>
 
-        <div class="right-choices">
+        <div class="right-choices" >
           <el-radio-group
             v-for="(item,index) in satelliteSelect.options"
             :key="item.id"
@@ -63,14 +63,26 @@ export default {
         options: [],
         selected: '',
         selectedSatellite: null
-      }
+      },
     }
   },
   async created () {
     await this.queryAuthedSatelliteGroup()
     this.recoverySatellite()
+    this.$EventBus.$on('changeSatellite', (data) => {
+      this.changeSatellite(data)
+    })
   },
   methods: {
+    /**
+    * 设置当前卫星
+    */
+    changeSatellite(data) {
+      this.onConstellationChange(data.constellation)
+      setTimeout(() => {
+        this.onSatelliteChange(`${data.labelName}(${data.alias})`, data)
+      }, 10);
+    },
     /**
      * 从SessionStorage中恢复当前所选卫星
      */
@@ -133,6 +145,9 @@ export default {
       satellite.constellationName = this.constellationSelect.selected
       this.$emit('onSatelliteChange', satellite)
     }
+  },
+  destroyed() {
+    this.$EventBus.$off('changeSatellite')
   }
 }
 </script>

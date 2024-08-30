@@ -230,6 +230,7 @@
               :highlightCurrentRow="false"
               :edit-config="{ trigger: 'click', mode: 'cell' }"
               :key="uuid"
+              :row-class-name="getRowClassName"
             >
               <ux-table-column type="index" title="序号" width="60" align="center" />
 
@@ -262,16 +263,21 @@
               >
                 <!-- 非编辑模式 -->
                 <template v-slot="scope">
-                  <!-- 固定数据块 -->
+                  <!-- 固定数据块 || 数据块 || 角度转换 || 指令码 -->
                   <div
-                    v-if="scope.row.valueType === enums.userOptionType.FIXED_VALUE.value"
+                    v-if="
+                      scope.row.valueType === enums.userOptionType.FIXED_VALUE.value ||
+                      scope.row.valueType === enums.userOptionType.INSTRUCTION.value
+                    "
                   >
                     <span>{{ scope.row.valueOption }}</span>
                   </div>
                   <!-- 可选数据块 -->
                   <div
                     v-if="
-                      scope.row.valueType === enums.userOptionType.SELECTABLE_VALUE.value
+                      scope.row.valueType ===
+                        enums.userOptionType.SELECTABLE_VALUE.value ||
+                      scope.row.valueType === enums.userOptionType.ANGLE_CONVERT.value
                     "
                   >
                     <el-input
@@ -286,9 +292,12 @@
                       "
                     />
                   </div>
-                  <!-- 用户自定义输入 -->
+                  <!-- 用户自定义输入 || 数据块 -->
                   <div
-                    v-if="scope.row.valueType === enums.userOptionType.INPUT_VALUE.value"
+                    v-if="
+                      scope.row.valueType === enums.userOptionType.INPUT_VALUE.value ||
+                      scope.row.valueType === enums.userOptionType.DATA_BLOCK.value
+                    "
                   >
                     <el-input
                       :disabled="true"
@@ -303,9 +312,12 @@
                 </template>
                 <!-- 编辑模式 -->
                 <template v-slot:edit="scope">
-                  <!-- 固定数据块 -->
+                  <!-- 固定数据块 || 指令码 -->
                   <div
-                    v-if="scope.row.valueType === enums.userOptionType.FIXED_VALUE.value"
+                    v-if="
+                      scope.row.valueType === enums.userOptionType.FIXED_VALUE.value ||
+                      scope.row.valueType === enums.userOptionType.INSTRUCTION.value
+                    "
                   >
                     <span>{{ scope.row.valueOption }}</span>
                   </div>
@@ -329,11 +341,27 @@
                       />
                     </el-select>
                   </div>
-                  <!-- 用户自定义输入 -->
+                  <!-- 用户自定义输入 || 数据块 -->
                   <div
-                    v-if="scope.row.valueType === enums.userOptionType.INPUT_VALUE.value"
+                    v-if="
+                      scope.row.valueType === enums.userOptionType.INPUT_VALUE.value ||
+                      scope.row.valueType === enums.userOptionType.DATA_BLOCK.value
+                    "
                   >
                     <el-input
+                      :placeholder="scope.row.description"
+                      v-model="userOptions[scope.row.id]"
+                      @input="onUserOptionChange($event, scope.row)"
+                    />
+                  </div>
+                  <!-- 角度转换 -->
+                  <div
+                    v-if="
+                      scope.row.valueType === enums.userOptionType.ANGLE_CONVERT.value
+                    "
+                  >
+                    <el-input
+                      type="number"
                       :placeholder="scope.row.description"
                       v-model="userOptions[scope.row.id]"
                       @input="onUserOptionChange($event, scope.row)"
@@ -377,6 +405,7 @@ export default {
       uuid: '',
       enums: enums,
       activeItems: [],
+      customValueKey: [],
       customDialog: {
         isVisible: false,
         content: null,
@@ -399,11 +428,66 @@ export default {
     this.$EventBus.$on('generateInstruction', () => {
       this.generateInstruction()
     })
+    this.$EventBus.$on('setValueOption', (templateDetail) => {
+      this.setValueOption(templateDetail)
+    })
   },
   beforeDestroy() {
     this.$EventBus.$off('generateInstruction')
   },
   methods: {
+    getRowClassName(data) {
+      if (!this.isCheck) {
+        return ''
+      }
+      if (this.customValueKey.includes(data.row.id)) {
+        return 'animation-active'
+      }
+    },
+    /**
+     * 设置自定义内容
+     */
+    setValueOption(templateDetail) {
+      this.$nextTick(() => {
+        const detail = JSON.parse(templateDetail)
+        const keys = Object.keys(detail)
+        this.customValueKey = keys
+        this.instructionTemplate.blockCategoryList.forEach((item) => {
+          // 指令块 内容覆盖
+          if (item.type == enums.blockCategory.INSTRUCTION_BLOCK.value) {
+            item.instructionBlockCategoryDetailList.forEach((i) => {
+              if (keys.includes(i.id)) {
+                // 固定值内容
+                if (i.instructionType == enums.userOptionType.FIXED_VALUE.value) {
+                  i.instructionOption = detail[i.id]
+                } else {
+                  // 可选值
+                  this.$set(this.userOptions, i.id, detail[i.id])
+                }
+              }
+            })
+          }
+          if (item.type == enums.blockCategory.DATA_BLOCK.value) {
+            item.dataBlockInstructionCategoryTypeList.forEach((i) => {
+              i.dataBlockType.dataBlockTypeDetailList.forEach((j) => {
+                if (keys.includes(j.id)) {
+                  // 固定值 || 指令码
+                  if (
+                    j.valueType == enums.userOptionType.FIXED_VALUE ||
+                    j.valueType == enums.userOptionType.INSTRUCTION
+                  ) {
+                    j.valueOption = detail[j.id]
+                  } else {
+                    // 可选值
+                    this.$set(this.userOptions, j.id, detail[j.id])
+                  }
+                }
+              })
+            })
+          }
+        })
+      })
+    },
     /**
      * 用于存储用户自定义值
      */
@@ -430,19 +514,39 @@ export default {
         this.instructionTemplate,
         this.condition.startTime,
         this.condition.endTime,
-        this.userOptions
+        this.userOptions,
+        this.checkDataId
       )
 
       let instructionContent = ''
+      const idMap = {}
       promise.data.info.forEach((templateInstruction, index) => {
         let blockCategory = this.instructionTemplate.blockCategoryList[index]
         let blockName = `${enums.blockCategory.getLabelByValue(blockCategory.type)}_${
           blockCategory.name
         } ${this.condition.startTime}`
-        instructionContent += blockName + '\r\n'
-        instructionContent += templateInstruction + '\r\n\r\n'
+        if (templateInstruction.includes('@')) {
+          // 多段指令内容
+          templateInstruction.split('@').forEach((code, i) => {
+            let [_code, produceId] = code.split(':')
+            instructionContent +=
+              blockName + ` [${i + 1}]${produceId ? '*' : ''}` + '\r\n'
+            instructionContent += _code + '\r\n\r\n'
+            if (produceId) {
+              idMap[_code] = produceId
+            }
+          })
+        } else {
+          let [_code, produceId] = templateInstruction.split(':')
+          instructionContent += blockName + (produceId ? '*' : '') + '\r\n'
+          instructionContent += _code + '\r\n\r\n'
+          if (produceId) {
+            idMap[_code] = produceId
+          }
+        }
       })
       store.commit('instructionGenerator/SET_TEMPLATE_INSTRUCTION', instructionContent)
+      store.commit('instructionGenerator/SET_PRODUCE_ID_MAP', idMap)
     },
     /**
      * 校验用于生成指令的内容
@@ -513,6 +617,8 @@ export default {
       satellite: (state) => state.instructionGenerator.satellite,
       condition: (state) => state.instructionGenerator.condition,
       templateDetail: (state) => state.instructionGenerator.templateDetail,
+      isCheck: (state) => state.instructionGenerator.isCheck,
+      checkDataId: (state) => state.instructionGenerator.checkDataId,
     }),
   },
   watch: {
@@ -525,4 +631,22 @@ export default {
 }
 </script>
 
-<style rel="stylesheet/scss" lang="scss"></style>
+<style rel="stylesheet/scss" lang="scss">
+.animation-active {
+  border: 1px solid red !important;
+  animation: blink 1.5s 2;
+  background-color: antiquewhite;
+}
+
+@keyframes blink {
+  0% {
+    background-color: antiquewhite;
+  }
+  50% {
+    background-color: #ffff;
+  }
+  100% {
+    background-color: antiquewhite;
+  }
+}
+</style>
