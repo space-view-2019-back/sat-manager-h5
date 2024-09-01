@@ -59,15 +59,14 @@ export default {
       loading: false,
       condition: {
         t0: this.$dateUtil.formatByDefault(new Date()),
-        inputGnssDataMinutes: 180,
-        predictMinutes: 1440
+        inputGnssDataMinutes: 360,
+        predictMinutes: 360
       }
     }
   },
-   mounted () {
+  mounted () {
     this.$nextTick(async () => {
       await ThreadUtil.sleep(300)
-      await this.gnssOrbitDeterminate()
     })
   },
   methods: {
@@ -98,12 +97,14 @@ export default {
             promise.data.info.predictSatelliteStates
           )
           this.$EventBus.$emit(
-            'updatePredictPositionStateDifferenceChart',
-            promise.data.info.predictSatelliteStateDifferences
+            'updatePredictPositionStateErrorChart',
+            promise.data.info.predictSatelliteStateErrors,
+            this.condition.t0
           )
           this.$EventBus.$emit(
-            'updatePredictVelocityStateDifferenceChart',
-            promise.data.info.predictSatelliteStateDifferences
+            'updatePredictVelocityStateErrorChart',
+            promise.data.info.predictSatelliteStateErrors,
+            this.condition.t0
           )
         }
       } catch (e) {
