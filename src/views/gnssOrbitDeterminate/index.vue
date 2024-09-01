@@ -35,8 +35,8 @@ import ConditionBar from './components/ConditionBar.vue'
 import InputGnssDataChart from './components/InputGnssDataChart.vue'
 import PredictPositionChart from './components/PredictPositionStateChart.vue'
 import PredictVelocityStateChart from './components/PredictVelocityStateChart.vue'
-import PredictPositionStateDifferenceChart from './components/PredictPositionStateDifferenceChart.vue'
-import PredictVelocityStateDifferenceChart from './components/PredictVelocityStateDifferenceChart.vue'
+import PredictPositionStateDifferenceChart from './components/PredictPositionStateErrorChart.vue'
+import PredictVelocityStateDifferenceChart from './components/PredictVelocityStateErrorChart.vue'
 
 export default {
   components: {

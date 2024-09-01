@@ -16,14 +16,17 @@ import * as echarts from 'echarts'
 
 let chartInstance = null
 export default {
-  name: 'PredictVelocityStateDifferenceChart',
+  name: 'PredictVelocityStateErrorChart',
   data () {
-    return {}
+    return {
+      t0: null // 用于存储t0时间点
+    }
   },
   mounted () {
     this.initChart()
-    this.$EventBus.$on('updatePredictVelocityStateDifferenceChart', (SatelliteStatesDifferenceList) => {
-      this.updateChart(SatelliteStatesDifferenceList)
+    this.$EventBus.$on('updatePredictVelocityStateErrorChart', (predictVelocityStateErrors, t0) => {
+      this.t0 = t0 // 存储t0时间点
+      this.updateChart(predictVelocityStateErrors)
     })
   },
   methods: {
@@ -31,7 +34,10 @@ export default {
       const dom = this.$refs.echartsRef
       chartInstance = echarts.init(dom)
     },
-    updateChart (SatelliteStatesDifferenceList) {
+    updateChart (predictVelocityStateErrors) {
+      // 预处理数据（为了加入t0数据点用于MarkLine显示）
+      const processedData = this.preprocessData(predictVelocityStateErrors)
+
       const option = {
         grid: {
           left: 60,
@@ -49,7 +55,7 @@ export default {
           },
           enterable: true,
           formatter: (params) => {
-            return this.echartsToolTipsFormatter(params, SatelliteStatesDifferenceList)
+            return this.echartsToolTipsFormatter(params, processedData)
           },
           extraCssText: 'max-height:100%;overflow:auto',
           showDelay: 0
@@ -58,7 +64,6 @@ export default {
           selector: [
             {
               type: 'all',
-              // 可以是任意你喜欢的 title
               title: '全选'
             },
             {
@@ -75,11 +80,21 @@ export default {
             'TLE Y轴速度差值',
             'TLE Z轴速度差值',
             'TLE 三轴速度差值'
-          ]
+          ],
+          selected: {
+            'Kalman X轴速度差值': false,
+            'Kalman Y轴速度差值': false,
+            'Kalman Z轴速度差值': false,
+            'Kalman 三轴速度差值': true,
+            'TLE X轴速度差值': false,
+            'TLE Y轴速度差值': false,
+            'TLE Z轴速度差值': false,
+            'TLE 三轴速度差值': true
+          }
         },
         xAxis: {
           type: 'category',
-          data: SatelliteStatesDifferenceList.map((data) => data.time)
+          data: processedData.map(data => data.time)
         },
         yAxis: {
           type: 'value'
@@ -100,44 +115,84 @@ export default {
             left: '15px'
           }
         ],
-        series: this.createSeries(SatelliteStatesDifferenceList)
+        series: this.createSeries(processedData)
       }
 
       chartInstance.setOption(option, true)
     },
-    createSeries (SatelliteStatesDifferenceList) {
+    preprocessData (predictVelocityStateErrors) {
+      let t0Time = this.t0 ? new Date(this.t0).getTime() : null
+      let t0Added = false
+
+      // 构造t0 MarkLine 数据
+      const t0MarkLineData = JSON.parse(JSON.stringify(predictVelocityStateErrors[0]))
+      t0MarkLineData.time = this.t0
+      t0MarkLineData.fake = true
+      t0MarkLineData.kalmanSatelliteStateError = {
+        velocityErrorX: null, velocityErrorY: null, velocityErrorZ: null, velocityTotalError: null
+      }
+      t0MarkLineData.tleSatelliteStateError = {
+        velocityErrorX: null, velocityErrorY: null, velocityErrorZ: null, velocityTotalError: null
+      }
+
+      const processedData = []
+      predictVelocityStateErrors.forEach((data) => {
+        const currentTime = new Date(data.time).getTime()
+
+        if (t0Time && !t0Added && currentTime > t0Time) {
+          // 插入 t0 数据点
+          processedData.push(t0MarkLineData)
+          t0Added = true
+        }
+
+        processedData.push(data)
+
+        if (currentTime === t0Time) {
+          t0Added = true
+        }
+      })
+
+      // 如果 t0 比所有数据都晚，在最后添加
+      if (t0Time && !t0Added) {
+        processedData.push(t0MarkLineData)
+      }
+      return processedData
+    },
+    createSeries (SatelliteStatesErrors) {
       const seriesNames = [
-        { type: 'kalman', key: 'velocityX', name: 'Kalman X轴速度差值' },
-        { type: 'kalman', key: 'velocityY', name: 'Kalman Y轴速度差值' },
-        { type: 'kalman', key: 'velocityZ', name: 'Kalman Z轴速度差值' },
-        { type: 'kalman', key: 'velocity', name: 'Kalman 三轴速度差值' },
-        { type: 'tle', key: 'velocityX', name: 'TLE X轴速度差值' },
-        { type: 'tle', key: 'velocityY', name: 'TLE Y轴速度差值' },
-        { type: 'tle', key: 'velocityZ', name: 'TLE Z轴速度差值' },
-        { type: 'tle', key: 'velocity', name: 'TLE 三轴速度差值' }
+        { type: 'kalman', key: 'velocityErrorX', name: 'Kalman X轴速度差值' },
+        { type: 'kalman', key: 'velocityErrorY', name: 'Kalman Y轴速度差值' },
+        { type: 'kalman', key: 'velocityErrorZ', name: 'Kalman Z轴速度差值' },
+        { type: 'kalman', key: 'velocityTotalError', name: 'Kalman 三轴速度差值' },
+        { type: 'tle', key: 'velocityErrorX', name: 'TLE X轴速度差值' },
+        { type: 'tle', key: 'velocityErrorY', name: 'TLE Y轴速度差值' },
+        { type: 'tle', key: 'velocityErrorZ', name: 'TLE Z轴速度差值' },
+        { type: 'tle', key: 'velocityTotalError', name: 'TLE 三轴速度差值' }
       ]
-      return seriesNames.map((series) => ({
+
+      return seriesNames.map(series => ({
         name: series.name,
         type: 'line',
         sampling: 'lttb',
-        data: SatelliteStatesDifferenceList.map((data) => {
-          if (series.type === 'kalman') {
-            const value = {
-              value: [data.time, data.kalmanSatelliteStateDifference[series.key]],
-              itemStyle: {}
-            }
-            return value
-          } else if (series.type === 'tle') {
-            const value = {
-              value: [data.time, data.tleSatelliteStateDifference[series.key]],
-              itemStyle: {}
-            }
-            return value
+        data: SatelliteStatesErrors.map(data => {
+          const time = data.time
+          const value = data[series.type + 'SatelliteStateError'][series.key]
+          return {
+            value: [time, value],
+            itemStyle: data.fake ? { opacity: 0 } : {}
           }
-        })
+        }),
+        markLine: this.t0
+          ? {
+            silent: true,
+            lineStyle: { type: 'dashed' },
+            label: { formatter: '输入回测⬅ t0 ⮕未来预测' },
+            data: [{ xAxis: this.t0 }]
+          }
+          : null
       }))
     },
-    echartsToolTipsFormatter (params, SatelliteStatesDifferenceList) {
+    echartsToolTipsFormatter (params, SatelliteStatesErrors) {
       let tooltipHtml = 'GNSS时间(UTC8): ' + params[0].axisValueLabel + '<br/>'
       let dataIndex
       params.forEach((item) => {
@@ -145,11 +200,14 @@ export default {
         tooltipHtml += `<div style="color: ${item.color}">${item.marker} ${item.seriesName}: ${item.value[1]}</div>`
       })
 
-      let SatelliteStatesDifference = SatelliteStatesDifferenceList[dataIndex]
+      let SatelliteStatesError = SatelliteStatesErrors[dataIndex]
+      if (SatelliteStatesError.fake) {
+        return ''
+      }
       // Gnss数据
-      let kalmanSatelliteStateDifference = SatelliteStatesDifference.kalmanSatelliteStateDifference
-      let tleSatelliteStateDifference = SatelliteStatesDifference.tleSatelliteStateDifference
-      let gnssData = kalmanSatelliteStateDifference.gnssData
+      let kalmanSatelliteStateError = SatelliteStatesError.kalmanSatelliteStateError
+      let tleSatelliteStateError = SatelliteStatesError.tleSatelliteStateError
+      let gnssData = kalmanSatelliteStateError.gnssData
       tooltipHtml += `<div style="grey">
           <span style="display:inline-block;margin-right:4px;border-radius:10px;width:10px;height:10px;background-color:grey;"></span>
             GNSS X轴速度: ${gnssData.velocityX}<br/>
@@ -165,17 +223,17 @@ export default {
             GNSS ${gnssData.gnssDataSource === 0 ? '北斗' : 'GPS'}可用星数:
             ${gnssData.gnssDataSource === 0 ? gnssData.beidouAvailableSatellites : gnssData.gpsAvailableSatellites}<br/>
             <span style="display:inline-block;margin-right:4px;border-radius:10px;width:10px;height:10px;background-color:grey;"></span>
-            Kalman X轴速度: ${kalmanSatelliteStateDifference.predictSatelliteState.vx}<br/>
+            Kalman X轴速度: ${kalmanSatelliteStateError.predictSatelliteState.vx}<br/>
           <span style="display:inline-block;margin-right:4px;border-radius:10px;width:10px;height:10px;background-color:grey;"></span>
-            Kalman Y轴速度: ${kalmanSatelliteStateDifference.predictSatelliteState.vy}<br/>
+            Kalman Y轴速度: ${kalmanSatelliteStateError.predictSatelliteState.vy}<br/>
           <span style="display:inline-block;margin-right:4px;border-radius:10px;width:10px;height:10px;background-color:grey;"></span>
-            Kalman Z轴速度: ${kalmanSatelliteStateDifference.predictSatelliteState.vz}<br/>
+            Kalman Z轴速度: ${kalmanSatelliteStateError.predictSatelliteState.vz}<br/>
             <span style="display:inline-block;margin-right:4px;border-radius:10px;width:10px;height:10px;background-color:grey;"></span>
-            TLE X轴速度: ${tleSatelliteStateDifference.predictSatelliteState.vx}<br/>
+            TLE X轴速度: ${tleSatelliteStateError.predictSatelliteState.vx}<br/>
           <span style="display:inline-block;margin-right:4px;border-radius:10px;width:10px;height:10px;background-color:grey;"></span>
-            TLE Y轴速度: ${tleSatelliteStateDifference.predictSatelliteState.vy}<br/>
+            TLE Y轴速度: ${tleSatelliteStateError.predictSatelliteState.vy}<br/>
           <span style="display:inline-block;margin-right:4px;border-radius:10px;width:10px;height:10px;background-color:grey;"></span>
-            TLE Z轴速度: ${tleSatelliteStateDifference.predictSatelliteState.vz}<br/>
+            TLE Z轴速度: ${tleSatelliteStateError.predictSatelliteState.vz}<br/>
         </div>`
       return tooltipHtml
     }
@@ -184,7 +242,7 @@ export default {
     if (chartInstance) {
       chartInstance.dispose()
     }
-    this.$EventBus.$off('updatePredictVelocityStateDifferenceChart')
+    this.$EventBus.$off('updatePredictVelocityStateErrorChart')
   }
 }
 </script>
