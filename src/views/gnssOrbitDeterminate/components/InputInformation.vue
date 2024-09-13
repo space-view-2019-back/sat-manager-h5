@@ -1,11 +1,11 @@
 <template>
-  <div v-if="inputGnssInfo && tle"
+  <div v-if="inputGnssDataInfo && tle"
        style="width:98%;background:lightgrey;margin: 10px 0;border-radius: 10px;padding:10px;">
     <span style="font-weight: bold">输入GNSS信息</span><br/>
-    星时范围：【{{ inputGnssInfo.startTime }} ~ {{ inputGnssInfo.endTime }}】<br/>
-    数据个数：【{{ inputGnssInfo.total }}】<br/>
-    正确个数：【{{ inputGnssInfo.right }}】<br/>
-    错误个数：【{{ inputGnssInfo.error }}】<br/><br/>
+    星时范围：【{{ inputGnssDataInfo.startTime }} ~ {{ inputGnssDataInfo.endTime }}】<br/>
+    数据个数：【{{ inputGnssDataInfo.total }}】<br/>
+    正确个数：【{{ inputGnssDataInfo.right }}】<br/>
+    错误个数：【{{ inputGnssDataInfo.error }}】<br/><br/>
 
     <span style="font-weight: bold">TLE信息</span><br/>
     TLE 时间：  【{{ tle.tleTime }}】<br/>
@@ -19,14 +19,14 @@
 export default {
   data () {
     return {
-      inputGnssInfo: null,
+      inputGnssDataInfo: null,
       tle: null
     }
   },
   mounted () {
-    this.$EventBus.$on('updateInputInformation', (gnssForecastResult) => {
-      this.inputGnssInfo = gnssForecastResult.inputGnssInfo
-      this.tle = gnssForecastResult.tle
+    this.$EventBus.$on('updateInputInformation', (gnssPredictResult) => {
+      this.inputGnssDataInfo = gnssPredictResult.inputGnssDataInfo
+      this.tle = gnssPredictResult.tle
     })
   },
   beforeDestroy () {

@@ -16,14 +16,14 @@ import * as echarts from 'echarts'
 
 let chartInstance = null
 export default {
-  name: 'ForecastVelocityStateChart',
+  name: 'PredictVelocityStateChart',
   data () {
     return {}
   },
   mounted () {
     this.initChart()
-    this.$EventBus.$on('updateForecastVelocityStateChart', (stateVectors) => {
-      this.updateChart(stateVectors)
+    this.$EventBus.$on('updatePredictVelocityStateChart', (predictSatelliteState) => {
+      this.updateChart(predictSatelliteState)
     })
   },
   methods: {
@@ -31,7 +31,7 @@ export default {
       const dom = this.$refs.echartsRef
       chartInstance = echarts.init(dom)
     },
-    updateChart (stateVectors) {
+    updateChart (predictSatelliteState) {
       const option = {
         grid: {
           left: 60,
@@ -65,9 +65,9 @@ export default {
             }
           ],
           data: [
-            'Sofa X轴速度',
-            'Sofa Y轴速度',
-            'Sofa Z轴速度',
+            'Kalman X轴速度',
+            'Kalman Y轴速度',
+            'Kalman Z轴速度',
             'TLE X轴速度',
             'TLE Y轴速度',
             'TLE Z轴速度'
@@ -75,7 +75,7 @@ export default {
         },
         xAxis: {
           type: 'category',
-          data: stateVectors.map((data) => data.time)
+          data: predictSatelliteState.map((data) => data.time)
         },
         yAxis: {
           type: 'value'
@@ -96,34 +96,34 @@ export default {
             left: '15px'
           }
         ],
-        series: this.createSeries(stateVectors)
+        series: this.createSeries(predictSatelliteState)
       }
 
       chartInstance.setOption(option, true)
     },
-    createSeries (stateVectors) {
+    createSeries (SatelliteStates) {
       const seriesNames = [
-        { type: 'sofa', key: 'xDot', name: 'Sofa X轴速度' },
-        { type: 'sofa', key: 'yDot', name: 'Sofa Y轴速度' },
-        { type: 'sofa', key: 'zDot', name: 'Sofa Z轴速度' },
-        { type: 'tle', key: 'xDot', name: 'TLE X轴速度' },
-        { type: 'tle', key: 'yDot', name: 'TLE Y轴速度' },
-        { type: 'tle', key: 'zDot', name: 'TLE Z轴速度' }
+        { type: 'kalman', key: 'vx', name: 'Kalman X轴速度' },
+        { type: 'kalman', key: 'vy', name: 'Kalman Y轴速度' },
+        { type: 'kalman', key: 'vz', name: 'Kalman Z轴速度' },
+        { type: 'tle', key: 'vx', name: 'TLE X轴速度' },
+        { type: 'tle', key: 'vy', name: 'TLE Y轴速度' },
+        { type: 'tle', key: 'vz', name: 'TLE Z轴速度' }
       ]
       return seriesNames.map((series) => ({
         name: series.name,
         type: 'line',
         sampling: 'lttb',
-        data: stateVectors.map((data) => {
-          if (series.type === 'sofa') {
+        data: SatelliteStates.map((data) => {
+          if (series.type === 'kalman') {
             const value = {
-              value: [data.time, data.sofaStateVector[series.key]],
+              value: [data.time, data.kalmanSatelliteState[series.key]],
               itemStyle: {}
             }
             return value
           } else if (series.type === 'tle') {
             const value = {
-              value: [data.time, data.tleStateVector[series.key]],
+              value: [data.time, data.tleSatelliteState[series.key]],
               itemStyle: {}
             }
             return value
@@ -143,7 +143,7 @@ export default {
     if (chartInstance) {
       chartInstance.dispose()
     }
-    this.$EventBus.$off('updateForecastVelocityStateChart')
+    this.$EventBus.$off('updatePredictVelocityStateChart')
   }
 }
 </script>

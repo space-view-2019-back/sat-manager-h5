@@ -18,10 +18,10 @@
       <InputGnssDataChart/>
 
       <!-- 算法预测的卫星姿态 -->
-      <ForecastPositionStateChart/>
-      <ForecastVelocityStateChart/>
-      <ForecastPositionStateDifferenceChart/>
-      <ForecastVelocityStateDifferenceChart/>
+      <PredictPositionChart/>
+      <PredictVelocityStateChart/>
+      <PredictPositionStateDifferenceChart/>
+      <PredictVelocityStateDifferenceChart/>
     </div>
   </div>
 </template>
@@ -33,10 +33,10 @@ import SatellitePicker from 'components/ConstellationPageHeader'
 import InputInformation from './components/InputInformation.vue'
 import ConditionBar from './components/ConditionBar.vue'
 import InputGnssDataChart from './components/InputGnssDataChart.vue'
-import ForecastPositionStateChart from './components/ForecastPositionStateChart.vue'
-import ForecastVelocityStateChart from './components/ForecastVelocityStateChart.vue'
-import ForecastPositionStateDifferenceChart from './components/ForecastPositionStateDifferenceChart.vue'
-import ForecastVelocityStateDifferenceChart from './components/ForecastVelocityStateDifferenceChart.vue'
+import PredictPositionChart from './components/PredictPositionStateChart.vue'
+import PredictVelocityStateChart from './components/PredictVelocityStateChart.vue'
+import PredictPositionStateDifferenceChart from './components/PredictPositionStateErrorChart.vue'
+import PredictVelocityStateDifferenceChart from './components/PredictVelocityStateErrorChart.vue'
 
 export default {
   components: {
@@ -44,10 +44,10 @@ export default {
     InputInformation,
     ConditionBar,
     InputGnssDataChart,
-    ForecastPositionStateChart,
-    ForecastVelocityStateChart,
-    ForecastPositionStateDifferenceChart,
-    ForecastVelocityStateDifferenceChart
+    PredictPositionChart,
+    PredictVelocityStateChart,
+    PredictPositionStateDifferenceChart,
+    PredictVelocityStateDifferenceChart
   },
   data () {
     return {
