@@ -8,7 +8,7 @@ export default {
    * @param planId 测控圈次id
    */
   queryFrameQualityData (satelliteId, planId) {
-    return axios.post(`${globalVariable.baseUrl.satManager}/sat-telemetry-consumer/telemetryFrame/queryFrameQualityData`, {
+    return axios.post(`${globalVariable.baseUrl.satManager}/sat-telemetry/telemetryFrame/queryFrameQualityData`, {
       satelliteId: satelliteId,
       planId: planId
     })
