@@ -87,11 +87,15 @@ export default {
       this.$toastUtil.showSuccessMessage('测控圈次选择成功！')
     },
     async onSaveConfirmed() {
+      if (!this.selectedPlan) {
+        return this.$toastUtil.showErrorMessage('请先选择测控圈次！')
+      }
+
       /* 设置圈次id */
       for (let planIns of this.planInstructions) {
         planIns.telemetryPlanId = this.selectedPlan.id
       }
-      await TelemetryPlanModel.saveOrUpdatePlanIns({
+      await TelemetryPlanModel.saveOrUpdateBatchPlanIns({
         telemetryPlanId: this.selectedPlan.id,
         instructionList: this.planInstructions,
       })
