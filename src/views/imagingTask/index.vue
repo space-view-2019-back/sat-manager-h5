@@ -99,7 +99,7 @@ export default {
 }
 </style>
 
-<style lang="scss">
+<style lang="scss" scoped>
 .def-info {
   color: #c9c9c9 !important;
   margin: 2px 4px !important;

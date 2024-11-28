@@ -48,7 +48,7 @@
         <vxe-column align="center" title="创建人" min-width="70">
           <template #default="{ row }">
             <div>
-              {{ userList.find((e) => e.value === row.createUserId).label }}
+              {{ userList.find((e) => e.value === row.createUserId)?.label || row.createUserId }} 
             </div>
           </template>
         </vxe-column>
