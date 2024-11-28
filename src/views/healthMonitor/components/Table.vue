@@ -343,7 +343,10 @@ export default {
       this.footData = []
       const titles = []
       this.obj = {}
-
+      if (!data || !Array.isArray(data)) {
+        store.commit('healthMonitor/SET_TABLE_LOADING', false)
+        return
+      }
       data.forEach((item, item_index) => {
         /* 设置表头 */
         if (!item_index) {
