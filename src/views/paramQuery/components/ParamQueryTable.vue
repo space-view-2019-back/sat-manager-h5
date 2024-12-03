@@ -29,6 +29,7 @@
     </div>
 
     <vxe-grid
+      v-bind="gridOptions"
       :key="tableKey"
       size="small"
       ref="paramDataTable"
@@ -83,7 +84,17 @@ export default {
         total: 0,
         current: 0
       },
-      canvasContext: null
+      canvasContext: null,
+      gridOptions: {
+        scrollY: {
+          enabled: true,
+          gt: 0,
+        },
+        scrollX: {
+          enabled: true,
+          gt: 0,
+        },
+      }
     }
   },
   mounted () {
