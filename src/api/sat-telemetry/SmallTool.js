@@ -9,19 +9,19 @@ export default {
    * @param pushByWebsocket   是否WebSocket推送
    * @param insertTime        插入时间（yyyy-MM-dd HH:mm:ss）
    */
-  queryFrameQualityData(data) {
+  queryFrameQualityData (data) {
     return axios.postJson(
-      `${globalVariable.baseUrl.satManager}/sat-telemetry/telemetryFrame/playBackByRemoteFile`,
+      `${globalVariable.baseUrl.satManager}/sat-telemetry-statistics/telemetryFrame/playBackByRemoteFile`,
       data
     )
   },
   /**
    *  @param file              文件流
    */
-  aitFrameExtract(data) {
+  aitFrameExtract (data) {
     return axios.postJson(
-      `${globalVariable.baseUrl.satManager}/sat-telemetry/telemetryFrame/aitFrameExtract`,
+      `${globalVariable.baseUrl.satManager}/sat-telemetry-statistics/telemetryFrame/aitFrameExtract`,
       data
     )
-  },
+  }
 }
