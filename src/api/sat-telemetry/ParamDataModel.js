@@ -12,7 +12,7 @@ export default {
    */
   query (satelliteId, paramIds, paramTypes, timeType, searchTimeRange) {
     return axios.postJson(
-      `${globalVariable.baseUrl.satManager}/sat-telemetry/paramData/query`,
+      `${globalVariable.baseUrl.satManager}/sat-telemetry-statistics/paramData/query`,
       {
         satelliteId,
         paramIds,
@@ -35,7 +35,7 @@ export default {
    */
   queryForTable (satelliteId, paramIds, paramTypes, timeType, searchTimeRange, showErrorSatelliteTimeData, showInstructionInfo, accurateSatelliteTime) {
     return axios.postJson(
-      `${globalVariable.baseUrl.satManager}/sat-telemetry/paramData/queryForTable`,
+      `${globalVariable.baseUrl.satManager}/sat-telemetry-statistics/paramData/queryForTable`,
       {
         satelliteId,
         paramIds,
@@ -59,7 +59,7 @@ export default {
    */
   queryForEcharts (satelliteId, paramIds, paramTypes, timeType, searchTimeRange, showErrorSatelliteTimeData) {
     return axios.postJson(
-      `${globalVariable.baseUrl.satManager}/sat-telemetry/paramData/queryForEcharts`,
+      `${globalVariable.baseUrl.satManager}/sat-telemetry-statistics/paramData/queryForEcharts`,
       {
         satelliteId,
         paramIds,
@@ -90,7 +90,7 @@ export default {
                  showInstructionInfo, showRawValue, showParamValue, showParamValueDetail, showInsertTime, showSatelliteTime,
                  showErrorSatelliteTimeData, accurateSatelliteTime) {
     return axios.postJson(
-      `${globalVariable.baseUrl.satManager}/sat-telemetry/paramData/exportToExcel`,
+      `${globalVariable.baseUrl.satManager}/sat-telemetry-statistics/paramData/exportToExcel`,
       {
         satelliteId,
         paramIds,
