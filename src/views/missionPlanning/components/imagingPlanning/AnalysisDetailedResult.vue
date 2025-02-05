@@ -66,9 +66,9 @@
       :row-class-name="markTask"
       :edit-config="{ trigger: 'click', mode: 'cell' }"
     >
-      <ux-table-column align="center" type="checkbox" width="35" />
-      <ux-table-column align="center" type="index" title="序号" width="35" />
-      <ux-table-column align="center" field="type" title="类型" width="65" />
+      <ux-table-column align="center" type="checkbox" width="35"/>
+      <ux-table-column align="center" type="index" title="序号" width="35"/>
+      <ux-table-column align="center" field="type" title="类型" width="65"/>
       <ux-table-column
         align="center"
         title="结果名称"
@@ -79,7 +79,7 @@
           {{ row.name }}
         </template>
         <template v-slot:edit="{ row }">
-          <el-input v-model="row.name" @change="onNameChange($event, row)" />
+          <el-input v-model="row.name" @change="onNameChange($event, row)"/>
         </template>
       </ux-table-column>
       <ux-table-column align="center" title="预计开始时间" width="120">
@@ -167,7 +167,7 @@
       </ux-table-column>
     </ux-grid>
 
-    <conflict-detail ref="conflictDetail" />
+    <conflict-detail ref="conflictDetail"/>
   </div>
 </template>
 
@@ -185,61 +185,63 @@ export default {
   name: 'AnalysisDetailedResult',
   components: {
     SelectTableHeader,
-    ConflictDetail,
+    ConflictDetail
   },
-  data() {
+  data () {
     return {
       table: {
         selectedNum: 0,
         height: 100,
-        currentRow: null, // 当前正在操作的row
+        currentRow: null // 当前正在操作的row
       },
       loading: {
         conflictLoading: false,
-        analysisLoadingMap: {},
-      },
+        analysisLoadingMap: {}
+      }
     }
   },
-  mounted() {
+  async mounted () {
     this.getTableHeight()
-    /* 默认全选数据 */
+    // 默认全选数据
     this.$refs.detailedTable.toggleAllSelection()
-    /* 检测圈次冲突 */
-    this.checkConflictBatch()
+    // 检测圈次冲突
+    await this.checkConflictBatch()
+    // 逐条结果设置默认的侧摆角
+    await this.setDefaultYawAngle()
   },
-  beforeDestroy() {
+  beforeDestroy () {
     this.clearVisibleAreas()
   },
   methods: {
-    onSelectionChange() {
+    onSelectionChange () {
       this.table.selectedNum = this.getSelectedData().length
       /* 选项变更时重绘可见区域 */
       this.repaintVisibleAreas()
     },
-    onCellMouseEnter(row) {
+    onCellMouseEnter (row) {
       row.visibleAreaLeafletIds?.forEach((leafletId) => {
         this.$EventBus.$emit('highlightLayer', leafletId, true)
       })
     },
-    onCellMouseLeave(row) {
+    onCellMouseLeave (row) {
       row.visibleAreaLeafletIds?.forEach((leafletId) => {
         this.$EventBus.$emit('highlightLayer', leafletId, false, {
           stroke: true,
           color: '#FF8F00',
-          opacity: 0.5,
+          opacity: 0.5
         })
       })
     },
-    getSelectedData() {
+    getSelectedData () {
       return this.$refs.detailedTable.getCheckboxRecords()
     },
-    removeResult(result) {
+    removeResult (result) {
       /* 用于修复u-table中数据删除后getCheckboxRecords()时被删除数据依旧还在的bug */
       this.$refs.detailedTable.toggleRowSelection([
         {
           row: result,
-          selected: false,
-        },
+          selected: false
+        }
       ])
 
       let cloneDetailedList = cloneDeep(this.detailedList)
@@ -256,11 +258,11 @@ export default {
       /* 数据变更后重绘可见区域图层 */
       this.onSelectionChange()
     },
-    removeResultBatch() {
+    removeResultBatch () {
       let selectedResults = this.getSelectedData()
       selectedResults.forEach((result) => this.removeResult(result))
     },
-    async saveResultBatch() {
+    async saveResultBatch () {
       let selectedResults = this.getSelectedData()
       if (!selectedResults.length) {
         this.$toastUtil.showErrorMessage('请选择待保存结果！')
@@ -286,10 +288,10 @@ export default {
       store.commit('imagingPlanning/SET_FINAL_LIST', selectedResults)
       this.$EventBus.$emit('changeCurrentStep', 1)
     },
-    stepBack() {
+    stepBack () {
       this.$EventBus.$emit('changeCurrentStep', -1)
     },
-    getTableHeight() {
+    getTableHeight () {
       this.$nextTick(() => {
         this.table.height =
           document.getElementsByClassName('analysis-detailed-result')[0].offsetHeight - 40
@@ -298,7 +300,7 @@ export default {
     /**
      * 清除目标可见区域图层
      */
-    clearVisibleAreas() {
+    clearVisibleAreas () {
       let detailedList = cloneDeep(this.detailedList)
       detailedList.forEach((result) => {
         result.visibleAreaLeafletIds?.forEach((leafletId) => {
@@ -311,7 +313,7 @@ export default {
     /**
      * 重绘目标可见区域图层
      */
-    repaintVisibleAreas() {
+    repaintVisibleAreas () {
       this.clearVisibleAreas()
       /* 过滤出需要绘制可见区域的数据 */
       let paintKeys = this.getSelectedData().map((e) => e.key)
@@ -321,7 +323,7 @@ export default {
     /**
      * 检测圈次冲突
      */
-    async checkConflictBatch() {
+    async checkConflictBatch () {
       this.loading.conflictLoading = true
       /* 等待一会儿，等待图层绘制完毕 */
       await this.$threadUtil.sleep(1000)
@@ -338,7 +340,7 @@ export default {
           type: 3,
           satellite: this.satellite.id,
           startTime: detailedResult.visibleDetail.startTime,
-          endTime: detailedResult.visibleDetail.endTime,
+          endTime: detailedResult.visibleDetail.endTime
         })
       })
 
@@ -357,7 +359,7 @@ export default {
       store.commit('imagingPlanning/SET_DETAILED_LIST', detailedList)
       this.loading.conflictLoading = false
     },
-    markTask(data) {
+    markTask (data) {
       let row = data.row
       if (row.isInvisible) {
         return 'invisible-task'
@@ -368,8 +370,16 @@ export default {
       }
       return ''
     },
-    showConflictDetail(row) {
+    showConflictDetail (row) {
       this.$refs.conflictDetail.openDialog(row.conflictResult)
+    },
+    async setDefaultYawAngle () {
+      this.detailedList.forEach(async row => {
+        let yawAngleRange = row.lateralSwingAngleRange.replace('[', '').replace(']', '').split(',')
+        let middleYawAngle = Math.ceil((parseFloat(yawAngleRange[0]) + parseFloat(yawAngleRange[1])) / 2)
+        row.yawAngle = middleYawAngle
+        await this.handleYawAngleChange(row)
+      })
     },
     /**
      * 对侧摆角变更处理函数做防抖处理
@@ -380,7 +390,7 @@ export default {
     /**
      * 侧摆角变更处理函数
      */
-    async handleYawAngleChange(row) {
+    async handleYawAngleChange (row) {
       const rowKey = row.key
       this.$set(this.loading.analysisLoadingMap, rowKey, true)
       let detailedList = cloneDeep(this.detailedList)
@@ -440,23 +450,23 @@ export default {
     /**
      * 结果名称变更触发事件
      */
-    onNameChange(newName, row) {
+    onNameChange (newName, row) {
       row.visibleAreaLeafletIds?.forEach((leafletId) => {
         this.$EventBus.$emit('changePopup', leafletId, newName)
       })
-    },
+    }
   },
   computed: {
     ...mapState({
       satellite: (state) => state.missionPlanning.satellite,
-      detailedList: (state) => state.imagingPlanning.detailedList,
+      detailedList: (state) => state.imagingPlanning.detailedList
     }),
-    getRowKey() {
+    getRowKey () {
       return function (row) {
         return row.key
       }
-    },
-  },
+    }
+  }
 }
 </script>
 
