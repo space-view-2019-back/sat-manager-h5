@@ -146,7 +146,8 @@ select {
 }
 
 /* 默认显示所有vxe-table的滚动条 */
-.vxe-table--body-wrapper {
+.vxe-table--body-wrapper,
+.vxe-table--scroll-x-handle {
   scrollbar-width: auto !important;
   &::-webkit-scrollbar {
     width: 10px !important;

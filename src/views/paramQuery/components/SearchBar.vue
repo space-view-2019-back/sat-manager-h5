@@ -62,6 +62,7 @@
             <el-option :key="3" label="延时(随路+测控)" :value="2" />
             <el-option :key="4" label="实时(CAN)" :value="3" />
             <el-option :key="5" label="数传(除CAN)" :value="7" />
+            <el-option :key="6" label="北斗短报文(实时)" :value="8" />
           </el-select>
         </el-form-item>
 

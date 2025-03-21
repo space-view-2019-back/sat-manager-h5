@@ -384,7 +384,7 @@ export default {
     },
     getTableHeight () {
       let routerViewContainer = this.innerHeight
-      return routerViewContainer - (250 + this.defaultPageHeight)
+      return routerViewContainer - (280 + this.defaultPageHeight)
     }
   },
   watch: {
