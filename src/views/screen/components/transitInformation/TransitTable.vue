@@ -376,6 +376,13 @@ export default {
       border-color: #5d5d5d;
     }
   }
+  :deep(.vxe-table--render-wrapper) {
+    background-color: transparent !important;
+    .vxe-table--main-wrapper {
+      background-color: transparent !important;
+    }
+  }
+
   :deep(.vxe-table--body-wrapper) {
     background-color: transparent;
     .vxe-table--body {
