@@ -2,6 +2,29 @@
   <div class="main-container">
     <!-- 指令搜索框 -->
     <div class="search-container">
+      <div class="frequency-band" v-if="satellite?.constellation == '微厘星座'">
+        <p>频段选择</p>
+        <el-select
+          v-model="frequencyBand"
+          placeholder="请选择"
+          size="small"
+          style="width: 110px; margin-right: 30px"
+          clearable
+        >
+          <el-option
+            v-for="(item, index) in [
+              { label: '全部', value: '' },
+              { label: 'S频道', value: '01' },
+              { label: 'X频道', value: '06' },
+            ]"
+            :key="index"
+            :label="item.label"
+            :value="item.value"
+          >
+          </el-option>
+        </el-select>
+      </div>
+
       <p>参数查询</p>
       <el-select
         size="small"
@@ -150,6 +173,7 @@ import globalFunction from 'utils/globalFunction'
 import UserModel from 'api/sat-basic/UserModel'
 import heightMinix from 'utils/heightMinix'
 import ParamDataModel from 'api/sat-telemetry/ParamDataModel'
+import SatTelemetryConsumer from 'api/sat-telemetry-consumer'
 
 export default {
   mixins: [heightMinix],
@@ -196,6 +220,8 @@ export default {
         },
         currentRow: null,
       },
+      /* 频段选择 */
+      frequencyBand: '',
       /* table初始值备份 */
       tableDataBackup: [],
     }
@@ -686,6 +712,30 @@ export default {
       this.$emit('viewChartTab', viewItem)
       this.curve.isVisible = false
     },
+    // 更新微厘数推送渠道
+    async updateAlnesPushChannel() {
+      const res = await SatTelemetryConsumer.updateAlnesPushChannel({
+        pushChannel: this.frequencyBand,
+        satelliteId: this.satellite.id,
+      })
+      if (res.data.status) {
+        this.$message.success('更新成功')
+      } else {
+        this.$message.error('更新失败')
+      }
+    },
+  },
+  watch: {
+    frequencyBand() {
+      this.updateAlnesPushChannel()
+    },
+    satellite() {
+      clearTimeout(this.timer)
+      this.timer = setTimeout(() => {
+        this.$set(this, 'frequencyBand', this.satellite.pushChannel || '')
+        this.updateAlnesPushChannel()
+      }, 300)
+    },
   },
 }
 </script>
@@ -723,6 +773,26 @@ export default {
       :deep(input) {
         border-top-right-radius: 0;
         border-bottom-right-radius: 0;
+      }
+    }
+
+    .frequency-band .el-select {
+      :deep(input) {
+        border-top-right-radius: 0.25rem;
+        border-bottom-right-radius: 0.25rem;
+      }
+    }
+
+    .frequency-band {
+      display: flex;
+      align-items: center;
+
+      & > p {
+        width: 60px;
+        padding-right: 5px;
+        font-size: 13px;
+        font-weight: bold;
+        color: #515a6e;
       }
     }
   }
