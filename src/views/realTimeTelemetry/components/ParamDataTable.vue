@@ -221,7 +221,7 @@ export default {
         currentRow: null,
       },
       /* 频段选择 */
-      frequencyBand: '',
+      frequencyBand: '-1',
       /* table初始值备份 */
       tableDataBackup: [],
     }
@@ -254,6 +254,7 @@ export default {
     },
   },
   mounted() {
+    this.setFrequencyBand()
     this.initParamTableData()
     this.buildParamIdParamMap()
     this.updateTableData()
@@ -714,27 +715,65 @@ export default {
     },
     // 更新微厘数推送渠道
     async updateAlnesPushChannel() {
-      const res = await SatTelemetryConsumer.updateAlnesPushChannel({
+      await SatTelemetryConsumer.updateAlnesPushChannel({
         pushChannel: this.frequencyBand,
         satelliteId: this.satellite.id,
       })
-      if (res.data.status) {
-        this.$message.success('更新成功')
-      } else {
-        this.$message.error('更新失败')
-      }
+    },
+    setFrequencyBand() {
+      clearTimeout(this.timer)
+      this.timer = setTimeout(() => {
+        const localFrequencyBand = localStorage.getItem('frequencyBand')
+        // 优先使用内存的参数
+        if (localFrequencyBand) {
+          const localData = JSON.parse(localFrequencyBand)
+
+          if (Object.keys(localData)?.includes(this.satellite?.id)) {
+            // 判断参数是否一致
+            if (localData[this.satellite?.id] == this.frequencyBand) {
+              this.updateAlnesPushChannel()
+            }
+            this.$set(this, 'frequencyBand', localData[this.satellite?.id] || '')
+          } else {
+            // 判断参数是否一致
+            if (this.satellite.pushChannel == this.frequencyBand) {
+              this.updateAlnesPushChannel()
+            }
+            this.$set(this, 'frequencyBand', this.satellite.pushChannel || '')
+          }
+          return
+        }
+        // 使用卫星自带的参数
+        // 判断参数是否一致
+        if (this.satellite.pushChannel == this.frequencyBand) {
+          this.updateAlnesPushChannel()
+        }
+        this.$set(this, 'frequencyBand', this.satellite.pushChannel || '')
+      }, 300)
     },
   },
   watch: {
     frequencyBand() {
+      const localFrequencyBand = localStorage.getItem('frequencyBand')
+      if (localFrequencyBand) {
+        if (this.satellite?.id) {
+          const localData = JSON.parse(localFrequencyBand)
+          localData[this.satellite.id] = this.frequencyBand
+          localStorage.setItem('frequencyBand', JSON.stringify(localData))
+        }
+      } else {
+        localStorage.setItem(
+          'frequencyBand',
+          JSON.stringify({
+            [this.satellite.id]: this.frequencyBand,
+          })
+        )
+      }
+
       this.updateAlnesPushChannel()
     },
     satellite() {
-      clearTimeout(this.timer)
-      this.timer = setTimeout(() => {
-        this.$set(this, 'frequencyBand', this.satellite.pushChannel || '')
-        this.updateAlnesPushChannel()
-      }, 300)
+      this.setFrequencyBand()
     },
   },
 }
