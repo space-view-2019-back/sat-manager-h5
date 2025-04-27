@@ -12,6 +12,7 @@
           placeholder="请选择"
           size="small"
           style="width: 110px; margin-right: 30px"
+          :disabled="!updateFrequencyBand"
           clearable
           @change="updateAlnesPushChannel"
         >
@@ -181,7 +182,13 @@ import SatTelemetryConsumer from 'api/sat-telemetry-consumer'
 
 export default {
   mixins: [heightMinix],
-  props: ['currentPackageName', 'tableId', 'defaultPageHeight', 'frequencyBand'],
+  props: [
+    'currentPackageName',
+    'tableId',
+    'defaultPageHeight',
+    'frequencyBand',
+    'updateFrequencyBand',
+  ],
   data() {
     return {
       loading: false,
@@ -718,6 +725,7 @@ export default {
     },
     // 更新微厘数推送渠道
     async updateAlnesPushChannel() {
+      if (!this.updateFrequencyBand) return
       const res = await SatTelemetryConsumer.updateAlnesPushChannel({
         pushChannel: this.frequencyBandValue,
         satelliteId: this.satellite.id,

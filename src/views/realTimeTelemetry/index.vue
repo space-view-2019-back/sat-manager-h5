@@ -38,6 +38,7 @@
                 :table-id="id"
                 :default-page-height="pageHeight"
                 :frequency-band="frequencyBand"
+                :update-frequency-band="updateFrequencyBand"
                 class="table-container"
                 @sendWSMessage="sendWSMessage"
                 @viewChartTab="viewChartTab"
@@ -52,6 +53,7 @@
             v-else
             @setCrossPkgParam="setCrossPkgParam"
             :frequency-band="frequencyBand"
+            :update-frequency-band="false"
             class="table-container"
           />
         </template>
@@ -148,6 +150,7 @@ export default {
       tableId: '',
       pageHeight: 0,
       frequencyBand: '-1',
+      updateFrequencyBand: false,
     }
   },
   watch: {
@@ -201,7 +204,10 @@ export default {
     async getFrequencyBand() {
       if (this.satellite?.constellation != '微厘星座') return
       const res = await SatTelemetryConsumer.getAlnesPushChannel(this.satellite.id)
-      this.$set(this, 'frequencyBand', res.data.info || '')
+      if (res.data.status) {
+        this.$set(this, 'frequencyBand', res.data.info?.pushChannel || '')
+        this.$set(this, 'updateFrequencyBand', res.data.info?.update || false)
+      }
     },
     /**
      * 设置跨包查询参数
@@ -276,6 +282,7 @@ export default {
       store.commit('realTimeDisplay/SET_PAGE_CHART_TABS', tabs)
     },
     onTabChange(tab) {
+      this.getFrequencyBand()
       if (this.pkgArr[tab.index].type && this.pkgArr[tab.index].type === 'crossPkg') {
         this.tableValue = tab.name
         this.tableId = tab.name
