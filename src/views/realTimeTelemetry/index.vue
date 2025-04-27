@@ -2,7 +2,6 @@
   <div>
     <!-- 星座遥测包选择头 -->
     <page-header @onPageHeaderHeightChange="onPageHeaderHeightChange" />
-
     <div
       v-if="satellite"
       :class="{ 'is-open': isOpen, 'table-close': tableIsOpen }"
@@ -38,10 +37,12 @@
                 :current-package-name="packageName"
                 :table-id="id"
                 :default-page-height="pageHeight"
+                :frequency-band="frequencyBand"
                 class="table-container"
                 @sendWSMessage="sendWSMessage"
                 @viewChartTab="viewChartTab"
                 @setCrossPkgParam="setCrossPkgParam"
+                @updateAlnesPushChannel="getFrequencyBand"
                 :style="checkStyle"
               />
             </template>
@@ -50,6 +51,7 @@
           <param-data-table
             v-else
             @setCrossPkgParam="setCrossPkgParam"
+            :frequency-band="frequencyBand"
             class="table-container"
           />
         </template>
@@ -120,6 +122,7 @@ import PackageTabs from './components/PackageTabs'
 import ParamDataTable from './components/ParamDataTable'
 import GridChart from './components/GridChart'
 import WebSocket from 'components/WebSocket'
+import SatTelemetryConsumer from 'api/sat-telemetry-consumer'
 
 export default {
   components: {
@@ -144,6 +147,7 @@ export default {
       tableValue: '1',
       tableId: '',
       pageHeight: 0,
+      frequencyBand: '-1',
     }
   },
   watch: {
@@ -160,8 +164,12 @@ export default {
     pageNameChartTabs(newData) {
       if (newData.length > 0) this.chartValue = newData[0]?.name.toString()
     },
+    satellite() {
+      this.getFrequencyBand()
+    },
   },
   mounted() {
+    this.getFrequencyBand()
     this.$EventBus.$on('changeWssData', async () => {
       this.$refs['paramDataTable' + this.tableId]?.changeWSSubscribedParam()
     })
@@ -189,6 +197,12 @@ export default {
     this.$EventBus.$off('changeTab')
   },
   methods: {
+    // 获取微厘数推送渠道
+    async getFrequencyBand() {
+      if (this.satellite?.constellation != '微厘星座') return
+      const res = await SatTelemetryConsumer.getAlnesPushChannel(this.satellite.id)
+      this.$set(this, 'frequencyBand', res.data.info || '')
+    },
     /**
      * 设置跨包查询参数
      */

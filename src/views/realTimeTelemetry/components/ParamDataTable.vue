@@ -2,14 +2,18 @@
   <div class="main-container">
     <!-- 指令搜索框 -->
     <div class="search-container">
-      <div class="frequency-band" v-if="satellite?.constellation == '微厘星座'">
+      <div
+        class="frequency-band"
+        v-if="satellite?.constellation == '微厘星座' && frequencyBandValue !== '-1'"
+      >
         <p>频段选择</p>
         <el-select
-          v-model="frequencyBand"
+          v-model="frequencyBandValue"
           placeholder="请选择"
           size="small"
           style="width: 110px; margin-right: 30px"
           clearable
+          @change="updateAlnesPushChannel"
         >
           <el-option
             v-for="(item, index) in [
@@ -177,7 +181,7 @@ import SatTelemetryConsumer from 'api/sat-telemetry-consumer'
 
 export default {
   mixins: [heightMinix],
-  props: ['currentPackageName', 'tableId', 'defaultPageHeight'],
+  props: ['currentPackageName', 'tableId', 'defaultPageHeight', 'frequencyBand'],
   data() {
     return {
       loading: false,
@@ -221,7 +225,7 @@ export default {
         currentRow: null,
       },
       /* 频段选择 */
-      frequencyBand: '-1',
+      frequencyBandValue: this.frequencyBand,
       /* table初始值备份 */
       tableDataBackup: [],
     }
@@ -254,7 +258,6 @@ export default {
     },
   },
   mounted() {
-    this.setFrequencyBand()
     this.initParamTableData()
     this.buildParamIdParamMap()
     this.updateTableData()
@@ -715,65 +718,28 @@ export default {
     },
     // 更新微厘数推送渠道
     async updateAlnesPushChannel() {
-      await SatTelemetryConsumer.updateAlnesPushChannel({
-        pushChannel: this.frequencyBand,
+      const res = await SatTelemetryConsumer.updateAlnesPushChannel({
+        pushChannel: this.frequencyBandValue,
         satelliteId: this.satellite.id,
       })
-    },
-    setFrequencyBand() {
-      clearTimeout(this.timer)
-      this.timer = setTimeout(() => {
-        const localFrequencyBand = localStorage.getItem('frequencyBand')
-        // 优先使用内存的参数
-        if (localFrequencyBand) {
-          const localData = JSON.parse(localFrequencyBand)
-
-          if (Object.keys(localData)?.includes(this.satellite?.id)) {
-            // 判断参数是否一致
-            if (localData[this.satellite?.id] == this.frequencyBand) {
-              this.updateAlnesPushChannel()
-            }
-            this.$set(this, 'frequencyBand', localData[this.satellite?.id] || '')
-          } else {
-            // 判断参数是否一致
-            if (this.satellite.pushChannel == this.frequencyBand) {
-              this.updateAlnesPushChannel()
-            }
-            this.$set(this, 'frequencyBand', this.satellite.pushChannel || '')
-          }
-          return
-        }
-        // 使用卫星自带的参数
-        // 判断参数是否一致
-        if (this.satellite.pushChannel == this.frequencyBand) {
-          this.updateAlnesPushChannel()
-        }
-        this.$set(this, 'frequencyBand', this.satellite.pushChannel || '')
-      }, 300)
+      if (res.data.status) {
+        this.$message.success('更新成功')
+      }
     },
   },
   watch: {
-    frequencyBand() {
-      const localFrequencyBand = localStorage.getItem('frequencyBand')
-      if (localFrequencyBand) {
-        if (this.satellite?.id) {
-          const localData = JSON.parse(localFrequencyBand)
-          localData[this.satellite.id] = this.frequencyBand
-          localStorage.setItem('frequencyBand', JSON.stringify(localData))
+    frequencyBandValue() {
+      if (this.tableId) {
+        if (this.frequencyBandValue != this.frequencyBand) {
+          this.$emit('updateAlnesPushChannel')
         }
-      } else {
-        localStorage.setItem(
-          'frequencyBand',
-          JSON.stringify({
-            [this.satellite.id]: this.frequencyBand,
-          })
-        )
       }
-
-      this.updateAlnesPushChannel()
     },
-    satellite() {
-      this.setFrequencyBand()
+    frequencyBand: {
+      handler() {
+        this.$set(this, 'frequencyBandValue', this.frequencyBand)
+      },
+      immediate: true,
     },
   },
 }
