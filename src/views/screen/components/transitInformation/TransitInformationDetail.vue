@@ -285,6 +285,9 @@ export default {
       }
       :deep(.vxe-table--render-wrapper) {
         background-color: transparent !important;
+        .vxe-table--layout-wrapper {
+          background-color: transparent !important;
+        }
         .vxe-table--main-wrapper {
           background-color: transparent !important;
         }
@@ -296,7 +299,6 @@ export default {
           .vxe-body--row {
             font-size: 12px;
             color: #fff;
-            font-family: 'Microsoft YaHei';
             background-color: transparent !important;
           }
         }

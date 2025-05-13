@@ -35,6 +35,10 @@
       @getRobotDetail="getRobotDetail"
       @sonEvent="sonEvent"
     />
+    <TleDetailsDialog ref="tleDetailsDialogRef" />
+    <MeanOrbitList ref="meanOrbitListRef" :satelliteCascader="satelliteCascader" />
+    <MeanOrbitChart ref="meanOrbitChartRef" />
+    <RelativeRelation ref="relativeRelationRef" :satelliteCascader="satelliteCascader" />
   </div>
 </template>
 
@@ -48,7 +52,10 @@ import satelliteModel from 'api/sat-basic/SatelliteModel'
 import StationModel from 'api/sat-basic/StationModel'
 import { cloneDeep } from 'lodash'
 import monitor from 'api/sat-basic/monitor'
-
+import TleDetailsDialog from './components/TleDetailsDialog'
+import MeanOrbitList from './components/MeanOrbitList'
+import MeanOrbitChart from './components/MeanOrbitChart'
+import RelativeRelation from './components/RelativeRelation'
 let vm
 export default {
   name: 'index',
@@ -57,6 +64,10 @@ export default {
     SatelliteTable,
     ConditionBar,
     AddOrEditSatellite,
+    TleDetailsDialog,
+    MeanOrbitList,
+    MeanOrbitChart,
+    RelativeRelation,
   },
   created() {
     vm = this
@@ -127,6 +138,7 @@ export default {
       option: true,
       isLoading: false,
       tableData: [],
+      satelliteCascader: [],
       // 当前选中了几项
       checkNum: 0,
       // 地面站列表
@@ -158,6 +170,14 @@ export default {
         // 获取选中的机器人
         satelliteAsRobot: 'satelliteAsRobotFun',
         getRobot: 'getRobotDetail',
+        // 查看TLE
+        TLE: 'getTLEDetail',
+        // 平根轨道列表
+        meanOrbitList: 'getMeanOrbitList',
+        // 平根轨道图
+        OrbitChart: 'getOrbitChart',
+        // 星间相对关系图
+        relativeRelation: 'getRelativeRelation',
       },
       // 选中卫星ID
       satelliteIds: '',
@@ -174,7 +194,8 @@ export default {
         cnName: '', // 名称根据前端过滤，这里写死
       })
       if (res.data.status) {
-        vm.tableData = this.processTableData(res.data.info)
+        vm.tableData = await this.processTableData(res.data.info)
+        vm.satelliteCascader = this.processCascader(vm.tableData)
         vm.$refs.satelliteTableRef.$refs.satelliteTable.reloadData(
           vm.filterTableByCnname(vm.tableData, params?.cnName)
         )
@@ -184,7 +205,11 @@ export default {
       }
       vm.isLoading = false
     },
-    processTableData(tableData) {
+    async processTableData(tableData) {
+      if (this.options.length === 0) {
+        await this.$threadUtil.sleep(200)
+        return this.processTableData(tableData)
+      }
       tableData.forEach((e) => {
         if (e.launchTime) {
           const now = new Date() // 获取当前时间
@@ -192,8 +217,30 @@ export default {
           const formattedYearDiff = (now - targetDate) / (1000 * 60 * 60 * 24 * 365.25)
           e.onOrbitDuration = formattedYearDiff.toFixed(2)
         }
+        e.constellationName = this.options.find(
+          (v) => v.id === e.constellationId
+        ).constellationName
       })
       return tableData
+    },
+    processCascader(tableData) {
+      const cascader = []
+      tableData.forEach((e) => {
+        const constellation = cascader.find((v) => v.value === e.constellationId)
+        if (!constellation) {
+          cascader.push({
+            value: e.constellationId,
+            label: e.constellationName,
+            children: [],
+          })
+        } else {
+          constellation.children.push({
+            value: e.id,
+            label: e.cnName,
+          })
+        }
+      })
+      return cascader
     },
     /**
      * 通过卫星名前端过滤表格
@@ -237,6 +284,7 @@ export default {
       this.checkNum = index
     },
     getSatelliteDetail(params) {
+      console.log('卫星详情', params)
       vm.form = cloneDeep(params)
       vm.robotData = []
       vm.option = false
@@ -262,6 +310,18 @@ export default {
           // vm.isVisible = true
           vm.isLoading = false
         })
+    },
+    getTLEDetail(params) {
+      vm.$refs.tleDetailsDialogRef.openDialog(params.id)
+    },
+    getMeanOrbitList() {
+      vm.$refs.meanOrbitListRef.openDialog()
+    },
+    getOrbitChart(params) {
+      vm.$refs.meanOrbitChartRef.openDialog(params.id)
+    },
+    getRelativeRelation() {
+      vm.$refs.relativeRelationRef.openDialog()
     },
     satelliteAsRobotFun(params = []) {
       vm.robotIdList = params

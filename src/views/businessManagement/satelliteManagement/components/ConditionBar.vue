@@ -30,6 +30,16 @@
       </div>
     </div>
     <div class="condition-bar-right">
+      <el-button type="primary" size="small" @click="$emit('sonEvent', 'meanOrbitList')">
+        平根轨道列表
+      </el-button>
+      <el-button
+        type="primary"
+        size="small"
+        @click="$emit('sonEvent', 'relativeRelation')"
+      >
+        星间相对关系图
+      </el-button>
       <el-button
         disabled
         size="small"

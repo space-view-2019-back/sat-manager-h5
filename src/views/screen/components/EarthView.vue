@@ -30,13 +30,13 @@
         ></vc-provider-imagery-tianditu>
       </vc-layer-imagery> -->
       <!-- wms地图 -->
-      <vc-layer-imagery>
+      <!-- <vc-layer-imagery>
         <vc-provider-imagery-wms
           :url="worldUrl"
           layers="foshan:shijieditu"
           :enablePickFeatures="false"
         ></vc-provider-imagery-wms>
-      </vc-layer-imagery>
+      </vc-layer-imagery> -->
       <!--加载czml轨道 -->
       <vc-datasource-czml
         :czml="czml"
