@@ -16,9 +16,25 @@
           :props="cascaderProps"
           collapse-tags
           clearable
+          filterable
           style="width: 320px"
         ></el-cascader>
       </div>
+      <!-- <div class="put-item" v-if="chart7Data.length">
+        <span class="put-title">时间信息：</span>
+        <div class="time-info">
+          <el-descriptions :column="4" :colon="false">
+            <el-descriptions-item
+              v-for="item in chart7Data"
+              :key="item.id"
+              :label="item.sat"
+            >
+              : {{ item.key1 }}
+            </el-descriptions-item>
+          </el-descriptions>
+        </div>
+      </div> -->
+
       <div class="condition-bar-right">
         <el-button
           type="primary"
@@ -80,6 +96,7 @@ export default {
       chart4Data: [],
       chart5Data: [],
       chart6Data: [],
+      // chart7Data: [],
     }
   },
   methods: {
@@ -109,6 +126,7 @@ export default {
           this.chart4Data = data.info['4']
           this.chart5Data = data.info['5']
           this.chart6Data = data.info['6']
+          // this.chart7Data = data.info['7']
         }
       } finally {
         this.loading = false
@@ -121,6 +139,7 @@ export default {
       this.chart4Data = []
       this.chart5Data = []
       this.chart6Data = []
+      // this.chart7Data = []
     },
   },
 }
@@ -129,10 +148,11 @@ export default {
 <style lang="scss" scoped>
 :deep(.el-dialog) {
   .el-dialog__body {
-    height: calc(100vh - 200px);
+    height: calc(100vh - 160px);
+    padding: 16px;
     overflow: hidden;
     .condition-bar {
-      height: 48px;
+      height: 98px;
       display: flex;
       align-items: center;
 
@@ -143,19 +163,34 @@ export default {
       }
     }
     .put-item {
+      display: flex;
+      align-items: center;
       margin-right: 10px;
       .put-title {
         margin-right: 10px;
       }
     }
     .dialog__body-relative-relation-container {
-      height: calc(100% - 48px);
-      overflow-y: auto;
+      height: calc(100% - 98px);
+      // overflow-y: auto;
       // grid布局，两行三列
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       grid-template-rows: repeat(2, 1fr);
       gap: 10px;
+    }
+    .time-info {
+      height: 68px;
+      width: 800px;
+      overflow: auto;
+      border: 1px solid #e6e6e6;
+      border-radius: 8px;
+      padding: 4px 8px;
+    }
+  }
+  .el-descriptions {
+    .el-descriptions-item__cell {
+      padding-bottom: 4px !important;
     }
   }
 }

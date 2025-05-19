@@ -14,6 +14,8 @@ export default {
   data() {
     return {
       chart: null,
+      rightLegendPageIndex: 0, // 右侧图例当前页码
+      rightLegendPageSize: 12, // 每页显示的图例数量
     }
   },
   watch: {
@@ -101,8 +103,6 @@ export default {
         grid: {
           top: 60,
           bottom: 60,
-          left: 100,
-          right: 100,
         },
         legend: legendPosition,
         polar: {
@@ -173,17 +173,27 @@ export default {
     // 新增方法：根据图例数量决定图例位置
     getLegendPosition(legendCount) {
       // 左侧最多能容纳的图例数量，可以根据实际情况调整
-      const leftMaxLegendCount = 18
+      const leftMaxLegendCount = 12
 
       if (legendCount <= leftMaxLegendCount) {
         // 图例数量较少，放在左侧
         return {
+          data: this.chart1Data.slice(0, legendCount).map((item) => item.sat),
           left: 0,
           top: 'middle',
+          orient: 'vertical',
         }
       } else {
         // 图例数量较多，需要放在左右两侧
-        return [
+        const rightLegendTotal = this.chart1Data.slice(leftMaxLegendCount).length
+        const startIndex =
+          leftMaxLegendCount + this.rightLegendPageIndex * this.rightLegendPageSize
+        const endIndex = Math.min(
+          startIndex + this.rightLegendPageSize,
+          this.chart1Data.length
+        )
+
+        const result = [
           // 左侧图例
           {
             data: this.chart1Data.slice(0, leftMaxLegendCount).map((item) => item.sat),
@@ -193,12 +203,87 @@ export default {
           },
           // 右侧图例
           {
-            data: this.chart1Data.slice(leftMaxLegendCount).map((item) => item.sat),
+            data: this.chart1Data.slice(startIndex, endIndex).map((item) => item.sat),
             right: 0,
             top: 'middle',
             orient: 'vertical',
           },
         ]
+
+        // 添加翻页按钮（如果右侧图例超过一页）
+        if (rightLegendTotal > this.rightLegendPageSize) {
+          // 添加翻页控制按钮
+          this.$nextTick(() => {
+            this.addPaginationButtons(rightLegendTotal)
+          })
+        }
+
+        return result
+      }
+    },
+
+    // 添加翻页按钮方法
+    addPaginationButtons(rightLegendTotal) {
+      // 移除可能已存在的翻页按钮
+      const existingButtons = document.querySelectorAll('.legend-pagination-btn')
+      existingButtons.forEach((btn) => btn.remove())
+
+      const totalPages = Math.ceil(rightLegendTotal / this.rightLegendPageSize)
+
+      // 创建翻页控制容器
+      const paginationContainer = document.createElement('div')
+      paginationContainer.className = 'legend-pagination-container'
+      paginationContainer.style.cssText =
+        'position:absolute; right:0; bottom:10px; display:flex; align-items:center; justify-content:center; width:80px; z-index:100;'
+
+      // 创建上一页按钮
+      const prevBtn = document.createElement('div')
+      prevBtn.className = 'legend-pagination-btn prev-btn'
+      prevBtn.innerHTML = '◀'
+      prevBtn.style.cssText = 'cursor:pointer; margin:0 5px; font-size:14px;'
+      prevBtn.onclick = () => {
+        if (this.rightLegendPageIndex > 0) {
+          this.rightLegendPageIndex--
+          this.initChart()
+        }
+      }
+
+      // 创建页码信息
+      const pageInfo = document.createElement('div')
+      pageInfo.className = 'legend-pagination-btn page-info'
+      pageInfo.innerHTML = `${this.rightLegendPageIndex + 1}/${totalPages}`
+      pageInfo.style.cssText = 'margin:0 5px; font-size:12px;'
+
+      // 创建下一页按钮
+      const nextBtn = document.createElement('div')
+      nextBtn.className = 'legend-pagination-btn next-btn'
+      nextBtn.innerHTML = '▶'
+      nextBtn.style.cssText = 'cursor:pointer; margin:0 5px; font-size:14px;'
+      nextBtn.onclick = () => {
+        if (this.rightLegendPageIndex < totalPages - 1) {
+          this.rightLegendPageIndex++
+          this.initChart()
+        }
+      }
+
+      // 添加按钮到容器
+      paginationContainer.appendChild(prevBtn)
+      paginationContainer.appendChild(pageInfo)
+      paginationContainer.appendChild(nextBtn)
+
+      // 添加容器到图表容器
+      this.$refs.chartContainer.appendChild(paginationContainer)
+
+      // 如果是第一页，禁用上一页按钮
+      if (this.rightLegendPageIndex === 0) {
+        prevBtn.style.opacity = '0.5'
+        prevBtn.style.cursor = 'default'
+      }
+
+      // 如果是最后一页，禁用下一页按钮
+      if (this.rightLegendPageIndex === totalPages - 1) {
+        nextBtn.style.opacity = '0.5'
+        nextBtn.style.cursor = 'default'
       }
     },
   },
@@ -207,7 +292,7 @@ export default {
 
 <style lang="scss" scoped>
 .relative-relation-chart1 {
-  width: 100%;
+  width: 95%;
   height: 100%;
   background-color: #fff;
 }

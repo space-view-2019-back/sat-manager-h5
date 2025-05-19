@@ -36,6 +36,7 @@
       @sonEvent="sonEvent"
     />
     <TleDetailsDialog ref="tleDetailsDialogRef" />
+    <RaanConfigList ref="raanConfigListRef" :satelliteCascader="satelliteCascader" />
     <MeanOrbitList ref="meanOrbitListRef" :satelliteCascader="satelliteCascader" />
     <MeanOrbitChart ref="meanOrbitChartRef" />
     <RelativeRelation ref="relativeRelationRef" :satelliteCascader="satelliteCascader" />
@@ -56,6 +57,7 @@ import TleDetailsDialog from './components/TleDetailsDialog'
 import MeanOrbitList from './components/MeanOrbitList'
 import MeanOrbitChart from './components/MeanOrbitChart'
 import RelativeRelation from './components/RelativeRelation'
+import RaanConfigList from './components/RaanConfigList'
 let vm
 export default {
   name: 'index',
@@ -65,6 +67,7 @@ export default {
     ConditionBar,
     AddOrEditSatellite,
     TleDetailsDialog,
+    RaanConfigList,
     MeanOrbitList,
     MeanOrbitChart,
     RelativeRelation,
@@ -178,6 +181,8 @@ export default {
         OrbitChart: 'getOrbitChart',
         // 星间相对关系图
         relativeRelation: 'getRelativeRelation',
+        // 卫星构型配置列表
+        raanConfigList: 'getRaanConfigList',
       },
       // 选中卫星ID
       satelliteIds: '',
@@ -195,7 +200,9 @@ export default {
       })
       if (res.data.status) {
         vm.tableData = await this.processTableData(res.data.info)
-        vm.satelliteCascader = this.processCascader(vm.tableData)
+        if (!params?.constellationId) {
+          vm.satelliteCascader = this.processCascader(res.data.info)
+        }
         vm.$refs.satelliteTableRef.$refs.satelliteTable.reloadData(
           vm.filterTableByCnname(vm.tableData, params?.cnName)
         )
@@ -237,6 +244,14 @@ export default {
           constellation.children.push({
             value: e.id,
             label: e.cnName,
+          })
+        }
+      })
+      cascader.forEach((e) => {
+        if (e.children) {
+          // 对e.children的元素进行排序
+          e.children.sort((a, b) => {
+            return a.label.localeCompare(b.label)
           })
         }
       })
@@ -322,6 +337,9 @@ export default {
     },
     getRelativeRelation() {
       vm.$refs.relativeRelationRef.openDialog()
+    },
+    getRaanConfigList() {
+      vm.$refs.raanConfigListRef.openDialog()
     },
     satelliteAsRobotFun(params = []) {
       vm.robotIdList = params

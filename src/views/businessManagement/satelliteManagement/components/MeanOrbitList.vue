@@ -16,19 +16,22 @@
           :props="cascaderProps"
           collapse-tags
           clearable
+          filterable
           style="width: 320px"
         ></el-cascader>
       </div>
       <div class="put-item">
         <span class="put-title">时间范围：</span>
         <el-date-picker
+          popper-class="date-picker-popper-no-minutes"
           v-model="dateRange"
           type="datetimerange"
           :picker-options="pickerOptions"
           range-separator="至"
           start-placeholder="开始日期"
           end-placeholder="结束日期"
-          value-format="yyyy-MM-dd HH:mm:ss"
+          value-format="yyyy-MM-dd HH"
+          format="yyyy-MM-dd HH"
           align="left"
           :clearable="false"
         >
@@ -151,27 +154,21 @@
           min-width="140"
         ></vxe-column>
         <vxe-column
-          field="latitudeDriftRate"
+          field="argLatDriftRate"
           title="纬度辐角变率(deg/s)"
           min-width="110"
         ></vxe-column>
         <vxe-column
-          field="relativePhase"
-          title="相对相位(deg)"
-          min-width="130"
+          field="relativeArgLat"
+          title="相对相位偏差 (deg)"
+          min-width="110"
         ></vxe-column>
         <vxe-column
           field="relativeRaan"
-          title="相对RAAN(deg)"
-          min-width="130"
+          title="相对RAAN偏差 (deg)"
+          min-width="120"
         ></vxe-column>
-        <vxe-column title="是否超差" min-width="80">
-          <template #default="{ row }">
-            <el-tag :type="row.outOfBounds ? 'danger' : 'success'">{{
-              row.outOfBounds ? '是' : '否'
-            }}</el-tag>
-          </template>
-        </vxe-column>
+        <vxe-column title="是否超差" field="outOfBoundsLabel" min-width="80"></vxe-column>
         <vxe-column field="createAt" title="创建时间" min-width="160"></vxe-column>
         <vxe-column field="updateAt" title="更新时间" min-width="160"></vxe-column>
       </vxe-table>
@@ -253,8 +250,8 @@ export default {
       start.setTime(start.getTime() - 3600 * 1000 * 24 * 15)
       const end = new Date()
       this.dateRange = [
-        this.$dateUtil.formatByDefault(start),
-        this.$dateUtil.formatByDefault(end),
+        this.$dateUtil.format(start, 'yyyy-MM-dd HH'),
+        this.$dateUtil.format(end, 'yyyy-MM-dd HH'),
       ]
     },
     handleClose(done) {
@@ -287,14 +284,15 @@ export default {
       }
       this.loading = true
       const satelliteIdList = this.satelliteIds.map((e) => e[e.length - 1])
-      const { data } = await OrbitModel.meanOrbitList(
-        satelliteIdList,
-        this.dateRange[0],
-        this.dateRange[1]
-      )
+      const startTime = this.dateRange[0] + ':00:00'
+      const endTime = this.dateRange[1] + ':00:00'
+      const { data } = await OrbitModel.meanOrbitList(satelliteIdList, startTime, endTime)
       if (data.status) {
         this.$message.success('查询成功')
-        this.meanOrbitList = data.info
+        this.meanOrbitList = data.info.map((e) => ({
+          ...e,
+          outOfBoundsLabel: e.outOfBounds ? '是' : '否',
+        }))
       }
       this.loading = false
     },
@@ -356,6 +354,20 @@ export default {
     .dialog__body-orbit-container {
       height: calc(100% - 48px);
       overflow-y: auto;
+    }
+  }
+}
+</style>
+<style lang="scss">
+.date-picker-popper-no-minutes {
+  .el-time-spinner {
+    .el-time-spinner__wrapper {
+      &:nth-child(1) {
+        width: 100%;
+      }
+      &:nth-child(2) {
+        display: none;
+      }
     }
   }
 }

@@ -11,18 +11,27 @@
       <div class="put-item">
         <span class="put-title">时间范围：</span>
         <el-date-picker
+          popper-class="date-picker-popper-no-minutes"
           v-model="dateRange"
           type="datetimerange"
           :picker-options="pickerOptions"
           range-separator="至"
           start-placeholder="开始日期"
           end-placeholder="结束日期"
-          value-format="yyyy-MM-dd HH:mm:ss"
+          value-format="yyyy-MM-dd HH"
+          format="yyyy-MM-dd HH"
           align="left"
           @change="handleDateChange"
           :clearable="false"
         >
         </el-date-picker>
+      </div>
+      <div class="put-item">
+        <span class="put-title">坐标系：</span>
+        <el-radio v-model="coordinateSystem" disabled label="J2000" size="medium"
+          >J2000</el-radio
+        >
+        <el-radio v-model="coordinateSystem" label="TOD" size="medium">TOD</el-radio>
       </div>
     </div>
     <div class="dialog__body-chart-container">
@@ -41,6 +50,7 @@ export default {
   data() {
     return {
       dialogVisible: false,
+      coordinateSystem: 'TOD',
       pickerOptions: {
         shortcuts: [
           {
@@ -66,7 +76,25 @@ export default {
             onClick(picker) {
               const end = new Date()
               const start = new Date()
-              start.setTime(start.getTime() - 3600 * 1000 * 24 * 90)
+              start.setTime(start.getTime() - 3600 * 1000 * 24 * 30 * 3)
+              picker.$emit('pick', [start, end])
+            },
+          },
+          {
+            text: '最近六个月',
+            onClick(picker) {
+              const end = new Date()
+              const start = new Date()
+              start.setTime(start.getTime() - 3600 * 1000 * 24 * 30 * 6)
+              picker.$emit('pick', [start, end])
+            },
+          },
+          {
+            text: '最近一年',
+            onClick(picker) {
+              const end = new Date()
+              const start = new Date()
+              start.setTime(start.getTime() - 3600 * 1000 * 24 * 365)
               picker.$emit('pick', [start, end])
             },
           },
@@ -93,8 +121,8 @@ export default {
       start.setTime(start.getTime() - 3600 * 1000 * 24 * 15)
       const end = new Date()
       this.dateRange = [
-        this.$dateUtil.formatByDefault(start),
-        this.$dateUtil.formatByDefault(end),
+        this.$dateUtil.format(start, 'yyyy-MM-dd HH'),
+        this.$dateUtil.format(end, 'yyyy-MM-dd HH'),
       ]
     },
     handleClose(done) {
@@ -125,10 +153,12 @@ export default {
         return
       }
       this.loading = true
+      const startTime = this.dateRange[0] + ':00:00'
+      const endTime = this.dateRange[1] + ':00:00'
       const { data } = await OrbitModel.meanOrbitChart(
         this.satelliteId,
-        this.dateRange[0],
-        this.dateRange[1]
+        startTime,
+        endTime
       )
       if (data.status) {
         this.chartData = data.info
@@ -353,6 +383,20 @@ export default {
       .chart-container {
         width: 100%;
         height: 100%;
+      }
+    }
+  }
+}
+</style>
+<style lang="scss">
+.date-picker-popper-no-minutes {
+  .el-time-spinner {
+    .el-time-spinner__wrapper {
+      &:nth-child(1) {
+        width: 100%;
+      }
+      &:nth-child(2) {
+        display: none;
       }
     }
   }

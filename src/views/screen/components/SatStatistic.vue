@@ -28,7 +28,7 @@
           </div>
           <div class="count-total item">
             <div class="title">累计研制卫星</div>
-            <div class="content">{{ totalInfo.totalCount + 8 }}颗</div>
+            <div class="content">{{ totalInfo.totalCount }}颗</div>
           </div>
         </div>
       </div>

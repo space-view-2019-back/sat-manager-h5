@@ -1,5 +1,5 @@
 <template>
-  <div class="details-footer" >
+  <div class="details-footer">
     <div class="title">
       <div class="title-text">
         <div class="icon-container">

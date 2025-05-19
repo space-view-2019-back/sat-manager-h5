@@ -30,6 +30,9 @@
       </div>
     </div>
     <div class="condition-bar-right">
+      <el-button type="primary" size="small" @click="$emit('sonEvent', 'raanConfigList')">
+        卫星构型配置列表
+      </el-button>
       <el-button type="primary" size="small" @click="$emit('sonEvent', 'meanOrbitList')">
         平根轨道列表
       </el-button>
@@ -40,14 +43,14 @@
       >
         星间相对关系图
       </el-button>
-      <el-button
+      <!-- <el-button
         disabled
         size="small"
         icon="el-icon-plus"
         @click="$emit('sonEvent', 'add')"
       >
         添加
-      </el-button>
+      </el-button> -->
     </div>
   </div>
 </template>

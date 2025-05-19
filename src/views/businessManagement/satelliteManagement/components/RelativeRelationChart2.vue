@@ -60,9 +60,21 @@ export default {
           left: 'center',
           top: 10,
         },
+        tooltip: {
+          trigger: 'axis',
+          axisPointer: {
+            type: 'shadow',
+          },
+          formatter: function (params) {
+            const data = params[0]
+            return `${data.name}：${data.value.toFixed(3)} km`
+          },
+        },
         grid: {
           top: 60,
           bottom: 60,
+          left: 150,
+          right: 60,
         },
         yAxis: {
           type: 'category',
@@ -73,6 +85,7 @@ export default {
           type: 'value',
           name: 'km',
           nameLocation: 'end',
+          min: 100,
           nameTextStyle: {
             padding: [0, 0, 0, 5],
           },
@@ -94,7 +107,7 @@ export default {
               formatter: function (params) {
                 return params.value.toFixed(3) // 保留三位小数
               },
-              fontSize: 12, // 标签字体大小
+              fontSize: 10, // 标签字体大小
               color: '#333', // 标签颜色
             },
           },
@@ -117,7 +130,7 @@ export default {
 
 <style lang="scss" scoped>
 .relative-relation-chart2 {
-  width: 100%;
+  width: 95%;
   height: 100%;
   background-color: #fff;
 }

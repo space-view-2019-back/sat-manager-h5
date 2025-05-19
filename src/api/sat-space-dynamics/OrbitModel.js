@@ -46,4 +46,16 @@ export default {
       }
     )
   },
+  /**
+   * 获取平更最新数据
+   * @param satelliteIds 卫星id集合
+   */
+  lastMeanOrbit(satelliteIds) {
+    return axios.postJson(
+      `${globalVariable.baseUrl.satManager}/sat-space-dynamics/orbit/lastMeanOrbit`,
+      {
+        satelliteIds,
+      }
+    )
+  },
 }

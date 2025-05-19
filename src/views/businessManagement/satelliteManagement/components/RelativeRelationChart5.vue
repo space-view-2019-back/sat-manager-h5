@@ -109,44 +109,22 @@ export default {
         },
         series: this.chart5Data.map((item) => {
           // 为每个卫星创建一个单独的系列
-
-          // 定义箭头线的方向和长度
-          const lineLength = 20 // 箭头线长度
-          const yStart = item.key1
-          const yEnd = item.key2 > 0 ? yStart + lineLength : yStart - lineLength
-
-          // 基本的系列配置
           const seriesConfig = {
             name: item.sat,
             type: 'scatter',
             symbolSize: 10, // 实心点大小
+            symbol: item.key2 > 0 ? 'triangle' : item.key2 < 0 ? 'triangle' : 'circle',
+            symbolRotate: item.key2 > 0 ? 0 : item.key2 < 0 ? 180 : 0, // 上箭头或下箭头
             itemStyle: {
-              color: item.key2 > 0 ? '#5470c6' : item.key2 < 0 ? '#5470c6' : '#5470c6',
+              color: item.key2 > 0 ? '#ee6666' : item.key2 < 0 ? '#43b682' : '#5470c6',
             },
             data: [[item.sat, item.key1]],
             label: {
-              show: true,
-              position: item.key2 > 0 ? 'bottom' : 'top',
+              show: item.key1 !== 0,
+              position: item.key2 >= 0 ? 'top' : 'bottom',
               formatter: item.key1.toFixed(3) + '°',
-              fontSize: 12,
+              fontSize: 10,
             },
-          }
-
-          // 只有在key2不等于0时才添加箭头
-          if (item.key2 !== 0) {
-            seriesConfig.markLine = {
-              symbol: ['circle', 'arrow'],
-              symbolSize: [10, 12],
-              lineStyle: {
-                color: item.key2 > 0 ? '#5470c6' : '#ee6666',
-                width: 2,
-                type: 'solid', // 明确指定为实线
-              },
-              label: {
-                show: false,
-              },
-              data: [[{ coord: [item.sat, yStart] }, { coord: [item.sat, yEnd] }]],
-            }
           }
 
           return seriesConfig
@@ -169,7 +147,7 @@ export default {
 
 <style lang="scss" scoped>
 .relative-relation-chart5 {
-  width: 100%;
+  width: 95%;
   height: 100%;
   background-color: #fff;
 }

@@ -1,12 +1,16 @@
 <template>
   <div class="on-orbit-param">
-    <el-descriptions :column="1" :colon="false">
+    <div class="update-time">平根数据更新时间：{{ lastMeanOrbit?.updateAt }}</div>
+    <el-descriptions :column="2" :colon="false">
       <el-descriptions-item label="TLE编码">
         <el-input
           size="small"
           v-model="ruleForm.tleCode"
           placeholder="请输入TLE编码"
         ></el-input>
+      </el-descriptions-item>
+      <el-descriptions-item label="降交点地方时">
+        <el-input size="small" :value="lastMeanOrbit?.localTimeDn" readonly></el-input>
       </el-descriptions-item>
       <el-descriptions-item label="国内编码">
         <el-input
@@ -15,13 +19,26 @@
           placeholder="请输入国内编码"
         ></el-input>
       </el-descriptions-item>
+      <el-descriptions-item label="平轨道倾角">
+        <el-input size="small" :value="lastMeanOrbit?.inclination" readonly>
+          <i slot="suffix"> deg </i>
+        </el-input>
+      </el-descriptions-item>
+    </el-descriptions>
+    <el-descriptions :column="2" :colon="false">
       <el-descriptions-item label="轨道描述">
         <el-input
           type="textarea"
           rows="4"
+          style="width: 90%"
           v-model="ruleForm.orbitDescription"
           placeholder="请输入..."
         ></el-input>
+      </el-descriptions-item>
+      <el-descriptions-item label="轨道平均高度">
+        <el-input size="small" :value="lastMeanOrbit?.sma" readonly>
+          <i slot="suffix"> km </i>
+        </el-input>
       </el-descriptions-item>
     </el-descriptions>
     <div class="save">
@@ -42,6 +59,7 @@
 import { cloneDeep } from 'lodash'
 import satelliteModel from 'api/sat-basic/SatelliteModel'
 import authMixin from '@/mixins/authMixin'
+import OrbitModel from 'api/sat-space-dynamics/OrbitModel'
 
 export default {
   mixins: [authMixin],
@@ -52,10 +70,15 @@ export default {
         return {}
       },
     },
+    visible: {
+      type: Boolean,
+      default: false,
+    },
   },
   data() {
     return {
       loading: false,
+      lastMeanOrbit: null,
       ruleForm: {
         tleCode: '',
         domesticCode: '',
@@ -73,6 +96,15 @@ export default {
         }
       },
     },
+    visible: {
+      handler(newValue) {
+        this.lastMeanOrbit = null
+        if (newValue) {
+          this.onTabActive()
+        }
+      },
+      immediate: true,
+    },
   },
   methods: {
     submitForm() {
@@ -87,6 +119,12 @@ export default {
         this.loading = false
       })
     },
+    async onTabActive() {
+      const { data } = await OrbitModel.lastMeanOrbit([this.form.id])
+      if (data?.status) {
+        this.lastMeanOrbit = data.info
+      }
+    },
   },
 }
 </script>
@@ -95,6 +133,11 @@ export default {
 .on-orbit-param {
   height: 100%;
   padding: 0 20px;
+  .update-time {
+    font-size: 14px;
+    color: #5c5f62;
+    margin-bottom: 12px;
+  }
   ::v-deep(.el-descriptions) {
     tr {
       height: 58px;
@@ -103,6 +146,7 @@ export default {
       .el-descriptions-item__label {
         align-items: center;
         font-weight: 600;
+        width: 100px;
       }
     }
   }

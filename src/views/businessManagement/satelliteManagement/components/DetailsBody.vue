@@ -44,7 +44,12 @@
           v-show="activeTab === 0"
         />
         <tab-factory-param class="contents-item" :form="form" v-show="activeTab === 1" />
-        <tab-onorbit-param class="contents-item" :form="form" v-show="activeTab === 2" />
+        <tab-onorbit-param
+          class="contents-item"
+          :form="form"
+          :visible="activeTab === 2"
+          v-show="activeTab === 2"
+        />
         <tab-track-control-param
           class="contents-item"
           :form="form"

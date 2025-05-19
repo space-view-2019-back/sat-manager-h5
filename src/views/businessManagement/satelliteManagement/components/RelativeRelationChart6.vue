@@ -4,7 +4,6 @@
 <script>
 import * as echarts from 'echarts'
 
-let vm
 export default {
   props: {
     chart6Data: {
@@ -26,9 +25,6 @@ export default {
       },
       deep: true,
     },
-  },
-  created() {
-    vm = this
   },
   mounted() {
     this.initChart()
@@ -60,15 +56,6 @@ export default {
         },
         tooltip: {
           formatter: function (params) {
-            if (params.componentType === 'markLine') {
-              const satellite = vm.chart6Data.find(
-                (item) => item.sat === params.data.coord[0]
-              )
-              if (satellite) {
-                return satellite.sat + '<br/>时间: ' + satellite.key1
-              }
-              return ''
-            }
             // 获取卫星名称和时间值
             const satName = params.seriesName || ''
             const time = params.data ? params.data[1] : ''
@@ -109,62 +96,23 @@ export default {
           },
         },
         series: this.chart6Data.map((item) => {
-          // 基本的系列配置
-          const seriesConfig = {
+          return {
             name: item.sat,
             type: 'scatter',
             symbolSize: 10, // 实心点大小
+            symbol: item.key2 > 0 ? 'triangle' : item.key2 < 0 ? 'triangle' : 'circle',
+            symbolRotate: item.key2 > 0 ? 0 : item.key2 < 0 ? 180 : 0, // 上箭头或下箭头
             itemStyle: {
-              color: '#5470c6',
+              color: item.key2 > 0 ? '#ee6666' : item.key2 < 0 ? '#43b682' : '#5470c6',
             },
             data: [[item.sat, item.key1]],
             label: {
               show: true,
-              position: item.key2 > 0 ? 'bottom' : 'top',
+              position: item.key2 >= 0 ? 'top' : 'bottom',
               formatter: item.key1,
-              fontSize: 12,
+              fontSize: 10,
             },
           }
-
-          // 只有在key2不为空时才添加箭头
-          if (item.key2 !== 0) {
-            seriesConfig.markLine = {
-              symbol: ['circle', 'arrow'],
-              symbolSize: [10, 12],
-              lineStyle: {
-                color: item.key2 > 0 ? '#5470c6' : '#ee6666',
-                width: 2,
-                type: 'solid', // 明确指定为实线
-              },
-              label: {
-                show: false,
-              },
-              data: [
-                [
-                  { coord: [item.sat, item.key1] },
-                  {
-                    coord: [
-                      item.sat,
-                      this.generateTimeAxis()[
-                        // 调整索引计算，考虑添加的空白填充项
-                        Math.max(
-                          1,
-                          Math.min(
-                            this.generateTimeAxis().length - 1,
-                            // +1是因为我们在时间轴前面添加了一个空字符串
-                            this.generateTimeAxis().indexOf(item.key1) +
-                              (item.key2 < 0 ? -2 : 2) // 增加箭头长度，从±1改为±3
-                          )
-                        )
-                      ],
-                    ],
-                  },
-                ],
-              ],
-            }
-          }
-
-          return seriesConfig
         }),
       }
 
@@ -185,9 +133,8 @@ export default {
         return aHour * 60 + aMin - (bHour * 60 + bMin)
       })
 
-      // 确保时间轴有足够的显示空间
-      // 在首尾添加空字符串作为填充，为箭头留出显示空间
-      return ['', '', ...uniqueTimePoints, '', '']
+      // 添加适当的空白填充
+      return ['', ...uniqueTimePoints, '']
     },
 
     resizeChart() {
@@ -201,7 +148,7 @@ export default {
 
 <style lang="scss" scoped>
 .relative-relation-chart6 {
-  width: 100%;
+  width: 95%;
   height: 100%;
   background-color: #fff;
 }
