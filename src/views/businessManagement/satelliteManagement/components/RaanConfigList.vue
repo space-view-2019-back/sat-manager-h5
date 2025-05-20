@@ -22,7 +22,6 @@
       </div>
       <div class="put-item">
         <span class="put-title">基准卫星：</span>
-
         <el-cascader
           v-model="refSatelliteId"
           :options="satelliteCascader"
@@ -155,7 +154,7 @@
             :options="satelliteCascader"
             clearable
             filterable
-            style="width: 320px"
+            style="width: 100%"
           ></el-cascader>
         </el-form-item>
         <el-form-item label="虚拟基准卫星" prop="virtualRefSatelliteId">
@@ -164,7 +163,7 @@
             :options="satelliteCascader"
             clearable
             filterable
-            style="width: 320px"
+            style="width: 100%"
           ></el-cascader>
         </el-form-item>
         <el-form-item label="与基准星标称相位差deg" prop="refRelativeDeg">
