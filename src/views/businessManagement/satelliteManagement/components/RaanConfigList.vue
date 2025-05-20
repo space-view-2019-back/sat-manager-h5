@@ -254,7 +254,6 @@ export default {
       loading: false,
       submitLoading: false,
       raanConfigList: [],
-      timer: null, // 定时器
       // 编辑表单数据
       editForm: {
         id: '',
@@ -269,13 +268,6 @@ export default {
         virtualRefSatelliteId: null,
       },
     }
-  },
-  computed: {
-    satelliteOptions() {
-      return this.satelliteCascader.reduce((acc, curr) => {
-        return acc.concat(curr.children)
-      }, [])
-    },
   },
   methods: {
     handleClose(done) {
