@@ -78,6 +78,16 @@
           min-width="120"
         ></vxe-column>
         <vxe-column
+          title="基准卫星"
+          field="refSatelliteName"
+          min-width="120"
+        ></vxe-column>
+        <vxe-column
+          title="虚拟基准卫星"
+          field="virtualRefSatelliteName"
+          min-width="120"
+        ></vxe-column>
+        <vxe-column
           title="与基准星标称相位差deg"
           field="refRelativeDeg"
           min-width="120"
@@ -138,6 +148,24 @@
             readonly
             style="width: 100%"
           ></el-input>
+        </el-form-item>
+        <el-form-item label="基准卫星" prop="refSatelliteId">
+          <el-cascader
+            v-model="editForm.refSatelliteId"
+            :options="satelliteCascader"
+            clearable
+            filterable
+            style="width: 320px"
+          ></el-cascader>
+        </el-form-item>
+        <el-form-item label="虚拟基准卫星" prop="virtualRefSatelliteId">
+          <el-cascader
+            v-model="editForm.virtualRefSatelliteId"
+            :options="satelliteCascader"
+            clearable
+            filterable
+            style="width: 320px"
+          ></el-cascader>
         </el-form-item>
         <el-form-item label="与基准星标称相位差deg" prop="refRelativeDeg">
           <el-input-number
@@ -238,6 +266,8 @@ export default {
         refRelativeRaanDeg: 0,
         relativeRaanLowerDeg: 0,
         relativeRaanUpperDeg: 0,
+        refSatelliteId: null,
+        virtualRefSatelliteId: null,
       },
     }
   },
@@ -302,6 +332,17 @@ export default {
         this.submitLoading = true
         try {
           // 调用更新接口
+          if (Array.isArray(this.editForm.refSatelliteId)) {
+            this.editForm.refSatelliteId =
+              this.editForm.refSatelliteId[this.editForm.refSatelliteId.length - 1] ||
+              null
+          }
+          if (Array.isArray(this.editForm.virtualRefSatelliteId)) {
+            this.editForm.virtualRefSatelliteId =
+              this.editForm.virtualRefSatelliteId[
+                this.editForm.virtualRefSatelliteId.length - 1
+              ] || null
+          }
           const { data } = await RaanConfigModel.updateRaanConfig(this.editForm)
           if (data.status) {
             this.$message.success('更新成功')
