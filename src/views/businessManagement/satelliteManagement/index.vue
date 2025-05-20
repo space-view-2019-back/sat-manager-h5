@@ -228,6 +228,17 @@ export default {
           (v) => v.id === e.constellationId
         ).constellationName
       })
+
+      // 先按星座ID排序，再按卫星名称排序
+      tableData.sort((a, b) => {
+        // 首先按星座ID排序
+        if (a.constellationId !== b.constellationId) {
+          return a.constellationId.localeCompare(b.constellationId)
+        }
+        // 如果星座ID相同，则按卫星名称排序
+        return a.cnName.localeCompare(b.cnName)
+      })
+
       return tableData
     },
     processCascader(tableData) {
@@ -238,7 +249,12 @@ export default {
           cascader.push({
             value: e.constellationId,
             label: e.constellationName,
-            children: [],
+            children: [
+              {
+                value: e.id,
+                label: e.cnName,
+              },
+            ],
           })
         } else {
           constellation.children.push({

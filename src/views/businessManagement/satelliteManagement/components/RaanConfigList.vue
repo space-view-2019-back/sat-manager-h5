@@ -22,27 +22,24 @@
       </div>
       <div class="put-item">
         <span class="put-title">基准卫星：</span>
-        <el-select v-model="refSatelliteId" clearable filterable style="width: 320px">
-          <el-option
-            v-for="item in satelliteOptions"
-            :key="item.value"
-            :label="item.label"
-            :value="item.value"
-          >
-          </el-option>
-        </el-select>
+
+        <el-cascader
+          v-model="refSatelliteId"
+          :options="satelliteCascader"
+          clearable
+          filterable
+          style="width: 320px"
+        ></el-cascader>
       </div>
       <div class="put-item">
         <span class="put-title">虚拟基准卫星：</span>
-        <el-select v-model="refVirSatelliteId" clearable filterable style="width: 320px">
-          <el-option
-            v-for="item in satelliteOptions"
-            :key="item.value"
-            :label="item.label"
-            :value="item.value"
-          >
-          </el-option>
-        </el-select>
+        <el-cascader
+          v-model="refVirSatelliteId"
+          :options="satelliteCascader"
+          clearable
+          filterable
+          style="width: 320px"
+        ></el-cascader>
       </div>
       <div class="condition-bar-right">
         <el-button
@@ -224,8 +221,8 @@ export default {
         multiple: true,
       },
       satelliteIds: [],
-      refSatelliteId: '',
-      refVirSatelliteId: '',
+      refSatelliteId: [],
+      refVirSatelliteId: [],
       tableHeight: 0,
       loading: false,
       submitLoading: false,
@@ -253,28 +250,30 @@ export default {
   },
   methods: {
     handleClose(done) {
-      this.clearRefreshTimer()
-      this.regularRefresh = false
       done()
     },
     openDialog() {
       this.dialogVisible = true
       this.raanConfigList = []
       // 在对话框显示后获取容器高度
-      this.$nextTick(() => {
+      this.$nextTick(async () => {
         const tleContainer = document.querySelector('.dialog__body-raan-container')
         if (tleContainer) {
           this.tableHeight = tleContainer.clientHeight
+          await this.handleQuery()
         }
       })
     },
     async handleQuery(showMessage = true) {
       this.loading = true
       const satelliteIdList = this.satelliteIds.map((e) => e[e.length - 1])
+      const refSatelliteId = this.refSatelliteId[this.refSatelliteId.length - 1] || ''
+      const refVirSatelliteId =
+        this.refVirSatelliteId[this.refVirSatelliteId.length - 1] || ''
       const { data } = await RaanConfigModel.raanConfigList(
         satelliteIdList,
-        this.refSatelliteId,
-        this.refVirSatelliteId
+        refSatelliteId,
+        refVirSatelliteId
       )
       if (data.status) {
         showMessage && this.$message.success('查询成功')
