@@ -10,7 +10,7 @@ export default {
    */
   getOrbitCtlPlanList(data) {
     return axios.postJson(
-      `${globalVariable.baseUrl.satManager}/sat-telemetry-consumer/alnesOrbitCtl/listPage`,
+      `${globalVariable.baseUrl.satManager}/sat-telemetry/alnesOrbitCtl/listPage`,
       data
     )
   },
@@ -21,7 +21,7 @@ export default {
    */
   getOrbitCtlPlanDetail(id) {
     return axios.get(
-      `${globalVariable.baseUrl.satManager}/sat-telemetry-consumer/alnesOrbitCtl/detail/${id}`
+      `${globalVariable.baseUrl.satManager}/sat-telemetry/alnesOrbitCtl/detail/${id}`
     )
   },
 
@@ -32,7 +32,7 @@ export default {
    */
   downloadOrbitCtlPlanFile(data) {
     return axios.instance.post(
-      `${globalVariable.baseUrl.satManager}/sat-telemetry-consumer/alnesOrbitCtl/generateFile`,
+      `${globalVariable.baseUrl.satManager}/sat-telemetry/alnesOrbitCtl/generateFile`,
       data,
       {
         headers: { 'content-type': 'application/json;charset=UTF-8' },
@@ -47,7 +47,7 @@ export default {
    */
   deleteOrbitCtlPlan(id) {
     return axios.post(
-      `${globalVariable.baseUrl.satManager}/sat-telemetry-consumer/alnesOrbitCtl/delete`,
+      `${globalVariable.baseUrl.satManager}/sat-telemetry/alnesOrbitCtl/delete`,
       { id }
     )
   },
@@ -63,7 +63,7 @@ export default {
    */
   manualCalc(data) {
     return axios.postJson(
-      `${globalVariable.baseUrl.satManager}/sat-telemetry-consumer/alnesOrbitCtl/manualCalc`,
+      `${globalVariable.baseUrl.satManager}/sat-telemetry/alnesOrbitCtl/manualCalc`,
       data
     )
   }
