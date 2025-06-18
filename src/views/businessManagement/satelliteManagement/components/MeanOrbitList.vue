@@ -90,11 +90,7 @@
           min-width="120"
         ></vxe-column>
         <vxe-column field="tleTime" title="TLE更新时间" min-width="160"></vxe-column>
-        <vxe-column
-          field="extrapolationHours"
-          title="外推时长(h)"
-          width="120"
-        ></vxe-column>
+        <vxe-column field="extHours" title="外推时长(h)" width="120"></vxe-column>
         <vxe-column field="localTimeDn" title="降交点地方时" min-width="80"></vxe-column>
         <vxe-column
           field="epochTime"
