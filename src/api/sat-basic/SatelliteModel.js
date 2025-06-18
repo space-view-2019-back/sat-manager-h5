@@ -75,11 +75,13 @@ export default {
   },
   /**
    * 查询星座卫星信息
+   *
+   * type = 9,即查询轨控卫星集合
    */
-  querySatelliteGroup() {
+  querySatelliteGroup(type) {
     return axios.post(
       `${globalVariable.baseUrl.satManager}/sat-basic/satellite/querySatelliteGroup`,
-      {}
+      {type: type}
     )
   },
   /**
