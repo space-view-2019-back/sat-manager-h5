@@ -123,7 +123,7 @@ export default {
           moment().subtract(7, 'days').format('YYYY-MM-DD HH:mm:ss'),
           moment().format('YYYY-MM-DD HH:mm:ss'),
         ],
-        status: null,
+        status: 1,
       },
       satelliteOptions: [],
       // 手动规划相关数据
