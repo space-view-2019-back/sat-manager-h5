@@ -5,7 +5,8 @@
   "scripts": {
     "serve": "vue-cli-service serve",
     "build": "vue-cli-service build",
-    "lint": "vue-cli-service lint"
+    "lint": "vue-cli-service lint",
+    "postinstall": "npx force-resolutions"
   },
   "dependencies": {
     "@turf/turf": "^6.5.0",
@@ -32,7 +33,7 @@
     "leaflet": "^1.7.1",
     "leaflet-draw": "^1.0.4",
     "lib-flexible": "^0.3.2",
-    "lodash": "4.17.12",
+    "lodash": "4.17.21",
     "moment": "^2.29.1",
     "nprogress": "^0.2.0",
     "pako": "^2.0.4",
@@ -74,5 +75,8 @@
     "eslint-plugin-standard": "^5.0.0",
     "eslint-plugin-vue": "^7.17.0",
     "vue-template-compiler": "^2.6.14"
+  },
+  "resolutions": {
+    "lodash": "4.17.21"
   }
 }
