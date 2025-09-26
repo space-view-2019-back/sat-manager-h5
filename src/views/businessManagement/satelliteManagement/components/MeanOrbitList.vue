@@ -31,7 +31,7 @@
           start-placeholder="开始日期"
           end-placeholder="结束日期"
           value-format="yyyy-MM-dd HH"
-          format="yyyy-MM-dd HH"
+          format="yyyy-MM-dd HH:00"
           align="left"
           :clearable="false"
         >

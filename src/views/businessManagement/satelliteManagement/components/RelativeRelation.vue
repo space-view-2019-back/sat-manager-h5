@@ -27,7 +27,7 @@
           v-model="dateTime"
           type="datetime"
           value-format="yyyy-MM-dd HH:00:00"
-          format="yyyy-MM-dd HH"
+          format="yyyy-MM-dd HH:00"
           align="left"
           :clearable="false"
           style="width: 320px"
