@@ -88,7 +88,24 @@
           field="satelliteName"
           fixed="left"
           min-width="120"
-        ></vxe-column>
+          :filters="satelliteNameOptions"
+          :filter-method="filterSatelliteNameMethod"
+          :filter-recover-method="filterSatelliteNameRecoverMethod"
+        >
+          <template #filter="{ $panel, column }">
+            <template v-for="(option, index) in column.filters">
+              <input
+                class="my-input"
+                type="type"
+                :key="index"
+                v-model="option.data"
+                @input="$panel.changeOption($event, !!option.data, option)"
+                @keyup.enter="$panel.confirmFilter()"
+                placeholder="输入卫星名称"
+              />
+            </template>
+          </template>
+        </vxe-column>
         <vxe-column field="tleTime" title="TLE更新时间" min-width="160"></vxe-column>
         <vxe-column field="extHours" title="外推时长(h)" width="120"></vxe-column>
         <vxe-column field="localTimeDn" title="降交点地方时" min-width="80"></vxe-column>
@@ -238,9 +255,16 @@ export default {
       loading: false,
       meanOrbitList: [],
       timer: null, // 定时器
+      satelliteNameOptions: [{ data: '' }],
     }
   },
   methods: {
+    filterSatelliteNameRecoverMethod({ option }) {
+      option.data = ''
+    },
+    filterSatelliteNameMethod({ option, row }) {
+      return row.satelliteName?.toLowerCase().includes(option.data.toLowerCase())
+    },
     resetDateRange() {
       const start = new Date()
       start.setTime(start.getTime() - 3600 * 1000 * 24 * 15)

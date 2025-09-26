@@ -20,6 +20,30 @@
           style="width: 320px"
         ></el-cascader>
       </div>
+      <div class="put-item">
+        <span class="put-title">时间选择：</span>
+        <el-date-picker
+          popper-class="date-picker-popper-no-minutes"
+          v-model="dateTime"
+          type="datetime"
+          value-format="yyyy-MM-dd HH:00:00"
+          format="yyyy-MM-dd HH"
+          align="left"
+          :clearable="false"
+          style="width: 320px"
+        ></el-date-picker>
+      </div>
+      <el-button
+        type="primary"
+        plain
+        icon="el-icon-arrow-left"
+        @click="handleQueryPreviousHour"
+        >前1小时</el-button
+      >
+      <el-button type="primary" plain @click="handleQueryNextHour"
+        >后1小时
+        <i class="el-icon-arrow-right el-icon--right"></i>
+      </el-button>
       <!-- <div class="put-item" v-if="chart7Data.length">
         <span class="put-title">时间信息：</span>
         <div class="time-info">
@@ -66,6 +90,7 @@ import RelativeRelationChart4 from './RelativeRelationChart4'
 import RelativeRelationChart5 from './RelativeRelationChart5'
 import RelativeRelationChart6 from './RelativeRelationChart6'
 import OrbitModel from '@/api/sat-space-dynamics/OrbitModel'
+import moment from 'moment'
 
 export default {
   components: {
@@ -97,14 +122,29 @@ export default {
       chart5Data: [],
       chart6Data: [],
       // chart7Data: [],
+      dateTime: '',
     }
   },
   methods: {
+    handleQueryPreviousHour() {
+      this.dateTime = moment(this.dateTime)
+        .subtract(1, 'hour')
+        .format('YYYY-MM-DD HH:00:00')
+      this.handleQuery()
+    },
+    handleQueryNextHour() {
+      this.dateTime = moment(this.dateTime).add(1, 'hour').format('YYYY-MM-DD HH:00:00')
+      this.handleQuery()
+    },
     handleClose(done) {
       this.resetChartData()
       done()
     },
+    resetDateTime() {
+      this.dateTime = moment().format('YYYY-MM-DD HH:00:00')
+    },
     openDialog() {
+      this.resetDateTime()
       this.dialogVisible = true
     },
     async handleQuery() {
@@ -116,7 +156,8 @@ export default {
       this.loading = true
       try {
         const satelliteIdList = this.satelliteIds.map((e) => e[e.length - 1])
-        const { data } = await OrbitModel.meanOrbitElementChart(satelliteIdList)
+        const dateTime = this.dateTime
+        const { data } = await OrbitModel.meanOrbitElementChart(dateTime, satelliteIdList)
         if (data.status) {
           this.$message.success('查询成功')
           console.log(data.info)
@@ -191,6 +232,20 @@ export default {
   .el-descriptions {
     .el-descriptions-item__cell {
       padding-bottom: 4px !important;
+    }
+  }
+}
+</style>
+<style lang="scss">
+.date-picker-popper-no-minutes {
+  .el-time-spinner {
+    .el-time-spinner__wrapper {
+      &:nth-child(1) {
+        width: 100%;
+      }
+      &:nth-child(2) {
+        display: none;
+      }
     }
   }
 }

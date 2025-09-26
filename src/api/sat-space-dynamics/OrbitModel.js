@@ -36,13 +36,15 @@ export default {
   },
   /**
    * 获取平更最新数据
+   * @param dateTime 时间
    * @param satelliteIds 卫星id集合
    */
-  meanOrbitElementChart(satelliteIds) {
+  meanOrbitElementChart(dateTime, satelliteIds) {
     return axios.postJson(
       `${globalVariable.baseUrl.satManager}/sat-space-dynamics/orbit/meanOrbitElementChart`,
       {
         satelliteIds,
+        dateTime,
       }
     )
   },
